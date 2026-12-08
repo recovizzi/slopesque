@@ -3,7 +3,7 @@
 // RulesModal props: `title` (« Tarot — les règles »: the window's title and name), `onClose`, `children` (its
 // sections), `className` (the e2e's mark), `tone` (Modal's: `glass` from an overlay on the glass, Dessin's help).
 // RulesSection props: `title`, `children` (its text: <p>, a `Note`, examples).
-// CSS custom properties: those of `Modal`. Historical class: `.rules` on the window (`.modal.rules`: the e2e read
+// CSS custom properties: those of `Modal`. Class: `.rules` on the window (`.modal.rules`: the e2e read
 // `.rules [aria-label="Fermer"]`).
 import type { ReactNode } from 'react';
 import { cls } from '../cls';

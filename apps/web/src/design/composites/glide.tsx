@@ -7,6 +7,7 @@
 // the round, the pressed one in --accent-text) and renders <GlideMark> first; the hook measures after each render of
 // the group and when its size changes, never during the render.
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
+import { reducedMotion } from '../../lib/motion';
 import { GLIDE_MS, glideAt, glideFrames, pillTransforms, type Box } from './glide-motion';
 
 const PRESSED = '[aria-pressed="true"]';
@@ -35,7 +36,6 @@ function measure(group: HTMLElement, item: HTMLElement): Box {
 
 const same = (a: Box, b: Box) =>
   Math.abs(a.l - b.l) < 0.5 && Math.abs(a.t - b.t) < 0.5 && Math.abs(a.w - b.w) < 0.5 && Math.abs(a.h - b.h) < 0.5;
-const still = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** Puts the round under the pressed button; `move`: glide there from where it is (else: jump). */
 function place(mark: HTMLElement, s: Glide, move: boolean, pressed: string) {
@@ -59,7 +59,7 @@ function place(mark: HTMLElement, s: Glide, move: boolean, pressed: string) {
   mark.style.opacity = '1';
   s.box = to;
   s.from = null;
-  if (!move || !from || still() || typeof mark.animate !== 'function') return;
+  if (!move || !from || reducedMotion() || typeof mark.animate !== 'function') return;
   const frames = glideFrames(from, to);
   s.running = pieces.map((p, i) => p.animate(frames[i]!, { duration: GLIDE_MS, easing: 'linear' }));
   s.from = from;

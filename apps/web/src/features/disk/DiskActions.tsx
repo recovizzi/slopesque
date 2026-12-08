@@ -4,7 +4,20 @@
 import { useState } from 'react';
 import type { DiskView, IntentArgs, MemberView } from '@slopesque/shared';
 import { usePlayers } from '../../app/players';
-import { Badge, Button, Chip, HostNext, PlayerName, ResultsPanel, ScoreRow, Stack, TextInput, Who } from '../../design';
+import {
+  Badge,
+  Button,
+  Chip,
+  HostNext,
+  PlayerName,
+  ResultsPanel,
+  ScoreRow,
+  Stack,
+  StageActions,
+  StageWord,
+  TextInput,
+  Who,
+} from '../../design';
 import { gapText, rankedResults, type Mode, type Role } from './round-model';
 
 /** An intent of the Demi-disque, its error shown under the actions; true when accepted. */
@@ -39,10 +52,8 @@ const Join = ({ send }: { send: Send }) => (
 function HostWord({ mode, pick, send }: Props) {
   const [word, setWord] = useState('');
   return (
-    <Stack
+    <StageActions
       as="form"
-      align="center"
-      className="disk-actions"
       onSubmit={async e => {
         e.preventDefault();
         if (pick === null || !word.trim()) return;
@@ -51,7 +62,7 @@ function HostWord({ mode, pick, send }: Props) {
     >
       <div className="word-row">
         <TextInput
-          className="word-input"
+          className="disk-word-input"
           name="word"
           placeholder="Ton mot"
           maxLength={40}
@@ -68,13 +79,13 @@ function HostWord({ mode, pick, send }: Props) {
           ? 'Écris un mot, puis clique sur une colonne de sièges pour placer ta réponse.'
           : 'Écris un mot, puis clique dans le demi-disque pour placer ton rayon.'}
       </p>
-    </Stack>
+    </StageActions>
   );
 }
 
 function Waiting({ role, host, send }: Props) {
   return (
-    <Stack align="center" className="disk-actions">
+    <StageActions>
       <p className="disk-hint">
         {host ? (
           <>
@@ -85,7 +96,7 @@ function Waiting({ role, host, send }: Props) {
         )}
       </p>
       {role === 'spectator' && <Join send={send} />}
-    </Stack>
+    </StageActions>
   );
 }
 
@@ -109,18 +120,18 @@ function Guessing(p: Props) {
   const { d, role, mode, pick, send } = p;
   const me = usePlayers().me;
   const thing = mode === 'amphi' ? 'siège' : 'rayon';
-  const word = <div className="word">« {d.word} »</div>;
+  const word = <StageWord>« {d.word} »</StageWord>;
   if (role !== 'candidate')
     return (
-      <Stack align="center" className="disk-actions">
+      <StageActions>
         {word}
         <p className="disk-hint">Les candidats choisissent leur {thing}…</p>
         <Chips {...p} />
         {role === 'spectator' && <Join send={send} />}
-      </Stack>
+      </StageActions>
     );
   return (
-    <Stack align="center" className="disk-actions">
+    <StageActions>
       {word}
       {me in d.guesses ? (
         <p className="disk-hint">{mode === 'amphi' ? 'Siège validé' : 'Rayon validé'}. En attente des autres…</p>
@@ -141,7 +152,7 @@ function Guessing(p: Props) {
         </>
       )}
       <Chips {...p} />
-    </Stack>
+    </StageActions>
   );
 }
 

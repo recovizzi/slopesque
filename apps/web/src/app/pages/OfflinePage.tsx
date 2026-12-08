@@ -2,7 +2,7 @@
 import { connect } from '../net';
 import { useStore } from '../store';
 import { Button, PageCard } from '../../design';
-import { ServerField } from '../../features/rooms/ServerField';
+import { ServerField } from '../../features/account/ServerField';
 
 export function OfflinePage() {
   const server = useStore(s => s.device.server);

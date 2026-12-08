@@ -7,7 +7,7 @@ export const createRoom = name => admin('rooms:create', '--name', name).match(/[
 /** From the first launch (the code kept) to the room `key` open in `frame`, its drawers closed. `typed`: the key as
  *  the player writes it (the room's row shows the canonical one). */
 export async function joinRoom(frame, key, typed = key) {
-  await frame.locator('.room-card.welcome').waitFor();
+  await frame.locator('.page-card.welcome').waitFor();
   await frame.getByRole('button', { name: 'Continuer avec ce code' }).click();
   await joinFromList(frame, key, typed);
 }

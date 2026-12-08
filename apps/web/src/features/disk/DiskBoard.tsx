@@ -59,7 +59,7 @@ export function DiskBoard({ rays, tolerance, interactive, hidden, onPick }: Disk
     <svg
       ref={svg}
       viewBox={VIEWBOX}
-      className={cls('disk board', interactive && 'is-interactive')}
+      className={cls('disk disk-board', interactive && 'is-interactive')}
       role="slider"
       aria-valuemin={0}
       aria-valuemax={100}
@@ -83,7 +83,7 @@ export function DiskBoard({ rays, tolerance, interactive, hidden, onPick }: Disk
       </g>
       <g className="disk-rays">
         {targets.map((r, i) => (
-          <g key={`t${i}`} className="ray ray-target" style={tint(r.color)}>
+          <g key={`t${i}`} className="disk-ray disk-ray-target" style={tint(r.color)}>
             <path d={wedge(r.value - tolerance, r.value + tolerance)} />
             <line {...spoke(r.value)} />
           </g>
@@ -91,7 +91,7 @@ export function DiskBoard({ rays, tolerance, interactive, hidden, onPick }: Disk
         {others.map(r => {
           const s = rayShape(r);
           return (
-            <g key={r.id} className={`ray ray-${r.kind}`} style={tint(r.color)}>
+            <g key={r.id} className={`disk-ray disk-ray-${r.kind}`} style={tint(r.color)}>
               <line {...s.line} />
               <circle {...s.dot} />
               {r.label && <title>{r.label}</title>}

@@ -75,7 +75,7 @@ export function AmphiBoard({ pick: mode, column, marks, hidden, onPick }: AmphiB
     <svg
       ref={svg}
       viewBox={VIEWBOX}
-      className={cls('board amphi', mode && 'is-interactive')}
+      className={cls('disk-board disk-amphi', mode && 'is-interactive')}
       role="grid"
       aria-label={DISK_MODE_NAMES.amphi}
       data-pick={mode ?? ''}
@@ -89,13 +89,13 @@ export function AmphiBoard({ pick: mode, column, marks, hidden, onPick }: AmphiB
       }}
       onKeyDown={onKeyDown}
     >
-      <path d={TRIBUNE} className="tribune" />
-      <g className="col-band" style={band ? cssVars({ hc: column!.color }) : undefined}>
+      <path d={TRIBUNE} className="disk-tribune" />
+      <g className="disk-col-band" style={band ? cssVars({ hc: column!.color }) : undefined}>
         {band && (
           <>
-            <path d={band.band} className="band" />
+            <path d={band.band} className="disk-band" />
             {band.caps.map((d, i) => (
-              <path key={i} d={d} className="cap" />
+              <path key={i} d={d} className="disk-cap" />
             ))}
           </>
         )}

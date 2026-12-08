@@ -27,6 +27,7 @@
 //      hosts (features/richtext/app/, features/proposals/).
 //  13. the applications mode's boundary (scripts/apps-boundaries.mjs): outside features/apps/ and app/, only its public
 //      files (apps/api, apps/open, apps/catalog, apps/guards, apps/testing) are imported.
+//  14. « reduce motion » is read by lib/motion.ts alone (`reducedMotion()`; `useMedia` in a piece that follows it).
 // Exceptions: scripts/source-allowlist.mjs, each one named with its reason (the lists only shrink).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -45,6 +46,7 @@ import {
   domBuildProblems,
   effectEventProblems,
   htmlProblems,
+  reducedMotionProblems,
   styleListProblems,
   tsSourceProblems,
 } from './source-checks.mjs';
@@ -66,6 +68,7 @@ const errors = [
   ...designLayerProblems(SRC, files),
   ...barrelOrderProblems(files, read),
   ...deepDesignImportProblems(files, read),
+  ...reducedMotionProblems(files, read),
   ...drawBoundaryProblems(files, read),
   ...richtextBoundaryProblems(files, read),
   ...appsBoundaryProblems(files, read, allowlist.APPS_INNER),

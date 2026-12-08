@@ -12,9 +12,10 @@
 //   onMove     a row (index `from`) goes to `to`
 //   describe   what a screen reader hears after a keyboard move (« Choix 2 sur 4 »)
 //   onGrab     a drag starts, or the keyboard moves a row: e.g. close what is open under the rows
-// CSS: sortable.css (`.sort-held` the row held, `.sort-aside` the others, `.sort-live` the hidden live region).
+// CSS: sortable.css (`.sort-held` the row held, `.sort-aside` the others, a VisuallyHidden live region).
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { IconButton, type IconButtonProps } from '../primitives/IconButton';
+import { VisuallyHidden } from '../primitives/VisuallyHidden';
 
 export interface SortableOptions {
   count: number;
@@ -173,9 +174,9 @@ export function useSortable({ count, onMove, describe, onGrab }: SortableOptions
   /** The handle of the row `i`. */
   const handleProps = (i: number) => ({ 'data-sort-handle': i });
   const live: ReactNode = (
-    <span className="sort-live" role="status" aria-live="polite">
+    <VisuallyHidden role="status" aria-live="polite">
       {said?.text}
-    </span>
+    </VisuallyHidden>
   );
   return { attach: setList, handleProps, live };
 }

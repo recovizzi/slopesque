@@ -39,7 +39,7 @@ export async function gamesExtras({ a, b }) {
 
   // ---- the Demi-disque in the Amphithéâtre: the host picks a column, the candidate a seat, the results
   await say(b.frame, '/activity demi-disque amphitheatre');
-  const amphi = f => f.locator('svg.board.amphi:not([hidden])');
+  const amphi = f => f.locator('svg.disk-board.disk-amphi:not([hidden])');
   check(
     await until(async () => (await amphi(a.frame).count()) === 1, 8000),
     '/activity demi-disque amphitheatre: the amphitheatre for everyone',
@@ -50,11 +50,11 @@ export async function gamesExtras({ a, b }) {
   await amphi(b.frame).locator('[data-seat="30"]').click({ force: true });
   await b.frame.getByRole('button', { name: 'Lancer le tour' }).click();
   check(
-    await until(async () => (await text(a.frame.locator('.word'))).includes('La Suisse'), 8000),
+    await until(async () => (await text(a.frame.locator('.stage-word'))).includes('La Suisse'), 8000),
     'Amphithéâtre: A sees the word',
   );
   check(
-    (await amphi(a.frame).locator('.col-band .band').count()) === 0,
+    (await amphi(a.frame).locator('.disk-col-band .disk-band').count()) === 0,
     "Amphithéâtre: the host's column hidden from A",
   );
   await amphi(a.frame).locator('[data-seat="31"]').click({ force: true });
@@ -64,7 +64,7 @@ export async function gamesExtras({ a, b }) {
     'Amphithéâtre: every candidate validated, the results',
   );
   check(
-    await until(async () => (await amphi(a.frame).locator('.col-band .band').count()) === 1),
+    await until(async () => (await amphi(a.frame).locator('.disk-col-band .disk-band').count()) === 1),
     "Amphithéâtre: the host's column shown at the reveal",
   );
   await shot(a.page, '10c-amphi-reveal');

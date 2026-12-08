@@ -20,11 +20,11 @@
 // --tilt-shadow, --tilt-shadow-lift (colours), --tilt-lift (the scale when lifted), --tilt-radius (the corners),
 // --tilt-focus (the focus ring's colour).
 import { useEffect, useEffectEvent, useState, type HTMLAttributes, type ReactNode } from 'react';
+import { reducedMotion } from '../../lib/motion';
 import { cls } from '../cls';
 
 /** A real pointer: tilts only with it. */
 const FINE = '(hover: hover) and (pointer: fine)';
-const STILL = '(prefers-reduced-motion: reduce)';
 const EASE = 0.16; // of the distance left, per frame
 const KEYS = ['x', 'y', 'gx', 'gy', 'on'] as const;
 const media = (q: string) => typeof matchMedia === 'function' && matchMedia(q).matches;
@@ -81,7 +81,7 @@ export function useTilt<T extends HTMLElement>({ max = 12, off = false }: TiltOp
       if (!box.width || !box.height) return;
       const px = Math.min(1, Math.max(0, (e.clientX - box.left) / box.width)),
         py = Math.min(1, Math.max(0, (e.clientY - box.top) / box.height));
-      const lean = media(STILL) ? 0 : max;
+      const lean = reducedMotion() ? 0 : max;
       target.x = (0.5 - py) * 2 * lean; // rotateX > 0: the top goes back (the pointer at the top)
       target.y = (px - 0.5) * 2 * lean; // rotateY > 0: the right side goes back (the pointer on the right)
       target.gx = px * 100;

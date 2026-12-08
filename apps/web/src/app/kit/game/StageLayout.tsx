@@ -1,5 +1,5 @@
 // ?kit: StageLayout — a head, the area that takes the room left, the actions; in a box that is the `stage` container.
-import { Button, Note, ScrollArea, StageHead, StageLayout } from '../../../design';
+import { Button, Note, ScrollArea, StageActions, StageHead, StageLayout, StageWord } from '../../../design';
 
 export const title = 'StageLayout (scène)';
 export const order = 20;
@@ -13,9 +13,12 @@ export default function StageLayoutDemo() {
           <StageLayout
             head={<StageHead title="Sondage" sub="Sondage 1 · hôte Léa" />}
             actions={
-              <Button size="big" onClick={none}>
-                Valider
-              </Button>
+              <StageActions>
+                <StageWord>« Chaud »</StageWord>
+                <Button size="big" onClick={none}>
+                  Valider
+                </Button>
+              </StageActions>
             }
           >
             <div className="kit-stage-area">zone centrale</div>

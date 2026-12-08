@@ -1,4 +1,4 @@
-// Check 10 of check-source.mjs, strict (openspec refactor-architecture, task 9.18): every finding of the library's
+// Check 10 of check-source.mjs, strict (openspec refactor-architecture): every finding of the library's
 // guardrails (library-rules.mjs) fails, unless it is a named exception of source-allowlist.mjs with its reason; an
 // exception that matches nothing any more fails too (remove it).
 
@@ -30,6 +30,7 @@ const LISTS = {
     '`as CSSProperties` outside design/: write the custom properties with cssVars() (design/cls.ts)',
     '{ file: why }',
   ],
+  RAW_DROP: ['a dropped file read by hand: take it with useFileDrop (design/), or DropZone', '{ file: why }'],
   RAW_SCROLL: [
     'a zone that scrolls by itself (overflow: auto | scroll): make it a ScrollArea of design/ (className: its place, viewClassName: its layout)',
     "{ file: { selector or 'style written': why } }",

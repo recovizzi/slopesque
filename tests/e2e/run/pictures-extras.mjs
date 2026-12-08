@@ -12,7 +12,7 @@ export async function picturesExtras({ a, b }) {
   const before = await stickers();
   await plus(b.frame).click();
   await b.frame.getByRole('menuitem', { name: 'Sticker' }).click();
-  await b.frame.locator('.sticker-grid .sticker-item').first().click();
+  await b.frame.locator('.image-grid .image-grid-item').first().click();
   check(
     await until(async () => (await b.frame.locator('.attach-bar img').count()) === 1),
     'sticker of the library: waiting above the field',
@@ -54,9 +54,9 @@ export async function picturesExtras({ a, b }) {
   // ---- the sticker panel: no ✕ on a sticker any more (deleting is the Stickers et emoji app's), « Gérer » instead
   await plus(b.frame).click();
   await b.frame.getByRole('menuitem', { name: 'Sticker' }).click();
-  await b.frame.locator('.sticker-grid li').first().hover();
+  await b.frame.locator('.image-grid li').first().hover();
   check(
-    (await b.frame.locator('.chat-panel.stickers .sticker-del').count()) === 0 &&
+    (await b.frame.locator('.chat-panel.stickers .image-grid-del').count()) === 0 &&
       (await b.frame.locator('.chat-panel.stickers').getByRole('button', { name: 'Gérer' }).count()) === 1,
     'sticker panel: no ✕ on a sticker, « Gérer » to open the app',
   );

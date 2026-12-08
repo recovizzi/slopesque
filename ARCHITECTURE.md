@@ -303,7 +303,8 @@ app/        la coque : App (état partagé de la coque), Header, LeftDrawer, Sta
             avis), players.ts (usePlayers() : nom ou « Toi », teinte et couleur d'un joueur, une seule teinte de secours
             DEFAULT_HUE), styles.ts (LA liste ordonnée des feuilles de style), kit/ (la page ?kit : une section par fichier,
             dans le dossier de sa couche — tokens/ primitives/ composites/ game/ cards/ poll/ —, trouvée sans liste)
-design/     la bibliothèque de composants, en couches (chacune n'importe que celles au-dessus d'elle) :
+design/     la bibliothèque de composants, en couches (chacune n'importe que celles au-dessus d'elle) ; la liste complète
+            de ses pièces : `design/index.ts` et la page `?kit` :
   tokens/     tokens.css (les jetons : couleurs, espacements, rayons, textes, profondeurs --z-*, teintes, durées), base.css
   primitives/ un élément sans logique d'application : Button / LinkButton, IconButton, Pressable, TextInput,
               Select, Checkbox, Switch (un interrupteur, `role="switch"`), Range, FileInput, Icon (+ icons.tsx, et
@@ -311,12 +312,15 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               applications), Avatar, Badge, Counter, Crown, CrownRating (l'envie en couronnes : 0 à 10 par
               demi-couronnes, glissé rendu au relâcher, clavier, la moyenne des autres en or fondu et un trait ; son
               échelle pure : crown-scale.ts), Chip / Dot,
-              Stack, Thumb, Meter (valeur, parts empilées, paliers), Glass (un bloc sur la surface de verre des boutons
+              Stack, Divider (un trait, son texte au milieu), Timestamp (l'heure d'un message, sa date au survol),
+              VisuallyHidden (un texte pour lecteur d'écran seulement), Thumb, Meter (valeur, parts empilées, paliers), Glass (un bloc sur la surface de verre des boutons
               ronds : l'encart et la barre de réponse de la visionneuse), VolumeGauge (la jauge du volume, verticale ou
               couchée : clic, glissé, molette, flèches ; la valeur en rouge si le son est coupé), Equalizer (les barres
               du son qui joue)
   composites/ plusieurs primitives et un comportement : Field, Note, EmptyState, Choice, Segmented, Tabs, Modal,
-              ConfirmDialog, Drawer, Popover / Menu / MenuItem / MenuSection (ses sections titrées ; un choix dans un
+              ConfirmDialog, ModalButtons (les boutons d'une fenêtre, empilés à l'étroit), InputGroup (un champ et son préfixe), Slider,
+              Sortable (`useSortable`, `SortHandle` : une liste qu'on réordonne), Drawer / DrawerBody / DrawerHeading (un tiroir ouvert
+              par sa prop `open`, son corps qui défile, un titre et son trait), Popover / FloatingMenu / Menu / MenuItem / MenuSection (ses sections titrées ; un choix dans un
               menu : Segmented `menu`), UnitInput (un nombre et son unité qui bascule : s ⇄ images), RichSelect (une liste
               déroulante dont chaque option est un aperçu), Marquee (une rangée qui défile au survol), Tilt (une pièce
               qui s'incline sous le pointeur, son reflet), Toolbar (une pastille de boutons, ← →), Lightbox (le
@@ -343,13 +347,13 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               ton verre, qui sortent de la racine dans <body> ; sans interface, le verre est sombre. Breadcrumb : le fil
               d'Ariane (normal, compact) sur le verre
   game/       les pièces partagées par les activités et les applications : StageLayout (la scène : en-tête, zone,
-              actions) et StageHead (titre, sous-ligne, minuteur, outils ; variantes compact et bar), PlayerName (le nom
+              actions ; StageActions et StageWord : la colonne des actions et le mot de la manche) et StageHead (titre, sous-ligne, minuteur, outils ; variantes compact et bar), PlayerName (le nom
               et ses marques : « (toi) », hôte, absence, spectateur, robot), Presence (l'absence), PlayerRow
               (sur ListRow) ; ResultsPanel / ScoreRow / ResultSteps (résultats d'une manche, l'apparence
               des jeux de cartes partout : l'issue, les points, un court détail en étapes nommées, le calcul à la
               demande), HostNext (« Nouvelle manche » ou « L'hôte lance… »), Announce, RulesModal /
               RulesSection, Felt (le tapis de jeu)
-  cls.ts (cls, cssVars), hooks.ts, clock.ts (useNow) : sous toutes les couches ; index.ts : tout, réexporté
+  cls.ts (cls, cssVars), hooks.ts (useEscape, useDismiss, useCopy, useFileDrop…), clock.ts (useNow) : sous toutes les couches ; index.ts : tout, réexporté
 features/   une fonctionnalité = ses composants + ses styles + sa logique pure (model.ts, testée)
             chat/ (messages/ composer/ gifs/ emoji/ commands/ : chaque commande déclarée une fois, registry.ts ;
             viewer/ : la visionneuse d'image, par sources — registerViewerSource / openViewer (sources.ts : une source
@@ -441,9 +445,9 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   `--z-*`, teinte) s'écrit avec lui (`gap: var(--space-3)`, jamais `gap: 6px`) ; une propriété CSS en ligne passe par
   `cssVars()` (`design/cls.ts`), jamais par `as CSSProperties` hors de `design/`.
 - **Garde-fous de la bibliothèque, stricts** (`scripts/library-rules.mjs` les mesure, `scripts/library-check.mjs`
-  les juge) : aucune classe de la bibliothèque re-stylée hors de `design/` (`RESTYLE` : ses racines, lues dans les
+  les juge) : aucune classe de la bibliothèque re-stylée hors de `design/` (`RESTYLE`, qui refuse aussi un contrôle re-stylé par un sélecteur d'élément — `.x input` — et tout `!important` : ses racines, lues dans les
   feuilles de `design/` — la classe par laquelle commence un sélecteur : `btn`, `tag`, `panel`, `list-row`, `toast`…, hors
-  `tokens/` et ses utilitaires `row`, `section`, `spacer` —, et les classes de contenu que l'utilisateur d'une pièce
+  `tokens/` —, et les classes de contenu que l'utilisateur d'une pièce
   pose lui-même, `modal-text`, `modal-list`, `danger-text` ; un composant
   s'adapte par ses props ou par les propriétés CSS documentées en tête de sa feuille, posées sur la classe de la
   fonctionnalité, comme `--btn-pad` ou `--badge-pad`), aucune classe stylée seulement par une autre fonctionnalité
@@ -453,7 +457,7 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   mais qu'une pièce utilisée rend, `<Counter` dans `IconButton`, compte comme utilisée), ni `confirm(`, ni `alert(`, ni `prompt(` (`NATIVE_DIALOGS`), `as CSSProperties` seulement dans
   `design/` (`STYLE_CASTS`), aucun bloc de 4 déclarations ou plus répété d'une feuille à l'autre
   (`DUPLICATE_BLOCKS`), aucune zone qui défile seule — `overflow: auto | scroll` hors de la `ScrollArea`
-  (`RAW_SCROLL`, `scripts/raw-scrolls.mjs`), aucun import d'un fichier de `design/` hors de `design/index.ts` (le kit seul
+  (`RAW_SCROLL`, `scripts/raw-scrolls.mjs`), aucun fichier déposé lu à la main — `dataTransfer.files` : `useFileDrop` (`RAW_DROP`), l'option « réduire les animations » lue par `lib/motion.ts` seul, aucun import d'un fichier de `design/` hors de `design/index.ts` (le kit seul
   lit le dedans), les exports de `design/index.ts` rangés par couche puis par chemin. Les scripts lisent le source par
   `scripts/source-scan.mjs` et ont chacun leur test (`scripts/*.test.mjs`). Chaque écart fait échouer `pnpm check`, sauf une exception nommée.
 - **Ajouter une exception justifiée** : dans `scripts/source-allowlist.mjs`, sous la liste qui la signale, l'écart
@@ -516,8 +520,8 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   scène sa note, son panneau et son champ — de plusieurs frères, le premier affiché compte) ; le `Toaster` se pose
   au-dessus, centré sur elle (ancre CSS, `toast.css`), jamais dessus. Aucune fonctionnalité ne place le `Toast`.
 - **Logique pure à part** : calculs, géométrie, tris et libellés dans `model.ts` (testés par Vitest) ; les
-  composants affichent. Un rayon du Demi-disque est une valeur 0 → 100 ; seul le composant du disque parle en
-  coordonnées SVG.
+  composants affichent. Un rayon du Demi-disque est une valeur 0 → 100 ; seuls `model.ts` et `amphi-model.ts` du disque
+  parlent en coordonnées SVG.
 - **Pas d'élément construit à la main** : ni `document.createElement`, ni `createRoot(`, ni `new DOMParser` hors des
   exceptions nommées de `scripts/source-allowlist.mjs` (`DOM_BUILD`, chacune avec sa raison) : la racine de l'app
   (`main.tsx`), les effets (`fx/`), les vols de cartes et de jetons, la copie de secours, les canvas (image allégée,
@@ -532,7 +536,7 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
 **Ajouter un composant à la bibliothèque** : un fichier PascalCase dans sa couche de `design/` (`primitives/`,
 `composites/` ou `game/` : il n'importe que les couches au-dessus), sa feuille à côté (ajoutée à `app/styles.ts` avec
 les autres feuilles de `design/`, sur les jetons, aucune valeur en dur), le commentaire en tête (à quoi il sert, ses
-props, ses propriétés CSS, ses classes historiques) ; son export dans `design/index.ts` (avec ses types) ; ses racines
+props, ses propriétés CSS, ses classes) ; son export dans `design/index.ts` (avec ses types) ; ses racines
 protégées d'elles-mêmes (lues dans sa feuille par `scripts/library-rules.mjs`) ; sa section du kit, `app/kit/<couche>/<Nom>.tsx`
 (`title`, `order`, sa démonstration en `default` : variantes, tailles, états, données statiques), et ses tests dans
 `design/` (balisage par `renderToStaticMarkup` ; comportement — clavier, Échap, clic dehors, temps — avec Testing

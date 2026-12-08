@@ -6,7 +6,7 @@ import { joinFromList } from '../room.mjs';
 
 async function enter(p, name, key) {
   const { page, frame } = await p.open();
-  const welcome = frame.locator('.room-card.welcome');
+  const welcome = frame.locator('.page-card.welcome');
   await welcome.waitFor();
   const code = (await welcome.locator('.code-text').textContent()).trim();
   check(

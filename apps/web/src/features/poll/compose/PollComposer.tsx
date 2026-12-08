@@ -13,7 +13,7 @@ import { Poll } from '@slopesque/engines';
 import { activeIds } from '@slopesque/shared';
 import { useServerNow } from '../../../app/hooks';
 import { request } from '../../../app/net';
-import { Button, Note, ScrollArea, StageHead, StageLayout } from '../../../design';
+import { Button, Note, ScrollArea, StageActions, StageHead, StageLayout } from '../../../design';
 import { emptyDraft, onlineCount, type Draft } from '../model';
 import { PollCompose } from '../PollCompose';
 import { canSend, postBody, summary, type SendSettings } from './send';
@@ -75,7 +75,7 @@ export function PollComposer({
       }
       areaProps={{ onDragOver: refuse, onDrop: e => e.preventDefault() }}
       actions={
-        <div className="actions">
+        <StageActions>
           <Button
             size="big"
             icon="send"
@@ -89,7 +89,7 @@ export function PollComposer({
           <Note align="center" size="inherit" className="poll-composer-summary">
             {`${summary(settings, min)} · ton brouillon reste ici tant que l'application est ouverte.`}
           </Note>
-        </div>
+        </StageActions>
       }
     >
       <ScrollArea className="poll-composer-body" viewClassName="poll-composer-form">

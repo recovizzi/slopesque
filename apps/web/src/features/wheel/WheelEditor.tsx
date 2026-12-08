@@ -20,8 +20,9 @@ export function WheelEditor({ items, onChange }: { items: WheelItem[]; onChange:
       <List as="ol" variant="bare" className="wheel-items">
         {items.map((it, i) => (
           <li key={i} style={cssVars({ c: itemColor(i) })}>
-            <span className="swatch" />
+            <span className="wheel-swatch" />
             <TextInput
+              className="wheel-input"
               data-wh="label"
               data-i={i}
               value={it.label}
@@ -32,7 +33,7 @@ export function WheelEditor({ items, onChange }: { items: WheelItem[]; onChange:
               onChange={e => set(i, { label: e.target.value })}
             />
             <TextInput
-              className={cls('weight', Number.isNaN(Wheel.weightOf(it.weight)) && 'is-bad')}
+              className={cls('wheel-input wheel-weight', Number.isNaN(Wheel.weightOf(it.weight)) && 'is-bad')}
               data-wh="weight"
               data-i={i}
               value={it.weight}
@@ -43,7 +44,7 @@ export function WheelEditor({ items, onChange }: { items: WheelItem[]; onChange:
               aria-label={`Poids de la proposition ${i + 1}`}
               onChange={e => set(i, { weight: e.target.value })}
             />
-            <span className="share" data-share={i}>{`${pct(sh[i])} %`}</span>
+            <span className="wheel-share" data-share={i}>{`${pct(sh[i])} %`}</span>
             {items.length > Wheel.MIN_ITEMS ? (
               <IconButton
                 icon="close"

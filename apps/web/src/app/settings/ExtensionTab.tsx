@@ -5,12 +5,12 @@ import { isInsecureUrl, versionBelow } from '@slopesque/shared';
 import { connect } from '../net';
 import { useStore } from '../store';
 import { EXT_VERSION } from '../version';
-import { Badge, Button, Checkbox, Field, Note, Select, TextInput } from '../../design';
+import { Badge, Button, Checkbox, Field, Note, Select, Stack, TextInput } from '../../design';
 import * as X from '../../lib/ext';
 import type { Device } from '../../lib/device';
 import type { NotifyMode } from '../../lib/unread';
 import { RoomList } from '../../features/rooms/RoomList';
-import { ServerField } from '../../features/rooms/ServerField';
+import { ServerField } from '../../features/account/ServerField';
 import { SoundSettings } from '../../features/sound/SoundSettings';
 
 export function ExtensionTab() {
@@ -122,8 +122,8 @@ function ExtensionOptions() {
           {keys ? '' : " (le navigateur ne l'a pas attribué : un autre l'utilise déjà)"}.
         </Note>
         {X.canEditShortcut() ? (
-          <form
-            className="row"
+          <Stack
+            as="form"
             onSubmit={e => {
               e.preventDefault();
               void change();
@@ -133,7 +133,7 @@ function ExtensionOptions() {
             <Button size="sm" className="shortcut-change" type="submit">
               Changer
             </Button>
-          </form>
+          </Stack>
         ) : (
           <>
             <Button variant="ghost" size="sm" className="shortcut-change" onClick={() => X.openShortcutsPage()}>

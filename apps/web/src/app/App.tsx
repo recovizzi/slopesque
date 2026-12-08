@@ -129,6 +129,7 @@ export function App() {
         <LeftDrawer
           tab={leftTab}
           onTab={setLeftTab}
+          open={leftOpen}
           onClose={() => setLeftOpen(false)}
           blocked={blocked}
           unread={unread.tab}

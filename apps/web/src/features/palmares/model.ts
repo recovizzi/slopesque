@@ -2,27 +2,26 @@
 // of the scores doesn't touch it), to compare players over time: games played, won, win rate, and what makes sense
 // for each game (perfects, présidences, prises…), over a period, sorted by the measure chosen. Pure: the counting
 // and its words; Palmares.tsx shows them. See openspec/changes/define-game-concept/specs/leaderboard/spec.md.
-import type { Tdc } from '@slopesque/engines';
-import { ACTIVITY_NAMES, CARD_GAME_NAMES } from '@slopesque/shared';
-type Role = Tdc.Role;
+import { ACTIVITY_NAMES, CARD_GAME_NAMES, type PalmaresEvent, type RoomState } from '@slopesque/shared';
 
 export type StatGame = 'disk' | 'tdc' | 'tarot' | 'holdem' | 'coinche';
-/** One player's result in one round / deal (the room keeps them; the name and colour as they were). */
-export interface StatEvent {
-  at: number;
-  game: StatGame;
-  id: string;
-  name: string;
-  color: string;
-  won: boolean;
-  pts?: number; // disk: points of the round; tarot: the mark
-  perfect?: boolean; // disk
-  role?: Role; // tdc
-  taker?: boolean; // tarot: took
-  partner?: boolean; // tarot at 5: was called
-  place?: number; // holdem: the place in the game…
-  of?: number; // … of so many seats
-  humans?: number; // the players who took part (robots aside): under 2, it counts only as played
+/** One player's result in one round / deal (the room keeps them; the name and colour as they were): the server's event, its colour drawn from the hue. */
+export type StatEvent = Omit<PalmaresEvent, 'hue' | 'account'> & { color: string };
+
+/** What changes in the room when a round or a deal is over (the Palmarès is asked again): one key to compare. */
+export function palmaresTick({ disk, cards }: Pick<RoomState, 'disk' | 'cards'>): string {
+  const { tdc, tarot, holdem, coinche } = cards;
+  return [
+    disk.round,
+    disk.phase,
+    tdc?.round,
+    tdc?.turn === null,
+    tarot?.deal,
+    tarot?.phase === 'done',
+    holdem?.over,
+    coinche?.deal,
+    coinche?.phase === 'done',
+  ].join(':');
 }
 
 export const GAMES: Record<StatGame | 'all', { name: string; unit: string; win: string }> = {

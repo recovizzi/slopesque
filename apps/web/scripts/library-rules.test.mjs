@@ -55,6 +55,40 @@ describe("the library's guardrails measured", () => {
     expect(Object.keys(m.lists.RESTYLE)).toEqual(['features/x/x.css']);
     expect(Object.keys(m.lists.RESTYLE['features/x/x.css'])).toEqual(['.modal-body', '.x .btn.sm']);
   });
+  it('counts the shell as a stylesheet of its own, and leaves the ?kit page and state classes out', () => {
+    const m = measure({
+      ...DESIGN,
+      'app/shell.css': '.shell-thing { top: 0 }',
+      'app/kit/kit.css': '.kit-only { top: 0 }',
+      'features/a/a.css': '.a-box.is-over { top: 0 }',
+      'features/b/B.tsx': 'const x = <i className="shell-thing kit-only is-over" />;',
+    });
+    expect(Object.keys(m.lists.CROSS_FEATURE)).toEqual(['features/b/B.tsx']);
+    expect(Object.keys(m.lists.CROSS_FEATURE['features/b/B.tsx'])).toEqual(['shell-thing']);
+  });
+  it('finds a control styled by an element selector, and an !important', () => {
+    const m = measure({
+      ...DESIGN,
+      'features/x/x.css':
+        ".x input { top: 0 }\n.x select:hover { top: 0 }\nbutton.mine { top: 0 }\n.x input[type='range'] { top: 0 }\n.y { color: red !important }",
+    });
+    expect(Object.keys(m.lists.RESTYLE['features/x/x.css'])).toEqual([
+      '.x input',
+      '.x select:hover',
+      ".x input[type='range']",
+      '.y { color: red !important }',
+    ]);
+  });
+  it('finds a dropped file read by hand outside design/ and the kit', () => {
+    const m = measure({
+      ...DESIGN,
+      'features/x/X.tsx': "const f = e.dataTransfer.files; if (!e.dataTransfer.types.includes('Files')) return;",
+      'design/composites/D.tsx': 'const f = e.dataTransfer.files;',
+      'app/kit/K.tsx': 'const f = e.dataTransfer.files;',
+    });
+    expect(Object.keys(m.lists.RAW_DROP)).toEqual(['features/x/X.tsx']);
+    expect(m.lists.RAW_DROP['features/x/X.tsx']['']).toHaveLength(2);
+  });
   it('finds a class styled only by another feature', () => {
     const m = measure({
       ...DESIGN,

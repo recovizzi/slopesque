@@ -5,12 +5,6 @@
   --wheel-pct-size: 7.5px;
 }
 .wheel-box {
-  display: none;
-}
-.activity-wheel .disk-box {
-  display: none;
-}
-.activity-wheel .wheel-box {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -44,7 +38,7 @@
 }
 @container (min-width: 400px) {
   /* width only: the layout must not change between the phases (the actions' height does) */
-  .activity-wheel .wheel-box {
+  .wheel-box {
     flex-direction: row;
     justify-content: center;
     gap: var(--space-8);
@@ -69,36 +63,36 @@
   stroke-width: 2.2;
   pointer-events: none;
 }
-.sector path,
-.sector circle {
+.wheel-sector path,
+.wheel-sector circle {
   fill: var(--c);
   stroke: var(--disk-fill);
   stroke-width: 1.2;
   stroke-linejoin: round;
 }
-.sector {
+.wheel-sector {
   transition: opacity 0.4s;
 }
-.sector-label,
-.sector-pct {
+.wheel-sector-label,
+.wheel-sector-pct {
   fill: var(--ink);
   text-anchor: middle;
   dominant-baseline: middle;
   pointer-events: none;
 }
-.sector-label {
+.wheel-sector-label {
   font-size: var(--wheel-label-size);
   font-weight: 700;
 }
-.sector-pct {
+.wheel-sector-pct {
   font-size: var(--wheel-pct-size);
   opacity: 0.7;
 }
-.wheel.has-winner .sector:not(.is-winner) {
+.wheel.has-winner .wheel-sector:not(.is-winner) {
   opacity: 0.3;
 }
-.sector.is-winner path,
-.sector.is-winner circle {
+.wheel-sector.is-winner path,
+.wheel-sector.is-winner circle {
   stroke: var(--text);
   stroke-width: 2;
 }
@@ -107,15 +101,15 @@
   stroke-width: 4;
   stroke-linecap: round;
 }
-.wheel-needle .needle-tip {
+.wheel-needle .wheel-needle-tip {
   fill: var(--text);
 }
-.wheel-needle .hub {
+.wheel-needle .wheel-hub {
   fill: var(--text);
   stroke: var(--surface);
   stroke-width: 2;
 }
-.swatch {
+.wheel-swatch {
   width: 12px;
   height: 12px;
   border-radius: var(--radius-xs);
@@ -153,20 +147,20 @@
 .wheel-items {
   --list-gap: var(--space-2);
 }
-.wheel-items input {
+.wheel-input {
   min-width: 0;
   padding: var(--space-3);
 }
 .wheel-items .icon-btn.sm {
   width: 22px;
 }
-.wheel-items .weight {
+.wheel-items .wheel-weight {
   text-align: right;
 }
-.wheel-items .weight.is-bad {
+.wheel-items .wheel-weight.is-bad {
   border-color: var(--danger);
 }
-.share {
+.wheel-share {
   font-size: var(--text-sm);
   font-weight: 700;
   text-align: right;
@@ -184,16 +178,16 @@
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
 }
-.wheel-legend li.win {
+.wheel-legend li.wheel-win {
   background: color-mix(in srgb, var(--c) 32%, transparent);
 }
-.legend-label {
+.wheel-legend-label {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 600;
 }
-.legend-label.is-empty {
+.wheel-legend-label.is-empty {
   color: var(--muted);
   font-style: italic;
   font-weight: 400;

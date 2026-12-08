@@ -91,7 +91,7 @@ describe('ImageGrid', () => {
         onPick={onPick}
       />,
     );
-    expect(document.querySelector('.sticker-grid.has-caption')).toBeTruthy();
+    expect(document.querySelector('.image-grid.has-caption')).toBeTruthy();
     expect([...document.querySelectorAll('.image-grid-caption')].map(c => c.textContent)).toEqual(['a', 'b']);
     expect(document.querySelectorAll('.image-grid-badge')).toHaveLength(1);
     expect(screen.getByAltText(':b:')).toBeTruthy();

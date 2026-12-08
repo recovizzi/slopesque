@@ -6,6 +6,7 @@ import {
   domBuildProblems,
   effectEventProblems,
   htmlProblems,
+  reducedMotionProblems,
   styleListProblems,
   tsSourceProblems,
 } from './source-checks.mjs';
@@ -182,6 +183,19 @@ describe('the library barrel', () => {
     expect(p).toHaveLength(3);
     expect(p[0]).toMatch(/^features\/x\/A\.tsx:2: imports inside design\//);
     expect(p[2]).toMatch(/^lib\/t\.test\.tsx:1: /);
+  });
+});
+
+describe('reduced motion', () => {
+  it('refuses a copy of the media query outside lib/motion.ts, a test aside', () => {
+    const p = run(reducedMotionProblems, {
+      'lib/motion.ts': "matchMedia('(prefers-reduced-motion: reduce)')",
+      'fx/a.ts': "const r = () => matchMedia('(prefers-reduced-motion: reduce)').matches;",
+      'fx/a.test.ts': "matchMedia('(prefers-reduced-motion: reduce)')",
+      'features/b.tsx': "// matchMedia('(prefers-reduced-motion: reduce)')\nconst c = reducedMotion();",
+    });
+    expect(p).toHaveLength(1);
+    expect(p[0]).toMatch(/^fx\/a\.ts:1: /);
   });
 });
 

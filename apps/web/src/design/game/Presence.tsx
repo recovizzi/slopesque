@@ -8,7 +8,7 @@
 //   since     when the absence started (MemberView.awaySince, ms); null shows nothing
 //   host      the player is the host (the tooltip's hint)
 // The other attributes go to the <span>. CSS custom property: --presence-gone (a token: the colour from 5 min on).
-// Class: .presence (read by the e2e), .away / .gone. Sheet: presence.css. Moved from the chat (PresenceIcon).
+// Class: .presence (read by the e2e), .away / .gone. Sheet: presence.css.
 import type { Presence as PresenceState } from '@slopesque/shared';
 import type { ComponentProps } from 'react';
 import { formatAway } from '../../lib/away';

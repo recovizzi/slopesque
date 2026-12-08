@@ -59,17 +59,17 @@ export function Wheel({ items, winner, spin, skew }: WheelProps) {
         {sectors(items).map(s => (
           <g
             key={s.i}
-            className={cls('sector', s.i === winner && 'is-winner')}
+            className={cls('wheel-sector', s.i === winner && 'is-winner')}
             style={cssVars({ c: itemColor(s.i) })}
             data-i={s.i}
           >
             {s.path ? <path d={s.path} /> : <circle cx={C} cy={C} r={R} />}
             {s.label && (
               <>
-                <text x={s.label.x} y={s.label.y} className="sector-label">
+                <text x={s.label.x} y={s.label.y} className="wheel-sector-label">
                   {s.label.text}
                 </text>
-                <text x={s.label.x} y={s.label.pctY} className="sector-pct">
+                <text x={s.label.x} y={s.label.pctY} className="wheel-sector-pct">
                   {s.label.pct}
                 </text>
               </>
@@ -80,8 +80,8 @@ export function Wheel({ items, winner, spin, skew }: WheelProps) {
       <circle cx={C} cy={C} r={R} className="wheel-rim" />
       <g ref={needle} className="wheel-needle">
         <line x1={C} y1={C} x2={C} y2={C - NEEDLE} />
-        <path d={needleTip()} className="needle-tip" />
-        <circle cx={C} cy={C} r={7} className="hub" />
+        <path d={needleTip()} className="wheel-needle-tip" />
+        <circle cx={C} cy={C} r={7} className="wheel-hub" />
       </g>
     </svg>
   );

@@ -1,8 +1,9 @@
-// The library's guardrails of check-source.mjs (openspec refactor-architecture, decision 18, tasks 9.3 and 9.18), each
+// The library's guardrails of check-source.mjs (openspec refactor-architecture, decision 18), each
 // one measured here as { key (a file, or an export of design/): { detail (a selector, a class, a declaration; '' for
 // none): its places } }; library-check.mjs fails on each one that is not a named exception of source-allowlist.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
+import { nativeDialogs, rawDrops, styleCasts } from './library-calls.mjs';
 import { classWords, cssRules, lineOf, stripTs } from './source-scan.mjs';
 /** The classes of a piece's content, set by its user (`<p className="modal-text">` in a Modal): restyled never, set freely. */
 const USER_SET = new Set(['modal-text', 'modal-list', 'danger-text']);
@@ -24,7 +25,9 @@ export function libraryClasses(sheets) {
 
 const add = (found, key, at, detail = '') => ((found[key] ??= {})[detail] ??= []).push(at);
 
-// ---- no restyling of a library root class outside design/ (its props, or its documented custom properties)
+// ---- no restyling of a library root class outside design/ (its props, or its documented custom properties), nor of the
+// controls it draws by an element selector (`.x input`), nor an `!important`
+const CONTROL_ELEMENT = /(?:^|[\s>+~])(?:input|select|textarea|button)(?:\[[^\]]*\]|:[\w-]+(?:\([^)]*\))?)*$/;
 function restyles(sheets, roots) {
   const found = {};
   for (const [f, text] of sheets) {
@@ -33,15 +36,28 @@ function restyles(sheets, roots) {
       for (const s of r.selectors) {
         const root = [...s.matchAll(/\.([\w-]+)/g)].map(m => m[1]).find(c => roots.has(c));
         if (root) add(found, f, `${f}:${r.line}: « ${s} » styles the library's .${root}`, s);
+        else if (CONTROL_ELEMENT.test(s))
+          add(found, f, `${f}:${r.line}: « ${s} » styles a control the library draws (an element selector)`, s);
       }
+    for (const r of cssRules(text))
+      for (const [prop, value] of r.decls)
+        if (/!important/.test(value))
+          add(
+            found,
+            f,
+            `${f}:${r.line}: « ${prop}: ${value} » forces a value over a piece's or a rule's own`,
+            `${r.sel} { ${prop}: ${value} }`,
+          );
   }
   return found;
 }
 
-// ---- no class of another feature: a class set in features/<x>/ is styled by features/<x>/, design/ or app/. The card
+// ---- no class of another feature: a class set in features/<x>/ is styled by features/<x>/ or design/. The card
 // games are the exception: features/cards/ holds the common table and one folder per game, each its own area, and a
 // game may use the common table's classes too (the folders are read, no game is named here).
 const SPLIT = 'cards';
+const STATE = /^is-/; // a state modifier (`is-over`): scoped by the class it is compounded with, shared by name
+
 function areaOf(files) {
   const games = new Set(files.map(f => new RegExp(`^features/${SPLIT}/([^/]+)/`).exec(f)?.[1]).filter(Boolean));
   return f => {
@@ -53,22 +69,24 @@ function areaOf(files) {
 function crossFeature(sheets, sources, files) {
   const area = areaOf(files);
   const owners = new Map(); // class → { area → first sheet:line }
-  for (const [f, text] of sheets)
+  for (const [f, text] of sheets) {
+    if (f.startsWith('app/kit/')) continue; // the ?kit page's own classes: a dev page, not an owner
     for (const r of cssRules(text))
       for (const m of r.sel.matchAll(/\.([\w-]+)/g)) {
         const o = owners.get(m[1]) ?? new Map();
         if (!o.has(area(f))) o.set(area(f), `${f}:${r.line}`);
         owners.set(m[1], o);
       }
+  }
   const found = {};
   for (const [f, code] of sources) {
     if (!f.startsWith('features/') || !f.endsWith('.tsx')) continue;
     const mine = area(f),
       seen = new Set();
-    const allowed = new Set([mine, 'design', 'app', mine.split('/')[0]]);
+    const allowed = new Set([mine, 'design', mine.split('/')[0]]);
     for (const { w, i } of classWords(code)) {
       const o = owners.get(w);
-      if (seen.has(w) || !o || [...o.keys()].some(a => allowed.has(a))) continue;
+      if (STATE.test(w) || seen.has(w) || !o || [...o.keys()].some(a => allowed.has(a))) continue;
       seen.add(w);
       add(found, f, `${f}:${lineOf(code, i)}: class « ${w} » is styled by another feature (${[...o.values()][0]})`, w);
     }
@@ -206,30 +224,6 @@ function untried(sources) {
   return { kitless, testless };
 }
 
-// ---- no confirm( / alert( / prompt( of the browser (a window of the library), and `as CSSProperties` only in design/
-function nativeDialogs(sources) {
-  const found = {};
-  for (const [f, raw] of sources) {
-    if (!/\.tsx?$/.test(f) || /\.test\.tsx?$/.test(f)) continue;
-    const code = stripTs(raw);
-    for (const m of code.matchAll(/(?<![\w$.])(?:window\.)?(confirm|alert|prompt)\s*\(/g)) {
-      if (new RegExp(`(?:\\bfunction\\s+|\\b(?:const|let|var)\\s+|,\\s*)${m[1]}\\s*(?:=[^=]|\\()`).test(code)) continue;
-      add(found, f, `${f}:${lineOf(code, m.index)}: « ${m[0]} » opens the browser's own window`);
-    }
-  }
-  return found;
-}
-function styleCasts(sources) {
-  const found = {};
-  for (const [f, raw] of sources) {
-    if (!/\.tsx?$/.test(f) || /\.test\.tsx?$/.test(f) || f.startsWith('design/')) continue;
-    const code = stripTs(raw);
-    for (const m of code.matchAll(/\bas\s+(?:React\.)?CSSProperties\b/g))
-      add(found, f, `${f}:${lineOf(code, m.index)}: « ${m[0]} »`);
-  }
-  return found;
-}
-
 // ---- duplicated declaration blocks: the same 4 declarations or more (a whole block) in two stylesheets or more
 function duplicates(sheets) {
   const blocks = new Map(); // the declarations, sorted → the rules that hold exactly them
@@ -274,6 +268,7 @@ export function measures(src, files) {
       UNUSED: unused(sources),
       NATIVE_DIALOGS: nativeDialogs(sources),
       STYLE_CASTS: styleCasts(sources),
+      RAW_DROP: rawDrops(sources),
       DUPLICATE_BLOCKS: duplicates(sheets),
     },
   };

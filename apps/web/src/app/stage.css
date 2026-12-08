@@ -1,26 +1,9 @@
 /* The shell's stage (<main class="stage">, app/Stage.tsx): the size container named `stage` that the activities lay
-   out in (design/game/stage.css: StageLayout, StageHead). Then the helpers two activities use: the actions' column
-   (the Roulette, the Sondage's composer), the word (the Demi-disque, the Roulette) and its field. */
+   out in (design/game/stage.css: StageLayout, StageHead). */
 .stage-scroll {
   flex: 1; /* a ScrollArea: .stage is its view */
 }
 .stage {
   position: relative;
   container: stage / size;
-}
-.actions {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-4);
-  width: min(100%, 440px);
-}
-.word-input {
-  flex: 1;
-  min-width: 0;
-  font-size: var(--text-lg) !important;
-}
-.word {
-  font-size: var(--text-2xl);
-  font-weight: 700;
 }

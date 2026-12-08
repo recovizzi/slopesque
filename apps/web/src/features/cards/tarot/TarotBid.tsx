@@ -7,7 +7,7 @@
 // it without a game). Spec: openspec refactor-architecture, card-games « Barre d'enchères du Tarot ».
 import { Tarot as TA } from '@slopesque/engines';
 import { Button } from '../../../design';
-import { reduced } from '../cards-anim';
+import { reducedMotion } from '../../../lib/motion';
 import { ChipFace } from '../Chip';
 import { ChoiceCard, ChoiceHand } from '../ChoiceCard';
 import { useKeyed } from '../Hand';
@@ -155,7 +155,7 @@ export function TarotBidBar({
   const [playing, setPlaying] = useKeyed<Contract | null>(`${t.deal}:${t.turn}`, null),
     b = bidding(t, me, name);
   const say = (bid: Bid) => {
-    if (bid === 'pass' || reduced()) return act.send('tarot:bid', { bid });
+    if (bid === 'pass' || reducedMotion()) return act.send('tarot:bid', { bid });
     setPlaying(bid);
     setTimeout(() => act.send('tarot:bid', { bid }), PLAY_MS);
     setTimeout(() => setPlaying(null), PLAY_MS + 2000); // refused (the turn still mine): the cards back in play

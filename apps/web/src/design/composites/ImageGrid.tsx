@@ -1,12 +1,12 @@
-// A grid of pictures to pick one from (`.sticker-grid`, each a `.sticker-item` button): the room's stickers, in the
+// A grid of pictures to pick one from (`.image-grid`, each a `.image-grid-item` button): the room's stickers, in the
 // chat's sticker panel and under a Poll's choice, and the room's library in the Stickers et emoji app. Props: `items`
 // ({ id, src, w, h, animated }: an animated one has the « GIF » badge, `.image-grid-badge`), `alt` and `title` (each
 // picture's and each button's: a text, or one per item), `caption(item)` (a line under the picture: an emoji's name,
 // `.image-grid-caption`), `onPick(item)`, `itemProps(item)` (the e2e's `data-*` on each button), `onRemove(item)` (a
-// round ✕ on a picture's corner while it is hovered or focused, `.sticker-del`) with `removeLabel` and `removeTitle`,
+// round ✕ on a picture's corner while it is hovered or focused, `.image-grid-del`) with `removeLabel` and `removeTitle`,
 // `className` (placement). CSS custom properties, on the user's own class: --grid-min (a tile's least width, 60px),
-// --grid-pic (a picture's largest side in its tile, the whole tile). Historical classes, kept: `.sticker-grid`,
-// `.sticker-item`, `.sticker-del`. Sheet: image-grid.css.
+// --grid-pic (a picture's largest side in its tile, the whole tile). Classes: `.image-grid`,
+// `.image-grid-item`, `.image-grid-del`. Sheet: image-grid.css.
 import type { ReactNode } from 'react';
 import { cls } from '../cls';
 import { Icon } from '../primitives/Icon';
@@ -47,11 +47,11 @@ export function ImageGrid<T extends ImageGridItem>({
 }: ImageGridProps<T>) {
   const text = (v: string | ((item: T) => string), item: T) => (typeof v === 'string' ? v : v(item));
   return (
-    <ul className={cls('sticker-grid', caption && 'has-caption', className)}>
+    <ul className={cls('image-grid', caption && 'has-caption', className)}>
       {items.map(item => (
         <li key={item.id}>
           <Pressable
-            className="sticker-item"
+            className="image-grid-item"
             {...itemProps?.(item)}
             title={text(title, item)}
             onClick={() => onPick(item)}
@@ -66,7 +66,7 @@ export function ImageGrid<T extends ImageGridItem>({
           </Pressable>
           {onRemove && (
             <Pressable
-              className="sticker-del"
+              className="image-grid-del"
               title={removeTitle ?? removeLabel}
               aria-label={removeLabel}
               onClick={() => onRemove(item)}

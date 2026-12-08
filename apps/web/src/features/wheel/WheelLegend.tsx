@@ -10,9 +10,9 @@ export function WheelLegend({ items, winner = null }: { items: WheelItem[]; winn
   return (
     <List as="ol" variant="bare" className="wheel-legend">
       {items.map((it, i) => (
-        <li key={i} className={i === winner ? 'win' : undefined} style={cssVars({ c: itemColor(i) })}>
-          <span className="swatch" />
-          <span className={cls('legend-label', !it.label.trim() && 'is-empty')}>
+        <li key={i} className={i === winner ? 'wheel-win' : undefined} style={cssVars({ c: itemColor(i) })}>
+          <span className="wheel-swatch" />
+          <span className={cls('wheel-legend-label', !it.label.trim() && 'is-empty')}>
             {i === winner && <Crown label="Gagnant" className="wheel-crown" />}
             {itemName(it, i)}
           </span>

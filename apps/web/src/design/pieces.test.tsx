@@ -6,7 +6,20 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { describe, expect, test, vi } from 'vitest';
-import { Dot, Drawer, DrawerBody, HoverTip, ImageGrid, Presence, RichText, Select, Timestamp, Who } from '.';
+import {
+  Dot,
+  Drawer,
+  DrawerBody,
+  DrawerHeading,
+  HoverTip,
+  ImageGrid,
+  Presence,
+  RichText,
+  Select,
+  Timestamp,
+  VisuallyHidden,
+  Who,
+} from '.';
 
 describe('markup', () => {
   test('Dot: its colour and size', () => {
@@ -30,15 +43,21 @@ describe('markup', () => {
     expect(out).toContain('😂');
   });
   test('Drawer: the left one alone, the right one after its backdrop; DrawerBody', () => {
-    expect(html(<Drawer side="left">x</Drawer>)).toBe('<aside class="drawer drawer-left">x</aside>');
     expect(
       html(
-        <Drawer side="right">
+        <Drawer side="left" open={false}>
+          x
+        </Drawer>,
+      ),
+    ).toBe('<aside class="drawer drawer-left">x</aside>');
+    expect(
+      html(
+        <Drawer side="right" open>
           <DrawerBody>y</DrawerBody>
         </Drawer>,
       ),
     ).toBe(
-      '<div class="backdrop"></div><aside class="drawer drawer-right"><div class="scroll-area vertical"><div class="scroll-area-view drawer-body">y</div></div></aside>',
+      '<div class="backdrop is-open"></div><aside class="drawer drawer-right is-open"><div class="scroll-area vertical"><div class="scroll-area-view drawer-body">y</div></div></aside>',
     );
   });
 });
@@ -62,9 +81,19 @@ describe('behaviour', () => {
     await userEvent.selectOptions(screen.getByLabelText('Jeu'), 'b');
     expect(onChange).toHaveBeenCalledWith('b');
   });
+  test('VisuallyHidden: a span for the screen readers, its attributes kept', () => {
+    expect(html(<VisuallyHidden aria-live="polite">Carte déplacée</VisuallyHidden>)).toBe(
+      '<span class="visually-hidden" aria-live="polite">Carte déplacée</span>',
+    );
+  });
+  test('DrawerHeading: a rule, then the title', () => {
+    expect(html(<DrawerHeading>Jeu</DrawerHeading>)).toBe(
+      '<hr class="drawer-rule"/><h3 class="drawer-heading">Jeu</h3>',
+    );
+  });
   test('Drawer: a click on the right one’s backdrop closes it', async () => {
     const onClose = vi.fn();
-    const { container } = render(<Drawer side="right" onClose={onClose} />);
+    const { container } = render(<Drawer side="right" open onClose={onClose} />);
     await userEvent.click(container.querySelector('.backdrop')!);
     expect(onClose).toHaveBeenCalledOnce();
   });
@@ -153,11 +182,11 @@ describe('behaviour', () => {
         removeTitle="Retirer du salon"
       />,
     );
-    expect(container.querySelector('ul.sticker-grid')?.children).toHaveLength(2);
+    expect(container.querySelector('ul.image-grid')?.children).toHaveLength(2);
     await userEvent.click(container.querySelector('[data-id="b"]')!);
     expect(onPick).toHaveBeenCalledWith(items[1]);
     const remove = screen.getAllByRole('button', { name: 'Retirer' });
-    expect(remove[0].className).toBe('sticker-del');
+    expect(remove[0].className).toBe('image-grid-del');
     expect(remove[0].title).toBe('Retirer du salon');
     await userEvent.click(remove[0]);
     expect(onRemove).toHaveBeenCalledWith(items[0]);
@@ -166,7 +195,7 @@ describe('behaviour', () => {
     const { container } = render(
       <ImageGrid items={[{ id: 'a', src: 'a.png' }]} alt="Sticker" title="Mettre" onPick={() => undefined} />,
     );
-    expect(container.querySelector('.sticker-del')).toBeNull();
-    expect(container.querySelector('.sticker-item img')?.getAttribute('alt')).toBe('Sticker');
+    expect(container.querySelector('.image-grid-del')).toBeNull();
+    expect(container.querySelector('.image-grid-item img')?.getAttribute('alt')).toBe('Sticker');
   });
 });

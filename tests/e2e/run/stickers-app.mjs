@@ -42,7 +42,7 @@ export async function stickersApp({ B, a, b }) {
       emoji0 >= 1 &&
       /^Stickers \d+\/60$/.test(await lib.getByRole('tab', { name: /^Stickers/ }).textContent()) &&
       /^Emoji \d+\/100$/.test(await lib.getByRole('tab', { name: /^Emoji/ }).textContent()) &&
-      (await lib.locator('.lib-grid .sticker-item').count()) === stickers0,
+      (await lib.locator('.lib-grid .image-grid-item').count()) === stickers0,
     'stickers app: two tabs with their counts and limits (Stickers n/60, Emoji n/100), the stickers’ grid',
   );
   await both(a, '46a-stickers-grid');

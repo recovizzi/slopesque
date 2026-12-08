@@ -101,3 +101,18 @@ test('a refused spin is said under the actions', async () => {
   await user.click(screen.getByRole('button', { name: 'Lancer la roue' }));
   expect(await screen.findByText('Il faut deux propositions.')).toBeTruthy();
 });
+
+test('a refused edit while building and a refused « Modifier la roue » are said under the actions', async () => {
+  const user = userEvent.setup();
+  net.request.mockResolvedValue({ ok: false, error: 'Roue refusée.' });
+  seat('hugo');
+  const { unmount } = render(<WheelStage />);
+  await user.type(screen.getAllByRole('textbox')[0]!, 'x');
+  expect(await screen.findByText('Roue refusée.')).toBeTruthy();
+  unmount();
+  net.request.mockResolvedValue({ ok: false, error: 'Plus de modification.' });
+  seat('hugo', { phase: 'result', spin: SPIN });
+  render(<WheelStage />);
+  await user.click(screen.getByRole('button', { name: 'Modifier la roue' }));
+  expect(await screen.findByText('Plus de modification.')).toBeTruthy();
+});

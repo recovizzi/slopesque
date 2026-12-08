@@ -1,4 +1,5 @@
-/* The page: box sizing, the panel's frame, form controls inherit the font, the plain elements (form, hr, .row). */
+/* The page: box sizing, form controls inherit the font, the plain elements (form, hr). The panel's frame (body.popup,
+   #app): app/shell.css. */
 * {
   box-sizing: border-box;
 }
@@ -12,16 +13,6 @@ body {
   color: var(--text);
   overflow: hidden;
 }
-body.popup {
-  width: 780px;
-  height: 600px;
-}
-#app {
-  height: 100%;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  grid-template-columns: minmax(0, 1fr); /* never wider than the panel: what overflows shrinks or scrolls inside */
-}
 button,
 input,
 select {
@@ -30,13 +21,6 @@ select {
 }
 svg {
   flex: none;
-}
-.spacer {
-  flex: 1;
-}
-.row {
-  display: flex;
-  gap: var(--space-4);
 }
 form {
   display: flex;
@@ -48,12 +32,4 @@ hr {
   border-top: 1px solid var(--border);
   margin: var(--space-2) 0;
   width: 100%;
-}
-hr.sep {
-  border-top-width: 2px;
-  margin: var(--space-3) 0;
-}
-.section {
-  margin: 0;
-  font-size: var(--text-md);
 }
