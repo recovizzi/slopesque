@@ -5,7 +5,7 @@
 // seat no player is behind (`hue` null) has the robots' grey avatar (its colour, `ROBOT_COLOR`), its initial kept.
 import { Children, type HTMLAttributes, type ReactNode } from 'react';
 import { Avatar, Badge, cls, cssVars, Icon, Pressable, type BadgeProps } from '../../design';
-import { seatCols, type Late, type Seated } from './model';
+import { seatCols, type Late, type Seated, type SeatLate } from './model';
 
 const BOT_TITLE = 'Un robot joue cette place';
 /** Something to show (not only null, false or empty lists). */
@@ -33,7 +33,7 @@ export const SeatLabel = ({ p }: { p: Pick<Seated, 'name' | 'bot'> }) => (
   </>
 );
 
-interface SeatPillProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+interface SeatPillProps extends Omit<HTMLAttributes<HTMLElement>, 'children'>, Partial<SeatLate> {
   p: Seated;
   /** A <div> when the pill is a part of the seat's place (the Hold'em: the pill, then the bet under it); a <span> in a
    *  button (a list's face: the Paquets de cartes' robots' names). */
@@ -44,8 +44,10 @@ interface SeatPillProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   side?: ReactNode;
   /** On the top-left corner. */
   mark?: ReactNode;
-  /** Floats under the pill (« Exclure ? »). */
+  /** Floats under the pill. */
   extra?: ReactNode;
+  /** Propose the kick of a late player (`lateSecs`: the red edge and « Exclure ? » under the pill). */
+  onKick?: () => void;
   /** In place of the name: its field (the robots' names of the Paquets de cartes app, edited on their pill). */
   name?: ReactNode;
 }
@@ -60,12 +62,16 @@ export function SeatPill({
   mark,
   extra,
   name,
+  lateSecs = null,
+  lateVote = false,
+  onKick,
   style,
   ...rest
 }: SeatPillProps) {
+  const late = lateSecs !== null;
   return (
     <Tag
-      className={cls('cg-seat', p.hue === null && 'is-robot', className)}
+      className={cls('cg-seat', p.hue === null && 'is-robot', className, late && 'is-late')}
       style={cssVars({ c: p.color }, style)}
       {...rest}
     >
@@ -89,6 +95,7 @@ export function SeatPill({
       </span>
       {filled(side) && <span className="seat-side">{side}</span>}
       {extra}
+      {late && onKick && <KickButton late={{ secs: lateSecs, vote: lateVote }} onKick={onKick} />}
     </Tag>
   );
 }

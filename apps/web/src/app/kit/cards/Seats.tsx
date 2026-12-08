@@ -41,12 +41,7 @@ export default function SeatsDemo() {
             sub={<State>a fini</State>}
             side={<Count n={0} />}
           />
-          <SeatPill
-            p={player('Zoé', 140)}
-            className="is-late"
-            side={<Count n={9} />}
-            extra={<KickButton late={{ secs: 34, vote: false }} onKick={none} />}
-          />
+          <SeatPill p={player('Zoé', 140)} side={<Count n={9} />} lateSecs={34} onKick={none} />
         </Seats>
         <Seats n={2}>
           <SeatPill

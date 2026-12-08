@@ -76,6 +76,20 @@ describe('a seat', () => {
     );
     expect(html(<KickButton late={null} onKick={() => {}} />)).toBe('');
   });
+  test('a late seat: the red edge and « Exclure ? » under its pill, or the vote running', () => {
+    const p = { name: 'Léa', color: 'red', hue: 222, bot: false, photo: null };
+    const late = html(<SeatPill p={p} className="is-turn" lateSecs={34} lateVote={false} onKick={() => {}} />);
+    expect(late).toMatch(/^<li class="cg-seat is-turn is-late"/);
+    expect(late).toMatch(
+      /<button type="button" class="seat-kick" data-action="kick"[^>]*>.*Exclure \?<\/button><\/li>$/,
+    );
+    expect(html(<SeatPill p={p} lateSecs={52} lateVote onKick={() => {}} />)).toContain(
+      '<span class="seat-kick is-vote">vote en cours</span></li>',
+    );
+    const onTime = html(<SeatPill p={p} lateSecs={null} lateVote={false} onKick={() => {}} />);
+    expect(onTime).not.toContain('is-late');
+    expect(onTime).not.toContain('seat-kick');
+  });
 });
 
 describe('sitting, watching, a card on the table', () => {

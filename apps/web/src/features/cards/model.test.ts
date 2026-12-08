@@ -6,6 +6,7 @@ import {
   handAngle,
   joinLabel,
   joinSeats,
+  lateOf,
   paidWho,
   plural,
   waitNote,
@@ -54,6 +55,15 @@ describe('seatWho', () => {
   });
   test('an unknown seat', () => expect(who('zz').name).toBe('?'));
   test("someone else's view: Léa by her name", () => expect(seatWho(seats, members, 'u2')('s1').name).toBe('Léa'));
+});
+
+describe('lateOf', () => {
+  test("the late seat's turn length and vote; every other seat: on time", () => {
+    const late = { seat: 's1', secs: 31, vote: true };
+    expect(lateOf(late, 's1')).toEqual({ lateSecs: 31, lateVote: true });
+    expect(lateOf(late, 's2')).toEqual({ lateSecs: null, lateVote: false });
+    expect(lateOf(null, 's1')).toEqual({ lateSecs: null, lateVote: false });
+  });
 });
 
 describe('paidWho', () => {

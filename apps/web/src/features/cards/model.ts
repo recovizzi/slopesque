@@ -81,6 +81,15 @@ export interface Late {
   vote: boolean;
 }
 
+/** A seat's share of `Late`, as plain values (a memoized seat compares them): its turn's length, or null. */
+export interface SeatLate {
+  lateSecs: number | null;
+  lateVote: boolean;
+}
+/** The lateness of the seat `id`: the red edge and « Exclure ? » on its pill (SeatPill), for any game. */
+export const lateOf = (late: Late | null, id: string): SeatLate =>
+  late?.seat === id ? { lateSecs: late.secs, lateVote: late.vote } : { lateSecs: null, lateVote: false };
+
 /** What a table can ask (CardsStage answers): an intent to the server (its refusal shown under the table), take a
  *  seat (a full table: said on the button), propose a kick, open the rules. */
 export interface TableActions {

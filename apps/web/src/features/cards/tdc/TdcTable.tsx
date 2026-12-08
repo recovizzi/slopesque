@@ -6,9 +6,18 @@ import { CARD_DIRECTIONS, CARD_GAME_NAMES } from '@slopesque/shared';
 import { memo } from 'react';
 import { Tdc as T } from '@slopesque/engines';
 import { cls } from '../../../design';
-import { seatsAround, type JoinSeats, type Late, type Seated, type TableActions, type WhoOf } from '../model';
+import {
+  lateOf,
+  seatsAround,
+  type JoinSeats,
+  type Late,
+  type Seated,
+  type SeatLate,
+  type TableActions,
+  type WhoOf,
+} from '../model';
 import { CardBack } from '../PlayingCard';
-import { KickButton, SeatPill, Seats, TableBadge } from '../SeatPill';
+import { SeatPill, Seats, TableBadge } from '../SeatPill';
 import { TableHead } from '../TableHead';
 import { pileText, seatState } from './model';
 import { TdcMe, TdcWatch } from './TdcMe';
@@ -64,8 +73,7 @@ export function TdcTable({ t, me, host, who, paid, late, seats, act }: TdcTableP
               passed={t.passed.includes(id)}
               out={t.out.includes(id)}
               role={t.roles[id]}
-              lateSecs={late?.seat === id ? late.secs : null}
-              lateVote={late?.seat === id && late.vote}
+              {...lateOf(late, id)}
               onKick={act.kick}
             />
           ))}
@@ -83,7 +91,7 @@ export function TdcTable({ t, me, host, who, paid, late, seats, act }: TdcTableP
   );
 }
 
-interface TdcSeatProps extends Seated {
+interface TdcSeatProps extends Seated, SeatLate {
   id: string;
   cards: number;
   turn: boolean;
@@ -91,8 +99,6 @@ interface TdcSeatProps extends Seated {
   passed: boolean;
   out: boolean;
   role: T.Role | undefined;
-  lateSecs: number | null;
-  lateVote: boolean;
   onKick: () => void;
 }
 
@@ -110,11 +116,10 @@ const TdcSeat = memo(function TdcSeat({
   onKick,
   ...p
 }: TdcSeatProps) {
-  const late = lateSecs !== null;
   return (
     <SeatPill
       p={p}
-      className={cls(turn && 'is-turn', late && 'is-late', passed && 'has-passed', out && 'is-out')}
+      className={cls(turn && 'is-turn', passed && 'has-passed', out && 'is-out')}
       data-seat={id}
       sub={
         (role || state) && (
@@ -130,7 +135,9 @@ const TdcSeat = memo(function TdcSeat({
           <b>{cards}</b>
         </span>
       }
-      extra={<KickButton late={late ? { secs: lateSecs, vote: lateVote } : null} onKick={onKick} />}
+      lateSecs={lateSecs}
+      lateVote={lateVote}
+      onKick={onKick}
     />
   );
 });

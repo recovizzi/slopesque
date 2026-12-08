@@ -4,9 +4,9 @@
 import { memo } from 'react';
 import { Coinche as CO } from '@slopesque/engines';
 import { cls } from '../../../design';
-import { sameProps, type Late, type Seated, type WhoOf } from '../model';
+import { lateOf, sameProps, type Late, type Seated, type SeatLate, type WhoOf } from '../model';
 import { CardBack } from '../PlayingCard';
-import { KickButton, SeatPill, Seats, TableBadge } from '../SeatPill';
+import { SeatPill, Seats, TableBadge } from '../SeatPill';
 import { TeamBadge, Word } from './CoincheCard';
 import { around, lastBy, lastWord, myTeam, pileTitle, seatTeam } from './model';
 
@@ -40,8 +40,7 @@ export function CoincheSeats({ g, me, who, late, wonView, onKick }: CoincheSeats
           belote={g.belote.by === s ? g.belote.said : 0}
           tricks={g.tricks[s]?.length ?? 0}
           last={lastBy(g) === s}
-          lateSecs={late?.seat === s ? late.secs : null}
-          lateVote={late?.seat === s && late.vote}
+          {...lateOf(late, s)}
           onKick={onKick}
         />
       ))}
@@ -49,7 +48,7 @@ export function CoincheSeats({ g, me, who, late, wonView, onKick }: CoincheSeats
   );
 }
 
-interface CoincheSeatProps extends Seated {
+interface CoincheSeatProps extends Seated, SeatLate {
   id: string;
   /** Its team: `us` / `them` (`t0` / `t1` watching), its word (« Partenaire »…), my partner. */
   side: string;
@@ -66,8 +65,6 @@ interface CoincheSeatProps extends Seated {
   tricks: number;
   /** It took the last trick. */
   last: boolean;
-  lateSecs: number | null;
-  lateVote: boolean;
   onKick: () => void;
 }
 
@@ -75,7 +72,6 @@ interface CoincheSeatProps extends Seated {
 const CoincheSeat = memo(function CoincheSeat(props: CoincheSeatProps) {
   const { id, side, word, partner, watching, turn, viewed, said, taker, belote, tricks, last } = props;
   const { lateSecs, lateVote, onKick, name, color, hue, bot, photo } = props;
-  const late = lateSecs !== null;
   const role = (
     <>
       {said ? <Word w={said} /> : taker && <TableBadge kind="president">Preneur</TableBadge>}
@@ -87,12 +83,14 @@ const CoincheSeat = memo(function CoincheSeat(props: CoincheSeatProps) {
   return (
     <SeatPill
       p={{ name, color, hue, bot, photo }}
-      className={cls('co-seat', `co-${side}`, turn && 'is-turn', late && 'is-late', viewed && 'is-viewed')}
+      className={cls('co-seat', `co-${side}`, turn && 'is-turn', viewed && 'is-viewed')}
       data-seat={id}
       title={`${name} · ${word}`}
       sub={sub}
       side={<TrickPile seat={id} count={tricks} last={last} />}
-      extra={<KickButton late={late ? { secs: lateSecs, vote: lateVote } : null} onKick={onKick} />}
+      lateSecs={lateSecs}
+      lateVote={lateVote}
+      onKick={onKick}
     />
   );
 }, sameProps);
