@@ -214,10 +214,3 @@ test('bookmarks survive the app closing, by hand or after a week; the last addre
   expect(screen.getByRole('group', { name: 'Tes signets' }).textContent).toBe('jeux.example');
   r.unmount();
 });
-
-test('bookmarks left in the app memory by an earlier version are moved once', () => {
-  localStorage.setItem('slp-app:web|http://s|me|*|bookmarks', JSON.stringify(['https://vieux.example/']));
-  render(<BrowserApp />);
-  expect(screen.getByRole('group', { name: 'Tes signets' }).textContent).toBe('vieux.example');
-  expect(JSON.parse(localStorage.getItem('slp-bookmarks:http://s|me') ?? 'null')).toEqual(['https://vieux.example/']);
-});

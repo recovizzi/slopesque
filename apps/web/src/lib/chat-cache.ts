@@ -3,7 +3,7 @@
 // refresh of the last ones). What was loaded is never dropped while the panel lives; the device keeps the 300 last.
 // Kept under the protocol's version (openspec: update-protocol-v2): a chat another version wrote may have another shape,
 // so it is never read, and dropped from the device.
-import { gifRefOf, PROTOCOL_VERSION, RETENTION, type ChatPage, type MessageView } from '@slopesque/shared';
+import { PROTOCOL_VERSION, RETENTION, type ChatPage, type MessageView } from '@slopesque/shared';
 
 const KEEP = 300;
 const ANY = 'slp-chat:',
@@ -58,29 +58,12 @@ export function loadChat(server: string, room: string, me: string): ChatPage | n
     if (!raw) return null;
     const c = JSON.parse(raw) as ChatPage,
       limit = Date.now() - RETENTION.messages;
-    const messages = c.messages.filter(m => m.at > limit).map(kept); // the server deleted these (30 days)
+    const messages = c.messages.filter(m => m.at > limit); // the server deleted these (30 days)
     return messages.length ? { ...c, messages, since: null } : null; // kept whole (never a `since`)
   } catch {
     return null;
   }
 }
-
-/** A message kept before its picture had `full`, `animated` and `frames`, its GIF `original` (openspec
- *  update-image-formats, add-image-viewer): null, animated for a GIF only, its pictures unknown (0: a GIF; else the
- *  least it may have — the server counts them at a download). */
-const kept = (m: MessageView): MessageView =>
-  m.media
-    ? {
-        ...m,
-        media: {
-          ...m.media,
-          full: m.media.full ?? null,
-          animated: m.media.animated ?? m.media.kind === 'gif',
-          frames: m.media.frames ?? (m.media.kind === 'gif' ? 0 : m.media.animated ? 2 : 1),
-          gif: m.media.gif && gifRefOf(m.media.gif),
-        },
-      }
-    : m;
 
 export function saveChat(server: string, room: string, me: string, c: ChatPage) {
   const messages: MessageView[] = c.messages.slice(-KEEP);
