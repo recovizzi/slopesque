@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Slopesque : jeux entre amis (chat, Demi-disque, sondages, roulette, cartes) dans un panneau flottant",
+  "description": "Slopesque : jeux et applications entre amis dans un panneau flottant",
   "scripts": {
     "build": "node tools/build.mjs",
     "icons": "node tools/icons.mjs",
