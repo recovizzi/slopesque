@@ -11,6 +11,6 @@ export type { HCard, Street, Act, Move, Settings, Award, HandResult, Holdem } fr
 export { STACKS, EVERY, DEFAULT_SETTINGS, CHIP_VALUES, UNIT, chipsOf, rackOf } from './holdem/chips.js';
 export { deck, card, rankLabel, rankName, cardName, evaluate, handName } from './holdem/cards.js';
 export { alive, pot } from './holdem/seats.js';
-export { newGame, dealHand, options, act, type Options } from './holdem/game.js';
+export { newGame, dealHand, options, act, firstLegal, type Options } from './holdem/game.js';
 export { finish } from './holdem/showdown.js';
 export { placePoints, holdemView } from './holdem/view.js';

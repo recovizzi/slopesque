@@ -1,6 +1,6 @@
-// Tarot discard and play: the écart, legal cards, trick winner, playing a card.
-import { isBout, type TCard, type TPlay, type Tarot } from './cards.js';
-import { nextSeat } from './deal.js';
+// Tarot discard and play: the écart, legal cards, trick winner, playing a card; the first move the rules allow.
+import { isBout, type Move, type TCard, type TPlay, type Tarot } from './cards.js';
+import { bidsFor, callable, nextSeat } from './deal.js';
 import { count, sideOf } from './score.js';
 
 /** The écart: as many cards as the chien had (6 at 4, 3 at 5). */
@@ -93,4 +93,13 @@ export function play(t: Tarot, id: string, card: TCard) {
   }
   t.turn = w;
   return true;
+}
+
+/** The first move the rules allow at this seat (what a robot plays when the rules refuse its own): pass at the
+ *  bidding, the first card the taker may call, the first cards he may put in the écart, the first card it may play. */
+export function firstLegal(t: Tarot, seat: string): Move {
+  if (t.phase === 'bid') return { bid: bidsFor(t)[0]! };
+  if (t.phase === 'call') return { call: callable(t)[0]!.id };
+  if (t.phase === 'dog') return { discard: t.hands[t.taker!]!.filter(c => canDiscard(t, c)).slice(0, ecartSize(t)) };
+  return { play: legal(t, seat)[0]! };
 }

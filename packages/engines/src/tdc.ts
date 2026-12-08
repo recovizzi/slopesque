@@ -168,6 +168,12 @@ export function pass(t: Tdc, id: string) {
   return true;
 }
 
+/** The first move the rules allow at this seat (what a robot plays when the rules refuse its own): pass, else (it leads:
+ *  passing is refused) its lowest card. */
+export function firstLegal(t: Tdc, id: string): { play: Card[] } | { pass: true } {
+  return t.trick.length ? { pass: true } : { play: [...t.hands[id]!].sort((a, b) => a.r - b.r).slice(0, 1) };
+}
+
 /** A simple robot: the lowest play that beats the trick, else pass; leading,
  *  its lowest rank, all of it. */
 export function botMove(t: Tdc, id: string): { play: Card[] } | { pass: true } {
