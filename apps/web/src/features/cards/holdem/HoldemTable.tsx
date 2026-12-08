@@ -12,7 +12,8 @@ import type { JoinSeats, Late, TableActions, WhoOf } from '../model';
 import { CardTable } from '../CardTable';
 import { TableHead } from '../TableHead';
 import { HOLDEM_LEAVE, HoldemMe, HoldemWatch } from './HoldemMe';
-import { Felt, HoldemResults, Pot } from './HoldemMiddle';
+import { Felt, Pot } from './HoldemMiddle';
+import { HoldemResults } from './HoldemResults';
 import { Act, BetSpot, HoldemSeats } from './HoldemSeats';
 import { blinds, lastAct, leaders, pileText } from './model';
 

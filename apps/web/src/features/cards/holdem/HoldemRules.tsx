@@ -4,9 +4,11 @@ import { Holdem as H } from '@slopesque/engines';
 import { Note, RulesModal, RulesSection, Stack } from '../../../design';
 import { RuleCards } from '../faces';
 import { TableBadge } from '../SeatPill';
-import { ChipSvg, HoldemCard } from './Chips';
+import { ChipSvg } from './Chips';
+import { HoldemCard } from './HoldemCard';
 import { PositionMark } from './HoldemSeats';
-import { CHIP_LOOK, fmt } from './model';
+import { CHIP_LOOK } from './chips';
+import { fmt } from './model';
 
 /** A row of cards, by their ids (« S14 H13 »). */
 const Row = ({ ids }: { ids: string }) => (

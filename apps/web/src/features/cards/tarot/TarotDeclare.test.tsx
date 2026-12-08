@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// My side of the Tarot's table after the bidding (TarotMe.tsx, TarotAnnounces.tsx, TarotEcart.tsx), openspec
+// My side of the Tarot's table after the bidding (TarotMe.tsx, TarotDeclare.tsx, TarotEcart.tsx), openspec
 // refactor-architecture card-games: the chelem confirmed before it is sent, a poignée as a piece with the engine's
 // trumps fanned (hidden from a reader, said in its name), my own King to call marked « seul », the écart's pile (a card
 // to it and back, its count, « Faire l'écart » when full), the markup the e2e reads.

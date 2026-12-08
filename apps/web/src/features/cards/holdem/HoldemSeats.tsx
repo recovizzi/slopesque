@@ -9,8 +9,10 @@ import { Badge, cls, cssVars } from '../../../design';
 import { lateOf, sameProps, seatsAround, type Late, type Seated, type SeatLate, type WhoOf } from '../model';
 import { CardBack } from '../faces';
 import { SeatPill, Seats, TableBadge } from '../SeatPill';
-import { BankCrown, Chips, HoldemCard, PileIcon } from './Chips';
-import { fmt, grouped, placeName, seatLook, sum, type HoleLook, type SeatLook } from './model';
+import { BankCrown, Chips, PileIcon } from './Chips';
+import { HoldemCard } from './HoldemCard';
+import { grouped } from './chips';
+import { fmt, placeName, seatLook, sum, type HoleLook, type SeatLook } from './model';
 
 interface HoldemSeatsProps {
   g: H.Holdem;

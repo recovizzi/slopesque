@@ -1,4 +1,4 @@
-/* The Tarot's announcements and écart (TarotAnnounces.tsx, TarotEcart.tsx): a poignée as a golden piece of the table
+/* The Tarot's announcements and écart (TarotDeclare.tsx, TarotEcart.tsx): a poignée as a golden piece of the table
    whose trumps fan out above it (hovered, focused), the card to call that is mine (« seul »), the pile of my écart at
    the left of my hand. Short moves; none with `prefers-reduced-motion`. */
 :root {

@@ -2,7 +2,7 @@
 // bout —, a card chosen going to the pile of my écart at its left; in play, the legal cards, the others greyed; the
 // chien just taken glows), my trumps and bouts in a pill at its top left (under the felt, for the whole deal: out of the
 // actions' way), then what I can do now: bid (the contracts as cards: TarotBid.tsx), call a King (at 5), make the
-// écart (TarotEcart.tsx), announce a chelem or show a poignée (TarotAnnounces.tsx), play. Watching: take a robot's
+// écart (TarotEcart.tsx), announce a chelem or show a poignée (TarotDeclare.tsx), play. Watching: take a robot's
 // seat. Leaving the table: in its header.
 import { useRef } from 'react';
 import { Tarot as TA } from '@slopesque/engines';
@@ -13,7 +13,7 @@ import { joinWhy, plural, type JoinSeats, type TableActions } from '../model';
 import { TableBadge } from '../SeatPill';
 import { JoinBar } from '../TablePieces';
 import { handState, pick, trumpCount } from './model';
-import { CallCards, ChelemButton, HandfulButton } from './TarotAnnounces';
+import { CallCards, ChelemButton, HandfulButton } from './TarotDeclare';
 import { TarotBidBar } from './TarotBid';
 import { TarotCard } from './TarotCard';
 import { EcartPile, useFlight } from './TarotEcart';
