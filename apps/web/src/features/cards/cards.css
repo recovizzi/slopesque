@@ -1,5 +1,5 @@
-/* The card table (CardsStage and its pieces: PlayingCard, SeatPill, Hand, TableHead — a StageHead `compact` —,
-   PreDeal) shared by every card game: seats, hand, cards, won tricks, rules; the Trou du cul (tdc/). */
+/* The card table shared by every card game (CardsStage, CardTable): its colours and geometry, the stage, the table and
+   its seats. Its pieces have their own sheets (faces.css, seats.css, hand.css, won.css, chips.css…). */
 /* The card table's own colours (shared by every card game; the theme's are in design/tokens/tokens.css): the felt, the
    cards, the gold of a turn, the roles. */
 :root {

@@ -3,7 +3,7 @@
 // the cards are drawn — they take their place at once, nothing moves — and again when the panel is resized; a card
 // that leaves, the others close up. The cards keep their id (`data-card`): the animations read where they are.
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { cls, cssVars, Pressable } from '../../design';
+import { cls, cssVars, Pressable, useKeyed } from '../../design';
 import { fanOf, handAngle } from './model';
 
 interface HandCard {
@@ -61,15 +61,6 @@ export function Hand({ cards, onPick }: { cards: HandCard[]; onPick: (id: string
         ))}
     </div>
   );
-}
-
-/** A state of my side of the table that holds for one moment only (`key`: a turn, a trick, a deal): back to `initial`
- *  as soon as the key changes. */
-export function useKeyed<T>(key: string, initial: T) {
-  const [s, set] = useState({ key, value: initial });
-  // reset as the key changes (not only hidden: a key coming back — my turn again in the same round — starts afresh)
-  if (s.key !== key) set({ key, value: initial });
-  return [s.key === key ? s.value : initial, (value: T) => set({ key, value })] as const;
 }
 
 const NONE: ReadonlySet<string> = new Set();

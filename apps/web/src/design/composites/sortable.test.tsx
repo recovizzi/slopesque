@@ -6,7 +6,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, test, vi } from 'vitest';
-import { SortHandle, useSortable } from '..';
+import { SortHandle, moveItem, useSortable } from '..';
 import { dropAt, layout, moved } from './Sortable';
 
 describe('the geometry', () => {
@@ -21,6 +21,8 @@ describe('the geometry', () => {
   test('the new order, and the tops it gives (rows of different heights, a gap)', () => {
     expect(moved(4, 0, 2)).toEqual([1, 2, 0, 3]);
     expect(moved(4, 3, 1)).toEqual([0, 3, 1, 2]);
+    expect(moveItem(['A', 'B', 'C', 'D'], 0, 2)).toEqual(['B', 'C', 'A', 'D']);
+    expect(moveItem(['A', 'B', 'C'], 2, 0)).toEqual(['C', 'A', 'B']);
     expect(layout([1, 0, 2], [0, 30, 100], [20, 60, 10], 10)).toEqual([70, 0, 100]);
   });
 });
@@ -30,8 +32,7 @@ function Demo({ onMoved }: { onMoved?: (to: string[]) => void }) {
   const { attach, handleProps, live } = useSortable({
     count: items.length,
     onMove: (from, to) => {
-      const out = items.filter((_, k) => k !== from);
-      out.splice(to, 0, items[from]!);
+      const out = moveItem(items, from, to);
       setItems(out);
       onMoved?.(out);
     },

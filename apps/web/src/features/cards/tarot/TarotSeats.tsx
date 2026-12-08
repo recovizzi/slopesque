@@ -1,11 +1,11 @@
 // The other players around the Tarot's table: whose turn, the taker (and his contract), the partner once revealed,
 // each one's bid while bidding, a poignée shown, a chelem announced, the tricks won (hovered: shown over the table,
-// unless the host hid them), the cards left.
+// unless the host hid them), the cards left, the kick proposed.
 import { memo } from 'react';
 import { Tarot as TA } from '@slopesque/engines';
 import { CARD_DIRECTIONS } from '@slopesque/shared';
 import { cls } from '../../../design';
-import { seatsAround, type Seated, type WhoOf } from '../model';
+import { lateOf, plural, seatsAround, type Late, type Seated, type SeatLate, type WhoOf } from '../model';
 import { SeatPill, Seats, TableBadge } from '../SeatPill';
 import { bidName } from './model';
 
@@ -19,8 +19,10 @@ export function TarotSeats(props: {
   who: WhoOf;
   wonView: string | null;
   showTricks: boolean;
+  late: Late | null;
+  onKick: () => void;
 }) {
-  const { t, table, me, who, wonView, showTricks } = props,
+  const { t, table, me, who, wonView, showTricks, late, onKick } = props,
     others = seatsAround(table, me, CARD_DIRECTIONS.tarot);
   return (
     <Seats n={others.length}>
@@ -43,6 +45,8 @@ export function TarotSeats(props: {
             handful={h ? HANDFUL_NAMES[h.level - 1]! : null}
             handfulCards={h?.cards.length ?? 0}
             chelem={t.chelem === id}
+            {...lateOf(late, id)}
+            onKick={onKick}
           />
         );
       })}
@@ -50,7 +54,7 @@ export function TarotSeats(props: {
   );
 }
 
-interface TarotSeatProps extends Seated {
+interface TarotSeatProps extends Seated, SeatLate {
   id: string;
   turn: boolean;
   viewed: boolean;
@@ -67,11 +71,13 @@ interface TarotSeatProps extends Seated {
   handful: string | null;
   handfulCards: number;
   chelem: boolean;
+  onKick: () => void;
 }
 
 /** Another player's pill: drawn again only when something of his changes. */
 const TarotSeat = memo(function TarotSeat(props: TarotSeatProps) {
-  const { id, turn, viewed, won, cards, showTricks, taker, partner, bid, handful, handfulCards, chelem, ...p } = props;
+  const { id, turn, viewed, won, cards, showTricks, taker, partner, bid, handful, handfulCards, chelem } = props;
+  const { lateSecs, lateVote, onKick, name, color, hue, bot, photo } = props;
   const sub = (taker || partner || bid || handful || chelem || won > 0) && (
     <>
       {taker ? (
@@ -93,13 +99,15 @@ const TarotSeat = memo(function TarotSeat(props: TarotSeatProps) {
         <TableBadge
           kind="tricks"
           title={showTricks ? 'Survoler pour voir ses plis' : "Plis cachés : l'hôte a désactivé leur consultation"}
-        >{`${won} pli${won > 1 ? 's' : ''}`}</TableBadge>
+        >
+          {plural(won, 'pli')}
+        </TableBadge>
       )}
     </>
   );
   return (
     <SeatPill
-      p={p}
+      p={{ name, color, hue, bot, photo }}
       className={cls(turn && 'is-turn', viewed && 'is-viewed')}
       data-seat={id}
       data-won={won && showTricks ? id : undefined}
@@ -109,6 +117,9 @@ const TarotSeat = memo(function TarotSeat(props: TarotSeatProps) {
           <b>{cards}</b>
         </span>
       }
+      lateSecs={lateSecs}
+      lateVote={lateVote}
+      onKick={onKick}
     />
   );
 });

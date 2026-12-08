@@ -32,6 +32,8 @@ const TABLES: { id: string; name: string; table: ReactNode }[] = [
         me="me"
         host
         who={kitWho}
+        late={null}
+        seats={SEATS}
         showLast={false}
         wonView={null}
         showTricks
@@ -49,6 +51,7 @@ const TABLES: { id: string; name: string; table: ReactNode }[] = [
         host
         who={kitWho}
         late={null}
+        seats={SEATS}
         showLast={false}
         wonView={null}
         count
@@ -89,6 +92,8 @@ const TABLES: { id: string; name: string; table: ReactNode }[] = [
         me="me"
         host
         who={kitWho}
+        late={null}
+        seats={SEATS}
         showLast={false}
         wonView="p2"
         showTricks
@@ -106,6 +111,7 @@ const TABLES: { id: string; name: string; table: ReactNode }[] = [
         host
         who={kitWho}
         late={null}
+        seats={SEATS}
         showLast={false}
         wonView="p3"
         count={false}

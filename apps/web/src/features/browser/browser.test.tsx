@@ -17,7 +17,8 @@ vi.mock('../../app/net', () => ({
 
 const { useStore } = await import('../../app/store');
 const { resetApps, useApps } = await import('../apps/testing');
-const { BrowserApp, shareBlocked } = await import('./BrowserApp');
+const { BrowserApp } = await import('./BrowserApp');
+const { shareBlocked } = await import('./notices');
 const { openInBrowser } = await import('./open');
 const { resetBookmarks } = await import('./bookmarks');
 const { AddressField } = await import('./AddressField');

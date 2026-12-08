@@ -2,7 +2,7 @@
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Coinche as CO } from '@slopesque/engines';
 import { Note, RulesModal, RulesSection, Stack } from '../../../design';
-import { RuleCards } from '../PlayingCard';
+import { RuleCards } from '../faces';
 import { TableBadge } from '../SeatPill';
 import { CoincheCard, Say, Sign } from './CoincheCard';
 

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// My side of the Tarot's table after the bidding (TarotMe.tsx, TarotAnnounces.tsx, TarotEcart.tsx), openspec
+// My side of the Tarot's table after the bidding (TarotMe.tsx, TarotDeclare.tsx, TarotEcart.tsx), openspec
 // refactor-architecture card-games: the chelem confirmed before it is sent, a poignée as a piece with the engine's
 // trumps fanned (hidden from a reader, said in its name), my own King to call marked « seul », the écart's pile (a card
 // to it and back, its count, « Faire l'écart » when full), the markup the e2e reads.
@@ -27,7 +27,14 @@ function table(seats: number, hand: string, phase: TA.Tarot['phase'], chien = ''
 }
 function setup(t: TA.Tarot) {
   const send = vi.fn();
-  render(<TarotMe t={t} me="me" name={s => s} act={{ send, join: vi.fn(), kick: vi.fn(), rules: vi.fn() }} />);
+  render(
+    <TarotMe
+      t={t}
+      me="me"
+      name={s => s}
+      act={{ send, join: vi.fn(), leave: vi.fn(), deal: vi.fn(), kick: vi.fn(), rules: vi.fn() }}
+    />,
+  );
   return send;
 }
 const HAND_4 = 'S3 S7 S10 S13 H1 H5 H14 D2 D9 D12 C4 C8 C11 T1 T6 T8 T13 T17';

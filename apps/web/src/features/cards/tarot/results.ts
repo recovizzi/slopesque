@@ -2,7 +2,7 @@
 // much, a short breakdown in named steps, then the computation on demand — every number from the engine's count
 // (`Tarot.scoreSteps`) or the result itself, never a rule made again here.
 import { Tarot as TA } from '@slopesque/engines';
-import { pts, signed, type Step } from '../model';
+import { plural, pts, signed, type Step } from '../model';
 
 type Tarot = TA.Tarot;
 type Name = (seat: string) => string;
@@ -33,7 +33,7 @@ export function tarotSteps(t: Tarot): Step[] {
     b = TA.BIDS[r.bid];
   return [
     { label: 'Contrat', value: `${b.name} (× ${b.mult})` },
-    { label: 'À faire', value: `${pts(r.need)} (${r.bouts} bout${r.bouts > 1 ? 's' : ''})` },
+    { label: 'À faire', value: `${pts(r.need)} (${plural(r.bouts, 'bout')})` },
     { label: 'Faits', value: pts(r.made) },
   ];
 }

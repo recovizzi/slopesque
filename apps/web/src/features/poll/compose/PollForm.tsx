@@ -3,18 +3,18 @@
 // previewed.
 import { Fragment, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { Poll } from '@slopesque/engines';
-import { useStore } from '../../app/store';
-import { Button, Field, FileInput, Note, Segmented, TextInput, useSortable } from '../../design';
-import { EmojiPicker } from '../pickers/emoji/EmojiPicker';
-import { GifPicker } from '../pickers/gifs/GifPicker';
+import { useStore } from '../../../app/store';
+import { Button, Field, FileInput, Note, Segmented, TextInput, useSortable } from '../../../design';
+import { EmojiPicker } from '../../pickers/emoji/EmojiPicker';
+import { GifPicker } from '../../pickers/gifs/GifPicker';
 import { ChoiceRow, ChoiceStickers, type MediaKind, type MediaTarget } from './ChoiceRow';
-import { Gradient } from './Gradient';
-import * as M from './model';
+import { Gradient } from '../Gradient';
+import * as M from '../model';
 import { useChoiceMedia } from './useChoiceMedia';
 
 const KINDS = (Object.keys(Poll.POLL_KINDS) as M.PollKind[]).map(k => ({ value: k, label: Poll.POLL_KINDS[k].name }));
 
-interface PollComposeProps {
+interface PollFormProps {
   draft: M.Draft;
   onDraft: Dispatch<SetStateAction<M.Draft>>;
   /** A problem to say (a file that isn't an image, the poll refused…). */
@@ -22,7 +22,7 @@ interface PollComposeProps {
   onNote: (s: string) => void;
 }
 
-export function PollCompose({ draft, onDraft, note, onNote }: PollComposeProps) {
+export function PollForm({ draft, onDraft, note, onNote }: PollFormProps) {
   const stickers = useStore(s => s.room!.stickers);
   const [menu, setMenu] = useState<number | null>(null), // the choice whose "+" menu is open
     [stickersFor, setStickersFor] = useState<number | null>(null); // the choice whose room stickers are shown

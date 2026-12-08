@@ -1,7 +1,7 @@
 // A choice (or a proposition of the gradient) being written: its field and its remove button; in « Choix définis »,
 // its picture too (optional): a thumbnail (its round ✕ removes it), the "+" menu (image, GIF, sticker, emoji) opening
 // downwards, and a file dropped on the row (the server says when it is not an image). On its left, a handle moves
-// the row (pointer drag, or ↑ ↓ on the focused handle: PollCompose's useSortable).
+// the row (pointer drag, or ↑ ↓ on the focused handle: PollForm's useSortable).
 import { useRef } from 'react';
 import type { StickerView } from '@slopesque/shared';
 import {
@@ -19,8 +19,8 @@ import {
   TextInput,
   Thumb,
   useDismiss,
-} from '../../design';
-import type { DraftPic, PollKind } from './model';
+} from '../../../design';
+import type { DraftPic, PollKind } from '../model';
 
 export type MediaKind = 'file' | 'gif' | 'sticker' | 'emoji';
 /** Where a picture or an emoji chosen from the menu goes: the GIF and emoji windows open next to the "+" button, an

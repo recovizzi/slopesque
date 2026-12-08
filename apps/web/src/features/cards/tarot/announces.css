@@ -1,4 +1,4 @@
-/* The Tarot's announcements and écart (TarotAnnounces.tsx, TarotEcart.tsx): a poignée as a golden piece of the table
+/* The Tarot's announcements and écart (TarotDeclare.tsx, TarotEcart.tsx): a poignée as a golden piece of the table
    whose trumps fan out above it (hovered, focused), the card to call that is mine (« seul »), the pile of my écart at
    the left of my hand. Short moves; none with `prefers-reduced-motion`. */
 :root {
@@ -8,8 +8,8 @@
   --tarot-peek-shadow: 0 1px 3px var(--tarot-gold-shade);
   --tarot-alone-edge: 0 0 0 2px var(--cg-paper); /* « seul »: a paper rim over the card's edge */
 }
-/* The pieces' geometry: a poignée's sign and the trumps of its fan; the pile of the écart (its places, a card in it, its
-   place under my trumps' pill and its width, the hand's fan beside it) */
+/* The pieces' geometry: a poignée's sign and the trumps of its fan; the pile of the écart (its places, a card in it,
+   its place under my trumps' pill and its width, the hand's fan beside it) */
 :root {
   --tarot-sign-w: 22px;
   --tarot-sign-h: 18px;
@@ -33,7 +33,7 @@
   gap: var(--space-2);
   min-height: var(--space-14);
   padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
-  border: 1px solid var(--tarot-gold-edge);
+  border: 1px solid var(--trump-edge);
   border-radius: var(--radius-pill);
   background: linear-gradient(90deg, var(--cg-gold-pale), var(--cg-copper));
   color: var(--cg-gold-ink);
@@ -77,7 +77,7 @@
 }
 .handful-sign-card {
   fill: var(--cg-gold);
-  stroke: var(--tarot-gold-edge);
+  stroke: var(--trump-edge);
   stroke-width: 1;
 }
 /* its trumps fan out above it while it is hovered or focused (from its left edge; the last piece's from its right
@@ -104,7 +104,7 @@
   height: var(--tarot-peek-h);
   padding: var(--space-1) var(--space-1) 0;
   overflow: hidden;
-  border: 1px solid var(--tarot-gold-edge);
+  border: 1px solid var(--trump-edge);
   border-radius: var(--radius-xs);
   background: var(--cg-paper);
   color: var(--ink);

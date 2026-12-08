@@ -3,20 +3,19 @@
 // none; the dotted card that creates one; the confirmation of a deletion.
 import type { DeckView } from '@slopesque/shared';
 import { ConfirmDialog } from '../../design';
-import { BackFace } from '../cards/PlayingCard';
-import { TrumpCard } from '../cards/tarot/TarotCard';
+import { BackFace, TrumpCard } from '../cards/faces';
 import { drawn } from './model';
 
 export function TrumpPile({ d }: { d: DeckView | null }) {
   return (
     <span className="dk-pile">
       <span className="dk-under u2">
-        <TrumpCard n={3} art={d?.cards['3']} />
+        <TrumpCard n={3} art={d?.cards['3']} className="dk-fill" />
       </span>
       <span className="dk-under u1">
-        <TrumpCard n={2} art={d?.cards['2']} />
+        <TrumpCard n={2} art={d?.cards['2']} className="dk-fill" />
       </span>
-      <TrumpCard n={1} art={d?.cards['1']} />
+      <TrumpCard n={1} art={d?.cards['1']} className="dk-fill" />
     </span>
   );
 }
@@ -25,12 +24,12 @@ export function BackPile({ d }: { d: DeckView | null }) {
   return (
     <span className="dk-pile">
       <span className="dk-under u2">
-        <BackFace back={d} />
+        <BackFace back={d} className="dk-fill" />
       </span>
       <span className="dk-under u1">
-        <BackFace back={d} />
+        <BackFace back={d} className="dk-fill" />
       </span>
-      <BackFace back={d} />
+      <BackFace back={d} className="dk-fill" />
     </span>
   );
 }

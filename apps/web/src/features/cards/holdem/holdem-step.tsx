@@ -29,7 +29,7 @@ export async function holdemStep(q: QueueTools, el: HTMLElement, prev: CardsView
     }
     q.setAnnounce(null);
   };
-  const p = HA.plan(el, a, b, seat, () => q.setPay(false), reveal);
+  const p = HA.plan(el, { a, b, me: seat, payDone: () => q.setPay(false), reveal });
   q.hideSel.current = new Set(p?.hide ?? []);
   q.setPay(!!p && !!a && a.hand === b.hand && a.street !== 'showdown' && b.street === 'showdown' && !!b.result);
   q.show(next);
@@ -40,7 +40,7 @@ export async function holdemStep(q: QueueTools, el: HTMLElement, prev: CardsView
         q.flash(q.said(<AllinAnnounce name={name(s)} amount={b.bets[s] || l.amount} />), 1300);
   if (same && b.hand !== a!.hand && b.levelUp) await q.hold(q.said(<LevelAnnounce sb={b.sb} bb={b.bb} />), 1800);
   if (p)
-    await p.run(el, sel => {
+    await p.run(sel => {
       q.hideSel.current.delete(sel);
       el.querySelectorAll<HTMLElement>(sel).forEach(x => {
         x.style.visibility = '';

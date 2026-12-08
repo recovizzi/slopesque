@@ -416,7 +416,8 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             decks/ (Paquets de cartes, add-decks-app : la table des créations — cartes posées, lancées, rangées —,
             un jeu d'atouts et ses 22 cartes, le cadrage d'une image, un dos, un jeu de noms de robots — les pastilles de
             la table, `BotPills` — ; « Apparence des cartes » dans « Partie »)
-            browser/ (le Navigateur, une application : barre d'adresse, signets, suivi par webNavigation)
+            browser/ (le Navigateur, une application : barre d'adresse, signets, suivi par webNavigation, cartes flottantes
+            notices.ts, cadres refusés montrés quand même avec l'accès à tous les sites bypass.ts)
             sound/ (le son de l'extension, add-sound-player : store.ts — les sources, 3 s avant le lecteur, 20 s avant
             son départ, la plus récente —, bridge.ts — les cadres des sites par runtime.connect —, le lecteur de
             l'en-tête (SoundSlot, SoundPlayer, SoundMenu « Ce qui joue »), SoundSettings, memory.ts — le réglage gardé)
@@ -486,8 +487,9 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   `tokens/` —, et les classes de contenu que l'utilisateur d'une pièce
   pose lui-même, `modal-text`, `modal-list`, `danger-text` ; un composant
   s'adapte par ses props ou par les propriétés CSS documentées en tête de sa feuille, posées sur la classe de la
-  fonctionnalité, comme `--btn-pad` ou `--badge-pad`), aucune classe stylée seulement par une autre fonctionnalité
-  (`CROSS_FEATURE`), les valeurs de mise en page par les jetons (`LAYOUT_VALUES` ; une géométrie propre : une propriété
+  fonctionnalité, comme `--btn-pad` ou `--badge-pad`), aucune classe stylée seulement par une autre fonctionnalité,
+  ni, à l'inverse, une feuille qui style une classe que pose seulement une autre partie de l'application — une autre
+  fonctionnalité, la coque — (`CROSS_FEATURE` ; une face de carte prend sa taille de `--card-w` / `--card-h`), les valeurs de mise en page par les jetons (`LAYOUT_VALUES` ; une géométrie propre : une propriété
   nommée en tête de la feuille), chaque export de `design/index.ts` dans la page `?kit` (`NO_KIT`), dans un test
   (`NO_TEST`) et importé par l'application hors de `design/` et du kit (`UNUSED` : une pièce que l'application n'importe pas
   mais qu'une pièce utilisée rend, `<Counter` dans `IconButton`, compte comme utilisée), ni `confirm(`, ni `alert(`, ni `prompt(` (`NATIVE_DIALOGS`), `as CSSProperties` seulement dans
@@ -498,7 +500,7 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   `scripts/source-scan.mjs` et ont chacun leur test (`scripts/*.test.mjs`). Chaque écart fait échouer `pnpm check`, sauf une exception nommée.
 - **Ajouter une exception justifiée** : dans `scripts/source-allowlist.mjs`, sous la liste qui la signale, l'écart
   précis et sa raison en une ligne, comme les entrées de `DOM_BUILD` — `RESTYLE`, `DUPLICATE_BLOCKS` :
-  `{ '<feuille>': { '<sélecteur>': '<raison>' } }` (`RAW_SCROLL` aussi) ; `CROSS_FEATURE` : `{ '<composant>': { '<classe>': … } }` ;
+  `{ '<feuille>': { '<sélecteur>': '<raison>' } }` (`RAW_SCROLL` aussi) ; `CROSS_FEATURE` : `{ '<composant>' ou '<feuille>': { '<classe>': … } }` ;
   `LAYOUT_VALUES` : `{ '<feuille>': { '<propriété>: <valeur>': … } }` ; `NO_KIT`, `NO_TEST`, `UNUSED` :
   `{ <export>: … }` ; `NATIVE_DIALOGS`, `STYLE_CASTS`, `CSS_IMPORTS` : `{ '<fichier>': … }` ; `HTML`, `COLOURS_TS`, `CONTROLS` :
   `{ '<fichier>': [<nombre permis>, '<raison>'] }` (le nombre ne fait que baisser). Une exception qui ne correspond plus à
@@ -528,6 +530,9 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   `catalog.ts` (`AppId`, `appOf`), `guards.ts` et `testing.ts` ; une fonctionnalité n'importe pas le reste (le contrôle
   13 de `check-source.mjs`, `scripts/apps-boundaries.mjs` ; exceptions nommées : `APPS_INNER`). Une application déclare
   ses mémoires une fois, dans son `memory.ts` (`appSlot(app, clé, défaut, garde)` : une valeur invalide revient au défaut).
+- **La table de cartes** (`features/cards/`) : hors d'elle et de `app/`, une fonctionnalité (Paquets de cartes) n'en
+  importe que les faces, `features/cards/faces` (`PlayingCard`, `CardBack`, `BackFace`, `TrumpCard` et ses formes,
+  `ArtImage`, `SeatPill`, `ROBOT_COLOR` ; le contrôle 15 de `check-source.mjs`, `scripts/cards-boundaries.mjs`).
 - **La page `?kit`** (`app/kit/`) : chaque fichier `.tsx` d'un dossier de couche (`tokens/`, `primitives/`,
   `composites/`, `game/`, `cards/` pour la table de cartes) est une section : il exporte `title`, sa démonstration en
   `default` (variantes, tailles, états) et, s'il le faut, `order` (son rang dans la couche, 50 par défaut). Aucune
@@ -580,14 +585,37 @@ Library sous `// @vitest-environment happy-dom`). Il sert aussitôt à une fonct
 kit (`pnpm --filter @slopesque/e2e kit`) montrent sa nouvelle section.
 
 **Ajouter une fonctionnalité** : `features/<nom>/` (composants, `<nom>.css`, `model.ts` + tests), la feuille
-ajoutée à `app/styles.ts`, la scène branchée dans `app/Stage.tsx`, ses réglages dans `app/settings/` ; pour une application, une ligne dans
+ajoutée à `app/styles.ts`, la scène branchée dans `app/Stage.tsx`, ses réglages dans son dossier, branchés dans
+`app/settings/GameTab.tsx` (et lus par les autres joueurs dans `GameInfo.tsx`) ; pour une application, une ligne dans
 `apps/catalog.ts` et dans `apps/registry.ts`, ses mémoires dans son `memory.ts`.
 
-**Ajouter un jeu de cartes (interface)** : `features/cards/<jeu>/` — `<Jeu>Table` (sur les pièces communes de
-`cards/` : `TableHead` (un `StageHead` compact), `SeatPill` / `Seats`, `TableBadge` (un `Badge` aux couleurs de la table), `Hand`, `PlayingCard`, `TableCard`, `LeaveTableButton`, `WatchBar`, `PreDeal` (avant la donne), `ChoiceCard` / `ChoiceHand` (des cartes-boutons, demi-cartes de détail au survol) et `Stamp` (DEAL / CANCEL), `ChipFace` et les pièces à bascule de `TableToggles.tsx` (`ChipToggle`, `ChipStackToggle`, `TrumpToggle`) ; ses résultats en `ResultsPanel` / `ScoreRow` / `ResultSteps` / `HostNext` dans `TableResults` (au premier plan, enfant direct de `.cards-game` : couches de la table `--cg-z-*` dans `cards.css`), leurs mots dans `<jeu>/results.ts` ou `model.ts` (chaque nombre tiré du moteur), ses annonces en `Announce`),
-`<Jeu>Rules` (une `RulesModal` et ses `RulesSection`), `model.ts` (libellés et calculs, testés), ses annonces, et si besoin `<jeu>-step.tsx` (ses étapes dans la file des vues, avec les outils
-de `queue.ts`) ; puis une ligne dans `CardsStage.tsx` (la table, les règles) et, s'il a des étapes, dans
-`useCardsQueue.tsx`.
+**Ajouter un jeu de cartes (interface)** : il n'y a pas encore de registre des jeux côté web ; voici, honnêtement, tout
+ce qu'il faut toucher.
+
+1. Son dossier `features/cards/<jeu>/`, sur le patron des quatre jeux : `<Jeu>Table` (la table : `CardTable`, le
+   squelette commun — en-tête, places, pile et sa ligne, tapis, ma part, résultats —, `TableHead`), `<Jeu>Seats` (les
+   autres places : `Seats`, `SeatPill` — le retard, bord rouge et « Exclure ? », par `lateOf` et `onKick` —,
+   `TableBadge`), `<Jeu>Middle` ou `<Jeu>Pile` (le centre), `<Jeu>Me` (ma main, `Hand`, et ses boutons) et
+   `<Jeu>Watch` (le spectateur : `JoinBar` sur `JoinSeats`), `<Jeu>Results` (au premier plan : `TableResults`,
+   `ResultsPanel`, `ScoreRow`, `ResultSteps`, `HostNext`), `<Jeu>Card` (sa face sur `faces/` : `PlayingCard`,
+   `TrumpCard`), `<Jeu>Rules` (une `RulesModal`), `<Jeu>Announce` (ses annonces, `Announce`), `<Jeu>Settings` (ses
+   réglages, voir 4), `model.ts` (libellés et calculs, testés ; `plural`, `pluralS`, `fmt` de `cards/model.ts`),
+   `results.ts` (les mots des résultats, chaque nombre tiré du moteur) et, s'il a des étapes à lui, `<jeu>-step.tsx`
+   (avec les outils de `queue.ts`). Un jeu de levées prend les pièces de `Tricks.tsx` (`TurnLine`, `TrickCards`,
+   `WonPile`, `TricksView`, `trickClosed`). Pièces communes encore : `TableCard`, `LeaveTableButton`, `WatchBar`,
+   `ChoiceCard` / `ChoiceHand` et `Stamp`, `ChipFace` et `TableToggles.tsx`.
+2. `CardsStage.tsx` : sa vue choisie (`want`), sa table et ses props (`late`, `seats` = `joinSeats(…)`, `act`…), sa
+   ligne dans `waitNote(…)` (une donne sur la table) et dans la table des règles.
+3. Les animations : `cards-anim.ts` (`plays` : ses cartes posées dans l'ordre ; `sameDeal` : la même donne ; sinon pas
+   de vols), ses marques DOM dans `dom.ts` (sélecteurs `data-*` lus par les vols), et `useCardsQueue.tsx` pour ses
+   étapes ou ses annonces (comme la Coinche et le Hold'em).
+4. Ses réglages : `<Jeu>Settings.tsx` (`GameSettings` de `settings/fields.tsx` : ses champs, ses lignes lues par les
+   autres) et une ligne dans `GAME_SETTINGS` (`settings/CardsSettings.tsx`) ; son aide dans `GAME_HELP`
+   (`settings/texts.ts`).
+5. `cards/model.ts` : `preDealTitle` (avant la première donne ; `PreDeal.tsx` si son attente diffère).
+6. Hors de `cards/` : `features/apps/room-info.ts` (le nom du salon dans la bulle), `features/palmares/model.ts` (ses
+   colonnes et ses lignes), `features/activity-picker/kinds.ts` (sa description), `features/chat/commands/activity.ts`
+   (ses noms pour `/activity`), sa feuille dans `app/styles.ts`, et `testing/room.ts` (sa vue nulle).
 
 ## Le son (`openspec/changes/add-sound-player`)
 
@@ -728,8 +756,8 @@ l'application.
 **Ouvrir Dessin d'ailleurs** : `features/apps/open.ts`. Une application déclare le type de sa demande en augmentant
 `AppRequests` (Dessin : `draw/app/request.ts`, `DrawRequest` — l'image, l'angle, le nom, `back`) ; `openApp(id,
 demande)` la met en attente **en mémoire** et lance l'application, qui la prend par `useAppRequest(id, prendre)` à son
-montage ou aussitôt. Le crayon de la visionneuse et « Modifier dans Dessin » du Texte riche l'utilisent (`openInDraw`) ;
-le Navigateur, Stickers et emoji et le Texte riche l'utilisent. Une demande peut porter un `ReturnPath`
+montage ou aussitôt. L'utilisent : la visionneuse et le Texte riche pour Dessin (`openInDraw`, son crayon et
+« Modifier dans Dessin »), le chat pour le Navigateur (un lien), Stickers et emoji, Propositions, le Texte riche. Une demande peut porter un `ReturnPath`
 (`label`, `icon`, `deliver(fichier)`) : la sortie mise en avant de la fenêtre d'export (« Répondre à Léa avec ce
 dessin », « Remplacer l'image du document »), gardée avec le projet que la demande a créé.
 

@@ -5,8 +5,7 @@
 import { BotNames } from '@slopesque/engines';
 import type { ReactNode } from 'react';
 import { Marquee, cls } from '../../design';
-import { ROBOT_COLOR, type Seated } from '../cards/model';
-import { SeatPill } from '../cards/SeatPill';
+import { ROBOT_COLOR, SeatPill, type Seated } from '../cards/faces';
 
 /** A robot as its pill shows it. */
 export const robot = (name: string): Seated => ({ name, color: ROBOT_COLOR, hue: null, bot: true, photo: null });

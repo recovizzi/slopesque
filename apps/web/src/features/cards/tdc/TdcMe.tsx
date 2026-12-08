@@ -5,7 +5,7 @@ import { Button } from '../../../design';
 import { Hand, useSelection } from '../Hand';
 import type { JoinSeats, TableActions } from '../model';
 import { TableBadge } from '../SeatPill';
-import { WatchBar } from '../TablePieces';
+import { JoinBar } from '../TablePieces';
 import { hint, joinText, pick } from './model';
 import { TdcCard } from './TdcCard';
 
@@ -46,6 +46,5 @@ export function TdcMe({ t, me, act }: { t: T.Tdc; me: string; act: TableActions 
 
 /** Watching: join the table, at a seat a robot plays (my own first); a full table: the error on the button. */
 export function TdcWatch({ seats, over, act }: { seats: JoinSeats; over: boolean; act: TableActions }) {
-  const { label, why } = joinText(seats, over);
-  return <WatchBar text={`Tu regardes la partie. ${why}`} label={label} icon full={seats.full} onJoin={act.join} />;
+  return <JoinBar seats={seats} why={joinText(seats, over).why} onJoin={act.join} />;
 }

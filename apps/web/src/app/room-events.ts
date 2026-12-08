@@ -1,12 +1,15 @@
 // The room's state under the events the server numbers (openspec chat-activity; store.ts keeps the order: a gap asks for
 // the full state again): one pure function, exhaustive — an event type added to the protocol that is not handled here
 // does not compile.
-import type { ChatPage, MemberView, MessageView, RoomEvent, RoomState } from '@slopesque/shared';
+import type { CardsView, ChatPage, MemberView, MessageView, RoomEvent, RoomState } from '@slopesque/shared';
 
 const upsertMember = (list: MemberView[], m: MemberView) =>
   list.some(x => x.id === m.id) ? list.map(x => (x.id === m.id ? m : x)) : [...list, m];
 const mapMessage = (list: MessageView[], id: number, f: (m: MessageView) => MessageView) =>
   list.map(m => (m.id === id ? f(m) : m));
+/** The table's new view, its look the same object while it is equal (the cards drawn with it: features/cards/look.ts). */
+const keepLook = (was: CardsView, next: CardsView): CardsView =>
+  next.look !== was.look && JSON.stringify(was.look) === JSON.stringify(next.look) ? { ...next, look: was.look } : next;
 
 /** The room after `e`, a new object (the sequence number is the store's). */
 export function applyRoomEvent(room: RoomState, e: RoomEvent): RoomState {
@@ -46,7 +49,7 @@ export function applyRoomEvent(room: RoomState, e: RoomEvent): RoomState {
     case 'wheel':
       return { ...room, wheel: e.wheel };
     case 'cards':
-      return { ...room, cards: e.cards };
+      return { ...room, cards: keepLook(room.cards, e.cards) };
     default: {
       const unhandled: never = e;
       return unhandled;

@@ -1,4 +1,4 @@
-/* The Sondage's composition (PollCompose.tsx: its choices and their pictures, the gradient's preview) and the gradient
+/* The Sondage's composition (compose/PollForm.tsx: its choices and their pictures, the gradient's preview) and the gradient
    (Gradient.tsx), in the composer (compose/PollComposer.tsx) and in a poll of the chat (PollCard.tsx). */
 .poll-compose {
   display: flex;

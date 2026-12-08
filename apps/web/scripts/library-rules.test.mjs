@@ -99,6 +99,21 @@ describe("the library's guardrails measured", () => {
     expect(Object.keys(m.lists.CROSS_FEATURE)).toEqual(['features/b/B.tsx']);
     expect(m.lists.CROSS_FEATURE['features/b/B.tsx']['a-thing'][0]).toMatch(/B\.tsx:1: class « a-thing » is styled by/);
   });
+  it("finds a feature's stylesheet that styles a class another part of the app sets", () => {
+    const m = measure({
+      ...DESIGN,
+      'features/a/A.tsx': 'const x = <i className={cls("a-face", on && "is-on")} />;',
+      'features/a/a.css': '.a-face { top: 0 }',
+      'app/Shell.tsx': 'const x = <i className="bar" />;',
+      'features/b/b.css': '.b-mini.a-face { width: 1px }\n.bar .b-mini { top: 0 }\n.b-mini.is-on { top: 1px }',
+      'features/b/B.tsx': 'const x = <i className="b-mini" />;',
+    });
+    expect(m.lists.CROSS_FEATURE['features/b/b.css']).toEqual({
+      'a-face': ['features/b/b.css:1: « .b-mini.a-face » styles .a-face, a class set by features/a/A.tsx:1'],
+      bar: ['features/b/b.css:2: « .bar .b-mini » styles .bar, a class set by app/Shell.tsx:1'],
+    });
+    expect(Object.keys(m.lists.CROSS_FEATURE)).toEqual(['features/b/b.css']);
+  });
   it('reads the card games from the folders of features/cards/', () => {
     const m = measure({
       ...DESIGN,

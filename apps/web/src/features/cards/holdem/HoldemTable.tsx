@@ -6,12 +6,13 @@
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { useMemo } from 'react';
 import { Holdem as H } from '@slopesque/engines';
-import { cls } from '../../../design';
-import { useKeyed } from '../Hand';
-import type { JoinSeats, Late, TableActions, WhoOf } from '../model';
+import { cls, useKeyed } from '../../../design';
+import { plural, type JoinSeats, type Late, type TableActions, type WhoOf } from '../model';
+import { CardTable } from '../CardTable';
 import { TableHead } from '../TableHead';
 import { HOLDEM_LEAVE, HoldemMe, HoldemWatch } from './HoldemMe';
-import { Felt, HoldemResults, Pot } from './HoldemMiddle';
+import { Felt, Pot } from './HoldemMiddle';
+import { HoldemResults } from './HoldemResults';
 import { Act, BetSpot, HoldemSeats } from './HoldemSeats';
 import { blinds, lastAct, leaders, pileText } from './model';
 
@@ -43,27 +44,36 @@ export function HoldemTable({ g, me, host, who, late, seats, fresh, pay, act }: 
   // the chips I clicked: forgotten with the turn
   const [pending, setPending] = useKeyed(`${g.hand}:${g.turn}:${g.street}`, NO_CHIPS);
   return (
-    <div className={cls('cards-game holdem', g.turn === me && 'my-turn')}>
-      <TableHead
-        title={CARD_GAME_NAMES.holdem}
-        info={<Info g={g} me={me} name={name} />}
-        start={g.startedAt}
-        onRules={act.rules}
-        onLeave={myself ? () => act.send('table:leave') : undefined}
-        leaveTip={HOLDEM_LEAVE}
-      />
-      <div className={cls('cg-table hd-table', g.seats.length - (myself ? 1 : 0) >= 4 && 'is-many')}>
+    <CardTable
+      className="holdem"
+      myTurn={g.turn === me}
+      head={
+        <TableHead
+          title={CARD_GAME_NAMES.holdem}
+          info={<Info g={g} me={me} name={name} />}
+          start={g.startedAt}
+          onRules={act.rules}
+          onLeave={myself ? act.leave : undefined}
+          leaveTip={HOLDEM_LEAVE}
+        />
+      }
+      tableClassName={cls('hd-table', g.seats.length - (myself ? 1 : 0) >= 4 && 'is-many')}
+      seats={
         <HoldemSeats g={g} me={me} who={who} crown={crown} late={late} pay={pay} fresh={fresh} onKick={act.kick} />
-        <div className="cg-pile hd-middle" data-pile="">
-          {!g.over && (
-            <>
-              <Pot g={g} pay={pay} name={name} />
-              <Felt g={g} pay={pay} />
-            </>
-          )}
-        </div>
-        {(g.over || g.revealed) && <p className="cg-pile-text">{pileText(g, me, name, pay)}</p>}
-        {myself && !g.over && (
+      }
+      pileClassName="hd-middle"
+      pile={
+        !g.over && (
+          <>
+            <Pot g={g} pay={pay} name={name} />
+            <Felt g={g} pay={pay} />
+          </>
+        )
+      }
+      line={(g.over || g.revealed) && pileText(g, me, name, pay)}
+      felt={
+        myself &&
+        !g.over && (
           <BetSpot
             seat={me}
             amount={g.bets[me] ?? 0}
@@ -71,10 +81,10 @@ export function HoldemTable({ g, me, host, who, late, seats, fresh, pay, act }: 
             className="mine"
             act={!g.result && <MyAct g={g} me={me} />}
           />
-        )}
-      </div>
-      <div className="cg-me" data-toast-floor="">
-        {myself ? (
+        )
+      }
+      me={
+        myself ? (
           <HoldemMe
             g={g}
             me={me}
@@ -88,16 +98,16 @@ export function HoldemTable({ g, me, host, who, late, seats, fresh, pay, act }: 
           />
         ) : (
           <HoldemWatch seats={seats} act={act} />
-        )}
-      </div>
-      {g.over && <HoldemResults g={g} me={me} host={host} who={who} onDeal={() => act.send('cards:deal')} />}
-    </div>
+        )
+      }
+      results={g.over && <HoldemResults g={g} me={me} host={host} who={who} onDeal={act.deal} />}
+    />
   );
 }
 
 /** The header's line: the game over, or whose turn, the hand and the blinds (when they go up, on hover). */
 function Info({ g, me, name }: { g: G; me: string; name: (s: string) => string }) {
-  if (g.over) return `Partie terminée · ${g.hand} main${g.hand > 1 ? 's' : ''}`;
+  if (g.over) return `Partie terminée · ${plural(g.hand, 'main')}`;
   const b = blinds(g);
   return (
     <>

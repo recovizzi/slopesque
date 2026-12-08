@@ -3,9 +3,8 @@
 // (its variables set by hand: the capture's still picture), one picked up (`lifted`), a pile (cards stacked with
 // translateZ). Static data.
 import { Felt, Tilt, cssVars } from '../../../design';
-import { CardBack, PlayingCard } from '../../../features/cards/PlayingCard';
-import { TrumpCard } from '../../../features/cards/tarot/TarotCard';
 import { KitItem } from '../parts';
+import { CardBack, PlayingCard, TrumpCard } from '../../../features/cards/faces';
 
 export const title = 'Tilt, useTilt (carte qui penche)';
 export const order = 84;

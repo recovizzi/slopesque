@@ -4,7 +4,7 @@
 // Coinche.
 import { Coinche as CO } from '@slopesque/engines';
 import { CARD_DIRECTIONS, type CardsView } from '@slopesque/shared';
-import { seatsAround, type ChipTone } from '../model';
+import { plural, seatsAround, trickClosed, type ChipTone } from '../model';
 
 type G = CO.Coinche;
 type Trump = CO.Trump;
@@ -58,15 +58,12 @@ export const trumpOf = (g: G) => (g.phase === 'play' || g.phase === 'done' ? (g.
 /** What the player whose turn it is has to do, by phase. */
 export const DOING: Record<G['phase'], string> = { bid: 'parler', play: 'jouer', done: '' };
 
-/** The trick just completed, still on the table until it goes to its winner (`showLast`). */
-export const closedTrick = (g: G, showLast: boolean) => !g.trick.length && g.lastTrick.length > 0 && showLast;
-
 /** The line under the middle of the table: the bidding, then who leads, what is asked, who took the trick. */
 export function pileText(g: G, name: (seat: string) => string, showLast: boolean) {
   if (g.phase === 'bid')
     return g.coincheBy ? 'Coinché : surcoinche (×4) ou passe' : 'Enchères : annonce plus haut, ou passe';
   if (g.phase !== 'play') return '';
-  if (closedTrick(g, showLast)) return `${name(g.lastWinner!)} remporte le pli`;
+  if (trickClosed(g, showLast)) return `${name(g.lastWinner!)} remporte le pli`;
   if (!g.trick.length) return `${name(g.turn!)} entame`;
   const lead = g.trick[0]!.card,
     trump = trumpOf(g);
@@ -128,10 +125,9 @@ export const suitTitle = (x: Trump) =>
 
 /** Who took the last trick, while it can be looked at again (this deal, in play). */
 export const lastBy = (g: G) => (g.phase === 'play' && g.lastTrick.length ? g.lastWinner : null);
-const tricks = (n: number) => `${n} pli${n > 1 ? 's' : ''}`;
 const AGAIN = ' · survoler pour revoir le dernier pli';
 /** A seat's pile of won tricks, on its pill: its title. */
-export const pileTitle = (n: number, last: boolean) => (n ? `${tricks(n)}${last ? AGAIN : ''}` : 'Aucun pli');
+export const pileTitle = (n: number, last: boolean) => (n ? `${plural(n, 'pli')}${last ? AGAIN : ''}` : 'Aucun pli');
 /** My pile: its title. */
 export const myPileTitle = (n: number, last: boolean) =>
   n ? `Tes plis : ${n}${last ? AGAIN : ''}` : 'Tes plis viendront ici';

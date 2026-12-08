@@ -4,26 +4,12 @@
 // Watching: take a seat (mine back, a robot's). Leaving the table: in its header (HOLDEM_LEAVE, its tooltip).
 import { Holdem as H } from '@slopesque/engines';
 import { Button, cls, cssVars, Pressable } from '../../../design';
-import type { JoinSeats, Seated, TableActions } from '../model';
-import { WatchBar } from '../TablePieces';
-import { ChipPile, Crown } from './Chips';
+import { fmt, type JoinSeats, type Seated, type TableActions } from '../model';
+import { JoinBar } from '../TablePieces';
+import { BankCrown, ChipPile } from './Chips';
 import { HoleCards, Position, Won } from './HoldemSeats';
-import {
-  addChip,
-  allinApart,
-  bank,
-  callLabel,
-  fmt,
-  handShown,
-  holding,
-  holeLooks,
-  joinText,
-  pendingMove,
-  presetChips,
-  sizes,
-  sum,
-  waitWhy,
-} from './model';
+import { addChip, allinApart, callLabel, pendingMove, presetChips, sizes } from './chips';
+import { bank, handShown, holding, holeLooks, joinText, sum, waitWhy } from './model';
 
 type G = H.Holdem;
 
@@ -58,7 +44,7 @@ export function HoldemMe({ g, me, p, crown, pay, fresh, pending, setPending, act
         style={cssVars({ c: p.color })}
       >
         <div className="hd-hole">
-          {crown && <Crown />}
+          {crown && <BankCrown />}
           {g.inHand.includes(me) && !folded ? (
             <HoleCards seat={me} holes={holeLooks(g, me, pay, fresh)} big />
           ) : (
@@ -214,6 +200,5 @@ function BetBar(props: { g: G; me: string; pending: number[]; setPending: (c: nu
 
 /** Watching: take a seat still in the game (mine back, a robot's), with its chips; a full table: said on the button. */
 export function HoldemWatch({ seats, act }: { seats: JoinSeats; act: TableActions }) {
-  const { label, why } = joinText(seats);
-  return <WatchBar text={`Tu regardes la partie. ${why}`} label={label} icon full={seats.full} onJoin={act.join} />;
+  return <JoinBar seats={seats} why={joinText(seats).why} onJoin={act.join} />;
 }

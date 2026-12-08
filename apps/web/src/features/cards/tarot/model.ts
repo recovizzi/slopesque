@@ -1,58 +1,12 @@
-// The Tarot's table in words and shapes (no DOM): the trumps' default dressing and their corner box, the bids, what
-// the middle of the table says, which of my cards can be chosen, my choice (the count in words: results.ts). The
-// rules of the game themselves: engines' Tarot.
+// The Tarot's table in words (no DOM): the bids, what the middle of the table says, which of my cards can be chosen, my
+// choice (the count in words: results.ts). The rules of the game themselves: engines' Tarot.
 import { Tarot as TA } from '@slopesque/engines';
-import { SUIT_EMOJI } from '../model';
+import { SUIT_EMOJI, trickClosed } from '../model';
 
 type Bid = TA.Bid;
 type Tarot = TA.Tarot;
 type TCard = TA.TCard;
 const { BIDS } = TA;
-
-/** The default dressing of the trumps: an emoji each (0: the Excuse, the jester). */
-export const TRUMP_EMOJI = [
-  '🤡',
-  '🐣',
-  '🎈',
-  '🎨',
-  '🎻',
-  '🎪',
-  '🌻',
-  '🚲',
-  '⛵',
-  '🏰',
-  '🎡',
-  '🌋',
-  '🐉',
-  '🦁',
-  '🦅',
-  '🌙',
-  '🔥',
-  '⭐',
-  '🌊',
-  '☀️',
-  '🌈',
-  '👑',
-];
-export const trumpLabel = (n: number) => (n === 0 ? '★' : String(n));
-/** The two colours of a trump's default background (a diagonal gradient), different for each. */
-export const trumpColors = (n: number) => {
-  const hue = (210 + n * 17) % 360;
-  return [`hsl(${hue} 70% 80%)`, `hsl(${(hue + 40) % 360} 55% 52%)`] as const;
-};
-
-// A trump's picture inside a white inner border (I from the edge); the number's box, top left (the bottom-right one is
-// the same, turned): W × H from the inner border, its free corner rounded (R), concave curves (F) where it meets the
-// border, so that the white flows from the border.
-export const INSET = 3.5;
-const I = INSET,
-  W = 16,
-  H = 17,
-  R = 5,
-  F = 4;
-export const CORNER_BOX = `M${I} ${I}H${I + W + F}A${F} ${F} 0 0 0 ${I + W} ${I + F}V${I + H - R}A${R} ${R} 0 0 1 ${I + W - R} ${I + H}H${I + F}A${F} ${F} 0 0 0 ${I} ${I + H + F}Z`;
-/** The number's place in its box. */
-export const CORNER_TEXT = { x: I + W / 2, y: I + H / 2 + 0.5 };
 
 export const bidName = (b: Bid) => (b === 'pass' ? 'Passe' : BIDS[b].name);
 /** What the player whose turn it is has to do, by phase. */
@@ -71,8 +25,7 @@ export function bestBid(t: Tarot) {
 }
 
 /** The trick just completed, still on the table until it goes to its winner (`showLast`). */
-export const closedTrick = (t: Tarot, showLast: boolean) =>
-  t.phase === 'play' && !t.trick.length && t.lastTrick.length > 0 && showLast;
+export const closedTrick = (t: Tarot, showLast: boolean) => t.phase === 'play' && trickClosed(t, showLast);
 
 /** The line under the middle of the table: the bids, the call, the chien, the trick (what is asked), by phase. */
 export function pileText(t: Tarot, me: string, name: (seat: string) => string, showLast: boolean) {

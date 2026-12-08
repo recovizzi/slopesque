@@ -116,8 +116,16 @@ export const RESTYLE = {
   },
 };
 
-/** A class a feature's component sets but only another feature's stylesheet styles: { component: { class: why } }. */
-export const CROSS_FEATURE = {};
+/** A class a feature's component sets but only another feature's stylesheet styles, or a feature's stylesheet that
+ *  styles a class only another part of the app sets: { component or stylesheet: { class: why } }. */
+export const CROSS_FEATURE = {
+  'features/apps/launcher.css': {
+    'room-stage': "the launcher's page takes the room's stage (app/Stage.tsx) while it is open",
+  },
+  'features/chat/stage.css': {
+    'chat-stage': "the chat as the room's stage: the shell mounts it in its own box (app/Stage.tsx)",
+  },
+};
 
 /** A gap, padding, margin, radius, text size, z-index or shadow written by hand: { stylesheet: { 'prop: value': why } }. */
 export const LAYOUT_VALUES = {};
@@ -128,6 +136,8 @@ export const NO_KIT = {
   useDismiss: 'a hook, no view: Popover, Menu and a Poll choice’s stickers close with it (tested)',
   useEscape:
     'a hook, no view: every layered piece closes with it, and the Launcher (tested: the piece opened last takes Escape)',
+  useKeyed: 'a hook, no view: the card table’s choices that hold for a turn (my cards, a bid, my chips) (tested)',
+  useMedia: 'a hook, no view: the Marquee stands still with it, the Paquets de cartes narrow (tested)',
   useNow: 'a hook, no view: the clock under Countdown and Elapsed, which the ?kit page shows (tested)',
 };
 

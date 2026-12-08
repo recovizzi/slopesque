@@ -5,8 +5,8 @@
 import { Coinche as CO } from '@slopesque/engines';
 import { Button } from '../../../design';
 import { Hand, useSelection } from '../Hand';
-import type { TableActions } from '../model';
-import { WatchBar } from '../TablePieces';
+import { joinWhy, type JoinSeats, type TableActions } from '../model';
+import { JoinBar } from '../TablePieces';
 import { BidBar } from './CoincheBid';
 import { CoincheCard, Sign, TeamBadge } from './CoincheCard';
 import { handState, multWord, myTeam, pick, playHint, trumpOf } from './model';
@@ -87,12 +87,9 @@ function PlayBar(props: { g: G; me: string; sel: CO.CCard | undefined; active: b
   );
 }
 
-/** Watching: the Coinche is played at 4; take a robot's seat. */
-export function CoincheWatch({ act }: { act: TableActions }) {
-  return (
-    <WatchBar
-      text="Tu regardes la partie : la Coinche se joue à 4, deux contre deux (des robots complètent les places libres). Prends la place d'un robot : sa main et les points de son équipe deviennent les tiens."
-      onJoin={act.join}
-    />
-  );
+/** Watching: take my seat back, a robot's (its hand and its team's points), or wait for one; a full table: said on
+ *  the button. */
+export function CoincheWatch({ seats, over, act }: { seats: JoinSeats; over: boolean; act: TableActions }) {
+  const why = joinWhy(seats, over, { round: 'donne', points: 'les points de son équipe' });
+  return <JoinBar seats={seats} why={why} onJoin={act.join} />;
 }

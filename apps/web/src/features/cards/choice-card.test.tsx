@@ -134,7 +134,7 @@ describe('the Tarot: a contract played', () => {
         me="me"
         bouts={1}
         name={s => s}
-        act={{ send, join: vi.fn(), kick: vi.fn(), rules: vi.fn() }}
+        act={{ send, join: vi.fn(), leave: vi.fn(), deal: vi.fn(), kick: vi.fn(), rules: vi.fn() }}
       />,
     );
     fireEvent.click(document.querySelector('[data-v="garde"]')!);
@@ -155,7 +155,7 @@ describe('the Tarot: a contract played', () => {
     const { TarotBidBar } = await import('./tarot/TarotBid');
     const { Tarot: TA } = await import('@slopesque/engines');
     const send = vi.fn(),
-      table = { send, join: vi.fn(), kick: vi.fn(), rules: vi.fn() };
+      table = { send, join: vi.fn(), leave: vi.fn(), deal: vi.fn(), kick: vi.fn(), rules: vi.fn() };
     render(<TarotBidBar t={TA.deal(['me', 'b', 'c', 'd'], null)} me="me" bouts={1} name={s => s} act={table} />);
     fireEvent.click(document.querySelector('[data-v="sans"]')!);
     expect(send).toHaveBeenCalledWith('tarot:bid', { bid: 'sans' });

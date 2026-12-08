@@ -29,13 +29,13 @@ button.key-badge:hover {
 .key-badge.is-fail {
   color: var(--danger);
 }
-/* in the header of a narrow panel, beside the apps' bubbles: its icon only (the key in its accessible name, copied on a
-   click) */
+/* compact (the header beside the apps' bubbles), in a narrow panel: its icon only (the key in its accessible name,
+   copied on a click) */
 @media (max-width: 560px) {
-  .bar:has(.app-rail) .key-badge:not(.is-ok, .is-fail) span {
+  .key-badge.is-compact:not(.is-ok, .is-fail) span {
     display: none;
   }
-  .bar:has(.app-rail) button.key-badge {
+  button.key-badge.is-compact {
     min-width: 0;
   }
 }

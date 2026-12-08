@@ -1,11 +1,12 @@
 // Settings → Extension → « Son de Slopesque » (openspec add-sound-player, « Réglages du son »), always there, whatever
 // plays: the master volume laid flat with its mute (the value in red while muted), « Afficher le lecteur dans
 // l'en-tête » (a switch, on by default), the access to every site the Navigateur's sound needs (given, or a button to give
-// it: the Navigateur's own request), the games' sound effects (soon: SON-002), a switch greyed out.
+// it: the Navigateur's own request), the games' sound effects (bientôt), a switch greyed out.
 import { Badge, Button, Field, IconButton, Note, Switch, VolumeGauge } from '../../design';
 import { useSitesAccess } from '../../app/site-access';
 import { inExtension } from '../../lib/ext';
 import { askSitesAccess } from '../../lib/site-access';
+import { speakerIcon } from './SoundPlayer';
 import { useSound } from './store';
 
 function SitesAccess() {
@@ -46,7 +47,7 @@ export function SoundSettings() {
       >
         <div className="snd-set-row">
           <IconButton
-            icon={muted || volume === 0 ? 'volumeOff' : volume < 50 ? 'volumeLow' : 'volume'}
+            icon={speakerIcon(volume, muted)}
             label={muted ? 'Rétablir le son de Slopesque' : 'Couper le son de Slopesque'}
             pressed={muted}
             onClick={toggleMute}

@@ -52,8 +52,9 @@ export function Header({ first, embed, unread, rail, onPlayers, onProfile }: Hea
     me = useStore(s => (s.room && s.account ? s.room.members.find(m => m.id === s.account!.id) : null)),
     railIcon = useStore(s => activityIcon(s.room)),
     railTip = useStore(s => (s.room ? roomTip(s.room, rail?.call ?? null) : ''));
+  const railed = !!rail && inRoom; // the apps' bubbles in the header: a narrow panel keeps the logo, the key's icon
   return (
-    <header className={cls('bar', conn === 'reconnecting' && 'is-reconnecting')}>
+    <header className={cls('bar', railed && 'is-railed', conn === 'reconnecting' && 'is-reconnecting')}>
       <IconButton
         icon="sidebar"
         label="Joueurs"
@@ -70,7 +71,7 @@ export function Header({ first, embed, unread, rail, onPlayers, onProfile }: Hea
           </div>
         }
       />
-      {rail && inRoom && <Rail roomIcon={railIcon} roomTip={railTip} roomCall={rail.call} />}
+      {railed && <Rail roomIcon={railIcon} roomTip={railTip} roomCall={rail.call} />}
       {conn === 'reconnecting' && (
         <Badge tone="wait" className="conn-state" role="status">
           Reconnexion…
@@ -89,7 +90,7 @@ export function Header({ first, embed, unread, rail, onPlayers, onProfile }: Hea
       <div className="bar-spacer" />
       {!first && (
         <div className="header-tools">
-          {roomKey && <KeyBadge k={roomKey} />}
+          {roomKey && <KeyBadge k={roomKey} compact={railed} />}
           {account && (
             <Avatar
               name={account.name}

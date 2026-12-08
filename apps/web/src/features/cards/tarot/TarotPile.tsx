@@ -2,6 +2,7 @@
 // taken stays until it goes to its winner). The deal's count: TarotResults, over the table.
 import { Tarot as TA } from '@slopesque/engines';
 import { TableCard } from '../TablePieces';
+import { TrickCards } from '../Tricks';
 import { closedTrick } from './model';
 import { TarotCard } from './TarotCard';
 
@@ -16,7 +17,7 @@ interface TarotPileProps {
 export function TarotPile({ t, name, showLast }: TarotPileProps) {
   if (t.phase === 'dog')
     return (
-      <div className="tarot-trick dog">
+      <div className="cg-trick dog">
         {t.chien.map(cd => (
           <TableCard key={cd.id} id={cd.id}>
             <TarotCard card={cd} />
@@ -26,16 +27,11 @@ export function TarotPile({ t, name, showLast }: TarotPileProps) {
     );
   if (t.phase === 'play')
     return (
-      <div className="tarot-trick">
-        {(closedTrick(t, showLast) ? t.lastTrick : t.trick).map(p => (
-          <span key={p.card.id} className="trick-card">
-            <TableCard id={p.card.id}>
-              <TarotCard card={p.card} />
-            </TableCard>
-            <small>{name(p.by)}</small>
-          </span>
-        ))}
-      </div>
+      <TrickCards
+        plays={closedTrick(t, showLast) ? t.lastTrick : t.trick}
+        face={card => <TarotCard card={card} />}
+        name={name}
+      />
     );
   return null;
 }

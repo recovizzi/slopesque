@@ -1,8 +1,8 @@
-// The Tarot's announcements over the table (CardsStage shows each a moment): who takes, at 5 the called card turned
-// over, a poignée shown, a chelem announced.
+// The Tarot's announcements over the table (the queue, useCardsQueue, shows each a moment): who takes, at 5 the called
+// card turned over, a poignée shown, a chelem announced.
 import { Tarot as TA } from '@slopesque/engines';
 import { Announce } from '../../../design';
-import { CardBack } from '../PlayingCard';
+import { CardBack } from '../faces';
 import { MiniCard, TarotCard } from './TarotCard';
 
 const { BIDS, HANDFUL_NAMES, HANDFUL_POINTS } = TA;

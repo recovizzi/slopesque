@@ -1,15 +1,15 @@
 // A choice's picture in « Choix définis », chosen from its "+" menu or dropped on its row: an image file (sent,
 // converted for the poll), a GIF (a link to its provider, as in the chat: the GIF window with the recent ones and
 // favourites shared with the chat), a sticker of the room; or an emoji, written in the choice's text at the caret.
-// The GIF and emoji windows are the chat's (<GifPicker>, <EmojiPicker>), rendered by PollCompose while `gif` / `emoji`
+// The GIF and emoji windows are the chat's (<GifPicker>, <EmojiPicker>), rendered by PollForm while `gif` / `emoji`
 // say which choice they are for; so is the hidden file field (`file`, its ref: given, not returned, the object
 // returned holds no ref and is read while rendering).
 import { useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import type { StickerView } from '@slopesque/shared';
-import { upload } from '../../app/upload';
-import type { Gif } from '../pickers/gifs/model';
+import { upload } from '../../../app/upload';
+import type { Gif } from '../../pickers/gifs/model';
 import type { MediaTarget } from './ChoiceRow';
-import { atRow, insertAt, setChoice, setPic, type Draft, type DraftPic } from './model';
+import { atRow, insertAt, setChoice, setPic, type Draft, type DraftPic } from '../model';
 
 const MAX_TEXT = 40; // a choice's field (maxLength)
 

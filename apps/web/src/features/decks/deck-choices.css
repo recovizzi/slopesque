@@ -34,19 +34,19 @@
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-.card-svg.dk-mini {
+.dk-mini {
+  --card-w: 34px;
+  --card-h: 48px;
   display: block;
   flex: none;
-  width: 34px;
-  height: 48px;
 }
-.card-svg.dk-mini.xs {
-  width: 22px;
-  height: 31px;
+.dk-mini.xs {
+  --card-w: 22px;
+  --card-h: 31px;
 }
-.card-svg.dk-mini.md {
-  width: 40px;
-  height: 56px;
+.dk-mini.md {
+  --card-w: 40px;
+  --card-h: 56px;
 }
 .dk-bopt {
   display: flex;
@@ -66,10 +66,10 @@
 [aria-selected='true'] > .dk-bopt > .dk-bname {
   padding-right: calc(var(--space-6) + var(--space-3)); /* the check of the chosen option */
 }
-.card-svg.dk-bcard {
+.dk-bcard {
+  --card-w: 58px;
+  --card-h: 82px;
   display: block;
-  width: 58px;
-  height: 82px;
 }
 .dk-bopt .dk-set {
   font-size: var(--text-2xs);

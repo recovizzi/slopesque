@@ -4,7 +4,7 @@
 // next deal follows none — seats me first (the first free seat), and the first seat bids first and leads. I say Garde:
 // the robots rarely go higher (a Garde sans or contre: another fresh table). At 5, a fresh table until my hand holds a
 // King, so that « seul » is seen. A poignée needs 10 trumps (8 at 5) in a random hand: looked at when one comes; its
-// rules and its piece are covered by the unit tests (web TarotAnnounces.test.tsx, engines tarot.test.ts).
+// rules and its piece are covered by the unit tests (web TarotDeclare.test.tsx, engines tarot.test.ts).
 import { check, shot, until } from '../lib.mjs';
 import { clickCard } from './hand.mjs';
 

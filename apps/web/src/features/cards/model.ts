@@ -1,5 +1,6 @@
-// The card table's pure logic, shared by every card game (no DOM): the suits, who plays a seat, the seats a watcher
-// may take, the pills' columns, my hand's fan, the clock. The components (PlayingCard, SeatPill, Hand, TableHead…) draw from it.
+// The card table's pure logic, shared by every card game (no DOM): the suits, who plays a seat, the seats a watcher may
+// take, the pills' columns, my hand's fan, the clock. The components (PlayingCard, SeatPill, Hand, TableHead…) draw
+// from it.
 import { hueColor, Table } from '@slopesque/engines';
 import { CARD_GAME_NAMES, CARD_PLAYERS } from '@slopesque/shared';
 import type { CardGameKey, CardSeatView, CardsView, IntentArgs, IntentName, MemberView } from '@slopesque/shared';
@@ -81,11 +82,22 @@ export interface Late {
   vote: boolean;
 }
 
+/** A seat's share of `Late`, as plain values (a memoized seat compares them): its turn's length, or null. */
+export interface SeatLate {
+  lateSecs: number | null;
+  lateVote: boolean;
+}
+/** The lateness of the seat `id`: the red edge and « Exclure ? » on its pill (SeatPill), for any game. */
+export const lateOf = (late: Late | null, id: string): SeatLate =>
+  late?.seat === id ? { lateSecs: late.secs, lateVote: late.vote } : { lateSecs: null, lateVote: false };
+
 /** What a table can ask (CardsStage answers): an intent to the server (its refusal shown under the table), take a
- *  seat (a full table: said on the button), propose a kick, open the rules. */
+ *  seat (a full table: said on the button), leave it, deal, propose a kick, open the rules. */
 export interface TableActions {
   send: <N extends IntentName>(name: N, ...body: IntentArgs<N>) => void;
   join: () => void;
+  leave: () => void;
+  deal: () => void;
   kick: () => void;
   rules: () => void;
 }
@@ -130,9 +142,28 @@ export const joinLabel = (s: JoinSeats) =>
           ? 'Attendre une place'
           : 'Rejoindre la partie';
 
+/** A game of rounds' words for the watcher: its round (« manche », « donne »), whose points a seat taken gives. */
+export interface JoinWords {
+  round: string;
+  points: string;
+}
+/** Why the watcher's button says what it says (joinLabel): my seat back (my hand played by a robot this round, or my
+ *  seat kept for me), a robot's seat (now, or at the next round once this one is `over`), or none left. */
+export function joinWhy(s: JoinSeats, over: boolean, { round, points }: JoinWords) {
+  const when = over ? `à la prochaine ${round}` : 'tout de suite';
+  return s.hand
+    ? `Un robot joue ta main depuis que tu as quitté la table : reprends-la, les points de la ${round} restent les tiens.`
+    : s.mine
+      ? `Personne ne s'est assis à ta place depuis que tu l'as quittée : reprends-la, tu joues sa main ${when}.`
+      : s.free
+        ? `${plural(s.free, 'place')} sur ${s.total} ${s.free > 1 ? 'sont jouées' : 'est jouée'} par un robot : prends-en une, tu joues sa main ${when} et ${points} deviennent les tiens.`
+        : `Les ${s.total} places sont prises par des joueurs : attends une place, tu t'assiéras à une prochaine ${round}.`;
+}
+
 /** What my seat's bar says while I wait for a seat (openspec: fix-seating-order, « Une table complète : attendre une
  *  place »), null when I don't: seated at the next deal (a robot's seat, or one added up to the game's largest size)
- *  — while no deal is on the table (`dealt` false), only a table at its largest makes me wait, until a player leaves. */
+ *  — while no deal is on the table (`dealt` false), only a table at its largest makes me wait, until a player
+ *  leaves. */
 export function waitNote(c: Pick<CardsView, 'game' | 'seats' | 'waiting'>, me: string, dealt: boolean) {
   const i = c.waiting.indexOf(me);
   if (i < 0) return null;
@@ -147,8 +178,8 @@ export function waitNote(c: Pick<CardsView, 'game' | 'seats' | 'waiting'>, me: s
 }
 
 /** The other seats as the pills show them, left to right (openspec: fix-seating-order), as around a real table seen
- *  from mine: in a game played to the left (`direction`, its official rules: the Hold'em, the Trou du cul) the seat that
- *  plays after me first, the one before me last; in a game played to the right (the Tarot, the Coinche) the other
+ *  from mine: in a game played to the left (`direction`, its official rules: the Hold'em, the Trou du cul) the seat
+ *  that plays after me first, the one before me last; in a game played to the right (the Tarot, the Coinche) the other
  *  way round, the seat after me the right-most pill. Watching: as if seated just before the first seat. `table`: the
  *  seats in the table's order (a game's own order, any rotation of it, gives the same for a seated player). */
 export function seatsAround(table: readonly string[], me: string, direction: 'left' | 'right'): string[] {
@@ -175,8 +206,16 @@ export function fanOf(n: number, w: number, cw: number, ch: number): Fan {
 /** The i-th card's angle in a fan of n (radians, as the CSS custom property --a takes it). */
 export const handAngle = (i: number, n: number, step: number) => ((i - (n - 1) / 2) * step).toFixed(4);
 
+/** A game of tricks: the trick just completed, still on the table until it goes to its winner (`showLast`). */
+export const trickClosed = (g: { trick: readonly unknown[]; lastTrick: readonly unknown[] }, showLast: boolean) =>
+  !g.trick.length && g.lastTrick.length > 0 && showLast;
+
+/** « s » after a count from 2 (« annexe » → « annexes »). */
+export const pluralS = (n: number) => (n > 1 ? 's' : '');
 /** « 1 joueur », « 2 joueurs »: a count and its word, in the plural from 2. */
-export const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
+export const plural = (n: number, word: string) => `${n} ${word}${pluralS(n)}`;
+/** An amount: « 1 000 ». */
+export const fmt = (n: number) => n.toLocaleString('fr-FR');
 
 /** Before the first deal: the game and its number of seats, from the host's settings. */
 export function preDealTitle(game: CardGameKey, settings: CardsView['settings']) {
