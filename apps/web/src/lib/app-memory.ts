@@ -5,8 +5,8 @@
 
 const OPEN = 'slp-apps:';
 const MEMORY = 'slp-app:';
-/** The development build only (never in the released one, __RELEASE__): « Bientôt » apps open as an empty shell, for
- *  the tests of the rule of 5 (design.md, decision 6). */
+/** The development build only (never in the released one, __RELEASE__): a « Bientôt » app (one announced and prepared
+ *  before it exists) opens as an empty shell, which lets the tests exercise the apps mode with more apps than exist. */
 const TRY_SOON = 'slp-apps-try-soon';
 
 /** Whose apps: one server, one account ('' before both are known). */
