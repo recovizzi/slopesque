@@ -9,13 +9,11 @@ import type { MessageView } from '@slopesque/shared';
 import { useCustomEmoji } from '../../app/session';
 import { useStore } from '../../app/store';
 import { DropZone, Note, type RichInputHandle } from '../../design';
-import { loadCodes } from '../../lib/emoji';
 import { ChatModals } from './ChatModals';
 import { Composer } from './composer/Composer';
 import { ChatPanels } from './composer/Panels';
 import { EDITING_PICTURE_NOTE, useAttachments } from './composer/useAttachments';
 import type { ChatModal, Editing } from './composer/useSend';
-import { setPickerCustom } from '../pickers/emoji/picker';
 import { MessageList } from './messages/MessageList';
 import { onChatReply } from './insert';
 import { openDocEdit } from '../richtext';
@@ -46,9 +44,6 @@ export function Chat({ stage = false }: { stage?: boolean }) {
     });
   };
 
-  useEffect(() => {
-    void loadCodes();
-  }, []);
   // a reply asked from elsewhere (a document's reader: add-richtext-app): it waits in the field
   const replyFrom = useEffectEvent((m: MessageView) => {
     setEdit(null);
@@ -56,7 +51,6 @@ export function Chat({ stage = false }: { stage?: boolean }) {
     requestAnimationFrame(() => inputRef.current?.focus());
   });
   useEffect(() => onChatReply(m => replyFrom(m)), []);
-  useEffect(() => setPickerCustom(custom), [custom]);
   useEffect(() => {
     if (!note) return;
     const t = setTimeout(() => setNote(''), NOTE_MS);

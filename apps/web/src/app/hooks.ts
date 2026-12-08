@@ -3,7 +3,8 @@
 // last message seen for the extension icon's badge; and the server's time, for every feature.
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
 import { useNow } from '../design';
-import { setPickerTheme } from '../features/pickers/emoji/picker';
+import { setPickerCustom, setPickerTheme } from '../features/pickers/emoji/picker';
+import { loadCodes } from '../lib/emoji';
 import { roomCall } from '../features/apps/room-info';
 import { openVote } from '../lib/message-data';
 import type { Device } from '../lib/device';
@@ -11,6 +12,7 @@ import { closePanel } from '../lib/ext';
 import { markIconSeen } from '../lib/icon-seen';
 import { away, onAway } from '../lib/panel-shown';
 import { lastMessageId, NO_BADGE, unreadBadge, unreadTally } from '../lib/unread';
+import { useCustomEmoji } from './session';
 import { useStore } from './store';
 
 /** The server's time − this device's (ms), measured at the handshake: for a piece that keeps its own time (a
@@ -30,6 +32,16 @@ export function useTheme(theme: Device['theme']) {
     document.documentElement.dataset.theme = theme;
     setPickerTheme(dark);
   }, [theme, dark]);
+}
+
+/** The emoji of the room, ready for every picker (the chat's field, the documents, the proposals, the polls) once the
+ *  room is entered, whichever piece is shown: the codes of the standard emoji (fetched once) and the room's custom ones. */
+export function useRoomEmojiReady(inRoom: boolean) {
+  const custom = useCustomEmoji();
+  useEffect(() => {
+    if (inRoom) void loadCodes();
+  }, [inRoom]);
+  useEffect(() => setPickerCustom(custom), [custom]);
 }
 
 /** The classes on <body>: the activity (its stage), a personal app shown, the apps' launcher open, the drawers open, a
