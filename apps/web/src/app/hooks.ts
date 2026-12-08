@@ -2,7 +2,7 @@
 // the chat opened on a vote that starts outside the Chat activity, the chat's unread count on the drawer's button, the
 // last message seen for the extension icon's badge; and the server's time, for every feature.
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
-import { useNow } from '../design';
+import { useNow, useMedia } from '../design';
 import { setPickerCustom, setPickerTheme } from '../features/pickers/emoji/picker';
 import { loadCodes } from '../lib/emoji';
 import { roomCall } from '../features/apps/room-info';
@@ -25,9 +25,11 @@ export function useServerNow(every = 1000, on = true) {
   return useNow(every, on) + useClockSkew();
 }
 
-/** The device's theme: the page's, and the emoji picker's (a web component, which reads its own class). */
+/** The device's theme: the page's, and the emoji picker's (a web component, which reads its own class). « System »
+ *  follows the system's light or dark mode as it changes. */
 export function useTheme(theme: Device['theme']) {
-  const dark = theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const systemDark = useMedia('(prefers-color-scheme: dark)');
+  const dark = theme === 'dark' || (theme === 'auto' && systemDark);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     setPickerTheme(dark);
