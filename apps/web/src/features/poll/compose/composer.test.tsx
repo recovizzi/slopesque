@@ -26,10 +26,10 @@ const { asDuration, FIRST_SETTINGS, postBody, summary } = await import('./send')
 const { emptyDraft } = await import('../model');
 
 /** The composer as an app keeps it: its draft and settings held by its user (FIRST_SETTINGS first). */
-function Kept({ onSent }: { onSent?: (id: number) => void }) {
+function Kept() {
   const [draft, setDraft] = useState(() => emptyDraft()),
     [settings, setSettings] = useState(FIRST_SETTINGS);
-  return <PollComposer draft={draft} onDraft={setDraft} settings={settings} onSettings={setSettings} onSent={onSent} />;
+  return <PollComposer draft={draft} onDraft={setDraft} settings={settings} onSettings={setSettings} />;
 }
 
 const here = { presence: 'here', awaySince: null } as const;
@@ -109,8 +109,7 @@ describe('PollComposer', () => {
   });
 
   test('sent into the chat, then blank again: duration and secret kept, the minimum back to its default', async () => {
-    const onSent = vi.fn();
-    render(<Kept onSent={onSent} />);
+    render(<Kept />);
     await userEvent.type(field('question'), 'Où on mange ?');
     await userEvent.type(choice(0), 'Pizzeria');
     await userEvent.type(choice(1), 'Japonais');
@@ -132,7 +131,6 @@ describe('PollComposer', () => {
         },
       },
     ]);
-    expect(onSent).toHaveBeenCalledWith(41);
     expect([field('question').value, choice(0).value, choice(1).value]).toEqual(['', '', '']);
     expect([field('seconds').value, field('min').value]).toEqual(['1800', '3']);
     expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Résultats secrets' }).checked).toBe(true);
