@@ -17,7 +17,7 @@ import { messages, roomMembers, rooms } from '../db/schema.js';
 import { UserError } from '../errors.js';
 
 const CACHE_MS = 10_000; // the same question again within 10 s (two browsers, a retry): the same answer
-const NOTHING: UnreadAnswer = { count: 0, mentions: 0, inGame: false };
+const NOTHING: UnreadAnswer = { count: 0, mentionCount: 0, inGame: false };
 /** The message a reply answers (its author: a reply to `me` is a mention of `me`). */
 const quoted = alias(messages, 'quoted');
 
@@ -30,7 +30,7 @@ export class UnreadService {
     private readonly cache: CacheService,
   ) {}
 
-  async count({ code, room, since }: UnreadQuery, ip: string): Promise<UnreadAnswer> {
+  async count({ code, room, after }: UnreadQuery, ip: string): Promise<UnreadAnswer> {
     const { unread, unreadIp, codeAttempts } = LIMITS;
     if (!(await this.cache.allow(`unread-ip:${ip}`, unreadIp.count, unreadIp.perMs)))
       throw new UserError('Trop de demandes : attends une minute.');
@@ -43,11 +43,12 @@ export class UnreadService {
     }
     if (!(await this.cache.allow(`unread:${me}`, unread.count, unread.perMs)))
       throw new UserError('Trop de demandes : attends une minute.');
-    // per account (its mentions are its own), room and mark; not the `unread:` of the count alone, cached before
-    const key = `unread-badge:${me}:${room}:${since}`,
+    // per account (its mentions are its own), room and mark; neither the `unread:` of the count alone nor the
+    // `unread-badge:` of the answer's former shape, cached before
+    const key = `unread-answer:${me}:${room}:${after}`,
       cached = await this.cache.get<UnreadAnswer>(key);
     if (cached !== null) return cached;
-    const n = await this.unread(me, room, since);
+    const n = await this.unread(me, room, after);
     await this.cache.set(key, n, CACHE_MS);
     return n;
   }
@@ -58,14 +59,14 @@ export class UnreadService {
     return (await this.accounts.byCode(code))?.id ?? null;
   }
 
-  /** The players' messages after `since` in the room `key`, if `me` is one of its members, and those of them that
+  /** The players' messages after `after` in the room `key`, if `me` is one of its members, and those of them that
    *  mention `me` (up to UNREAD_CAP of each); the room in a game when its activity is not the Chat. The query narrows by
    *  the rule's own kinds and author (messages_room: room, id), and takes the messages that mention `me` first: the
    *  first UNREAD_CAP rows hold every mention up to the cap, and still UNREAD_CAP rows when there are as many messages
    *  (« 9+ »). The shared rule counts what it found, each row's current `data` read by its one predicate of a mention
    *  (mentionsMe, with the quoted message's author for a reply): the SQL order is only a hint for which rows come
    *  first. */
-  private async unread(me: string, key: string, since: number): Promise<UnreadAnswer> {
+  private async unread(me: string, key: string, after: number): Promise<UnreadAnswer> {
     const [room] = await this.db
       .select({ id: rooms.id, activity: sql<string | null>`${rooms.rules} -> 'activity' ->> 'activity'` })
       .from(rooms)
@@ -93,7 +94,7 @@ export class UnreadService {
       .where(
         and(
           eq(messages.roomId, room.id),
-          gt(messages.id, since),
+          gt(messages.id, after),
           inArray(messages.kind, [...COUNTED_KINDS]),
           isNotNull(messages.authorId),
           ne(messages.authorId, me),
@@ -102,7 +103,6 @@ export class UnreadService {
       .orderBy(desc(mentioned), messages.id)
       .limit(UNREAD_CAP);
     const read = rows.map(({ quotedFrom, ...m }) => ({ ...m, reply: { from: quotedFrom } }));
-    const { count, mentions } = unreadTally(read, me, since);
-    return { count, mentions, inGame: (room.activity ?? 'chat') !== 'chat' };
+    return { ...unreadTally(read, me, after), inGame: (room.activity ?? 'chat') !== 'chat' };
   }
 }

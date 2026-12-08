@@ -40,10 +40,10 @@ async function read() {
 /** What to ask the server, or null when there is nothing to count: no account, no room, nothing seen in this room yet
  *  (the panel never showed it), or the setting shows nothing whatever comes (« Désactivées »).
  *  @param {Device | null} d @param {Seen | null} seen @param {import('@slopesque/shared/unread').NotifyMode} mode
- *  @returns {{ url: string, body: { code: string, room: string, since: number } } | null} */
+ *  @returns {{ url: string, body: { code: string, room: string, after: number } } | null} */
 export function unreadQuery(d, seen, mode) {
   if (!d?.code || !d.server || !d.roomKey || seen?.room !== d.roomKey || mode === 'off') return null;
-  return { url: `${d.server.replace(/\/+$/, '')}/api/unread`, body: { code: d.code, room: d.roomKey, since: seen.id } };
+  return { url: `${d.server.replace(/\/+$/, '')}/api/unread`, body: { code: d.code, room: d.roomKey, after: seen.id } };
 }
 
 /** The badge for the server's answer (none for a refusal or no answer); null when the panel saw more meanwhile (it
@@ -54,8 +54,7 @@ export function unreadQuery(d, seen, mode) {
 export function answeredBadge(answer, asked, now, mode) {
   if (now?.room !== asked.room || now.id !== asked.id) return null;
   if (!answer?.ok) return { count: 0, tone: 'danger' };
-  const { count, mentions, inGame } = answer.value;
-  return unreadBadge({ count, mentions }, mode, inGame);
+  return unreadBadge(answer.value, mode, answer.value.inGame);
 }
 
 /** Asks the server, then shows the count under the setting. */

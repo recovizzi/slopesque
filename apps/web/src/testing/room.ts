@@ -32,7 +32,7 @@ export function roomState(over: Partial<RoomState> = {}): RoomState {
     me: 'lea',
     host: 'lea',
     members: [],
-    chat: { messages: [], hasMore: false, start: 'begin', since: null },
+    chat: { messages: [], more: false, start: 'begin', after: null },
     stickers: [],
     emoji: [],
     activity: { activity: 'chat' },

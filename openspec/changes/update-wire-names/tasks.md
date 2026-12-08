@@ -46,7 +46,7 @@
   aperçus de liens ; `test/migrations.test.ts` : chaque requête sur des lignes de chaque forme (avec, sans le champ,
   `null`, un autre type de message), rejouée deux fois, et l'aller-retour (la réécriture inverse) ; `pnpm db:check`
   sans nouvelle migration générée
-- [ ] 4.6 [web] La clé du chat gardé sur l'appareil : `slp-chat:v2-names:` (l'ancienne effacée par `dropOthers`) ;
+- [x] 4.6 [web] La clé du chat gardé sur l'appareil : `slp-chat:v2-names:` (l'ancienne effacée par `dropOthers`) ;
   son test
 
 ## 5. Phase B : A4-81

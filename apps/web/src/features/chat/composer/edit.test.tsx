@@ -35,9 +35,9 @@ beforeEach(() => {
     scope: '',
     chat: {
       messages: [msg(1, 'lea', 'on jou ?'), msg(2, 'hugo', 'salut @Léa')],
-      hasMore: false,
+      more: false,
       start: 'begin',
-      since: null,
+      after: null,
     },
   });
   useStore.setState({

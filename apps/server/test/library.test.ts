@@ -160,8 +160,8 @@ describe.skipIf(!dbUp)('the room library', () => {
     const back = await srv.player({ name: 'Ana', join: key, after: last!.id }); // another account, the same device's last message
     const got: MessageView | undefined = back.state!.chat.messages.find(x => x.id === old.id);
     expect(got?.text).toBe('tout au début :pfiou:');
-    expect(back.state!.chat.since).not.toBeNull();
-    expect(got!.id).toBeLessThanOrEqual(back.state!.chat.since!);
+    expect(back.state!.chat.after).not.toBeNull();
+    expect(got!.id).toBeLessThanOrEqual(back.state!.chat.after!);
     const emoji: EmojiView[] = back.state!.emoji;
     expect(emoji.map(e => e.name)).toEqual(['pfiou']);
   });

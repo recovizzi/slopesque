@@ -117,10 +117,10 @@ describe.skipIf(!dbUp)('realtime', () => {
     const { key, a, b } = await pair();
     const { m, r } = await talk(a, b);
     const again = await ask<RoomState>(b.s, 'room:join', { key, after: r.id });
-    expect(again.ok && again.value.chat.since).toBe(0); // fewer than 30 messages: the whole chat refreshed
+    expect(again.ok && again.value.chat.after).toBe(0); // fewer than 30 messages: the whole chat refreshed
     expect(again.ok && again.value.chat.messages.find(x => x.id === m.id)?.reactions['👍']).toHaveLength(1);
     const full = await ask<RoomState>(b.s, 'room:join', { key, after: null });
-    expect(full.ok && full.value.chat.since).toBeNull(); // the page replaces what the device had
+    expect(full.ok && full.value.chat.after).toBeNull(); // the page replaces what the device had
   });
 
   it('renew: the same account under a new code; the old one is refused for ever', async () => {

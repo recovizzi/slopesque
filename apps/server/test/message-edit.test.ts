@@ -134,7 +134,7 @@ describe.skipIf(!dbUp)('message edit', () => {
     const last = (await join(b, other)).chat.messages.at(-1)!.id;
     expect((await edit(a, m.id, 'modifié hors ligne')).ok).toBe(true);
     const page = (await join(b, other, last)).chat;
-    expect(page.since).toBe(m.id - 1); // the old ones kept by the device, everything from `m` on refreshed
+    expect(page.after).toBe(m.id - 1); // the old ones kept by the device, everything from `m` on refreshed
     expect(page.messages.find(x => x.id === m.id)?.text).toBe('modifié hors ligne');
     expect(page.messages.find(x => x.id === reply.id)?.reply?.text).toBe('modifié hors ligne');
   });

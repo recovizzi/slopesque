@@ -140,7 +140,7 @@ export class ChatGateway {
   gifSearch(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.run('gif:search', b, async v => {
       await this.intents.limit(s, 'gifs', SLOW_GIFS);
-      return this.gifs.page(v.q, v.page, v.provider);
+      return this.gifs.page(v.query, v.page, v.provider);
     });
   }
 

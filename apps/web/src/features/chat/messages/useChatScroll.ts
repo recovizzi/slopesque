@@ -76,7 +76,7 @@ export function useChatScroll(listRef: RefObject<HTMLUListElement | null>) {
   /** The page before the first message shown, the place in the list kept. */
   async function more() {
     const first = chat.messages[0];
-    if (!first || loadingMore || !chat.hasMore) return;
+    if (!first || loadingMore || !chat.more) return;
     setLoadingMore(true);
     const el = listRef.current!,
       h = el.scrollHeight;
@@ -106,5 +106,5 @@ export function useChatScroll(listRef: RefObject<HTMLUListElement | null>) {
     }
   }
 
-  return { away, unread, loadingMore, hasMore: chat.hasMore, start: chat.start, toBottom, more, onScroll, onWheel };
+  return { away, unread, loadingMore, hasMore: chat.more, start: chat.start, toBottom, more, onScroll, onWheel };
 }

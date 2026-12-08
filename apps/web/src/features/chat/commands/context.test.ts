@@ -138,7 +138,7 @@ describe('contextOf', () => {
       host: 'h',
       members,
       activity,
-      chat: { messages, hasMore: false, start: 'begin', since: null },
+      chat: { messages, more: false, start: 'begin', after: null },
       cards: { round: true, late: LATE, settings: base.played.seats } as RoomState['cards'],
       disk: { rules: { mode: 'ray' }, pending: { mode: 'amphi' } } as RoomState['disk'],
     });

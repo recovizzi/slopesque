@@ -9,7 +9,7 @@ describe('the picture and its files', () => {
     src: 'http://s/media/abc',
     full: null,
     animated: false,
-    frames: 1,
+    frameCount: 1,
     w: 800,
     h: 600,
     gif: null,

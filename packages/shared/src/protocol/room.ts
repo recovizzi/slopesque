@@ -148,7 +148,7 @@ export type SequencedEvent = RoomEvent & { sequence: number };
 
 export const roomIntents = {
   'room:check': z.object({ key: roomKey }),
-  // after: the last message the device kept (only what follows is sent: ChatPage.since); null: none kept
+  // after: the last message the device kept (only what follows is sent: ChatPage.after); null: none kept
   'room:join': z.object({ key: roomKey, after: z.number().int().nonnegative().nullable() }),
   'room:leave': z.object({}),
   'profile:set': z.object({

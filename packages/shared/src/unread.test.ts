@@ -46,10 +46,10 @@ describe('unreadTally', () => {
     { ...msg(9, MIA, 'vote'), data: at(ME) }, // not a player's message
   ];
   test('only the players’ messages after the last seen, and those of them that mention me', () => {
-    expect(unreadTally(chat, ME, 5)).toEqual({ count: 2, mentions: 1 }); // 6 (mentions me) and 8
-    expect(unreadTally(chat, ME, 3)).toEqual({ count: 3, mentions: 1 });
-    expect(unreadTally(chat, ME, 6)).toEqual({ count: 1, mentions: 0 });
-    expect(unreadTally(chat, ME, 9)).toEqual({ count: 0, mentions: 0 });
+    expect(unreadTally(chat, ME, 5)).toEqual({ count: 2, mentionCount: 1 }); // 6 (mentions me) and 8
+    expect(unreadTally(chat, ME, 3)).toEqual({ count: 3, mentionCount: 1 });
+    expect(unreadTally(chat, ME, 6)).toEqual({ count: 1, mentionCount: 0 });
+    expect(unreadTally(chat, ME, 9)).toEqual({ count: 0, mentionCount: 0 });
   });
   test('a published proposition’s line counts, and notifies who it quotes (add-proposals-app)', () => {
     const line = (id: number, quoted: string[]) => ({
@@ -59,13 +59,13 @@ describe('unreadTally', () => {
         mentions: quoted.map((q, i) => ({ id: q, at: 3 + i * 6, len: 5 })),
       },
     });
-    expect(unreadTally([line(1, []), line(2, [ME]), line(3, ['leo'])], ME, 0)).toEqual({ count: 3, mentions: 1 });
-    expect(unreadBadge({ count: 3, mentions: 1 }, 'mentions').count).toBe(1);
+    expect(unreadTally([line(1, []), line(2, [ME]), line(3, ['leo'])], ME, 0)).toEqual({ count: 3, mentionCount: 1 });
+    expect(unreadBadge({ count: 3, mentionCount: 1 }, 'mentions').count).toBe(1);
   });
   test('any order: an older page prepended does not count', () => {
     expect(unreadTally([msg(1, MIA), { ...msg(2, MIA), data: at(ME) }, ...chat], ME, 7)).toEqual({
       count: 1,
-      mentions: 0,
+      mentionCount: 0,
     });
   });
   test('a reply to my message, an « @everyone », an « @activity » that holds me: each a mention of me', () => {
@@ -80,20 +80,20 @@ describe('unreadTally', () => {
       { ...msg(4, MIA), data: special('activity', [ME]) },
       { ...msg(5, MIA), data: special('activity', ['leo']) },
     ];
-    expect(unreadTally(replies, ME, 0)).toEqual({ count: 5, mentions: 3 });
+    expect(unreadTally(replies, ME, 0)).toEqual({ count: 5, mentionCount: 3 });
   });
   test('malformed mentions are no mention', () => {
     expect(unreadTally([{ ...msg(1, MIA), data: { mentions: [{ id: ME }] } }], ME, 0)).toEqual({
       count: 1,
-      mentions: 0,
+      mentionCount: 0,
     });
   });
 });
 
 describe('the setting, the tone and the label (unreadBadge)', () => {
-  const plain = { count: 3, mentions: 0 },
-    one = { count: 3, mentions: 1 },
-    two = { count: 3, mentions: 2 };
+  const plain = { count: 3, mentionCount: 0 },
+    one = { count: 3, mentionCount: 1 },
+    two = { count: 3, mentionCount: 2 };
   const shown = (b: { count: number; tone: string }) => [b.count, b.tone];
   test('« Complètes »: every player’s message, red; blue when one mentions me; in a game as in the Chat', () => {
     for (const inGame of [false, true]) {
@@ -125,10 +125,11 @@ describe('the setting, the tone and the label (unreadBadge)', () => {
   });
   test('nothing to show at 0, whatever the setting', () => {
     for (const mode of NOTIFY_MODES)
-      for (const inGame of [false, true]) expect(unreadBadge({ count: 0, mentions: 0 }, mode, inGame).count).toBe(0);
+      for (const inGame of [false, true])
+        expect(unreadBadge({ count: 0, mentionCount: 0 }, mode, inGame).count).toBe(0);
   });
   test('the cap counts both: « 9+ » of messages, « 9+ » of mentions', () => {
-    const capped = { count: UNREAD_CAP, mentions: UNREAD_CAP };
+    const capped = { count: UNREAD_CAP, mentionCount: UNREAD_CAP };
     expect(countText(unreadBadge(capped, 'all').count)).toBe('9+');
     expect(countText(unreadBadge(capped, 'mentions').count)).toBe('9+');
   });

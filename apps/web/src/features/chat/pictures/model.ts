@@ -36,6 +36,6 @@ export function pictureOf(m: MessageView | undefined, part: ViewerPart): Picture
     provider: md.kind === 'gif',
     original: md.gif?.original ?? null,
     animated: md.animated,
-    frames: md.frames,
+    frames: md.frameCount,
   };
 }

@@ -120,7 +120,7 @@ describe.skipIf(!dbUp)('pictures', () => {
   });
 
   it('GIFs without a key: the reason, no crash', async () => {
-    const r = await ask<GifPage>(s, 'gif:search', { q: 'bravo', page: 0, provider: null });
+    const r = await ask<GifPage>(s, 'gif:search', { query: 'bravo', page: 0, provider: null });
     expect(r).toMatchObject({ ok: true, value: { items: [], error: 'no-key' } });
   });
 });

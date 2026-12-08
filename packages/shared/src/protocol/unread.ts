@@ -8,16 +8,16 @@ import type { Ack } from './intents.js';
 export const unreadQuerySchema = z.object({
   code: accountCode,
   room: z.string().min(1).max(32),
-  since: z.number().int().min(0),
+  after: z.number().int().min(0),
 });
 export type UnreadQuery = z.infer<typeof unreadQuerySchema>;
 
-/** The players' messages after `since` that are not mine (`count`), those of them that mention the asking account
- *  (`mentions`), each up to UNREAD_CAP, and whether the room's activity is not the Chat (`inGame`, read by the « Hors
+/** The players' messages after `after` that are not mine (`count`), those of them that mention the asking account
+ *  (`mentionCount`), each up to UNREAD_CAP, and whether the room's activity is not the Chat (`inGame`, read by the « Hors
  *  jeux » setting). The badge itself is the shared rule's, applied by the service worker (unread.ts, unreadBadge). */
 export interface UnreadAnswer {
   count: number;
-  mentions: number;
+  mentionCount: number;
   inGame: boolean;
 }
 export type UnreadResult = Ack<UnreadAnswer>;

@@ -64,9 +64,9 @@ export function prependChatPage(room: RoomState, p: ChatPage): RoomState {
     ...room,
     chat: {
       messages: [...p.messages.filter(m => !known.has(m.id)), ...room.chat.messages],
-      hasMore: p.hasMore,
+      more: p.more,
       start: p.start,
-      since: null,
+      after: null,
     },
   };
 }

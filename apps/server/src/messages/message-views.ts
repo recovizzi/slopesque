@@ -69,7 +69,7 @@ export type StoredPic = {
   h: number;
   full: string | null;
   animated: boolean;
-  frames: number;
+  frameCount: number;
 };
 
 /** The fields of a message's `data` that a view carries as they are kept (the others are built or left out). */
@@ -162,15 +162,25 @@ function mediaView(m: Row, pic?: StoredPic): MediaView | null {
   if (!m.mediaKind) return null;
   const kind = m.mediaKind as MediaView['kind'];
   if (m.kind === 'removed')
-    return { kind, src: null, full: null, animated: false, frames: 0, w: 0, h: 0, gif: null, removed: true };
+    return { kind, src: null, full: null, animated: false, frameCount: 0, w: 0, h: 0, gif: null, removed: true };
   if (m.mediaKind === 'gif' && m.gif) {
     // a GIF kept before `original` existed gets its deduced one; this can go 30 days after the release that always
     // writes `original` (the messages' retention)
     const g = gifRefOf(m.gif);
-    return { kind: 'gif', src: g.url, full: null, animated: true, frames: 0, w: g.w, h: g.h, gif: g, removed: false };
+    return {
+      kind: 'gif',
+      src: g.url,
+      full: null,
+      animated: true,
+      frameCount: 0,
+      w: g.w,
+      h: g.h,
+      gif: g,
+      removed: false,
+    };
   }
   const expired = m.mediaKind === 'image' && Date.now() - m.createdAt.getTime() > RETENTION.chatImages;
   return pic && !expired
     ? { kind, ...pic, gif: null, removed: false }
-    : { kind, src: null, full: null, animated: false, frames: 0, w: 0, h: 0, gif: null, removed: false };
+    : { kind, src: null, full: null, animated: false, frameCount: 0, w: 0, h: 0, gif: null, removed: false };
 }

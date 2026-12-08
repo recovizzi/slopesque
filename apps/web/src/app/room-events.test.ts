@@ -30,7 +30,7 @@ const quote = (id: number, text: string): Quote => ({
   removed: false,
   mentions: [],
 });
-const chat = (...messages: MessageView[]) => ({ messages, hasMore: false, start: null, since: null });
+const chat = (...messages: MessageView[]) => ({ messages, more: false, start: null, after: null });
 const ids = (list: readonly MessageView[]) => list.map(m => m.id);
 
 describe('the chat', () => {
@@ -100,13 +100,13 @@ describe('the room', () => {
 });
 
 test('an older page goes before the messages, the ones already there left out', () => {
-  const room = roomState({ chat: { ...chat(msg(3), msg(4)), hasMore: true, start: 'purged', since: 7 } });
+  const room = roomState({ chat: { ...chat(msg(3), msg(4)), more: true, start: 'purged', after: 7 } });
   const next = prependChatPage(room, {
     messages: [msg(1), msg(2), msg(3)],
-    hasMore: false,
+    more: false,
     start: 'begin',
-    since: null,
+    after: null,
   });
   expect(ids(next.chat.messages)).toEqual([1, 2, 3, 4]);
-  expect([next.chat.hasMore, next.chat.start, next.chat.since]).toEqual([false, 'begin', null]);
+  expect([next.chat.more, next.chat.start, next.chat.after]).toEqual([false, 'begin', null]);
 });

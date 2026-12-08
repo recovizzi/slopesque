@@ -76,11 +76,11 @@ export class MessageStore {
       .where(and(eq(messages.roomId, roomId), before ? lt(messages.id, before) : undefined))
       .orderBy(desc(messages.id))
       .limit(LIMITS.chatPage + 1);
-    const hasMore = rows.length > LIMITS.chatPage;
+    const more = rows.length > LIMITS.chatPage;
     const list = rows.slice(0, LIMITS.chatPage).reverse();
     const views = await this.views(list, me);
     const old = Date.now() - roomCreatedAt.getTime() > RETENTION.messages;
-    return { messages: views, hasMore, start: hasMore ? null : old ? 'purged' : 'begin', since: null };
+    return { messages: views, more, start: more ? null : old ? 'purged' : 'begin', after: null };
   }
 
   /** A join with the device's last message: what came after it, and the messages it kept refreshed — its last
@@ -109,7 +109,7 @@ export class MessageStore {
     const since = refreshed.length < kept.length ? refreshed[refreshed.length - 1]!.id - 1 : 0;
     const rewritten = since ? await rewrittenSince(this.db, roomId, after, since) : [];
     const list = [...fresh, ...refreshed, ...rewritten].reverse();
-    return { messages: await this.views(list, me), hasMore: false, start: null, since };
+    return { messages: await this.views(list, me), more: false, start: null, after: since };
   }
 
   /** The messages as `me` sees them (his own answer to a chat poll); null: a view sent to everyone, never a poll's. */

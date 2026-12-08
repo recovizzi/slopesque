@@ -108,12 +108,13 @@ export type CardsView = CardsTableView & {
 
 export interface ChatPage {
     messages: MessageView[];
-    hasMore: boolean;
+    more: boolean;
     /** At the top of the chat when nothing older remains: « Début de la conversation », or older messages deleted. */
     start: 'begin' | 'purged' | null;
-    /** A join with the last message the device kept (\`after\`): only what follows \`since\` is sent (the new messages and a
-     *  refresh of the last ones kept); the device keeps the rest. Null: the page replaces what the device had. */
-    since: number | null;
+    /** A join with the last message the device kept (\`room:join\`'s \`after\`): only what follows \`after\` is sent (the new
+     *  messages and a refresh of the last ones kept); the device keeps the rest. Null: the page replaces what the device
+     *  had. */
+    after: number | null;
 }
 
 export interface ChatPollView {
@@ -399,7 +400,7 @@ export interface MediaView {
     animated: boolean;
     /** Its pictures as stored (1: still; more: animated; 0: not ours — a provider's GIF — or gone): the viewer offers a
      *  GIF download up to LIMITS.gifFrames (openspec add-image-viewer, Le GIF d'une longue animation). */
-    frames: number;
+    frameCount: number;
     w: number;
     h: number;
     gif: GifRef | null;
@@ -761,7 +762,7 @@ export type TdcRoundView = ReturnType<typeof Tdc.tdcView>;
 
 export interface UnreadAnswer {
     count: number;
-    mentions: number;
+    mentionCount: number;
     inGame: boolean;
 }
 

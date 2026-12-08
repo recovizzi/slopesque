@@ -35,7 +35,7 @@ function seed(members: MemberView[], messages: MessageView[]) {
     members,
     emoji: [],
     scope: '',
-    chat: { messages, hasMore: false, start: 'begin', since: null },
+    chat: { messages, more: false, start: 'begin', after: null },
   };
   useStore.setState({ account: account({ id: 'hugo', name: 'Hugo' }), room: roomState(room) });
 }

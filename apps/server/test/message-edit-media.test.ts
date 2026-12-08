@@ -80,7 +80,7 @@ describe.skipIf(!dbUp)('message edit: pictures', () => {
       src: null,
       full: null,
       animated: false,
-      frames: 0,
+      frameCount: 0,
       w: 0,
       h: 0,
       gif: null,

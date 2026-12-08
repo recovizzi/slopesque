@@ -37,7 +37,7 @@ beforeEach(() => {
     ],
     emoji: [],
     scope: '',
-    chat: { messages: [], hasMore: false, start: 'begin', since: null },
+    chat: { messages: [], more: false, start: 'begin', after: null },
     activity: { activity: 'chat' },
     cards: { seats: [] as CardsView['seats'] } as CardsView,
   };

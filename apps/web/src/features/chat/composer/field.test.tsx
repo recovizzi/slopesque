@@ -34,7 +34,7 @@ beforeEach(() => {
     emoji: [OUF],
     stickers: [],
     scope: '',
-    chat: { messages: [msg(1, 'lea', 'enfin :ouf: !')], hasMore: false, start: 'begin', since: null },
+    chat: { messages: [msg(1, 'lea', 'enfin :ouf: !')], more: false, start: 'begin', after: null },
   });
   useStore.setState({
     account: account({ id: 'lea', name: 'Léa' }),

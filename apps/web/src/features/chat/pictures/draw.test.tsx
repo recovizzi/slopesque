@@ -50,7 +50,7 @@ const photo = (id: number, from: string) =>
       src: `http://s.test/media/p${id}`,
       full: `http://s.test/media/p${id}/full`,
       animated: false,
-      frames: 1,
+      frameCount: 1,
       w: 800,
       h: 600,
       gif: null,
@@ -86,9 +86,9 @@ beforeEach(() => {
     scope: '',
     chat: {
       messages: [photo(1, 'lea'), photo(2, 'hugo'), photo(3, 'lea')],
-      hasMore: false,
+      more: false,
       start: 'begin',
-      since: null,
+      after: null,
     },
   });
   useStore.setState({

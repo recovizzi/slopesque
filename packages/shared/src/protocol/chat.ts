@@ -77,7 +77,7 @@ export interface MediaView {
   animated: boolean;
   /** Its pictures as stored (1: still; more: animated; 0: not ours — a provider's GIF — or gone): the viewer offers a
    *  GIF download up to LIMITS.gifFrames (openspec add-image-viewer, Le GIF d'une longue animation). */
-  frames: number;
+  frameCount: number;
   w: number;
   h: number;
   gif: GifRef | null;
@@ -146,12 +146,13 @@ export interface EmojiView extends LibraryItem {
 }
 export interface ChatPage {
   messages: MessageView[];
-  hasMore: boolean;
+  more: boolean;
   /** At the top of the chat when nothing older remains: « Début de la conversation », or older messages deleted. */
   start: 'begin' | 'purged' | null;
-  /** A join with the last message the device kept (`after`): only what follows `since` is sent (the new messages and a
-   *  refresh of the last ones kept); the device keeps the rest. Null: the page replaces what the device had. */
-  since: number | null;
+  /** A join with the last message the device kept (`room:join`'s `after`): only what follows `after` is sent (the new
+   *  messages and a refresh of the last ones kept); the device keeps the rest. Null: the page replaces what the device
+   *  had. */
+  after: number | null;
 }
 
 /** GIF results: the provider that answered, or why there is none (no key, key refused, no answer). */
@@ -218,7 +219,7 @@ export const chatIntents = {
   'emoji:remove': z.object({ id: uuid }),
   'photo:set': z.object({ mediaId: uuid.nullable() }),
   'gif:search': z.object({
-    q: z.string().trim().min(1).max(60),
+    query: z.string().trim().min(1).max(60),
     page: z.number().int().min(0).max(100_000),
     provider: z.string().max(16).nullable(),
   }),

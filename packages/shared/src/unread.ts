@@ -37,19 +37,19 @@ export const isPlayerMessage = (m: CountedMessage, me: string) =>
 /** The unread players' messages, and how many of them mention me. */
 export interface UnreadTally {
   count: number;
-  mentions: number;
+  mentionCount: number;
 }
 
-/** The players' messages after `since` (the last id seen), and those of them that mention me (`me`: my account's id). */
-export function unreadTally(messages: readonly CountedMessage[], me: string, since: number): UnreadTally {
+/** The players' messages after `after` (the last id seen), and those of them that mention me (`me`: my account's id). */
+export function unreadTally(messages: readonly CountedMessage[], me: string, after: number): UnreadTally {
   let count = 0,
-    mentions = 0;
+    mentionCount = 0;
   for (const m of messages)
-    if (m.id > since && isPlayerMessage(m, me)) {
+    if (m.id > after && isPlayerMessage(m, me)) {
       count++;
-      if (mentionsMe(m, me)) mentions++;
+      if (mentionsMe(m, me)) mentionCount++;
     }
-  return { count, mentions };
+  return { count, mentionCount };
 }
 
 /** The server counts up to this many (« 9+ » needs no more), of each. */
@@ -70,12 +70,12 @@ export interface UnreadBadge {
  *  - « mentions »: the messages that mention me, blue; nothing without one;
  *  - « outside-games »: as « all » in the Chat activity, as « mentions » during a game (or any other activity);
  *  - « all »: every unread player's message, blue when one of them mentions me, red otherwise. */
-export function unreadBadge({ count, mentions }: UnreadTally, mode: NotifyMode, inGame = false): UnreadBadge {
+export function unreadBadge({ count, mentionCount }: UnreadTally, mode: NotifyMode, inGame = false): UnreadBadge {
   if (mode === 'off') return { count: 0, tone: 'danger', label: '' };
   if (mode === 'mentions' || (mode === 'outside-games' && inGame))
-    return { count: mentions, tone: 'accent', label: mentionLabel(mentions) };
-  if (!mentions) return { count, tone: 'danger', label: unreadLabel(count) };
-  const among = mentions > 1 ? `${mentions} mentions` : 'une mention';
+    return { count: mentionCount, tone: 'accent', label: mentionLabel(mentionCount) };
+  if (!mentionCount) return { count, tone: 'danger', label: unreadLabel(count) };
+  const among = mentionCount > 1 ? `${mentionCount} mentions` : 'une mention';
   return { count, tone: 'accent', label: `${unreadLabel(count)}, dont ${among}` };
 }
 
