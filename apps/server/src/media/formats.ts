@@ -42,6 +42,12 @@ export const CARD_DECODE_SIDE = 1600;
 
 /** At most 100 megapixels decoded (all the pictures of an animation together): a « bomb » is refused, not decoded. */
 export const MAX_PIXELS = 100_000_000;
+/** An animated PNG's frames are composed in memory, in JavaScript (apng.ts): 25 megapixels at most, its canvas times
+ *  its frames kept (100 MB of pixels); beyond MAX_PIXELS it is a « bomb », unreadable, and short of it too big. */
+export const APNG_MAX_PIXELS = 25_000_000;
+export const APNG_TOO_BIG = "Animation PNG trop grande : réduis sa taille ou son nombre d'images.";
+/** Pictures converted at once (MediaService.store); the others wait their turn. */
+export const CONVERSIONS_AT_ONCE = 2;
 /** The quality goes down by 10 to this, then the size by 80 % (six sizes at most): never an upload refused. */
 export const MIN_QUALITY = 40;
 export const SIZE_STEPS = 6;

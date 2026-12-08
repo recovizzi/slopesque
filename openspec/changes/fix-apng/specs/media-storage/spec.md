@@ -9,7 +9,10 @@ pour un GIF (image du chat, sticker, emoji, choix de sondage, atout animé), dan
 Pour un usage qui ne garde pas l'animation (la photo de profil ; l'image fixe d'un atout animé), sa **première image** (l'image
 par défaut du PNG) est gardée, comme pour un GIF. Le décodage MUST être fait par le serveur (le panneau n'envoie que
 le fichier reçu) et MUST refuser un APNG abîmé (blocs manquants, tailles ou décalages hors de l'image, trop d'images)
-par « Ce fichier n'est pas une image lisible. », sans jamais planter le serveur. Un PNG ordinaire ne change pas. Le
+par « Ce fichier n'est pas une image lisible. », sans jamais planter le serveur. Ses images étant composées en mémoire,
+un APNG MUST être refusé au-delà de **25 mégapixels** (largeur × hauteur × images gardées) par « Animation PNG trop
+grande : réduis sa taille ou son nombre d'images. » ; au-delà de 100 mégapixels, c'est une image piège, illisible. Le
+serveur MUST convertir au plus deux images à la fois, les autres attendant leur tour. Un PNG ordinaire ne change pas. Le
 panneau MUST compter un APNG comme une animation dans l'aperçu d'un envoi.
 
 #### Scenario: Un APNG dans le chat
@@ -23,3 +26,7 @@ panneau MUST compter un APNG comme une animation dans l'aperçu d'un envoi.
 #### Scenario: Un APNG abîmé
 - **WHEN** Léa envoie un APNG dont un bloc `fcTL` déborde de l'image
 - **THEN** l'envoi est refusé par « Ce fichier n'est pas une image lisible. »
+
+#### Scenario: Un APNG trop grand
+- **WHEN** Léa envoie dans le chat un APNG de 1000 × 1000 et 30 images (30 mégapixels)
+- **THEN** l'envoi est refusé par « Animation PNG trop grande : réduis sa taille ou son nombre d'images. »

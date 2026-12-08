@@ -139,7 +139,8 @@ realtime/     connexion (handshake, hello), IntentRunner (validation zod, accus�
 accounts/ media/ cache/ storage/ health/   un module par domaine (service, contrôleur HTTP, exports explicites) ;
               media/ : decode.ts (le format lu dans les octets — `sniffImage` de @slopesque/shared —, HEIC par
               libheif-js, BMP par bmp-ts), convert.ts (la boucle qualité puis taille), formats.ts (les usages, les
-              deux tailles du chat), download.ts (WebP, PNG, GIF) ; banc d'essai : scripts/bench-images.mjs
+              deux tailles du chat, les bornes de pixels), semaphore.ts (deux conversions à la fois, les autres
+              attendent leur tour), download.ts (WebP, PNG, GIF) ; banc d'essai : scripts/bench-images.mjs
 upkeep/       les tâches de fond du serveur, jamais de la console : `Upkeep` (au démarrage, RustFS contrôlé — ses
               compartiments créés s'ils manquent — puis sa place surveillée ; la rétention au démarrage et toutes les
               heures) ; `Retention` (`RetentionModule`, sans minuteur, aussi celui de `purge:run`) : messages de plus

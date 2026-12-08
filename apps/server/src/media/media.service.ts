@@ -19,7 +19,8 @@ import { UserError } from '../errors.js';
 import { cardVersions, type CardJob } from './card.js';
 import { convert, whole, type Converted } from './convert.js';
 import { decode, formatOf } from './decode.js';
-import { CHAT_FULL, FORMATS, type Usage } from './formats.js';
+import { CHAT_FULL, CONVERSIONS_AT_ONCE, FORMATS, type Usage } from './formats.js';
+import { Semaphore } from './semaphore.js';
 import { discardMedia, sweepMedia } from './sweep.js';
 
 /** What a player is told when the storage cannot be reached or is not configured. */
@@ -51,6 +52,8 @@ interface Versions {
 export class MediaService {
   private readonly log = new Logger('Images');
   private readonly tickets = new Map<string, Ticket>();
+  /** The conversions running at once: the others wait (a decoding holds the event loop and much memory). */
+  readonly conversions = new Semaphore(CONVERSIONS_AT_ONCE);
 
   constructor(
     @Inject(ENV) private readonly env: Env,
@@ -115,7 +118,9 @@ export class MediaService {
     }
     let v: Versions;
     try {
-      v = usage === 'card' ? await this.cardVersions(body, card) : await this.versions(usage, body);
+      v = await this.conversions.run(() =>
+        usage === 'card' ? this.cardVersions(body, card) : this.versions(usage, body),
+      );
     } catch (e) {
       if (e instanceof UserError) throw e;
       throw new UserError(IMAGE_ERRORS.unreadable);
