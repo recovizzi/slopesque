@@ -17,6 +17,7 @@ export {
   type ReaderSource,
 } from './reader/store';
 export { sendDoc } from './send';
+export { useRoomForEditor } from './room-source';
 export { useDocContext } from './useDocContext';
 export { DocCardView } from './view/DocCardView';
 export type { DocContext } from './view/DocInline';

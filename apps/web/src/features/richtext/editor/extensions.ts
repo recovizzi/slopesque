@@ -15,6 +15,7 @@ import { charCount, linkAllowed, RICH_DOC_LIMITS } from '@slopesque/shared';
 import type { UploadUsage } from '../../../app/upload';
 import { TextAlign } from './align';
 import { DocNode, EmojiNode, MediaNode, MentionNode } from './nodes';
+import type { EditorRoom } from './room';
 import { SuggestExtension, type SuggestBridge } from './suggest';
 import { tableExtensions } from './table';
 import { TableDoom } from './table-ops';
@@ -62,11 +63,13 @@ const OverLimit = Extension.create({
 
 declare module '@tiptap/core' {
   interface Storage {
-    rtUpload: { usage: UploadUsage };
+    rtUpload: { usage: UploadUsage } & Pick<EditorRoom, 'upload' | 'fail'>;
   }
 }
-/** The media usage of the pictures uploaded into this editor (its profile's): `editor.storage.rtUpload.usage`. */
-export const DocUpload = (usage: UploadUsage) => Extension.create({ name: 'rtUpload', addStorage: () => ({ usage }) });
+/** What the media functions need of the editor's host (editor/room.ts): the usage of the pictures uploaded into this
+ *  editor (its profile's), where they are sent and where a refusal is said — `editor.storage.rtUpload`. */
+export const DocUpload = (usage: UploadUsage, room: Pick<EditorRoom, 'upload' | 'fail'>) =>
+  Extension.create({ name: 'rtUpload', addStorage: () => ({ usage, upload: room.upload, fail: room.fail }) });
 
 /** Ctrl+K (⌘K): the link window. */
 const LinkKey = (onLink: () => void) =>
@@ -84,7 +87,12 @@ const cls = (name: string) => ({ HTMLAttributes: { class: name } });
 
 const PLACEHOLDER = 'Écris ici… @ pour mentionner, : pour un emoji';
 
-export function editorExtensions(bridge: { current: SuggestBridge | null }, onLink: () => void, upload: UploadUsage) {
+export function editorExtensions(
+  bridge: { current: SuggestBridge | null },
+  onLink: () => void,
+  upload: UploadUsage,
+  room: Pick<EditorRoom, 'upload' | 'fail'>,
+) {
   return [
     StarterKit.configure({
       document: false,
@@ -118,6 +126,6 @@ export function editorExtensions(bridge: { current: SuggestBridge | null }, onLi
     OverLimit,
     LinkKey(onLink),
     TextAlign,
-    DocUpload(upload),
+    DocUpload(upload, room),
   ];
 }

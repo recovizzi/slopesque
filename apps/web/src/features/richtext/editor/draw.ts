@@ -8,7 +8,6 @@
 // « L'image n'est plus dans le document. », the drawing staying in Dessin. Texte riche stays open meanwhile (the apps
 // stay mounted), its draft kept as it changes.
 import type { Editor } from '@tiptap/core';
-import { useStore } from '../../../app/store';
 import type { ReturnPath } from '../../apps/open';
 import { mediaRoute } from '../../../lib/media-url';
 import { openInDraw } from '../../draw/app/request';
@@ -63,7 +62,7 @@ export async function editInDraw(editor: Editor, pos: number) {
       editor.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, slot }).setMeta('addToHistory', false),
     );
   const image = await fileOf(String(node.attrs.src));
-  if (!image) return useStore.getState().fail(DRAW_WORDS.unreadable);
+  if (!image) return editor.storage.rtUpload.fail(DRAW_WORDS.unreadable);
   const caption = typeof node.attrs.caption === 'string' ? node.attrs.caption.trim() : '';
   openInDraw({ image, rotation: 0, name: caption || 'Image du document', back: replacePath(editor, slot) });
 }

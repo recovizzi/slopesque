@@ -5,6 +5,7 @@
 import type { ReactNode, Ref } from 'react';
 import type { Draft } from '../model';
 import type { DocEditorProfile } from './profile';
+import type { EditorRoom } from './room';
 
 /** Where the host keeps the draft — the store given at mount is the one used (give the editor a `key` per draft) —:
  *  read then, kept a moment after each change, at once on `flush()`, `clear()` and when the editor goes. An app's
@@ -38,6 +39,8 @@ export interface DocEditorProps {
   /** What this mounting allows and says (its upload usage read once, at mount). */
   profile: DocEditorProfile;
   draft: DraftStore;
+  /** The room the editor reads (editor/room.ts; the shell's: `useRoomForEditor`). */
+  room: EditorRoom;
   action: DocEditorAction;
   /** Above the page (Texte riche: the banner of the document sent being edited), drawn with the editor's state. */
   banner?: (now: DocEditorNow) => ReactNode;

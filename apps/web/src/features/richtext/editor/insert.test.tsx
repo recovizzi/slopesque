@@ -4,7 +4,7 @@
 // open their picker for the same media.
 import type { Editor } from '@tiptap/core';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, expect, test, vi } from 'vitest';
 
@@ -21,6 +21,21 @@ vi.mock('./media', () => ({
 
 const { Insert } = await import('./Insert');
 const { PicksProvider, usePicks } = await import('./picks');
+const { EditorRoomProvider } = await import('./room');
+
+const ROOM = {
+  emoji: [],
+  stickers: [],
+  online: true,
+  mentions: () => [],
+  upload: () => Promise.reject(new Error('no upload')),
+  fail: () => {},
+};
+const Wrapped = ({ children }: { children: ReactNode }) => (
+  <EditorRoomProvider value={ROOM}>
+    <PicksProvider>{children}</PicksProvider>
+  </EditorRoomProvider>
+);
 
 afterEach(() => {
   added.length = 0;
@@ -38,11 +53,11 @@ function Probe() {
 
 function open() {
   render(
-    <PicksProvider>
+    <Wrapped>
       <Probe />
       <button type="button">Remplacer</button>
       <Insert editor={{} as Editor} />
-    </PicksProvider>,
+    </Wrapped>,
   );
   const anchor = screen.getByText('Remplacer');
   act(() => picks.ask('replace', anchor, 12));
@@ -80,15 +95,15 @@ test('two editors keep their own picks: asking in one opens nothing in the other
   };
   render(
     <>
-      <PicksProvider>
+      <Wrapped>
         <Take id="a" />
         <button type="button">Ancre A</button>
         <Insert editor={{} as Editor} />
-      </PicksProvider>
-      <PicksProvider>
+      </Wrapped>
+      <Wrapped>
         <Take id="b" />
         <Insert editor={{} as Editor} />
-      </PicksProvider>
+      </Wrapped>
     </>,
   );
   act(() => seen.a?.ask('replace', screen.getByText('Ancre A'), 3));

@@ -9,8 +9,6 @@ import type { Editor } from '@tiptap/core';
 import type { Node as PmNode } from '@tiptap/pm/model';
 import { NodeSelection, type Transaction } from '@tiptap/pm/state';
 import { RICH_DOC_LIMITS, type GifRef, type StickerView } from '@slopesque/shared';
-import { upload } from '../../../app/upload';
-import { useStore } from '../../../app/store';
 import { readPicture } from '../../../lib/image-file';
 import type { MediaViewAttrs } from '../convert';
 import { DEFAULT_SIZE, TOO_MANY_MEDIA } from '../model';
@@ -93,7 +91,7 @@ function put(editor: Editor, attrs: Partial<Attrs> & Pick<Attrs, 'kind'>, at: nu
   if (cell !== null) {
     const c = editor.state.doc.nodeAt(cell)!;
     if (c.textContent || c.firstChild?.type.name === 'media' || c.childCount > 1) {
-      useStore.getState().fail(CELL_TAKEN);
+      editor.storage.rtUpload.fail(CELL_TAKEN);
       return false;
     }
     editor
@@ -111,7 +109,7 @@ function put(editor: Editor, attrs: Partial<Attrs> & Pick<Attrs, 'kind'>, at: nu
 /** Room for `n` more media: as many as fit (a word when some are left out). */
 function room(editor: Editor, n: number, replace: boolean) {
   const left = replace ? n : Math.max(0, RICH_DOC_LIMITS.media - mediaCount(editor.state.doc));
-  if (left < n) useStore.getState().fail(TOO_MANY_MEDIA);
+  if (left < n) editor.storage.rtUpload.fail(TOO_MANY_MEDIA);
   return Math.min(left, n);
 }
 
@@ -130,7 +128,7 @@ export async function addImage(editor: Editor, file: File, at: number | null, re
     replace,
   );
   if (!placed) return null;
-  const r = await upload(editor.storage.rtUpload.usage, file);
+  const r = await editor.storage.rtUpload.upload(editor.storage.rtUpload.usage, file);
   if (editor.isDestroyed) return null;
   const now = findUpload(editor.state.doc, token);
   if (!now) return null;
@@ -152,11 +150,11 @@ export async function addImage(editor: Editor, file: File, at: number | null, re
 }
 
 export async function addImages(editor: Editor, files: File[], at: number | null = null, replace = false) {
-  const st = useStore.getState();
+  const { fail } = editor.storage.rtUpload;
   const take = files.filter(f => f.type.startsWith('image/') || !f.type).slice(0, room(editor, files.length, replace));
   for (const file of take) {
     const error = await addImage(editor, file, at, replace);
-    if (error) st.fail(error);
+    if (error) fail(error);
     if (editor.isDestroyed) return;
     if (at !== null && !replace) at = null; // the next ones follow the caret
   }

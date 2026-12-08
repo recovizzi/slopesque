@@ -8,7 +8,8 @@ import { EmptyState } from '../../../design';
 import { useAppSlot } from '../../apps/api';
 import { useAppRequest } from '../../apps/open';
 import { DocEditor } from '../editor/DocEditor';
-import { EditBanner } from '../editor/EditBanner';
+import { LiveEditBanner } from '../LiveEditBanner';
+import { useRoomForEditor } from '../room-source';
 import { TEXT_PROFILE } from '../editor/profile';
 import type { DocEditorHandle } from '../editor/types';
 import { APP, sameDoc, SAVED, SENT } from '../model';
@@ -48,6 +49,7 @@ interface Props {
 
 function TextEditor({ room, editing, editor }: Props) {
   const [busy, setBusy] = useState(false);
+  const editorRoom = useRoomForEditor();
   const elsewhere = !!editing && editing.room !== room;
 
   async function send() {
@@ -69,12 +71,13 @@ function TextEditor({ room, editing, editor }: Props) {
     <DocEditor
       profile={TEXT_PROFILE}
       draft={DRAFT}
+      room={editorRoom}
       handle={editor}
       action={{ editing: !!editing, block: elsewhere ? ELSEWHERE : null, busy, run: () => void send() }}
       banner={
         editing
           ? now => (
-              <EditBanner
+              <LiveEditBanner
                 words={TEXT_PROFILE.words}
                 at={editing.at}
                 until={editing.until}

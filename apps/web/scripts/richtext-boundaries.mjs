@@ -3,8 +3,9 @@
 //  - The editor (features/richtext/editor/) is a component its hosts mount with their profile: it never imports a host
 //    — the Texte riche app (features/richtext/app/), the Propositions app (features/proposals/) —, everything a host
 //    decides comes through its props (profile, draft store, action, banner). Lighter than the drawing editor's: it
-//    reads the room and the panel's store, and uses the shared pickers; what it may import outside features/richtext/
-//    is listed here (EDITOR_MAY), nothing else.
+//    uses the shared pickers; what it may import outside features/richtext/ is listed here (EDITOR_MAY), nothing else.
+//    It does not read the shell (app/): the room — members, emoji, stickers, the connection, the upload, the toast — is
+//    given by its host as the `room` prop (editor/room.ts); only the type of an upload's usage comes from app/upload.
 //  - A feature outside features/richtext/ imports it by its two entries — features/richtext (light: the model, the
 //    reader, the card, the picture of a document) and features/richtext/editor (heavy: Tiptap, only for the hosts that
 //    mount the editor) — never by a file inside; the one exception is the lazy `import()` of the app's own entry
@@ -16,17 +17,12 @@ const EDITOR = `${RICHTEXT}/editor/`;
 /** The hosts the editor never imports. */
 const HOSTS = [`${RICHTEXT}/app`, 'features/proposals'];
 /** What the editor imports outside features/richtext/ (a folder, or a file without its extension), besides design/ and
- *  lib/: the shell's store and hooks, the upload, the shared pickers, the apps' open API, the requests of Dessin and
- *  Stickers (« Modifier dans Dessin », « Ajouter aux stickers »). */
-const EDITOR_MAY = [
-  'app/store',
-  'app/hooks',
-  'app/upload',
-  'features/pickers',
-  'features/apps/open',
-  'features/draw/app/request',
-  'features/stickers/open',
-];
+ *  lib/: the shared pickers, the apps' open API, the requests of Dessin and Stickers (« Modifier dans Dessin »,
+ *  « Ajouter aux stickers »). */
+const EDITOR_MAY = ['features/pickers', 'features/apps/open', 'features/draw/app/request', 'features/stickers/open'];
+/** The shell (app/) is not read by the editor: its host gives it the room (editor/room.ts, the `room` prop) — but for
+ *  the type of an upload's usage. */
+const SHELL_MAY = ['app/upload'];
 const ENTRIES = [RICHTEXT, `${RICHTEXT}/index`, `${RICHTEXT}/editor`, `${RICHTEXT}/editor/index`];
 const LAZY_APP = `${RICHTEXT}/app/RichTextApp`;
 
@@ -48,6 +44,10 @@ export function richtextBoundaryProblems(files, read) {
         if (host)
           out.push(
             `${f}:${line}: the document editor imports ${target}: it never imports a host (${host}/), whose choices come through its props`,
+          );
+        else if (target.startsWith('app/') && !isTest(f) && !SHELL_MAY.some(m => within(target, m)))
+          out.push(
+            `${f}:${line}: the document editor imports ${target}: it reads the shell through its \`room\` prop (editor/room.ts), which its host builds`,
           );
         else if (
           target.startsWith('features/') &&

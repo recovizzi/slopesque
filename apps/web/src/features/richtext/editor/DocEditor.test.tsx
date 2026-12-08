@@ -6,7 +6,7 @@
 // kept where the host says (read at mount, kept a moment after a change, at once on flush, clear and unmount).
 import type { RichDoc } from '@slopesque/shared';
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
-import { createRef } from 'react';
+import { createRef, type ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { account, member, roomState } from '../../../testing/room';
 
@@ -19,7 +19,7 @@ const { useStore } = await import('../../../app/store');
 const { closeReader, useDocReader } = await import('../reader/store');
 const { DocEditor } = await import('./DocEditor');
 const { TEXT_PROFILE } = await import('./profile');
-const { useMentions } = await import('./room');
+const { useRoomForEditor } = await import('../room-source');
 type Profile = typeof TEXT_PROFILE;
 type Handle = import('./types').DocEditorHandle;
 type Draft = import('../model').Draft;
@@ -57,12 +57,16 @@ function memory(start: Draft) {
     },
   };
 }
+/** The editor as a host mounts it: with the shell's room. */
+function Host(props: Omit<ComponentProps<typeof DocEditor>, 'room'>) {
+  return <DocEditor {...props} room={useRoomForEditor()} />;
+}
 function mount(profile: Profile, start: Draft, action: Partial<{ block: string | null; editing: boolean }> = {}) {
   const m = memory(start),
     run = vi.fn(),
     handle = createRef<Handle>();
   const view = render(
-    <DocEditor
+    <Host
       profile={profile}
       draft={m.store}
       handle={handle}
@@ -142,8 +146,8 @@ describe('a profile', () => {
 
   test('the special mentions offered by the profile only', () => {
     const codes = (specials: boolean) =>
-      renderHook(() => useMentions(specials))
-        .result.current('')
+      renderHook(() => useRoomForEditor())
+        .result.current.mentions('', specials)
         .map(s => s.code);
     expect(codes(true)).toEqual(['everyone', 'activity', 'Max']);
     expect(codes(false)).toEqual(['Max']);

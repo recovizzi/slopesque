@@ -15,6 +15,7 @@ import { FOLD_BELOW, useShort } from '../useShort';
 import { Footer } from './Footer';
 import { Insert } from './Insert';
 import { PicksProvider } from './picks';
+import { EditorRoomProvider } from './room';
 import { LinkDialog } from './LinkDialog';
 import { TITLE_LABEL } from './profile';
 import { useOnline } from './room';
@@ -25,9 +26,11 @@ import { useSuggest } from './useSuggest';
 
 export function DocEditor(props: DocEditorProps) {
   return (
-    <PicksProvider>
-      <DocEditorBody {...props} />
-    </PicksProvider>
+    <EditorRoomProvider value={props.room}>
+      <PicksProvider>
+        <DocEditorBody {...props} />
+      </PicksProvider>
+    </EditorRoomProvider>
   );
 }
 

@@ -3,16 +3,17 @@
 // tout le salon verra « modifié » » —, « Annuler » (asks first once something changed: the draft set aside comes
 // back) and the main action (« Enregistrer »), greyed with its reason.
 import { useState } from 'react';
-import { useServerNow } from '../../../app/hooks';
 import { Button, ConfirmDialog, Note, Timestamp } from '../../../design';
 import { minutesLeft } from '../model';
 import type { DocEditorWords } from './profile';
 
-interface Props {
+export interface EditBannerProps {
   words: Pick<DocEditorWords, 'actionEditing' | 'edit'>;
   /** When it was sent, until when its save is accepted (ms, the server's clock). */
   at: number;
   until: number;
+  /** The server's time now (the host's clock: it runs the countdown). */
+  now: number;
   /** The room where it was sent is not this one. */
   elsewhere: boolean;
   changed: boolean;
@@ -22,8 +23,18 @@ interface Props {
   onSave: () => void;
 }
 
-export function EditBanner({ words, at, until, elsewhere, changed, reason, busy, onCancel, onSave }: Props) {
-  const now = useServerNow(5000);
+export function EditBanner({
+  words,
+  at,
+  until,
+  now,
+  elsewhere,
+  changed,
+  reason,
+  busy,
+  onCancel,
+  onSave,
+}: EditBannerProps) {
   const left = minutesLeft(until, now);
   const w = words.edit;
   const [asking, setAsking] = useState(false);

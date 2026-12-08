@@ -6,8 +6,8 @@
 import { useRef, useState } from 'react';
 import { request } from '../../app/net';
 import { Button, ConfirmDialog } from '../../design';
-import { sameDoc, sendDoc } from '../richtext';
-import { DocEditor, EditBanner, type DocEditorHandle } from '../richtext/editor';
+import { sameDoc, sendDoc, useRoomForEditor } from '../richtext';
+import { DocEditor, LiveEditBanner, type DocEditorHandle } from '../richtext/editor';
 import { endEdit } from './edit';
 import { DRAFT, EDIT_DRAFT, type Editing } from './memory';
 import { WORDS } from './model';
@@ -22,6 +22,7 @@ interface Props {
 export function Write({ editing, onClose }: Props) {
   const editor = useRef<DocEditorHandle>(null);
   const [busy, setBusy] = useState(false);
+  const editorRoom = useRoomForEditor();
   const [asking, setAsking] = useState(false);
   const changed = () => !!editing && !(editor.current && sameDoc(editor.current.final().doc, editing.original));
 
@@ -67,12 +68,13 @@ export function Write({ editing, onClose }: Props) {
         key={editing ? `edit:${editing.id}` : 'draft'}
         profile={PROPOSAL_PROFILE}
         draft={editing ? EDIT_DRAFT : DRAFT}
+        room={editorRoom}
         handle={editor}
         action={{ editing: !!editing, block: null, busy, run: () => void send() }}
         banner={
           editing
             ? now => (
-                <EditBanner
+                <LiveEditBanner
                   words={PROPOSAL_PROFILE.words}
                   at={editing.at}
                   until={editing.until}

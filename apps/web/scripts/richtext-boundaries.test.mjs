@@ -11,7 +11,7 @@ describe("the document editor's boundary", () => {
           "import { useState } from 'react';",
           "import { blockReason } from '../model';",
           "import { openPreview } from '../reader/store';",
-          "import { useStore } from '../../../app/store';",
+          "import type { UploadUsage } from '../../../app/upload';",
           "import { SuggestionList } from '../../pickers/Suggestions';",
           "import { openInDraw } from '../../draw/app/request';",
           "import { ScrollArea } from '../../../design';",
@@ -37,6 +37,19 @@ describe("the document editor's boundary", () => {
     expect(p[1]).toMatch(/DocEditor\.tsx:2: .*features\/proposals\/model/);
     expect(p[2]).toMatch(/DocEditor\.tsx:3: .*imports features\/proposals:/);
     expect(p[3]).toMatch(/x\.test\.tsx:1: .*features\/richtext\/app\/RichTextApp/);
+  });
+  it('refuses the shell: the room comes through its room prop', () => {
+    const p = check({
+      'features/richtext/editor/room.ts': [
+        "import { useStore } from '../../../app/store';",
+        "import { usePlayers } from '../../../app/players';",
+        "import type { UploadUsage } from '../../../app/upload';",
+      ].join('\n'),
+      'features/richtext/editor/DocEditor.test.tsx': "import { useStore } from '../../../app/store';",
+    });
+    expect(p).toHaveLength(2);
+    expect(p[0]).toMatch(/room\.ts:1: .*app\/store: it reads the shell through its `room` prop/);
+    expect(p[1]).toMatch(/room\.ts:2: .*app\/players/);
   });
   it('refuses what it may not import beyond the list', () => {
     const p = check({
