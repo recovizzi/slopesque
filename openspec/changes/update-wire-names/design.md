@@ -506,9 +506,11 @@ Les specs (`specs/**/spec.md` des changements non archivés ; `openspec/specs/` 
 | `chat-notifications` (`add-unread-badge`) | Compte de la bulle par le serveur | `{ code, room, after }`, `mentionCount` (MODIFIED ici) |
 | `richtext-app` | Données d'un document envoyé | A4-81 (ADDED ici) |
 | `code-architecture` | Noms sur le fil ; Noms gardés en base, renommés avec le fil | la convention, A4-102 (ADDED ici) |
+| `browser-app` (`add-sound-player`) | Son des sites du Navigateur | le cadre nommé `slp-web` (MODIFIED ici) |
 
 Vérifié par recherche de chaque ancien nom dans `openspec/changes/*/specs/**` : aucune autre exigence ne nomme un nom
-renommé. `admin-console` (`add-decks-app`) nomme `decks:delete` : une commande de la console, pas une intention
+renommé (le cadre `slp:web` du Navigateur, trouvé à la phase B, est ajouté ci-dessus). `admin-console`
+(`add-decks-app`) nomme `decks:delete` : une commande de la console, pas une intention
 (hors du fil, inchangée). Les `design.md`, `proposal.md` et `tasks.md` des autres changements citent d'anciens noms
 (`add-decks-app`, `add-mentions`, `add-richtext-app`, `add-proposals-app`, `update-protocol-v2`, `keep-panel-alive`,
 `fix-chat-youtube`…) : ce sont les décisions de leur temps, laissées telles quelles ; la table 3 donne le nom actuel
@@ -517,14 +519,20 @@ jour par la phase B, dans le même commit que le code.
 
 ### 9. Le garde-fou
 
-Un test de `packages/shared` (`src/protocol-names.test.ts`, phase B) vérifie, à partir du registre et des
-déclarations déjà émises par `protocol-views.test.ts` :
+Un test de `packages/shared` (`src/protocol-names.test.ts`, phase B) vérifie, à partir du registre (le JSON Schema
+de chaque intention) et des déclarations de `src/protocol/**` et `server-events.ts` lues par le vérificateur de types
+de TypeScript (interfaces et alias, suivis jusqu'à leurs propriétés) :
 
 - chaque intention : `^<domaine>:<verbe>(-<mot>)*$`, le domaine et le verbe dans leurs listes (exportées par le test,
   écrites une fois ici et là) ;
-- chaque nom de propriété des schémas d'intention et des vues : camelCase, et aucune abréviation hors de la liste
-  permise et des noms gelés nommés ;
-- chaque canal de `ServerEvents` et chaque `type` de `RoomEvent` et `ProposalEvent` : kebab-case, sans `:`.
+- chaque nom de propriété des schémas d'intention et des vues : camelCase, pas de préfixe `is`/`has`, aucune
+  abréviation hors de la liste permise et des noms gelés nommés, un nombre au pluriel seulement pour une unité
+  (`bytes`, `seconds`…) ;
+- chaque canal de `ServerEvents` et chaque `type` de `RoomEvent` et `ProposalEvent` : kebab-case, sans `:` ;
+- les messages de l'extension (`slp-<domaine>-<nom>`) et le préfixe des cadres nommés (`slp-`).
+
+Pendant la phase B, une liste des noms en attente (vidée commit par commit) gardait le test vert ; elle est retirée à
+la fin, et un dernier test vérifie que les règles refusent bien les anciens noms (`pics`, `isOpen`, `of`…).
 
 Un nom hors de la convention fait échouer `pnpm check` avec le nom et la règle.
 

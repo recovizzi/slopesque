@@ -633,7 +633,7 @@ enregistrés à l'exécution par le service worker (`media-scripts.js`) tant que
 jamais dans le manifeste ; ils ne font rien hors d'une page de l'extension (`location.ancestorOrigins`). Le panneau
 (`features/sound/bridge.ts`) ne garde que les ports de son onglet — sans jamais fermer ceux des autres : un
 `port.disconnect()` fermerait le canal pour le panneau de leur onglet aussi, sans le prévenir — et valide chaque message
-(`@slopesque/shared` `mediaFrameMessage`) ; un cadre se rattache à son application par son nom (`slp:web`), un
+(`@slopesque/shared` `mediaFrameMessage`) ; un cadre se rattache à son application par son nom (`slp-web`), un
 cadre imbriqué par l'arbre des cadres ou son origine. Une source part dès que son port se ferme (le document parti) ou
 que son cadre n'a plus rien à jouer ni à reprendre (`media: null` : média retiré, vidé ou en échec). Jamais de
 `postMessage`.
@@ -649,7 +649,7 @@ message à un parking hors de la vue (la vidéo continue, sans rechargement) ; s
 sites : `features/sound/sites-access.ts`) — jamais deux fois.
 
 Le panneau gardé par le son (`openspec/changes/keep-panel-alive`) : l'app dit au panneau ce que tient son lecteur
-(`features/sound/keep-alive.ts` → `{ scd: 'media' }` au parent, vérifié par sa source comme `close`) ; fermé, le panneau
+(`features/sound/keep-alive.ts` → `slp-panel-media` au parent, vérifié par sa source comme `slp-panel-close`) ; fermé, le panneau
 (`apps/extension/src/panel-core.js`) se cache (`display: none`) au lieu de se retirer tant qu'une source est là, selon
 la règle pure `panelLife` (`@slopesque/shared/panel-wire` : sans limite en lecture, 10 min en pause, déchargé sans
 source), et se montre tel quel à l'ouverture suivante. Caché ou montré, il le dit à l'app et au service worker par

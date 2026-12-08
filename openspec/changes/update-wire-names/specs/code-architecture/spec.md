@@ -52,7 +52,8 @@ migration de données Drizzle rejouable, dans le même changement : le serveur M
 nom. Les colonnes SQL gardent leur nom (la propriété TypeScript de la table suit le nouveau). La migration de
 `update-wire-names` MUST réécrire, sur toutes les lignes existantes : dans les sondages, `hostEdge` en `authorEdge`
 (A4-102), `pics` en `pictures`, et l'auteur d'un sondage d'avant `add-poll-app` (`host`) en `author` ; dans les
-votes, `yes`, `no` et `ends` en `yesVoters`, `noVoters` et `deadline` ; dans les aperçus de liens, `youtube` en
+votes, `yes`, `no` et `ends` en `yesVoters`, `noVoters` et `deadline`, et `players` en `playerCount` dans le choix
+d'activité proposé ; dans les aperçus de liens, `youtube` en
 `videoId` ; dans le palmarès, `account`, `pts`, `of` et `humans` en `player`, `points`, `playerCount` et
 `humanCount` ; dans le choix d'activité gardé des Cartes, `players` en `playerCount`. Un cache Redis qui garde une
 forme renommée MUST changer de clé.

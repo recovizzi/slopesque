@@ -3,7 +3,7 @@ import { mediaCommand, mediaFrameMessage } from './media.js';
 import { MEDIA_LIMITS } from './media-wire.js';
 
 const ok = {
-  link: { name: 'slp:web', depth: 0, origin: 'https://site.test' },
+  link: { name: 'slp-web', depth: 0, origin: 'https://site.test' },
   title: 'Une vidéo',
   site: 'site.test',
   media: { state: 'playing', audible: true },

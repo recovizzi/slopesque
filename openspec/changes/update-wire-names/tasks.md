@@ -10,11 +10,11 @@
 
 ## 2. Phase B : avant de commencer
 
-- [ ] 2.1 [check] Partir du `refactor/arch-004` où les autres lots web sont fusionnés ; relire la table 3 contre le
+- [x] 2.1 [check] Partir du `refactor/arch-004` où les autres lots web sont fusionnés ; relire la table 3 contre le
   code d'alors (`protocol.test.ts.snap`, `protocol-views.test.ts.snap`) : une intention ou un champ ajouté depuis suit
   la convention ou entre dans la table ; un nom retiré en sort. Si une exigence MODIFIED ici a changé depuis dans son
   changement d'origine, la recopier telle qu'elle est devenue, avec les noms de la table
-- [ ] 2.2 [check] Base de référence : `pnpm check` vert, comptes des tests par paquet, comptes des huit suites e2e
+- [x] 2.2 [check] Base de référence : `pnpm check` vert, comptes des tests par paquet, comptes des huit suites e2e
 
 ## 3. Phase B : le garde-fou d'abord
 
@@ -30,7 +30,7 @@
   `request('<nom>')` du web ; les tests serveur et web qui envoient une intention par son nom
 - [x] 4.2 [shared, server, web] Les évènements de la table 3.2 : `ServerEvents.effect` (`fx`), `message-added`
   (`RoomEvent`, `room-events.ts`, le réducteur du web)
-- [ ] 4.3 [shared, engines, server, web] Les champs de la table 3.3, domaine par domaine : salon et poignée de main ;
+- [x] 4.3 [shared, engines, server, web] Les champs de la table 3.3, domaine par domaine : salon et poignée de main ;
   chat et non-lus (`unread.js` de l'extension : `after`, `mentionCount`) ; Propositions (`Proposals.Rating` :
   `othersAverage`) ; Sondage (`Poll` : `authorEdge`, `pictures` ; le brouillon gardé sur l'appareil garde `pics`,
   converti à l'envoi) ; votes (`Vote` : `yesVoters`, `noVoters`, `deadline`) ; effets ; palmarès (`id` retiré,
@@ -51,24 +51,24 @@
 
 ## 5. Phase B : A4-81
 
-- [ ] 5.1 [shared] `DocMessageData.mentions: Mention[]` et `participants: string[]` obligatoires ; l'instantané des
+- [x] 5.1 [shared] `DocMessageData.mentions: Mention[]` et `participants: string[]` obligatoires ; l'instantané des
   vues (les deux champs sans `?`)
-- [ ] 5.2 [server] La vue d'un document (`message-views.ts`) : `mentions` (`[]` sans mention), `participants`
+- [x] 5.2 [server] La vue d'un document (`message-views.ts`) : `mentions` (`[]` sans mention), `participants`
   (l'auteur d'abord, puis les participants figés, sans doublon ; sans l'auteur dont le compte est supprimé) ; la
   donnée gardée et `checkMentions` inchangés. Tests : un document sans mention (`[]`, `[auteur]`) ; avec « @activity »
   (`[auteur, …figés]`, l'auteur une fois) ; une ligne gardée sans les deux champs ; un auteur supprimé (`from: null`,
   `participants: []`) ; une modification qui garde les participants figés
-- [ ] 5.3 [web] `docDataOf` lit les deux champs tels quels (un document du chat gardé d'une autre forme : `[]`) ;
+- [x] 5.3 [web] `docDataOf` lit les deux champs tels quels (un document du chat gardé d'une autre forme : `[]`) ;
   `DocCard`, `chat-reader.tsx`, `useDocContext` sans `?? []` ; tests : l'auteur nommé dans `participants` n'est jamais
   marqué par son propre document (`mentionsMe`, `DocInline`), un participant figé l'est
 
 ## 6. Phase B : les specs et les docs
 
-- [ ] 6.1 [docs] `ARCHITECTURE.md` (`doc:start-edit`, `cards:set-player-count`, `coinche:bid`, `effect`,
+- [x] 6.1 [docs] `ARCHITECTURE.md` (`doc:start-edit`, `cards:set-player-count`, `coinche:bid`, `effect`,
   `slp-panel-media`…), `CLAUDE.md` si un nom cité change, `tests/e2e/README.md` si un nom y est cité ; les commentaires
   du code qui citent un ancien nom (une recherche de chaque ancien nom de la table dans tout le dépôt, hors
   `openspec/changes/*/design.md|proposal.md|tasks.md`, ne trouve plus rien)
-- [ ] 6.2 [spec] Les exigences listées en décision 8 relues contre le code final ; `openspec validate --all --strict`
+- [x] 6.2 [spec] Les exigences listées en décision 8 relues contre le code final ; `openspec validate --all --strict`
 
 ## 7. Phase B : la vérification
 
