@@ -32,6 +32,7 @@ const TABLES: { id: string; name: string; table: ReactNode }[] = [
         me="me"
         host
         who={kitWho}
+        late={null}
         showLast={false}
         wonView={null}
         showTricks
@@ -89,6 +90,7 @@ const TABLES: { id: string; name: string; table: ReactNode }[] = [
         me="me"
         host
         who={kitWho}
+        late={null}
         showLast={false}
         wonView="p2"
         showTricks

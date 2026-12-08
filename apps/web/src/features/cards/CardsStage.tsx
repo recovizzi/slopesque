@@ -97,6 +97,7 @@ export function CardsStage() {
       me={mySeat}
       host={host}
       who={who}
+      late={late}
       showLast={showLast}
       wonView={wonView}
       showTricks={c.showTricks}

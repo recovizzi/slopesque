@@ -5,7 +5,7 @@
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Tarot as TA } from '@slopesque/engines';
 import { cls } from '../../../design';
-import type { TableActions, WhoOf } from '../model';
+import type { Late, TableActions, WhoOf } from '../model';
 import { TableHead } from '../TableHead';
 import { DOING, handState, pileText } from './model';
 import { MiniCard } from './TarotCard';
@@ -23,6 +23,8 @@ interface TarotTableProps {
   me: string;
   host: boolean;
   who: WhoOf;
+  /** A player's turn lasting (not mine). */
+  late: Late | null;
   /** The trick just completed, still on the table (before it goes to its winner). */
   showLast: boolean;
   /** The player whose won tricks are shown (hovering his pill, or my pile). */
@@ -32,7 +34,7 @@ interface TarotTableProps {
   act: TableActions;
 }
 
-export function TarotTable({ t, table, me, host, who, showLast, wonView, showTricks, act }: TarotTableProps) {
+export function TarotTable({ t, table, me, host, who, late, showLast, wonView, showTricks, act }: TarotTableProps) {
   const name = (id: string) => (id === me ? 'Toi' : who(id).name),
     myTurn = t.turn === me,
     { active } = handState(t, me),
@@ -80,7 +82,16 @@ export function TarotTable({ t, table, me, host, who, showLast, wonView, showTri
         onLeave={me ? () => act.send('table:leave') : undefined}
       />
       <div className="cg-table">
-        <TarotSeats t={t} table={table} me={me} who={who} wonView={wonView} showTricks={showTricks} />
+        <TarotSeats
+          t={t}
+          table={table}
+          me={me}
+          who={who}
+          wonView={wonView}
+          showTricks={showTricks}
+          late={late}
+          onKick={act.kick}
+        />
         <div className="cg-pile" data-pile="">
           <TarotPile t={t} name={name} showLast={showLast} />
         </div>
