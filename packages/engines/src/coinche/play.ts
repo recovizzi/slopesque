@@ -2,7 +2,7 @@
 import { power } from './cards.js';
 import { count } from './score.js';
 import { next, team } from './seats.js';
-import { isSuit, type CCard, type CPlay, type Coinche, type Trump } from './types.js';
+import { isSuit, type CCard, type CPlay, type Coinche, type Say, type Trump } from './types.js';
 
 /** Who wins the trick so far: the highest trump, else the highest card of the suit led (at SA and TA: the highest of
  *  the suit led — no other suit can cut). */
@@ -71,4 +71,10 @@ export function play(c: Coinche, s: string, cd: CCard) {
   }
   c.turn = w;
   return true;
+}
+
+/** The first move the rules allow at this seat (what a robot plays when the rules refuse its own): pass at the
+ *  bidding (always allowed, answering a coinche too), else the first card it may play. */
+export function firstLegal(c: Coinche, s: string): { say: Say } | { play: CCard } {
+  return c.phase === 'bid' ? { say: { kind: 'pass' } } : { play: legal(c, s)[0]! };
 }

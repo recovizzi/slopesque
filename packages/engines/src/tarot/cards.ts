@@ -10,6 +10,8 @@ export interface TCard {
   s?: Suit;
 }
 export type Bid = 'pass' | 'prise' | 'garde' | 'sans' | 'contre';
+/** A move by the rules: a bid, the call of a King (at 5), the écart (the taker's), a card. */
+export type Move = { bid: Bid } | { call: string } | { discard: TCard[] } | { play: TCard };
 /** What a contract does with the chien: shown to all and taken by the taker, who makes his écart (`taken`); not seen,
  *  counted in the taker's tricks (`counted`); not seen, counted in the defence's (`defence`). */
 export type DogFate = 'taken' | 'counted' | 'defence';

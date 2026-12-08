@@ -11,8 +11,8 @@
 // too (card-games spec).
 // The robots (tarot-ai.ts) play on what their seat may see (tarotView): at 5 they don't « know » the partner.
 // The module is a barrel over ./tarot/*: cards.ts (types, deck, points), deal.ts (deal, bids, call, poignées),
-// score.ts (the count), play.ts (écart, legal cards, tricks), view.ts (a seat's view).
-export type { TCard, Bid, DogFate, TPlay, TResult, Tarot } from './tarot/cards.js';
+// score.ts (the count), play.ts (écart, legal cards, tricks, the first legal move), view.ts (a seat's view).
+export type { TCard, Bid, Move, DogFate, TPlay, TResult, Tarot } from './tarot/cards.js';
 export {
   BIDS,
   NEED,
@@ -30,6 +30,6 @@ export {
   sortHand,
 } from './tarot/cards.js';
 export { deal, bidsFor, bid, handfulLevels, declareHandful, announceChelem, callable, call } from './tarot/deal.js';
-export { ecartSize, canDiscard, discard, legal, winner, play } from './tarot/play.js';
+export { ecartSize, canDiscard, discard, legal, winner, play, firstLegal } from './tarot/play.js';
 export { scoreSteps, markShares } from './tarot/score.js';
 export { tarotView } from './tarot/view.js';

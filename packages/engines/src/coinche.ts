@@ -9,13 +9,13 @@
 // A 6, 10 5, K 3, Q 1; follow and go higher, else free); 162 each, no belote. The robots play on what their
 // seat may see (coincheView).
 // The module is a barrel over ./coinche/*: types.ts (types, suits, trumps), cards.ts (deck, strength, points, names,
-// hand order), seats.ts (teams, turns), game.ts (deal, bidding), play.ts (legal cards, tricks), score.ts (the count),
+// hand order), seats.ts (teams, turns), game.ts (deal, bidding), play.ts (legal cards, tricks, the first legal move), score.ts (the count),
 // view.ts (a seat's view).
 export type { CCard, CPlay, Trump, Speech, Say, Contract, DealResult, Coinche } from './coinche/types.js';
 export { CAPOT, VALUES, TARGETS, SUITS, SUIT_SIGN, TRUMPS, TRUMP_NAME, isSuit, isTrump } from './coinche/types.js';
 export { deck, card, power, points, rankLabel, cardName, contractName, suitOrder, sortHand } from './coinche/cards.js';
 export { team, partnerOf } from './coinche/seats.js';
 export { newGame, dealHand, options, bid, beloteHolder, tricksInOrder } from './coinche/game.js';
-export { winner, legal, play } from './coinche/play.js';
+export { winner, legal, play, firstLegal } from './coinche/play.js';
 export { round10, needOf, margin, scoreParts, passedOut, type ScorePart } from './coinche/score.js';
 export { coincheView } from './coinche/view.js';

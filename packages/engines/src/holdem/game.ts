@@ -143,6 +143,11 @@ export function options(g: Holdem, s: string): Options | null {
   };
 }
 
+/** The first move the rules allow at this seat (what a robot plays when the rules refuse its own): check, else fold. */
+export function firstLegal(g: Holdem, s: string): Move {
+  return { act: options(g, s)?.check ? 'check' : 'fold' };
+}
+
 /** A seat's move, checked against the rules; then the next seat, street or the showdown. */
 export function act(g: Holdem, s: string, m: Move) {
   const o = options(g, s);

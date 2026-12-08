@@ -50,7 +50,7 @@ describe('Coinche robots', () => {
       }
     });
     const unhandled = await unhandledDuring(async () => {
-      await t.coinche.deal(t.rt);
+      await t.table.deal(t.rt, 'coinche');
       await playUntil(() => !!failed, 20);
       await playUntil(() => t.rt.slots.coinche.game?.phase === 'done', 50);
     });
@@ -71,7 +71,7 @@ describe('Coinche robots', () => {
       warned = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
     Object.assign(wrong, { bid: true, play: true });
     const unhandled = await unhandledDuring(async () => {
-      await t.coinche.deal(t.rt);
+      await t.table.deal(t.rt, 'coinche');
       expect(await playUntil(() => !wrong.bid && !wrong.play, 20)).toBe(true); // a deal played (not all passing)
       expect(await playUntil(() => t.rt.slots.coinche.game?.phase === 'done', 20)).toBe(true);
     });
