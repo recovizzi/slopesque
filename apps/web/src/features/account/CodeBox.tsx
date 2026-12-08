@@ -1,15 +1,9 @@
 // A user code in its box: shown (or hidden behind dots, with an eye to show it), and a button to copy it.
-import { useState } from 'react';
-import { Button, cls, IconButton } from '../../design';
-import { copyText } from '../../lib/clipboard';
+import { Button, cls, IconButton, useCopy } from '../../design';
 
 export function CodeBox({ code, hidden, onToggle }: { code: string; hidden?: boolean; onToggle?: () => void }) {
-  const [copied, setCopied] = useState<'' | 'ok' | 'fail'>('');
+  const { state: copied, copy } = useCopy();
   const show = hidden === undefined || !hidden;
-  const copy = async () => {
-    setCopied((await copyText(code)) ? 'ok' : 'fail');
-    setTimeout(() => setCopied(''), 1600);
-  };
   return (
     <div className="code-box">
       <code className={cls('code-text', !show && 'is-hidden')}>{show ? code : code.replace(/[A-Z0-9]/g, '•')}</code>
@@ -23,15 +17,15 @@ export function CodeBox({ code, hidden, onToggle }: { code: string; hidden?: boo
           onClick={onToggle}
         />
       )}
-      <Button variant="ghost" size="sm" onClick={copy}>
+      <Button variant="ghost" size="sm" onClick={() => void copy(code)}>
         {copied === 'ok' ? 'Copié ✓' : copied === 'fail' ? 'Copie impossible' : 'Copier'}
       </Button>
     </div>
   );
 }
 
-/** The old code, or the new one, in a plain box (the confirmation). */
-export const OldCode = ({ code }: { code: string }) => (
+/** A code, the old one or the new one, in a plain box (the confirmation). */
+export const CodeShown = ({ code }: { code: string }) => (
   <div className="code-box is-old">
     <code className="code-text">{code}</code>
   </div>

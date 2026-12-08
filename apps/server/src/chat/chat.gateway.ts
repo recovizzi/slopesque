@@ -8,7 +8,7 @@ import { MediaService } from '../media/media.service.js';
 import { IntentRunner, SLOW_DOWN } from '../realtime/intent-runner.js';
 import { RoomRegistry } from '../rooms/room-registry.js';
 import { ChatRoom } from './chat-room.service.js';
-import { ChatService } from './chat.service.js';
+import { MessageStore } from '../messages/message-store.service.js';
 import { RoomLibrary } from './library.service.js';
 
 const SLOW_GIFS = 'Doucement : trop de recherches de GIF.';
@@ -18,7 +18,7 @@ export class ChatGateway {
   constructor(
     private readonly intents: IntentRunner,
     private readonly rooms: RoomRegistry,
-    private readonly chat: ChatService,
+    private readonly chat: MessageStore,
     private readonly room: ChatRoom,
     private readonly library: RoomLibrary,
     private readonly media: MediaService,
@@ -68,58 +68,36 @@ export class ChatGateway {
 
   @SubscribeMessage('chat:media')
   chatMedia(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('chat:media', b, async v => {
+    return this.intents.inRoom(s, 'chat:media', b, async (v, rt, me) => {
       await this.intents.limit(s, 'messages', SLOW_DOWN.messages);
       const pic = await this.media.picture(v.mediaId, 'chat');
-      await this.room.sendPicture(
-        this.rooms.roomOf(s),
-        this.intents.me(s).id,
-        'image',
-        pic,
-        v.replyTo ?? null,
-        v.text ?? '',
-        v.mentions,
-      );
+      await this.room.sendPicture(rt, me.id, 'image', pic, v.replyTo ?? null, v.text ?? '', v.mentions);
       return null;
     });
   }
 
   @SubscribeMessage('chat:gif')
   chatGif(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('chat:gif', b, async v => {
+    return this.intents.inRoom(s, 'chat:gif', b, async (v, rt, me) => {
       await this.intents.limit(s, 'messages', SLOW_DOWN.messages);
-      await this.room.sendGif(
-        this.rooms.roomOf(s),
-        this.intents.me(s).id,
-        v.gif,
-        v.replyTo ?? null,
-        v.text ?? '',
-        v.mentions,
-      );
+      await this.room.sendGif(rt, me.id, v.gif, v.replyTo ?? null, v.text ?? '', v.mentions);
       return null;
     });
   }
 
   @SubscribeMessage('sticker:add')
   stickerAdd(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('sticker:add', b, async v => {
+    return this.intents.inRoom(s, 'sticker:add', b, async (v, rt, me) => {
       const pic = await this.media.picture(v.mediaId, 'sticker');
-      return this.library.addSticker(this.rooms.roomOf(s), this.intents.me(s).id, pic, v.send);
+      return this.library.addSticker(rt, me.id, pic, v.send);
     });
   }
 
   @SubscribeMessage('sticker:send')
   stickerSend(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('sticker:send', b, async v => {
+    return this.intents.inRoom(s, 'sticker:send', b, async (v, rt, me) => {
       await this.intents.limit(s, 'messages', SLOW_DOWN.messages);
-      await this.library.sendSticker(
-        this.rooms.roomOf(s),
-        this.intents.me(s).id,
-        v.id,
-        v.replyTo ?? null,
-        v.text ?? '',
-        v.mentions,
-      );
+      await this.library.sendSticker(rt, me.id, v.id, v.replyTo ?? null, v.text ?? '', v.mentions);
       return null;
     });
   }
@@ -141,18 +119,18 @@ export class ChatGateway {
 
   @SubscribeMessage('emoji:add')
   emojiAdd(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('emoji:add', b, async v => {
+    return this.intents.inRoom(s, 'emoji:add', b, async (v, rt, me) => {
       const pic = await this.media.picture(v.mediaId, 'emoji');
-      await this.library.addEmoji(this.rooms.roomOf(s), this.intents.me(s), v.name, pic);
+      await this.library.addEmoji(rt, me, v.name, pic);
       return null;
     });
   }
 
   @SubscribeMessage('photo:set')
   photo(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('photo:set', b, async v => {
+    return this.intents.inRoom(s, 'photo:set', b, async (v, rt, me) => {
       const pic = v.mediaId ? await this.media.picture(v.mediaId, 'photo') : null;
-      await this.library.setPhoto(this.rooms.roomOf(s), this.intents.me(s).id, pic);
+      await this.library.setPhoto(rt, me.id, pic);
       return null;
     });
   }

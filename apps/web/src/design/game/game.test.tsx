@@ -4,7 +4,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { PlayerName, PlayerRow, Presence, StageHead, StageLayout } from '..';
+import { PlayerName, PlayerRow, Presence, StageActions, StageHead, StageLayout, StageWord } from '..';
 import { awayFor } from './Presence';
 
 const T0 = new Date('2026-11-27T12:00:00Z').getTime();
@@ -16,7 +16,7 @@ afterEach(() => {
 describe('StageLayout and StageHead', () => {
   test('the layout: head, area (its attributes), actions only when given (the Toasts stand above them)', () => {
     expect(html(<StageLayout head={<i />} areaProps={{ className: 'x', 'data-a': '1' } as object} />)).toBe(
-      '<div class="stage-grid"><i></i><div class="disk-area x" data-a="1"></div></div>',
+      '<div class="stage-layout"><i></i><div class="stage-area x" data-a="1"></div></div>',
     );
     expect(
       html(
@@ -25,7 +25,7 @@ describe('StageLayout and StageHead', () => {
         </StageLayout>,
       ),
     ).toBe(
-      '<div class="stage-grid" data-s=""><div class="disk-area">area</div>' +
+      '<div class="stage-layout" data-s=""><div class="stage-area">area</div>' +
         '<div class="stage-actions" data-toast-floor="">go</div></div>',
     );
   });
@@ -41,7 +41,7 @@ describe('StageLayout and StageHead', () => {
   test('compact: one line, the timer and the tools after the spacer', () => {
     expect(html(<StageHead variant="compact" title="Tarot" sub="Donne 1" timer="01:05" className="cg-head" />)).toBe(
       '<header class="stage-head compact cg-head"><b class="stage-head-title">Tarot</b>' +
-        '<span class="stage-head-sub">Donne 1</span><span class="spacer"></span>' +
+        '<span class="stage-head-sub">Donne 1</span><span class="stage-head-spacer"></span>' +
         '<span class="stage-head-timer">01:05</span></header>',
     );
     expect(
@@ -51,8 +51,22 @@ describe('StageLayout and StageHead', () => {
         </StageHead>,
       ),
     ).toBe(
-      '<header class="stage-head compact"><b class="stage-head-title">Tarot</b><em></em><span class="spacer"></span>' +
+      '<header class="stage-head compact"><b class="stage-head-title">Tarot</b><em></em><span class="stage-head-spacer"></span>' +
         '<div class="stage-head-tools"><u></u></div></header>',
+    );
+  });
+});
+
+describe('StageActions and StageWord', () => {
+  test('a centred column under the area, its word big; the Stack props pass', () => {
+    expect(
+      html(
+        <StageActions as="form" className="mine">
+          <StageWord data-winner="">Chaud</StageWord>
+        </StageActions>,
+      ),
+    ).toBe(
+      '<form class="stack stage-controls mine" style="align-items:center;--stack-gap:var(--space-4)"><div class="stage-word" data-winner="">Chaud</div></form>',
     );
   });
 });

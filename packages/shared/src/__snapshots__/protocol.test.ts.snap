@@ -57,8 +57,6 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "PROPOSALS_PER_ROOM",
   "PROTOCOL_VERSION",
   "RATING_MAX",
-  "READY_ACTIVITIES",
-  "READY_CARD_GAMES",
   "RESTORE_VOLUME",
   "RETENTION",
   "RICH_DOC_LIMITS",
@@ -584,18 +582,6 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
   "PROPOSALS_PER_ROOM": 200,
   "PROTOCOL_VERSION": 2,
   "RATING_MAX": 10,
-  "READY_ACTIVITIES": [
-    "chat",
-    "disk",
-    "wheel",
-    "cards",
-  ],
-  "READY_CARD_GAMES": [
-    "tdc",
-    "tarot",
-    "holdem",
-    "coinche",
-  ],
   "RESTORE_VOLUME": 50,
   "RETENTION": {
     "chatImages": 604800000,

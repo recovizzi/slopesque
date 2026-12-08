@@ -76,4 +76,23 @@ describe("the drawing editor's boundaries", () => {
     expect(p[1]).toMatch(/tools\/Pen\.tsx:1: imports features\/draw\/editor\/fabric\/ink, the fabric adapter/);
     expect(p[2]).toMatch(/store\/s\.ts:1: /);
   });
+
+  it("imports the app's export/ and storage/ through their entry only (the housekeeping's chunk, tests and styles aside)", () => {
+    const p = check({
+      'features/draw/app/ProjectEditor.tsx': [
+        "import { ExportButton } from './export';",
+        "import { MEMORY_ONLY } from './storage';",
+        "import { ExportButton as B } from './export/ExportButton';",
+        "import { MemoryProjects } from './storage/memory';",
+      ].join('\n'),
+      'features/draw/app/storage/device.ts': "import { MAX_PROJECTS } from './rules';",
+      'features/draw/app/export/Cards.tsx': "import { useStore } from '../../../../app/store';",
+      'features/apps/registry.ts': "const h = () => import('../draw/app/storage/housekeep');",
+      'features/draw/app/ProjectEditor.test.tsx': "import { MemoryProjects } from './storage/memory';",
+      'app/styles.ts': "import '../features/draw/app/export/export.css';",
+    });
+    expect(p).toHaveLength(2);
+    expect(p[0]).toMatch(/ProjectEditor\.tsx:3: .*export\/ExportButton.*features\/draw\/app\/export\)/);
+    expect(p[1]).toMatch(/ProjectEditor\.tsx:4: .*storage\/memory/);
+  });
 });

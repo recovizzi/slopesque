@@ -12,6 +12,7 @@
 // backdrop's colour). Depth: --z-viewer (over the drawers, the effects and a table's results; under the floating
 // windows, the tooltip and the Toasts).
 import { useEffect, useEffectEvent, useRef, type ReactNode } from 'react';
+import { reducedMotion } from '../../lib/motion';
 import { cls } from '../cls';
 import { useEscape, useFocusTrap } from '../hooks';
 
@@ -30,7 +31,6 @@ export interface LightboxProps {
 
 /** The fade's duration, as --duration (tokens.css). */
 const FADE_MS = 200;
-const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const itself = (box: HTMLElement) => box;
 
 export function Lightbox({
@@ -48,7 +48,7 @@ export function Lightbox({
   useEscape(onDismiss, escape && !leaving);
   useEffect(() => {
     if (!leaving) return;
-    const t = setTimeout(() => closed(), reduced() ? 0 : FADE_MS);
+    const t = setTimeout(() => closed(), reducedMotion() ? 0 : FADE_MS);
     return () => clearTimeout(t);
   }, [leaving]);
   return (

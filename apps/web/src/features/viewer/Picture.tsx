@@ -7,6 +7,7 @@
 // viewer: it is the picture, not the backdrop.
 import { useEffect, useEffectEvent, useRef, useState, type PointerEvent } from 'react';
 import { cls, cssVars } from '../../design';
+import { reducedMotion } from '../../lib/motion';
 import {
   angleOf,
   dragAngle,
@@ -23,7 +24,6 @@ import {
 } from './model';
 
 const CORNERS = ['nw', 'ne', 'se', 'sw'] as const;
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** A change of the view, given the rest fit and the area of the moment (ViewerContent's `act`). */
 export type Act = (f: (v: View, fit: Fit, area: Size) => View) => void;
@@ -78,7 +78,7 @@ export function Picture({ src, label, fit, view, areaAt, act, onSize, from }: Pi
   // it grows from its thumbnail (or fades in), once
   useEffect(() => {
     const pic = el.current;
-    if (!pic || reduced()) return;
+    if (!pic || reducedMotion()) return;
     const to = pic.getBoundingClientRect(),
       t = from instanceof HTMLElement && from.isConnected ? from.getBoundingClientRect() : null;
     const start =

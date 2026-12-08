@@ -64,6 +64,16 @@ export function referencedBlobs(doc: DrawDocument): BlobId[] {
   return [...ids];
 }
 
+/** The document without the assets nothing references any more (an image deleted, a mix baked, a cell flattened…):
+ *  only `referencedBlobs` kept, at any level and in the stamps. The same document when none goes. Run on the whole
+ *  document (never on a level's view, which shares the assets of the other levels). */
+export function pruneAssets(doc: DrawDocument): DrawDocument {
+  const used = new Set(referencedBlobs(doc));
+  const ids = Object.keys(doc.assets);
+  if (ids.every(id => used.has(id))) return doc;
+  return { ...doc, assets: Object.fromEntries(ids.filter(id => used.has(id)).map(id => [id, doc.assets[id]])) };
+}
+
 /** The stamps the cells of the tree's animated layers use. */
 export function usedStamps(layers: readonly Layer[]): Set<Id> {
   const used = new Set<Id>();

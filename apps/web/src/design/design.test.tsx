@@ -242,7 +242,7 @@ describe('components keep the classes of the app', () => {
           <p>…</p>
         </PageCard>,
       ),
-    ).toBe('<div class="room-card offline"><h1>Serveur injoignable</h1><p>…</p></div>');
+    ).toBe('<div class="page-card offline"><h1>Serveur injoignable</h1><p>…</p></div>');
     expect(
       html(
         <Timer ratio={0.5} urgent>

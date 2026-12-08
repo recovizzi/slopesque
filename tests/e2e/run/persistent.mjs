@@ -4,7 +4,7 @@ import { check, holds, player, until } from '../lib.mjs';
 export async function persistent() {
   const C = await player('light', { allSites: true });
   const { page, frame } = await C.open();
-  await frame.locator('.room-card.welcome').getByRole('button', { name: 'Continuer avec ce code' }).click();
+  await frame.locator('.page-card.welcome').getByRole('button', { name: 'Continuer avec ce code' }).click();
   await frame.getByText('Aucun salon').waitFor();
   await frame.getByRole('button', { name: 'Choisir un salon' }).click();
   await frame.getByRole('checkbox', { name: 'Rester ouvert sur toutes les pages' }).click(); // checked once the browser said yes

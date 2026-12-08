@@ -16,5 +16,9 @@ for i in 1 2 3 4 5 6 7 8 9 10; do
   [ "$i" = 10 ] && { echo "✖ le serveur ne répond pas sur le port local ${port:-23180}"; docker compose $files --env-file .env logs --tail 40 server; exit 1; }
   sleep 2
 done
-# the last 3 images of the server kept, the older ones removed
-docker images --format '{{.Repository}}:{{.Tag}}' | grep -E 'slopesque-server:' | grep -vx "$SERVER_IMAGE" | sort -r | tail -n +3 | xargs -r docker rmi > /dev/null 2>&1 || true
+# the server's last 3 images kept (this one and the 2 other ones created last: the way back), the older ones removed —
+# newest first by creation date (in UTC: the dates sort as text), never by name; an untagged image (<none>) has no name
+# to remove by
+TZ=UTC docker images --format '{{.CreatedAt}}|{{.Repository}}:{{.Tag}}' | LC_ALL=C sort -r | cut -d'|' -f2- \
+  | grep -E 'slopesque-server:' | grep -v ':<none>$' | grep -vx "$SERVER_IMAGE" | tail -n +3 \
+  | xargs -r docker rmi > /dev/null 2>&1 || true

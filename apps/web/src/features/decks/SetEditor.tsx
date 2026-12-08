@@ -4,10 +4,10 @@
 // same; each one framed in the centre), « Dupliquer », « Supprimer ». Its 22 cards on the felt in their order, as the
 // game will show them: hovered, a card grows and tilts; dragged onto another, their pictures swap; clicked, its
 // framing (FrameSheet). Its weight on the server below.
-import { useRef, useState, type DragEvent } from 'react';
+import { useRef, useState } from 'react';
 import { DECK_NAME_MAX, type DeckView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
-import { Button, FileInput, Icon, IconButton, TextInput, cls } from '../../design';
+import { Button, FileInput, Icon, IconButton, TextInput, cls, useFileDrop } from '../../design';
 import { TrumpCard } from '../cards/tarot/TarotCard';
 import { DeckTable } from './DeckTable';
 import { FrameSheet } from './FrameSheet';
@@ -26,14 +26,8 @@ interface Props {
 export function SetEditor({ design, narrow, full, onBack, onDelete }: Props) {
   const [name, setName] = useState(design.name),
     [frame, setFrame] = useState<number | null>(null),
-    [over, setOver] = useState(false),
     [busy, setBusy] = useState('');
   const file = useRef<HTMLInputElement>(null);
-  if (frame !== null)
-    return (
-      <FrameSheet key={frame} set={design} n={frame} narrow={narrow} onMove={setFrame} onClose={() => setFrame(null)} />
-    );
-
   const rename = () => {
     const v = name.trim();
     if (v && v !== design.name) void change('decks:rename', { id: design.id, name: v });
@@ -57,12 +51,11 @@ export function SetEditor({ design, narrow, full, onBack, onDelete }: Props) {
     }
     setBusy('');
   };
-  const drop = (e: DragEvent) => {
-    e.preventDefault();
-    setOver(false);
-    const files = [...e.dataTransfer.files].filter(f => f.type.startsWith('image/'));
-    if (files.length) void put(files);
-  };
+  const { over, bind } = useFileDrop({ onFiles: files => void put(files) });
+  if (frame !== null)
+    return (
+      <FrameSheet key={frame} set={design} n={frame} narrow={narrow} onMove={setFrame} onClose={() => setFrame(null)} />
+    );
   const n = drawn(design),
     w = narrow ? 50 : 62,
     h = Math.round((w * 84) / 60);
@@ -99,16 +92,7 @@ export function SetEditor({ design, narrow, full, onBack, onDelete }: Props) {
         />
         <IconButton icon="trash" label="Supprimer ce jeu" onClick={onDelete} />
       </div>
-      <div
-        className="dk-drop-area"
-        onDragOver={e => {
-          if (!e.dataTransfer.types.includes('Files')) return;
-          e.preventDefault();
-          setOver(true);
-        }}
-        onDragLeave={e => e.currentTarget === e.target && setOver(false)}
-        onDrop={drop}
-      >
+      <div className="dk-drop-area" {...bind}>
         <DeckTable
           slots
           className="dk-set-felt"

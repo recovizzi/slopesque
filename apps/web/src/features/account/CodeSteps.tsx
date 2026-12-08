@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { CODE_MIN_LEN, codeStrength, newCode, tidyCode, type Strength } from '@slopesque/engines';
 import { useStore } from '../../app/store';
 import { Button, Checkbox, Choice, Field, Icon, Meter, ModalButtons, Note, Stack, TextInput } from '../../design';
-import { OldCode } from './CodeBox';
+import { CodeShown } from './CodeBox';
 import { SAMPLE_HINT, type CodeMode } from './model';
 
 export function ChooseStep({ onChoose, back }: { onChoose: (m: CodeMode) => void; back: ReactNode }) {
@@ -136,7 +136,7 @@ export function ConfirmStep({ mode, first, code, found, noted, onNoted, error, b
   const tick = (label: string) => <Checkbox name="codeNoted" label={label} checked={noted} onChange={onNoted} />;
   const leave = first ? null : renew ? (
     <>
-      <OldCode code={chosen} />
+      <CodeShown code={chosen} />
       {tick("J'ai noté mon nouveau code")}
     </>
   ) : (
@@ -145,7 +145,7 @@ export function ConfirmStep({ mode, first, code, found, noted, onNoted, error, b
         Tu quittes ton compte actuel{account ? ` (${account.name})` : ''}. <b>Note son code</b> si tu veux y revenir un
         jour : il ne sera plus affiché.
       </p>
-      <OldCode code={current} />
+      <CodeShown code={current} />
       {tick("J'ai noté mon code actuel")}
     </>
   );

@@ -17,6 +17,7 @@ import type { RoomRt } from '../../rooms/room-rt.js';
 import { requireHost } from '../../rooms/room-rules.js';
 import { safely } from '../../rooms/safely.js';
 import { Palmares } from '../palmares/palmares.service.js';
+import { readSavedDisk } from './saved.js';
 
 interface DiskRt {
   state: D.DiskState;
@@ -75,7 +76,7 @@ export class DiskActivity implements Activity {
   }
 
   init(rt: RoomRt) {
-    const saved = rt.room.rules.disk ?? {};
+    const saved = readSavedDisk(rt.room.rules.disk);
     const round = saved.round ?? 1;
     const state: D.DiskState = {
       ...D.newDisk({ ...D.DEFAULT_RULES, ...saved.rules }),
@@ -87,7 +88,7 @@ export class DiskActivity implements Activity {
 
   /** A round was running: it starts again from the writing (its rules saved without it, `forget`). */
   async restore(rt: RoomRt) {
-    return rt.room.rules.disk?.guessing ? 'le tour du Demi-disque' : null;
+    return readSavedDisk(rt.room.rules.disk).guessing ? 'le tour du Demi-disque' : null;
   }
   async forget(rt: RoomRt) {
     await this.save(rt);

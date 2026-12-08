@@ -1,16 +1,13 @@
 /* The Chat activity stage and the players' list. */
 /* the Chat activity: the chat instead of the game, as wide as the stage allows (it follows the left drawer) */
 .chat-stage {
-  display: none;
-}
-.activity-chat .room-stage .stage-grid {
-  display: none;
-}
-.activity-chat .chat-stage {
   display: flex;
   justify-content: center;
   height: 100%;
   padding: var(--space-6) var(--space-8) var(--space-7);
+}
+.chat-stage:empty {
+  display: none; /* not the chat's turn (another activity, or an app shown) */
 }
 .chat-stage .chat-box {
   width: min(100%, 860px);

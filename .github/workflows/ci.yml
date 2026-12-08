@@ -21,6 +21,7 @@ jobs:
     services: &services
       postgres:
         image: postgres:17-alpine
+        # POSTGRES_USER is the server's superuser: the server tests make their own database (slopesque_test) with it
         env: { POSTGRES_USER: slopesque, POSTGRES_PASSWORD: dev-only-postgres, POSTGRES_DB: slopesque }
         ports: ['23432:5432']
         options: --health-cmd "pg_isready -U slopesque" --health-interval 2s --health-retries 30

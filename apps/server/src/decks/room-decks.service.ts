@@ -7,10 +7,13 @@ import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { BotNames } from '@slopesque/engines';
 import type { DeckKind, RoomDeckView } from '@slopesque/shared';
 import { DB, type Db } from '../db/db.module.js';
+import { Listeners } from '../listeners.js';
 import { accounts, cardDesigns, roomMembers } from '../db/schema.js';
 import { MediaService } from '../media/media.service.js';
 import { DecksService } from './decks.service.js';
 import { tableOf, type DesignRow, type PictureRow } from './pictures.js';
+
+const DECK_KINDS: readonly DeckKind[] = ['trumps', 'back', 'bots'];
 
 /** A creation a table can show: a set of robots' names with its 10 names, another with a picture at least. */
 const shown = (v: RoomDeckView) =>
@@ -25,7 +28,7 @@ export interface RoomRef {
 @Injectable()
 export class RoomDecks {
   /** What runs when a player takes rooms off his list (their keys): their tables leave his creations. */
-  private readonly leftListeners: ((account: string, keys: string[]) => Promise<void>)[] = [];
+  private readonly leftListeners = new Listeners<[account: string, keys: string[]]>();
 
   constructor(
     @Inject(DB) private readonly db: Db,
@@ -34,11 +37,11 @@ export class RoomDecks {
   ) {}
 
   onLeft(f: (account: string, keys: string[]) => Promise<void>) {
-    this.leftListeners.push(f);
+    this.leftListeners.add(f);
   }
   /** A player's rooms taken off his list (rooms:save): he has left them. */
   async left(account: string, keys: string[]) {
-    if (keys.length) for (const f of this.leftListeners) await f(account, keys);
+    if (keys.length) await this.leftListeners.call(account, keys);
   }
 
   /** The room's current members, in the order they joined. */
@@ -74,11 +77,25 @@ export class RoomDecks {
   /** The room's choice as the table shows it: null (Classique) when it is no longer there, no longer of its kind, its
    *  creator no longer a member, or without any picture (a set of names: without its 10 names). */
   async resolve(room: RoomRef, kind: DeckKind, id: string | null): Promise<RoomDeckView | null> {
-    if (!id) return null;
-    const d = await this.decks.row(id);
-    if (!d || d.kind !== kind || !(await this.members(room)).includes(d.ownerId)) return null;
-    const v = this.view(d, (await this.decks.pictures([id])).get(id) ?? []);
-    return shown(v) ? v : null;
+    return (await this.resolveAll(room, { trumps: null, back: null, bots: null, [kind]: id }))[kind];
+  }
+
+  /** The room's choice of each kind (resolve), in one read of the creations, the members and the pictures. */
+  async resolveAll(room: RoomRef, choice: Record<DeckKind, string | null>) {
+    const out: Record<DeckKind, RoomDeckView | null> = { trumps: null, back: null, bots: null };
+    const ids = Object.values(choice).flatMap(id => (id ? [id] : []));
+    if (!ids.length) return out;
+    const rows = await this.db.select().from(cardDesigns).where(inArray(cardDesigns.id, ids));
+    const fits = (kind: DeckKind) => rows.find(d => d.id === choice[kind] && d.kind === kind);
+    if (!DECK_KINDS.some(fits)) return out;
+    const members = await this.members(room);
+    const pictures = await this.decks.pictures(rows.map(d => d.id));
+    for (const kind of DECK_KINDS) {
+      const d = fits(kind);
+      const v = d && members.includes(d.ownerId) ? this.view(d, pictures.get(d.id) ?? []) : null;
+      out[kind] = v && shown(v) ? v : null;
+    }
+    return out;
   }
 
   /** The creators of these creations (those still there). */

@@ -10,7 +10,7 @@ import { decode as decodeBmp } from 'bmp-ts';
 import { APNG_MAX_FRAMES, IMAGE_ERRORS, sniffImage, unsupportedFormat, type ImageFormat } from '@slopesque/shared';
 import { UserError } from '../errors.js';
 import { composeApng, readApng } from './apng.js';
-import { MAX_PIXELS } from './formats.js';
+import { APNG_MAX_PIXELS, APNG_TOO_BIG, MAX_PIXELS } from './formats.js';
 
 export interface Decoded {
   format: ImageFormat;
@@ -40,21 +40,24 @@ const unreadable = () => new UserError(IMAGE_ERRORS.unreadable);
 async function heic(body: Buffer): Promise<Pixels> {
   const { default: libheif } = await import('libheif-js/wasm-bundle.js');
   const decoder = new libheif.HeifDecoder();
-  const images = decoder.decode(body);
   try {
-    const image = images.find(i => i.is_primary()) ?? images[0];
-    if (!image) throw unreadable();
-    const width = image.get_width(),
-      height = image.get_height();
-    if (!width || !height || width * height > MAX_PIXELS) throw unreadable();
-    const data = await new Promise<Uint8ClampedArray>((ok, ko) =>
-      image.display({ data: new Uint8ClampedArray(width * height * 4), width, height }, r =>
-        r ? ok(r.data) : ko(unreadable()),
-      ),
-    );
-    return { data: Buffer.from(data.buffer, data.byteOffset, data.byteLength), width, height, channels: 4 };
+    const images = decoder.decode(body); // throws on a file that is not a HEIC: the decoder is freed all the same
+    try {
+      const image = images.find(i => i.is_primary()) ?? images[0];
+      if (!image) throw unreadable();
+      const width = image.get_width(),
+        height = image.get_height();
+      if (!width || !height || width * height > MAX_PIXELS) throw unreadable();
+      const data = await new Promise<Uint8ClampedArray>((ok, ko) =>
+        image.display({ data: new Uint8ClampedArray(width * height * 4), width, height }, r =>
+          r ? ok(r.data) : ko(unreadable()),
+        ),
+      );
+      return { data: Buffer.from(data.buffer, data.byteOffset, data.byteLength), width, height, channels: 4 };
+    } finally {
+      for (const i of images) i.free();
+    }
   } finally {
-    for (const i of images) i.free();
     decoder.decoder.delete();
   }
 }
@@ -109,7 +112,9 @@ export async function decode(
       // an APNG kept animated: its frames composed here (its first ones only when cut)
       const a = readApng(body, APNG_MAX_FRAMES);
       const n = o.cut ? framesWithin(a.delays, a.frames.length, o.cut.frames, o.cut.ms) : a.frames.length;
-      const data = await composeApng(a, n, MAX_PIXELS);
+      const pixels = a.width * a.height * n;
+      if (pixels > APNG_MAX_PIXELS && pixels <= MAX_PIXELS) throw new UserError(APNG_TOO_BIG);
+      const data = await composeApng(a, n, APNG_MAX_PIXELS);
       ({ width, height } = a);
       const timing = { delay: a.delays.slice(0, n), loop: a.loop };
       const raw = { width, height: height * n, channels: 4, pageHeight: height } as const;

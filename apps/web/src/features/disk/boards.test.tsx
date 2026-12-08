@@ -18,7 +18,7 @@ describe('DiskBoard', () => {
 
   test('a slider: focusable while I may place my ray, its value mine', () => {
     const s = html(<DiskBoard rays={rays} tolerance={3} interactive onPick={noop} />);
-    expect(s).toMatch(/^<svg viewBox="0 0 240 130" class="disk board is-interactive" role="slider"/);
+    expect(s).toMatch(/^<svg viewBox="0 0 240 130" class="disk disk-board is-interactive" role="slider"/);
     expect(s).toContain('aria-valuenow="80"');
     expect(s).toContain('tabindex="0"');
     expect(s).not.toContain('hidden');
@@ -26,16 +26,16 @@ describe('DiskBoard', () => {
 
   test('hidden by its attribute, not focusable when it is not my turn', () => {
     const s = html(<DiskBoard rays={[]} tolerance={3} interactive={false} hidden onPick={noop} />);
-    expect(s).toMatch(/^<svg [^>]*class="disk board"[^>]*hidden=""/);
+    expect(s).toMatch(/^<svg [^>]*class="disk disk-board"[^>]*hidden=""/);
     expect(s).not.toContain('tabindex');
     expect(s).not.toContain('aria-valuenow');
   });
 
   test('the rays: a wedge for the target, then the players’, mine last; a name is text', () => {
     const s = html(<DiskBoard rays={rays} tolerance={3} interactive={false} onPick={noop} />);
-    expect(count(s, /class="ray ray-target"/g)).toBe(1);
-    expect(s.indexOf('ray-target')).toBeLessThan(s.indexOf('ray-player'));
-    expect(s.indexOf('ray-player')).toBeLessThan(s.indexOf('ray-mine'));
+    expect(count(s, /class="disk-ray disk-ray-target"/g)).toBe(1);
+    expect(s.indexOf('disk-ray-target')).toBeLessThan(s.indexOf('disk-ray-player'));
+    expect(s.indexOf('disk-ray-player')).toBeLessThan(s.indexOf('disk-ray-mine'));
     expect(s).toContain('<title>Léa &lt;b&gt;</title>');
     expect(s).toContain('style="--c:c2"');
     expect(count(s, /<line /g)).toBe(9 + 3); // the graduations, a line per ray
@@ -45,10 +45,10 @@ describe('DiskBoard', () => {
 describe('AmphiBoard', () => {
   test('175 numbered seats, what may be picked said by data-pick', () => {
     const s = html(<AmphiBoard pick="seat" column={null} marks={[]} onPick={noop} />);
-    expect(count(s, /class="seat"/g)).toBe(175);
+    expect(count(s, /class="disk-seat"/g)).toBe(175);
     expect(s).toContain('data-seat="174"');
     expect(s).toMatch(
-      /^<svg viewBox="0 0 240 130" class="board amphi is-interactive" role="grid" aria-label="Amphithéâtre" data-pick="seat" tabindex="0"/,
+      /^<svg viewBox="0 0 240 130" class="disk-board disk-amphi is-interactive" role="grid" aria-label="Amphithéâtre" data-pick="seat" tabindex="0"/,
     );
     expect(html(<AmphiBoard pick={null} column={null} marks={[]} hidden onPick={noop} />)).toMatch(
       /data-pick="" hidden=""/,
@@ -64,11 +64,11 @@ describe('AmphiBoard', () => {
         onPick={noop}
       />,
     );
-    expect(s).toContain('<g class="col-band" style="--hc:hc"><path d=');
-    expect(count(s, /class="cap"/g)).toBe(2);
+    expect(s).toContain('<g class="disk-col-band" style="--hc:hc"><path d=');
+    expect(count(s, /class="disk-cap"/g)).toBe(2);
     expect(s).toContain(
-      'class="seat is-col col-band is-player is-taken" data-seat="3" style="--c:pc;--hc:hc"><title>Léa</title>',
+      'class="disk-seat is-col disk-col-band is-player is-taken" data-seat="3" style="--c:pc;--hc:hc"><title>Léa</title>',
     );
-    expect(count(s, /is-col col-band/g)).toBe(7);
+    expect(count(s, /is-col disk-col-band/g)).toBe(7);
   });
 });

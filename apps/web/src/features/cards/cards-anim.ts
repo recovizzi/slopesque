@@ -7,7 +7,6 @@ import type { CardsView } from '@slopesque/shared';
 
 type Play = { by: string; cards: { id: string }[] };
 export const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
-export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** After a React update: two frames, the new table is in the page. */
 export const painted = () => new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => r())));
 

@@ -165,7 +165,7 @@ describe('the host changes the table', () => {
     await t.settings.players(t.rt, HOST, 'tdc', 4); // 4 players: allowed, from the next round
     await t.join('Hugo'); // in the middle of the deal: the robot's seat 5
     t.rt.slots.tdc!.turn = null; // the round over
-    await t.table.prepare(t.rt, 'tdc');
+    await t.table.seating.prepare(t.rt, 'tdc');
     expect(t.seats()).toEqual(['Léa', 'Malo', 'Zoé', 'Ana', 'Hugo']);
     expect(t.rt.slots.cards.settings.tdc).toBe(5);
     expect(t.lines().at(-1)).toBe('La table garde 5 places : 5 joueurs y sont assis.');

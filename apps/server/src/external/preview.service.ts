@@ -6,33 +6,8 @@ import { findLinks, youtubeId } from '@slopesque/engines';
 import { RETENTION, YOUTUBE_ID, type LinkPreview } from '@slopesque/shared';
 import { CacheService } from '../cache/cache.service.js';
 import { MediaService } from '../media/media.service.js';
+import { cardFields, pageMeta } from './page-meta.js';
 import { safeFetch } from './safe-fetch.js';
-
-const decode = (s: string) =>
-  s
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#0?39;|&apos;/g, "'")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .trim();
-
-/** The meta tags of a page's head: og:*, twitter:*, the title. */
-function metas(html: string) {
-  const head = html.slice(0, 300_000),
-    out: Record<string, string> = {};
-  for (const m of head.matchAll(/<meta\s+[^>]*>/gi)) {
-    const tag = m[0];
-    const key = /(?:property|name)\s*=\s*["']([^"']+)["']/i.exec(tag)?.[1]?.toLowerCase();
-    const content = /content\s*=\s*["']([^"']*)["']/i.exec(tag)?.[1];
-    if (key && content !== undefined && !(key in out)) out[key] = decode(content);
-  }
-  const title = /<title[^>]*>([^<]*)<\/title>/i.exec(head)?.[1];
-  if (title) out.title = decode(title);
-  return out;
-}
 
 @Injectable()
 export class PreviewService {
@@ -90,17 +65,15 @@ export class PreviewService {
     }
     const page = await safeFetch(href, { maxBytes: 1_000_000, accept: 'text/html,application/xhtml+xml' });
     if (!page || !/html/i.test(page.type)) return null;
-    const m = metas(page.body.toString('utf8'));
-    const title = m['og:title'] ?? m['twitter:title'] ?? m.title;
-    if (!title) return null;
-    const imageUrl = m['og:image'] ?? m['twitter:image'];
+    const card = cardFields(pageMeta(page.body.toString('utf8')), page.url);
+    if (!card) return null;
     return {
       kind: 'card',
       url: href,
-      site: m['og:site_name'] ?? new URL(page.url).hostname.replace(/^www\./, ''),
-      title: title.slice(0, 200),
-      text: (m['og:description'] ?? m['twitter:description'] ?? m.description)?.slice(0, 300) ?? null,
-      image: imageUrl ? await this.image(new URL(imageUrl, page.url).toString()) : null,
+      site: card.site,
+      title: card.title,
+      text: card.text,
+      image: card.image ? await this.image(card.image) : null,
       youtube: null,
     };
   }

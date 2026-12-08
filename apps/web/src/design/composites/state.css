@@ -24,6 +24,6 @@
 .loading-state {
   padding: var(--space-8);
 }
-.room-card > .loading-state {
+.page-card > .loading-state {
   padding: 0;
 }

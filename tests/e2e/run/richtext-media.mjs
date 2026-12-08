@@ -148,7 +148,7 @@ export async function richtextMedia({ a, b }) {
     'richtext media: « Remplacer » → Image in a cell: the new image in the same cell, uploaded',
   );
   await (await replaceMenu(a, inCell(2))).locator('[role="menuitem"]', { hasText: 'Sticker' }).click();
-  await f.locator('.rt-stickers .sticker-item').first().click();
+  await f.locator('.rt-stickers .image-grid-item').first().click();
   check(
     await until(async () => (await cellAt(table, 2, 0).locator('.rt-media[data-media="sticker"]').count()) === 1),
     'richtext media: « Remplacer » → Sticker in a cell: the sticker in the same cell',

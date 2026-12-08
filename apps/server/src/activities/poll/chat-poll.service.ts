@@ -11,8 +11,9 @@ import { Poll } from '@slopesque/engines';
 import type { Intent, MessageView, PollAnswer } from '@slopesque/shared';
 import { DB, type Db } from '../../db/db.module.js';
 import { messages } from '../../db/schema.js';
-import { ChatService, type StoredChatPoll } from '../../chat/chat.service.js';
-import { pollMessageFor, storedPoll } from '../../chat/message-views.js';
+import type { StoredChatPoll } from '../../db/schema.js';
+import { MessageStore } from '../../messages/message-store.service.js';
+import { pollMessageFor, storedPoll } from '../../messages/poll-view.js';
 import { UserError } from '../../errors.js';
 import { RoomEvents } from '../../rooms/room-events.js';
 import { RoomMembers } from '../../rooms/room-members.service.js';
@@ -51,7 +52,7 @@ export class ChatPolls implements OnApplicationBootstrap, OnModuleDestroy {
 
   constructor(
     @Inject(DB) private readonly db: Db,
-    private readonly chat: ChatService,
+    private readonly chat: MessageStore,
     private readonly rooms: RoomRegistry,
     private readonly events: RoomEvents,
     private readonly voice: RoomVoice,
@@ -66,7 +67,7 @@ export class ChatPolls implements OnApplicationBootstrap, OnModuleDestroy {
       .select({ id: messages.id, roomId: messages.roomId, data: messages.data })
       .from(messages)
       .where(and(eq(messages.kind, 'poll'), open));
-    for (const m of rows) this.arm(m.roomId, m.id, storedPoll((m.data as { chatPoll: unknown }).chatPoll));
+    for (const m of rows) this.arm(m.roomId, m.id, storedPoll(m.data!.chatPoll!));
   }
 
   /** The server stops: no chat poll's clock runs any more. */
@@ -174,6 +175,6 @@ export class ChatPolls implements OnApplicationBootstrap, OnModuleDestroy {
   private async say(e: OpenPoll, text: string) {
     const rt = this.rooms.get(e.roomId);
     if (rt) await this.voice.say(rt, text, true);
-    else await this.chat.send(e.roomId, null, text, null, 'system');
+    else await this.chat.send({ roomId: e.roomId, authorId: null, text, kind: 'system' });
   }
 }

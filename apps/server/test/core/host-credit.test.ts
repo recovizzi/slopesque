@@ -3,7 +3,7 @@
 import { Test } from '@nestjs/testing';
 import { describe, expect, it, vi } from 'vitest';
 import type { MemberView } from '@slopesque/shared';
-import { ChatService } from '../../src/chat/chat.service.js';
+import { MessageStore } from '../../src/messages/message-store.service.js';
 import { RoomEvents } from '../../src/rooms/room-events.js';
 import { RoomHost } from '../../src/rooms/hub/room-host.service.js';
 import { RoomMembers } from '../../src/rooms/room-members.service.js';
@@ -45,7 +45,7 @@ async function setup(list: MemberView[], inRoom = true) {
       { provide: RoomEvents, useValue: events },
       { provide: RoomMembers, useValue: members },
       { provide: RoomVoice, useValue: voice },
-      { provide: ChatService, useValue: chat },
+      { provide: MessageStore, useValue: chat },
     ],
   }).compile();
   return { host: module.get(RoomHost), credit: module.get(SocialCredit), rows, events, voice, chat, members };
@@ -102,7 +102,7 @@ describe('RoomHost', () => {
 });
 
 describe('SocialCredit', () => {
-  it('never to oneself; the line written by the ChatService, sent, then the member', async () => {
+  it('never to oneself; the line written by the MessageStore, sent, then the member', async () => {
     const rt = playing();
     const { credit, chat, events, members } = await setup([]);
     await expect(credit.give(rt, 'a', 'a', 5)).rejects.toThrow('Impossible de se donner du crédit soi-même.');

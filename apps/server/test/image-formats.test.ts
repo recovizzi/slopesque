@@ -3,14 +3,15 @@
 // off by IMAGES_HEIC=false (a second server), a chat image's two versions and their weights (and none for a small
 // picture), the download (WebP as kept — an animation whole —, PNG, GIF and the refusals) and both files deleted when
 // the picture is taken off its message; an APNG kept animated (apng-writer.ts), its default image as a profile photo,
-// a broken one refused.
+// a broken one refused, one too large to compose refused in clear; pictures sent all at once all converted (in turn).
 // photo.heic: made for these tests with pillow-heif (libheif + x265), a 320 × 240 drawing — no one's photo.
 import { readFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import sharp from 'sharp';
 import { IMAGE_ERRORS, LIMITS, type MessageView } from '@slopesque/shared';
-import { scene, SCENE_DELAYS, type Chunk } from './support/apng-writer.js';
+import { APNG_TOO_BIG } from '../src/media/formats.js';
+import { plain, scene, SCENE_DELAYS, writeApng, type Chunk } from './support/apng-writer.js';
 import { ask, dbUp, startServer } from './support/server.js';
 import { animated, bmp, load, photo, postMedia as post, send } from './support/media.js';
 
@@ -201,6 +202,21 @@ describe.skipIf(!dbUp)('picture formats', () => {
     expect(r! > 200 && g! < 60 && b! < 60).toBe(true); // its first image, red
     const off = apng(c => c.filter(x => x.type === 'fcTL')[2]!.data.writeUInt32BE(7, 12)); // a frame off the canvas
     expect(await send(s, 'chat', off)).toEqual({ ok: false, error: IMAGE_ERRORS.unreadable });
+    // 1000 × 1000, 30 frames: 30 megapixels to compose
+    const big = writeApng({
+      width: 1000,
+      height: 1000,
+      frames: [plain(1000, 1000, [0, 0, 255, 255]), ...Array.from({ length: 29 }, () => plain(1, 1, [255, 0, 0, 255]))],
+    });
+    expect(await send(s, 'chat', big)).toEqual({ ok: false, error: APNG_TOO_BIG });
+  });
+
+  it('pictures sent all at once are all converted, in turn', async () => {
+    const s = await srv.player();
+    const all = await Promise.all(
+      Array.from({ length: 6 }, async () => send(s, 'chat', await (await photo(900, 700)).jpeg().toBuffer())),
+    );
+    expect(all.map(r => (r.ok ? 'ok' : r.error))).toEqual(Array(6).fill('ok'));
   });
 
   it('a picture taken off its message: both versions deleted', async () => {

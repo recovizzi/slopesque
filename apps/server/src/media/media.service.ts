@@ -4,9 +4,9 @@
 // file received lives in memory only, never written.
 // Chat images and link previews live 7 days after their last sending; a proposition's image 7 days as a draft, then
 // while a proposition shows it (add-proposals-app); the rest lives while something uses it, and is deleted at once (the
-// hourly sweep catches what is left). Nothing is kept for recovery: no backup.
+// retention's hourly sweep catches what is left). Nothing is kept for recovery: no backup.
 import { createHash, randomBytes } from 'node:crypto';
-import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import { and, eq, inArray } from 'drizzle-orm';
 import { HOUR, IMAGE_ERRORS, LIMITS, RETENTION } from '@slopesque/shared';
@@ -19,8 +19,12 @@ import { UserError } from '../errors.js';
 import { cardVersions, type CardJob } from './card.js';
 import { convert, whole, type Converted } from './convert.js';
 import { decode, formatOf } from './decode.js';
-import { CHAT_FULL, FORMATS, type Usage } from './formats.js';
-import { sweepMedia } from './sweep.js';
+import { CHAT_FULL, CONVERSIONS_AT_ONCE, FORMATS, type Usage } from './formats.js';
+import { Semaphore } from './semaphore.js';
+import { discardMedia, sweepMedia } from './sweep.js';
+
+/** What a player is told when the storage cannot be reached or is not configured. */
+export const IMAGES_UNAVAILABLE = 'Images indisponibles pour le moment.';
 
 /** In the chat's bucket, 7 days after their last sending. */
 const EXPIRING: Usage[] = ['chat', 'preview'];
@@ -45,10 +49,11 @@ interface Versions {
 }
 
 @Injectable()
-export class MediaService implements OnModuleInit, OnModuleDestroy {
+export class MediaService {
   private readonly log = new Logger('Images');
   private readonly tickets = new Map<string, Ticket>();
-  private timer: NodeJS.Timeout | null = null;
+  /** The conversions running at once: the others wait (a decoding holds the event loop and much memory). */
+  readonly conversions = new Semaphore(CONVERSIONS_AT_ONCE);
 
   constructor(
     @Inject(ENV) private readonly env: Env,
@@ -56,15 +61,6 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     private readonly storage: StorageService,
     private readonly cache: CacheService,
   ) {}
-
-  onModuleInit() {
-    this.timer = setInterval(() => void this.sweep(), HOUR);
-    this.timer.unref();
-    setTimeout(() => void this.sweep(), 5000).unref();
-  }
-  onModuleDestroy() {
-    if (this.timer) clearInterval(this.timer);
-  }
 
   url(id: string) {
     return `${this.env.PUBLIC_URL.replace(/\/+$/, '')}/media/${id}`;
@@ -81,7 +77,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
   async ticket(accountId: string, usage: Usage, card?: CardJob) {
     if (!(await this.cache.allow(`uploads:${accountId}`, LIMITS.uploads.count, LIMITS.uploads.perMs)))
       throw new UserError("Doucement : trop d'images envoyées, attends une minute.");
-    if ((await this.storage.check()) !== 'ok') throw new UserError('Images indisponibles pour le moment.');
+    if ((await this.storage.check()) !== 'ok') throw new UserError(IMAGES_UNAVAILABLE);
     if ((await this.storage.usage()).level === 'full')
       throw new UserError('Stockage du serveur plein : les images sont refusées pour le moment.');
     const t = randomBytes(24).toString('base64url');
@@ -122,7 +118,9 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     }
     let v: Versions;
     try {
-      v = usage === 'card' ? await this.cardVersions(body, card) : await this.versions(usage, body);
+      v = await this.conversions.run(() =>
+        usage === 'card' ? this.cardVersions(body, card) : this.versions(usage, body),
+      );
     } catch (e) {
       if (e instanceof UserError) throw e;
       throw new UserError(IMAGE_ERRORS.unreadable);
@@ -163,7 +161,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
       if (full) await this.put(bucket, fullKey!, full.data);
       if (still) await this.put(bucket, stillKey!, still.data);
     } catch {
-      throw new UserError('Images indisponibles pour le moment.');
+      throw new UserError(IMAGES_UNAVAILABLE);
     }
     const [row] = await this.db
       .insert(media)
@@ -189,8 +187,14 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     return row ?? null;
   }
 
+  /** The storage's client; without storage configured, the pictures are unavailable (said as when it is unreachable). */
+  private client() {
+    if (!this.storage.s3) throw new UserError(IMAGES_UNAVAILABLE);
+    return this.storage.s3;
+  }
+
   private put(Bucket: string, Key: string, Body: Buffer) {
-    return this.storage.s3!.send(new PutObjectCommand({ Bucket, Key, Body, ContentType: 'image/webp' }));
+    return this.client().send(new PutObjectCommand({ Bucket, Key, Body, ContentType: 'image/webp' }));
   }
 
   private expiry() {
@@ -215,7 +219,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
   async stream(row: MediaRow, full: boolean | 'still' = false) {
     const Key =
       full === 'still' ? (row.stillKey ?? row.objectKey) : full ? (row.fullKey ?? row.objectKey) : row.objectKey;
-    const r = await this.storage.s3!.send(new GetObjectCommand({ Bucket: row.bucket, Key }));
+    const r = await this.client().send(new GetObjectCommand({ Bucket: row.bucket, Key }));
     return r.Body as NodeJS.ReadableStream & { transformToByteArray(): Promise<Uint8Array> };
   }
 
@@ -258,13 +262,9 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** Deletes this picture now, row and file, wherever it is used (what uses it goes with it, or loses it: schema.ts):
-   *  an admin's media:delete, a chat image its author took off (ChatService.edit, when no other message shows it). */
+   *  an admin's media:delete, a chat image its author took off (MessageStore.edit, when no other message shows it). */
   async discard(id: string) {
-    await this.db
-      .update(media)
-      .set({ expiresAt: new Date(0), usage: 'chat' })
-      .where(eq(media.id, id));
-    return this.sweep([id]);
+    return discardMedia(this.db, this.storage, this.log, id);
   }
 
   /** Deletes pictures nothing uses any more (or expired), rows and files; `only`: just these ones, now. */

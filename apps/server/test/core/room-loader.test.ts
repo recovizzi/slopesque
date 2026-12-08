@@ -2,7 +2,7 @@
 // forgotten, said in the chat and in a notice; the room's live games cleared; nothing lost, nothing said.
 import { Test } from '@nestjs/testing';
 import { describe, expect, it, vi } from 'vitest';
-import { ChatService } from '../../src/chat/chat.service.js';
+import { MessageStore, type SendOptions } from '../../src/messages/message-store.service.js';
 import { Activities } from '../../src/rooms/activities.service.js';
 import { RoomLoader } from '../../src/rooms/hub/room-loader.service.js';
 import { RoomRegistry } from '../../src/rooms/room-registry.js';
@@ -16,13 +16,13 @@ async function setup(lost: Record<string, string | null>) {
     restore: vi.fn(async () => (order.push(`restore:${key}`), l)),
     forget: vi.fn(async () => void order.push(`forget:${key}`)),
   }));
-  const chat = { send: vi.fn(async (..._a: unknown[]) => ({})) };
+  const chat = { send: vi.fn(async (_line: SendOptions) => ({})) };
   const registry = { get: () => undefined, add: vi.fn(), saveRules: vi.fn(async () => void order.push('saveRules')) };
   const module = await Test.createTestingModule({
     providers: [
       RoomLoader,
       { provide: Activities, useValue: { all: () => list } },
-      { provide: ChatService, useValue: chat },
+      { provide: MessageStore, useValue: chat },
       { provide: RoomRegistry, useValue: registry },
     ],
   }).compile();
@@ -53,13 +53,12 @@ describe('RoomLoader', () => {
     ]);
     expect(list[0]!.forget).not.toHaveBeenCalled();
     expect(registry.saveRules).toHaveBeenCalledWith(rt, { live: {} });
-    expect(chat.send).toHaveBeenCalledWith(
-      rt.room.id,
-      null,
-      'Le serveur a redémarré : le tirage et la manche en cours sont annulés.',
-      null,
-      'system',
-    );
+    expect(chat.send).toHaveBeenCalledWith({
+      roomId: rt.room.id,
+      authorId: null,
+      text: 'Le serveur a redémarré : le tirage et la manche en cours sont annulés.',
+      kind: 'system',
+    });
     expect(rt.notice).toMatchObject({ title: 'Partie perdue' });
     expect(rt.notice?.text).toContain('Le serveur a redémarré pendant le tirage et la manche : ils sont annulés.');
   });
@@ -67,7 +66,7 @@ describe('RoomLoader', () => {
   it('a single lost round is said in the singular', async () => {
     const { loader, chat } = await setup({ wheel: 'le tirage' });
     const rt = await loader.open(room());
-    expect(chat.send.mock.calls[0]![2]).toBe('Le serveur a redémarré : le tirage en cours est annulé(e).');
+    expect(chat.send.mock.calls[0]![0].text).toBe('Le serveur a redémarré : le tirage en cours est annulé(e).');
     expect(rt.notice?.text).toContain('la partie est annulée');
   });
 });

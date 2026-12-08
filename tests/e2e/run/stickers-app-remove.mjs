@@ -62,7 +62,7 @@ export async function removals({ B, a, b }) {
   await libB.getByRole('tab', { name: /^Stickers/ }).click();
   const gone = f.locator('.msg', { hasText: 'Sticker plus disponible' }),
     gone0 = await gone.count();
-  await libB.locator('.lib-grid .sticker-item').first().click();
+  await libB.locator('.lib-grid .image-grid-item').first().click();
   const stickerSheet = libB.locator('[data-sheet="sticker"]');
   check(
     (await until(async () => (await stickerSheet.count()) === 1)) &&
@@ -95,14 +95,14 @@ export async function removals({ B, a, b }) {
   await rail(s).getByRole('button', { name: 'Stickers et emoji', exact: true }).click();
   await small.page.mouse.move(400, 500); // its bubble's tooltip gone from the shots
   check(
-    (await until(async () => (await lib.locator('.lib-grid .sticker-item').count()) >= 1, 8000)) &&
+    (await until(async () => (await lib.locator('.lib-grid .image-grid-item').count()) >= 1, 8000)) &&
       (await lib.evaluate(e => e.scrollWidth <= e.clientWidth)),
     'stickers app, 360 px: the grid, nothing wider than the pane',
   );
   await both(small, '46i-stickers-360');
   await lib.getByRole('tab', { name: /^Emoji/ }).click();
   await both(small, '46j-emoji-360');
-  await lib.locator('.lib-grid .sticker-item').first().click();
+  await lib.locator('.lib-grid .image-grid-item').first().click();
   await lib.locator('[data-sheet="emoji"]').waitFor();
   await both(small, '46k-emoji-sheet-360');
   await lib.locator('[data-sheet="emoji"]').getByRole('button', { name: 'Supprimer' }).click();

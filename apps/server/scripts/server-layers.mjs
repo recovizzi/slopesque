@@ -1,6 +1,7 @@
 // The server's layers, checked by the lint (openspec refactor-architecture, decisions 1 and 12): the rooms' core
-// (rooms/*.ts) is what every activity may use, so it names no activity and no hub; the hub (rooms/hub/) is the way into
-// a room and names no activity either; and the Socket.IO server's types (realtime/socket-server.ts, socket-types.ts)
+// (rooms/*.ts) is what every activity may use, so it names no activity, no hub and not the chat; the messages
+// (messages/) are below it and name neither the chat, an activity nor the hub; the hub (rooms/hub/) is the way into a
+// room and names no activity either; and the Socket.IO server's types (realtime/socket-server.ts, socket-types.ts)
 // know nothing of the rooms. What an activity adds, it adds from its own module: nothing here lists one.
 // `pnpm --filter @slopesque/server lint` runs it (node scripts/server-layers.mjs).
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -10,9 +11,6 @@ import { fileURLToPath } from 'node:url';
 /** A file that really needs an import its layer forbids: its path (relative to src/) and the import's target, with the
  *  reason in one line. Empty: the layers hold without an exception. */
 export const EXCEPTIONS = [];
-
-/** The part of chat/ the core reads: the chat's messages, below the core (the rest of chat/ is above it). */
-const CHAT_BELOW_CORE = ['chat/chat.service', 'chat/messages.module'];
 
 const within = (target, dir) => target === dir || target.startsWith(`${dir}/`);
 const isCore = f => /^rooms\/[^/]+\.ts$/.test(f);
@@ -27,10 +25,18 @@ const RULES = [
     forbids: [
       [t => within(t, 'rooms/hub'), 'the hub: the core is below it'],
       [t => within(t, 'activities') || within(t, 'decks'), 'an activity or a deck module: the core names none'],
+      [t => within(t, 'chat'), 'the chat: it is above the core (the messages, in messages/, are below it)'],
+    ],
+  },
+  {
+    holds: f => within(f, 'messages'),
+    layer: 'the messages (messages/)',
+    forbids: [
       [
-        t => within(t, 'chat') && !CHAT_BELOW_CORE.includes(t.replace(/\.ts$/, '')),
-        'the chat above its messages (chat.service, messages.module)',
+        t => within(t, 'chat') || within(t, 'activities') || within(t, 'decks'),
+        'the chat, an activity or a deck module',
       ],
+      [t => within(t, 'rooms/hub'), 'the hub'],
     ],
   },
   {

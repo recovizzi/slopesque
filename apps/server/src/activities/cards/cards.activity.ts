@@ -2,7 +2,7 @@
 // round cancelled when another activity or game is chosen, players taking a robot's seat or leaving it, /kick.
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { Table } from '@slopesque/engines';
-import { cardGameOf, choiceLabel, READY_CARD_GAMES, type ActivityChoice } from '@slopesque/shared';
+import { cardGameOf, choiceLabel, type ActivityChoice } from '@slopesque/shared';
 import type { Account } from '../../accounts/accounts.service.js';
 import { UserError } from '../../errors.js';
 import { RoomActivity, type Activity } from '../../rooms/activity.js';
@@ -48,10 +48,6 @@ export class CardsActivity implements Activity, OnModuleInit {
   played(rt: RoomRt) {
     return { seats: rt.slots.cards.settings };
   }
-  /** Only the games the V1 plays (READY_CARD_GAMES). */
-  ready(c: ActivityChoice) {
-    return READY_CARD_GAMES.includes(cardGameOf(c));
-  }
   /** Another game is another session: its round is cancelled. */
   session(c: ActivityChoice) {
     return cardGameOf(c);
@@ -80,7 +76,7 @@ export class CardsActivity implements Activity, OnModuleInit {
   /** « @activity »: the players seated at the table, connected or not (a seat is kept until /kick), no robot, no
    *  spectator. */
   participants(rt: RoomRt) {
-    return this.table.seated(rt);
+    return this.table.seating.seated(rt);
   }
 
   /** The room switches to another activity, another game, or another activity and back (openspec: fix-seating-order):
@@ -107,7 +103,7 @@ export class CardsActivity implements Activity, OnModuleInit {
       await this.rooms.setLive(rt, 'cards', null);
     }
     const other = to.activity === 'cards' && to.cardGame !== c.game;
-    const freed = await this.table.free(rt, c.game, other ? SEATS_FREED.game : SEATS_FREED.activity);
+    const freed = await this.table.seating.free(rt, c.game, other ? SEATS_FREED.game : SEATS_FREED.activity);
     if (round || freed) await this.table.emit(rt);
     return lost;
   }
@@ -120,12 +116,14 @@ export class CardsActivity implements Activity, OnModuleInit {
     if (to.activity !== 'cards') return;
     if (to.players !== null && rt.slots.cards.settings[to.cardGame] !== to.players)
       await this.table.saveSettings(rt, { [to.cardGame]: to.players });
-    await this.table.prepare(rt, to.cardGame);
+    await this.table.seating.prepare(rt, to.cardGame);
     if (rt.room.rules.cardGame !== to.cardGame) await this.rooms.saveRules(rt, { cardGame: to.cardGame });
   }
   /** A number of seats chosen with the game: never fewer than the players seated (openspec: fix-seating-order). */
   refuse(rt: RoomRt, to: ActivityChoice) {
-    return to.activity === 'cards' && to.players !== null ? this.table.tooFew(rt, to.cardGame, to.players) : null;
+    return to.activity === 'cards' && to.players !== null
+      ? this.table.seating.tooFew(rt, to.cardGame, to.players)
+      : null;
   }
   async chosen(rt: RoomRt, to: ActivityChoice) {
     if (to.activity === 'cards') await this.table.emit(rt);
@@ -167,7 +165,7 @@ export class CardsActivity implements Activity, OnModuleInit {
   private async wait(rt: RoomRt, me: Account) {
     const c = rt.slots.cards;
     c.waiting = [...c.waiting, me.id];
-    if (!this.table.dealt(rt)) await this.table.prepare(rt, c.game);
+    if (!this.table.dealt(rt)) await this.table.seating.prepare(rt, c.game);
     const waiting = c.waiting.includes(me.id);
     if (waiting) await this.voice.say(rt, `${me.name} attend une place à la table.`);
     await this.table.emit(rt);

@@ -1,10 +1,11 @@
 // The Tarot over the real server: a deal at 5 with robots; my hand only, the partner hidden from the others; a deal
 // finished by the robots after I leave, my mark kept; the host's option (tricks shown). (The trumps' pictures: the
 // Paquets de cartes, decks.test.ts.)
+import { newCode } from '@slopesque/engines';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Socket } from 'socket.io-client';
 import { type CardsView, type RoomState } from '@slopesque/shared';
-import { ask, dbUp, startServer, strongCode, waitFor, type Server } from './support/server.js';
+import { ask, dbUp, startServer, waitFor, type Server } from './support/server.js';
 
 let srv: Server;
 const connect = async (code?: string) => (await srv.player({ code })).s;
@@ -16,7 +17,7 @@ describe.skipIf(!dbUp)('Tarot', () => {
     a: Socket,
     me = '',
     key = '';
-  const hostCode = strongCode();
+  const hostCode = newCode();
   beforeAll(async () => {
     srv = await startServer({ env: { ROBOT_DELAY_MS: '5' } });
     key = await srv.room();

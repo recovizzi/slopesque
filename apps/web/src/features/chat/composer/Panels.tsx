@@ -13,6 +13,7 @@ import {
   Panel,
   PanelHead,
   ScrollArea,
+  Stack,
   TextInput,
 } from '../../../design';
 import { openLibrary } from '../../stickers/open';
@@ -117,14 +118,14 @@ function UploadPanel({ files }: { files: Attachments }) {
           ) : (
             <Note>Minuscules, chiffres et _ ; tous les joueurs du salon pourront l'utiliser.</Note>
           )}
-          <div className="row emoji-name-actions">
+          <Stack dir="row" justify="end" className="emoji-name-actions">
             <Button variant="ghost" size="sm" onClick={() => files.setNaming(null)}>
               Retour
             </Button>
             <Button size="sm" type="submit">
               Ajouter aux emoji
             </Button>
-          </div>
+          </Stack>
         </form>
       ) : (
         <div className="upload-choice">

@@ -60,12 +60,6 @@
 /* card games (CardsStage): the table instead of the game area — a header (TableHead), the other players,
    the trick, my hand in a fan */
 .cards-stage {
-  display: none;
-}
-.activity-cards .room-stage .stage-grid {
-  display: none;
-}
-body.activity-cards:not(.room-blocked) .cards-stage {
   display: flex;
   height: 100%;
   padding: var(--space-4) var(--space-6) var(--space-5);

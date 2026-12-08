@@ -1,13 +1,13 @@
 // Partie: the activity first (the host changes it, the others read it: GameInfo.tsx), then its settings — each
 // activity's own — and the reset of its ranking.
-import { ACTIVITY_NAMES, READY_ACTIVITIES, SCORE_NAMES, scoreKey, type ActivityChoice } from '@slopesque/shared';
+import { ACTIVITY_NAMES, SCORE_NAMES, scoreKey, type ActivityChoice } from '@slopesque/shared';
 import { useState } from 'react';
 import { request } from '../net';
 import { useStore } from '../store';
 import { CardsSettings } from './CardsSettings';
 import { GameInfo } from './GameInfo';
 import { ACT_HELP, SETTINGS_TITLES } from './texts';
-import { Button, ConfirmDialog, Field, Note, Select } from '../../design';
+import { Button, ConfirmDialog, DrawerHeading, Field, Note, Select } from '../../design';
 import { activityAlone } from '../../features/activity-picker/kinds';
 import { DiskSettings } from '../../features/disk/DiskSettings';
 
@@ -48,15 +48,11 @@ export function GameTab() {
         <Select
           value={act}
           onChange={v => void choose(v as ActivityChoice['activity'])}
-          options={Object.entries(ACTIVITY_NAMES).map(([k, n]) => {
-            const ready = READY_ACTIVITIES.includes(k as ActivityChoice['activity']);
-            return { value: k, label: `${n}${ready ? '' : ' (bientôt)'}`, disabled: !ready };
-          })}
+          options={Object.entries(ACTIVITY_NAMES).map(([value, label]) => ({ value, label }))}
         />
       </Field>
       <Note>{ACT_HELP[act]}</Note>
-      <hr className="sep" />
-      <h3 className="section">{SETTINGS_TITLES[act]}</h3>
+      <DrawerHeading>{SETTINGS_TITLES[act]}</DrawerHeading>
       <ActivitySettings act={act} />
       {(act === 'disk' || act === 'cards') && (
         <Note>Les changements faits pendant un tour en cours s'appliquent à sa fin.</Note>

@@ -5,14 +5,15 @@
 // destination-out) on the cell's own picture (w × h, the layer's local plane), which is then drawn as the layer (its
 // transform, opacity, mask, effects) —, and a composition being ITS recipe at the frame of its own timeline it shows
 // then (`compFrameAt`), drawn as the layer (recursive). The web renders exactly this, for the editor, the playback,
-// the thumbnails and the exports. Memoised by (level, frame): the same document gives the same recipe objects, and a
-// composition showing the same inner frame on two of its parent's frames gives the same inner recipe.
+// the thumbnails and the exports. Memoised by (measure, level, frame): the same document gives the same recipe objects,
+// a composition showing the same inner frame on two of its parent's frames gives the same inner recipe, and a recipe
+// made with one text measure is never given for another (`byMeasure`).
 import type { TextMeasure } from '../geometry/bounds.js';
 import { compView } from '../levels/lens.js';
 import type { Cell, CompLayer, DrawDocument, Frame, FramesLayer, Id, Layer, StampMode } from '../types.js';
 import type { Reveal } from './interpolate.js';
 import { compFrameAt } from './comp-time.js';
-import { drawnAt, layerAt } from './motion.js';
+import { byMeasure, drawnAt, layerAt, measureOf } from './motion.js';
 import { frameIndex, visibleAt } from './timeline.js';
 
 export interface StampStep {
@@ -61,7 +62,7 @@ export function cellRecipe(doc: DrawDocument, layer: FramesLayer, cell: Cell): C
   return { layer, base: cell.base, stamps };
 }
 
-const recipes = new WeakMap<DrawDocument, Map<number, FrameRecipe>>();
+const recipes = byMeasure<DrawDocument, Map<number, FrameRecipe>>();
 
 /** The steps of one layer on a frame (`index` null: a still level). */
 function layerSteps(view: DrawDocument, l: Layer, index: number | null, o: RecipeOptions): RecipeStep[] {
@@ -86,8 +87,7 @@ function layerSteps(view: DrawDocument, l: Layer, index: number | null, o: Recip
 export function levelRecipe(view: DrawDocument, index: number | null, o: RecipeOptions = {}): FrameRecipe {
   const frames = view.timeline?.frames;
   const i = frames && index !== null ? Math.max(0, Math.min(frames.length - 1, Math.trunc(index))) : null;
-  let byIndex = recipes.get(view);
-  if (!byIndex) recipes.set(view, (byIndex = new Map()));
+  const byIndex = recipes(measureOf(o), view, () => new Map());
   const key = i ?? -1;
   let r = byIndex.get(key);
   if (!r) {

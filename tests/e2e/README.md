@@ -6,7 +6,7 @@ développement (`pnpm services:up`). Tout se lance depuis la racine ou depuis ce
 
 | Commande | Ce qu'elle fait |
 |---|---|
-| `pnpm build && pnpm --filter @slopesque/e2e e2e` | les huit suites (`run.mjs`, `polls.mjs`, `proposals.mjs`, `cards.mjs`, `holdem.mjs`, `coinche.mjs`, `decks.mjs`, `draw.mjs`) ; captures dans `shots/` |
+| `pnpm build && pnpm --filter @slopesque/e2e e2e` | les huit suites (`run.mjs`, `polls.mjs`, `proposals.mjs`, `cards.mjs`, `holdem.mjs`, `coinche.mjs`, `decks.mjs`, `draw.mjs`) par `all.mjs` : l'une après l'autre, la suivante lancée même après un échec, puis le bilan (vérifications réussies et en échec de chaque suite, le total) ; le journal de chaque suite dans `.cache/e2e/<suite>.log`, les captures dans `shots/` ; `node all.mjs --suites run,polls` pour quelques-unes, `--bail` pour s'arrêter au premier échec |
 | `pnpm --filter @slopesque/e2e kit` | une capture par section de la page `?kit`, en clair et en sombre : `shots/kit/<section>-<light\|dark>.png` (aucun serveur) |
 | `node compare-shots.mjs <avant> <après>` | deux dossiers de captures comparés au pixel ; `--ignore <bruit>` |
 | `pnpm --filter @slopesque/e2e visual …` | la preuve visuelle d'un changement (plus bas) |
@@ -32,6 +32,7 @@ Les aides communes sont à la racine, pas dans le dossier d'une suite :
 
 | Fichier | Contenu |
 |---|---|
+| `suites.mjs` | `SUITES` (la liste des suites, dans l'ordre), `runSuite`, `tally` : lancer une suite et compter ses vérifications (`all.mjs`, `visual record`) |
 | `lib.mjs` | le seul import des suites : réexporte `wait.mjs`, `server.mjs`, `player.mjs` |
 | `wait.mjs` | `check`, `failures`, `until` (le temps réellement couru : un gel de l'hôte n'use pas l'attente) |
 | `server.mjs` | `startServer({ robotDelay })`, `stopServer`, `admin` (le serveur construit, ou la pile avec `E2E_STACK=1`) |
@@ -42,8 +43,9 @@ Les aides communes sont à la racine, pas dans le dossier d'une suite :
 | `page.mjs` | la page : image générée, message envoyé, fichier choisi, bulle d'aide, débordement, thème, mention |
 | `field.mjs`, `layers.mjs`, `redis.mjs` | le champ du chat (un contenteditable), la mesure des couches de la table, le moniteur Redis (pile seulement) |
 
-`spike/` garde les mesures faites avant le Navigateur (cadres, cookies, YouTube) : des scripts à la main, hors de toute
-suite. `bench/` mesure la lecture d'une animation du Dessin (`node bench/motion.mjs`, sur la construction du kit).
+`bench/` mesure la lecture d'une animation du Dessin, hors des suites : `pnpm --filter @slopesque/e2e bench` (sur la
+construction du kit ; ses options en tête de `bench/motion.mjs`). Le budget du cache des compositions
+(`COMP_BUDGET`, `apps/web/src/features/draw/editor/fabric/comps.ts`) se règle avec lui.
 
 Aucune donne n'est forcée : une table neuve (un autre jeu choisi entre deux annule la manche) me place à la première
 place, qui parle et entame la première ; les tables se suivent jusqu'à l'état voulu (une Garde que les robots ne

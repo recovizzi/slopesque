@@ -3,7 +3,7 @@
 // sent — the players seated at a card table (no robot, no spectator), the members present in any other activity —,
 // the author left out; an « @activity » with no participant is dropped; an edit keeps the participants frozen when sent.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { mentionsMe, mentionsOf, participantsOf, PRESENCE, type MessageView, type RoomState } from '@slopesque/shared';
+import { mentionsMe, mentionsOf, participantsOf, type MessageView, type RoomState } from '@slopesque/shared';
 import { ask, dbUp, nextEvent, startServer, waitFor, type Player, type Server } from './support/server.js';
 
 let srv: Server;
@@ -18,9 +18,12 @@ async function send(from: Player, to: Player, text: string, mentions: unknown) {
 const EVERYONE = [{ special: 'everyone', at: 0 }],
   ACTIVITY = [{ special: 'activity', at: 0 }];
 
+/** The presence's grace of this file's server (PRESENCE_GRACE_MS): the product's 15 s lowered. */
+const GRACE_MS = 1_500;
+
 describe.skipIf(!dbUp)('special mentions', () => {
   beforeAll(async () => {
-    srv = await startServer({ env: { ROBOT_DELAY_MS: '5' } });
+    srv = await startServer({ env: { ROBOT_DELAY_MS: '5', PRESENCE_GRACE_MS: String(GRACE_MS) } });
   });
   afterAll(() => srv?.stop());
 
@@ -86,10 +89,10 @@ describe.skipIf(!dbUp)('special mentions', () => {
     });
   });
 
-  // Zoé closes her panel: away once her grace is over (PRESENCE.graceMs). Each test has a room of its own where she
+  // Zoé closes her panel: away once her grace is over (GRACE_MS). Each test has a room of its own where she
   // is: the rooms are made together, so that the grace is waited once.
   describe('« @activity » in a community activity', () => {
-    const SETUP_MS = PRESENCE.graceMs + 15_000;
+    const SETUP_MS = GRACE_MS + 15_000;
     /** Léa (the host), Hugo, and Zoé away, in a room where the Demi-disque is played. */
     const awayRoom = async () => {
       const key = await srv.room();

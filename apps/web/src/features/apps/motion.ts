@@ -3,9 +3,9 @@
 // from below; one closing stays a moment (Rail.tsx keeps it, `.is-leaving`: rail.css slides it down) then goes. Nothing
 // moves under prefers-reduced-motion. And the row's scrolling: the wheel scrolls it sideways, a mouse drags it.
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
+import { reducedMotion } from '../../lib/motion';
 
 export const MOVE_MS = 300; // --duration-slow: a bubble leaving (rail.css)
-export const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** The children `[data-flip]` of `box` slide from where they were to where they are, each time `order` changes. */
 export function useFlip(box: RefObject<HTMLElement | null>, order: string) {
@@ -13,7 +13,7 @@ export function useFlip(box: RefObject<HTMLElement | null>, order: string) {
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
-    const still = reduced(),
+    const still = reducedMotion(),
       before = last.current,
       now = new Map<string, number>();
     for (const c of el.querySelectorAll<HTMLElement>('[data-flip]')) {

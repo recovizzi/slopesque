@@ -12,6 +12,7 @@ import { createStore } from 'zustand';
 import {
   createHistory,
   endGesture,
+  pruneAssets,
   push,
   redo,
   replacePresent,
@@ -120,7 +121,7 @@ export function createEditorStore(init: EditorInit): EditorStore {
     },
     settle(doc) {
       const s = get();
-      const history = replacePresent(s.history, doc);
+      const history = replacePresent(s.history, pruneAssets(doc));
       if (history !== s.history)
         set({ history, selection: presentIn(levelDoc({ history, level: s.level }), s.selection) });
     },

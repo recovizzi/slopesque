@@ -5,7 +5,8 @@ import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { DEFAULT_REACTIONS, pushRecent } from '../../lib/emoji';
 
-const say = (r: { ok: true } | { ok: false; error: string }) => {
+/** What failed, said under the chat (the store's `note`), to me only. */
+export const say = (r: { ok: true } | { ok: false; error: string }) => {
   if (!r.ok) useStore.getState().setNote(r.error);
 };
 

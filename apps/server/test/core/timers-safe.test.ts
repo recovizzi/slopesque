@@ -5,9 +5,10 @@ import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PRESENCE } from '@slopesque/shared';
+import { ENV } from '../../src/config/config.module.js';
 import { VOTE_MS, type Vote } from '@slopesque/engines';
 import { WheelActivity } from '../../src/activities/wheel/wheel.service.js';
-import { ChatService } from '../../src/chat/chat.service.js';
+import { MessageStore } from '../../src/messages/message-store.service.js';
 import { Activities } from '../../src/rooms/activities.service.js';
 import { ActivitySwitch } from '../../src/rooms/activity-switch.service.js';
 import { Presence } from '../../src/rooms/hub/presence.service.js';
@@ -110,7 +111,7 @@ describe('a vote’s time', () => {
     const module = await Test.createTestingModule({
       providers: [
         Votes,
-        { provide: ChatService, useValue: chat },
+        { provide: MessageStore, useValue: chat },
         { provide: RoomRegistry, useValue: reg.value },
         { provide: RoomEvents, useValue: { emit: vi.fn() } },
       ],
@@ -149,6 +150,7 @@ describe('a presence grace', () => {
     const module = await Test.createTestingModule({
       providers: [
         Presence,
+        { provide: ENV, useValue: { PRESENCE_GRACE_MS: PRESENCE.graceMs } },
         { provide: RoomRegistry, useValue: reg.value },
         { provide: RoomMembers, useValue: members },
         { provide: RoomHost, useValue: { set: async () => {} } },

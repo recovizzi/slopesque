@@ -4,7 +4,7 @@
 // ActivitySwitch (activity), the card table (kick). /hote launches no vote (RoomHost).
 import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { castVote, closeVote, startVote, type Vote, type VoteKind } from '@slopesque/engines';
-import { ChatService } from '../chat/chat.service.js';
+import { MessageStore } from '../messages/message-store.service.js';
 import { UserError } from '../errors.js';
 import { RoomEvents } from './room-events.js';
 import { RoomRegistry } from './room-registry.js';
@@ -19,7 +19,7 @@ export class Votes implements OnModuleInit, OnModuleDestroy {
   private readonly outcomes = new Map<VoteKind, Outcome>();
 
   constructor(
-    private readonly chat: ChatService,
+    private readonly chat: MessageStore,
     private readonly rooms: RoomRegistry,
     private readonly events: RoomEvents,
   ) {}

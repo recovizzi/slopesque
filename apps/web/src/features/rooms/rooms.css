@@ -1,4 +1,4 @@
-/* Rooms (Rooms.tsx): the key badge, my list, the server field. */
+/* Rooms (KeyBadge.tsx, RoomList.tsx, RoomPage.tsx): the key badge, my list, the page of a room that cannot be entered. */
 .key-badge {
   display: inline-flex;
   align-items: center;
@@ -7,9 +7,7 @@
   border-radius: var(--radius-pill);
   background: var(--surface-2);
   color: var(--muted);
-  font:
-    var(--text-sm) ui-monospace,
-    monospace;
+  font: var(--text-sm) var(--font-mono);
 }
 .key-badge svg {
   width: 13px;
@@ -106,22 +104,6 @@ button.key-badge:hover {
   font-weight: 600;
   color: var(--text) !important;
 }
-.server-field {
-  width: 100%;
-  text-align: left;
-}
-.server-field .row input {
-  flex: 1;
-  min-width: 0;
-}
-.server-check {
-  align-self: flex-start;
-}
-/* on a page card (the welcome, the offline page) */
-.server-field.on-page {
-  max-width: 380px;
-}
-
 /* the players (activities without points, and the Chat activity): a bare List of PlayerRow, close together (2 px
    between the rows, 6 px around them, 8 px between their parts), names in semibold */
 .people {

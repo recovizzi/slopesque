@@ -13,12 +13,11 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
   type HTMLAttributes,
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
-import { cls } from '../cls';
+import { cls, cssVars } from '../cls';
 
 export interface VolumeGaugeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
   value: number;
@@ -132,7 +131,7 @@ export function VolumeGauge({
       aria-valuenow={v}
       aria-valuetext={muted ? `${v} %, son coupé` : `${v} %`}
       data-drag={drag || undefined}
-      style={{ ...style, '--v': v / 100 } as CSSProperties}
+      style={cssVars({ v: v / 100 }, style)}
       onKeyDown={key}
       onPointerDown={down}
       onPointerMove={move}

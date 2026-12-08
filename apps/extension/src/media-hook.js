@@ -11,6 +11,7 @@
 // them later changes nothing.
 import { MEDIA_COMMAND_EVENT, MEDIA_STATE_EVENT } from '@slopesque/shared/media-wire';
 import { hookElements } from './media-elements.js';
+import { frameState } from './media-registry.js';
 import { hookWebAudio } from './media-web-audio.js';
 
 /** Some extension's page is above this frame. */
@@ -35,15 +36,6 @@ function hook() {
   const audio = hookWebAudio(changed);
   const parts = [elements, audio];
 
-  /** The frame's state: null when nothing is there to play or resume (nothing played yet, or all of it dropped,
-   *  emptied or failed: a single-page site gone to another page). */
-  function frameState() {
-    const [e, a] = parts.map(p => p.state());
-    if (!e.any && !a.any) return null;
-    const playing = e.playing || a.playing;
-    return { state: playing ? 'playing' : e.paused || a.paused ? 'paused' : 'ended', audible: e.audible || a.audible };
-  }
-
   let last = '',
     pending = false;
   /** The frame's state may have changed: told 50 ms later (once for a burst). */
@@ -54,7 +46,7 @@ function hook() {
   }
   function report() {
     pending = false;
-    const s = frameState();
+    const s = frameState(parts.map(p => p.state()));
     // nothing left after a state: `null`, once (the panel lets the source go)
     const text = s ? stringify(s) : last ? 'null' : '';
     if (text === last) return;

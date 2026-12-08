@@ -3,13 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Slopesque : jeux entre amis (chat, Demi-disque, sondages, roulette, cartes) dans un panneau flottant",
+  "description": "Slopesque : jeux et applications entre amis dans un panneau flottant",
   "scripts": {
     "build": "node tools/build.mjs",
     "icons": "node tools/icons.mjs",
     "lint": "eslint . && node ../../tools/check-size.mjs && web-ext lint --self-hosted --source-dir dist/extension-firefox",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.tools.json",
-    "test": "true"
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.tools.json && tsc -p tsconfig.test.json",
+    "test": "node --test \"test/*.test.js\""
   },
   "devDependencies": {
     "@slopesque/shared": "workspace:*",

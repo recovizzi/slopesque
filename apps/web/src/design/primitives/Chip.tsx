@@ -1,9 +1,7 @@
 // A player's pill (`.chip`, in `.chips`): dashed while waiting, `done` (✓) in the player's colour.
-import type { CSSProperties, ReactNode } from 'react';
-import { cls } from '../cls';
+import type { ReactNode } from 'react';
+import { cls, cssVars } from '../cls';
 import { Dot } from './Dot';
-
-const tint = (color?: string) => (color ? ({ '--c': color } as CSSProperties) : undefined);
 
 export interface ChipProps {
   color?: string;
@@ -15,7 +13,7 @@ export interface ChipProps {
 
 export function Chip({ color, done, as: Tag = 'li', className, children }: ChipProps) {
   return (
-    <Tag className={cls('chip', done && 'done', className)} style={tint(color)}>
+    <Tag className={cls('chip', done && 'done', className)} style={color ? cssVars({ c: color }) : undefined}>
       {color && <Dot color={color} />}
       {children}
       {done ? ' ✓' : ''}

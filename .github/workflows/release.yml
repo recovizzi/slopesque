@@ -198,6 +198,9 @@ jobs:
           WITH_SERVER: ${{ needs.server.result == 'success' }}
         run: |
           mkdir -p release
+          # the Firefox the .xpi accepts, read from the built manifest (strict_min_version, tools/build.mjs)
+          ff=$(unzip -p "release/slopesque-chrome-$VERSION.zip" manifest.json 2>/dev/null \
+            | node -e 'const m = JSON.parse(require("fs").readFileSync(0, "utf8")); process.stdout.write(m.browser_specific_settings.gecko.strict_min_version.replace(/\.0$/, ""))') || ff=''
           {
             if [ "$WITH_EXT" = true ]; then
               echo "## Installer l'extension"
@@ -206,7 +209,7 @@ jobs:
               echo
               echo "**Chrome / Chromium sous Linux :** glisse \`slopesque-chrome-$VERSION.crx\` sur \`chrome://extensions\` (s'il est dans la release)."
               echo
-              echo "**Firefox (142+) :** ouvre \`slopesque-firefox-$VERSION.xpi\` dans Firefox, puis **Ajouter** (s'il est dans la release)."
+              echo "**Firefox${ff:+ ($ff+)} :** ouvre \`slopesque-firefox-$VERSION.xpi\` dans Firefox, puis **Ajouter** (s'il est dans la release)."
               echo
               echo "Au premier lancement, l'extension propose le serveur public de Slopesque. Ton groupe a le sien ? Onglet **Extension** du panneau → **Serveur**."
             else

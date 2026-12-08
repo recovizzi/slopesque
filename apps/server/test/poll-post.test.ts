@@ -1,7 +1,7 @@
 // A poll posted in the chat by any player (openspec: add-poll-app), over the real server: its message in his name, its
 // settings and its minimum (by default half of the players online, at most the members), refused when incomplete;
 // each player's own view (his answer), in the events and in the chat's history; several open at once; only its author
-// ends it, and his answer breaks a tie; not validated under its minimum; 5 a minute at most.
+// ends it, and his answer breaks a tie; an answer fits its poll; not validated under its minimum; 5 a minute at most.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Socket } from 'socket.io-client';
 import { type ChatPage, type ChatPollView, type Intent, type MessageView, type RoomState } from '@slopesque/shared';
@@ -130,6 +130,22 @@ describe.skipIf(!dbUp)('a poll posted in the chat', () => {
     const { cp } = await closed;
     expect([cp.outcome?.winner, cp.outcome?.hostEdge, cp.validated, cp.mine]).toEqual(['1', true, true, 0]);
     expect(cp.answers).toEqual({ [ids[2]!]: 0, [ids[1]!]: 1 }); // not secret: by name
+  });
+
+  it("answered with a point of its gradient's shape only, a free answer with a text", async () => {
+    const shape = await ask<{ id: number }>(
+      b,
+      'poll:post',
+      post({ kind: 'gradient', question: 'Plutôt ?', choices: ['Mer', 'Montagne', 'Ville'], pics: [] }),
+    );
+    if (!shape.ok) throw new Error(shape.error);
+    const out = await ask(host, 'poll:answer', { id: shape.value.id, answer: [0.9, -0.9] }); // in its box, out of it
+    expect(out.ok ? 'ok' : out.error).toBe('Réponse invalide.');
+    expect((await ask(host, 'poll:answer', { id: shape.value.id, answer: [-0.4, 0.3] })).ok).toBe(true);
+    const free = await ask<{ id: number }>(b, 'poll:post', post({ kind: 'free', choices: [], pics: [] }));
+    if (!free.ok) throw new Error(free.error);
+    expect((await ask(host, 'poll:answer', { id: free.value.id, answer: 0 })).ok).toBe(false); // not a text
+    expect((await ask(host, 'poll:answer', { id: free.value.id, answer: '  Crêpes ' })).ok).toBe(true);
   });
 
   it('5 a minute at most', async () => {

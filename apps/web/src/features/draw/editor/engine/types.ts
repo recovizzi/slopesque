@@ -288,5 +288,6 @@ export interface DrawRenderer {
   ): Promise<RenderedPicture>;
   /** The same, as a bitmap to draw (the rest of the project around a composition, add-draw-motion § 11). */
   bitmap(parts: readonly RecipePart[], blobs: DrawBlobs, box: Rect, scale: number): Promise<ImageBitmap>;
+  /** Its caches released — once the stills and pixels being rendered are done. */
   dispose(): void;
 }

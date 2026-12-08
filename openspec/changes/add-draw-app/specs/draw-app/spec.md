@@ -15,7 +15,8 @@ avant un envoi.
 L'accueil SHALL montrer deux départs, **« Page vide »** et **« Partir d'une image »** (choisir un fichier, coller par
 Ctrl+V ou déposer : photo, GIF, WebP animé, SVG), puis **« Mes projets »** avec leur compte (« 4/10 ») et la place prise
 sur l'appareil (« 18 Mo »), et une ligne courte : « Sur cet appareil seulement · 30 jours après la dernière
-ouverture ». Chaque projet MUST être une carte : son aperçu, son nom, « ouvert il y a 3 j », son nombre de calques,
+ouverture ». Chaque projet MUST être une carte : son aperçu (une petite image faite quand on quitte le projet, la
+première image d'une animation ; l'accueil ne lit jamais le document d'un projet pour la liste), son nom, « ouvert il y a 3 j », son nombre de calques,
 « supprimé dans 27 j » (**en orange sous 7 jours**), un badge « Animation » s'il est animé, et un « ⋯ » (Renommer,
 Dupliquer, Supprimer — confirmé). Les projets MUST être rangés du plus récemment ouvert au plus ancien. Un clic MUST
 ouvrir le projet et noter son ouverture. Aucune phrase d'explication de plus : des libellés seulement.
@@ -85,8 +86,11 @@ quand on ferme l'éditeur. Il n'y a **pas de bouton « Enregistrer »**. L'état
 le nom du projet, en haut à gauche, lisible sur le verre : « Enregistré », « Enregistrement… », ou l'échec avec sa
 raison (appareil plein, 40 Mo) et un bouton « **Réessayer** » ; sans stockage, que rien n'est gardé. Ctrl+S (Cmd+S),
 l'éditeur ayant le focus, MUST enregistrer tout de suite et le confirmer par un Toast (« Projet enregistré ») ou dire
-l'échec ; le navigateur ne propose pas d'enregistrer la page. Un clic sur le nom MUST le renommer. Fermer l'éditeur ne
-demande rien : rien n'est perdu.
+l'échec ; le navigateur ne propose pas d'enregistrer la page. Un clic sur le nom MUST le renommer (un renommage qui
+échoue rend l'ancien nom et le dit). Fermer l'éditeur ne demande rien : rien n'est perdu. Si l'enregistrement échoue à
+la fermeture, l'éditeur MUST rester ouvert et le dire (sa raison, puis « Fermer encore quitte sans ces changements. »),
+« Réessayer » sous le nom ; fermer encore quitte et MUST le dire (« Les derniers changements ne sont pas
+enregistrés. », et la raison), comme un échec quand l'éditeur s'en va seul (l'application quittée).
 
 #### Scenario: Fermer aussitôt
 - **WHEN** Léa trace un trait puis clique tout de suite sur Fermer
@@ -95,6 +99,12 @@ demande rien : rien n'est perdu.
 #### Scenario: Ctrl+S
 - **WHEN** Léa trace un trait puis appuie aussitôt sur Ctrl+S
 - **THEN** l'état passe à « Enregistré » sans attendre, et un Toast dit « Projet enregistré »
+
+#### Scenario: Fermer sur un échec
+- **WHEN** l'appareil est plein et Léa clique sur Fermer
+- **THEN** l'éditeur reste ouvert ; un Toast dit « Plus de place sur cet appareil : supprime un projet. Fermer encore
+  quitte sans ces changements. » ; un second Fermer revient à l'accueil et dit que les derniers changements ne sont
+  pas enregistrés
 
 #### Scenario: Un échec, puis Réessayer
 - **WHEN** l'appareil est plein au moment d'enregistrer, puis Léa libère de la place et clique « Réessayer »

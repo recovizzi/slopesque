@@ -1,7 +1,8 @@
 // The Palmarès counts: rounds played and won by game and period, a rate ranked only after enough rounds, a round
 // alone with robots counted as played but not as a level.
 import { describe, expect, test } from 'vitest';
-import { ago, cells, num, pct, ranked, rows, SORTS, type Filter, type StatEvent } from './model';
+import { roomState } from '../../testing/room';
+import { ago, cells, num, palmaresTick, pct, ranked, rows, SORTS, type Filter, type StatEvent } from './model';
 
 const DAY = 86_400_000,
   NOW = 100 * DAY;
@@ -85,5 +86,26 @@ test('the words: a percentage, a decimal comma, how long ago, a row’s context'
   expect(cells(r!, f, 'won')).toEqual({
     main: '1',
     sub: ['1 / 1 tours (+1 sans autre joueur)', '100 %', '1 perfect', 'moy. 150'],
+  });
+});
+
+describe('palmaresTick', () => {
+  const room = roomState();
+  const withCards = (over: object) => ({ ...room, cards: { ...room.cards, ...over } });
+  test('the same room, the same key; a round, a phase or a deal over changes it', () => {
+    const key = palmaresTick(room);
+    expect(palmaresTick(roomState())).toBe(key);
+    expect(palmaresTick({ ...room, disk: { ...room.disk, round: 1 } })).not.toBe(key);
+    expect(palmaresTick({ ...room, disk: { ...room.disk, phase: 'reveal' } })).not.toBe(key);
+  });
+  test('each card game is read: its round or deal, its end', () => {
+    const none = palmaresTick(withCards({ tdc: null, tarot: null, holdem: null, coinche: null }));
+    const at = (name: string, state: object) =>
+      palmaresTick(withCards({ tdc: null, tarot: null, holdem: null, coinche: null, [name]: state }));
+    expect(at('tdc', { round: 2, turn: 0 })).not.toBe(none);
+    expect(at('tdc', { round: 2, turn: null })).not.toBe(at('tdc', { round: 2, turn: 0 }));
+    expect(at('tarot', { deal: 1, phase: 'play' })).not.toBe(at('tarot', { deal: 1, phase: 'done' }));
+    expect(at('holdem', { over: true })).not.toBe(at('holdem', { over: false }));
+    expect(at('coinche', { deal: 1, phase: 'play' })).not.toBe(at('coinche', { deal: 1, phase: 'done' }));
   });
 });

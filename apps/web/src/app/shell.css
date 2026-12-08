@@ -1,4 +1,17 @@
-/* The shell: header bar, layout, the page of a room that can't be entered, the install page. */
+/* The shell: the panel's frame, header bar, layout, the page of a room that can't be entered, the install page. */
+body.popup {
+  width: 780px;
+  height: 600px;
+}
+#app {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr); /* never wider than the panel: what overflows shrinks or scrolls inside */
+}
+.bar-spacer {
+  flex: 1;
+}
 .bar {
   display: flex;
   align-items: center;
@@ -56,8 +69,6 @@ body.room-blocked .room-page {
   place-items: center;
   padding: var(--space-8);
 }
-body.room-blocked .stage-grid,
-body.room-blocked .chat-stage,
 body.room-blocked .drawer-left,
 body.room-blocked .bar [data-action='toggle-left'] {
   display: none;
@@ -129,7 +140,7 @@ body.install #app {
     gap: var(--space-3);
   }
   .bar.is-reconnecting .brand,
-  .bar.is-reconnecting .spacer {
+  .bar.is-reconnecting .bar-spacer {
     display: none;
   }
   .bar.is-reconnecting .conn-state {

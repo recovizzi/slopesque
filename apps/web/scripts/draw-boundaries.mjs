@@ -6,7 +6,9 @@
 // so that a major version of either touches one folder. Tests may also import their tools (vitest, Testing Library).
 // Its hosts import the editor's entry (features/draw/editor) only; inside it, the adapter is read by its component and
 // its entry only: the rest, the host's contract included, goes through the DrawEngine and the EngineKit. (A host's stylesheets, listed by app/styles.ts,
-// and the tests, which mock what the editor loads, are left out.)
+// and the tests, which mock what the editor loads, are left out.) The app's own folders with an entry (export/,
+// storage/) are imported through it only — its `index.ts`, by name — save the housekeeping, a chunk of its own the
+// apps' registry loads; the same exceptions.
 import path from 'node:path';
 import { lineOf, stripTs } from './source-scan.mjs';
 
@@ -35,6 +37,22 @@ const CONFINED = [
 const ADAPTER_READERS = ['DrawEditor.tsx', 'index.ts'].map(n => `${EDITOR}${n}`);
 const ADAPTER = `${EDITOR}fabric`;
 const within = (target, dir) => target === dir || target.startsWith(`${dir}/`);
+
+/** The app's folders imported through their entry (`index.ts`) only, from outside them. */
+const ENTRIES = ['features/draw/app/export', 'features/draw/app/storage'];
+/** Files of those folders loaded as chunks of their own (a dynamic import by the apps' registry). */
+const OWN_CHUNKS = ['features/draw/app/storage/housekeep'];
+/** `target` is inside an entry's folder, not its entry, nor a chunk of its own, imported by `f` from outside. */
+const pastEntry = (f, target) =>
+  ENTRIES.find(
+    e =>
+      within(target, e) &&
+      target !== e &&
+      target !== `${e}/index` &&
+      !within(f, e) &&
+      !OWN_CHUNKS.includes(target) &&
+      !target.endsWith('.css'),
+  );
 
 const IMPORT =
   /^\s*(?:import|export)(?:\s+type\b)?(?:[^'";]*?\bfrom)?\s*['"]([^'"]+)['"]|\bimport\(\s*['"]([^'"]+)['"]/gm;
@@ -69,6 +87,8 @@ export function drawBoundaryProblems(files, read) {
       for (const c of CONFINED)
         if (pkg && c.names.includes(pkg) && !f.startsWith(c.folder))
           out.push(`${where}: imports ${spec} outside ${c.folder} (the one folder that may: the editor's adapter)`);
+      const entry = target && !test && !f.startsWith(EDITOR) ? pastEntry(f, target) : undefined;
+      if (entry) out.push(`${where}: imports ${target}: from outside ${entry}/, import its entry (${entry}) only`);
       if (!f.startsWith(EDITOR)) {
         if (target?.startsWith(EDITOR) && !test && !target.endsWith('.css'))
           out.push(

@@ -5,8 +5,8 @@ import { needed, type Vote } from '@slopesque/engines';
 import type { MemberView } from '@slopesque/shared';
 import { useClockSkew } from '../../app/hooks';
 import { request } from '../../app/net';
-import { useStore } from '../../app/store';
 import { Button, cls, cssVars, Countdown, Icon, Note, Panel, Who } from '../../design';
+import { say } from '../chat/actions';
 import { voteCount } from './model';
 
 const RESULT = {
@@ -29,15 +29,13 @@ export function VoteCard({
   members: ReadonlyMap<string, MemberView>;
   me: string;
 }) {
-  const setNote = useStore(s => s.setNote);
   const skew = useClockSkew();
   const need = needed(v),
     n = v.yes.length + v.no.length,
     mine = v.yes.includes(me) ? 'yes' : v.no.includes(me) ? 'no' : null;
   const by = members.get(v.by);
   const cast = async (yes: boolean) => {
-    const r = await request('vote:cast', { id, yes });
-    if (!r.ok) setNote(r.error);
+    say(await request('vote:cast', { id, yes }));
   };
   const share = (k: number) => cssVars({ n: k / Math.max(1, v.voters.length) });
   const choice = (yes: boolean) => {

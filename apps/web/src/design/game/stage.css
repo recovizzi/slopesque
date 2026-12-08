@@ -1,13 +1,13 @@
 /* StageLayout and StageHead (StageLayout.tsx, StageHead.tsx): an activity's stage — its head (title, sub-line, timer,
    tools), its central area, its actions — and the head alone as a band (a card table's).
-   Historic classes (moved from app/stage.css, the e2e reads `.stage-head .topic`): .stage-grid (the layout),
-   .stage-head, .topic, .sub, .disk-area (the area, whatever it holds), .stage-actions.
+   Classes: .stage-layout (the layout), .stage-head, .topic, .sub, .stage-area (the area, whatever it holds),
+   .stage-actions.
    The stage fits the panel without scrolling: the area takes the room the head and the actions leave (a size
    container: the Demi-disque keeps its proportions in it). A wide but short panel puts the area on the left and the
    rest on the right. Below the minimum sizes (area 140 px high, stage 340 px high) the stage scrolls instead of
    shrinking further. The layout follows its size container named `stage` (the shell's <main class="stage">).
    CSS custom property: --stage-title-size (the title of the full head; it follows the stage's size), on .stage-head. */
-.stage-grid {
+.stage-layout {
   height: 100%;
   min-height: 340px;
   padding: var(--space-6) var(--space-8) var(--space-7);
@@ -25,7 +25,7 @@
   align-items: center;
   gap: var(--space-2);
 }
-.disk-area {
+.stage-area {
   grid-area: disk;
   position: relative;
   width: 100%;
@@ -42,7 +42,7 @@
   justify-content: center;
 }
 @container stage (min-aspect-ratio: 17/10) or ((max-height: 460px) and (min-aspect-ratio: 13/10)) {
-  .stage-grid {
+  .stage-layout {
     min-height: 260px;
     column-gap: var(--space-12);
     grid-template: 'disk .' 1fr 'disk head' auto 'disk actions' auto 'disk .' 1fr / minmax(0, 1.5fr) minmax(220px, 1fr);
@@ -60,6 +60,16 @@
   color: var(--muted);
   text-align: center;
   font-size: var(--text-sm);
+}
+.stage-controls {
+  width: min(100%, 440px);
+}
+.stage-word {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+}
+.stage-head-spacer {
+  flex: 1;
 }
 .stage-head-tools {
   display: flex;

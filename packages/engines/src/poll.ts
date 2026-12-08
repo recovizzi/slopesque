@@ -14,6 +14,8 @@ export const POLL_KINDS: Record<PollKind, { name: string; help: string }> = {
 };
 export const MIN_CHOICES = 2,
   MAX_CHOICES = 8;
+/** The longest free answer (signs, once trimmed). */
+export const MAX_FREE_ANSWER = 60;
 
 export type Point = [number, number];
 /** choices: the index of a choice; free: the text; gradient: a point (see corners). */
@@ -73,16 +75,28 @@ export function corners(n: number): Point[] {
     return [Math.cos(a), Math.sin(a)] as Point;
   });
 }
-/** An answer fits the poll: a choice of its list, a text, a point of its gradient (on its line, from its start, for two
- *  propositions). Looser than the wire's shape (the schema bounds a choice's index and a text). */
+/** How far out of the gradient's shape a point may fall and still count (the web rounds a point to 3 decimals). */
+const GRADIENT_SLACK = 0.01;
+/** An answer fits the poll: an index of its list of choices; a text of 1 to MAX_FREE_ANSWER signs once trimmed; a
+ *  point of its gradient (two propositions: on the slider, from its start to its end; more: in the shape, within
+ *  GRADIENT_SLACK of its edge). */
 export function validAnswer(poll: Pick<PollDraft, 'kind' | 'choices'>, answer: PollAnswer) {
-  return poll.kind === 'choices'
-    ? typeof answer === 'number' && answer < poll.choices.length
-    : poll.kind === 'free'
-      ? typeof answer === 'string'
-      : Array.isArray(answer) &&
-        answer.every(x => Number.isFinite(x) && Math.abs(x) <= 1.01) &&
-        (poll.choices.length > 2 || (answer[1] === 0 && answer[0] >= 0)); // 1D: on its line, from its start
+  if (poll.kind === 'choices')
+    return typeof answer === 'number' && Number.isInteger(answer) && answer >= 0 && answer < poll.choices.length;
+  if (poll.kind === 'free')
+    return typeof answer === 'string' && answer.trim().length > 0 && answer.trim().length <= MAX_FREE_ANSWER;
+  if (!Array.isArray(answer) || answer.length !== 2 || !answer.every(x => Number.isFinite(x))) return false;
+  const n = poll.choices.length;
+  return n === 2 ? answer[1] === 0 && answer[0] >= 0 && answer[0] <= 1 : nearShape(answer, corners(n), GRADIENT_SLACK);
+}
+/** Whether a point is in a convex polygon that holds [0, 0] (the gradient's), or out of it by `slack` at most. */
+function nearShape(p: Point, poly: Point[], slack: number) {
+  return poly.every((a, i) => {
+    const b = poly[(i + 1) % poly.length]!,
+      len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const side = (q: Point) => ((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0])) / len;
+    return side(p) * Math.sign(side([0, 0])) >= -slack; // signed distance to the edge, the centre's side positive
+  });
 }
 const dist = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));

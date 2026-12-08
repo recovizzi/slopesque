@@ -213,9 +213,6 @@
 .emoji-name {
   gap: var(--space-4);
 }
-.emoji-name .row {
-  justify-content: flex-end;
-}
 .upload-preview.is-emoji img {
   max-height: 64px;
 }

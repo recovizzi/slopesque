@@ -65,7 +65,7 @@ function Panel({ open, first = 'ranking' }: { open: boolean; first?: LeftTab }) 
     <>
       <Header first={false} embed={false} unread={unread.button} onPlayers={() => {}} onProfile={() => {}} />
       <p>button {unread.button.count}</p>
-      <LeftDrawer tab={tab} onTab={setTab} onClose={() => {}} blocked unread={unread.tab} />
+      <LeftDrawer tab={tab} onTab={setTab} open={open} onClose={() => {}} blocked unread={unread.tab} />
     </>
   );
 }

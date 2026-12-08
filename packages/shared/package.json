@@ -16,6 +16,10 @@
       "types": "./dist/media-wire.d.ts",
       "default": "./dist/media-wire.js"
     },
+    "./pacing": {
+      "types": "./dist/pacing.d.ts",
+      "default": "./dist/pacing.js"
+    },
     "./panel-wire": {
       "types": "./dist/panel-wire.d.ts",
       "default": "./dist/panel-wire.js"

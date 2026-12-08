@@ -83,7 +83,7 @@ site injoignable, « Afficher quand même » pour un refus) ; l'utilisateur chan
 le refus n'est pas détecté : le navigateur montre sa propre page d'erreur dans le cadre (la vignette du suivi refusé
 le dit) — l'affichage forcé, lui, marche sans le suivi.
 
-**Affichage forcé (adopté le 2026-12-02, mesuré dans Chromium sur le réseau réel, `tests/e2e/spike/frame-*.mjs`).**
+**Affichage forcé (adopté le 2026-12-02, mesuré dans Chromium sur le réseau réel, `tests/e2e/spike/frame-*.mjs`, au commit `0508ae0`).**
 Tant que l'application est ouverte (montée) et que l'accès à tous les sites est accordé, une **règle de session**
 `declarativeNetRequest` (`features/browser/bypass.ts`) retire `X-Frame-Options` et `Content-Security-Policy` des
 réponses des cadres :
@@ -102,13 +102,13 @@ réponses des cadres :
   modifier toutes vos données sur tous les sites » (Firefox : « Accéder à vos données pour tous les sites web ») ;
 - le site est un tiers dans le cadre : ses cookies sont ceux d'un tiers. **Observé par l'utilisateur dans son Chrome
   (2026-12-02)** : les sites affichés dans le Navigateur **gardent les connexions** de sa navigation habituelle. L'essai
-  (`spike/frame-cookies.mjs`), dans le Chromium de Playwright (un profil neuf, sans aucune connexion), y voyait au
+  (`spike/frame-cookies.mjs`, même commit), dans le Chromium de Playwright (un profil neuf, sans aucune connexion), y voyait au
   contraire un site déconnecté et un choix de cookies non repris de l'onglet : une mesure de ce profil, pas de Chrome.
   Firefox (cookies tiers cloisonnés par défaut) : à vérifier à la main ;
 - une page `http` sous une page `https` reste **impossible** (le contenu mixte est bloqué avant toute requête, même avec
   une règle `upgradeScheme`) : accepté par l'utilisateur ;
 - une réponse servie par le harnais e2e (`route.fulfill`) n'est pas touchée par les règles : les e2e vérifient la
-  règle elle-même, l'effet sur de vrais sites est mesuré par les scripts `spike/` (hors des suites).
+  règle elle-même, l'effet sur de vrais sites est mesuré par les scripts `spike/` (hors des suites, au commit `0508ae0`).
 
 Rejetés :
 - l'événement `load` plus une vérification de même origine : `load` arrive aussi pour un cadre refusé (mesuré), et

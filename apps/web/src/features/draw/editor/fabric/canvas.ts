@@ -4,7 +4,8 @@
 // (`preserveObjectStacking`), a press on its body to the top-most object there: a small layer chosen under a big one
 // could not be moved. Here a press within the chosen object's bounds is its own (a move), even under another; a press
 // outside them goes back to Fabric's top-most target (which may then be chosen). Nothing is reordered.
-import { Canvas, type FabricObject, type TPointerEvent } from 'fabric';
+import { ActiveSelection, Canvas, type FabricObject, type TPointerEvent } from 'fabric';
+import type { LayerScene } from './scene';
 
 /** What a press finds (Fabric's target info, as far as the choice goes). */
 export interface Found<T> {
@@ -27,4 +28,14 @@ export class DrawCanvas extends Canvas {
     const chosen: FabricObject | undefined = this.getActiveObject();
     return grabFirst(found, chosen, o => !!this.searchPossibleTargets([o], at).target);
   }
+}
+
+/** The objects of the layers `ids` made Fabric's choice (the visible ones; one, or a multiple selection). */
+export function chooseObjects(canvas: Canvas, scene: LayerScene, ids: readonly string[]) {
+  const objs = ids.flatMap(id => {
+    const o = scene.objectOf(id);
+    return o?.visible ? [o] : [];
+  });
+  if (objs.length === 1) canvas.setActiveObject(objs[0]);
+  else if (objs.length > 1) canvas.setActiveObject(new ActiveSelection(objs, { canvas }));
 }

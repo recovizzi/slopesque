@@ -16,7 +16,7 @@ export interface Activity {
   readonly key: ActivityChoice['activity'];
   /** The activity and its format in words, as the chat says it (« Demi-disque · Amphithéâtre », « Tarot à 5 »). */
   label(choice: ActivityChoice): string;
-  /** Whether this format can be chosen now (default: yes); the activity itself must be in READY_ACTIVITIES. */
+  /** Whether this format can be chosen now (default: yes): « Cette activité arrive bientôt. » otherwise. */
   ready?(choice: ActivityChoice): boolean;
   /** Why this choice can't be made now (a setting would drop a player: openspec fix-seating-order), or null; asked
    *  before the host's switch or a vote. */
@@ -29,7 +29,8 @@ export interface Activity {
   session?(choice: ActivityChoice): string;
   /** Its slot in a room that starts being played (its first player since the server started), from the saved rules. */
   init?(rt: RoomRt): void;
-  /** Right after every activity's init: what it takes back from the database (it writes nothing yet), and what the
+  /** Right after every activity's init: what it takes back from the database (the card table seats its players again, and may save a look choice that no longer
+   *  holds), and what the
    *  restart lost if a round was running (« le tour du Demi-disque »: said once, in the chat and in a window), else
    *  null. */
   restore?(rt: RoomRt): Promise<string | null>;

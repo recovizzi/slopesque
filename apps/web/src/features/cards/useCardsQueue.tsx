@@ -15,6 +15,7 @@ import {
 } from 'react';
 import type { CardsView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
+import { reducedMotion } from '../../lib/motion';
 import * as A from './cards-anim';
 import { coincheSaid } from './coinche/coinche-step';
 import { turnedOver } from './holdem/model';
@@ -89,7 +90,7 @@ export function useCardsQueue(box: RefObject<HTMLDivElement | null>, me: string)
     try {
       while (queue.current.length) {
         const el = box.current;
-        if (!el || queue.current.length > 6 || document.hidden || A.reduced()) {
+        if (!el || queue.current.length > 6 || document.hidden || reducedMotion()) {
           // too far behind: the last view
           const v = queue.current.at(-1)!,
             was = shown.current.holdem;

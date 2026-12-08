@@ -1,8 +1,17 @@
 // The editor's store: every change of the document through apply (a refusal: its notice), undo and redo, the gestures
 // of many changes as one step, the chosen layers kept to those of the document, the blobs of the present.
-import { createHistory, FULL_PROFILE, makeShape, projectSnapshot, setHidden, translateLayers } from '@slopesque/draw';
+import {
+  createHistory,
+  FULL_PROFILE,
+  makeImage,
+  makeShape,
+  projectSnapshot,
+  removeLayers,
+  setHidden,
+  translateLayers,
+} from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
-import { blank, storeOf, withRects } from '../test/docs';
+import { blank, plus, storeOf, withRects } from '../test/docs';
 import { blobsOf, keptPast } from './kept';
 import { createEditorStore } from './store';
 
@@ -80,6 +89,22 @@ describe('the editor store', () => {
     expect(store.getState()).toBe(before);
     store.getState().setTool('shapes');
     expect(store.getState().tool).toBe('shapes');
+  });
+
+  test('a picture deleted: its asset leaves the present, its blob kept for the undo that brings it back', () => {
+    const id = 'a'.repeat(64);
+    const asset = { mime: 'image/webp' as const, w: 10, h: 10, bytes: 10 };
+    const withAsset = { ...blank(), assets: { [id]: asset } };
+    const doc = plus(withAsset, makeImage(withAsset, { asset: id, w: 10, h: 10 }, { x: 5, y: 5 }));
+    const store = storeOf(doc);
+    store.getState().addBlobs(new Map([[id, new Blob(['x'])]]));
+    expect(store.getState().apply(removeLayers(doc, [doc.layers[0].id]))).toBe(true);
+    const present = store.getState().history.present.doc;
+    expect(present.assets).toEqual({});
+    const past = store.getState().history.past;
+    expect([...blobsOf(present, store.getState().blobs, past).keys()]).toEqual([id]);
+    store.getState().undo();
+    expect(store.getState().history.present.doc.assets).toEqual({ [id]: asset });
   });
 
   test('blobsOf keeps the blobs the document and the kept steps reference', () => {

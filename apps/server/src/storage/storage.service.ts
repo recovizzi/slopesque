@@ -1,6 +1,7 @@
 // RustFS through its S3 API: pictures (external-services). Not required: without it, sending a picture answers
-// « Images indisponibles pour le moment » and the rest works. The two buckets are made at start if missing.
-import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
+// « Images indisponibles pour le moment » and the rest works. The two buckets are made at the server's start if missing
+// (Upkeep), or at the first check that finds them so.
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { CreateBucketCommand, HeadBucketCommand, S3Client } from '@aws-sdk/client-s3';
 import { sql } from 'drizzle-orm';
 import { STORAGE } from '@slopesque/shared';
@@ -16,7 +17,7 @@ interface Usage {
 }
 
 @Injectable()
-export class StorageService implements OnModuleInit {
+export class StorageService {
   private readonly log = new Logger('RustFS');
   readonly s3: S3Client | null;
   private reachable = false;
@@ -41,19 +42,20 @@ export class StorageService implements OnModuleInit {
     return { durable: this.env.S3_BUCKET_DURABLE, chat: this.env.S3_BUCKET_CHAT };
   }
 
-  async onModuleInit() {
+  /** At the server's start (Upkeep): RustFS checked, its buckets made when missing; whether it is configured (its room
+   *  is then watched). The console never runs it: a command does not write to RustFS unless it is its job. */
+  async start() {
     if (!this.s3) {
       this.log.warn('non configuré : images indisponibles');
-      return;
+      return false;
     }
     await this.check();
     if (!this.reachable) this.log.warn('injoignable : images indisponibles, nouvel essai à chaque contrôle de santé');
-    // the place taken: a warning in the log from 90 % (the admin cleans up before the refusals at 98 %), every hour
-    setTimeout(() => void this.watch(), 30_000).unref();
-    setInterval(() => void this.watch(), 60 * 60_000).unref();
+    return true;
   }
 
-  private async watch() {
+  /** The place taken: a warning in the log from 90 % (the admin cleans up before the refusals at 98 %). */
+  async watch() {
     try {
       const u = await this.usage(),
         pct = `${(u.ratio * 100).toFixed(1)} %`;

@@ -5,17 +5,11 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { SlopesqueIoAdapter } from './realtime/io-adapter.js';
 import { devPublicUrlWarning, isInsecureUrl, originAllowed } from '@slopesque/shared';
-import { ENV, type Env } from './config/config.module.js';
+import { loadEnv, loggerLevels } from './config/env.js';
 
-const levels = {
-  debug: ['debug', 'log', 'warn', 'error'],
-  info: ['log', 'warn', 'error'],
-  warn: ['warn', 'error'],
-  error: ['error'],
-} as const;
-const app = await NestFactory.create(AppModule, {
-  logger: [...(levels[(process.env.LOG_LEVEL as keyof typeof levels) ?? 'info'] ?? levels.info)],
-});
+// the configuration read first (in development the repository's .env with it), so that its LOG_LEVEL sets the log
+const env = loadEnv();
+const app = await NestFactory.create(AppModule, { logger: loggerLevels(env.LOG_LEVEL) });
 // Last resort, a safety net and not a substitute for catching: every timer and detached promise catches its own
 // failure (see rooms/safely.ts, cards/timers.ts). A rejection that still gets here is a bug: it is logged loudly, with
 // its stack, so it gets fixed. The process then stays alive: this is a game server for friends, where one room's
@@ -24,7 +18,6 @@ process.on('unhandledRejection', reason => {
   const error = reason instanceof Error ? reason : new Error(String(reason));
   new Logger('Slopesque').error(`unhandled rejection (a bug, the server goes on): ${error.message}`, error.stack);
 });
-const env = app.get<Env>(ENV);
 app.enableShutdownHooks();
 app.useWebSocketAdapter(new SlopesqueIoAdapter(app, env.ALLOWED_ORIGINS));
 // the extension's pages (and the dev app on :23173) call the API from another origin

@@ -1,8 +1,8 @@
-/* ImageGrid: a grid of pictures to pick one from (.sticker-grid of .sticker-item), a round ✕ on a picture's corner
-   while it is hovered or focused (.sticker-del), a line under a picture (.image-grid-caption, .has-caption), the
+/* ImageGrid: a grid of pictures to pick one from (.image-grid of .image-grid-item), a round ✕ on a picture's corner
+   while it is hovered or focused (.image-grid-del), a line under a picture (.image-grid-caption, .has-caption), the
    « GIF » badge of an animated one (.image-grid-badge). Custom properties: --grid-min (a tile's least width),
    --grid-pic (a picture's largest side). */
-.sticker-grid {
+.image-grid {
   list-style: none;
   margin: 0;
   padding: var(--space-2) var(--space-2) 0 0;
@@ -10,10 +10,10 @@
   grid-template-columns: repeat(auto-fill, minmax(var(--grid-min, 60px), 1fr));
   gap: var(--space-4);
 }
-.sticker-grid li {
+.image-grid li {
   position: relative;
 }
-.sticker-item {
+.image-grid-item {
   position: relative;
   width: 100%;
   aspect-ratio: 1;
@@ -25,19 +25,19 @@
   background: var(--surface);
   cursor: pointer;
 }
-.sticker-item:hover,
-.sticker-item:focus-visible {
+.image-grid-item:hover,
+.image-grid-item:focus-visible {
   border-color: var(--accent);
   outline: none;
 }
-.sticker-item img {
+.image-grid-item img {
   display: block;
   width: auto;
   height: auto;
   max-width: var(--grid-pic, 100%);
   max-height: var(--grid-pic, 100%);
 }
-.has-caption .sticker-item {
+.has-caption .image-grid-item {
   grid-template-rows: 1fr auto;
   gap: var(--space-2);
   padding: var(--space-4) var(--space-2) var(--space-3);
@@ -67,7 +67,7 @@
   font-weight: 800;
   line-height: 1.5;
 }
-.sticker-del {
+.image-grid-del {
   position: absolute;
   top: -6px;
   right: -6px;
@@ -82,11 +82,11 @@
   place-items: center;
   cursor: pointer;
 }
-.sticker-grid li:hover .sticker-del,
-.sticker-del:focus-visible {
+.image-grid li:hover .image-grid-del,
+.image-grid-del:focus-visible {
   display: grid;
 }
-.sticker-del svg {
+.image-grid-del svg {
   width: 10px;
   height: 10px;
 }

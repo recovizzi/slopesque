@@ -8,7 +8,18 @@
 import type { CardGameKey, DeckKind, RoomDeckView } from '@slopesque/shared';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Button, Dot, Field, Icon, Marquee, Note, RichSelect, cssVars, type RichOption } from '../../design';
+import {
+  Button,
+  Dot,
+  DrawerHeading,
+  Field,
+  Icon,
+  Marquee,
+  Note,
+  RichSelect,
+  cssVars,
+  type RichOption,
+} from '../../design';
 import { openApp } from '../apps/open';
 import { BackFace } from '../cards/PlayingCard';
 import { TrumpCard } from '../cards/tarot/TarotCard';
@@ -109,8 +120,7 @@ export function DeckChoices({ game, host }: { game: CardGameKey; host: boolean }
   };
   return (
     <>
-      <hr className="sep" />
-      <h3 className="section">Apparence des cartes</h3>
+      <DrawerHeading>Apparence des cartes</DrawerHeading>
       {game === 'tarot' && (
         <Field as="div" label="Atouts">
           <RichSelect
@@ -186,7 +196,7 @@ export function DeckInfo({ game }: { game: CardGameKey }) {
     <div className="dk-info">
       {game === 'tarot' && (
         <div className="dk-info-row">
-          <span className="ro-label">Atouts</span>
+          <span className="dk-info-label">Atouts</span>
           <span className="dk-info-set">
             <OwnerLine d={t} who={t && owner(t.owner)} />
             <TrumpRow d={t} />
@@ -194,14 +204,14 @@ export function DeckInfo({ game }: { game: CardGameKey }) {
         </div>
       )}
       <div className="dk-info-row">
-        <span className="ro-label">Dos des cartes</span>
+        <span className="dk-info-label">Dos des cartes</span>
         <span className="dk-info-back">
           <BackFace back={b} className="dk-mini md" />
           <OwnerLine d={b} who={b && owner(b.owner)} />
         </span>
       </div>
       <div className="dk-info-row">
-        <span className="ro-label">Noms des robots</span>
+        <span className="dk-info-label">Noms des robots</span>
         <span className="dk-info-set">
           <OwnerLine d={r} who={r && owner(r.owner)} bots />
           <BotsRow names={r?.names ?? null} />

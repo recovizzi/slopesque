@@ -1,5 +1,5 @@
-/* Drawer: the side panels (.drawer-left, .drawer-right + .backdrop), open while an ancestor has .left-open /
-   .right-open (App puts them on <body>). Its body (.drawer-body, the view of a ScrollArea) scrolls: its children keep
+/* Drawer: the side panels (.drawer-left, .drawer-right + .backdrop), open when it has .is-open (the
+   backdrop too). Its headings (.drawer-rule, .drawer-heading). Its body (.drawer-body, the view of a ScrollArea) scrolls: its children keep
    their height. */
 .drawer {
   background: var(--surface);
@@ -16,6 +16,14 @@
 .drawer-body > * {
   flex-shrink: 0;
 }
+.drawer-rule {
+  border-top-width: 2px;
+  margin: var(--space-3) 0;
+}
+.drawer-heading {
+  margin: 0;
+  font-size: var(--text-md);
+}
 
 .drawer-left {
   width: 0;
@@ -23,7 +31,7 @@
   border-right: 1px solid transparent;
   transition: width var(--duration) ease;
 }
-.left-open .drawer-left {
+.drawer-left.is-open {
   width: 270px;
   border-right-color: var(--border);
 }
@@ -38,7 +46,7 @@
     z-index: calc(var(--z-raised) - 2); /* under the backdrop and the right drawer */
     box-shadow: var(--shadow);
   }
-  .left-open .drawer-left {
+  .drawer-left.is-open {
     width: min(270px, 85vw);
   }
 }
@@ -53,11 +61,11 @@
   transform: translateX(105%);
   transition: transform var(--duration) ease;
 }
-.right-open .drawer-right {
+.drawer-right.is-open {
   transform: none;
 }
 /* closed: not focusable */
-body:not(.right-open) .drawer-right {
+.drawer-right:not(.is-open) {
   visibility: hidden;
   transition:
     transform var(--duration) ease,
@@ -72,7 +80,7 @@ body:not(.right-open) .drawer-right {
   pointer-events: none;
   transition: opacity var(--duration);
 }
-.right-open .backdrop {
+.backdrop.is-open {
   opacity: 1;
   pointer-events: auto;
 }

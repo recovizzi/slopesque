@@ -2,14 +2,15 @@
 // the APNG specification says (dispose_op, blend_op; checked once against Chromium's decoder, ±1 on a blend), its
 // durations (10 ms or less: 100 ms), 8 or 16 bits, a hidden default image; kept animated in WebP by the chat's
 // conversion, its default image for a still usage, its first frames when cut (a card's); a broken one refused as
-// unreadable, a too large one before anything is allocated. No server, no database.
+// unreadable, a bomb before anything is allocated, one too large to compose (APNG_MAX_PIXELS) refused in clear. No
+// server, no database.
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { APNG_MAX_FRAMES, IMAGE_ERRORS } from '@slopesque/shared';
 import { composeApng, readApng } from '../src/media/apng.js';
 import { convert } from '../src/media/convert.js';
 import { decode } from '../src/media/decode.js';
-import { FORMATS, MAX_PIXELS } from '../src/media/formats.js';
+import { APNG_MAX_PIXELS, APNG_TOO_BIG, FORMATS, MAX_PIXELS } from '../src/media/formats.js';
 import { plain, scene, SCENE_DELAYS, SCENE_PAGES, writeApng, type Chunk } from './support/apng-writer.js';
 
 const near = (got: number[], want: number[], by: number) =>
@@ -124,5 +125,18 @@ describe('a broken APNG is unreadable', () => {
     await expect(read(bomb)).rejects.toThrow(IMAGE_ERRORS.unreadable);
     await expect(composeApng(readApng(bomb, APNG_MAX_FRAMES), 4, MAX_PIXELS)).rejects.toThrow('too many pixels');
     expect(performance.now() - t).toBeLessThan(1000);
+  });
+
+  it('too large to compose: refused in clear past APNG_MAX_PIXELS, kept when cut short of it', async () => {
+    // a 1000 × 1000 canvas, its first frame whole and then 1 × 1 frames: 30 megapixels composed, a small file
+    const big = writeApng({
+      width: 1000,
+      height: 1000,
+      frames: [plain(1000, 1000, [0, 0, 255, 255]), ...Array.from({ length: 29 }, () => plain(1, 1, [255, 0, 0, 255]))],
+    });
+    expect(1000 * 1000 * 30).toBeGreaterThan(APNG_MAX_PIXELS);
+    await expect(read(big)).rejects.toThrow(APNG_TOO_BIG);
+    const cut = await read(big, true, { frames: 20, ms: 60_000 }); // 20 megapixels
+    expect(cut).toMatchObject({ animated: true, frames: 20, width: 1000, height: 1000 });
   });
 });

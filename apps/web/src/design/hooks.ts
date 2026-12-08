@@ -2,6 +2,7 @@
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -10,6 +11,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type RefObject,
 } from 'react';
+import { copyText } from '../lib/clipboard';
 
 // The Escape rule of every layered piece (Modal, Popover and Menu, Floating, Lightbox…): one listener on the document —
 // before the shell's, on `window`, which closes the panel — gives the key to the piece opened last, and only to it: the
@@ -25,13 +27,10 @@ const onEscapeKey = (e: KeyboardEvent) => {
 /** Calls `onClose` on Escape while `on`, when it is the piece opened last of those that listen (and no listener of
  *  the document handled the key before): the one below, the drawer or the panel behind stay open. */
 export function useEscape(onClose: () => void, on = true) {
-  const entry = useRef(onClose);
-  useLayoutEffect(() => {
-    entry.current = onClose;
-  });
+  const close = useEffectEvent(onClose);
   useEffect(() => {
     if (!on) return;
-    const mine = entry;
+    const mine = { current: () => close() };
     if (!escapes.length) document.addEventListener('keydown', onEscapeKey);
     escapes.push(mine);
     return () => {
@@ -43,15 +42,16 @@ export function useEscape(onClose: () => void, on = true) {
 
 /** Escape (as useEscape) and a pointer down outside `ref` (which holds the trigger too) call `onClose`. */
 export function useDismiss(ref: RefObject<Element | null>, onClose: () => void, on = true) {
+  const close = useEffectEvent(onClose);
   useEscape(onClose, on);
   useEffect(() => {
     if (!on) return;
     const down = (e: PointerEvent) => {
-      if (ref.current && !e.composedPath().includes(ref.current)) onClose();
+      if (ref.current && !e.composedPath().includes(ref.current)) close();
     };
     addEventListener('pointerdown', down);
     return () => removeEventListener('pointerdown', down);
-  }, [ref, onClose, on]);
+  }, [ref, on]);
 }
 
 /** Whether a media query matches (`(prefers-reduced-motion: reduce)`), followed as it changes; false without
@@ -71,6 +71,29 @@ export function useMedia(query: string): boolean {
     () => typeof matchMedia === 'function' && matchMedia(query).matches,
     () => false,
   );
+}
+
+/** Copying a text with its answer shown for a moment: `copy(text)` sets `state` to `'ok'` (or `'fail'` when the
+ *  clipboard refuses), then back to `''` after `ms`; the timer is cancelled when the piece goes. */
+export function useCopy(ms = 1600) {
+  const [state, setState] = useState<'' | 'ok' | 'fail'>('');
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+      clearTimeout(timer.current);
+    };
+  }, []);
+  const copy = async (text: string) => {
+    const ok = await copyText(text);
+    if (gone.current) return;
+    setState(ok ? 'ok' : 'fail');
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setState(''), ms);
+  };
+  return { state, copy };
 }
 
 /** Whether a drag carries files (and not text or a link). */

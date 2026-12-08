@@ -2,7 +2,7 @@
 // posted from the personal app, their pictures and their clocks.
 import { Module } from '@nestjs/common';
 import { ChatModule } from '../../chat/chat.module.js';
-import { MessagesModule } from '../../chat/messages.module.js';
+import { MessagesModule } from '../../messages/messages.module.js';
 import { MediaModule } from '../../media/media.module.js';
 import { RealtimeModule } from '../../realtime/realtime.module.js';
 import { ChatPolls } from './chat-poll.service.js';

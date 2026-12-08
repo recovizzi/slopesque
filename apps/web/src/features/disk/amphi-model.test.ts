@@ -84,8 +84,12 @@ test('a seat’s classes', () => {
   expect(inColumn(Disk.seatOf(4, 6), band)).toBe(true);
   expect(inColumn(Disk.seatOf(5, 0), band)).toBe(false);
   expect(seatClass(Disk.seatOf(4, 1), band, { seat: 29, color: 'x', kind: 'player' }, true, false)).toBe(
-    'seat is-col col-band is-player is-taken',
+    'disk-seat is-col disk-col-band is-player is-taken',
   );
-  expect(seatClass(0, null, { seat: 0, color: 'x', kind: 'pending' }, false, true)).toBe('seat is-pending is-hover');
-  expect(seatClass(0, { col: 0, color: 'c', style: 'fill' }, undefined, false, false)).toBe('seat is-col col-fill');
+  expect(seatClass(0, null, { seat: 0, color: 'x', kind: 'pending' }, false, true)).toBe(
+    'disk-seat is-pending is-hover',
+  );
+  expect(seatClass(0, { col: 0, color: 'c', style: 'fill' }, undefined, false, false)).toBe(
+    'disk-seat is-col disk-col-fill',
+  );
 });

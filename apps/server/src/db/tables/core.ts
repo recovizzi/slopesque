@@ -1,7 +1,7 @@
 // The database (openspec: plan-slopesque-v1, design decision 5). Everything of a room goes with it (ON DELETE CASCADE);
 // only accounts live outside rooms. Pictures are rows of `media`; a row that points to a picture gone either loses it
 // (a chat message: « Image plus disponible ») or goes with it (a sticker, an emoji, a card's picture).
-import type { GifRef, LinkPreview, MediaView, MessageKind, PalmaresEvent, SavedRoom } from '@slopesque/shared';
+import type { GifRef, MediaView, MessageKind, PalmaresEvent, SavedRoom } from '@slopesque/shared';
 import {
   bigserial,
   bigint,
@@ -18,9 +18,9 @@ import {
 } from 'drizzle-orm/pg-core';
 import type { RoomRules } from '../../rooms/saved-rules.js';
 import { at } from './at.js';
+import type { MessageData } from './message-data.js';
 
-/** What a message keeps in `data` besides its kind's own fields (vote, chatPoll, credit…): the link preview. */
-export type MessageData = Record<string, unknown> & { preview?: LinkPreview };
+export type { KeptChatPoll, MessageData, StoredChatPoll } from './message-data.js';
 /** What a result keeps in `data`: the event as sent, without what is read at list time. */
 export type PalmaresData = Omit<PalmaresEvent, 'at' | 'game' | 'id' | 'name' | 'hue'>;
 
@@ -142,7 +142,7 @@ export const messages = pgTable(
     createdAt: at('created_at'),
     editedAt: timestamp('edited_at', { withTimezone: true }), // its text's last edit by its author (add-message-edit)
     // the server rewrote it (add-stickers-app): an emoji renamed in its text, a sticker deleted from it, its quote
-    // changed — a device that kept it gets it again at its next join (ChatService.since)
+    // changed — a device that kept it gets it again at its next join (MessageStore.since)
     rewrittenAt: timestamp('rewritten_at', { withTimezone: true }),
     // a Texte riche document's edit opened by its author (add-richtext-app): its save is accepted 15 minutes from then
     editOpenedAt: timestamp('edit_opened_at', { withTimezone: true }),

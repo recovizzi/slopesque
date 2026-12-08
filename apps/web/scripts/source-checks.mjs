@@ -208,3 +208,18 @@ export function effectEventProblems(files, read) {
     .filter(f => /\.tsx?$/.test(f) && !isTest(f))
     .flatMap(f => effectEventCalls(read(f)).map(p => `${f}:${p}`));
 }
+
+// ---- 14: « reduce motion » read in one place (lib/motion.ts)
+const REDUCED_MOTION = /\bmatchMedia\(\s*[^)]*prefers-reduced-motion/g;
+export function reducedMotionProblems(files, read) {
+  const out = [];
+  for (const f of files) {
+    if (!/\.tsx?$/.test(f) || isTest(f) || f === 'lib/motion.ts') continue;
+    const code = stripTsKeepUrls(read(f));
+    for (const m of code.matchAll(REDUCED_MOTION))
+      out.push(
+        `${f}:${lineOf(code, m.index)}: reads prefers-reduced-motion itself: use reducedMotion() (lib/motion.ts), or useMedia in a piece`,
+      );
+  }
+  return out;
+}

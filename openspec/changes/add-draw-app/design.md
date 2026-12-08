@@ -438,12 +438,20 @@ serveur (fusion de déclarations). Rejeté : un bus d'événements non typé ; l
 - `lib/idb.ts` : notre petite enveloppe à promesses d'IndexedDB (ouvrir avec montée de version, transaction, requête
   → promesse, lister les bases), sans dépendance : `idb` est ISC, hors des licences admises.
 - `draw/app/storage/` : une base par portée (`slp-draw:<serveur+compte>`, comme la mémoire des applications) ;
-  `projects` (clé `id` : document, méta — nom, créé, **ouvert**, enregistré, poids, calques, animé —, vignette
-  WebP 256 px, ordre des pas gardés ; index `openedAt`), `blobs` (clé `[projet, BlobId]`, index `projet`) et, depuis
-  la version 2 de la base, `history` (clé `[projet, clé du pas]`, index `projet` : les pas gardés, § 3 ; une base
-  de version 1 s'ouvre, ses projets sans pas). Un enregistrement est **une** transaction : nouveaux blobs, projet,
-  nouveaux pas, blobs et pas devenus inutiles supprimés. Un blob est propre à son projet (supprimer
-  un projet = supprimer ses blobs).
+  `projects` (clé `id` : ce que l'accueil liste, et rien d'autre — méta : nom, créé, **ouvert**, enregistré, poids,
+  calques, animé —, l'**aperçu** — un WebP de 256 px, la première image d'une animation — et l'enregistrement qu'il
+  montre, ordre des pas gardés ; index `openedAt`), `docs` (clé `id` : le document, lu seulement pour ouvrir le
+  projet ; depuis la version 3 de la base, qui l'y a déplacé dans sa montée de version), `blobs` (clé `[projet,
+  BlobId]`, index `projet`) et, depuis la version 2, `history` (clé `[projet, clé du pas]`, index `projet` : les pas
+  gardés, § 3 ; une base de version 1 s'ouvre, ses projets sans pas). Lister les projets lit donc au plus dix petits
+  enregistrements, jamais un document. Un enregistrement est **une** transaction : nouveaux blobs, document, projet,
+  nouveaux pas, blobs et pas devenus inutiles supprimés — le document enregistré sans les ressources (`assets`) que
+  plus rien ne référence, et seuls les blobs que lui ou ses pas gardés référencent restent. Un blob est propre à son
+  projet (supprimer un projet = supprimer ses blobs, son document et son aperçu).
+- L'aperçu est fait **quand on quitte le travail** (Fermer, l'application quittée, le panneau caché ou fermé), une
+  fois l'enregistrement écrit, jamais à chaque enregistrement : il remplace l'ancien. Un projet sans aperçu à jour (un
+  projet neuf, un enregistrement fait sans lui, l'aperçu d'une animation d'avant la version 3) en reçoit un la
+  prochaine fois qu'on le quitte, même sans changement.
 - Règles : 10 projets (le 11e demande d'en supprimer un, le plus anciennement ouvert proposé) ; 30 jours après la
   dernière **ouverture** ; 40 Mo par projet ; `navigator.storage.persist()` au premier projet ; sur l'accueil, la
   place prise par **les projets eux-mêmes** (leurs poids et leurs vignettes, pas `estimate()` : celui-ci compte toute

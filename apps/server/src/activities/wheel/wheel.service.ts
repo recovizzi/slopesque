@@ -12,6 +12,7 @@ import { RoomVoice } from '../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { requireHost } from '../../rooms/room-rules.js';
 import { safely } from '../../rooms/safely.js';
+import { readSavedWheel } from './saved.js';
 
 interface WheelRt {
   phase: WheelView['phase'];
@@ -60,7 +61,7 @@ export class WheelActivity implements Activity {
   }
 
   init(rt: RoomRt) {
-    const ws = rt.room.rules.wheel ?? {};
+    const ws = readSavedWheel(rt.room.rules.wheel);
     const items = ws.items ?? [
       { label: '', weight: '' },
       { label: '', weight: '' },
@@ -97,8 +98,17 @@ export class WheelActivity implements Activity {
     if (w.phase === 'spinning') throw new UserError('La roue tourne.');
     const after = w.phase === 'result'; // changed after a draw: the next one
     rt.slots.wheel = { ...w, items, phase: after ? 'writing' : w.phase, round: w.round + (after ? 1 : 0) };
-    await this.rooms.saveRules(rt, { wheel: { items, needle: rt.slots.wheel.needle } });
+    await this.save(rt);
     this.emit(rt);
+  }
+
+  /** The wheel kept in the room's rules, as a restart finds it: its items, its needle and its round (a draw's result
+   *  is not kept: the next round). */
+  private save(rt: RoomRt) {
+    const w = rt.slots.wheel;
+    return this.rooms.saveRules(rt, {
+      wheel: { items: w.items, needle: w.needle, round: w.round + (w.phase === 'result' ? 1 : 0) },
+    });
   }
 
   /** The server draws the angle; every panel animates the same spin, the result comes after it. */
@@ -141,9 +151,7 @@ export class WheelActivity implements Activity {
     const s = rt.slots.wheel.spin;
     if (rt.slots.wheel.phase !== 'spinning' || !s) return;
     rt.slots.wheel = { ...rt.slots.wheel, phase: 'result', needle: s.angle, timer: null };
-    await this.rooms.saveRules(rt, {
-      wheel: { items: rt.slots.wheel.items, needle: s.angle, round: rt.slots.wheel.round + 1 },
-    });
+    await this.save(rt);
     const label = s.items[s.winner]?.label.trim() || `Proposition ${s.winner + 1}`;
     await this.voice.say(rt, `Roulette : « ${label} » (${Math.round(s.shares[s.winner] ?? 0)} % de chances).`);
     this.emit(rt);

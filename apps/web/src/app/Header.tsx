@@ -86,7 +86,7 @@ export function Header({ first, embed, unread, rail, onPlayers, onProfile }: Hea
           <span className="conn-text">Connexion non chiffrée</span>
         </Badge>
       )}
-      <div className="spacer" />
+      <div className="bar-spacer" />
       {!first && (
         <div className="header-tools">
           {roomKey && <KeyBadge k={roomKey} />}

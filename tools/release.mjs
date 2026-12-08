@@ -19,6 +19,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import { join } from 'node:path';
+import { githubRepo } from './published.mjs';
 import { workspaceManifests } from './workspace.mjs';
 import { guardMessage, protocolGuard, protocolIn } from './release-guard.mjs';
 
@@ -234,6 +235,6 @@ run('git', [
 ]);
 run('git', ['push', 'origin', 'main']);
 run('git', ['push', 'origin', tag]);
-const repo = gitTry('remote', 'get-url', 'origin').replace(/^.*[:/]([^/]+\/[^/]+?)(\.git)?$/, '$1');
+const repo = githubRepo(gitTry('remote', 'get-url', 'origin')) ?? '<owner>/<repository>';
 console.log(`\n✓ ${tag} poussé. La publication tourne sur GitHub : https://github.com/${repo}/actions/workflows/release.yml
 ${scope === 'extension' ? '' : '  Le déploiement attendra ton approbation : Actions → Release → « Review deployments » → production.\n'}`);

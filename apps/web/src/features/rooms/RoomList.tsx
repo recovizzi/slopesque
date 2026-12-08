@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { join } from '../../app/room-session';
 import { useStore } from '../../app/store';
-import { Badge, Button, Checkbox, cls, List, ListRow, Note } from '../../design';
+import { Badge, Button, Checkbox, cls, List, ListRow, Note, Stack } from '../../design';
 import { freshKey, roomName } from './model';
 import { RemoveRooms, RoomModal, type RoomModalState } from './RoomModal';
 import { useSavedRooms } from '../../app/session';
@@ -28,14 +28,14 @@ export function RoomList() {
     <div className="rooms">
       <div className="rooms-head">
         <span>Salons</span>
-        <span className="row">
+        <Stack as="span" dir="row">
           <Button variant="ghost" size="sm" onClick={() => open('add')}>
             + Ajouter
           </Button>
           <Button variant="ghost" size="sm" onClick={() => open('create', { key: freshKey(rooms) })}>
             Créer
           </Button>
-        </span>
+        </Stack>
       </div>
       {rooms.length ? (
         <List variant="divided" className="room-list">

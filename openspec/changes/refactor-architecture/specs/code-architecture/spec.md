@@ -50,7 +50,7 @@ point unique, et aucun import du serveur ni de l'interface ne vise un fichier de
 
 ### Requirement: Catalogue unique des activités et des jeux
 Les noms et les listes des activités, des formats et des jeux SHALL être écrits une seule fois, dans le protocole :
-`ACTIVITY_NAMES` (et `READY_ACTIVITIES`), `DISK_MODE_NAMES`, l'entrée de chaque jeu de cartes (`<JEU>_GAME` : clé, nom,
+`ACTIVITY_NAMES`, `DISK_MODE_NAMES`, l'entrée de chaque jeu de cartes (`<JEU>_GAME` : clé, nom,
 nombres de places, nom du classement) réunie dans `CARD_GAMES`, d'où viennent `CARD_GAME_NAMES`, `CARD_PLAYERS`,
 `SCORE_NAMES`, `scoreKey` et `cardGameOf`. Les schémas des intentions MUST en être tirés (`activityChoice`,
 `cards:players`…) ; une liste qui doit rester écrite telle que l'extension publiée la lit MUST être liée au type du
