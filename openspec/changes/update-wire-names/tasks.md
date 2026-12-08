@@ -18,7 +18,7 @@
 
 ## 3. Phase B : le garde-fou d'abord
 
-- [ ] 3.1 [shared] `src/protocol-names.test.ts` : les listes des domaines et des verbes (2.2, 2.3), la forme des
+- [x] 3.1 [shared] `src/protocol-names.test.ts` : les listes des domaines et des verbes (2.2, 2.3), la forme des
   intentions, le camelCase et les abréviations des propriétés des schémas d'intention et des vues émises, les noms des
   canaux et des types d'évènements, la liste nommée des noms gelés ; vérifié rouge sur le code d'avant (il nomme chaque
   écart de la table 3), vert après la section 4
