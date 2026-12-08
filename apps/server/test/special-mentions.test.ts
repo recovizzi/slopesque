@@ -11,7 +11,7 @@ const player = (name: string, key: string, code?: string) => srv.player({ name, 
 
 /** `from` sends `text` claiming `mentions`: the server's answer, and the message `to` received (when sent). */
 async function send(from: Player, to: Player, text: string, mentions: unknown) {
-  const got = nextEvent(to.s, 'message', e => e.message.text === text);
+  const got = nextEvent(to.s, 'message-added', e => e.message.text === text);
   const r = await ask(from.s, 'chat:send', { replyTo: null, text, mentions });
   return { r, message: r.ok ? (await got).message : null };
 }

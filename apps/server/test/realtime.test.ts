@@ -37,10 +37,10 @@ describe.skipIf(!dbUp)('realtime', () => {
   };
   /** `a` sends a message, `b` replies to it and reacts to it: the ids. */
   const talk = async (a: Player, b: Player) => {
-    const got = nextEvent(b.s, 'message');
+    const got = nextEvent(b.s, 'message-added');
     await ask(a.s, 'chat:send', { replyTo: null, text: 'salut, va sur example.com', mentions: [] });
     const m = (await got).message;
-    const reply = nextEvent(a.s, 'message');
+    const reply = nextEvent(a.s, 'message-added');
     await ask(b.s, 'chat:send', { text: 'ok', replyTo: m.id, mentions: [] });
     const r = (await reply).message;
     const reacted = nextEvent(a.s, 'reactions');
@@ -94,7 +94,7 @@ describe.skipIf(!dbUp)('realtime', () => {
 
   it('a message reaches the other player, a reply quotes it, a reaction reaches its author', async () => {
     const { a, b } = await pair();
-    const got = nextEvent(b.s, 'message');
+    const got = nextEvent(b.s, 'message-added');
     expect((await ask(a.s, 'chat:send', { replyTo: null, text: 'salut, va sur example.com', mentions: [] })).ok).toBe(
       true,
     );
@@ -102,7 +102,7 @@ describe.skipIf(!dbUp)('realtime', () => {
     expect(m.message.text).toBe('salut, va sur example.com');
     expect(m.message.from).toBe(a.id);
 
-    const reply = nextEvent(a.s, 'message');
+    const reply = nextEvent(a.s, 'message-added');
     await ask(b.s, 'chat:send', { text: 'ok', replyTo: m.message.id, mentions: [] });
     const r = await reply;
     expect(r.message.reply).toMatchObject({ id: m.message.id, gone: false });

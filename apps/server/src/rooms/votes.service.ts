@@ -42,7 +42,7 @@ export class Votes implements OnModuleInit, OnModuleDestroy {
       v: vote,
       timer: setTimeout(() => void this.finishFromTimer(rt), Math.max(0, vote.ends - Date.now())),
     };
-    this.events.emit(rt, { type: 'message', message: row.message });
+    this.events.emit(rt, { type: 'message-added', message: row.message });
     if (vote.yes.length === vote.voters.length) await this.finish(rt); // alone: decided at once
   }
 

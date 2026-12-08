@@ -618,7 +618,7 @@ export interface RoomDeckView {
 }
 
 export type RoomEvent = {
-    type: 'message';
+    type: 'message-added';
     message: MessageView;
 } | {
     type: 'message-removed';

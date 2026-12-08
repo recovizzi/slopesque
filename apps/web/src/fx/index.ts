@@ -1,4 +1,4 @@
-// The visual effects of /effet (openspec: chat-activity, Effets visuels), as they arrive from the server (its « fx »
+// The visual effects of /effet (openspec: chat-activity, Effets visuels), as they arrive from the server (its « effect »
 // channel): each played on the layer over the game area. A new effect: a function of (layer, effect) here.
 import type { EffectView, RoomState } from '@slopesque/shared';
 import { confetti } from './confetti';

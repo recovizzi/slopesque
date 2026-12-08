@@ -25,12 +25,12 @@ async function addEmoji(p: Player, name: string) {
   return (await list).emoji.find(x => x.name === name)!;
 }
 async function say(p: Player, text: string, mentions: unknown[] = []) {
-  const got = nextEvent(p.s, 'message', e => e.message.from === p.id && e.message.text === text);
+  const got = nextEvent(p.s, 'message-added', e => e.message.from === p.id && e.message.text === text);
   expect((await ask(p.s, 'chat:send', { text, replyTo: null, mentions })).ok).toBe(true);
   return (await got).message;
 }
 const sysLine = (p: Player, start: string) =>
-  nextEvent(p.s, 'message', e => e.message.kind === 'system' && e.message.text.startsWith(start));
+  nextEvent(p.s, 'message-added', e => e.message.kind === 'system' && e.message.text.startsWith(start));
 
 describe.skipIf(!dbUp)('the room library', () => {
   const pair = async () => {
@@ -108,7 +108,7 @@ describe.skipIf(!dbUp)('the room library', () => {
   it('a sticker deleted: gone from its messages, its picture deleted', async () => {
     const { a, b } = await pair();
     const pic = await upload(a, 'sticker');
-    const sent = nextEvent(b.s, 'message', e => !!e.message.media);
+    const sent = nextEvent(b.s, 'message-added', e => !!e.message.media);
     const st = await ask<StickerView>(a.s, 'sticker:add', { mediaId: pic.id, send: true });
     if (!st.ok) throw new Error(st.error);
     expect(st.value).toMatchObject({ by: a.id, animated: false, updatedBy: null });

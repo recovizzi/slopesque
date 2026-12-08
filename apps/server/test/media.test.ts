@@ -41,11 +41,11 @@ describe.skipIf(!dbUp)('pictures', () => {
     const img = await fetch(a.value.url);
     expect(img.headers.get('content-type')).toBe('image/webp');
     expect(img.headers.get('cache-control')).toMatch(/immutable/);
-    const msg = nextEvent(s, 'message');
+    const msg = nextEvent(s, 'message-added');
     expect((await ask(s, 'chat:send-image', { text: '', replyTo: null, mediaId: a.value.id, mentions: [] })).ok).toBe(
       true,
     );
-    const m = (await msg) as Extract<SequencedEvent, { type: 'message' }>;
+    const m = (await msg) as Extract<SequencedEvent, { type: 'message-added' }>;
     expect(m.message.media).toMatchObject({ kind: 'image', src: a.value.url });
   });
 

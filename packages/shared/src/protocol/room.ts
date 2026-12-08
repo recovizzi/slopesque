@@ -59,7 +59,7 @@ export interface RoomState {
 }
 
 export type RoomEvent =
-  | { type: 'message'; message: MessageView }
+  | { type: 'message-added'; message: MessageView }
   | { type: 'message-removed'; id: number }
   | { type: 'reactions'; id: number; reactions: Record<string, string[]> }
   | { type: 'member'; member: MemberView }

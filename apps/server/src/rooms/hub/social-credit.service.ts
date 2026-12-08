@@ -28,7 +28,7 @@ export class SocialCredit {
       tier: tierOf(delta).name,
       words: creditWord(Math.abs(delta)),
     });
-    this.events.emit(rt, { type: 'message', message });
+    this.events.emit(rt, { type: 'message-added', message });
     await this.members.emit(rt, to);
   }
 }

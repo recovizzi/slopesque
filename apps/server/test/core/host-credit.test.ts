@@ -111,7 +111,7 @@ describe('SocialCredit', () => {
     const [roomId, data] = chat.sendCredit.mock.calls[0]!;
     expect(roomId).toBe(rt.room.id);
     expect(data).toMatchObject({ by: 'a', to: 'b', delta: -3 });
-    expect(events.emit).toHaveBeenCalledWith(rt, { type: 'message', message: { id: 1, kind: 'credit', data } });
+    expect(events.emit).toHaveBeenCalledWith(rt, { type: 'message-added', message: { id: 1, kind: 'credit', data } });
     expect(members.emit).toHaveBeenCalledWith(rt, 'b');
   });
 

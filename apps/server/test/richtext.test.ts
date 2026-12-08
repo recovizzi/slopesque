@@ -62,7 +62,7 @@ describe.skipIf(!dbUp)('Texte riche documents', () => {
     const { a, b } = await pair();
     const m = await post(a, b, doc('', p(t('Pour qu’on arrête '), at(b.id, 'Hugo')), p(t('la suite'))));
     expect(m.text).toBe('Pour qu’on arrête @Hugo');
-    const got = nextEvent(a.s, 'message', e => e.message.text === 'ok !');
+    const got = nextEvent(a.s, 'message-added', e => e.message.text === 'ok !');
     expect((await ask(b.s, 'chat:send', { text: 'ok !', replyTo: m.id, mentions: [] })).ok).toBe(true);
     expect((await got).message.reply).toMatchObject({
       id: m.id,

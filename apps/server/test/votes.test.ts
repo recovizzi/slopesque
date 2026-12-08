@@ -27,7 +27,7 @@ describe.skipIf(!dbUp)('commands and votes', () => {
   afterAll(() => srv?.stop());
 
   it('/hote while the host is here: refused, to the asker only; the host gives the role', async () => {
-    const said = nextEvent(c, 'message');
+    const said = nextEvent(c, 'message-added');
     expect(await ask(b, 'host:ask')).toEqual({
       ok: false,
       error: "L'hôte est là : tu pourras prendre sa place s'il est absent depuis 5 min.",
@@ -41,7 +41,7 @@ describe.skipIf(!dbUp)('commands and votes', () => {
   });
 
   it('/activity by another player: a vote; accepted when everyone voted', async () => {
-    const opened = nextEvent(a, 'message', e => e.message.kind === 'vote');
+    const opened = nextEvent(a, 'message-added', e => e.message.kind === 'vote');
     expect(await ask(a, 'activity:choose', { choice: { activity: 'chat' } })).toMatchObject({
       ok: false,
       error: 'Déjà en cours : Chat.', // the activity played, in the same format: nothing to vote for
@@ -112,7 +112,7 @@ describe.skipIf(!dbUp)('commands and votes', () => {
       ok: false,
       error: 'Impossible de se donner du crédit soi-même.',
     });
-    const said = nextEvent(c, 'message', e => e.message.kind === 'credit'),
+    const said = nextEvent(c, 'message-added', e => e.message.kind === 'credit'),
       member = nextEvent(c, 'member', e => e.member.id === ids[1]);
     expect((await ask(a, 'credit:give', { to: ids[1], delta: -20 })).ok).toBe(true);
     expect((await said).message.data).toMatchObject({ by: ids[0], to: ids[1], delta: -20, tier: 'mise aux fers' });
@@ -120,7 +120,7 @@ describe.skipIf(!dbUp)('commands and votes', () => {
   });
 
   it('a vote left open by a restart is cancelled, and said', async () => {
-    const opened = nextEvent(b, 'message', e => e.message.kind === 'vote');
+    const opened = nextEvent(b, 'message-added', e => e.message.kind === 'vote');
     await ask(a, 'activity:choose', { choice: { activity: 'wheel' } });
     const id = (await opened).message.id as number;
     for (const s of [a, b, c]) s.close();

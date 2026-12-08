@@ -1,4 +1,4 @@
-// /effet over the real server: sent to everyone on the « fx » channel (not numbered, not kept), 3 fireworks at once at
+// /effet over the real server: sent to everyone on the « effect » channel (not numbered, not kept), 3 fireworks at once at
 // most, one effect on a photo at a time and only on a player of the room, a screamer's image relayed (never stored).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Socket } from 'socket.io-client';
@@ -7,7 +7,7 @@ import { ask, dbUp, once, startServer, type Server } from './support/server.js';
 
 let srv: Server;
 const connect = async () => (await srv.player()).s;
-const fx = (s: Socket) => once<EffectView>(s, 'fx');
+const fx = (s: Socket) => once<EffectView>(s, 'effect');
 
 describe.skipIf(!dbUp)('/effet', () => {
   let a: Socket,

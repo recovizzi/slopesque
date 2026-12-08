@@ -68,7 +68,7 @@ export interface ProposalMessageData {
   mentions: Mention[];
 }
 
-/** The room's `proposal` event (not numbered, like `fx`: a missed one is not replayed — a reconnection reloads the
+/** The room's `proposal` event (not numbered, like `effect`: a missed one is not replayed — a reconnection reloads the
  *  first page). `rated` is made for each player, as he may see it. */
 export type ProposalEvent =
   | { type: 'added' | 'edited'; card: ProposalCardView }

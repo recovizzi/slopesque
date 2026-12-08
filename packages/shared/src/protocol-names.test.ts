@@ -51,7 +51,6 @@ const FROZEN_INTENTS = new Set(['holdem:act', 'coinche:bid', 'tarot:bid']);
 /** The names that still break the convention, until their domain's rename (emptied by update-wire-names, phase B). */
 const pending = (what: string, names: string) => names.split(' ').map(n => `${what} ${n}`);
 const PENDING = new Set<string>([
-  ...pending('channel', 'fx'),
   ...pending(
     'field',
     'q pics players pic a b mentions others thumb images frames ends hasMore secs seq pts of humans yours',

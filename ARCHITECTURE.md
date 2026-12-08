@@ -70,7 +70,7 @@ rooms/        le noyau des salons : il ne nomme aucune activité, aucun jeu ni l
   saved-rules.ts     `RoomRules` : les clés du jsonb `rules` (activité, session, parties en cours) ; chaque module ajoute
                      la sienne par augmentation, comme `RoomSlots`
   room-events.ts     événements numérotés : à tout le salon (emit) ou à chacun ce qu'il peut voir (emitEach) ; hors
-                     numérotation, `send` / `sendEach` (`fx`, `proposal`, `room-gone`, `state`) ; `roomChannel`, seule
+                     numérotation, `send` / `sendEach` (`effect`, `proposal`, `room-gone`, `state`) ; `roomChannel`, seule
                      source du nom du canal ; avant le démarrage du serveur Socket.IO, tout se tait (personne n'est connecté)
   admin-notice-bus.ts les avis de la console (LISTEN) : un module inscrit son avis (`ConsoleNotices`, par augmentation)
                      et son traitement (`on`, en onModuleInit) ; le noyau n'en connaît aucun d'application

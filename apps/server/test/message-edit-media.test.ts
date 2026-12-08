@@ -13,7 +13,7 @@ let srv: Server;
 
 /** `from` sends a picture (`intent`, `body`): the message as the other player got it. */
 async function sendPicture(from: Player, to: Player, intent: string, body: object) {
-  const got = nextEvent(to.s, 'message', e => e.message.from === from.id && !!e.message.media);
+  const got = nextEvent(to.s, 'message-added', e => e.message.from === from.id && !!e.message.media);
   const r = await ask(from.s, intent, body);
   expect(r.ok, JSON.stringify(r)).toBe(true);
   return (await got).message;
@@ -65,7 +65,7 @@ describe.skipIf(!dbUp)('message edit: pictures', () => {
   it('an image taken off, no text left: « Image retirée », deleted for real, no longer editable, quoted so', async () => {
     const pic = await upload(a, 'chat');
     const m = await sendPicture(a, b, 'chat:send-image', { text: '', replyTo: null, mediaId: pic.id, mentions: [] });
-    const reply = nextEvent(a.s, 'message', e => e.message.text === 'jolie');
+    const reply = nextEvent(a.s, 'message-added', e => e.message.text === 'jolie');
     expect((await ask(b.s, 'chat:send', { text: 'jolie', replyTo: m.id, mentions: [] })).ok).toBe(true);
     const quoted = (await reply).message.reply!;
     expect(quoted.kind).toBe('image');
@@ -167,7 +167,7 @@ describe.skipIf(!dbUp)('message edit: pictures', () => {
   });
 
   it('refuses: a text with nothing to take off, an empty text, another player, after 5 minutes', async () => {
-    const got = nextEvent(b.s, 'message', e => e.message.text === 'du texte');
+    const got = nextEvent(b.s, 'message-added', e => e.message.text === 'du texte');
     await ask(a.s, 'chat:send', { replyTo: null, text: 'du texte', mentions: [] });
     const text = (await got).message;
     expect(await ask(a.s, 'chat:edit', { id: text.id, text: 'du texte', removeMedia: true, mentions: [] })).toEqual({

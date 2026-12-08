@@ -28,7 +28,7 @@
 - [x] 4.1 [shared, engines] Les intentions de la table 3.1 dans `src/protocol/**` (les schémas, `<Domaine>Results`) ;
   l'instantané des intentions ; chaque `@SubscribeMessage` et `intents.inRoom(…, '<nom>')` du serveur ; chaque
   `request('<nom>')` du web ; les tests serveur et web qui envoient une intention par son nom
-- [ ] 4.2 [shared, server, web] Les évènements de la table 3.2 : `ServerEvents.effect` (`fx`), `message-added`
+- [x] 4.2 [shared, server, web] Les évènements de la table 3.2 : `ServerEvents.effect` (`fx`), `message-added`
   (`RoomEvent`, `room-events.ts`, le réducteur du web)
 - [ ] 4.3 [shared, engines, server, web] Les champs de la table 3.3, domaine par domaine : salon et poignée de main ;
   chat et non-lus (`unread.js` de l'extension : `after`, `mentionCount`) ; Propositions (`Proposals.Rating` :

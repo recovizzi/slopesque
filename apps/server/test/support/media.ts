@@ -51,7 +51,7 @@ export async function sticker(p: Player) {
 
 /** Sent in the chat: the message as its room got it. */
 export async function postMedia(s: Socket, mediaId: string, text = '') {
-  const got = nextEvent(s, 'message', e => !!e.message.media);
+  const got = nextEvent(s, 'message-added', e => !!e.message.media);
   const r = await ask(s, 'chat:send-image', { text, replyTo: null, mediaId, mentions: [] });
   expect(r.ok, JSON.stringify(r)).toBe(true);
   return (await got).message;

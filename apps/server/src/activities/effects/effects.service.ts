@@ -1,5 +1,5 @@
 // /effet (openspec: chat-activity, Effets visuels): an effect on everyone's screen, now, not kept — checked (who, how
-// many at once), its picture resolved (a screamer's image is relayed, never stored), sent on the « fx » channel
+// many at once), its picture resolved (a screamer's image is relayed, never stored), sent on the « effect » channel
 // (outside the numbered events: a missed one is not replayed).
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
@@ -56,7 +56,7 @@ export class Effects {
       hue: target?.hue ?? null,
       pic,
     };
-    this.events.send(rt, 'fx', effect);
+    this.events.send(rt, 'effect', effect);
   }
 
   /** A screamer's picture: an image (relayed once, never stored), a sticker or an emoji of the room, a GIF of KLIPY or GIPHY. */

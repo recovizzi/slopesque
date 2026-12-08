@@ -90,7 +90,7 @@ export class ChatPolls implements OnApplicationBootstrap, OnModuleDestroy {
   private async start(rt: RoomRt, cp: StoredChatPoll) {
     const { id, message } = await this.chat.sendPoll(rt.room.id, cp);
     this.arm(rt.room.id, id, cp);
-    await this.emit(rt, 'message', message, cp);
+    await this.emit(rt, 'message-added', message, cp);
     return id;
   }
 
@@ -146,7 +146,7 @@ export class ChatPolls implements OnApplicationBootstrap, OnModuleDestroy {
     return !!message;
   }
 
-  private emit(rt: RoomRt, type: 'message' | 'message-updated', message: MessageView, cp: StoredChatPoll) {
+  private emit(rt: RoomRt, type: 'message-added' | 'message-updated', message: MessageView, cp: StoredChatPoll) {
     return this.events.emitEach(rt, me => ({ type, message: pollMessageFor(message, cp, me) }));
   }
 

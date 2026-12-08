@@ -110,7 +110,7 @@ export class ChatRoom {
 
   /** A message sent: everyone gets it, then the preview of its first link follows. */
   private publish(rt: RoomRt, message: MessageView, text: string) {
-    this.events.emit(rt, { type: 'message', message });
+    this.events.emit(rt, { type: 'message-added', message });
     this.preview(rt, message.id, text);
     return message;
   }

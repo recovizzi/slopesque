@@ -16,7 +16,7 @@ export const EFFECT_MS: Record<EffectKind, number> = {
   screamer: 1300,
 };
 export const EFFECT_PARALLEL: Partial<Record<EffectKind, number>> = { firework: 3, confetti: 3 };
-/** An effect sent to the room's players (the « fx » channel, outside the numbered events: a missed one is not replayed). */
+/** An effect sent to the room's players (the « effect » channel, outside the numbered events: a missed one is not replayed). */
 export interface EffectView {
   id: string;
   kind: EffectKind;

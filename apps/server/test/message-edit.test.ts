@@ -8,7 +8,7 @@ import { ask, dbUp, nextEvent, startServer, type Player, type Server } from './s
 
 /** `from` sends `text`: the message as the other player got it. */
 async function send(from: Player, to: Player, text: string, extra: object = {}) {
-  const got = nextEvent(to.s, 'message', e => e.message.text === text);
+  const got = nextEvent(to.s, 'message-added', e => e.message.text === text);
   expect((await ask(from.s, 'chat:send', { replyTo: null, text, mentions: [], ...extra })).ok).toBe(true);
   return (await got).message;
 }

@@ -24,7 +24,7 @@ const pollOf = (s: Socket, id: number | null, f: (cp: ChatPollView, m: MessageVi
   waitFor(
     s,
     e => {
-      if ((e.type !== 'message' && e.type !== 'message-updated') || e.message.kind !== 'poll') return undefined;
+      if ((e.type !== 'message-added' && e.type !== 'message-updated') || e.message.kind !== 'poll') return undefined;
       const cp = e.message.data!.chatPoll as ChatPollView;
       return (id === null || e.message.id === id) && f(cp, e.message) ? { cp, m: e.message } : undefined;
     },
@@ -103,7 +103,7 @@ describe.skipIf(!dbUp)('a poll posted in the chat', () => {
     const closed = pollOf(host, id, cp => cp.closed),
       said = waitFor(
         host,
-        e => (e.type === 'message' && e.message.kind === 'system' ? e.message : undefined),
+        e => (e.type === 'message-added' && e.message.kind === 'system' ? e.message : undefined),
         'system message',
       );
     expect((await ask(a, 'poll:end', { id })).ok).toBe(true);

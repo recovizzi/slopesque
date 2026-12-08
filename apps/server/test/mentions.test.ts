@@ -10,7 +10,7 @@ let srv: Server;
 
 /** `from` sends `text` with `mentions`: the server's answer, and the message the other player received (when sent). */
 async function send(from: Player, to: Player, text: string, mentions: unknown) {
-  const got = nextEvent(to.s, 'message', e => e.message.text === text);
+  const got = nextEvent(to.s, 'message-added', e => e.message.text === text);
   const r = await ask(from.s, 'chat:send', { replyTo: null, text, mentions });
   return { r, message: r.ok ? (await got).message : null };
 }
@@ -39,7 +39,7 @@ describe.skipIf(!dbUp)('mentions', () => {
       { id: b.id, at: 197 },
     ]);
     expect(mentionsOf(quoted.message!.data)).toHaveLength(2);
-    const got = nextEvent(a.s, 'message', e => e.message.reply?.id === quoted.message!.id);
+    const got = nextEvent(a.s, 'message-added', e => e.message.reply?.id === quoted.message!.id);
     expect((await ask(b.s, 'chat:send', { text: 'moi ?', replyTo: quoted.message!.id, mentions: [] })).ok).toBe(true);
     const reply = (await got).message.reply!;
     expect(reply.text).toHaveLength(200);

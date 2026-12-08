@@ -4,7 +4,7 @@
 // at any time. Rule 4: every view a player gets carries his own view of the ratings (Proposals.ratingOf: the others'
 // average only once he rated), the CSV export alone every average (decision 11). Published, it is announced in the
 // chat by a line of its author (a message of kind `proposal`, its mentions notifying); deleted, the line goes too. The
-// room hears of it outside the numbered events (`proposal`, as `fx`), each player as he may see it.
+// room hears of it outside the numbered events (`proposal`, as `effect`), each player as he may see it.
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { Proposals } from '@slopesque/engines';
 import {
@@ -129,7 +129,7 @@ export class ProposalsService implements OnModuleInit {
       data: line.data,
     });
     await store.setLine(this.db, row.id, message.id);
-    this.events.emit(rt, { type: 'message', message });
+    this.events.emit(rt, { type: 'message-added', message });
     await this.emitCard(rt, 'added', row);
     return { id: row.id };
   }

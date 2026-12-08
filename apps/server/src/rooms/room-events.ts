@@ -23,7 +23,7 @@ export class RoomEvents {
     this.sockets.started?.to(roomChannel(rt.room.id)).emit('event', { ...e, seq: rt.seq });
   }
 
-  /** Outside the numbered events: the whole room gets the same message (`fx`, a proposition's removal). */
+  /** Outside the numbered events: the whole room gets the same message (`effect`, a proposition's removal). */
   send<K extends Unnumbered>(rt: RoomRt, channel: K, payload: Payload<K>) {
     this.sockets.started?.to(roomChannel(rt.room.id)).emit(channel, ...([payload] as Parameters<ServerEvents[K]>));
   }

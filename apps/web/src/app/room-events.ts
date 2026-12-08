@@ -15,7 +15,7 @@ const keepLook = (was: CardsView, next: CardsView): CardsView =>
 export function applyRoomEvent(room: RoomState, e: RoomEvent): RoomState {
   const messages = (list: MessageView[]): RoomState => ({ ...room, chat: { ...room.chat, messages: list } });
   switch (e.type) {
-    case 'message':
+    case 'message-added':
       return messages(
         room.chat.messages.some(m => m.id === e.message.id) ? room.chat.messages : [...room.chat.messages, e.message],
       );

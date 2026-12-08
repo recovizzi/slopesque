@@ -18,7 +18,7 @@ const isRemoved =
   (e: ProposalEvent): e is Extract<ProposalEvent, { type: 'removed' }> =>
     e.type === 'removed' && e.id === id;
 const lineEvent = (s: Parameters<typeof nextEvent>[0]) =>
-  nextEvent(s, 'message', e => e.message.kind === 'proposal').then(e => e.message);
+  nextEvent(s, 'message-added', e => e.message.kind === 'proposal').then(e => e.message);
 const unread = async (code: string, key: string, since: number) =>
   (await (
     await fetch(`${srv.URL}/api/unread`, {

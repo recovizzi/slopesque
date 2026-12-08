@@ -22,7 +22,7 @@ export interface ServerEvents {
   /** The console deleted the room. */
   'room-gone': (gone: { key: string }) => void;
   /** An effect to play at once, not kept (outside the numbered events). */
-  fx: (effect: EffectView) => void;
+  effect: (effect: EffectView) => void;
   /** The Propositions' live list, not kept either. */
   proposal: (event: ProposalEvent) => void;
 }

@@ -36,9 +36,9 @@ const ids = (list: readonly MessageView[]) => list.map(m => m.id);
 describe('the chat', () => {
   test('a message is added once (the same id again: nothing)', () => {
     const room = roomState({ chat: chat(msg(1)) });
-    const added = applyRoomEvent(room, { type: 'message', message: msg(2) });
+    const added = applyRoomEvent(room, { type: 'message-added', message: msg(2) });
     expect(ids(added.chat.messages)).toEqual([1, 2]);
-    expect(applyRoomEvent(added, { type: 'message', message: msg(2, { text: 'autre' }) }).chat.messages).toBe(
+    expect(applyRoomEvent(added, { type: 'message-added', message: msg(2, { text: 'autre' }) }).chat.messages).toBe(
       added.chat.messages,
     );
     expect(ids(room.chat.messages)).toEqual([1]);
