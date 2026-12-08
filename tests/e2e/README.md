@@ -6,7 +6,7 @@ développement (`pnpm services:up`). Tout se lance depuis la racine ou depuis ce
 
 | Commande | Ce qu'elle fait |
 |---|---|
-| `pnpm build && pnpm --filter @slopesque/e2e e2e` | les huit suites (`run.mjs`, `polls.mjs`, `proposals.mjs`, `cards.mjs`, `holdem.mjs`, `coinche.mjs`, `decks.mjs`, `draw.mjs`) ; captures dans `shots/` |
+| `pnpm build && pnpm --filter @slopesque/e2e e2e` | les huit suites (`run.mjs`, `polls.mjs`, `proposals.mjs`, `cards.mjs`, `holdem.mjs`, `coinche.mjs`, `decks.mjs`, `draw.mjs`) par `all.mjs` : l'une après l'autre, la suivante lancée même après un échec, puis le bilan (vérifications réussies et en échec de chaque suite, le total) ; le journal de chaque suite dans `.cache/e2e/<suite>.log`, les captures dans `shots/` ; `node all.mjs --suites run,polls` pour quelques-unes, `--bail` pour s'arrêter au premier échec |
 | `pnpm --filter @slopesque/e2e kit` | une capture par section de la page `?kit`, en clair et en sombre : `shots/kit/<section>-<light\|dark>.png` (aucun serveur) |
 | `node compare-shots.mjs <avant> <après>` | deux dossiers de captures comparés au pixel ; `--ignore <bruit>` |
 | `pnpm --filter @slopesque/e2e visual …` | la preuve visuelle d'un changement (plus bas) |
@@ -32,6 +32,7 @@ Les aides communes sont à la racine, pas dans le dossier d'une suite :
 
 | Fichier | Contenu |
 |---|---|
+| `suites.mjs` | `SUITES` (la liste des suites, dans l'ordre), `runSuite`, `tally` : lancer une suite et compter ses vérifications (`all.mjs`, `visual record`) |
 | `lib.mjs` | le seul import des suites : réexporte `wait.mjs`, `server.mjs`, `player.mjs` |
 | `wait.mjs` | `check`, `failures`, `until` (le temps réellement couru : un gel de l'hôte n'use pas l'attente) |
 | `server.mjs` | `startServer({ robotDelay })`, `stopServer`, `admin` (le serveur construit, ou la pile avec `E2E_STACK=1`) |
