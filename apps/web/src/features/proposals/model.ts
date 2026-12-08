@@ -62,7 +62,10 @@ export function ratingNote(r: ProposalRating): { lead: string; rest: string; ask
     return { lead: 'Ton envie ?', rest: r.count ? reviews(r.count) : 'sois le premier', asking: true };
   return {
     lead: `Toi : ${r.mine}/10`,
-    rest: r.others === null ? 'premier avis' : `les autres : ${fmt10(r.others)}/10 · ${reviews(r.othersCount ?? 0)}`,
+    rest:
+      r.othersAverage === null
+        ? 'premier avis'
+        : `les autres : ${fmt10(r.othersAverage)}/10 · ${reviews(r.othersCount ?? 0)}`,
     asking: false,
   };
 }

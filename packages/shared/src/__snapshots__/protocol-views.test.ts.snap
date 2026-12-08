@@ -515,8 +515,8 @@ export interface ProposalCardView {
     at: number;
     editedAt: number | null;
     title: string;
-    card: DocRootBlock[];
-    thumb: ProposalThumb | null;
+    cardBlocks: DocRootBlock[];
+    thumbnail: ProposalThumbnail | null;
     pictures: Record<string, DocPicture | null>;
     mentions: Mention[];
     rating: ProposalRating;
@@ -541,7 +541,7 @@ export interface ProposalExportRow {
     at: number;
     editedAt: number | null;
     text: string;
-    images: number;
+    imageCount: number;
     links: string[];
     count: number;
     average: number | null;
@@ -558,7 +558,7 @@ export interface ProposalMessageData {
 
 export type ProposalRating = Proposals.Rating;
 
-export interface ProposalThumb {
+export interface ProposalThumbnail {
     src: string;
     animated: boolean;
 }

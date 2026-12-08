@@ -7,7 +7,7 @@ import { applyEvent, firstPage, nextPage, rateLocal, setRating } from './list';
 const rating = (mine: number | null, count = 3): ProposalRating => ({
   count,
   mine,
-  others: mine === null ? null : 6,
+  othersAverage: mine === null ? null : 6,
   othersCount: mine === null ? null : count - 1,
 });
 const card = (id: number, mine: number | null = null): ProposalCardView => ({
@@ -16,8 +16,8 @@ const card = (id: number, mine: number | null = null): ProposalCardView => ({
   at: id * 1000,
   editedAt: null,
   title: `P${id}`,
-  card: [],
-  thumb: null,
+  cardBlocks: [],
+  thumbnail: null,
   pictures: {},
   mentions: [],
   rating: rating(mine),
@@ -81,7 +81,7 @@ test('the room’s count: the server’s, one more for a new one, one less for a
 test('my rating shows at once, the server’s answer brings the average', () => {
   const s = firstPage('date', page([card(1)], false));
   const local = rateLocal(s, 1, 7);
-  expect(local.items[0]!.rating).toMatchObject({ mine: 7, count: 4, others: null });
+  expect(local.items[0]!.rating).toMatchObject({ mine: 7, count: 4, othersAverage: null });
   expect(rateLocal(local, 1, 9).items[0]!.rating.count).toBe(4); // changing it does not count again
-  expect(setRating(local, 1, rating(7)).items[0]!.rating.others).toBe(6);
+  expect(setRating(local, 1, rating(7)).items[0]!.rating.othersAverage).toBe(6);
 });

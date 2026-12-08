@@ -6,29 +6,29 @@ const card = (id: number, at: number, rating: P.Rating): P.OrderedCard => ({ id,
 
 describe('ratingOf (rule 4)', () => {
   it('nobody rated: a count of 0 and nothing else', () => {
-    expect(P.ratingOf([], 'me')).toEqual({ count: 0, mine: null, others: null, othersCount: null });
+    expect(P.ratingOf([], 'me')).toEqual({ count: 0, mine: null, othersAverage: null, othersCount: null });
   });
   it("hides the others' average and number until I rated, the count stays", () => {
     const r = P.ratingOf([v('a', 8), v('b', 9)], 'me');
-    expect(r).toEqual({ count: 2, mine: null, others: null, othersCount: null });
+    expect(r).toEqual({ count: 2, mine: null, othersAverage: null, othersCount: null });
   });
   it('shows my rating and the average of the others once I rated', () => {
     expect(P.ratingOf([v('a', 8), v('b', 5), v('me', 3)], 'me')).toEqual({
       count: 3,
       mine: 3,
-      others: 6.5,
+      othersAverage: 6.5,
       othersCount: 2,
     });
   });
   it('my rating alone: no average of others, 0 others', () => {
-    expect(P.ratingOf([v('me', 0)], 'me')).toEqual({ count: 1, mine: 0, others: null, othersCount: 0 });
+    expect(P.ratingOf([v('me', 0)], 'me')).toEqual({ count: 1, mine: 0, othersAverage: null, othersCount: 0 });
   });
   it('the author is a player like another: hidden until he rated his own', () => {
-    expect(P.ratingOf([v('a', 7)], 'author')).toEqual({ count: 1, mine: null, others: null, othersCount: null });
+    expect(P.ratingOf([v('a', 7)], 'author')).toEqual({ count: 1, mine: null, othersAverage: null, othersCount: null });
     expect(P.ratingOf([v('a', 7), v('author', 9)], 'author')).toEqual({
       count: 2,
       mine: 9,
-      others: 7,
+      othersAverage: 7,
       othersCount: 1,
     });
   });
@@ -37,7 +37,11 @@ describe('ratingOf (rule 4)', () => {
     const before = P.ratingOf([...others, v('me', 2)], 'me');
     const after = P.ratingOf([...others, v('me', 10)], 'me');
     expect([before.mine, after.mine]).toEqual([2, 10]);
-    expect([after.others, after.othersCount, after.count]).toEqual([before.others, before.othersCount, before.count]);
+    expect([after.othersAverage, after.othersCount, after.count]).toEqual([
+      before.othersAverage,
+      before.othersCount,
+      before.count,
+    ]);
   });
 });
 
@@ -50,7 +54,7 @@ describe('averageOf', () => {
 });
 
 describe('orders', () => {
-  const none = (count: number): P.Rating => ({ count, mine: null, others: null, othersCount: null });
+  const none = (count: number): P.Rating => ({ count, mine: null, othersAverage: null, othersCount: null });
   const mine = (mineV: number, others: number[]): P.Rating =>
     P.ratingOf([...others.map((o, i) => v(`o${i}`, o)), v('me', mineV)], 'me');
 

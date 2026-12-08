@@ -22,7 +22,7 @@ const sql = () => srv.db;
 
 type Page = { items: ProposalCardView[]; more: boolean; total: number };
 /** What a player who has not rated sees: the count, nothing of the others. */
-const unrated = (count: number): ProposalRating => ({ count, mine: null, others: null, othersCount: null });
+const unrated = (count: number): ProposalRating => ({ count, mine: null, othersAverage: null, othersCount: null });
 const isRated =
   (id: number) =>
   (e: ProposalEvent): e is Extract<ProposalEvent, { type: 'rated' }> =>
@@ -50,8 +50,8 @@ describe.skipIf(!dbUp)('Propositions', () => {
     );
     const card = (await added).card;
     expect(card).toMatchObject({ id, author: a.id, editedAt: null, title: 'Des tapis de table', rating: unrated(0) });
-    expect(card.card).toEqual([p(t('Un tapis '), at(b.id, 'Hugo')), p(t('suite'))]);
-    expect(card.thumb).toEqual({ src: `${srv.URL}/media/${img.id}`, animated: false });
+    expect(card.cardBlocks).toEqual([p(t('Un tapis '), at(b.id, 'Hugo')), p(t('suite'))]);
+    expect(card.thumbnail).toEqual({ src: `${srv.URL}/media/${img.id}`, animated: false });
     expect(card.pictures).toEqual({}); // its first lines show no picture
     expect(card.mentions).toEqual([{ id: b.id, at: expect.any(Number), len: 5 }]);
     const full = await value<ProposalView>(b, 'proposal:get', { id });
@@ -128,7 +128,7 @@ describe.skipIf(!dbUp)('Propositions', () => {
     expect(await value(hugo, 'proposal:rate', { id, value: 8 })).toEqual({
       count: 1,
       mine: 8,
-      others: null,
+      othersAverage: null,
       othersCount: 0,
     });
     expect((await toLea).rating).toEqual(unrated(1));
@@ -139,24 +139,24 @@ describe.skipIf(!dbUp)('Propositions', () => {
     expect(await value(max, 'proposal:rate', { id, value: 4 })).toEqual({
       count: 2,
       mine: 4,
-      others: 8,
+      othersAverage: 8,
       othersCount: 1,
     });
-    expect((await toHugo).rating).toEqual({ count: 2, mine: 8, others: 4, othersCount: 1 });
+    expect((await toHugo).rating).toEqual({ count: 2, mine: 8, othersAverage: 4, othersCount: 1 });
     expect((await toLea2).rating).toEqual(unrated(2));
   });
 
   it('rule 4: the list and the full view, as each may see them', async () => {
     const { lea, hugo, max, id } = await sortie();
     const listOf = async (pl: typeof lea) =>
-      (await value<Page>(pl, 'proposal:list', { sort: 'date', after: null })).items.find(c => c.id === id)!.rating;
+      (await value<Page>(pl, 'proposal:list', { sort: 'date', offset: null })).items.find(c => c.id === id)!.rating;
     expect(await listOf(lea)).toEqual(unrated(2));
-    expect(await listOf(hugo)).toEqual({ count: 2, mine: 8, others: 4, othersCount: 1 });
+    expect(await listOf(hugo)).toEqual({ count: 2, mine: 8, othersAverage: 4, othersCount: 1 });
     expect((await value<ProposalView>(lea, 'proposal:get', { id })).rating).toEqual(unrated(2));
     expect((await value<ProposalView>(max, 'proposal:get', { id })).rating).toEqual({
       count: 2,
       mine: 4,
-      others: 8,
+      othersAverage: 8,
       othersCount: 1,
     });
   });
@@ -167,7 +167,7 @@ describe.skipIf(!dbUp)('Propositions', () => {
       edHugo = nextProposal(hugo.s, isCard('edited', id));
     expect(await value(lea, 'proposal:edit', { id, doc: doc('Une sortie', p(t('au cinéma, samedi'))) })).toBeNull();
     expect((await edLea).card.rating).toEqual(unrated(2));
-    expect((await edHugo).card.rating).toEqual({ count: 2, mine: 8, others: 4, othersCount: 1 });
+    expect((await edHugo).card.rating).toEqual({ count: 2, mine: 8, othersAverage: 4, othersCount: 1 });
   });
 
   it('rule 4: rating my own proposition shows the others’ 6; changing my mind is accepted; a bad value refused', async () => {
@@ -175,13 +175,13 @@ describe.skipIf(!dbUp)('Propositions', () => {
     expect(await value(lea, 'proposal:rate', { id, value: 9 })).toEqual({
       count: 3,
       mine: 9,
-      others: 6,
+      othersAverage: 6,
       othersCount: 2,
     });
     expect(await value(lea, 'proposal:rate', { id, value: 0 })).toEqual({
       count: 3,
       mine: 0,
-      others: 6,
+      othersAverage: 6,
       othersCount: 2,
     });
     expect(await refusal(lea, 'proposal:rate', { id, value: 11 })).toBe('Demande invalide.');
@@ -219,7 +219,7 @@ describe.skipIf(!dbUp)('Propositions', () => {
       at: expect.any(Number),
       editedAt: null,
       text: 'Voir ici',
-      images: 1,
+      imageCount: 1,
       links: ['https://a.fr'],
       count: 1,
       average: 6, // not rated by Léa: the exception (decision 11)
@@ -241,8 +241,8 @@ describe.skipIf(!dbUp)('Propositions', () => {
     await value(hugo, 'proposal:rate', { id: a, value: 8 });
     await value(hugo, 'proposal:rate', { id: b, value: 6 });
     await value(max, 'proposal:rate', { id: c, value: 9 });
-    const page = (pl: typeof lea, sort: 'date' | 'crowns', after: number | null) =>
-      value<Page>(pl, 'proposal:list', { sort, after });
+    const page = (pl: typeof lea, sort: 'date' | 'crowns', offset: number | null) =>
+      value<Page>(pl, 'proposal:list', { sort, offset });
     const first = await page(hugo, 'date', null);
     expect(first.items).toHaveLength(20);
     expect(first.more).toBe(true);

@@ -11,7 +11,7 @@ const row = (r: Partial<ProposalExportRow>): ProposalExportRow => ({
   at: Date.UTC(2026, 11, 6, 14, 2, 0),
   editedAt: null,
   text: 'Le feutre vert',
-  images: 0,
+  imageCount: 0,
   links: [],
   count: 4,
   average: 6.4,

@@ -16,7 +16,7 @@ export class ProposalsGateway {
 
   @SubscribeMessage('proposal:list')
   list(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'proposal:list', b, (v, rt, me) => this.proposals.list(rt, me.id, v.sort, v.after));
+    return this.intents.inRoom(s, 'proposal:list', b, (v, rt, me) => this.proposals.list(rt, me.id, v.sort, v.offset));
   }
 
   @SubscribeMessage('proposal:get')

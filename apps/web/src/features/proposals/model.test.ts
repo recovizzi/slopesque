@@ -10,7 +10,7 @@ const NOW = new Date(2026, 11, 6, 15, 0, 0).getTime();
 const rating = (r: Partial<ProposalRating>): ProposalRating => ({
   count: 0,
   mine: null,
-  others: null,
+  othersAverage: null,
   othersCount: null,
   ...r,
 });
@@ -42,9 +42,9 @@ test('before my rating: how many gave theirs, never an average', () => {
 });
 
 test('after my rating: mine and the others’ average and count', () => {
-  const n = ratingNote(rating({ count: 6, mine: 7, others: 6.4, othersCount: 5 }));
+  const n = ratingNote(rating({ count: 6, mine: 7, othersAverage: 6.4, othersCount: 5 }));
   expect(n).toEqual({ lead: 'Toi : 7/10', rest: 'les autres : 6,4/10 · 5 avis', asking: false });
-  expect(ratingNote(rating({ count: 1, mine: 0, others: null, othersCount: 0 })).rest).toBe('premier avis');
+  expect(ratingNote(rating({ count: 1, mine: 0, othersAverage: null, othersCount: 0 })).rest).toBe('premier avis');
   expect(fmt10(8)).toBe('8');
 });
 

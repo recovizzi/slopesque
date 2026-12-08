@@ -15,7 +15,7 @@ import {
   type ProposalCardView,
   type ProposalExportRow,
   type ProposalMessageData,
-  type ProposalThumb,
+  type ProposalThumbnail,
   type ProposalView,
   type RichDoc,
 } from '@slopesque/shared';
@@ -45,7 +45,7 @@ function picturesOf(doc: RichDoc, stored: ReadonlyMap<string, MediaRow>, shown: 
 
 /** The card's thumbnail: its first media's picture (a GIF: its provider's link, moving), null when none or gone — as
  *  the chat's card (the web's thumbOf). */
-function thumbOf(doc: RichDoc, pictures: Record<string, DocPicture | null>): ProposalThumb | null {
+function thumbOf(doc: RichDoc, pictures: Record<string, DocPicture | null>): ProposalThumbnail | null {
   const m = docMedia(doc)[0];
   if (!m) return null;
   if (m.kind === 'gif') return m.gif ? { src: m.gif.url, animated: true } : null;
@@ -69,8 +69,8 @@ export function cardView(
     at: row.createdAt.getTime(),
     editedAt: row.editedAt?.getTime() ?? null,
     title: row.title,
-    card,
-    thumb: thumbOf(doc, picturesOf(doc, stored, shown)),
+    cardBlocks: card,
+    thumbnail: thumbOf(doc, picturesOf(doc, stored, shown)),
     pictures: picturesOf({ ...doc, content: card }, stored, shown),
     mentions: mentionsOf(row.data),
     rating,
@@ -99,7 +99,7 @@ export function exportRow(row: ProposalRow, values: readonly Proposals.RatingVal
     at: row.createdAt.getTime(),
     editedAt: row.editedAt?.getTime() ?? null,
     text: docText({ ...doc, title: '' }).text,
-    images: docMedia(doc).length,
+    imageCount: docMedia(doc).length,
     links: docLinks(doc),
     count: values.length,
     average: Proposals.averageOf(values),

@@ -12,24 +12,24 @@ export interface RatingValue {
 }
 
 /** What a player may see of a proposition's ratings. `count` (everyone's, mine included) is always sent; the rest
- *  only once `me` rated it: `mine` (null: not yet), `others` the average of the other players' values (null: not
+ *  only once `me` rated it: `mine` (null: not yet), `othersAverage` the average of the other players' values (null: not
  *  rated by me, or nobody else did) and `othersCount` their number (null: not rated by me; 0: I am the only one). */
 export interface Rating {
   count: number;
   mine: number | null;
-  others: number | null;
+  othersAverage: number | null;
   othersCount: number | null;
 }
 
 /** The ratings of a proposition as `me` may see them (rule 4: nothing of the others' values before my own rating). */
 export function ratingOf(values: ReadonlyArray<RatingValue>, me: string): Rating {
   const mine = values.find(v => v.who === me)?.value ?? null;
-  if (mine === null) return { count: values.length, mine: null, others: null, othersCount: null };
+  if (mine === null) return { count: values.length, mine: null, othersAverage: null, othersCount: null };
   const others = values.filter(v => v.who !== me);
   return {
     count: values.length,
     mine,
-    others: others.length ? sum(others) / others.length : null,
+    othersAverage: others.length ? sum(others) / others.length : null,
     othersCount: others.length,
   };
 }
@@ -55,7 +55,7 @@ export const dateOrder = <T extends OrderedCard>(cards: readonly T[]): T[] =>
 /** The average of every rating, the card's rater included: only known to one who rated (the others' sum is whole
  *  numbers, so it is rebuilt exactly from their average). */
 function allAverage(r: Rating): number {
-  const others = r.others === null ? 0 : Math.round(r.others * (r.othersCount ?? 0));
+  const others = r.othersAverage === null ? 0 : Math.round(r.othersAverage * (r.othersCount ?? 0));
   return (others + (r.mine ?? 0)) / (r.count || 1);
 }
 

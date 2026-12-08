@@ -17,11 +17,11 @@ const mine: ProposalCardView = {
   at: NOW - 4 * 60_000,
   editedAt: null,
   title: 'Des tapis',
-  card: [],
-  thumb: null,
+  cardBlocks: [],
+  thumbnail: null,
   pictures: {},
   mentions: [],
-  rating: { count: 0, mine: null, others: null, othersCount: null },
+  rating: { count: 0, mine: null, othersAverage: null, othersCount: null },
 };
 const paragraph = (text: string) => ({
   type: 'paragraph' as const,

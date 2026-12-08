@@ -22,7 +22,7 @@ export function Rating({ title, rating, onRate, size, offline, className }: Prop
       <CrownRating
         size={size}
         value={rating.mine}
-        others={rating.others}
+        others={rating.othersAverage}
         label={crownsLabel(title)}
         onChange={onRate}
         disabled={offline}

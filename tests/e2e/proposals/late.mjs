@@ -52,7 +52,7 @@ export async function tooLate({ G, key }) {
 
   // the server itself refuses, whatever the panel shows
   const lea = await connectAs(G, key);
-  const list = await lea.emitWithAck('proposal:list', { sort: 'date', after: null });
+  const list = await lea.emitWithAck('proposal:list', { sort: 'date', offset: null });
   const id = list.value.items.find(i => i.title === P2V2).id;
   const open = await lea.emitWithAck('proposal:start-edit', { id });
   check(
