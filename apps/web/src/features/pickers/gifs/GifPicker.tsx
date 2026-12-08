@@ -7,7 +7,16 @@ import { useEffect, useRef, useState } from 'react';
 import { ServerGifs, toggleGifFavorite } from './server-gifs';
 import { useStore } from '../../../app/store';
 import { Floating, Pressable, ScrollArea, Tabs, TextInput } from '../../../design';
-import { gifColumns, gifCredit, gifStatus, SEARCH_DELAY, type Gif, type GifSource, type GifTab } from './model';
+import {
+  gifColumns,
+  gifCredit,
+  gifStatus,
+  pushRecentGif,
+  SEARCH_DELAY,
+  type Gif,
+  type GifSource,
+  type GifTab,
+} from './model';
 import { GifStar } from './GifStar';
 import { useGifFeed } from './useGifFeed';
 
@@ -101,6 +110,9 @@ export function GifPicker({ anchor, onPick, onClose, source: given }: GifPickerP
                   g={g}
                   favorite={stars.has(g.id)}
                   onSend={() => {
+                    // kept in « Récents » here, whichever host takes it (the chat, a poll, a document)
+                    const st = useStore.getState();
+                    st.setDevice({ gifRecent: pushRecentGif(st.device.gifRecent, g) });
                     onPick(g);
                     onClose();
                   }}

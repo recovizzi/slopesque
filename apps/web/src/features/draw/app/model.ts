@@ -1,11 +1,11 @@
 // Dessin's words and small computations (openspec add-draw-app, « Accueil et projets », « Nouveau projet ») — pure,
 // tested (model.test.ts): a project card's lines, the home's count, the size line of the creation window, the names of new projects and of their copies, a download's file name.
 import { containImage, formatSize, type AnimLimits, type FormatKey, type Size } from '@slopesque/draw';
+import { formatBytes } from '../../../lib/bytes';
 import { DAY_MS, MAX_PROJECTS, SOON_DAYS, daysLeft, type ProjectMeta } from './storage';
 
 const MINUTE = 60_000,
   HOUR = 60 * MINUTE;
-const MB = 1024 * 1024;
 
 /** « ouvert à l'instant », « ouvert il y a 5 min », « ouvert il y a 2 h », « ouvert il y a 3 j ». */
 export function openedAgo(openedAt: number, now: number) {
@@ -24,18 +24,11 @@ export function deletion(p: Pick<ProjectMeta, 'openedAt'>, now: number) {
   return { text: `supprimé dans ${days} j`, soon: days < SOON_DAYS };
 }
 
-/** « 240 Ko », « 1,4 Mo », « 18 Mo ». */
-export function weight(bytes: number) {
-  if (bytes < MB) return `${Math.max(1, Math.round(bytes / 1024))} Ko`;
-  const mb = bytes / MB;
-  return `${mb.toLocaleString('fr-FR', { maximumFractionDigits: mb < 10 ? 1 : 0 })} Mo`;
-}
-
 /** The home's count and the space the projects take: « 4/10 · 18 Mo sur cet appareil » (in memory: the count alone). */
 export function countLine(projects: readonly (ProjectMeta & { thumb: Blob | null })[], memory: boolean) {
   const count = `${projects.length}/${MAX_PROJECTS}`;
   if (memory || !projects.length) return count;
-  return `${count} · ${weight(projects.reduce((n, p) => n + p.bytes + (p.thumb?.size ?? 0), 0))} sur cet appareil`;
+  return `${count} · ${formatBytes(projects.reduce((n, p) => n + p.bytes + (p.thumb?.size ?? 0), 0))} sur cet appareil`;
 }
 
 const times = (s: Size) => `${s.width} × ${s.height}`;

@@ -85,12 +85,6 @@ export function keptSize(w: number, h: number, side: number) {
   const k = Math.min(1, side / Math.max(w, h, 1));
   return { w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)) };
 }
-/** « 76 Ko », « 1,4 Mo ». */
-export function weight(bytes: number) {
-  if (bytes < 1000 * 1000) return `${Math.max(1, Math.round(bytes / 1000))} Ko`;
-  return `${(bytes / 1000 / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Mo`;
-}
-
 // ------------------------------------------------------------------ the review list
 /** A file in the review list: as it was read, what it becomes, its name (an emoji), sent too (a sticker). */
 export interface Pending extends Picked {

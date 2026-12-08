@@ -20,7 +20,7 @@ import { EmojiPicker } from '../../pickers/emoji/EmojiPicker';
 import { pickerOpen } from '../../pickers/emoji/picker';
 import { onChatInsert } from '../insert';
 import { GifPicker } from '../../pickers/gifs/GifPicker';
-import { pushRecentGif, type Gif } from '../../pickers/gifs/model';
+import type { Gif } from '../../pickers/gifs/model';
 import { editableIds } from '../model';
 import { AttachBar, EditBar, ReplyBar } from './Bars';
 import { PlusMenu } from './PlusMenu';
@@ -117,8 +117,6 @@ export function Composer(props: ComposerProps) {
   useEffect(() => onChatInsert(t => insert(t)), []);
 
   const chooseGif = (g: Gif) => {
-    const st = useStore.getState();
-    st.setDevice({ gifRecent: pushRecentGif(st.device.gifRecent, g) });
     files.attachIt({ kind: 'gif', gif: g });
   };
   const members = new Map(roomMembers.map(m => [m.id, m]));

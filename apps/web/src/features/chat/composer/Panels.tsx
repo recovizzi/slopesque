@@ -17,7 +17,7 @@ import {
   TextInput,
 } from '../../../design';
 import { openLibrary } from '../../stickers/open';
-import { fmtSize } from '../model';
+import { formatBytes } from '../../../lib/bytes';
 import type { Attachments } from './useAttachments';
 import { useRoomStickers } from '../../../app/session';
 
@@ -68,7 +68,7 @@ function UploadPanel({ files }: { files: Attachments }) {
       aside={
         <>
           <small className="upload-size">
-            {fmtSize(p.file.size)}
+            {formatBytes(p.file.size)}
             {p.w ? ` · ${p.w} × ${p.h}` : ''}
           </small>
           <IconButton icon="close" label="Annuler" size="sm" onClick={files.cancelPick} />

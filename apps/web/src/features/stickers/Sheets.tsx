@@ -6,9 +6,9 @@ import type { FormEvent } from 'react';
 import type { EmojiView, MemberView, StickerView } from '@slopesque/shared';
 import { Button, Field, IconButton, InputGroup, RichText, TextInput } from '../../design';
 import { EMOJI_NAME } from '@slopesque/shared/syntax';
+import { formatBytes } from '../../lib/bytes';
 import { insertEmoji, sendEmoji, sendSticker } from './actions';
 import { Who, type ConfirmAsked } from './Confirms';
-import { weight } from './model';
 
 interface SheetProps {
   members: readonly MemberView[];
@@ -21,7 +21,7 @@ interface SheetProps {
 
 const Facts = ({ it }: { it: StickerView | EmojiView }) => (
   <p className="lib-facts">
-    {it.w} × {it.h} · {weight(it.bytes)}
+    {it.w} × {it.h} · {formatBytes(it.bytes)}
     {it.animated ? ' · animé' : ''}
   </p>
 );

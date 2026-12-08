@@ -75,10 +75,6 @@ export function quoteParts(q: Quoted): QuotePart[] {
 /** The quoted message whole (the bubble over a reply's quote): a picture's message as in a quote, a text as is. */
 export const fullQuoteParts = (q: Quoted) => (PICTURES.includes(q.kind) ? quoteParts(q) : [said(q.text)]);
 
-/** A file's size, in French units. */
-export const fmtSize = (n: number) =>
-  n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} Ko` : `${(n / 1024 / 1024).toFixed(1).replace('.', ',')} Mo`;
-
 /** A CSS `url()` of an address (a preview's picture): quoted, its quotes and backslashes escaped. */
 export const cssUrl = (s: string) =>
   `url("${s.replace(/["\\\n\r]/g, c => `\\${c === '\n' ? 'a ' : c === '\r' ? 'd ' : c}`)}")`;

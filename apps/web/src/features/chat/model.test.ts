@@ -3,7 +3,6 @@ import { describe, expect, test } from 'vitest';
 import {
   cssUrl,
   editableIds,
-  fmtSize,
   freshCount,
   fullQuoteParts,
   inScope,
@@ -136,12 +135,6 @@ describe('quotes', () => {
 });
 
 describe('formats', () => {
-  test('sizes in Ko and Mo', () => {
-    expect(fmtSize(10)).toBe('1 Ko');
-    expect(fmtSize(300 * 1024)).toBe('300 Ko');
-    expect(fmtSize(2.5 * 1024 * 1024)).toBe('2,5 Mo');
-  });
-
   test('a picture in a CSS url(): quoted, never closed early', () => {
     expect(cssUrl('https://i.test/a.jpg')).toBe('url("https://i.test/a.jpg")');
     expect(cssUrl('https://i.test/a").jpg')).toBe('url("https://i.test/a\\").jpg")');
