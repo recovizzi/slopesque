@@ -8,7 +8,7 @@ import { useMemo } from 'react';
 import { Holdem as H } from '@slopesque/engines';
 import { cls } from '../../../design';
 import { useKeyed } from '../Hand';
-import type { JoinSeats, Late, TableActions, WhoOf } from '../model';
+import { plural, type JoinSeats, type Late, type TableActions, type WhoOf } from '../model';
 import { CardTable } from '../CardTable';
 import { TableHead } from '../TableHead';
 import { HOLDEM_LEAVE, HoldemMe, HoldemWatch } from './HoldemMe';
@@ -108,7 +108,7 @@ export function HoldemTable({ g, me, host, who, late, seats, fresh, pay, act }: 
 
 /** The header's line: the game over, or whose turn, the hand and the blinds (when they go up, on hover). */
 function Info({ g, me, name }: { g: G; me: string; name: (s: string) => string }) {
-  if (g.over) return `Partie terminée · ${g.hand} main${g.hand > 1 ? 's' : ''}`;
+  if (g.over) return `Partie terminée · ${plural(g.hand, 'main')}`;
   const b = blinds(g);
   return (
     <>

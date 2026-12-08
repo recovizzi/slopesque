@@ -7,7 +7,8 @@ import { CardBack } from '../faces';
 import { TableCard } from '../TablePieces';
 import { Chips } from './Chips';
 import { HoldemCard } from './HoldemCard';
-import { boardBest, fmt, potName, potState, sidePots } from './model';
+import { fmt } from '../model';
+import { boardBest, potName, potState, sidePots } from './model';
 
 type G = H.Holdem;
 

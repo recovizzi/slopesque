@@ -5,7 +5,7 @@ import { memo } from 'react';
 import { Tarot as TA } from '@slopesque/engines';
 import { CARD_DIRECTIONS } from '@slopesque/shared';
 import { cls } from '../../../design';
-import { lateOf, seatsAround, type Late, type Seated, type SeatLate, type WhoOf } from '../model';
+import { lateOf, plural, seatsAround, type Late, type Seated, type SeatLate, type WhoOf } from '../model';
 import { SeatPill, Seats, TableBadge } from '../SeatPill';
 import { bidName } from './model';
 
@@ -99,7 +99,9 @@ const TarotSeat = memo(function TarotSeat(props: TarotSeatProps) {
         <TableBadge
           kind="tricks"
           title={showTricks ? 'Survoler pour voir ses plis' : "Plis cachés : l'hôte a désactivé leur consultation"}
-        >{`${won} pli${won > 1 ? 's' : ''}`}</TableBadge>
+        >
+          {plural(won, 'pli')}
+        </TableBadge>
       )}
     </>
   );

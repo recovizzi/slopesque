@@ -8,7 +8,7 @@ import { ChipSvg } from './Chips';
 import { HoldemCard } from './HoldemCard';
 import { PositionMark } from './HoldemSeats';
 import { CHIP_LOOK } from './chips';
-import { fmt } from './model';
+import { fmt } from '../model';
 
 /** A row of cards, by their ids (« S14 H13 »). */
 const Row = ({ ids }: { ids: string }) => (

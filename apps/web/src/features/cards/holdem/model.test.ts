@@ -15,7 +15,8 @@ import {
   presetChips,
   sizes,
 } from './chips';
-import { fmt, holding, placeName, waitWhy } from './model';
+import { fmt } from '../model';
+import { holding, placeName, waitWhy } from './model';
 
 const cs = (ids: string) => ids.split(' ').map(H.card);
 /** Three seats a b c, 1 000 chips, blinds 10 / 20: the button is c, a and b post the blinds, c speaks first. */

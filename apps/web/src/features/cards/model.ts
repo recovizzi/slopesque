@@ -155,7 +155,7 @@ export function joinWhy(s: JoinSeats, over: boolean, { round, points }: JoinWord
     : s.mine
       ? `Personne ne s'est assis à ta place depuis que tu l'as quittée : reprends-la, tu joues sa main ${when}.`
       : s.free
-        ? `${s.free} place${s.free > 1 ? 's' : ''} sur ${s.total} ${s.free > 1 ? 'sont jouées' : 'est jouée'} par un robot : prends-en une, tu joues sa main ${when} et ${points} deviennent les tiens.`
+        ? `${plural(s.free, 'place')} sur ${s.total} ${s.free > 1 ? 'sont jouées' : 'est jouée'} par un robot : prends-en une, tu joues sa main ${when} et ${points} deviennent les tiens.`
         : `Les ${s.total} places sont prises par des joueurs : attends une place, tu t'assiéras à une prochaine ${round}.`;
 }
 
@@ -208,8 +208,12 @@ export const handAngle = (i: number, n: number, step: number) => ((i - (n - 1) /
 export const trickClosed = (g: { trick: readonly unknown[]; lastTrick: readonly unknown[] }, showLast: boolean) =>
   !g.trick.length && g.lastTrick.length > 0 && showLast;
 
+/** « s » after a count from 2 (« annexe » → « annexes »). */
+export const pluralS = (n: number) => (n > 1 ? 's' : '');
 /** « 1 joueur », « 2 joueurs »: a count and its word, in the plural from 2. */
-export const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
+export const plural = (n: number, word: string) => `${n} ${word}${pluralS(n)}`;
+/** An amount: « 1 000 ». */
+export const fmt = (n: number) => n.toLocaleString('fr-FR');
 
 /** Before the first deal: the game and its number of seats, from the host's settings. */
 export function preDealTitle(game: CardGameKey, settings: CardsView['settings']) {

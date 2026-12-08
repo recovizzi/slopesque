@@ -10,6 +10,7 @@ import {
   lateOf,
   paidWho,
   plural,
+  pluralS,
   waitNote,
   preDealTitle,
   ROBOT_COLOR,
@@ -215,6 +216,9 @@ describe('the fan', () => {
 test('plural', () => {
   expect(plural(1, 'joueur')).toBe('1 joueur');
   expect(plural(3, 'place')).toBe('3 places');
+  expect(plural(0, 'pli')).toBe('0 pli');
+  expect(`annexe${pluralS(2)}`).toBe('annexes');
+  expect(pluralS(1)).toBe('');
 });
 
 test('preDealTitle: the game and its seats', () => {

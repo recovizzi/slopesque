@@ -2,13 +2,11 @@
 // the table (its header, under the middle, the pot, my hint), the hand's end, the watcher's way in. The chips and the
 // betting: chips.ts. The rules of the game: engines' Holdem.
 import { Holdem as H } from '@slopesque/engines';
-import { joinLabel, type JoinSeats } from '../model';
+import { fmt, joinLabel, plural, pluralS, type JoinSeats } from '../model';
 
 type G = H.Holdem;
 type C = H.HCard;
 
-/** An amount: « 1 000 ». */
-export const fmt = (n: number) => n.toLocaleString('fr-FR');
 const STREETS: Record<H.Street, string> = {
   preflop: 'Avant le flop',
   flop: 'Flop',
@@ -28,8 +26,6 @@ const ACTS: Record<H.Act, string> = {
 };
 /** A place: « 1re », « 2e »… */
 export const placeName = (p: number) => (p === 1 ? '1re' : `${p}e`);
-/** « s » after more than one. */
-export const plural = (n: number) => (n > 1 ? 's' : '');
 export const sum = (vs: number[]) => vs.reduce((x, y) => x + y, 0);
 
 /** What I hold, in words: before the flop « As et Roi, assortis » / « Paire de 8 », then the best hand. */
@@ -135,7 +131,7 @@ export function blinds(g: G) {
   const left = g.settings.every ? g.settings.every - ((g.hand - 1) % g.settings.every) : 0;
   return {
     text: `blindes ${fmt(g.sb)} / ${fmt(g.bb)}${left === 1 ? ' (dernière main)' : ''}`,
-    title: `Blindes ${fmt(g.sb)} / ${fmt(g.bb)}${left ? ` : elles montent dans ${left} main${plural(left)}` : ' (fixes)'}`,
+    title: `Blindes ${fmt(g.sb)} / ${fmt(g.bb)}${left ? ` : elles montent dans ${plural(left, 'main')}` : ' (fixes)'}`,
   };
 }
 
@@ -173,7 +169,7 @@ export function potState(g: G, pay: boolean) {
   return { chips, total: pay ? chips : H.pot(g), side };
 }
 /** « dont 2 pots annexes ». */
-export const sidePots = (n: number) => `dont ${n} pot${plural(n)} annexe${plural(n)}`;
+export const sidePots = (n: number) => `dont ${plural(n, 'pot')} annexe${pluralS(n)}`;
 
 /** A pot's name when there are several: the main one, a side one (numbered from 2 side pots). */
 export const potName = (side: number, pots: number) =>
@@ -201,7 +197,7 @@ export function joinText(s: JoinSeats) {
   const why = s.mine
     ? "Personne ne s'est assis à ta place depuis que tu l'as quittée : reprends-la avec ses jetons."
     : s.free
-      ? `${s.free} place${plural(s.free)} en jeu ${s.free > 1 ? 'sont jouées' : 'est jouée'} par un robot : prends-en une, avec ses jetons ; ta place à la fin de la partie te donne des points.`
+      ? `${plural(s.free, 'place')} en jeu ${s.free > 1 ? 'sont jouées' : 'est jouée'} par un robot : prends-en une, avec ses jetons ; ta place à la fin de la partie te donne des points.`
       : 'Toutes les places en jeu sont prises par des joueurs.';
   return { label: joinLabel(s), why };
 }

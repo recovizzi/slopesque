@@ -1,8 +1,8 @@
 // The Texas Hold'em's chips and betting in numbers (no DOM): the chips' looks and piles, the chips I click, the sizes
 // of a raise, what my clicked chips make, the call and all-in buttons. The rules of the game: engines' Holdem.
 import { Holdem as H } from '@slopesque/engines';
-import type { ChipTone } from '../model';
-import { fmt, plural, sum } from './model';
+import { fmt, plural, type ChipTone } from '../model';
+import { sum } from './model';
 
 type G = H.Holdem;
 
@@ -25,7 +25,7 @@ export const chipLabel = (v: number) => (v >= 1000 ? `${v / 1000}k` : String(v))
 export const pileOf = (v: number, n: number, max: number) => ({
   shown: Math.min(n, max),
   more: n > max ? `×${n}` : null,
-  title: `${n} jeton${plural(n)} de ${fmt(v)}`,
+  title: `${plural(n, 'jeton')} de ${fmt(v)}`,
 });
 /** The chips clicked, as they were (four 25 stay four red chips), from the biggest. */
 export const grouped = (vs: number[]): [number, number][] =>

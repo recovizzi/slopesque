@@ -5,7 +5,8 @@ import { Holdem as H } from '@slopesque/engines';
 import { Fragment } from 'react';
 import { Announce } from '../../../design';
 import { HoldemCard } from './HoldemCard';
-import { fmt, handTitle, handWho, placeName } from './model';
+import { fmt } from '../model';
+import { handTitle, handWho, placeName } from './model';
 
 export const LevelAnnounce = ({ sb, bb }: { sb: number; bb: number }) => (
   <Announce className="take" kicker="Nouveau niveau" highlight={`${fmt(sb)} / ${fmt(bb)}`}>

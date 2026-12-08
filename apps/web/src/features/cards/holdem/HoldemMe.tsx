@@ -4,12 +4,12 @@
 // Watching: take a seat (mine back, a robot's). Leaving the table: in its header (HOLDEM_LEAVE, its tooltip).
 import { Holdem as H } from '@slopesque/engines';
 import { Button, cls, cssVars, Pressable } from '../../../design';
-import type { JoinSeats, Seated, TableActions } from '../model';
+import { fmt, type JoinSeats, type Seated, type TableActions } from '../model';
 import { JoinBar } from '../TablePieces';
 import { BankCrown, ChipPile } from './Chips';
 import { HoleCards, Position, Won } from './HoldemSeats';
 import { addChip, allinApart, callLabel, pendingMove, presetChips, sizes } from './chips';
-import { bank, fmt, handShown, holding, holeLooks, joinText, sum, waitWhy } from './model';
+import { bank, handShown, holding, holeLooks, joinText, sum, waitWhy } from './model';
 
 type G = H.Holdem;
 
