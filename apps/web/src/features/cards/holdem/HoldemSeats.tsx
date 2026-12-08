@@ -9,7 +9,7 @@ import { Badge, cls, cssVars } from '../../../design';
 import { lateOf, sameProps, seatsAround, type Late, type Seated, type SeatLate, type WhoOf } from '../model';
 import { CardBack } from '../faces';
 import { SeatPill, Seats, TableBadge } from '../SeatPill';
-import { Chips, Crown, HoldemCard, PileIcon } from './Chips';
+import { BankCrown, Chips, HoldemCard, PileIcon } from './Chips';
 import { fmt, grouped, placeName, seatLook, sum, type HoleLook, type SeatLook } from './model';
 
 interface HoldemSeatsProps {
@@ -62,7 +62,7 @@ const HoldemSeat = memo(function HoldemSeat(props: HoldemSeatProps) {
         p={{ name, color, hue, bot, photo }}
         className={cls('hd-seat', turn && 'is-turn', (folded || out) && 'is-out', won > 0 && 'is-winner')}
         data-seat={id}
-        mark={crown && <Crown />}
+        mark={crown && <BankCrown />}
         sub={
           out ? (
             <span className="seat-state">{`éliminé · ${placeName(place)}`}</span>

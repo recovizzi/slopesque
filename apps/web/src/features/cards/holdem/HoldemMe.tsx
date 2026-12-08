@@ -6,7 +6,7 @@ import { Holdem as H } from '@slopesque/engines';
 import { Button, cls, cssVars, Pressable } from '../../../design';
 import type { JoinSeats, Seated, TableActions } from '../model';
 import { WatchBar } from '../TablePieces';
-import { ChipPile, Crown } from './Chips';
+import { BankCrown, ChipPile } from './Chips';
 import { HoleCards, Position, Won } from './HoldemSeats';
 import {
   addChip,
@@ -58,7 +58,7 @@ export function HoldemMe({ g, me, p, crown, pay, fresh, pending, setPending, act
         style={cssVars({ c: p.color })}
       >
         <div className="hd-hole">
-          {crown && <Crown />}
+          {crown && <BankCrown />}
           {g.inHand.includes(me) && !folded ? (
             <HoleCards seat={me} holes={holeLooks(g, me, pay, fresh)} big />
           ) : (

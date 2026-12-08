@@ -3,7 +3,7 @@
 // the crown of the biggest bank, a card. Their look: the table's chips.css, holdem.css.
 import { memo } from 'react';
 import { Holdem as H } from '@slopesque/engines';
-import { cls, cssVars } from '../../../design';
+import { cls, Crown, cssVars } from '../../../design';
 import { ChipFace } from '../Chip';
 import { PlayingCard } from '../faces';
 import { chipLabel, chipLook, pileOf } from './model';
@@ -67,12 +67,8 @@ export const PileIcon = () => (
   </svg>
 );
 
-/** The crown of the biggest bank. */
-export const Crown = () => (
-  <span className="seat-crown" role="img" aria-label="La plus grosse banque" title="La plus grosse banque">
-    👑
-  </span>
-);
+/** The crown of the biggest bank: design's, its emoji on the seat's corner. */
+export const BankCrown = () => <Crown glyph="emoji" label="La plus grosse banque" className="seat-crown" />;
 
 /** A card of the Hold'em (52 cards, the Ace high). */
 export const HoldemCard = memo(

@@ -3,7 +3,7 @@
 // running; the crown of the Hold'em's biggest bank; the roles' badges. Static data: nothing is dealt.
 import { hueColor } from '@slopesque/engines';
 import type { ReactNode } from 'react';
-import { Crown } from '../../../features/cards/holdem/Chips';
+import { BankCrown } from '../../../features/cards/holdem/Chips';
 import { ROBOT_COLOR, type Seated } from '../../../features/cards/model';
 import { CardBack } from '../../../features/cards/faces';
 import { KickButton, SeatPill, Seats, TableBadge } from '../../../features/cards/SeatPill';
@@ -46,7 +46,7 @@ export default function SeatsDemo() {
         <Seats n={2}>
           <SeatPill
             p={player('Max', 280)}
-            mark={<Crown />}
+            mark={<BankCrown />}
             sub={<TableBadge kind="vice">Vice-président</TableBadge>}
             extra={<KickButton late={{ secs: 52, vote: true }} onKick={none} />}
           />

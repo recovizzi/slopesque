@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { Tarot as TA } from '@slopesque/engines';
 import type { CardsView } from '@slopesque/shared';
 import { CardTable } from './CardTable';
+import { BankCrown } from './holdem/Chips';
 import { PreDeal } from './PreDeal';
 import { KickButton, SeatLabel, SeatPill, TableBadge } from './SeatPill';
 import { TableHead } from './TableHead';
@@ -199,6 +200,11 @@ describe('the table: its header, its pills, a name in the results', () => {
     );
     expect(html(<CardTable head={null} seats={null} pile={null} line="" me={null} />)).toContain(
       '<p class="cg-pile-text"></p>',
+    );
+  });
+  test("the Hold'em's biggest bank: design's crown, its emoji, on the seat's corner", () => {
+    expect(html(<BankCrown />)).toBe(
+      '<span class="crown emoji seat-crown" role="img" aria-label="La plus grosse banque" title="La plus grosse banque">👑</span>',
     );
   });
   test("a pill: a custom Badge in the table's colours", () => {
