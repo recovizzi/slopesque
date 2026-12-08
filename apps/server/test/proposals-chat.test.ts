@@ -70,8 +70,14 @@ describe.skipIf(!dbUp)('Propositions: the chat line, the window, the images, the
       ],
     });
     expect([max, ines, tom, lea].map(x => mentionsMe(line, x.id))).toEqual([true, true, false, false]);
-    expect(await unread(max.code, key, since)).toEqual({ ok: true, value: { count: 1, mentionCount: 1, inGame: false } });
-    expect(await unread(tom.code, key, since)).toEqual({ ok: true, value: { count: 1, mentionCount: 0, inGame: false } });
+    expect(await unread(max.code, key, since)).toEqual({
+      ok: true,
+      value: { count: 1, mentionCount: 1, inGame: false },
+    });
+    expect(await unread(tom.code, key, since)).toEqual({
+      ok: true,
+      value: { count: 1, mentionCount: 0, inGame: false },
+    });
     // never edited, never quoted; its reactions as any message's
     expect(await refusal(lea, 'chat:edit', { id: line.id, text: 'x', mentions: [], removeMedia: false })).toBe(
       'Ce message ne peut pas être modifié.',
