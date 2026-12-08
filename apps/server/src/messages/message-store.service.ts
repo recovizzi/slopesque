@@ -1,9 +1,8 @@
 // The chat of a room (openspec: chat-activity, data-retention): messages kept 30 days, read by pages of 100 going up;
 // a reply carries its quote (or says the quoted message is gone); reactions toggle.
-import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { and, desc, eq, gt, lt, lte, sql } from 'drizzle-orm';
 import {
-  HOUR,
   LONGEST_EDIT,
   LIMITS,
   RETENTION,
@@ -45,9 +44,8 @@ export interface SendOptions {
 }
 
 @Injectable()
-export class MessageStore implements OnModuleInit, OnModuleDestroy {
+export class MessageStore {
   private readonly log = new Logger('Chat');
-  private timer: NodeJS.Timeout | null = null;
 
   constructor(
     @Inject(DB) private readonly db: Db,
@@ -55,16 +53,7 @@ export class MessageStore implements OnModuleInit, OnModuleDestroy {
     private readonly store: RoomStore,
   ) {}
 
-  onModuleInit() {
-    void this.purge();
-    this.timer = setInterval(() => void this.purge(), HOUR);
-    this.timer.unref();
-  }
-  onModuleDestroy() {
-    if (this.timer) clearInterval(this.timer);
-  }
-
-  /** Deletes the messages older than 30 days (every hour; idempotent). */
+  /** Deletes the messages older than 30 days (the retention's pass, upkeep/retention.service.ts; idempotent). */
   async purge() {
     try {
       const gone = await this.db
@@ -160,14 +149,16 @@ export class MessageStore implements OnModuleInit, OnModuleDestroy {
   /** The link preview of `text` arrived: kept in the message, unless its text was edited meanwhile (a preview of
    *  another link). */
   async setPreview(id: number, preview: LinkPreview, text: string) {
-    const [m] = await this.db.select().from(messages).where(eq(messages.id, id));
-    if (!m || m.text !== text) return null;
+    // one statement: the preview added to the data as it is when written, only while the text is the one it was read
+    // from (an edit made meanwhile keeps its own data, and gets its own preview)
     const [u] = await this.db
       .update(messages)
-      .set({ data: { ...(m.data ?? {}), preview } })
-      .where(eq(messages.id, id))
+      .set({
+        data: sql`coalesce(${messages.data}, '{}'::jsonb) || jsonb_build_object('preview', ${JSON.stringify(preview)}::jsonb)`,
+      })
+      .where(and(eq(messages.id, id), eq(messages.text, text)))
       .returning();
-    return (await this.views([u!], null))[0]!;
+    return u ? (await this.views([u], null))[0]! : null;
   }
 
   /** A line of the chat: its view (`authorId` null: the room speaks; `scope`: a game's line, shown during its session). */

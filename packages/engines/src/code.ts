@@ -3,8 +3,15 @@
 import { KEY_ALPHABET } from './key.js';
 import { randomSigns } from './random.js';
 
-/** 16 signs of the keys' alphabet in groups of 4 (about 79 bits). */
-export const newCode = () => randomSigns(16, KEY_ALPHABET).match(/.{4}/g)!.join('-');
+/** 16 signs of the keys' alphabet in groups of 4 (about 79 bits), drawn again until `codeStrength` grades them strong:
+ * a draw can fall on a pattern the rules refuse (a run like ABCD, a sign 4 times), about 1 time in 1,100. `draw` is the
+ * random source (the tests force it). */
+export function newCode(draw = () => randomSigns(16, KEY_ALPHABET)): string {
+  for (;;) {
+    const c = draw().match(/.{4}/g)!.join('-');
+    if (codeStrength(c).level === 3) return c;
+  }
+}
 
 /** What identifies a code: its letters and digits, in capitals. */
 export const canonicalCode = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '');

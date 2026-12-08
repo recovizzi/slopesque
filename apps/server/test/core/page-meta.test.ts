@@ -29,6 +29,30 @@ describe('pageMeta', () => {
     expect(m.title).toBe('A & B');
   });
 
+  it('reads a value whole, whatever quotes it holds: an apostrophe in double quotes, a `>` inside a value', () => {
+    const m = pageMeta(
+      `<meta property="og:title" content="L'été est là">
+       <meta content='Il a dit "bonjour"' name='description'>
+       <meta property="og:site_name" content="A > B">
+       <meta name=twitter:title content=Bare>
+       <meta property="og:description" content="name='trap' property='trap'">`,
+    );
+    expect(m).toEqual({
+      'og:title': "L'été est là",
+      description: 'Il a dit "bonjour"',
+      'og:site_name': 'A > B',
+      'twitter:title': 'Bare',
+      'og:description': "name='trap' property='trap'",
+    });
+  });
+
+  it('decodes the references in one pass, and leaves one that is no character as written', () => {
+    const m = pageMeta(
+      `<meta property="og:title" content="&amp;lt;b&amp;gt; &#99999999; &nope; &#39;ok&apos; d&#x27;abord&nbsp;!">`,
+    );
+    expect(m['og:title']).toBe("&lt;b&gt; &#99999999; &nope; 'ok' d'abord\u00a0!");
+  });
+
   it('reads only the first 300 000 characters', () => {
     const m = pageMeta(`${' '.repeat(300_000)}<meta property="og:title" content="late">`);
     expect(m['og:title']).toBeUndefined();
@@ -68,5 +92,14 @@ describe('cardFields', () => {
     expect(c?.title).toHaveLength(200);
     expect(c?.text).toHaveLength(300);
     expect(cardFields({ description: 'x' }, 'https://e.test/')).toBeNull();
+  });
+
+  it('keeps the card without its image when the image is no address', () => {
+    expect(cardFields({ title: 'T', 'og:image': 'http://[bad' }, 'https://e.test/')).toEqual({
+      site: 'e.test',
+      title: 'T',
+      text: null,
+      image: null,
+    });
   });
 });

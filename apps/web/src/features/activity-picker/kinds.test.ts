@@ -1,11 +1,10 @@
-import { ACTIVITY_NAMES, CARD_GAMES, READY_ACTIVITIES } from '@slopesque/shared';
+import { ACTIVITY_NAMES, CARD_GAMES } from '@slopesque/shared';
 import { describe, expect, test } from 'vitest';
-import { activityAlone, howText, kindOff, KINDS, ready } from './kinds';
+import { activityAlone, howText, kindOff, KINDS, type Format } from './kinds';
 
 describe('activity kinds', () => {
-  test('ready: the activities the V1 plays', () => {
-    for (const a of READY_ACTIVITIES) expect(ready({ activity: a } as never)).toBe(true);
-    expect(ready({ activity: 'nope' } as never)).toBe(false);
+  test('every activity of the protocol has its kind', () => {
+    expect(KINDS.map(k => k.id).sort()).toEqual(Object.keys(ACTIVITY_NAMES).sort());
   });
   test('every kind has a choice or formats, and none is off now', () => {
     for (const k of KINDS) {
@@ -13,10 +12,12 @@ describe('activity kinds', () => {
       expect(kindOff(k)).toBe(false);
     }
   });
-  test('a kind with no playable choice is off', () => {
-    const nope = { activity: 'nope' } as never;
-    expect(kindOff({ id: 'chat', name: '', help: '', choice: nope })).toBe(true);
-    expect(kindOff({ id: 'chat', name: '', help: '', formats: [{ label: '', help: '', choice: nope }] })).toBe(true);
+  test('a kind announced, or whose formats all are, is off', () => {
+    const chat = { activity: 'chat' } as const,
+      f = (soon: boolean): Format => ({ label: '', help: '', choice: chat, soon });
+    expect(kindOff({ id: 'chat', name: '', help: '', choice: chat, soon: true })).toBe(true);
+    expect(kindOff({ id: 'chat', name: '', help: '', formats: [f(true), f(true)] })).toBe(true);
+    expect(kindOff({ id: 'chat', name: '', help: '', formats: [f(true), f(false)] })).toBe(false);
   });
   test('the names come from the protocol catalogue; one format per card game', () => {
     const cards = KINDS.find(k => k.id === 'cards')!;

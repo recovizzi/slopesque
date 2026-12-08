@@ -1,6 +1,8 @@
 // The propositions' 30 days (openspec: data-retention, add-proposals-app), against the built server (dist/): one
 // published more than 30 days ago is purged (`purge:run`) with its ratings, its picture references and its chat line,
 // its image freed by the same run's media sweep; a younger one stays; a click on the purged one reads « plus disponible ».
+// The console: a command that reads purges nothing (the background jobs are the server's), `purge:run` says what it
+// deleted.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RETENTION } from '@slopesque/shared';
 import { dbUp, startServer, type Server } from './support/server.js';
@@ -49,5 +51,22 @@ describe.skipIf(!dbUp)('Propositions: 30 days of life', () => {
     // a click on the purged one's line, a moment later
     expect(await refusal(max, 'proposal:get', { id: old })).toBe("Cette proposition n'est plus disponible.");
     expect((await value<{ id: number }>(max, 'proposal:get', { id: young })).id).toBe(young);
+  });
+
+  it("the console's commands purge nothing but purge:run, which counts what it deleted", async () => {
+    const key = await srv.room();
+    // the server's own pass at its start is over by the time a console has started
+    expect(await srv.admin('rooms:list', '--search', key)).toContain(key);
+    const [{ id: roomId }] = await sql()<[{ id: string }]>`select id from rooms where key = ${key}`;
+    const [{ id: old }] = await sql()<[{ id: number }]>`insert into messages (room_id, kind, text, created_at)
+      values (${roomId}, 'system', 'Vieux', now() - ${`${RETENTION.messages + 3600_000} milliseconds`}::interval)
+      returning id`;
+    expect(await srv.admin('rooms:list', '--search', key)).toContain(key);
+    expect(await sql()`select 1 from messages where id = ${old}`).toHaveLength(1); // a reading command purged nothing
+    const [{ n }] = await sql()<[{ n: number }]>`select count(*)::int as n from messages
+      where created_at < now() - ${`${RETENTION.messages} milliseconds`}::interval`;
+    expect(n).toBeGreaterThanOrEqual(1);
+    expect(await srv.admin('purge:run')).toContain(`Purge : ${n} message(s),`);
+    expect(await sql()`select 1 from messages where id = ${old}`).toHaveLength(0);
   });
 });

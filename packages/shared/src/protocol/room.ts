@@ -7,7 +7,7 @@ import { HOLDEM_GAME } from './cards/holdem.js';
 import { TAROT_GAME } from './cards/tarot.js';
 import { TDC_GAME } from './cards/tdc.js';
 import { CARD_GAME_KEYS, CARD_GAME_NAMES, CARD_PLAYERS, type CardGameKey, type CardsView } from './cards/table.js';
-import { keysOf, literals, roomKey, rowId, same, uuid } from './common.js';
+import { literals, roomKey, rowId, same, uuid } from './common.js';
 import { DISK_MODE_NAMES, DISK_MODES, type DiskMode, type DiskView } from './disk.js';
 import type { WheelView } from './wheel.js';
 
@@ -76,21 +76,20 @@ export type RoomEvent =
   | { type: 'cards'; cards: CardsView };
 
 /** Each activity's name, as the server says it and the interface shows it, in the protocol's order: the one list of
- *  the activities (the activity choice's schema, READY_ACTIVITIES). */
+ *  the activities (the activity choice's schema). */
 export const ACTIVITY_NAMES = {
   chat: 'Chat',
   disk: 'Demi-disque',
   wheel: 'Roulette',
   cards: 'Cartes',
 } as const;
-const ACTIVITIES = keysOf(ACTIVITY_NAMES);
 /** A card game chosen, with its number of players: one of its seats (its catalogue's), or null (the table's, unchanged). */
 const cardsVariant = <K extends string, P extends readonly [number, ...number[]]>(g: { key: K; players: P }) =>
   z.object({ activity: z.literal('cards'), cardGame: z.literal(g.key), players: literals(g.players).nullable() });
 /** An activity and its format (/activity, the host's choice; the activity played, kept in the room's rules): one
  *  variant per activity, each with exactly its own fields (openspec: update-protocol-v2, decision 9). The Demi-disque's
  *  mode (null: the one it has); the card game, always one, with its number of players (null: the table's; every game
- *  since update-chat-commands, decision 8). Only the activities in READY_ACTIVITIES can be chosen. */
+ *  since update-chat-commands, decision 8). */
 export const activityChoice = z.discriminatedUnion('activity', [
   z.object({ activity: z.literal('chat') }),
   z.object({ activity: z.literal('disk'), mode: z.enum(DISK_MODES).nullable() }),
@@ -103,10 +102,8 @@ export const activityChoice = z.discriminatedUnion('activity', [
   ]),
 ]);
 export type ActivityChoice = z.infer<typeof activityChoice>;
-same<ActivityChoice['activity'], (typeof ACTIVITIES)[number]>(true); // one variant per activity of the catalogue
+same<ActivityChoice['activity'], keyof typeof ACTIVITY_NAMES>(true); // one variant per activity of the catalogue
 same<Extract<ActivityChoice, { activity: 'cards' }>['cardGame'], CardGameKey>(true); // one variant per card game
-/** The activities the room can play now: all of them. */
-export const READY_ACTIVITIES: ActivityChoice['activity'][] = [...ACTIVITIES];
 /** The cards with this game, at this number of players (one of its seats; null: the table's, unchanged). */
 export const cardsChoice = (game: CardGameKey, players: number | null = null) =>
   ({ activity: 'cards', cardGame: game, players }) as ActivityChoice;

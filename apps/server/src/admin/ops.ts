@@ -1,13 +1,10 @@
 // Admin commands: the stats and the upkeep (media:stats, purge:run, services:check).
 import { sql } from 'drizzle-orm';
-import { RETENTION } from '@slopesque/shared';
 import { CacheService } from '../cache/cache.service.js';
-import { purgeProposals } from '../activities/proposals/proposal-store.js';
-import { MessageStore } from '../messages/message-store.service.js';
 import { ENV, type Env } from '../config/config.module.js';
 import { configuredGifKeys } from '../health/gif-keys.js';
-import { MediaService } from '../media/media.service.js';
 import { StorageService } from '../storage/storage.service.js';
+import { Retention } from '../upkeep/retention.service.js';
 import { command, type Command } from './context.js';
 
 export const opsCommands: Record<string, Command> = {
@@ -39,12 +36,10 @@ export const opsCommands: Record<string, Command> = {
   'purge:run': command(
     '',
     'lance la purge planifiée tout de suite (messages et propositions de plus de 30 jours, images expirées)',
-    async ({ app, db, log }) => {
-      const n = await app.get(MessageStore).purge(),
-        props = await purgeProposals(db, new Date(Date.now() - RETENTION.proposals)),
-        pics = await app.get(MediaService).sweep();
-      await log(null, { messages: n, proposals: props, pictures: pics });
-      console.log(`Purge : ${n} message(s), ${props} proposition(s), ${pics} image(s) supprimé(s).`);
+    async ({ app, log }) => {
+      const { messages, proposals, pictures } = await app.get(Retention).run();
+      await log(null, { messages, proposals, pictures });
+      console.log(`Purge : ${messages} message(s), ${proposals} proposition(s), ${pictures} image(s) supprimé(s).`);
     },
   ),
   'services:check': command(

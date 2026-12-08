@@ -15,7 +15,10 @@ passe par le serveur.
 Le serveur MUST lire sa configuration dans l'environnement, la valider (schéma zod de `packages/shared`) et refuser de
 démarrer avec un message par variable fautive. En production (`NODE_ENV=production`), il MUST refuser les valeurs de
 développement de `.env.example` (secret HMAC des codes, mots de passe de Postgres et RustFS) et un `ALLOWED_ORIGINS`
-vide. Les clés externes (GIF) MUST être facultatives (voir Repli pour chaque service externe).
+vide. Les clés externes (GIF) MUST être facultatives (voir Repli pour chaque service externe). Le niveau du journal
+(`LOG_LEVEL`) MUST être celui de la configuration lue (en développement, celle du `.env`). Les réglages que les tests
+changent (`ROBOT_DELAY_MS`, `CODE_ATTEMPTS_PER_MINUTE`, `PRESENCE_GRACE_MS` : la grâce avant qu'un joueur parti soit
+absent) MUST valoir par défaut ceux du produit.
 
 #### Scenario: Production avec le secret d'exemple
 - **WHEN** le serveur démarre en production avec `CODE_HMAC_SECRET=dev-only-change-me`

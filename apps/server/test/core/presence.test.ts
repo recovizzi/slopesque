@@ -1,8 +1,10 @@
 // Who is in a room (Presence), with @nestjs/testing and fake timers: the first join (his row, the host of a new room,
-// « rejoint le salon »), the 15 s grace after his last connection left, coming back within it.
+// « rejoint le salon »), the 15 s grace after his last connection left (PRESENCE_GRACE_MS: another one), coming back
+// within it.
 import { Test } from '@nestjs/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PRESENCE } from '@slopesque/shared';
+import { ENV } from '../../src/config/config.module.js';
 import { Activities } from '../../src/rooms/activities.service.js';
 import { Presence } from '../../src/rooms/hub/presence.service.js';
 import { RoomHost } from '../../src/rooms/hub/room-host.service.js';
@@ -12,7 +14,7 @@ import type { RoomRt } from '../../src/rooms/room-rt.js';
 import { RoomVoice } from '../../src/rooms/room-voice.service.js';
 import { account, playing, room, socket } from './fixtures.js';
 
-async function setup(rt: RoomRt, known: Set<string> = new Set()) {
+async function setup(rt: RoomRt, known: Set<string> = new Set(), graceMs: number = PRESENCE.graceMs) {
   const members = {
     enroll: vi.fn(async (_room: string, a: { id: string }) => known.has(a.id)),
     emit: vi.fn(async (_rt: RoomRt, _id: string) => {}),
@@ -28,6 +30,7 @@ async function setup(rt: RoomRt, known: Set<string> = new Set()) {
   const module = await Test.createTestingModule({
     providers: [
       Presence,
+      { provide: ENV, useValue: { PRESENCE_GRACE_MS: graceMs } },
       {
         provide: RoomRegistry,
         useValue: { get: (id: string) => (id === rt.room.id ? rt : undefined), all: () => [rt] },
@@ -115,6 +118,20 @@ describe('Presence', () => {
     vi.advanceTimersByTime(1);
     expect(members.seen).toHaveBeenCalledTimes(1);
     expect(members.seen).toHaveBeenCalledWith(rt.room.id, ana.id, new Date(left));
+  });
+
+  it('the grace is PRESENCE_GRACE_MS when the server is given one', async () => {
+    const ana = account('Ana'),
+      rt = playing(room({ hostId: 'someone' })),
+      s = socket(ana);
+    const { presence, members } = await setup(rt, new Set([ana.id]), 1500);
+    await presence.enter(s, rt);
+    presence.leave(s);
+    vi.advanceTimersByTime(1499);
+    expect(members.seen).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(members.seen).toHaveBeenCalledTimes(1);
+    expect(rt.members.get(ana.id)?.awaySince).not.toBeNull();
   });
 
   it('back within the grace: he never was away', async () => {

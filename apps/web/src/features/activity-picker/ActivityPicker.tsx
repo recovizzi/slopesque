@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ActivityChoice, CardGameKey, PlayedFormats } from '@slopesque/shared';
 import { Badge, Button, Choice, cls, Icon, Modal, Note, Segmented } from '../../design';
 import { ActivityArt } from './ActivityArt';
-import { formatView, howText, kindOff, KINDS, ready, severalSeats, type Format, type Kind } from './kinds';
+import { formatView, howText, kindOff, KINDS, severalSeats, type Format, type Kind } from './kinds';
 
 interface ActivityPickerProps {
   /** The kind whose formats are shown, or null: every kind. */
@@ -149,7 +149,7 @@ function FormatRow(p: {
   onPick: (c: ActivityChoice) => void;
 }) {
   const { f, seats } = p,
-    off = f.soon || !ready(f.choice),
+    off = !!f.soon,
     v = formatView(f.choice, p.activity, p.played, seats, p.seated);
   const row = useRef<HTMLLIElement>(null);
   const asked = p.asked;
@@ -169,7 +169,7 @@ function FormatRow(p: {
           </>
         }
         current={v.current}
-        help={off && !f.soon ? 'Bientôt dans la V1' : (v.why ?? f.help)}
+        help={v.why ?? f.help}
         disabled={off || p.locked || !!v.why}
         onClick={() => p.onPick(v.choice)}
       />

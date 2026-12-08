@@ -4,9 +4,9 @@
 // file received lives in memory only, never written.
 // Chat images and link previews live 7 days after their last sending; a proposition's image 7 days as a draft, then
 // while a proposition shows it (add-proposals-app); the rest lives while something uses it, and is deleted at once (the
-// hourly sweep catches what is left). Nothing is kept for recovery: no backup.
+// retention's hourly sweep catches what is left). Nothing is kept for recovery: no backup.
 import { createHash, randomBytes } from 'node:crypto';
-import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import { and, eq, inArray } from 'drizzle-orm';
 import { HOUR, IMAGE_ERRORS, LIMITS, RETENTION } from '@slopesque/shared';
@@ -19,7 +19,8 @@ import { UserError } from '../errors.js';
 import { cardVersions, type CardJob } from './card.js';
 import { convert, whole, type Converted } from './convert.js';
 import { decode, formatOf } from './decode.js';
-import { CHAT_FULL, FORMATS, type Usage } from './formats.js';
+import { CHAT_FULL, CONVERSIONS_AT_ONCE, FORMATS, type Usage } from './formats.js';
+import { Semaphore } from './semaphore.js';
 import { discardMedia, sweepMedia } from './sweep.js';
 
 /** What a player is told when the storage cannot be reached or is not configured. */
@@ -48,10 +49,11 @@ interface Versions {
 }
 
 @Injectable()
-export class MediaService implements OnModuleInit, OnModuleDestroy {
+export class MediaService {
   private readonly log = new Logger('Images');
   private readonly tickets = new Map<string, Ticket>();
-  private timer: NodeJS.Timeout | null = null;
+  /** The conversions running at once: the others wait (a decoding holds the event loop and much memory). */
+  readonly conversions = new Semaphore(CONVERSIONS_AT_ONCE);
 
   constructor(
     @Inject(ENV) private readonly env: Env,
@@ -59,15 +61,6 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     private readonly storage: StorageService,
     private readonly cache: CacheService,
   ) {}
-
-  onModuleInit() {
-    this.timer = setInterval(() => void this.sweep(), HOUR);
-    this.timer.unref();
-    setTimeout(() => void this.sweep(), 5000).unref();
-  }
-  onModuleDestroy() {
-    if (this.timer) clearInterval(this.timer);
-  }
 
   url(id: string) {
     return `${this.env.PUBLIC_URL.replace(/\/+$/, '')}/media/${id}`;
@@ -125,7 +118,9 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     }
     let v: Versions;
     try {
-      v = usage === 'card' ? await this.cardVersions(body, card) : await this.versions(usage, body);
+      v = await this.conversions.run(() =>
+        usage === 'card' ? this.cardVersions(body, card) : this.versions(usage, body),
+      );
     } catch (e) {
       if (e instanceof UserError) throw e;
       throw new UserError(IMAGE_ERRORS.unreadable);

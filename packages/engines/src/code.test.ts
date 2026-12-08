@@ -8,6 +8,20 @@ describe('user code', () => {
     expect(c).toMatch(/^[A-HJKMNP-Z2-9]{4}(-[A-HJKMNP-Z2-9]{4}){3}$/);
     expect(codeStrength(c).level).toBe(3);
   });
+  it('draws only codes the server accepts: strong, every time', () => {
+    // about 1 raw draw in 1,100 falls on a refused pattern: 20,000 draws would hold ~18 of them
+    for (let i = 0; i < 20_000; i++) {
+      const c = newCode();
+      expect(c).toMatch(/^[A-HJKMNP-Z2-9]{4}(-[A-HJKMNP-Z2-9]{4}){3}$/);
+      if (codeStrength(c).level !== 3) expect.fail(`${c}: ${codeStrength(c).reason}`);
+    }
+  });
+  it('draws again when the draw falls on a refused pattern', () => {
+    const draws = ['ABCDEFGHJKMNPQRS', '2222XQ7MPKR9W4TZ', '23456789', 'K7QPM2XDH4WN9TRB'];
+    const draw = () => draws.shift()!;
+    expect(newCode(draw)).toBe('K7QP-M2XD-H4WN-9TRB');
+    expect(draws).toEqual([]);
+  });
   it('is the same whatever the case, dashes or spaces', () => {
     expect(canonicalCode('prune galop 4827 zest')).toBe(canonicalCode('PRUNE-GALOP-4827-ZEST'));
     expect(tidyCode('  jardin  pluie 7 ')).toBe('JARDIN-PLUIE-7');

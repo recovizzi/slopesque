@@ -10,7 +10,7 @@ import { decode as decodeBmp } from 'bmp-ts';
 import { APNG_MAX_FRAMES, IMAGE_ERRORS, sniffImage, unsupportedFormat, type ImageFormat } from '@slopesque/shared';
 import { UserError } from '../errors.js';
 import { composeApng, readApng } from './apng.js';
-import { MAX_PIXELS } from './formats.js';
+import { APNG_MAX_PIXELS, APNG_TOO_BIG, MAX_PIXELS } from './formats.js';
 
 export interface Decoded {
   format: ImageFormat;
@@ -112,7 +112,9 @@ export async function decode(
       // an APNG kept animated: its frames composed here (its first ones only when cut)
       const a = readApng(body, APNG_MAX_FRAMES);
       const n = o.cut ? framesWithin(a.delays, a.frames.length, o.cut.frames, o.cut.ms) : a.frames.length;
-      const data = await composeApng(a, n, MAX_PIXELS);
+      const pixels = a.width * a.height * n;
+      if (pixels > APNG_MAX_PIXELS && pixels <= MAX_PIXELS) throw new UserError(APNG_TOO_BIG);
+      const data = await composeApng(a, n, APNG_MAX_PIXELS);
       ({ width, height } = a);
       const timing = { delay: a.delays.slice(0, n), loop: a.loop };
       const raw = { width, height: height * n, channels: 4, pageHeight: height } as const;

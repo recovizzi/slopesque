@@ -139,7 +139,12 @@ realtime/     connexion (handshake, hello), IntentRunner (validation zod, accus�
 accounts/ media/ cache/ storage/ health/   un module par domaine (service, contrôleur HTTP, exports explicites) ;
               media/ : decode.ts (le format lu dans les octets — `sniffImage` de @slopesque/shared —, HEIC par
               libheif-js, BMP par bmp-ts), convert.ts (la boucle qualité puis taille), formats.ts (les usages, les
-              deux tailles du chat), download.ts (WebP, PNG, GIF) ; banc d'essai : scripts/bench-images.mjs
+              deux tailles du chat, les bornes de pixels), semaphore.ts (deux conversions à la fois, les autres
+              attendent leur tour), download.ts (WebP, PNG, GIF) ; banc d'essai : scripts/bench-images.mjs
+upkeep/       les tâches de fond du serveur, jamais de la console : `Upkeep` (au démarrage, RustFS contrôlé — ses
+              compartiments créés s'ils manquent — puis sa place surveillée ; la rétention au démarrage et toutes les
+              heures) ; `Retention` (`RetentionModule`, sans minuteur, aussi celui de `purge:run`) : messages de plus
+              de 30 jours, puis propositions, puis images que plus rien n'utilise, dans cet ordre
 unread/       POST /api/unread : le compte de la bulle de l'icône de l'extension, panneau fermé (add-unread-badge)
 admin/        les commandes de la console (admin.ts) : salons, comptes, modération (dont les propositions),
               exploitation ; une commande = `{ usage, help, run }`, l'aide en est faite
@@ -149,13 +154,14 @@ external/     `ExternalModule` : les services lus à l'extérieur pour le chat �
               refusée à la connexion même, `private-ip.ts`, trois redirections, 3 s, un plafond d'octets)
 db/ config/   Postgres (`db/schema.ts` : l'index des tables de `db/tables/`, `core.ts` puis un fichier par
                         module, qui importe `core.ts` et jamais l'inverse) et configuration (modules globaux)
-console.module.ts   ce qu'utilise la console d'admin (admin.ts) : comptes, lignes des salons, messages, images…
+console.module.ts   ce qu'utilise la console d'admin (admin.ts) : comptes, lignes des salons, messages, images,
+                    rétention… ; aucun module n'y lance de tâche de fond (`UpkeepModule` n'est importé que par AppModule)
 ```
 
 **Les modules** (un par domaine, `exports` explicites, aucun `forwardRef`, aucun cycle) :
 
 ```
-AppModule      Config, Db (globaux), Health, Accounts, Media, Decks, Socket, Realtime, Hub, Activities, Unread
+AppModule      Config, Db (globaux), Health, Accounts, Media, Decks, Socket, Realtime, Hub, Activities, Unread, Upkeep
                + ConnectionGateway, AccountsGateway (ils touchent aux salons joués ; la seconde lit `RoomDecks`)
 HubModule      RoomStore, Messages, Socket, Realtime, Chat
 DecksModule    Media, Realtime
@@ -192,7 +198,7 @@ redémarrage : ce qui est perdu), `view` (sa part de l'état complet), `cancel` 
 annulé, dit dans le chat), `choose` / `chosen`, `reset`, `left`. Chaque activité garde
 son état dans `rt.slots.<clé>`, déclaré par son propre module (`declare module '../../rooms/room-rt.js'`), et ce qu'il
 enregistre dans les règles du salon sous sa clé de `RoomRules` (`declare module '../../rooms/saved-rules.js'`). Ce que le
-noyau sait d'autre vient des catalogues du protocole (`packages/shared`) : `READY_ACTIVITIES`, `ACTIVITY_NAMES`,
+noyau sait d'autre vient des catalogues du protocole (`packages/shared`) : `ACTIVITY_NAMES`,
 `scoreKey` / `SCORE_NAMES`, `CARD_GAMES` / `CARD_GAME_NAMES` / `CARD_PLAYERS`, `cardGameOf`, chacun construit à partir
 de ce que déclare chaque domaine. L'interface lit les mêmes noms (réglages, fenêtre /activity, commandes, palmarès) :
 un nom d'activité, de jeu ou de mode du Demi-disque (`DISK_MODE_NAMES`) ne s'écrit qu'une fois. Les schémas des
@@ -222,7 +228,7 @@ la découverte de Nest (`DiscoveryService`) les liste en `onModuleInit` (`Activi
 **Ajouter une activité** : un dossier `activities/<nom>/` avec son service (`@RoomActivity()`, `implements Activity`),
 sa passerelle (`@WebSocketGateway()` + `@SubscribeMessage` via `IntentRunner.inRoom`) et son module ; son domaine du
 protocole (`packages/shared/src/protocol/<nom>.ts` : vue, intentions, ajouté à `intents.ts` et `index.ts`, et sa clé
-dans `activityChoice` / `READY_ACTIVITIES`, son nom dans `ACTIVITY_NAMES`) ; une ligne d'import dans `activities/activities.module.ts`.
+dans `activityChoice`, son nom dans `ACTIVITY_NAMES`) ; une ligne d'import dans `activities/activities.module.ts`.
 
 **Ajouter un jeu de cartes** :
 
@@ -266,11 +272,14 @@ serveur Socket.IO s'obtient par `SocketServer` (posé une fois par `ConnectionGa
 avant).
 
 **Tests du serveur** : deux projets Vitest (`vitest.config.ts`). `integration` (`test/*.test.ts`, un fichier après
-l'autre, 30 s par test et par crochet) lance le vrai serveur (`dist/`) contre Postgres, par `test/support/server.ts`,
+l'autre, 30 s par test et par crochet) lance le vrai serveur (`dist/`) contre Postgres et Redis — les leurs, jamais
+ceux du développement (`test/support/services.ts` : la base de `DATABASE_URL` suffixée de `_test`, créée et migrée par
+`support/global-setup.ts` ; la base Redis `TEST_REDIS_DB`, sinon celle de `REDIS_URL` si elle n'est pas 0, sinon 1 ;
+un test ne lit jamais `loadEnv()` lui-même, `test/core/test-services.test.ts` le vérifie) —, par `test/support/server.ts`,
 le harnais unique : `startServer({ env })` sur un port libre (la santé est exigée, `stop()` attend la fin du
 processus, `restart()`), `room()` (un salon inséré en base, comme le fait `rooms:create`, sans démarrer la console ;
-`admin(...)` quand la console est l'objet du test), `player({ name, join, code, ip })` (code toujours accepté par le
-serveur : `strongCode()`), `ask`, `waitFor` et `nextEvent` bornés (`ACK_MS`, `EVENT_MS`) qui échouent en disant ce
+`admin(...)` quand la console est l'objet du test), `player({ name, join, code, ip })` (un code de `newCode()`, toujours
+accepté par le serveur), `ask`, `waitFor` et `nextEvent` bornés (`ACK_MS`, `EVENT_MS`) qui échouent en disant ce
 qu'ils attendaient, `dial` / `greeted` / `refusal` qui rejettent avec la raison du refus ; `support/media.ts`,
 `richtext.ts`, `proposals.ts` s'appuient dessus. Un test d'intégration qui fait plus (manches entières, grosses
 images) fixe son délai avec sa raison. Sans Postgres joignable (lu de `DATABASE_URL`), ces tests sont sautés avec un

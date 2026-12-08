@@ -75,7 +75,7 @@ export const pollIntents = {
         .int()
         .min(0)
         .max(Poll.MAX_CHOICES - 1),
-      z.string().trim().min(1).max(60),
+      z.string().trim().min(1).max(Poll.MAX_FREE_ANSWER),
       z.tuple([z.number(), z.number()]),
     ]),
   }),

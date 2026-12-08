@@ -115,7 +115,9 @@ peuvent ne montrer que la première image d'un WebP animé) ? Ouvert dans le nav
 - **Mémoire** : les images composées sont gardées brutes le temps de la conversion, 4 octets par pixel, soit 400 Mo
   au pire pour un APNG à la limite des 100 Mpx (un GIF de la même taille est lu par libvips au fil de la conversion). Le cas
   courant (un sticker de 320 × 320 et 60 images : 6 Mpx, 25 Mo) reste modeste ; le nombre d'envois par minute est
-  déjà limité par joueur. Si cela pèse, une borne plus basse propre à l'APNG suffira.
+  déjà limité par joueur. Une borne propre à l'APNG s'y ajoute (`APNG_MAX_PIXELS`, 25 Mpx : 100 Mo bruts), et les
+  conversions passent deux à la fois (`media/semaphore.ts`) : quelques envois simultanés ne bloquent plus la boucle
+  d'évènements ni la mémoire ensemble.
 - **Temps** : décodage et composition de quelques millisecondes à une quinzaine par image de 320 × 320 (mesuré) ; la conversion WebP qui suit,
   la même que pour un GIF, domine.
 - **Profils de couleur** : les blocs de couleur sont recopiés dans chaque PNG reconstruit, sharp les applique comme à

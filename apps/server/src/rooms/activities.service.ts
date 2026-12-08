@@ -5,14 +5,7 @@
 // may inject the core's services, the ActivitySwitch included).
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { DiscoveryService } from '@nestjs/core';
-import {
-  ACTIVITY_NAMES,
-  READY_ACTIVITIES,
-  resolveChoice,
-  sameChoice,
-  type ActivityChoice,
-  type PlayedFormats,
-} from '@slopesque/shared';
+import { ACTIVITY_NAMES, resolveChoice, sameChoice, type ActivityChoice, type PlayedFormats } from '@slopesque/shared';
 import { discovered } from '../discovered.js';
 import { RoomActivity, type Activity } from './activity.js';
 import { RoomRegistry } from './room-registry.js';
@@ -59,9 +52,9 @@ export class Activities implements OnModuleInit {
     return this.of(choice.activity)?.label(choice) ?? choice.activity;
   }
 
-  /** The activity can be played now (READY_ACTIVITIES) and its format too. */
+  /** The format can be chosen now (its activity's answer; default: yes). */
   ready(choice: ActivityChoice) {
-    return READY_ACTIVITIES.includes(choice.activity) && (this.of(choice.activity)?.ready?.(choice) ?? true);
+    return this.of(choice.activity)?.ready?.(choice) ?? true;
   }
 
   /** Why the choice can't be made now (its activity's answer), or null. */

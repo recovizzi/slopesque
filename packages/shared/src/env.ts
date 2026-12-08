@@ -1,5 +1,6 @@
 // The server's configuration, read from the environment and checked at start (openspec: repo-and-secrets).
 import { z } from 'zod';
+import { PRESENCE } from './constants.js';
 import { isInsecureUrl } from './url.js';
 
 const flag = (on: boolean) =>
@@ -49,6 +50,7 @@ export const envSchema = z.object({
   EXTENSION_DOWNLOAD_URL: z.url().default('https://github.com/recovizzi/slopesque/releases/latest'),
   ROBOT_DELAY_MS: z.coerce.number().int().min(0).default(900), // a card robot's thinking time (tests lower it)
   CODE_ATTEMPTS_PER_MINUTE: z.coerce.number().int().positive().default(10), // unknown codes per IP (tests raise it)
+  PRESENCE_GRACE_MS: z.coerce.number().int().min(0).default(PRESENCE.graceMs), // a player away after (tests lower it)
   KLIPY_API_KEY: optional,
   KLIPY_API_KEY_WITH_AD: optional, // the last resort of the GIF chain: KLIPY with its ads
   GIPHY_API_KEY: optional,
