@@ -2,7 +2,7 @@
 // Needs the development services (`pnpm services:up`); skipped with a message when Postgres can't be reached.
 import { newCode } from '@slopesque/engines';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { behindSide, PRESENCE, PROTOCOL_VERSION, type RoomState } from '@slopesque/shared';
+import { behindSide, PROTOCOL_VERSION, type RoomState } from '@slopesque/shared';
 import {
   ask,
   CONSOLE_MS,
@@ -18,10 +18,13 @@ import {
   type Server,
 } from './support/server.js';
 
+/** The presence's grace of this file's server (PRESENCE_GRACE_MS): the product's 15 s lowered, its margins kept. */
+const GRACE_MS = 4_000;
+
 describe.skipIf(!dbUp)('realtime', () => {
   let srv: Server;
   beforeAll(async () => {
-    srv = await startServer();
+    srv = await startServer({ env: { PRESENCE_GRACE_MS: String(GRACE_MS) } });
   });
   afterAll(() => srv?.stop());
 
@@ -152,7 +155,7 @@ describe.skipIf(!dbUp)('realtime', () => {
     expect((await gone).key).toBe(key);
   });
 
-  // the grace is the product's 15 s (PRESENCE.graceMs): this one test waits for it, in real time
+  // the grace is this server's (GRACE_MS): this one test waits for it, in real time
   it(
     'the last seen of a member is written when his grace ends (once away, not while he is back)',
     async () => {
@@ -168,13 +171,13 @@ describe.skipIf(!dbUp)('realtime', () => {
       await new Promise(r => setTimeout(r, 1200));
       const left = Date.now();
       a.s.close();
-      await new Promise(r => setTimeout(r, PRESENCE.graceMs - 3000));
+      await new Promise(r => setTimeout(r, GRACE_MS - 3000));
       expect((await seenAt()).at.getTime()).toBe(joined); // still in its grace: nothing written
       await new Promise(r => setTimeout(r, 4500));
       const at = (await seenAt()).at.getTime();
       expect(at).toBeGreaterThanOrEqual(left - 300); // the moment he left, not the join date
       expect(at).toBeLessThan(left + 2000);
     },
-    PRESENCE.graceMs + 15_000,
+    GRACE_MS + 15_000,
   );
 });

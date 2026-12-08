@@ -1,8 +1,8 @@
 // Who is in a room (openspec: realtime-sync, game-session): a player joins with each of his connections; he is away
-// only after a 15 s grace once his last one left (a page change doesn't make him blink away). His first join makes
-// his row in the room (said in the chat), and the host of a new room.
-import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
-import { PRESENCE } from '@slopesque/shared';
+// only after a grace once his last one left (PRESENCE_GRACE_MS, by default PRESENCE.graceMs: 15 s; a page change
+// doesn't make him blink away). His first join makes his row in the room (said in the chat), and the host of a new room.
+import { Inject, Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
+import { ENV, type Env } from '../../config/config.module.js';
 import type { AppSocket } from '../../realtime/socket-types.js';
 import { Activities } from '../activities.service.js';
 import { RoomHost } from './room-host.service.js';
@@ -21,6 +21,7 @@ export class Presence implements OnModuleDestroy {
   private readonly log = new Logger('Présence');
 
   constructor(
+    @Inject(ENV) private readonly env: Env,
     private readonly rooms: RoomRegistry,
     private readonly members: RoomMembers,
     private readonly host: RoomHost,
@@ -71,7 +72,7 @@ export class Presence implements OnModuleDestroy {
       run('noting when he was last seen', () => this.members.seen(rt.room.id, me, new Date(since)));
       run('telling he is away', () => this.members.emit(rt, me));
       for (const a of this.activities.all()) run('an activity noticing he left', () => a.left?.(rt, me));
-    }, PRESENCE.graceMs);
+    }, this.env.PRESENCE_GRACE_MS);
     m.grace.unref?.();
   }
 

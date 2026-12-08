@@ -4,6 +4,8 @@ import { Test } from '@nestjs/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { MessageStore } from '../../src/messages/message-store.service.js';
 import { DB } from '../../src/db/db.module.js';
+import { PRESENCE } from '@slopesque/shared';
+import { ENV } from '../../src/config/config.module.js';
 import { SocketServer } from '../../src/realtime/socket-server.js';
 import { Activities } from '../../src/rooms/activities.service.js';
 import { Presence } from '../../src/rooms/hub/presence.service.js';
@@ -43,6 +45,7 @@ describe('RoomHub and RoomLoader', () => {
         RoomHub,
         RoomLoader,
         Presence,
+        { provide: ENV, useValue: { PRESENCE_GRACE_MS: PRESENCE.graceMs } },
         RoomRegistry,
         RoomEvents,
         { provide: SocketServer, useValue: fakeIo().server },
