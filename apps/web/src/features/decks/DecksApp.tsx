@@ -168,7 +168,7 @@ function DecksFelt({ list, narrow, online, tab, tidy, named, onTab, onTidy, onVi
     own = list.filter(d => d.kind === kind);
   const create = async () => {
     if (kind !== 'trumps') return onView({ kind: 'new', deck: kind });
-    const d = await change('decks:create', { kind: 'trumps', name: named('trumps'), back: null, names: null });
+    const d = await change('deck:create', { kind: 'trumps', name: named('trumps'), back: null, names: null });
     if (d) onView({ kind: 'edit', id: d.id });
   };
   // a card's size, or a group of three robot pills' (wider than tall)

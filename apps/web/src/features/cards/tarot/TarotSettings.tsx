@@ -18,7 +18,7 @@ function TarotFields(p: GameSettingsProps) {
         label="Revoir les plis gagnés (au survol)"
         checked={cards.showTricks}
         disabled={!host}
-        onChange={async show => ack(await request('tarot:tricks', { show }))}
+        onChange={async show => ack(await request('tarot:set-tricks-visible', { show }))}
       />
       <Note>Décoché, la partie est plus dure : personne ne peut revoir les plis déjà joués.</Note>
       <DealModeField {...p} />

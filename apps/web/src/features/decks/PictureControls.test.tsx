@@ -11,7 +11,7 @@ const calls: [string, unknown][] = [];
 vi.mock('../../app/net', () => ({
   request: (name: string, body: unknown) => {
     calls.push([name, body]);
-    return Promise.resolve({ ok: true, value: name === 'decks:card' ? {} : null });
+    return Promise.resolve({ ok: true, value: name === 'deck:set-card' ? {} : null });
   },
   postMedia: () => Promise.resolve({ ok: false, error: 'non' }),
 }));
@@ -77,7 +77,7 @@ describe('a trump framed', () => {
     drop(png('neige.png'));
     await waitFor(() => expect(shown()).toBe('blob:neige.png'));
     await userEvent.click(button('Enregistrer'));
-    await waitFor(() => expect(calls).toContainEqual(['decks:card', { id: 's', card: 7, mediaId: 'm1' }]));
+    await waitFor(() => expect(calls).toContainEqual(['deck:set-card', { id: 's', card: 7, mediaId: 'm1' }]));
     expect(calls).toContainEqual(['sendCard', 'trump']);
   });
   test('a picture pasted replaces it, the focus nowhere too; a clipboard with text does not', async () => {
@@ -97,7 +97,7 @@ describe('a trump framed', () => {
     expect(screen.getByRole('slider', { name: 'Zoom' })).toBeTruthy();
     expect(button('Changer l’image…')).toBeTruthy();
     await userEvent.click(button('Remettre le Classique'));
-    expect(calls).toContainEqual(['decks:card', { id: 's', card: 7, mediaId: null }]);
+    expect(calls).toContainEqual(['deck:set-card', { id: 's', card: 7, mediaId: null }]);
   });
 });
 
@@ -127,7 +127,7 @@ describe('a back', () => {
     paste(png('capture.png'));
     await waitFor(() => expect(shown()).toBe('blob:capture.png'));
     await userEvent.click(button('Enregistrer'));
-    await waitFor(() => expect(calls).toContainEqual(['decks:card', { id: 'b', card: 0, mediaId: 'm1' }]));
+    await waitFor(() => expect(calls).toContainEqual(['deck:set-card', { id: 'b', card: 0, mediaId: 'm1' }]));
     expect(calls).toContainEqual(['sendCard', 'back']);
   });
   test('a new back: a picture pasted first, « Retirer l’image » takes it away', async () => {

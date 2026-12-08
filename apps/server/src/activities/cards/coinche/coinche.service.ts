@@ -123,12 +123,12 @@ export class CoincheGame implements CardGame<Act> {
       : "Carte impossible : fournis la couleur ; à l'atout, monte ; sinon coupe (et surcoupe, ou pisse), " +
           'sauf si ton partenaire est maître.';
   }
-  /** cards:play: a card of my hand (the first asked); a pass is a word of the bidding (coinche:say). */
+  /** cards:play: a card of my hand (the first asked); a pass is a word of the bidding (coinche:bid). */
   cardMove(rt: RoomRt, seat: string, move: CardMove): Act {
     if ('pass' in move) throw new UserError('À la Coinche, on ne passe pas un pli : joue une carte.');
     return this.card(rt, seat, move.play[0]!);
   }
-  /** A player's word in the bidding (coinche:say), or his card (cards:play). */
+  /** A player's word in the bidding (coinche:bid), or his card (cards:play). */
   async act(rt: RoomRt, me: string, act: { say: Coinche.Say } | { play: string }) {
     await this.table.play(rt, me, this, seat => ('say' in act ? act : this.card(rt, seat, act.play)));
   }

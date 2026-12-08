@@ -80,7 +80,7 @@ export function useChatScroll(listRef: RefObject<HTMLUListElement | null>) {
     setLoadingMore(true);
     const el = listRef.current!,
       h = el.scrollHeight;
-    const r = await request('chat:history', { before: first.id });
+    const r = await request('chat:list', { before: first.id });
     if (r.ok) {
       useStore.getState().prependPage(r.value);
       requestAnimationFrame(() => {

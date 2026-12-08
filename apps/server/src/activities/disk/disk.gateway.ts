@@ -10,9 +10,9 @@ export class DiskGateway {
     private readonly disk: DiskActivity,
   ) {}
 
-  @SubscribeMessage('disk:rules')
+  @SubscribeMessage('disk:set-rules')
   rules(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'disk:rules', b, (v, rt, me) => this.disk.rules(rt, me.id, v));
+    return this.intents.inRoom(s, 'disk:set-rules', b, (v, rt, me) => this.disk.rules(rt, me.id, v));
   }
 
   @SubscribeMessage('disk:join')
@@ -30,8 +30,8 @@ export class DiskGateway {
     return this.intents.inRoom(s, 'disk:guess', b, (v, rt, me) => this.disk.guess(rt, me.id, v.value));
   }
 
-  @SubscribeMessage('disk:next')
+  @SubscribeMessage('disk:continue')
   next(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'disk:next', b, (_v, rt, me) => this.disk.next(rt, me.id));
+    return this.intents.inRoom(s, 'disk:continue', b, (_v, rt, me) => this.disk.next(rt, me.id));
   }
 }

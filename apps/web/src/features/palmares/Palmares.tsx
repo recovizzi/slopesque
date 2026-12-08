@@ -20,7 +20,7 @@ export function Palmares() {
   const [filter, setFilter] = useState<Pal.Filter>({ game, sort: Pal.SORTS[game][0]!.key as string, period: 'all' });
   const tick = Pal.palmaresTick(room); // a round or a deal over: asked again
   useEffect(() => {
-    void request('palmares:get').then(r => {
+    void request('palmares:list').then(r => {
       if (r.ok) setEvents(r.value);
     });
   }, [tick]);

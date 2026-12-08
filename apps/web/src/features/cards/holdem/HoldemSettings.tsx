@@ -26,7 +26,7 @@ function HoldemFields(p: GameSettingsProps) {
         <Select
           value={hr.stack}
           disabled={!host}
-          onChange={async v => ack(await request('holdem:rules', { stack: Number(v) }))}
+          onChange={async v => ack(await request('holdem:set-rules', { stack: Number(v) }))}
           options={HOLDEM_STACKS.map(n => ({ value: n, label: `${n} jetons (${n / 20} grosses blindes)` }))}
         />
       </Field>
@@ -34,7 +34,7 @@ function HoldemFields(p: GameSettingsProps) {
         <Select
           value={hr.every}
           disabled={!host}
-          onChange={async v => ack(await request('holdem:rules', { every: Number(v) }))}
+          onChange={async v => ack(await request('holdem:set-rules', { every: Number(v) }))}
           options={HOLDEM_EVERY.map(n => ({
             value: n,
             label: n ? `Toutes les ${n} mains` : 'Jamais (blindes fixes 10 / 20)',

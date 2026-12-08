@@ -97,17 +97,17 @@ describe.skipIf(!dbUp)('Propositions: the chat line, the window, the images, the
       players: [lea, max],
     } = await room('Léa', 'Max');
     const id = await publish(lea, doc('Liste', p(t('un'))));
-    expect(await refusal(max, 'proposal:edit-open', { id })).toBe('Tu ne peux modifier que tes propositions.');
+    expect(await refusal(max, 'proposal:start-edit', { id })).toBe('Tu ne peux modifier que tes propositions.');
     expect(await refusal(max, 'proposal:edit', { id, doc: doc('Liste', p(t('deux'))) })).toBe(
       'Tu ne peux modifier que tes propositions.',
     );
-    expect(await refusal(max, 'proposal:delete', { id })).toBe('Tu ne peux supprimer que tes propositions.');
+    expect(await refusal(max, 'proposal:remove', { id })).toBe('Tu ne peux supprimer que tes propositions.');
     expect(await refusal(lea, 'proposal:edit', { id, doc: doc('', p(t('deux'))) })).toBe(
       'Donne un titre à ta proposition.',
     );
     // opened at its 14th minute, saved at its 20th: accepted; opened 16 minutes ago: refused
     await aged(id, 14 * 60_000);
-    expect((await value<{ until: number }>(lea, 'proposal:edit-open', { id })).until).toBeGreaterThan(Date.now());
+    expect((await value<{ until: number }>(lea, 'proposal:start-edit', { id })).until).toBeGreaterThan(Date.now());
     await aged(id, 20 * 60_000, 6 * 60_000);
     const edited = nextProposal(max.s, (e): e is Extract<ProposalEvent, { card: unknown }> => e.type === 'edited');
     expect(await value(lea, 'proposal:edit', { id, doc: doc('Liste', p(t('deux'))) })).toBeNull();
@@ -115,8 +115,8 @@ describe.skipIf(!dbUp)('Propositions: the chat line, the window, the images, the
     await aged(id, 30 * 60_000, 16 * 60_000);
     const LATE = 'Cette proposition ne peut plus être modifiée.';
     expect(await refusal(lea, 'proposal:edit', { id, doc: doc('Liste', p(t('trois'))) })).toBe(LATE);
-    expect(await refusal(lea, 'proposal:edit-open', { id })).toBe(LATE);
-    expect(await refusal(lea, 'proposal:delete', { id })).toBe('Cette proposition ne peut plus être supprimée.');
+    expect(await refusal(lea, 'proposal:start-edit', { id })).toBe(LATE);
+    expect(await refusal(lea, 'proposal:remove', { id })).toBe('Cette proposition ne peut plus être supprimée.');
     // within its 15 minutes: deleted with its line, for everyone
     const fresh = await publish(lea, doc('Vite', p(t('x'))));
     const [{ message_id: lineId }] = await sql()<
@@ -126,7 +126,7 @@ describe.skipIf(!dbUp)('Propositions: the chat line, the window, the images, the
     await aged(fresh, 10 * 60_000);
     const removed = nextProposal(max.s, isRemoved(fresh)),
       lineGone = nextEvent(max.s, 'message-removed', e => e.id === Number(lineId));
-    expect(await value(lea, 'proposal:delete', { id: fresh })).toBeNull();
+    expect(await value(lea, 'proposal:remove', { id: fresh })).toBeNull();
     await removed;
     await lineGone;
     expect(await sql()`select 1 from messages where id = ${lineId}`).toHaveLength(0);
@@ -159,7 +159,7 @@ describe.skipIf(!dbUp)('Propositions: the chat line, the window, the images, the
     await srv.admin('purge:run');
     expect(await exists(draft.id)).toBe(false);
     // the proposition deleted: its image and its sticker (nothing else shows them) go at the next sweep
-    expect(await value(lea, 'proposal:delete', { id })).toBeNull();
+    expect(await value(lea, 'proposal:remove', { id })).toBeNull();
     await srv.admin('purge:run');
     expect([await exists(img.id), await exists(stMedia)]).toEqual([false, false]);
   });

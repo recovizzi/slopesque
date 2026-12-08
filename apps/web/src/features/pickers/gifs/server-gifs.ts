@@ -9,12 +9,12 @@ export class ServerGifs {
   private provider: string | null = null;
   private cursor = 0; // the server's cursor of the next page (a provider's page, or more: KLIPY with ads fills its pages)
   async trending(page: number) {
-    return this.get('gif:trending', { page });
+    return this.get('gif:list-trending', { page });
   }
   async search(q: string, page: number) {
     return this.get('gif:search', { q, page });
   }
-  private async get(name: 'gif:search' | 'gif:trending', body: { page: number; q?: string }) {
+  private async get(name: 'gif:search' | 'gif:list-trending', body: { page: number; q?: string }) {
     if (body.page === 0) {
       this.provider = null;
       this.cursor = 0;
@@ -37,5 +37,5 @@ export function toggleGifFavorite(g: GifRef) {
     on = list.some(x => x.id === g.id);
   const next = on ? list.filter(x => x.id !== g.id) : [g, ...list].slice(0, GIF_FAVORITES_MAX);
   st.setAccount({ ...acc, gifFavorites: next });
-  void request('gif:favorites', { favorites: next });
+  void request('gif:set-favorites', { favorites: next });
 }

@@ -51,14 +51,6 @@ const FROZEN_INTENTS = new Set(['holdem:act', 'coinche:bid', 'tarot:bid']);
 /** The names that still break the convention, until their domain's rename (emptied by update-wire-names, phase B). */
 const pending = (what: string, names: string) => names.split(' ').map(n => `${what} ${n}`);
 const PENDING = new Set<string>([
-  ...pending(
-    'intent',
-    'profile:update rooms:save account:find chat:history media:ticket chat:media chat:gif gif:trending ' +
-      'gif:favorites disk:rules disk:next proposal:delete game:reset cards:bots cards:players tarot:tricks ' +
-      'tarot:handful tarot:chelem holdem:rules coinche:say coinche:next coinche:target decks:list ' +
-      'decks:create decks:rename decks:card decks:swap decks:back decks:names decks:duplicate decks:delete ' +
-      'decks:ticket decks:room cards:look',
-  ),
   ...pending('channel', 'fx'),
   ...pending(
     'field',

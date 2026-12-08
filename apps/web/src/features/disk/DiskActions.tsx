@@ -21,7 +21,7 @@ import {
 import { gapText, rankedResults, type Mode, type Role } from './round-model';
 
 /** An intent of the Demi-disque, its error shown under the actions; true when accepted. */
-export type Send = <N extends 'disk:start' | 'disk:guess' | 'disk:join' | 'disk:next'>(
+export type Send = <N extends 'disk:start' | 'disk:guess' | 'disk:join' | 'disk:continue'>(
   name: N,
   ...body: IntentArgs<N>
 ) => Promise<boolean>;
@@ -172,7 +172,7 @@ function Results({ d, role, mode, host, send }: Props) {
           size="big"
           label="Tour suivant"
           waiting={`${host?.name ?? "L'hôte"} prépare le tour suivant…`}
-          onNext={() => void send('disk:next')}
+          onNext={() => void send('disk:continue')}
         />
       }
     >

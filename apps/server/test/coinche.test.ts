@@ -27,11 +27,11 @@ describe.skipIf(!dbUp)('Coinche', () => {
     expect(
       (await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'coinche', players: null } })).ok,
     ).toBe(true);
-    expect((await ask(a, 'coinche:target', { target: 1500 })).ok).toBe(false); // the host only
-    expect((await ask(host, 'coinche:target', { target: 1500 })).ok).toBe(true);
-    expect((await ask(host, 'coinche:target', { target: 1234 })).ok).toBe(false);
-    expect((await ask(a, 'cards:deal-mode', { mode: 'classic' })).ok).toBe(false); // the host only
-    expect((await ask(host, 'cards:deal-mode', { mode: 'classic' })).ok).toBe(true);
+    expect((await ask(a, 'coinche:set-target', { target: 1500 })).ok).toBe(false); // the host only
+    expect((await ask(host, 'coinche:set-target', { target: 1500 })).ok).toBe(true);
+    expect((await ask(host, 'coinche:set-target', { target: 1234 })).ok).toBe(false);
+    expect((await ask(a, 'cards:set-deal-mode', { mode: 'classic' })).ok).toBe(false); // the host only
+    expect((await ask(host, 'cards:set-deal-mode', { mode: 'classic' })).ok).toBe(true);
     expect((await ask(a, 'table:join')).ok).toBe(true);
   });
   afterAll(() => srv?.stop());
@@ -53,11 +53,11 @@ describe.skipIf(!dbUp)('Coinche', () => {
         .every(([, h]) => h.every(x => x.r === 0)),
     ).toBe(true);
     // a bid names its value and its trump (the engines' Coinche.Say): never completed by the server
-    expect(await ask(a, 'coinche:say', { kind: 'bid' })).toEqual({ ok: false, error: 'Demande invalide.' });
+    expect(await ask(a, 'coinche:bid', { kind: 'bid' })).toEqual({ ok: false, error: 'Demande invalide.' });
     if (g.contract)
-      expect((await ask(a, 'coinche:say', { kind: 'bid', value: 80, suit: 'S' })).ok).toBe(g.contract.value < 80);
+      expect((await ask(a, 'coinche:bid', { kind: 'bid', value: 80, suit: 'S' })).ok).toBe(g.contract.value < 80);
     const done = cards(host, v => !!v.coinche?.result || (v.coinche?.note !== '' && v.coinche?.phase === 'done'));
-    expect((await ask(a, 'coinche:say', { kind: 'pass' })).ok).toBe(true);
+    expect((await ask(a, 'coinche:bid', { kind: 'pass' })).ok).toBe(true);
     await ask(a, 'table:leave');
     const view = await done,
       end = view.coinche!;

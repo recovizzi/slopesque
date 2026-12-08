@@ -10,8 +10,8 @@ export class PalmaresGateway {
     private readonly palmares: Palmares,
   ) {}
 
-  @SubscribeMessage('palmares:get')
+  @SubscribeMessage('palmares:list')
   list(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'palmares:get', b, (_v, rt) => this.palmares.list(rt));
+    return this.intents.inRoom(s, 'palmares:list', b, (_v, rt) => this.palmares.list(rt));
   }
 }

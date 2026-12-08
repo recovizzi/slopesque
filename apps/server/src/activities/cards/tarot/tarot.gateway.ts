@@ -28,19 +28,19 @@ export class TarotGateway {
     return this.intents.inRoom(s, 'tarot:discard', b, (v, rt, me) => this.tarot.act(rt, me.id, { discard: v.cards }));
   }
 
-  @SubscribeMessage('tarot:handful')
+  @SubscribeMessage('tarot:announce-handful')
   handful(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'tarot:handful', b, (v, rt, me) => this.tarot.handful(rt, me.id, v.level));
+    return this.intents.inRoom(s, 'tarot:announce-handful', b, (v, rt, me) => this.tarot.handful(rt, me.id, v.level));
   }
 
-  @SubscribeMessage('tarot:chelem')
+  @SubscribeMessage('tarot:announce-chelem')
   chelem(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'tarot:chelem', b, (_v, rt, me) => this.tarot.chelem(rt, me.id));
+    return this.intents.inRoom(s, 'tarot:announce-chelem', b, (_v, rt, me) => this.tarot.chelem(rt, me.id));
   }
 
   // ---------------------------------------------------------------- the host's options of the Tarot
-  @SubscribeMessage('tarot:tricks')
+  @SubscribeMessage('tarot:set-tricks-visible')
   tricks(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'tarot:tricks', b, (v, rt, me) => this.options.tricks(rt, me.id, v.show));
+    return this.intents.inRoom(s, 'tarot:set-tricks-visible', b, (v, rt, me) => this.options.tricks(rt, me.id, v.show));
   }
 }

@@ -160,7 +160,7 @@ describe('the return path', () => {
     expect(uploads).toEqual([{ usage: 'chat', file: drawing }]);
     expect(sent).toEqual([
       {
-        ev: 'chat:media',
+        ev: 'chat:send-image',
         body: { mediaId: '6f1e3c1a-1111-4222-8333-944455556666', text: '', replyTo: 1, mentions: [] },
       },
     ]);

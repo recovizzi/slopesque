@@ -1,5 +1,5 @@
 // The Paquets de cartes app's intents (openspec: add-decks-app): my creations (trumps, backs, robots' names), outside any room (they are my
-// account's); decks:room, in a room: what its host may choose. (cards:look, the host's choice: the cards' gateway.)
+// account's); deck:list-room, in a room: what its host may choose. (cards:set-look, the host's choice: the cards' gateway.)
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
 import type { AppSocket } from '../realtime/socket-types.js';
 import { IntentRunner } from '../realtime/intent-runner.js';
@@ -18,60 +18,60 @@ export class DecksGateway {
     return this.intents.me(s).id;
   }
 
-  @SubscribeMessage('decks:list')
+  @SubscribeMessage('deck:list')
   list(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('decks:list', b, () => this.decks.list(this.me(s)));
+    return this.intents.run('deck:list', b, () => this.decks.list(this.me(s)));
   }
 
-  @SubscribeMessage('decks:create')
+  @SubscribeMessage('deck:create')
   create(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('decks:create', b, v => this.decks.create(this.me(s), v.kind, v.name, v.back, v.names));
+    return this.intents.run('deck:create', b, v => this.decks.create(this.me(s), v.kind, v.name, v.back, v.names));
   }
 
-  @SubscribeMessage('decks:rename')
+  @SubscribeMessage('deck:rename')
   rename(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('decks:rename', b, v => this.decks.rename(this.me(s), v.id, v.name));
+    return this.intents.run('deck:rename', b, v => this.decks.rename(this.me(s), v.id, v.name));
   }
 
-  @SubscribeMessage('decks:card')
+  @SubscribeMessage('deck:set-card')
   card(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('decks:card', b, v => this.decks.setCard(this.me(s), v.id, v.card, v.mediaId));
+    return this.intents.run('deck:set-card', b, v => this.decks.setCard(this.me(s), v.id, v.card, v.mediaId));
   }
 
-  @SubscribeMessage('decks:swap')
+  @SubscribeMessage('deck:swap')
   swap(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('decks:swap', b, v => this.decks.swap(this.me(s), v.id, v.a, v.b));
+    return this.intents.run('deck:swap', b, v => this.decks.swap(this.me(s), v.id, v.a, v.b));
   }
 
-  @SubscribeMessage('decks:back')
+  @SubscribeMessage('deck:set-back')
   back(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('decks:back', b, v => this.decks.back(this.me(s), v.id, v.edge, v.mirror));
+    return this.intents.run('deck:set-back', b, v => this.decks.back(this.me(s), v.id, v.edge, v.mirror));
   }
 
-  @SubscribeMessage('decks:names')
+  @SubscribeMessage('deck:set-names')
   names(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('decks:names', b, v => this.decks.names(this.me(s), v.id, v.names));
+    return this.intents.run('deck:set-names', b, v => this.decks.names(this.me(s), v.id, v.names));
   }
 
-  @SubscribeMessage('decks:duplicate')
+  @SubscribeMessage('deck:duplicate')
   duplicate(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('decks:duplicate', b, v => this.decks.duplicate(this.me(s), v.id));
+    return this.intents.run('deck:duplicate', b, v => this.decks.duplicate(this.me(s), v.id));
   }
 
-  @SubscribeMessage('decks:delete')
+  @SubscribeMessage('deck:remove')
   remove(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('decks:delete', b, async v => {
+    return this.intents.run('deck:remove', b, async v => {
       await this.decks.remove(this.me(s), v.id);
     });
   }
 
-  @SubscribeMessage('decks:ticket')
+  @SubscribeMessage('deck:get-ticket')
   ticket(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('decks:ticket', b, v => this.decks.ticket(this.me(s), v.shape, v.crop));
+    return this.intents.run('deck:get-ticket', b, v => this.decks.ticket(this.me(s), v.shape, v.crop));
   }
 
-  @SubscribeMessage('decks:room')
+  @SubscribeMessage('deck:list-room')
   forRoom(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'decks:room', b, (_v, rt) => this.room.forRoom(rt.room));
+    return this.intents.inRoom(s, 'deck:list-room', b, (_v, rt) => this.room.forRoom(rt.room));
   }
 }

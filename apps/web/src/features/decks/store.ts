@@ -1,5 +1,5 @@
 // My creations as the Paquets de cartes app shows them (openspec: add-decks-app): read from the server when the app
-// opens (decks:list), each change sent and its answer put back in place; a refusal said by the panel's toast.
+// opens (deck:list), each change sent and its answer put back in place; a refusal said by the panel's toast.
 import { create } from 'zustand';
 import type { DeckView, IntentArgs } from '@slopesque/shared';
 import { request } from '../../app/net';
@@ -18,7 +18,7 @@ export const useDecks = create<DecksStore>((set, get) => ({
   list: null,
   error: '',
   async load() {
-    const r = await request('decks:list');
+    const r = await request('deck:list');
     set(r.ok ? { list: r.value, error: '' } : { error: r.error });
   },
   put(d) {
@@ -31,7 +31,7 @@ export const useDecks = create<DecksStore>((set, get) => ({
 }));
 
 type Changing =
-  'decks:create' | 'decks:rename' | 'decks:card' | 'decks:swap' | 'decks:back' | 'decks:names' | 'decks:duplicate';
+  'deck:create' | 'deck:rename' | 'deck:set-card' | 'deck:swap' | 'deck:set-back' | 'deck:set-names' | 'deck:duplicate';
 
 /** A change of a creation: its new state kept, or null (the refusal said). */
 export async function change<N extends Changing>(name: N, ...args: IntentArgs<N>): Promise<DeckView | null> {
@@ -47,7 +47,7 @@ export async function change<N extends Changing>(name: N, ...args: IntentArgs<N>
 
 /** A creation deleted. */
 export async function remove(id: string) {
-  const r = await request('decks:delete', { id });
+  const r = await request('deck:remove', { id });
   if (!r.ok) return useStore.getState().fail(r.error);
   useDecks.getState().drop(id);
 }

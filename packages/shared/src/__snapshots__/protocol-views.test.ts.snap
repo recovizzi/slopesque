@@ -70,9 +70,9 @@ export interface CardsResults {
     'cards:deal': null;
     'cards:play': null;
     'cards:pass': null;
-    'cards:bots': null;
-    'cards:deal-mode': null;
-    'cards:players': null;
+    'cards:set-bots': null;
+    'cards:set-deal-mode': null;
+    'cards:set-player-count': null;
     /** ok: seated; waiting: no robot's seat to take, waiting for the next deal; full: no seat and no waiting (the
      *  Hold'em). */
     'table:join': 'ok' | 'full' | 'waiting';
@@ -140,26 +140,26 @@ export interface ChatPollView {
 }
 
 export interface ChatResults {
-    'chat:history': ChatPage;
+    'chat:list': ChatPage;
     'chat:send': null;
     'chat:edit': null;
     'chat:react': null;
-    'media:ticket': {
+    'media:get-ticket': {
         ticket: string;
         url: string;
     };
-    'chat:media': null;
-    'chat:gif': null;
+    'chat:send-image': null;
+    'chat:send-gif': null;
     'sticker:add': StickerView;
-    'sticker:send': null;
+    'chat:send-sticker': null;
     'sticker:remove': null;
     'emoji:add': null;
     'emoji:rename': null;
     'emoji:remove': null;
     'photo:set': null;
     'gif:search': GifPage;
-    'gif:trending': GifPage;
-    'gif:favorites': null;
+    'gif:list-trending': GifPage;
+    'gif:set-favorites': null;
 }
 
 export interface CoincheNext {
@@ -168,9 +168,9 @@ export interface CoincheNext {
 }
 
 export interface CoincheResults {
-    'coinche:say': null;
-    'coinche:next': null;
-    'coinche:target': null;
+    'coinche:bid': null;
+    'coinche:continue': null;
+    'coinche:set-target': null;
 }
 
 export type CoincheView = ReturnType<typeof Coinche.coincheView>;
@@ -211,31 +211,31 @@ export interface DeckView {
 }
 
 export interface DecksResults {
-    'decks:list': DeckView[];
-    'decks:create': DeckView;
-    'decks:rename': DeckView;
-    'decks:card': DeckView;
-    'decks:swap': DeckView;
-    'decks:back': DeckView;
-    'decks:names': DeckView;
-    'decks:duplicate': DeckView;
-    'decks:delete': null;
-    'decks:ticket': {
+    'deck:list': DeckView[];
+    'deck:create': DeckView;
+    'deck:rename': DeckView;
+    'deck:set-card': DeckView;
+    'deck:swap': DeckView;
+    'deck:set-back': DeckView;
+    'deck:set-names': DeckView;
+    'deck:duplicate': DeckView;
+    'deck:remove': null;
+    'deck:get-ticket': {
         ticket: string;
         url: string;
     };
-    'decks:room': RoomDeckView[];
-    'cards:look': null;
+    'deck:list-room': RoomDeckView[];
+    'cards:set-look': null;
 }
 
 export type DiskMode = keyof typeof DISK_MODE_NAMES;
 
 export interface DiskResults {
-    'disk:rules': 'now' | 'pending';
+    'disk:set-rules': 'now' | 'pending';
     'disk:join': null;
     'disk:start': null;
     'disk:guess': null;
-    'disk:next': null;
+    'disk:continue': null;
 }
 
 export interface DiskView {
@@ -284,7 +284,7 @@ export interface DocResults {
         id: number;
     };
     /** Until when (ms, the server's clock) the save is accepted. */
-    'doc:edit-open': {
+    'doc:start-edit': {
         until: number;
     };
     'doc:edit': null;
@@ -305,7 +305,7 @@ export interface EffectView {
 }
 
 export interface EffectsResults {
-    'effect:play': null;
+    'effect:send': null;
 }
 
 export interface EmojiView extends LibraryItem {
@@ -343,7 +343,7 @@ export interface Hello {
 
 export interface HoldemResults {
     'holdem:act': null;
-    'holdem:rules': null;
+    'holdem:set-rules': null;
     'holdem:end': null;
 }
 
@@ -464,8 +464,8 @@ export interface PalmaresEvent {
 }
 
 export interface PalmaresResults {
-    'palmares:get': PalmaresEvent[];
-    'game:reset': null;
+    'palmares:list': PalmaresEvent[];
+    'score:reset': null;
 }
 
 export interface PlayedFormats {
@@ -578,11 +578,11 @@ export interface ProposalsResults {
         id: number;
     };
     /** Until when (ms, the server's clock) the save is accepted. */
-    'proposal:edit-open': {
+    'proposal:start-edit': {
         until: number;
     };
     'proposal:edit': null;
-    'proposal:delete': null;
+    'proposal:remove': null;
     'proposal:rate': ProposalRating;
     'proposal:export': {
         rows: ProposalExportRow[];
@@ -668,9 +668,9 @@ export interface RoomResults {
     'room:check': 'ok' | 'unknown';
     'room:join': RoomState;
     'room:leave': null;
-    'profile:update': AccountView;
-    'rooms:save': null;
-    'account:find': {
+    'profile:set': AccountView;
+    'account:set-rooms': null;
+    'account:check': {
         exists: boolean;
         retired: boolean;
         name: string | null;
@@ -752,9 +752,9 @@ export interface TarotResults {
     'tarot:bid': null;
     'tarot:call': null;
     'tarot:discard': null;
-    'tarot:tricks': null;
-    'tarot:handful': null;
-    'tarot:chelem': null;
+    'tarot:set-tricks-visible': null;
+    'tarot:announce-handful': null;
+    'tarot:announce-chelem': null;
 }
 
 export type TdcRoundView = ReturnType<typeof Tdc.tdcView>;
@@ -786,9 +786,9 @@ export interface WheelItemView {
 }
 
 export interface WheelResults {
-    'wheel:set': null;
+    'wheel:set-items': null;
     'wheel:spin': null;
-    'wheel:edit': null;
+    'wheel:continue': null;
 }
 
 export interface WheelView {
@@ -808,7 +808,7 @@ declare module './table.js' {
     interface CardGameViews {
         coinche: CoincheView;
     }
-    /** The Coinche's settings: its target score (coinche:target; default 1 000), its way of dealing (cards:deal-mode). */
+    /** The Coinche's settings: its target score (coinche:set-target; default 1 000), its way of dealing (cards:set-deal-mode). */
     interface CardTableSettings {
         coincheTarget: number;
         dealMode: DealMode;
@@ -823,7 +823,7 @@ declare module './table.js' {
     interface CardGameViews {
         holdem: HoldemView;
     }
-    /** The Hold'em's rules chosen by the host (holdem:rules; default: the engines' DEFAULT_SETTINGS). */
+    /** The Hold'em's rules chosen by the host (holdem:set-rules; default: the engines' DEFAULT_SETTINGS). */
     interface CardTableSettings {
         holdemRules: HoldemRules;
     }
@@ -833,7 +833,7 @@ declare module './table.js' {
     interface CardGameViews {
         tarot: TarotDealView;
     }
-    /** The Tarot's way of dealing (cards:deal-mode), from the next deal. */
+    /** The Tarot's way of dealing (cards:set-deal-mode), from the next deal. */
     interface CardTableSettings {
         dealMode: DealMode;
     }

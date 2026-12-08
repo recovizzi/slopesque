@@ -83,7 +83,7 @@ test('« + Ajouter »: a bad key, a known one and an unknown one are said; a goo
   await add();
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(net.request).toHaveBeenCalledWith('room:check', { key: 'TUVW-XYZ2' });
-  expect(net.request).toHaveBeenLastCalledWith('rooms:save', {
+  expect(net.request).toHaveBeenLastCalledWith('account:set-rooms', {
     rooms: [...ROOMS, { key: 'TUVW-XYZ2', name: '', pending: false }],
   });
   expect(useStore.getState().account!.rooms).toHaveLength(3);
@@ -140,7 +140,7 @@ test('ticking one room renames it; ticking two only allows « Retirer », confir
   await user.click(screen.getByRole('button', { name: 'Retirer' }));
   await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Retirer' }));
   await waitFor(() => expect(useStore.getState().account!.rooms).toEqual([]));
-  expect(net.request).toHaveBeenLastCalledWith('rooms:save', { rooms: [] });
+  expect(net.request).toHaveBeenLastCalledWith('account:set-rooms', { rooms: [] });
 });
 
 test('the page of a room that cannot be entered: connecting, none, pending (retry says nothing changed), the way out', async () => {

@@ -83,9 +83,9 @@ export const proposalsIntents = {
   'proposal:get': z.object({ id: rowId }),
   'proposal:post': z.object({ doc: richDoc }),
   /** My proposition's edit opened: the server notes when, and answers until when it accepts the save. */
-  'proposal:edit-open': z.object({ id: rowId }),
+  'proposal:start-edit': z.object({ id: rowId }),
   'proposal:edit': z.object({ id: rowId, doc: richDoc }),
-  'proposal:delete': z.object({ id: rowId }),
+  'proposal:remove': z.object({ id: rowId }),
   /** My rating (a whole number, 0 to RATING_MAX), changeable at any time; the author may rate his own. */
   'proposal:rate': z.object({ id: rowId, value: z.number().int().min(0).max(RATING_MAX) }),
   'proposal:export': z.object({}),
@@ -97,9 +97,9 @@ export interface ProposalsResults {
   'proposal:get': ProposalView;
   'proposal:post': { id: number };
   /** Until when (ms, the server's clock) the save is accepted. */
-  'proposal:edit-open': { until: number };
+  'proposal:start-edit': { until: number };
   'proposal:edit': null;
-  'proposal:delete': null;
+  'proposal:remove': null;
   'proposal:rate': ProposalRating;
   'proposal:export': { rows: ProposalExportRow[] };
 }

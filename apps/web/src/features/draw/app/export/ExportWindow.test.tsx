@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The export window (openspec add-draw-app, « Exporter et envoyer », « Télécharger », « Sortie mise en avant »): a card
 // per output with the size measured on the render and the server's limit, the return path first and in colour, the
-// room's counts and what greys an output, the emoji's name checked, each send calling its pipe (upload, chat:media,
+// room's counts and what greys an output, the emoji's name checked, each send calling its pipe (upload, chat:send-image,
 // emoji:add, sticker:add), the SVG only for a vector work, a failed return path said while the others stay.
 import type { EmojiView, StickerView } from '@slopesque/shared';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -151,7 +151,7 @@ test('the chat: the picture uploaded for the chat, then sent as a message with n
   await waitFor(() => expect(toasts()).toContain('Dessin envoyé'));
   expect(calls).toEqual([
     ['upload', { usage: 'chat', type: 'image/webp', name: 'Bonne nuit Inès.webp' }],
-    ['chat:media', { mediaId: 'm-1', text: '', replyTo: null, mentions: [] }],
+    ['chat:send-image', { mediaId: 'm-1', text: '', replyTo: null, mentions: [] }],
   ]);
 });
 

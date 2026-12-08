@@ -1,5 +1,5 @@
 // « Supprimer ta proposition ? » (openspec: add-proposals-app, « Supprimer une proposition »): the confirmation, from
-// the list's card or the reader's foot, and the deletion itself (`proposal:delete`). The server says if the 15 minutes
+// the list's card or the reader's foot, and the deletion itself (`proposal:remove`). The server says if the 15 minutes
 // are over; the proposition goes from everyone's list by the room's event.
 import { useState } from 'react';
 import { useServerNow } from '../../app/hooks';
@@ -29,7 +29,7 @@ export function DeleteDialog({ doomed, onCancel, onDeleted }: Props) {
   const [busy, setBusy] = useState(false);
   async function run() {
     setBusy(true);
-    const r = await request('proposal:delete', { id: doomed.id });
+    const r = await request('proposal:remove', { id: doomed.id });
     setBusy(false);
     const st = useStore.getState();
     if (!r.ok) {

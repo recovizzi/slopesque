@@ -132,7 +132,7 @@ describe.skipIf(!dbUp)('realtime', () => {
     expect((await greeted(back)).account.id).toBe(a.id);
     expect(
       (
-        (await ask<{ exists: boolean; retired: boolean }>(b.s, 'account:find', { code: a.code, resume: false })) as {
+        (await ask<{ exists: boolean; retired: boolean }>(b.s, 'account:check', { code: a.code, resume: false })) as {
           value: { retired: boolean };
         }
       ).value.retired,

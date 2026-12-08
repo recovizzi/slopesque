@@ -100,7 +100,7 @@ export function BidForm({ open, bid, onChoose, coinche, onSay, onBid }: BidFormP
 export function BidBar({ g, me, name, act }: { g: G; me: string; name: (seat: string) => string; act: TableActions }) {
   const [bid, setBid] = useKeyed(`${g.deal}:${g.turn}`, NO_BID),
     o = g.turn === me ? CO.options(g, me) : null;
-  const say = (kind: 'pass' | 'coinche' | 'surcoinche') => act.send('coinche:say', { kind });
+  const say = (kind: 'pass' | 'coinche' | 'surcoinche') => act.send('coinche:bid', { kind });
   if (!o)
     return (
       <div className="cg-actions">
@@ -126,7 +126,7 @@ export function BidBar({ g, me, name, act }: { g: G; me: string; name: (seat: st
       onChoose={setBid}
       coinche={o.coinche}
       onSay={say}
-      onBid={(value, suit) => act.send('coinche:say', { kind: 'bid', value, suit })}
+      onBid={(value, suit) => act.send('coinche:bid', { kind: 'bid', value, suit })}
     />
   );
 }

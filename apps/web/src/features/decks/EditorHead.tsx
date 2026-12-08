@@ -50,7 +50,7 @@ export function EditorHead(p: Props) {
             icon="copy"
             label={p.full ? 'Dupliquer : dix créations au plus' : `Dupliquer ${p.what}`}
             disabled={p.full}
-            onClick={() => void change('decks:duplicate', { id: design.id })}
+            onClick={() => void change('deck:duplicate', { id: design.id })}
           />
           <IconButton icon="trash" label={`Supprimer ${p.what}`} onClick={p.onDelete} />
         </>

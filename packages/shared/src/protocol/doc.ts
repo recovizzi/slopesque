@@ -29,7 +29,7 @@ export interface DocMessageData {
 export const docIntents = {
   'doc:post': z.object({ doc: richDoc }),
   /** My document's edit opened in the app: the server notes when, and answers until when it accepts the save. */
-  'doc:edit-open': z.object({ id: rowId }),
+  'doc:start-edit': z.object({ id: rowId }),
   'doc:edit': z.object({ id: rowId, doc: richDoc }),
 } as const;
 
@@ -37,6 +37,6 @@ export interface DocResults {
   /** The document's message. */
   'doc:post': { id: number };
   /** Until when (ms, the server's clock) the save is accepted. */
-  'doc:edit-open': { until: number };
+  'doc:start-edit': { until: number };
   'doc:edit': null;
 }

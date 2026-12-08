@@ -27,7 +27,7 @@ export interface EffectView {
 }
 
 export const effectsIntents = {
-  'effect:play': z.object({
+  'effect:send': z.object({
     kind: z.enum(EFFECTS),
     target: uuid.nullable(), // a player's photo (hit, tomato, hammer); null: the whole screen
     pic: z
@@ -37,5 +37,5 @@ export const effectsIntents = {
 } as const;
 
 export interface EffectsResults {
-  'effect:play': null;
+  'effect:send': null;
 }

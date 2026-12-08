@@ -21,8 +21,8 @@ export class AccountsController {
     @Body() body: unknown,
     @Ip() ip: string,
     @Req() req: Request,
-  ): Promise<Ack<IntentResults['account:find']>> {
+  ): Promise<Ack<IntentResults['account:check']>> {
     const from = clientIp(req.headers, ip, this.env.TRUST_PROXY);
-    return answer(intents['account:find'], body, v => this.accounts.find(v.code, from, v.resume));
+    return answer(intents['account:check'], body, v => this.accounts.find(v.code, from, v.resume));
   }
 }

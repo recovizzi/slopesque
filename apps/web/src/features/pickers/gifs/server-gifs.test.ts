@@ -29,7 +29,7 @@ test('the next pages of a search keep the provider and the cursor of the first; 
   expect(request).toHaveBeenLastCalledWith('gif:search', { q: 'chat', page: 3, provider: 'klipy' });
   request.mockResolvedValueOnce({ ok: true, value: { items: [], next: null, provider: 'giphy', error: null } });
   await gifs.trending(0);
-  expect(request).toHaveBeenLastCalledWith('gif:trending', { page: 0, provider: null });
+  expect(request).toHaveBeenLastCalledWith('gif:list-trending', { page: 0, provider: null });
   expect(gifs.requests).toBe(3);
 });
 
@@ -42,7 +42,9 @@ test('a favourite: added first, taken out when it is there, the most recent kept
   toggleGifFavorite(gif('a'));
   toggleGifFavorite(gif('b'));
   expect(useStore.getState().account!.gifFavorites.map(g => g.id)).toEqual(['b', 'a']);
-  expect(request).toHaveBeenLastCalledWith('gif:favorites', { favorites: useStore.getState().account!.gifFavorites });
+  expect(request).toHaveBeenLastCalledWith('gif:set-favorites', {
+    favorites: useStore.getState().account!.gifFavorites,
+  });
   toggleGifFavorite(gif('a'));
   expect(useStore.getState().account!.gifFavorites.map(g => g.id)).toEqual(['b']);
   useStore.setState({

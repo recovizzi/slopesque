@@ -64,9 +64,9 @@ async function setup() {
   look.onModuleInit(); // the snapshot at each deal (not looks.init(): the table is already initialised)
   const robots = () => t.rt.slots.cards.seats.filter(s => !s.user).map(s => s.bot);
   const choose = (id: string | null) => void (t.rt.slots.cards.settings.look = { trumps: null, back: null, bots: id });
-  /** The host picks a set in Partie (cards:look). */
+  /** The host picks a set in Partie (cards:set-look). */
   const pick = (id: string | null) => look.choose(t.rt, HOST, 'bots', id);
-  /** Its creator changes a set's names (decks:names). */
+  /** Its creator changes a set's names (deck:set-names). */
   const edit = async (id: string, names: string[]) => {
     sets.set(id, set(id, names));
     for (const f of changed) await f(id);
@@ -90,7 +90,7 @@ describe('the robots’ names', () => {
     const t = await setup();
     t.table.seating.prepare(t.rt, 'tarot');
     expect(t.robots().every(n => DEFAULTS.includes(n))).toBe(true);
-    t.choose('pirates'); // the setting alone (no cards:look): from the deal
+    t.choose('pirates'); // the setting alone (no cards:set-look): from the deal
     expect(t.robots().every(n => DEFAULTS.includes(n))).toBe(true);
     await t.table.deal(t.rt, 'tarot');
     const first = t.robots();

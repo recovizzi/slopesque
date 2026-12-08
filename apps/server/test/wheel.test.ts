@@ -31,7 +31,7 @@ describe.skipIf(!dbUp)('Roulette', () => {
   afterAll(() => srv?.stop());
 
   it('the wheel: drawn by the server, the same spin for everyone', async () => {
-    await ask(host, 'wheel:set', {
+    await ask(host, 'wheel:set-items', {
       items: [
         { label: 'Pizza', weight: '' },
         { label: 'Sushi', weight: '' },
@@ -53,9 +53,9 @@ describe.skipIf(!dbUp)('Roulette', () => {
       { label: 'Tacos', weight: '' },
     ];
     const edited = wheel(host, w => w.phase === 'writing');
-    expect((await ask(host, 'wheel:set', { items })).ok).toBe(true);
+    expect((await ask(host, 'wheel:set-items', { items })).ok).toBe(true);
     expect([(await edited).round, (await saved()).round]).toEqual([2, 2]);
-    expect((await ask(host, 'wheel:set', { items: [...items, { label: 'Ramen', weight: '' }] })).ok).toBe(true);
+    expect((await ask(host, 'wheel:set-items', { items: [...items, { label: 'Ramen', weight: '' }] })).ok).toBe(true);
     expect(await saved()).toMatchObject({ round: 2, items: [...items, { label: 'Ramen', weight: '' }] });
   });
 });

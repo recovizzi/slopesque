@@ -36,7 +36,7 @@ export function replyPath({ room, id, author }: DrawnFrom): ReturnPath {
       if (st.conn !== 'ok') return REPLY_WORDS.offline;
       const up = await upload('chat', file);
       if (!up.ok) return up.error;
-      const r = await request('chat:media', { mediaId: up.value.id, text: '', replyTo: id, mentions: [] });
+      const r = await request('chat:send-image', { mediaId: up.value.id, text: '', replyTo: id, mentions: [] });
       return r.ok ? null : r.error;
     },
   };

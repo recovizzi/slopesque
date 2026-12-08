@@ -26,7 +26,7 @@ test("the Tarot's own settings after the common ones; a level chosen is sent as 
   expect(screen.getAllByRole('combobox')).toHaveLength(4); // Jeu, Joueurs, Distribution, Niveau des robots
   expect(screen.getByRole('checkbox', { name: 'Revoir les plis gagnés (au survol)' })).toBeTruthy();
   await userEvent.setup().selectOptions(screen.getByLabelText('Niveau des robots'), 'fort');
-  expect(net.request).toHaveBeenCalledWith('cards:bots', { level: 'fort' });
+  expect(net.request).toHaveBeenCalledWith('cards:set-bots', { level: 'fort' });
 });
 
 test('« Revoir les plis gagnés » refused: the reason is said, as for every setting', async () => {
@@ -35,7 +35,7 @@ test('« Revoir les plis gagnés » refused: the reason is said, as for every se
   net.request.mockResolvedValueOnce({ ok: false, error: "Seul l'hôte change les réglages." });
   render(<CardsSettings />);
   await userEvent.setup().click(screen.getByRole('checkbox', { name: 'Revoir les plis gagnés (au survol)' }));
-  expect(net.request).toHaveBeenCalledWith('tarot:tricks', { show: true });
+  expect(net.request).toHaveBeenCalledWith('tarot:set-tricks-visible', { show: true });
   await vi.waitFor(() => expect(fail).toHaveBeenCalledWith("Seul l'hôte change les réglages."));
 });
 

@@ -65,7 +65,7 @@ export function CardsSettings() {
         <Select
           value={players}
           disabled={!host}
-          onChange={async v => ack(await request('cards:players', { game, players: Number(v) }))}
+          onChange={async v => ack(await request('cards:set-player-count', { game, players: Number(v) }))}
           options={seatOptions(game, seated)}
         />
       </Field>

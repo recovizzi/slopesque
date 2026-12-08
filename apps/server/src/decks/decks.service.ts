@@ -108,7 +108,7 @@ export class DecksService {
     return this.get(owner, id);
   }
 
-  /** A card's picture (an upload of decks:ticket), or the Classique look again (null). */
+  /** A card's picture (an upload of deck:get-ticket), or the Classique look again (null). */
   async setCard(owner: string, id: string, card: number, mediaId: string | null) {
     const d = await this.mine(owner, id);
     if (d.kind === 'bots') throw new UserError('Un jeu de noms n’a pas d’image.');

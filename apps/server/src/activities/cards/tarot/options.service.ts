@@ -1,5 +1,5 @@
 // The Tarot's own option at the table (openspec: define-game-concept, Tarot): the won tricks shown or not. Its intent is
-// tarot:tricks; its part of the table's view: `showTricks`. (The trumps' pictures are the cards' look, chosen by the
+// tarot:set-tricks-visible; its part of the table's view: `showTricks`. (The trumps' pictures are the cards' look, chosen by the
 // host among the players' creations: activities/cards/look.service.ts, openspec add-decks-app.)
 import { Injectable } from '@nestjs/common';
 import type { CardsView } from '@slopesque/shared';
@@ -31,7 +31,7 @@ export class TarotOptions {
     return { showTricks: rt.slots.tarotOptions.showTricks };
   }
 
-  /** tarot:tricks (host): the won tricks shown or hidden. */
+  /** tarot:set-tricks-visible (host): the won tricks shown or hidden. */
   async tricks(rt: RoomRt, me: string, show: boolean) {
     requireHost(rt, me);
     rt.slots.tarotOptions.showTricks = show;

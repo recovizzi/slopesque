@@ -71,7 +71,7 @@ describe.skipIf(!dbUp)('mentions', () => {
 
   it('keeps the id across a rename: the room shows the new name, the old name no longer mentions him', async () => {
     const renamed = nextEvent(a.s, 'member', e => e.member.id === b.id && e.member.name === 'Hugues');
-    await ask(b.s, 'profile:update', { name: 'Hugues' });
+    await ask(b.s, 'profile:set', { name: 'Hugues' });
     await renamed;
     const page = await ask<RoomState>(a.s, 'room:join', { key, after: null });
     expect(page.ok).toBe(true);

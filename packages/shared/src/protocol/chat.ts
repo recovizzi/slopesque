@@ -174,7 +174,7 @@ const mentions = z
   .array(z.union([z.object({ id: uuid, at }), z.object({ special: z.enum(SPECIAL_MENTIONS), at })]))
   .max(MAX_MENTIONS);
 export const chatIntents = {
-  'chat:history': z.object({ before: rowId }),
+  'chat:list': z.object({ before: rowId }),
   'chat:send': z.object({
     text: z.string().trim().min(1).max(MAX_TEXT),
     replyTo: rowId.nullable(),
@@ -191,21 +191,21 @@ export const chatIntents = {
     removeMedia: z.boolean(),
   }),
   'chat:react': z.object({ id: rowId, emoji: z.string().min(1).max(64) }),
-  'media:ticket': z.object({ usage: z.enum(['chat', 'sticker', 'emoji', 'photo', 'poll', 'proposal']) }),
-  'chat:media': z.object({
+  'media:get-ticket': z.object({ usage: z.enum(['chat', 'sticker', 'emoji', 'photo', 'poll', 'proposal']) }),
+  'chat:send-image': z.object({
     mediaId: uuid,
     text: z.string().trim().max(MAX_TEXT),
     replyTo: rowId.nullable(),
     mentions,
   }), // text: what is written with the picture ('' : none)
-  'chat:gif': z.object({
+  'chat:send-gif': z.object({
     gif: gifRef,
     text: z.string().trim().max(MAX_TEXT),
     replyTo: rowId.nullable(),
     mentions,
   }),
   'sticker:add': z.object({ mediaId: uuid, send: z.boolean() }),
-  'sticker:send': z.object({
+  'chat:send-sticker': z.object({
     id: uuid,
     text: z.string().trim().max(MAX_TEXT),
     replyTo: rowId.nullable(),
@@ -222,29 +222,29 @@ export const chatIntents = {
     page: z.number().int().min(0).max(100_000),
     provider: z.string().max(16).nullable(),
   }),
-  'gif:trending': z.object({
+  'gif:list-trending': z.object({
     page: z.number().int().min(0).max(100_000),
     provider: z.string().max(16).nullable(),
   }),
-  'gif:favorites': z.object({ favorites: z.array(gifRef).max(GIF_FAVORITES_MAX) }),
+  'gif:set-favorites': z.object({ favorites: z.array(gifRef).max(GIF_FAVORITES_MAX) }),
 } as const;
 
 export interface ChatResults {
-  'chat:history': ChatPage;
+  'chat:list': ChatPage;
   'chat:send': null;
   'chat:edit': null;
   'chat:react': null;
-  'media:ticket': { ticket: string; url: string };
-  'chat:media': null;
-  'chat:gif': null;
+  'media:get-ticket': { ticket: string; url: string };
+  'chat:send-image': null;
+  'chat:send-gif': null;
   'sticker:add': StickerView; // the sticker (to show it in the preview before sending it)
-  'sticker:send': null;
+  'chat:send-sticker': null;
   'sticker:remove': null;
   'emoji:add': null;
   'emoji:rename': null;
   'emoji:remove': null;
   'photo:set': null;
   'gif:search': GifPage;
-  'gif:trending': GifPage;
-  'gif:favorites': null;
+  'gif:list-trending': GifPage;
+  'gif:set-favorites': null;
 }

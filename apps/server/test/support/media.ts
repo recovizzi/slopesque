@@ -22,7 +22,7 @@ export const load = (url: string, init: RequestInit = {}) =>
 
 /** `body` uploaded for `usage` with a ticket: the server's answer. */
 export async function send(s: Socket, usage: string, body: Buffer, type = 'image/png') {
-  const t = await ask<{ ticket: string; url: string }>(s, 'media:ticket', { usage });
+  const t = await ask<{ ticket: string; url: string }>(s, 'media:get-ticket', { usage });
   if (!t.ok) throw new Error(t.error);
   const r = await load(t.value.url, {
     method: 'POST',
@@ -52,7 +52,7 @@ export async function sticker(p: Player) {
 /** Sent in the chat: the message as its room got it. */
 export async function postMedia(s: Socket, mediaId: string, text = '') {
   const got = nextEvent(s, 'message', e => !!e.message.media);
-  const r = await ask(s, 'chat:media', { text, replyTo: null, mediaId, mentions: [] });
+  const r = await ask(s, 'chat:send-image', { text, replyTo: null, mediaId, mentions: [] });
   expect(r.ok, JSON.stringify(r)).toBe(true);
   return (await got).message;
 }

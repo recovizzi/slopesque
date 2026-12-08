@@ -83,7 +83,7 @@ export interface CardGame<M = unknown> {
   /** A player finding no robot's seat never waits for one (the Hold'em: a game of elimination is joined only on a
    *  seat still in it): « Table complète ». */
   readonly noWaiting?: true;
-  /** It can be dealt « à l'ancienne » (cards:deal-mode): it reads the host's way of dealing (its `dealMode` setting)
+  /** It can be dealt « à l'ancienne » (cards:set-deal-mode): it reads the host's way of dealing (its `dealMode` setting)
    *  at each deal. */
   readonly classicDeal?: true;
   /** A round of several deals whose points are counted at each deal (the Coinche): each deal's points go to whoever

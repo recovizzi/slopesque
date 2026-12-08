@@ -91,7 +91,7 @@ export class AccountsService {
 
   /** « Reprendre un compte » / « Repartir de zéro »: does an account have this code (limited like unknown codes)? Taking an
    *  account back (resume): 3 wrong codes from an address, then 5 min to wait — even a right code waits. */
-  async find(code: string, ip: string, resume: boolean): Promise<IntentResults['account:find']> {
+  async find(code: string, ip: string, resume: boolean): Promise<IntentResults['account:check']> {
     const key = `code-resume:${ip}`,
       now = Date.now();
     if (resume && this.cache.state !== 'ok') return this.findSlowly(code, ip, now);
@@ -128,7 +128,7 @@ export class AccountsService {
   }
 
   /** What a check says of a code (its account, or a retired code), no try counted nor wait. */
-  private async found(a: { name: string } | undefined, h: string): Promise<IntentResults['account:find']> {
+  private async found(a: { name: string } | undefined, h: string): Promise<IntentResults['account:check']> {
     return {
       exists: !!a,
       retired: !a && (await this.isRetired(h)),

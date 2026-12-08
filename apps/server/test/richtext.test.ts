@@ -101,11 +101,11 @@ describe.skipIf(!dbUp)('Texte riche documents', () => {
   it('its author edits it within 15 minutes: everyone gets it, a new mention kept', async () => {
     const { a, b } = await pair();
     const m = await post(a, b, doc('Liste', p(t('un'))));
-    const open = await ask<{ until: number }>(a.s, 'doc:edit-open', { id: m.id });
+    const open = await ask<{ until: number }>(a.s, 'doc:start-edit', { id: m.id });
     expect(open.ok).toBe(true);
     const until = (open as { value: { until: number } }).value.until;
     expect(until).toBeGreaterThan(Date.now() + DOC_EDIT_WINDOW - 5000);
-    expect(await ask(b.s, 'doc:edit-open', { id: m.id })).toEqual({
+    expect(await ask(b.s, 'doc:start-edit', { id: m.id })).toEqual({
       ok: false,
       error: 'Tu ne peux modifier que tes documents.',
     });
@@ -129,19 +129,19 @@ describe.skipIf(!dbUp)('Texte riche documents', () => {
     const late = await post(a, b, doc('Vieux', p(t('a'))));
     await aged(late.id, 16 * 60_000);
     const LATE = { ok: false, error: 'Ce document ne peut plus être modifié.' };
-    expect(await ask(a.s, 'doc:edit-open', { id: late.id })).toEqual(LATE);
+    expect(await ask(a.s, 'doc:start-edit', { id: late.id })).toEqual(LATE);
     expect(await ask(a.s, 'doc:edit', { id: late.id, doc: doc('Vieux', p(t('b'))) })).toEqual(LATE);
 
     const m = await post(a, b, doc('Récent', p(t('a'))));
     await aged(m.id, 14 * 60_000);
-    const open = (await ask<{ until: number }>(a.s, 'doc:edit-open', { id: m.id })) as {
+    const open = (await ask<{ until: number }>(a.s, 'doc:start-edit', { id: m.id })) as {
       ok: true;
       value: { until: number };
     };
     expect(open.ok).toBe(true);
     // 20 minutes after sending, opened 6 minutes ago: saved
     await aged(m.id, 20 * 60_000, 6 * 60_000);
-    const again = (await ask<{ until: number }>(a.s, 'doc:edit-open', { id: m.id })) as { value: { until: number } };
+    const again = (await ask<{ until: number }>(a.s, 'doc:start-edit', { id: m.id })) as { value: { until: number } };
     expect(Math.abs(again.value.until - (Date.now() + 9 * 60_000))).toBeLessThan(5000); // the same opening, unchanged
     expect(await ask(a.s, 'doc:edit', { id: m.id, doc: doc('Récent', p(t('b'))) })).toEqual({ ok: true, value: null });
     // opened 16 minutes ago: no more

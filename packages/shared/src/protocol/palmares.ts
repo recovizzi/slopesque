@@ -31,11 +31,11 @@ export interface PalmaresEvent {
 }
 
 export const palmaresIntents = {
-  'palmares:get': z.object({}),
-  'game:reset': z.object({}),
+  'palmares:list': z.object({}),
+  'score:reset': z.object({}),
 } as const;
 
 export interface PalmaresResults {
-  'palmares:get': PalmaresEvent[];
-  'game:reset': null;
+  'palmares:list': PalmaresEvent[];
+  'score:reset': null;
 }

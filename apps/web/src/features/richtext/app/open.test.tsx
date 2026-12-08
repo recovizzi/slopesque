@@ -50,7 +50,7 @@ afterEach(() => {
 test('« Modifier »: the app opened takes the edit at its mount, the draft set aside, then back', async () => {
   DRAFT.set({ doc: doc('Mon brouillon'), pictures: {} });
   await openDocEdit(message(7, 'Compte rendu'));
-  expect(sent).toEqual([['doc:edit-open', { id: 7 }]]);
+  expect(sent).toEqual([['doc:start-edit', { id: 7 }]]);
   expect(useApps.getState().active).toBe('text');
   expect(EDITING.get()).toBeNull(); // waiting for the app
   render(<RichTextApp />);

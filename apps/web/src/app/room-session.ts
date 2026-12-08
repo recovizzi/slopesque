@@ -25,7 +25,7 @@ export async function join(key: string, again = false) {
       // an admin created it since: no longer pending
       const rooms = acc.rooms.map(x => (x.key === key ? { ...x, pending: false } : x));
       st.setAccount({ ...acc, rooms });
-      void request('rooms:save', { rooms });
+      void request('account:set-rooms', { rooms });
     }
     return;
   }

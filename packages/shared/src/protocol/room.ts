@@ -151,15 +151,15 @@ export const roomIntents = {
   // after: the last message the device kept (only what follows is sent: ChatPage.since); null: none kept
   'room:join': z.object({ key: roomKey, after: z.number().int().nonnegative().nullable() }),
   'room:leave': z.object({}),
-  'profile:update': z.object({
+  'profile:set': z.object({
     name: z.string().trim().max(20).optional(),
     hue: z.number().int().min(0).max(359).nullable().optional(),
     quick: z.string().max(32).nullable().optional(),
   }),
-  'rooms:save': z.object({
+  'account:set-rooms': z.object({
     rooms: z.array(z.object({ key: roomKey, name: z.string().max(40), pending: z.boolean() })).max(100),
   }),
-  'account:find': z.object({ code: z.string().max(64), resume: z.boolean() }), // resume: taking an account back (its wrong codes count)
+  'account:check': z.object({ code: z.string().max(64), resume: z.boolean() }), // resume: taking an account back (its wrong codes count)
   'account:renew': z.object({ code: z.string().max(64) }),
   'host:give': z.object({ to: uuid }),
   'vote:cast': z.object({ id: rowId, yes: z.boolean() }),
@@ -181,10 +181,10 @@ export interface RoomResults {
   'room:check': 'ok' | 'unknown';
   'room:join': RoomState;
   'room:leave': null;
-  'profile:update': AccountView;
-  'rooms:save': null;
+  'profile:set': AccountView;
+  'account:set-rooms': null;
   // triesLeft: a wrong code counted (null: not counted); retryIn: the next try waits (ms; null: it doesn't)
-  'account:find': {
+  'account:check': {
     exists: boolean;
     retired: boolean;
     name: string | null;

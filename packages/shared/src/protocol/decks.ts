@@ -1,6 +1,6 @@
 // The Paquets de cartes app (openspec: add-decks-app): each player's creations, kept with his account — trump sets
 // for the Tarot (the Excuse and the 21 trumps, a picture for some or all), card backs (one picture) and sets of
-// robots' names (10, BotNames) —, 10 at most together; the host's choice for his room's table (`cards:look`, a setting of the table), which the table shows from
+// robots' names (10, BotNames) —, 10 at most together; the host's choice for his room's table (`cards:set-look`, a setting of the table), which the table shows from
 // the next deal (`CardsTableView.look`, a snapshot taken at each deal). « Classique », Slopesque's own look, is no
 // creation: it is the absence of a choice (null).
 import { BotNames } from '@slopesque/engines';
@@ -104,45 +104,45 @@ const crop = z.object({ x: fraction, y: fraction, w: fraction.positive(), h: fra
 export type CardCrop = z.infer<typeof crop>;
 
 export const decksIntents = {
-  'decks:list': z.object({}),
+  'deck:list': z.object({}),
   /** A new creation (10 at most); a back comes with its picture, a set of robots' names with its names (null: a trump
    *  set, empty). */
-  'decks:create': z.object({
+  'deck:create': z.object({
     kind: z.enum(DECK_KINDS),
     name,
     back: z.object({ mediaId: uuid, edge: z.boolean(), mirror: z.boolean() }).nullable(),
     names: names.nullable(),
   }),
-  'decks:rename': z.object({ id: uuid, name }),
-  /** A card's picture (an upload of `decks:ticket`), or the Classique look again (null). */
-  'decks:card': z.object({ id: uuid, card, mediaId: uuid.nullable() }),
+  'deck:rename': z.object({ id: uuid, name }),
+  /** A card's picture (an upload of `deck:get-ticket`), or the Classique look again (null). */
+  'deck:set-card': z.object({ id: uuid, card, mediaId: uuid.nullable() }),
   /** Two cards of a trump set swap their pictures. */
-  'decks:swap': z.object({ id: uuid, a: card, b: card }),
-  'decks:back': z.object({ id: uuid, edge: z.boolean(), mirror: z.boolean() }),
+  'deck:swap': z.object({ id: uuid, a: card, b: card }),
+  'deck:set-back': z.object({ id: uuid, edge: z.boolean(), mirror: z.boolean() }),
   /** A set of robots' names: its 10 names, in their order. */
-  'decks:names': z.object({ id: uuid, names }),
-  'decks:duplicate': z.object({ id: uuid }),
-  'decks:delete': z.object({ id: uuid }),
+  'deck:set-names': z.object({ id: uuid, names }),
+  'deck:duplicate': z.object({ id: uuid }),
+  'deck:remove': z.object({ id: uuid }),
   /** An upload ticket for a card's picture: its shape, and an animation's frame (null: a still picture, framed by the
    *  panel). */
-  'decks:ticket': z.object({ shape: z.enum(['trump', 'back']), crop: crop.nullable() }),
+  'deck:get-ticket': z.object({ shape: z.enum(['trump', 'back']), crop: crop.nullable() }),
   /** The creations the host may choose in the room: its current members'. */
-  'decks:room': z.object({}),
+  'deck:list-room': z.object({}),
   /** The host: the table's trumps or back (null: Classique), from the next deal. */
-  'cards:look': z.object({ kind: z.enum(DECK_KINDS), id: uuid.nullable() }),
+  'cards:set-look': z.object({ kind: z.enum(DECK_KINDS), id: uuid.nullable() }),
 } as const;
 
 export interface DecksResults {
-  'decks:list': DeckView[];
-  'decks:create': DeckView;
-  'decks:rename': DeckView;
-  'decks:card': DeckView;
-  'decks:swap': DeckView;
-  'decks:back': DeckView;
-  'decks:names': DeckView;
-  'decks:duplicate': DeckView;
-  'decks:delete': null;
-  'decks:ticket': { ticket: string; url: string };
-  'decks:room': RoomDeckView[];
-  'cards:look': null;
+  'deck:list': DeckView[];
+  'deck:create': DeckView;
+  'deck:rename': DeckView;
+  'deck:set-card': DeckView;
+  'deck:swap': DeckView;
+  'deck:set-back': DeckView;
+  'deck:set-names': DeckView;
+  'deck:duplicate': DeckView;
+  'deck:remove': null;
+  'deck:get-ticket': { ticket: string; url: string };
+  'deck:list-room': RoomDeckView[];
+  'cards:set-look': null;
 }

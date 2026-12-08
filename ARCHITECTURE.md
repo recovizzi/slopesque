@@ -106,7 +106,7 @@ activities/   une activité = un module : son Activity (<nom>.service.ts ; chat/
               par message, réarmés au démarrage du serveur, une vue par joueur par `emitEach` et
               `MessageStore.views(rows, moi)`) et `PollDrafts` (la construction d'un sondage) ; plus d'activité Sondage
               (remove-poll-activity)
-  richtext/   les documents du Texte riche (add-richtext-app) : `doc:post`, `doc:edit-open`, `doc:edit` (`ChatDocs`) ;
+  richtext/   les documents du Texte riche (add-richtext-app) : `doc:post`, `doc:start-edit`, `doc:edit` (`ChatDocs`) ;
               `DocPrep` : la préparation d'un document (limites, liens, images de l'usage de l'hôte, stickers,
               mentions relabellisées, `@everyone` / `@activity` si l'hôte les permet), partagée avec proposals/
   proposals/  les Propositions (add-proposals-app), un module sans activité : `proposal:*` (`ProposalsService`), la
@@ -203,17 +203,17 @@ noyau sait d'autre vient des catalogues du protocole (`packages/shared`) : `ACTI
 de ce que déclare chaque domaine. L'interface lit les mêmes noms (réglages, fenêtre /activity, commandes, palmarès) :
 un nom d'activité, de jeu ou de mode du Demi-disque (`DISK_MODE_NAMES`) ne s'écrit qu'une fois. Les schémas des
 intentions en sont tirés (`activityChoice` : les clés d'`ACTIVITY_NAMES` et de `DISK_MODE_NAMES`, `players` depuis
-les places de chaque jeu de `CARD_GAMES` ; `cards:players` depuis les places de `CARD_GAMES` ; `coinche:say` depuis les valeurs et atouts
+les places de chaque jeu de `CARD_GAMES` ; `cards:set-player-count` depuis les places de `CARD_GAMES` ; `coinche:bid` depuis les valeurs et atouts
 des moteurs), sans changer leur JSON (les empreintes de `protocol.test.ts`) ; une liste qui doit rester écrite telle
 que la version publiée la lit est liée à son type par une preuve à la compilation (`same<A, B>(true)`,
-`protocol/common.ts` : `holdem:act` et les coups des moteurs, `coinche:say` et `Coinche.Say`, les modes du Demi-disque).
+`protocol/common.ts` : `holdem:act` et les coups des moteurs, `coinche:bid` et `Coinche.Say`, les modes du Demi-disque).
 
 **Le contrat d'un jeu de cartes** (`activities/cards/table.ts`, `CardGame<M>`, `M` : son coup selon ses règles ;
 openspec `refactor-card-rounds`) : ses mots (`key`, `name`, `round` — ce qu'un changement ou un redémarrage annule —,
 `nextRound`, `busy` — le refus de « Distribuer » pendant une manche —, `seatsRule`), `defaultPlayers`,
 `defaultSettings` (ses réglages propres tant que l'hôte n'a pas choisi, fusionnés à la création de la table),
 `noWaiting` (on n'y attend jamais une place : le Hold'em), `classicDeal` (il se distribue « à l'ancienne » :
-`cards:deal-mode` le concerne), `countsEachDeal` (chaque donne comptée et créditée de nouveau : la Coinche) ; l'état de
+`cards:set-deal-mode` le concerne), `countsEachDeal` (chaque donne comptée et créditée de nouveau : la Coinche) ; l'état de
 sa manche (`init`, `restore`, `clear`, `state` — l'objet de la manche sur la table, jouée ou ses résultats montrés, le
 même de sa donne à sa fin —, `inRound`, `turn`, `view`, `out`) ; et ses règles à chaque étape du déroulé, que la
 table mène pour tous les jeux.

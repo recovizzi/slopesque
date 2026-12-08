@@ -49,17 +49,17 @@ export function BackEditor({ design, narrow, full, name: first, onBack, onDelete
     const n = name.trim() || first;
     let ok = true;
     if (!design)
-      ok = !!(await change('decks:create', {
+      ok = !!(await change('deck:create', {
         kind: 'back',
         name: n,
         back: { mediaId: mediaId!, edge, mirror },
         names: null,
       }));
     else {
-      if (mediaId) ok = !!(await change('decks:card', { id: design.id, card: 0, mediaId }));
+      if (mediaId) ok = !!(await change('deck:set-card', { id: design.id, card: 0, mediaId }));
       if (ok && (edge !== design.edge || mirror !== design.mirror))
-        ok = !!(await change('decks:back', { id: design.id, edge, mirror }));
-      if (ok && n !== design.name) ok = !!(await change('decks:rename', { id: design.id, name: n }));
+        ok = !!(await change('deck:set-back', { id: design.id, edge, mirror }));
+      if (ok && n !== design.name) ok = !!(await change('deck:rename', { id: design.id, name: n }));
     }
     setBusy(false);
     if (ok) onBack();

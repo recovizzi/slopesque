@@ -26,9 +26,9 @@ export class ChatGateway {
     private readonly accounts: AccountsService,
   ) {}
 
-  @SubscribeMessage('chat:history')
+  @SubscribeMessage('chat:list')
   history(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'chat:history', b, (v, rt, me) =>
+    return this.intents.inRoom(s, 'chat:list', b, (v, rt, me) =>
       this.chat.page(rt.room.id, rt.room.createdAt, me.id, v.before),
     );
   }
@@ -61,14 +61,14 @@ export class ChatGateway {
   }
 
   // ---------------------------------------------------------------- pictures, stickers, emoji, photo
-  @SubscribeMessage('media:ticket')
+  @SubscribeMessage('media:get-ticket')
   ticket(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('media:ticket', b, v => this.media.ticket(this.intents.me(s).id, v.usage));
+    return this.intents.run('media:get-ticket', b, v => this.media.ticket(this.intents.me(s).id, v.usage));
   }
 
-  @SubscribeMessage('chat:media')
+  @SubscribeMessage('chat:send-image')
   chatMedia(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'chat:media', b, async (v, rt, me) => {
+    return this.intents.inRoom(s, 'chat:send-image', b, async (v, rt, me) => {
       await this.intents.limit(s, 'messages', SLOW_DOWN.messages);
       const pic = await this.media.picture(v.mediaId, 'chat');
       await this.room.sendPicture(rt, me.id, 'image', pic, v.replyTo ?? null, v.text ?? '', v.mentions);
@@ -76,9 +76,9 @@ export class ChatGateway {
     });
   }
 
-  @SubscribeMessage('chat:gif')
+  @SubscribeMessage('chat:send-gif')
   chatGif(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'chat:gif', b, async (v, rt, me) => {
+    return this.intents.inRoom(s, 'chat:send-gif', b, async (v, rt, me) => {
       await this.intents.limit(s, 'messages', SLOW_DOWN.messages);
       await this.room.sendGif(rt, me.id, v.gif, v.replyTo ?? null, v.text ?? '', v.mentions);
       return null;
@@ -93,9 +93,9 @@ export class ChatGateway {
     });
   }
 
-  @SubscribeMessage('sticker:send')
+  @SubscribeMessage('chat:send-sticker')
   stickerSend(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'sticker:send', b, async (v, rt, me) => {
+    return this.intents.inRoom(s, 'chat:send-sticker', b, async (v, rt, me) => {
       await this.intents.limit(s, 'messages', SLOW_DOWN.messages);
       await this.library.sendSticker(rt, me.id, v.id, v.replyTo ?? null, v.text ?? '', v.mentions);
       return null;
@@ -144,17 +144,17 @@ export class ChatGateway {
     });
   }
 
-  @SubscribeMessage('gif:trending')
+  @SubscribeMessage('gif:list-trending')
   gifTrending(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('gif:trending', b, async v => {
+    return this.intents.run('gif:list-trending', b, async v => {
       await this.intents.limit(s, 'gifs', SLOW_GIFS);
       return this.gifs.page(null, v.page, v.provider);
     });
   }
 
-  @SubscribeMessage('gif:favorites')
+  @SubscribeMessage('gif:set-favorites')
   gifFavorites(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('gif:favorites', b, v =>
+    return this.intents.run('gif:set-favorites', b, v =>
       this.accounts.saveGifFavorites(this.intents.me(s).id, v.favorites),
     );
   }

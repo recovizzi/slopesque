@@ -59,7 +59,7 @@ describe.skipIf(!dbUp)('special mentions', () => {
       expect(
         (await ask(a.s, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tdc', players: null } })).ok,
       ).toBe(true);
-      expect((await ask(a.s, 'cards:players', { game: 'tdc', players: 3 })).ok).toBe(true);
+      expect((await ask(a.s, 'cards:set-player-count', { game: 'tdc', players: 3 })).ok).toBe(true);
       const seated = waitFor(
         a.s,
         e => (e.type === 'cards' && e.cards.seats.some(s => s.user === b.id)) || undefined,

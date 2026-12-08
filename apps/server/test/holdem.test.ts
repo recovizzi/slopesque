@@ -27,10 +27,10 @@ describe.skipIf(!dbUp)("Texas Hold'em", () => {
     expect(
       (await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'holdem', players: null } })).ok,
     ).toBe(true);
-    expect((await ask(host, 'cards:players', { game: 'holdem', players: 3 })).ok).toBe(true);
-    expect((await ask(a, 'holdem:rules', { stack: 500 })).ok).toBe(false); // the host only
-    expect((await ask(host, 'holdem:rules', { stack: 500, every: 5 })).ok).toBe(true);
-    expect((await ask(host, 'holdem:rules', { stack: 123 })).ok).toBe(false);
+    expect((await ask(host, 'cards:set-player-count', { game: 'holdem', players: 3 })).ok).toBe(true);
+    expect((await ask(a, 'holdem:set-rules', { stack: 500 })).ok).toBe(false); // the host only
+    expect((await ask(host, 'holdem:set-rules', { stack: 500, every: 5 })).ok).toBe(true);
+    expect((await ask(host, 'holdem:set-rules', { stack: 123 })).ok).toBe(false);
     expect((await ask(a, 'table:join')).ok).toBe(true);
   });
   afterAll(() => srv?.stop());
@@ -64,7 +64,7 @@ describe.skipIf(!dbUp)("Texas Hold'em", () => {
     expect((await ask(host, 'holdem:end')).ok).toBe(true);
     const end = (await over).holdem!;
     expect(Object.values(end.places).sort()).toEqual([1, 2, 3]);
-    const pal = await ask<PalmaresEvent[]>(a, 'palmares:get');
+    const pal = await ask<PalmaresEvent[]>(a, 'palmares:list');
     expect(pal.ok && pal.value.find(e => e.game === 'holdem' && e.id === me)?.place).toBe(end.places[seat]);
   });
 

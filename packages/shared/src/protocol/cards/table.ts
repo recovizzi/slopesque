@@ -14,7 +14,7 @@ import { TDC_GAME } from './tdc.js';
 export const CARD_GAMES = [TDC_GAME, TAROT_GAME, HOLDEM_GAME, COINCHE_GAME] as const;
 type Entry = (typeof CARD_GAMES)[number];
 export type CardGameKey = Entry['key'];
-/** The games' keys, for the intents' schemas (the activity choice, cards:players). */
+/** The games' keys, for the intents' schemas (the activity choice, cards:set-player-count). */
 export const CARD_GAME_KEYS = CARD_GAMES.map(g => g.key) as [CardGameKey, ...CardGameKey[]];
 /** Every number of seats a game can have (cards:players: from the fewest to the most). */
 const SEATS = CARD_GAMES.flatMap(g => g.players);
@@ -38,7 +38,7 @@ export interface CardSeatView {
   freed: number | null;
 }
 
-/** The robots' levels (cards:bots), whatever the game: the engines' levels (Bots), which every game's robots play at. */
+/** The robots' levels (cards:set-bots), whatever the game: the engines' levels (Bots), which every game's robots play at. */
 const BOT_LEVELS = keysOf(Bots.LEVELS);
 export type BotLevel = Bots.Level;
 /** The host's settings whatever the game: the robots' level. A game's own settings are added by its domain file
@@ -85,9 +85,9 @@ export const cardsIntents = {
   'cards:deal': z.object({}),
   'cards:play': z.object({ cards: z.array(z.string().max(4)).min(1).max(4) }),
   'cards:pass': z.object({}),
-  'cards:bots': z.object({ level: z.enum(BOT_LEVELS) }),
-  'cards:deal-mode': z.object({ mode: z.enum(DEAL_MODES) }),
-  'cards:players': z.object({
+  'cards:set-bots': z.object({ level: z.enum(BOT_LEVELS) }),
+  'cards:set-deal-mode': z.object({ mode: z.enum(DEAL_MODES) }),
+  'cards:set-player-count': z.object({
     game: z.enum(CARD_GAME_KEYS),
     players: z
       .number()
@@ -103,9 +103,9 @@ export interface CardsResults {
   'cards:deal': null;
   'cards:play': null;
   'cards:pass': null;
-  'cards:bots': null;
-  'cards:deal-mode': null;
-  'cards:players': null;
+  'cards:set-bots': null;
+  'cards:set-deal-mode': null;
+  'cards:set-player-count': null;
   /** ok: seated; waiting: no robot's seat to take, waiting for the next deal; full: no seat and no waiting (the
    *  Hold'em). */
   'table:join': 'ok' | 'full' | 'waiting';

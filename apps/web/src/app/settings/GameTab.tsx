@@ -70,7 +70,7 @@ export function GameTab() {
               onCancel={() => setResetting(false)}
               onConfirm={async () => {
                 setResetting(false);
-                ack(await request('game:reset'));
+                ack(await request('score:reset'));
               }}
             >
               Les scores du classement {SCORE_NAMES[key]} sont effacés : tout le monde repart de zéro. Le palmarès est

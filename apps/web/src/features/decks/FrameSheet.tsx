@@ -33,7 +33,7 @@ export function FrameSheet({ set, n, narrow, onMove, onClose }: Props) {
     if (pic.src && pic.dirty) {
       setBusy('Envoi…');
       const up = await sendCard('trump', pic.src, pic.framing);
-      if (up.ok) await change('decks:card', { id: set.id, card: n, mediaId: up.value.id });
+      if (up.ok) await change('deck:set-card', { id: set.id, card: n, mediaId: up.value.id });
       else useStore.getState().fail(up.error);
       setBusy('');
       if (!up.ok) return;
@@ -41,7 +41,7 @@ export function FrameSheet({ set, n, narrow, onMove, onClose }: Props) {
     then();
   };
   const classic = async () => {
-    if (card) await change('decks:card', { id: set.id, card: n, mediaId: null });
+    if (card) await change('deck:set-card', { id: set.id, card: n, mediaId: null });
     onClose();
   };
   const picture = pic.src ? framed('trump', pic.src, pic.framing) : undefined;

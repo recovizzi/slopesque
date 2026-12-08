@@ -95,7 +95,7 @@ describe.skipIf(!dbUp)('a poll posted in the chat', () => {
     expect((await ask(b, 'poll:answer', { id, answer: 1 })).ok).toBe(true);
     expect((await mineB).cp).toMatchObject({ mine: 1, answered: [], answers: null }); // secret: not even who
     expect((await mineHost).cp.mine).toBeNull();
-    const page = await ask<ChatPage>(b, 'chat:history', { before: id + 1 });
+    const page = await ask<ChatPage>(b, 'chat:list', { before: id + 1 });
     const kept = page.ok ? page.value.messages.find(m => m.id === id) : undefined;
     expect((kept?.data?.chatPoll as ChatPollView | undefined)?.mine).toBe(1); // the history, as b sees it
     const end = await ask(host, 'poll:end', { id });

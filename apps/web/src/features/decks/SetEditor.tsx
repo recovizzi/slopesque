@@ -31,7 +31,7 @@ export function SetEditor({ design, narrow, full, onBack, onDelete }: Props) {
   const file = useRef<HTMLInputElement>(null);
   const rename = () => {
     const v = name.trim();
-    if (v && v !== design.name) void change('decks:rename', { id: design.id, name: v });
+    if (v && v !== design.name) void change('deck:rename', { id: design.id, name: v });
     else setName(design.name);
   };
   /** Files imported or dropped: each one to its card, framed in the centre. */
@@ -48,7 +48,7 @@ export function SetEditor({ design, narrow, full, onBack, onDelete }: Props) {
         useStore.getState().fail(`${f.name} : ${up.error}`);
         continue;
       }
-      if (!(await change('decks:card', { id: design.id, card: to[i]!, mediaId: up.value.id }))) break;
+      if (!(await change('deck:set-card', { id: design.id, card: to[i]!, mediaId: up.value.id }))) break;
     }
     setBusy('');
   };
@@ -99,7 +99,7 @@ export function SetEditor({ design, narrow, full, onBack, onDelete }: Props) {
             node: <TrumpCard n={c} art={design.cards[String(c)]} />,
           }))}
           onOpen={id => setFrame(Number(id))}
-          onSwap={(a, b) => void change('decks:swap', { id: design.id, a: Number(a), b: Number(b) })}
+          onSwap={(a, b) => void change('deck:swap', { id: design.id, a: Number(a), b: Number(b) })}
         >
           {over && (
             <div className="dk-drop">

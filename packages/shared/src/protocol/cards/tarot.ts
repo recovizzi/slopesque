@@ -19,7 +19,7 @@ declare module './table.js' {
   interface CardGameViews {
     tarot: TarotDealView;
   }
-  /** The Tarot's way of dealing (cards:deal-mode), from the next deal. */
+  /** The Tarot's way of dealing (cards:set-deal-mode), from the next deal. */
   interface CardTableSettings {
     dealMode: DealMode;
   }
@@ -33,9 +33,9 @@ export const tarotIntents = {
   'tarot:bid': z.object({ bid: z.enum(['pass', 'prise', 'garde', 'sans', 'contre']) }),
   'tarot:call': z.object({ card: z.string().max(4) }),
   'tarot:discard': z.object({ cards: z.array(z.string().max(4)).max(6) }),
-  'tarot:tricks': z.object({ show: z.boolean() }),
-  'tarot:handful': z.object({ level: z.union([z.literal(1), z.literal(2), z.literal(3)]) }),
-  'tarot:chelem': z.object({}),
+  'tarot:set-tricks-visible': z.object({ show: z.boolean() }),
+  'tarot:announce-handful': z.object({ level: z.union([z.literal(1), z.literal(2), z.literal(3)]) }),
+  'tarot:announce-chelem': z.object({}),
 } as const;
 same<z.infer<(typeof tarotIntents)['tarot:bid']>['bid'], Tarot.Bid>(true); // the engines' bids
 
@@ -43,7 +43,7 @@ export interface TarotResults {
   'tarot:bid': null;
   'tarot:call': null;
   'tarot:discard': null;
-  'tarot:tricks': null;
-  'tarot:handful': null;
-  'tarot:chelem': null;
+  'tarot:set-tricks-visible': null;
+  'tarot:announce-handful': null;
+  'tarot:announce-chelem': null;
 }

@@ -44,7 +44,7 @@ test('the host builds: the head says the draw and the host, « Lancer la roue »
   const label = screen.getAllByRole('textbox')[0]!;
   await user.clear(label);
   await user.type(label, 'P');
-  expect(net.request).toHaveBeenLastCalledWith('wheel:set', {
+  expect(net.request).toHaveBeenLastCalledWith('wheel:set-items', {
     items: [
       { label: 'P', weight: '' },
       { label: 'Sushi', weight: '' },
@@ -85,7 +85,7 @@ test('the result: the winner and its chances; the host may spin again or edit, t
   await user.click(screen.getByRole('button', { name: 'Relancer' }));
   expect(net.request).toHaveBeenLastCalledWith('wheel:spin');
   await user.click(screen.getByRole('button', { name: 'Modifier la roue' }));
-  expect(net.request).toHaveBeenLastCalledWith('wheel:edit');
+  expect(net.request).toHaveBeenLastCalledWith('wheel:continue');
   unmount();
   seat('lea', { phase: 'result', spin: SPIN });
   render(<WheelStage />);

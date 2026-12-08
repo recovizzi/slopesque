@@ -73,7 +73,7 @@ export class MediaService {
   }
 
   /** A single-use upload ticket (2 min), given over the WebSocket: the code never goes in an HTTP request. A card's
-   *  picture says its shape and frame (decks:ticket). */
+   *  picture says its shape and frame (deck:get-ticket). */
   async ticket(accountId: string, usage: Usage, card?: CardJob) {
     if (!(await this.cache.allow(`uploads:${accountId}`, LIMITS.uploads.count, LIMITS.uploads.perMs)))
       throw new UserError("Doucement : trop d'images envoyées, attends une minute.");

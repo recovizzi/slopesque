@@ -54,7 +54,7 @@ export async function tooLate({ G, key }) {
   const lea = await connectAs(G, key);
   const list = await lea.emitWithAck('proposal:list', { sort: 'date', after: null });
   const id = list.value.items.find(i => i.title === P2V2).id;
-  const open = await lea.emitWithAck('proposal:edit-open', { id });
+  const open = await lea.emitWithAck('proposal:start-edit', { id });
   check(
     !open.ok && open.error === 'Cette proposition ne peut plus être modifiée.',
     `proposals: edit-open refused (${open.error})`,
@@ -65,7 +65,7 @@ export async function tooLate({ G, key }) {
     !edit.ok && edit.error === 'Cette proposition ne peut plus être modifiée.',
     `proposals: edit refused (${edit.error})`,
   );
-  const del = await lea.emitWithAck('proposal:delete', { id });
+  const del = await lea.emitWithAck('proposal:remove', { id });
   check(
     !del.ok && del.error === 'Cette proposition ne peut plus être supprimée.',
     `proposals: delete refused (${del.error})`,

@@ -31,8 +31,8 @@ describe.skipIf(!dbUp)('Trou du cul', () => {
   afterAll(() => srv?.stop());
 
   it('a deal: my hand only; robots on the free seats; leaving mid-round keeps my points; the round ends', async () => {
-    expect(await ask(host, 'cards:players', { game: 'tdc', players: 9 })).toMatchObject({ ok: false });
-    expect((await ask(host, 'cards:players', { game: 'tdc', players: 3 })).ok).toBe(true);
+    expect(await ask(host, 'cards:set-player-count', { game: 'tdc', players: 9 })).toMatchObject({ ok: false });
+    expect((await ask(host, 'cards:set-player-count', { game: 'tdc', players: 3 })).ok).toBe(true);
     const seen = cards(host, v => !v.tdc && v.seats.some(s => s.user === me)); // the others see it before the deal
     expect(await ask(a, 'table:join')).toMatchObject({ ok: true, value: 'ok' }); // seated before the deal
     await seen;
@@ -63,12 +63,12 @@ describe.skipIf(!dbUp)('Trou du cul', () => {
 
     // « Réinitialiser la partie »: the Trou du cul's ranking back to zero, the Palmarès kept
     await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tdc', players: null } });
-    const kept = (await ask<unknown[]>(a, 'palmares:get')) as { value: unknown[] };
+    const kept = (await ask<unknown[]>(a, 'palmares:list')) as { value: unknown[] };
     expect(kept.value.length).toBeGreaterThan(0);
-    expect((await ask(a, 'game:reset')).ok).toBe(false); // the host only
-    expect((await ask(host, 'game:reset')).ok).toBe(true);
+    expect((await ask(a, 'score:reset')).ok).toBe(false); // the host only
+    expect((await ask(host, 'score:reset')).ok).toBe(true);
     expect((await score()).tdc).toBeUndefined();
-    expect(((await ask<unknown[]>(a, 'palmares:get')) as { value: unknown[] }).value).toHaveLength(kept.value.length);
+    expect(((await ask<unknown[]>(a, 'palmares:list')) as { value: unknown[] }).value).toHaveLength(kept.value.length);
 
     // the game's lines belong to its session: back in the Chat, they are no longer this activity's (the clients hide them)
     const during = ((await ask<RoomState>(a, 'room:join', { key: keyOf, after: null })) as { value: RoomState }).value;

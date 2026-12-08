@@ -68,7 +68,7 @@ describe.skipIf(!dbUp)('closed holes', () => {
     for (const url of ['javascript:alert(1)', 'data:image/svg+xml,<svg/>', 'https://tracker.example/x.gif'])
       expect(
         (
-          await ask(b, 'chat:gif', {
+          await ask(b, 'chat:send-gif', {
             text: '',
             replyTo: null,
             gif: { id: '1', provider: 'X', url, w: 1, h: 1, title: 'x' },
