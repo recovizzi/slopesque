@@ -3,8 +3,9 @@
 // of the project around a composition, an evolving layer's way), the layers reconciled with the level shown on its
 // frame (scene.ts), the view (view.ts), the selection's gestures (gestures.ts), the pointer (pointer.ts), the points
 // mode (points.ts), the writing of a text (text.ts), what a tool previews (preview.ts), what lies at a point
-// (probe.ts). One write direction: the engine reports, the editor writes the document, `show` aligns the objects.
-import { ActiveSelection, FabricObject } from 'fabric';
+// (probe.ts). One write direction: the engine reports, the editor writes the document, `show` aligns the objects —
+// never during a transform: what would end it waits for the release (hold.ts).
+import { FabricObject } from 'fabric';
 import type { DrawDocument, Guide, Id, Pt, TextLayer } from '@slopesque/draw';
 import type {
   ChosenNode,
@@ -20,13 +21,14 @@ import type {
 } from '../engine/types';
 import type { DrawBlobs } from '../types';
 import type { BuildContext } from './build';
-import { DrawCanvas } from './canvas';
+import { chooseObjects, DrawCanvas } from './canvas';
 import type { CellCache } from './frames';
 import { attachGestures } from './gestures';
 import { handles } from './handles';
+import { GestureHold } from './hold';
 import type { KitCaches } from './index';
 import { attachPainting } from './painting';
-import { attachPointer, cursorOf } from './pointer';
+import { applyInteraction, attachPointer } from './pointer';
 import { PointsMode } from './points';
 import { PreviewLayers } from './preview';
 import { grabLayer, hitLayer, sampleColour } from './probe';
@@ -55,6 +57,7 @@ export class FabricEngine implements DrawEngine {
   private readonly cells: CellCache;
   private onionOn = false;
   private restView: RestView | null = null;
+  private readonly hold = new GestureHold(() => !!this.canvas?._currentTransform);
 
   readonly view: ViewControl = {
     get: () => this.fview?.get() ?? { zoom: 1 },
@@ -89,7 +92,8 @@ export class FabricEngine implements DrawEngine {
     this.canvas = canvas;
     host.append(canvas.wrapperEl);
     this.fview = new FabricView(canvas, v => this.each(l => l.view?.(v)));
-    this.scene = new LayerScene(canvas, this.ctx, () => this.onion(this.onionOn));
+    this.scene = new LayerScene(canvas, this.ctx, () => this.refresh());
+    canvas.on('mouse:up', () => this.hold.release());
     const previewed = new PreviewLayers(canvas, this.ctx);
     this.previewed = previewed;
     attachPainting(canvas, () =>
@@ -169,6 +173,10 @@ export class FabricEngine implements DrawEngine {
   }
 
   show(doc: DrawDocument, blobs: DrawBlobs, frame: Id | null) {
+    this.hold.run('show', () => this.shown(doc, blobs, frame));
+  }
+
+  private shown(doc: DrawDocument, blobs: DrawBlobs, frame: Id | null) {
     this.writer?.end(); // a new document ends a writing (reported once Fabric is done)
     this.doc = doc;
     this.ctx.blobs = blobs;
@@ -176,18 +184,18 @@ export class FabricEngine implements DrawEngine {
     if (!this.canvas || !this.scene || !this.fview) return;
     this.fview.setBoard(doc.canvas.width, doc.canvas.height);
     const scene = this.scene;
-    this.quietly(() => {
-      this.canvas?.discardActiveObject();
-      scene.show(doc);
-      this.applySelection();
-    });
+    this.reselect(() => scene.show(doc));
     this.previewed?.raise();
-    this.canvas.requestRenderAll();
   }
 
-  /** Also the document shown again as it is (a picture decoded). */
   onion(on: boolean) {
     this.onionOn = on;
+    this.refresh();
+  }
+
+  /** The document shown again as it is (the onion skin toggled; what the scene waited for is ready: a picture decoded,
+   *  a font loaded). */
+  private refresh() {
     if (this.doc) this.show(this.doc, this.ctx.blobs, this.ctx.anim?.frame ?? null);
   }
 
@@ -197,26 +205,26 @@ export class FabricEngine implements DrawEngine {
   }
 
   mode(m: EngineMode) {
+    this.hold.run('mode', () => this.moded(m));
+  }
+
+  private moded(m: EngineMode) {
     this.writer?.end();
     this.current = m;
     this.interaction();
-    this.quietly(() => {
-      this.canvas?.discardActiveObject();
-      this.applySelection();
-    });
-    this.canvas?.requestRenderAll();
+    this.reselect();
   }
 
   select(ids: readonly Id[]) {
+    this.hold.run('select', () => this.selected(ids));
+  }
+
+  private selected(ids: readonly Id[]) {
     this.wanted = ids;
     // already the canvas' choice (it reported it): leave Fabric's selection alone, a gesture may be starting with it
     const active = this.canvas?.getActiveObjects().flatMap(o => this.scene?.idOf(o) ?? []) ?? [];
     if (this.current.kind === 'select' && active.length === ids.length && ids.every(id => active.includes(id))) return;
-    this.quietly(() => {
-      this.canvas?.discardActiveObject();
-      this.applySelection();
-    });
-    this.canvas?.requestRenderAll();
+    this.reselect();
   }
 
   chooseNode(node: ChosenNode | null) {
@@ -264,6 +272,22 @@ export class FabricEngine implements DrawEngine {
     for (const l of this.listeners) f(l);
   }
 
+  /** Fabric's choice dropped, then (after `between`) the selection the editor wants shown again, quietly. */
+  private reselect(between?: () => void) {
+    const { canvas, scene } = this;
+    this.quietly(() => {
+      canvas?.discardActiveObject();
+      between?.();
+      if (canvas && scene && this.current.kind === 'select') chooseObjects(canvas, scene, this.wanted);
+    });
+    canvas?.requestRenderAll();
+  }
+
+  /** Selecting, finding targets and the cursor follow the mode and Space (a writer is found, out of select mode). */
+  private interaction() {
+    if (this.canvas) applyInteraction(this.canvas, this.current, this.held, this.writer?.writing() ?? false);
+  }
+
   /** Fabric chooses objects for the engine itself: no `selection` event. */
   private quietly(f: () => void) {
     this.muting++;
@@ -272,29 +296,5 @@ export class FabricEngine implements DrawEngine {
     } finally {
       this.muting--;
     }
-  }
-
-  /** The selection the editor wants, shown in select mode (the handles belong to the Sélection tool). */
-  private applySelection() {
-    const canvas = this.canvas;
-    const scene = this.scene;
-    if (!canvas || !scene || this.current.kind !== 'select') return;
-    const objs = this.wanted.flatMap(id => {
-      const o = scene.objectOf(id);
-      return o?.visible ? [o] : [];
-    });
-    if (objs.length === 1) canvas.setActiveObject(objs[0]);
-    else if (objs.length > 1) canvas.setActiveObject(new ActiveSelection(objs, { canvas }));
-  }
-
-  /** Selecting, finding targets and the cursor follow the mode and Space. */
-  private interaction() {
-    const canvas = this.canvas;
-    if (!canvas) return;
-    const selecting = this.current.kind === 'select' && !this.held;
-    canvas.selection = selecting;
-    canvas.skipTargetFind = !selecting && !this.writer?.writing(); // a writer is found (alone, out of select mode)
-    canvas.defaultCursor = cursorOf(this.current, this.held);
-    canvas.setCursor(canvas.defaultCursor);
   }
 }
