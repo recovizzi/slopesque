@@ -12,7 +12,7 @@ import { type BlobId, type DrawDocument, type Snapshot } from '@slopesque/draw';
 import { useStore } from '../../../app/store';
 import type { ReturnPath } from '../../apps/open';
 import { DrawEditor, type DrawEditorHandle } from '../editor';
-import { ExportButton } from './export/ExportButton';
+import { ExportButton } from './export';
 import { SavedTitle } from './ProjectTitle';
 import { DRAW_PROFILE } from './profile';
 import { asStorageError, CLOSE_AGAIN, LOST, MEMORY_ONLY, type ProjectMeta, type ProjectStore } from './storage';
