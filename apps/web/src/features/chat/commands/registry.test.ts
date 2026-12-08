@@ -150,7 +150,7 @@ describe('running a command', () => {
           '/effet hammer Léa, /effet screamer.',
       ),
     ],
-    ['/effet hit ana', { do: 'send', intent: 'effect:send', body: { kind: 'hit', target: 'a', pic: null } }],
+    ['/effet hit ana', { do: 'send', intent: 'effect:send', body: { kind: 'hit', target: 'a', picture: null } }],
     ['/effet screamer 😱', { do: 'scream', emoji: '😱' }],
     ['/effet hit', note('/effet hit vise un joueur : par exemple /effet hit Toi.')],
     ['/kick', { do: 'send', intent: 'kick:ask', body: { name: null } }],

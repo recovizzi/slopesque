@@ -105,21 +105,21 @@ export function useSend(d: SendDeps) {
   /** /effet screamer: the picture waiting above the field (an image goes once, made light, never stored), or an emoji. */
   async function scream(emoji: string | null) {
     const a = d.files.attach;
-    let pic: { kind: 'image' | 'sticker' | 'gif' | 'emoji'; value: string } | null = null;
+    let picture: { kind: 'image' | 'sticker' | 'gif' | 'emoji'; value: string } | null = null;
     if (a?.kind === 'image') {
       d.files.setSending(true);
       const data = await lightImage(a.file);
       d.files.setSending(false);
       if (!data) return note('Cette image ne peut pas partir en screamer.');
-      pic = { kind: 'image', value: data };
-    } else if (a?.kind === 'sticker') pic = { kind: 'sticker', value: a.id };
-    else if (a?.kind === 'gif') pic = { kind: 'gif', value: a.gif.url };
-    else if (emoji) pic = { kind: 'emoji', value: emoji };
-    if (!pic)
+      picture = { kind: 'image', value: data };
+    } else if (a?.kind === 'sticker') picture = { kind: 'sticker', value: a.id };
+    else if (a?.kind === 'gif') picture = { kind: 'gif', value: a.gif.url };
+    else if (emoji) picture = { kind: 'emoji', value: emoji };
+    if (!picture)
       return note(
         "Ajoute d'abord une image (+ → Fichier, Sticker ou GIF) : elle partira en screamer. Ou /effet screamer 😱.",
       );
-    const r = await request('effect:send', { kind: 'screamer', target: null, pic });
+    const r = await request('effect:send', { kind: 'screamer', target: null, picture });
     if (!r.ok) return note(r.error);
     d.files.dropAttach();
   }

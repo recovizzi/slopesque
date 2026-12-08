@@ -16,7 +16,7 @@ const ITEMS = [
   { label: 'Pizza', weight: '' },
   { label: 'Sushi', weight: '' },
 ];
-const SPIN = { items: ITEMS, shares: [50, 50], angle: 200, winner: 1, at: 0, from: 0 };
+const SPIN = { items: ITEMS, shares: [50, 50], angle: 200, winner: 1, at: 0, startAngle: 0 };
 
 function seat(me: string, wheel: Partial<RoomState['wheel']> = {}) {
   useStore.setState({

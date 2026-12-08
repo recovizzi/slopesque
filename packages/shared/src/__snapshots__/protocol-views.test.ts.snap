@@ -299,7 +299,7 @@ export interface EffectView {
     by: string;
     target: string | null;
     hue: number | null;
-    pic: {
+    picture: {
         kind: 'image' | 'emoji';
         src: string;
     } | null;
@@ -740,7 +740,7 @@ export interface SpinView {
     angle: number;
     winner: number;
     at: number;
-    from: number;
+    startAngle: number;
 }
 
 export interface StickerView extends LibraryItem {

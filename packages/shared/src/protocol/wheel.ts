@@ -12,7 +12,7 @@ export interface SpinView {
   angle: number;
   winner: number;
   at: number;
-  from: number;
+  startAngle: number;
 }
 /** The Roulette: the wheel being built (everyone sees it), the draw decided by the server. */
 export interface WheelView {

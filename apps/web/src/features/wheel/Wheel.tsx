@@ -27,7 +27,7 @@ export function Wheel({ items, winner, spin, skew }: WheelProps) {
   useEffect(() => turn(0), []); // the needle up, until a draw
   // a draw is known by its start, angle and origin: the room's state sent again (a new object of the same draw) doesn't
   // start the motion again
-  const draw = spin && `${spin.at}|${spin.angle}|${spin.from}`;
+  const draw = spin && `${spin.at}|${spin.angle}|${spin.startAngle}`;
   const drawn = useEffectEvent(() => ({ spin, skew })); // as they are when the draw starts
   useEffect(() => {
     const { spin, skew } = drawn();

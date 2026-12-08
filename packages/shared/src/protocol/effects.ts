@@ -23,14 +23,14 @@ export interface EffectView {
   by: string;
   target: string | null;
   hue: number | null;
-  pic: { kind: 'image' | 'emoji'; src: string } | null;
+  picture: { kind: 'image' | 'emoji'; src: string } | null;
 }
 
 export const effectsIntents = {
   'effect:send': z.object({
     kind: z.enum(EFFECTS),
     target: uuid.nullable(), // a player's photo (hit, tomato, hammer); null: the whole screen
-    pic: z
+    picture: z
       .object({ kind: z.enum(['image', 'sticker', 'gif', 'emoji']), value: z.string().min(1).max(700_000) })
       .nullable(), // the screamer's picture; null for the others
   }),

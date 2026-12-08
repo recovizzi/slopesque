@@ -45,7 +45,7 @@ describe('the sectors', () => {
 });
 
 describe('the needle', () => {
-  const spin = { items: [], shares: [], angle: 90, winner: 0, at: 1000, from: 300 };
+  const spin = { items: [], shares: [], angle: 90, winner: 0, at: 1000, startAngle: 300 };
 
   test('from where the last draw left it to the drawn angle, then stopped', () => {
     expect(M.needleAt(spin, 1000)).toEqual({ deg: 300, done: false });
@@ -91,7 +91,7 @@ describe('what the editor says', () => {
   });
 
   test("a draw's result", () => {
-    const s = { items: [item('Pizza'), item('')], shares: [50, 50], angle: 212.4, winner: 1, at: 0, from: 0 };
+    const s = { items: [item('Pizza'), item('')], shares: [50, 50], angle: 212.4, winner: 1, at: 0, startAngle: 0 };
     expect(M.winnerText(s)).toEqual({ label: 'Proposition 2', share: '50', angle: '212' });
   });
 });

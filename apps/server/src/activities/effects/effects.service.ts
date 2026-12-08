@@ -27,7 +27,7 @@ export class Effects {
     private readonly members: RoomMembers,
   ) {}
 
-  async play(rt: RoomRt, me: string, v: { kind: EffectKind; target: string | null; pic: EffectPic | null }) {
+  async play(rt: RoomRt, me: string, v: { kind: EffectKind; target: string | null; picture: EffectPic | null }) {
     const now = Date.now(),
       fx = (rt.slots.fx ??= {});
     const photo = ON_PHOTO.includes(v.kind),
@@ -46,7 +46,7 @@ export class Effects {
             : `${max} ${v.kind === 'firework' ? "feux d'artifice" : 'salves de confettis'} sont déjà en cours : attends un instant.`,
       );
     }
-    const pic = v.kind === 'screamer' ? await this.screamer(rt, v.pic) : null;
+    const picture = v.kind === 'screamer' ? await this.screamer(rt, v.picture) : null;
     fx[group] = [...running, now + EFFECT_MS[v.kind]];
     const effect: EffectView = {
       id: randomUUID(),
@@ -54,13 +54,13 @@ export class Effects {
       by: me,
       target: target?.id ?? null,
       hue: target?.hue ?? null,
-      pic,
+      picture,
     };
     this.events.send(rt, 'effect', effect);
   }
 
   /** A screamer's picture: an image (relayed once, never stored), a sticker or an emoji of the room, a GIF of KLIPY or GIPHY. */
-  private async screamer(rt: RoomRt, p: EffectPic | null): Promise<EffectView['pic']> {
+  private async screamer(rt: RoomRt, p: EffectPic | null): Promise<EffectView['picture']> {
     if (!p) throw new UserError('Choisis une image, un sticker, un GIF ou un emoji.');
     if (p.kind === 'image') {
       if (!/^data:image\/(webp|png|jpeg|gif);base64,[A-Za-z0-9+/=]+$/.test(p.value)) {
