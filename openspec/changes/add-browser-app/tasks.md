@@ -59,7 +59,7 @@
       `lib/address.ts` (recherche), la vignette de l'accès, « Afficher quand même » ; « Rester ouvert sur toutes les
       pages » désactivé garde l'accès ; tests
 - [x] 7.4 [e2e] `run/browser.mjs` : recherche, `http` → `https`, repli et contenu mixte, vignette de l'accès, règle de
-      session ; scripts `spike/` sur le réseau réel (hors des suites), captures
+      session ; scripts `spike/` sur le réseau réel (hors des suites, au commit `0508ae0`), captures
 - [x] 7.5 [check] `openspec validate add-browser-app --strict`, `pnpm check`, `pnpm build`, la suite `run`
 
 ## 8. Précédent et Suivant (2026-12-02)

@@ -1,6 +1,6 @@
 ## 1. Recherche et spécification
 
-- [x] 1.1 [e2e] Maquettes `tests/e2e/spike/youtube-embed.mjs` (la cause : aucun `Referer` depuis une page
+- [x] 1.1 [e2e] Maquettes (au commit `0508ae0`) `tests/e2e/spike/youtube-embed.mjs` (la cause : aucun `Referer` depuis une page
       d'extension ; DNR, page intermédiaire, `origin`) et `youtube-wrapper.mjs` (API IFrame dans une page web, un clic,
       commandes, `moveBefore`)
 - [x] 1.2 [spec] `chat-activity` (Aperçu des liens), `sound` (Lecteur YouTube du chat), `design.md`

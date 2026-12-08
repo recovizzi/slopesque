@@ -13,7 +13,7 @@ Functionality », API Client Identity) ; sans lui, le lecteur refuse de jouer (c
 `embedder.identity.missing.referrer`, « Erreur 153 »). Le panneau est une page `chrome-extension://` (`moz-extension://`
 sous Firefox) : **le navigateur n'envoie aucun `Referer` depuis une page d'extension**, quelle que soit la
 `referrerPolicy` du cadre. Mesuré dans un vrai Chromium avec l'extension construite, sans compte (`tests/e2e/spike/
-youtube-embed.mjs`) :
+youtube-embed.mjs`, au commit `0508ae0`) :
 
 | Cadre du lecteur | `Referer` envoyé | Résultat |
 |---|---|---|

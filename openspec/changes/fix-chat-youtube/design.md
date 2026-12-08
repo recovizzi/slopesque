@@ -5,7 +5,7 @@ Voir `proposal.md` (cause prouvée). Le panneau : un cadre `chrome-extension://�
 de son (`features/sound/store.ts`, add-sound-player décision 5) ; les sites du Navigateur y entrent par le crochet et le
 pont (`media-hook.js`, `media-bridge.js`), enregistrés seulement quand l'accès facultatif à tous les sites est donné.
 
-Mesures (`tests/e2e/spike/youtube-embed.mjs`, `youtube-wrapper.mjs`) : Chromium 131 (celui des e2e) et Chrome for
+Mesures (`tests/e2e/spike/youtube-embed.mjs`, `youtube-wrapper.mjs`, au commit `0508ae0`) : Chromium 131 (celui des e2e) et Chrome for
 Testing 151, profil neuf, jamais connecté.
 
 ## Décisions

@@ -43,8 +43,9 @@ Les aides communes sont à la racine, pas dans le dossier d'une suite :
 | `page.mjs` | la page : image générée, message envoyé, fichier choisi, bulle d'aide, débordement, thème, mention |
 | `field.mjs`, `layers.mjs`, `redis.mjs` | le champ du chat (un contenteditable), la mesure des couches de la table, le moniteur Redis (pile seulement) |
 
-`spike/` garde les mesures faites avant le Navigateur (cadres, cookies, YouTube) : des scripts à la main, hors de toute
-suite. `bench/` mesure la lecture d'une animation du Dessin (`node bench/motion.mjs`, sur la construction du kit).
+`bench/` mesure la lecture d'une animation du Dessin, hors des suites : `pnpm --filter @slopesque/e2e bench` (sur la
+construction du kit ; ses options en tête de `bench/motion.mjs`). Le budget du cache des compositions
+(`COMP_BUDGET`, `apps/web/src/features/draw/editor/fabric/comps.ts`) se règle avec lui.
 
 Aucune donne n'est forcée : une table neuve (un autre jeu choisi entre deux annule la manche) me place à la première
 place, qui parle et entame la première ; les tables se suivent jusqu'à l'état voulu (une Garde que les robots ne

@@ -8,7 +8,8 @@
     "test": "node --test visual/*.test.mjs suites.test.mjs",
     "e2e": "node all.mjs",
     "kit": "node kit.mjs",
-    "visual": "node visual/visual.mjs"
+    "visual": "node visual/visual.mjs",
+    "bench": "node bench/motion.mjs"
   },
   "devDependencies": {
     "@slopesque/draw": "workspace:*",
