@@ -58,12 +58,19 @@ export function layout(order: number[], tops: number[], heights: number[], gap: 
 /** Where the row `from`, its centre at `centre`, would drop: the number of other rows whose centre is above it. */
 export const dropAt = (from: number, centre: number, tops: number[], heights: number[]) =>
   tops.filter((t, k) => k !== from && t + (heights[k] ?? 0) / 2 < centre).length;
-/** The rows' order once `from` moved to `to`. */
-export function moved(n: number, from: number, to: number) {
-  const order = Array.from({ length: n }, (_, k) => k).filter(k => k !== from);
-  order.splice(to, 0, from);
-  return order;
+/** The list once its item `from` moved to the place `to` (the others keep their order): the owner's `onMove`. */
+export function moveItem<T>(list: readonly T[], from: number, to: number): T[] {
+  const out = list.filter((_, k) => k !== from);
+  out.splice(to, 0, list[from]!);
+  return out;
 }
+/** The rows' order once `from` moved to `to`. */
+export const moved = (n: number, from: number, to: number) =>
+  moveItem(
+    Array.from({ length: n }, (_, k) => k),
+    from,
+    to,
+  );
 
 export function useSortable({ count, onMove, describe, onGrab }: SortableOptions) {
   const [list, setList] = useState<HTMLOListElement | null>(null), // a callback ref: the list's element

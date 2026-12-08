@@ -8,7 +8,7 @@
 // Dev: `pnpm dev`, then http://localhost:23173/?kit shows every piece, light and dark.
 export { useNow } from './clock';
 export { cls, cssVars } from './cls';
-export { useCopy, useDismiss, useEscape, useFileDrop, type FileDropOptions } from './hooks';
+export { useCopy, useDismiss, useEscape, useFileDrop, useMedia, type FileDropOptions } from './hooks';
 export { Avatar, type AvatarProps, type AvatarSize } from './primitives/Avatar';
 export { Badge, type BadgeProps, type BadgeSize, type BadgeTone } from './primitives/Badge';
 export {
@@ -74,7 +74,7 @@ export { RichText, type RichTextProps } from './composites/RichText';
 export { ScrollArea, type ScrollAreaProps } from './composites/ScrollArea';
 export { Segmented, type SegmentedOption, type SegmentedProps } from './composites/Segmented';
 export { Slider, type SliderProps } from './composites/Slider';
-export { SortHandle, useSortable, type SortableOptions, type SortHandleProps } from './composites/Sortable';
+export { SortHandle, moveItem, useSortable, type SortableOptions, type SortHandleProps } from './composites/Sortable';
 export { Tabs, type TabItem, type TabsProps } from './composites/Tabs';
 export { Tilt, type TiltProps } from './composites/Tilt';
 export { Timer, type TimerProps } from './composites/Timer';

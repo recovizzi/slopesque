@@ -4,14 +4,15 @@
 // top half turned over at the bottom: the same both ways, as a real back), and how the table will show it: a seat's
 // cards face down, a card that tilts. A new back asks for its picture first and is created only at « Créer le dos ».
 import { useState } from 'react';
-import { DECK_NAME_MAX, type DeckView } from '@slopesque/shared';
+import type { DeckView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
-import { Button, Checkbox, Felt, IconButton, Note, ScrollArea, TextInput, Tilt, cssVars } from '../../design';
+import { Button, Checkbox, Felt, Note, ScrollArea, Tilt, cssVars } from '../../design';
 import { BackFace } from '../cards/faces';
 import { framed, Framer } from './Framer';
 import { sendCard } from './image';
 import { ko } from './model';
 import { FrameHelp, PictureControls, PictureDrop } from './PictureControls';
+import { EditorHead } from './EditorHead';
 import { change } from './store';
 import { usePicture } from './usePicture';
 
@@ -71,28 +72,18 @@ export function BackEditor({ design, narrow, full, name: first, onBack, onDelete
       enabled={!busy}
       onFile={f => void pic.choose(f)}
     >
-      <div className="dk-head">
-        <IconButton icon="chevronLeft" label="Mes dos de cartes" onClick={onBack} />
-        <b className="dk-sheet-title">{design ? 'Dos' : 'Nouveau dos'}</b>
-        <TextInput
-          className="dk-title-input"
-          value={name}
-          maxLength={DECK_NAME_MAX}
-          aria-label="Nom du dos"
-          onChange={e => setName(e.target.value)}
-        />
-        {design && (
-          <>
-            <IconButton
-              icon="copy"
-              label={full ? 'Dupliquer : dix créations au plus' : 'Dupliquer ce dos'}
-              disabled={full}
-              onClick={() => void change('decks:duplicate', { id: design.id })}
-            />
-            <IconButton icon="trash" label="Supprimer ce dos" onClick={onDelete} />
-          </>
-        )}
-      </div>
+      <EditorHead
+        back="Mes dos de cartes"
+        title={design ? 'Dos' : 'Nouveau dos'}
+        name={name}
+        nameLabel="Nom du dos"
+        what="ce dos"
+        design={design}
+        full={full}
+        onName={setName}
+        onBack={onBack}
+        onDelete={onDelete}
+      />
       <ScrollArea className="dk-frame-scroll" viewClassName={narrow ? 'dk-frame is-narrow' : 'dk-frame'}>
         <div className="dk-frame-stage">
           <Framer

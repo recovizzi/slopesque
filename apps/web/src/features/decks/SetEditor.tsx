@@ -5,11 +5,12 @@
 // game will show them: hovered, a card grows and tilts; dragged onto another, their pictures swap; clicked, its
 // framing (FrameSheet). Its weight on the server below.
 import { useRef, useState } from 'react';
-import { DECK_NAME_MAX, type DeckView } from '@slopesque/shared';
+import type { DeckView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
-import { Button, FileInput, Icon, IconButton, TextInput, cls, useFileDrop } from '../../design';
+import { Button, FileInput, Icon, cls, useFileDrop } from '../../design';
 import { TrumpCard } from '../cards/faces';
 import { DeckTable } from './DeckTable';
+import { EditorHead } from './EditorHead';
 import { FrameSheet } from './FrameSheet';
 import { fromFile, sendCard } from './image';
 import { CENTRED, cardName, drawn, ko, ORDER, placeFiles } from './model';
@@ -62,17 +63,18 @@ export function SetEditor({ design, narrow, full, onBack, onDelete }: Props) {
   const bytes = Object.values(design.cards).reduce((a, c) => a + c.bytes, 0);
   return (
     <>
-      <div className="dk-head">
-        <IconButton icon="chevronLeft" label="Mes jeux d’atouts" onClick={onBack} />
-        <TextInput
-          className="dk-title-input"
-          value={name}
-          maxLength={DECK_NAME_MAX}
-          aria-label="Nom du jeu"
-          onChange={e => setName(e.target.value)}
-          onBlur={rename}
-          onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()}
-        />
+      <EditorHead
+        back="Mes jeux d’atouts"
+        name={name}
+        nameLabel="Nom du jeu"
+        what="ce jeu"
+        design={design}
+        full={full}
+        onName={setName}
+        onRename={rename}
+        onBack={onBack}
+        onDelete={onDelete}
+      >
         <span
           className={cls('dk-count', n === 22 && 'is-done')}
           tabIndex={0}
@@ -84,14 +86,7 @@ export function SetEditor({ design, narrow, full, onBack, onDelete }: Props) {
           {narrow ? 'Importer' : 'Importer des images…'}
         </Button>
         <FileInput ref={file} accept="image/*" multiple onFiles={f => void put(f)} />
-        <IconButton
-          icon="copy"
-          label={full ? 'Dupliquer : dix créations au plus' : 'Dupliquer ce jeu'}
-          disabled={full}
-          onClick={() => void change('decks:duplicate', { id: design.id })}
-        />
-        <IconButton icon="trash" label="Supprimer ce jeu" onClick={onDelete} />
-      </div>
+      </EditorHead>
       <div className="dk-drop-area" {...bind}>
         <DeckTable
           slots

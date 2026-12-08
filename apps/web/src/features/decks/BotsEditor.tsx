@@ -6,9 +6,10 @@
 // « Créer le jeu ». The names are a player's text: fields and React's text only.
 import { BotNames } from '@slopesque/engines';
 import { useState } from 'react';
-import { DECK_NAME_MAX, type DeckView } from '@slopesque/shared';
-import { Button, Felt, IconButton, Note, ScrollArea, SortHandle, TextInput, cls, useSortable } from '../../design';
+import type { DeckView } from '@slopesque/shared';
+import { Button, Felt, Note, ScrollArea, SortHandle, TextInput, cls, moveItem, useSortable } from '../../design';
 import { BotPill } from './BotPills';
+import { EditorHead } from './EditorHead';
 import { change } from './store';
 
 interface Props {
@@ -26,11 +27,6 @@ const SAYS: Record<BotNames.Problem, string> = {
   long: `${BotNames.MAX} caractères au plus`,
   twin: 'Déjà pris plus haut',
 };
-const moved = <T,>(list: readonly T[], from: number, to: number) => {
-  const next = [...list];
-  next.splice(to, 0, ...next.splice(from, 1));
-  return next;
-};
 
 export function BotsEditor({ design, full, name: first, onBack, onDelete }: Props) {
   const saved = design?.names ?? [...BotNames.DEFAULTS];
@@ -41,8 +37,8 @@ export function BotsEditor({ design, full, name: first, onBack, onDelete }: Prop
   const { attach, handleProps, live } = useSortable({
     count: names.length,
     onMove: (from, to) => {
-      setNames(n => moved(n, from, to));
-      setKeys(k => moved(k, from, to));
+      setNames(n => moveItem(n, from, to));
+      setKeys(k => moveItem(k, from, to));
     },
     describe: (to, count) => `Nom ${to + 1} sur ${count}`,
   });
@@ -65,28 +61,18 @@ export function BotsEditor({ design, full, name: first, onBack, onDelete }: Prop
   };
   return (
     <>
-      <div className="dk-head">
-        <IconButton icon="chevronLeft" label="Mes noms de robots" onClick={onBack} />
-        <b className="dk-sheet-title">{design ? 'Robots' : 'Nouveau jeu'}</b>
-        <TextInput
-          className="dk-title-input"
-          value={name}
-          maxLength={DECK_NAME_MAX}
-          aria-label="Nom du jeu"
-          onChange={e => setName(e.target.value)}
-        />
-        {design && (
-          <>
-            <IconButton
-              icon="copy"
-              label={full ? 'Dupliquer : dix créations au plus' : 'Dupliquer ce jeu'}
-              disabled={full}
-              onClick={() => void change('decks:duplicate', { id: design.id })}
-            />
-            <IconButton icon="trash" label="Supprimer ce jeu" onClick={onDelete} />
-          </>
-        )}
-      </div>
+      <EditorHead
+        back="Mes noms de robots"
+        title={design ? 'Robots' : 'Nouveau jeu'}
+        name={name}
+        nameLabel="Nom du jeu"
+        what="ce jeu"
+        design={design}
+        full={full}
+        onName={setName}
+        onBack={onBack}
+        onDelete={onDelete}
+      />
       <Note className="dk-help">
         Dix noms, tous différents : les robots de la table les piochent au hasard. Change un nom sur sa pastille ; la
         poignée (ou ↑ ↓) change l’ordre, et les trois premiers se voient sur le tapis.
