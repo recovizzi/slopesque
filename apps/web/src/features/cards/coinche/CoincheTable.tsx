@@ -5,11 +5,11 @@
 // card, makes the robots play and only ever sends me my own hand.
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Coinche as CO } from '@slopesque/engines';
-import { cls, cssVars } from '../../../design';
+import { cls } from '../../../design';
 import type { Late, TableActions, WhoOf } from '../model';
-import { CardBack } from '../PlayingCard';
 import { CardTable } from '../CardTable';
 import { TableHead } from '../TableHead';
+import { TricksView, TurnLine, WonPile } from '../Tricks';
 import { Contract } from './CoincheCard';
 import { CoincheMe, CoincheWatch, TrumpBar } from './CoincheMe';
 import { CoincheCount } from './CoincheCount';
@@ -67,12 +67,9 @@ export function CoincheTable({ g, me, host, who, late, showLast, wonView, count,
         <>
           {me && seated && <MyPile g={g} me={me} />}
           {wonView && wonView === lastBy(g) && (
-            <div className="tricks-view co-last">
-              <div className="tv-panel">
-                <p className="tv-head">{`Dernier pli, remporté par ${name(wonView)}`}</p>
-                <Trick g={g} plays={g.lastTrick} name={name} plain />
-              </div>
-            </div>
+            <TricksView className="co-last" title={`Dernier pli, remporté par ${name(wonView)}`}>
+              <Trick g={g} plays={g.lastTrick} name={name} plain />
+            </TricksView>
           )}
         </>
       }
@@ -104,7 +101,6 @@ export function CoincheTable({ g, me, host, who, late, showLast, wonView, count,
 
 /** The header's line: the deal, the contract once bid, whose turn. */
 function Info({ g, me, name }: { g: G; me: string; name: Name }) {
-  const doing = DOING[g.phase];
   return (
     <>
       {`Donne ${g.deal}`}
@@ -114,15 +110,7 @@ function Info({ g, me, name }: { g: G; me: string; name: Name }) {
           <Contract k={g.contract} />
         </>
       )}
-      {g.turn &&
-        (g.turn === me ? (
-          <>
-            {' · '}
-            <b>{`à toi de ${doing}`}</b>
-          </>
-        ) : (
-          ` · à ${name(g.turn)} de ${doing}`
-        ))}
+      {g.turn && <TurnLine turn={g.turn} me={me} name={name} doing={DOING[g.phase]} lead=" · " />}
     </>
   );
 }
@@ -156,18 +144,5 @@ function Board({ g, me, teamName: tn }: { g: G; me: string; teamName: (t: 0 | 1)
 function MyPile({ g, me }: { g: G; me: string }) {
   const n = g.tricks[me]?.length ?? 0,
     last = lastBy(g) === me;
-  return (
-    <div className={cls('won-pile', !n && 'is-empty')} data-won={last ? me : undefined} title={myPileTitle(n, last)}>
-      {n > 0 && (
-        <>
-          {Array.from({ length: Math.min(3, n) }, (_, k) => (
-            <span key={k} className="won-card" style={cssVars({ k })}>
-              <CardBack />
-            </span>
-          ))}
-          <b className="won-n">{n}</b>
-        </>
-      )}
-    </div>
-  );
+  return <WonPile count={n} me={me} hover={last} title={myPileTitle(n, last)} />;
 }

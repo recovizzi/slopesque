@@ -2,12 +2,12 @@
 // choice, the bidding bar, the piles, the count and the countdown. States come from the engine (a bidding played,
 // then the hands set by hand where a situation needs it).
 import { describe, expect, test } from 'vitest';
+import { trickClosed } from '../model';
 import { Coinche as CO } from '@slopesque/engines';
 import type { CardsView } from '@slopesque/shared';
 import {
   around,
   bidReady,
-  closedTrick,
   handState,
   lastBy,
   lastWord,
@@ -144,7 +144,7 @@ describe('the line under the middle', () => {
     g.lastTrick = cs('S14 S7 S8 S9').map((card, i) => ({ by: 'abcd'[i]!, card }));
     g.lastWinner = 'b';
     g.turn = 'b';
-    expect([closedTrick(g, true), closedTrick(g, false)]).toEqual([true, false]);
+    expect([trickClosed(g, true), trickClosed(g, false)]).toEqual([true, false]);
     expect(pileText(g, name, true)).toBe('Malo remporte le pli');
     expect(pileText(g, name, false)).toBe('Malo entame');
     expect(lastBy(g)).toBe('b');

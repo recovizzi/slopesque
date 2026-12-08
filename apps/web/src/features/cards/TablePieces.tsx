@@ -10,7 +10,8 @@
 //   seat (SeatWaitContext, given by CardsStage), what the wait is and « Ne plus attendre » (`data-action="table-unwait"`)
 //   in place of the button, whatever the game's table;
 // - TableCard: a card played on the table (`.pcard.on-table`, `data-card`: the flights find it by its id), its face
-//   as `children`, `className` for the game's own marks (`hd-card is-best`).
+//   as `children`, `className` for the game's own marks (`hd-card is-best`); `plain`: a card shown again off the
+//   felt (`.pcard` only, no flight finds it).
 import { createContext, useContext, type ReactNode } from 'react';
 import { Button, cls, IconButton, Note } from '../../design';
 
@@ -89,8 +90,15 @@ export function WatchBar({ text, label = 'Prendre une place', icon, full, onJoin
   );
 }
 
-export const TableCard = ({ id, className, children }: { id: string; className?: string; children: ReactNode }) => (
-  <span className={cls('pcard on-table', className)} data-card={id}>
+interface TableCardProps {
+  id: string;
+  className?: string;
+  plain?: boolean;
+  children: ReactNode;
+}
+
+export const TableCard = ({ id, className, plain, children }: TableCardProps) => (
+  <span className={cls('pcard', !plain && 'on-table', className)} data-card={plain ? undefined : id}>
     {children}
   </span>
 );

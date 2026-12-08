@@ -20,6 +20,7 @@ import { CardTable } from '../CardTable';
 import { CardBack } from '../PlayingCard';
 import { SeatPill, Seats, TableBadge } from '../SeatPill';
 import { TableHead } from '../TableHead';
+import { TurnLine } from '../Tricks';
 import { pileText, seatState } from './model';
 import { TdcMe, TdcWatch } from './TdcMe';
 import { TdcPlays, TdcResults } from './TdcPile';
@@ -49,7 +50,7 @@ export function TdcTable({ t, me, host, who, paid, late, seats, act }: TdcTableP
   ) : (
     <>
       {`Manche ${t.round} · `}
-      {t.turn === me ? <b>à toi de jouer</b> : `à ${who(t.turn!).name} de jouer`}
+      <TurnLine turn={t.turn!} me={me} name={id => who(id).name} doing="jouer" />
     </>
   );
   return (

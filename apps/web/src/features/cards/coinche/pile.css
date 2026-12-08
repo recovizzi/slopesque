@@ -47,14 +47,14 @@
   box-shadow: var(--cg-ring-viewed);
   border-radius: var(--radius-sm);
 }
-.co-last .tarot-trick {
+.co-last .cg-trick {
   justify-content: center;
 }
 .co-last .pcard {
   width: 52px;
   height: 73px;
 }
-.co-last .trick-card small {
+.co-last .cg-trick-card small {
   color: var(--muted); /* on the view's panel (won.css: .tv-panel), not on the felt */
 }
 /* the trump, under the table */

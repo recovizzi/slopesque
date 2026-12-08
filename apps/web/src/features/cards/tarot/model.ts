@@ -2,7 +2,7 @@
 // the middle of the table says, which of my cards can be chosen, my choice (the count in words: results.ts). The
 // rules of the game themselves: engines' Tarot.
 import { Tarot as TA } from '@slopesque/engines';
-import { SUIT_EMOJI } from '../model';
+import { SUIT_EMOJI, trickClosed } from '../model';
 
 type Bid = TA.Bid;
 type Tarot = TA.Tarot;
@@ -71,8 +71,7 @@ export function bestBid(t: Tarot) {
 }
 
 /** The trick just completed, still on the table until it goes to its winner (`showLast`). */
-export const closedTrick = (t: Tarot, showLast: boolean) =>
-  t.phase === 'play' && !t.trick.length && t.lastTrick.length > 0 && showLast;
+export const closedTrick = (t: Tarot, showLast: boolean) => t.phase === 'play' && trickClosed(t, showLast);
 
 /** The line under the middle of the table: the bids, the call, the chien, the trick (what is asked), by phase. */
 export function pileText(t: Tarot, me: string, name: (seat: string) => string, showLast: boolean) {

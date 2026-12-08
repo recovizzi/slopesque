@@ -7,13 +7,14 @@ import { Tarot as TA } from '@slopesque/engines';
 import type { Late, TableActions, WhoOf } from '../model';
 import { CardTable } from '../CardTable';
 import { TableHead } from '../TableHead';
+import { TurnLine } from '../Tricks';
 import { DOING, handState, pileText } from './model';
 import { MiniCard } from './TarotCard';
 import { TarotMe, TarotWatch } from './TarotMe';
 import { TarotPile } from './TarotPile';
 import { TarotResults } from './TarotResults';
 import { TarotSeats } from './TarotSeats';
-import { MyPile, TricksView } from './TarotTricks';
+import { MyPile, WonTricks } from './TarotTricks';
 
 interface TarotTableProps {
   t: TA.Tarot;
@@ -56,15 +57,7 @@ export function TarotTable({ t, table, me, host, who, late, showLast, wonView, s
       ) : (
         'enchères'
       )}
-      {t.turn !== null &&
-        (myTurn ? (
-          <>
-            {' · '}
-            <b>{`à toi de ${DOING[t.phase]}`}</b>
-          </>
-        ) : (
-          ` · à ${name(t.turn)} de ${DOING[t.phase]}`
-        ))}
+      {t.turn !== null && <TurnLine turn={t.turn} me={me} name={name} doing={DOING[t.phase]} lead=" · " />}
     </>
   );
   return (
@@ -97,7 +90,7 @@ export function TarotTable({ t, table, me, host, who, late, showLast, wonView, s
       felt={
         <>
           {me && <MyPile count={t.tricks[me]?.length ?? 0} me={me} look={showTricks} />}
-          {viewed?.length ? <TricksView tricks={viewed} name={name(wonView!)} /> : null}
+          {viewed?.length ? <WonTricks tricks={viewed} name={name(wonView!)} /> : null}
         </>
       }
       me={me ? <TarotMe t={t} me={me} name={name} act={act} /> : <TarotWatch seats={t.seats.length} act={act} />}

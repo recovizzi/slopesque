@@ -186,6 +186,10 @@ export function fanOf(n: number, w: number, cw: number, ch: number): Fan {
 /** The i-th card's angle in a fan of n (radians, as the CSS custom property --a takes it). */
 export const handAngle = (i: number, n: number, step: number) => ((i - (n - 1) / 2) * step).toFixed(4);
 
+/** A game of tricks: the trick just completed, still on the table until it goes to its winner (`showLast`). */
+export const trickClosed = (g: { trick: readonly unknown[]; lastTrick: readonly unknown[] }, showLast: boolean) =>
+  !g.trick.length && g.lastTrick.length > 0 && showLast;
+
 /** « 1 joueur », « 2 joueurs »: a count and its word, in the plural from 2. */
 export const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
 
