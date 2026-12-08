@@ -5,7 +5,7 @@ import { hueColor } from '@slopesque/engines';
 import type { ReactNode } from 'react';
 import { Crown } from '../../../features/cards/holdem/Chips';
 import { ROBOT_COLOR, type Seated } from '../../../features/cards/model';
-import { CardBack } from '../../../features/cards/PlayingCard';
+import { CardBack } from '../../../features/cards/faces';
 import { KickButton, SeatPill, Seats, TableBadge } from '../../../features/cards/SeatPill';
 
 export const title = 'Places';

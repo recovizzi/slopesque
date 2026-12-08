@@ -7,7 +7,7 @@ import { Holdem as H } from '@slopesque/engines';
 import { CARD_DIRECTIONS } from '@slopesque/shared';
 import { Badge, cls, cssVars } from '../../../design';
 import { lateOf, sameProps, seatsAround, type Late, type Seated, type SeatLate, type WhoOf } from '../model';
-import { CardBack } from '../PlayingCard';
+import { CardBack } from '../faces';
 import { SeatPill, Seats, TableBadge } from '../SeatPill';
 import { Chips, Crown, HoldemCard, PileIcon } from './Chips';
 import { fmt, grouped, placeName, seatLook, sum, type HoleLook, type SeatLook } from './model';

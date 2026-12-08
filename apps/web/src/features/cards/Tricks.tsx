@@ -5,7 +5,7 @@
 // `.tv-panel`, `.tv-head`). Their look: faces.css (the trick), won.css (the pile, the view).
 import type { ReactNode } from 'react';
 import { cls, cssVars } from '../../design';
-import { CardBack } from './PlayingCard';
+import { CardBack } from './faces';
 import { TableCard } from './TablePieces';
 
 /** Whose turn, in the header's line: mine in bold. `lead`: what comes before it (« · »). */

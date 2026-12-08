@@ -2,7 +2,7 @@
 // over, a poignée shown, a chelem announced.
 import { Tarot as TA } from '@slopesque/engines';
 import { Announce } from '../../../design';
-import { CardBack } from '../PlayingCard';
+import { CardBack } from '../faces';
 import { MiniCard, TarotCard } from './TarotCard';
 
 const { BIDS, HANDFUL_NAMES, HANDFUL_POINTS } = TA;

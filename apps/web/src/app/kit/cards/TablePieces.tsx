@@ -3,7 +3,7 @@
 // then « Prendre une place »; with its icon; a full table, in red) and, before the deal, my seat freed. Static data:
 // nothing is dealt, no clock.
 import { HOLDEM_LEAVE } from '../../../features/cards/holdem/HoldemMe';
-import { PlayingCard } from '../../../features/cards/PlayingCard';
+import { PlayingCard } from '../../../features/cards/faces';
 import { LeaveTableButton, TableCard, WatchBar } from '../../../features/cards/TablePieces';
 import { TableHead } from '../../../features/cards/TableHead';
 import { KitItem } from '../parts';

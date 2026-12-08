@@ -450,8 +450,9 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   `tokens/` —, et les classes de contenu que l'utilisateur d'une pièce
   pose lui-même, `modal-text`, `modal-list`, `danger-text` ; un composant
   s'adapte par ses props ou par les propriétés CSS documentées en tête de sa feuille, posées sur la classe de la
-  fonctionnalité, comme `--btn-pad` ou `--badge-pad`), aucune classe stylée seulement par une autre fonctionnalité
-  (`CROSS_FEATURE`), les valeurs de mise en page par les jetons (`LAYOUT_VALUES` ; une géométrie propre : une propriété
+  fonctionnalité, comme `--btn-pad` ou `--badge-pad`), aucune classe stylée seulement par une autre fonctionnalité,
+  ni, à l'inverse, une feuille qui style une classe que pose seulement une autre partie de l'application — une autre
+  fonctionnalité, la coque — (`CROSS_FEATURE` ; une face de carte prend sa taille de `--card-w` / `--card-h`), les valeurs de mise en page par les jetons (`LAYOUT_VALUES` ; une géométrie propre : une propriété
   nommée en tête de la feuille), chaque export de `design/index.ts` dans la page `?kit` (`NO_KIT`), dans un test
   (`NO_TEST`) et importé par l'application hors de `design/` et du kit (`UNUSED` : une pièce que l'application n'importe pas
   mais qu'une pièce utilisée rend, `<Counter` dans `IconButton`, compte comme utilisée), ni `confirm(`, ni `alert(`, ni `prompt(` (`NATIVE_DIALOGS`), `as CSSProperties` seulement dans
@@ -462,7 +463,7 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   `scripts/source-scan.mjs` et ont chacun leur test (`scripts/*.test.mjs`). Chaque écart fait échouer `pnpm check`, sauf une exception nommée.
 - **Ajouter une exception justifiée** : dans `scripts/source-allowlist.mjs`, sous la liste qui la signale, l'écart
   précis et sa raison en une ligne, comme les entrées de `DOM_BUILD` — `RESTYLE`, `DUPLICATE_BLOCKS` :
-  `{ '<feuille>': { '<sélecteur>': '<raison>' } }` (`RAW_SCROLL` aussi) ; `CROSS_FEATURE` : `{ '<composant>': { '<classe>': … } }` ;
+  `{ '<feuille>': { '<sélecteur>': '<raison>' } }` (`RAW_SCROLL` aussi) ; `CROSS_FEATURE` : `{ '<composant>' ou '<feuille>': { '<classe>': … } }` ;
   `LAYOUT_VALUES` : `{ '<feuille>': { '<propriété>: <valeur>': … } }` ; `NO_KIT`, `NO_TEST`, `UNUSED` :
   `{ <export>: … }` ; `NATIVE_DIALOGS`, `STYLE_CASTS`, `CSS_IMPORTS` : `{ '<fichier>': … }` ; `HTML`, `COLOURS_TS`, `CONTROLS` :
   `{ '<fichier>': [<nombre permis>, '<raison>'] }` (le nombre ne fait que baisser). Une exception qui ne correspond plus à
@@ -492,6 +493,9 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   `catalog.ts` (`AppId`, `appOf`), `guards.ts` et `testing.ts` ; une fonctionnalité n'importe pas le reste (le contrôle
   13 de `check-source.mjs`, `scripts/apps-boundaries.mjs` ; exceptions nommées : `APPS_INNER`). Une application déclare
   ses mémoires une fois, dans son `memory.ts` (`appSlot(app, clé, défaut, garde)` : une valeur invalide revient au défaut).
+- **La table de cartes** (`features/cards/`) : hors d'elle et de `app/`, une fonctionnalité (Paquets de cartes) n'en
+  importe que les faces, `features/cards/faces` (`PlayingCard`, `CardBack`, `BackFace`, `TrumpCard` et ses formes,
+  `ArtImage`, `SeatPill`, `ROBOT_COLOR` ; le contrôle 15 de `check-source.mjs`, `scripts/cards-boundaries.mjs`).
 - **La page `?kit`** (`app/kit/`) : chaque fichier `.tsx` d'un dossier de couche (`tokens/`, `primitives/`,
   `composites/`, `game/`, `cards/` pour la table de cartes) est une section : il exporte `title`, sa démonstration en
   `default` (variantes, tailles, états) et, s'il le faut, `order` (son rang dans la couche, 50 par défaut). Aucune

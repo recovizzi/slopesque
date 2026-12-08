@@ -3,7 +3,7 @@ import { CARD_GAME_NAMES } from '@slopesque/shared';
 import type { ReactNode } from 'react';
 import { Tarot as TA } from '@slopesque/engines';
 import { Note, RulesModal, RulesSection, Stack } from '../../../design';
-import { RuleCards } from '../PlayingCard';
+import { RuleCards } from '../faces';
 import { TableBadge } from '../SeatPill';
 import { suitCard as S, trumpCard as T } from './model';
 import { TarotCard } from './TarotCard';

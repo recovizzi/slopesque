@@ -3,9 +3,8 @@
 // open it (its window under the button: ↑ ↓ ← →, Début, Fin, Entrée, Échap). Static data.
 import { useState } from 'react';
 import { Marquee, RichSelect, type RichOption } from '../../../design';
-import { PlayingCard } from '../../../features/cards/PlayingCard';
-import { TrumpCard } from '../../../features/cards/tarot/TarotCard';
 import { KitItem, TRUMPS } from '../parts';
+import { PlayingCard, TrumpCard } from '../../../features/cards/faces';
 
 export const title = 'RichSelect (liste déroulante riche)';
 export const order = 88;

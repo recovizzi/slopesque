@@ -3,7 +3,7 @@ import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Tdc as T } from '@slopesque/engines';
 import { Note, RulesModal, RulesSection, Stack } from '../../../design';
 import type { Suit } from '../model';
-import { RuleCards } from '../PlayingCard';
+import { RuleCards } from '../faces';
 import { TableBadge } from '../SeatPill';
 import { ROLE_WHEN } from './model';
 import { TdcCard } from './TdcCard';

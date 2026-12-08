@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { DECK_NAME_MAX, type DeckView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
 import { Button, Checkbox, Felt, IconButton, Note, ScrollArea, TextInput, Tilt, cssVars } from '../../design';
-import { BackFace } from '../cards/PlayingCard';
+import { BackFace } from '../cards/faces';
 import { framed, Framer } from './Framer';
 import { sendCard } from './image';
 import { ko } from './model';
@@ -123,7 +123,7 @@ export function BackEditor({ design, narrow, full, name: first, onBack, onDelete
                 <span className="dk-preview-fan">
                   {[0, 1, 2, 3, 4].map(k => (
                     <span key={k} style={cssVars({ k: k - 2 })}>
-                      <BackFace back={pic.src ? look : null} picture={picture} />
+                      <BackFace back={pic.src ? look : null} picture={picture} className="dk-fill" />
                     </span>
                   ))}
                 </span>
@@ -131,7 +131,7 @@ export function BackEditor({ design, narrow, full, name: first, onBack, onDelete
               </span>
               <span className="dk-real hand">
                 <Tilt>
-                  <BackFace back={pic.src ? look : null} picture={picture} />
+                  <BackFace back={pic.src ? look : null} picture={picture} className="dk-fill" />
                 </Tilt>
               </span>
             </Felt>

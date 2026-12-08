@@ -91,6 +91,28 @@ function crossFeature(sheets, sources, files) {
       add(found, f, `${f}:${lineOf(code, i)}: class « ${w} » is styled by another feature (${[...o.values()][0]})`, w);
     }
   }
+  // the other way: a feature's stylesheet styles a class only another part of the app sets (a feature's, the shell's)
+  const feature = f => f.split('/').slice(0, 2).join('/'),
+    setters = new Map(); // class → { feature (or app, lib…) → first source:line }
+  for (const [f, code] of sources) {
+    if (f.startsWith('app/kit/') || /\.test\.tsx?$/.test(f)) continue;
+    for (const { w, i } of classWords(code)) {
+      const o = setters.get(w) ?? new Map(),
+        a = f.startsWith('features/') ? feature(f) : f.split('/')[0];
+      if (!o.has(a)) o.set(a, `${f}:${lineOf(code, i)}`);
+      setters.set(w, o);
+    }
+  }
+  for (const [f, text] of sheets) {
+    if (!f.startsWith('features/')) continue;
+    const mine = feature(f);
+    for (const r of cssRules(text))
+      for (const c of new Set([...r.sel.matchAll(/\.([\w-]+)/g)].map(m => m[1]))) {
+        const o = setters.get(c);
+        if (STATE.test(c) || !o || o.has(mine) || o.has('design')) continue;
+        add(found, f, `${f}:${r.line}: « ${r.sel} » styles .${c}, a class set by ${[...o.values()][0]}`, c);
+      }
+  }
   return found;
 }
 

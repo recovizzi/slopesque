@@ -1,8 +1,20 @@
 /* Card faces and backs, tricks, the announcements' layer (each one an Announce: design/game/announce.css) and the
    card flip. */
 :root {
-  /* a card's centre suit, in the card's SVG units (viewBox 60 × 84) */
+  /* a card's centre suit, a trump's number and picture, in the card's SVG units (viewBox 60 × 84) */
   --card-centre-size: 24px;
+  --trump-number-size: 10.5px;
+  --trump-picture-size: 30px;
+  /* a trump's frame, the Excuse's, its inner line */
+  --trump-edge: #b8932f;
+  --trump-excuse: #7a4fb8;
+  --trump-line: #0000002e;
+}
+/* a face's size, set by its user (the Paquets de cartes app): --card-w and --card-h on it or an ancestor; none: the
+   size of the face's place (the table's rules) */
+.card-svg {
+  width: var(--card-w);
+  height: var(--card-h);
 }
 /* a card (PlayingCard): a light face in both themes, like a real card; red or black values, emoji suits */
 .cbg {
@@ -26,6 +38,38 @@
 }
 .cc {
   font-size: var(--card-centre-size);
+  dominant-baseline: middle;
+}
+/* a trump of the Tarot (TrumpCard) — white card and inner border, golden edge, its picture, the number on a white
+   corner box flowing into the border */
+.tbg {
+  fill: var(--paper);
+  stroke: var(--trump-edge);
+  stroke-width: 1.6;
+}
+.card-svg.excuse .tbg {
+  stroke: var(--trump-excuse);
+}
+.tline {
+  fill: none;
+  stroke: var(--trump-line);
+  stroke-width: 0.6;
+}
+.tbox {
+  fill: var(--paper);
+}
+.tv {
+  font:
+    800 var(--trump-number-size) system-ui,
+    sans-serif;
+  fill: var(--ink);
+  dominant-baseline: middle;
+}
+.card-svg.excuse .tv {
+  fill: var(--trump-excuse);
+}
+.temoji {
+  font-size: var(--trump-picture-size);
   dominant-baseline: middle;
 }
 .cbk {

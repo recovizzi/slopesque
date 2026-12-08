@@ -8,8 +8,8 @@ import { PreDeal } from './PreDeal';
 import { KickButton, SeatLabel, SeatPill, TableBadge } from './SeatPill';
 import { TableHead } from './TableHead';
 import { LeaveTableButton, SeatWaitContext, TableCard, WatchBar } from './TablePieces';
-import { CardBack, PlayingCard } from './PlayingCard';
-import { MiniCard, TrumpCard } from './tarot/TarotCard';
+import { CardBack, PlayingCard, TrumpCard } from './faces';
+import { MiniCard } from './tarot/TarotCard';
 import { TarotSeats } from './tarot/TarotSeats';
 import { suitCard, trumpCard } from './tarot/model';
 

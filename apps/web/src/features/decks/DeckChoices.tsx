@@ -21,8 +21,7 @@ import {
   type RichOption,
 } from '../../design';
 import { openApp } from '../apps/open';
-import { BackFace } from '../cards/PlayingCard';
-import { TrumpCard } from '../cards/tarot/TarotCard';
+import { BackFace, TrumpCard } from '../cards/faces';
 import { BotsRow } from './BotPills';
 import { drawn, ORDER } from './model';
 import { ofKind, useLookChoice, useOwner, useRoomDecks } from './room';

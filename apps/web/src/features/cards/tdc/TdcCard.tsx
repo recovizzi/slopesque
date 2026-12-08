@@ -1,7 +1,7 @@
 // A card of the Trou du cul (3 … 10, V, D, R, A, 2): drawn once per card, whatever the table does around it.
 import { memo } from 'react';
 import { Tdc as T } from '@slopesque/engines';
-import { PlayingCard } from '../PlayingCard';
+import { PlayingCard } from '../faces';
 import { cardLabel } from './model';
 
 export const TdcCard = memo(

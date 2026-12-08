@@ -9,8 +9,8 @@ const LISTS = {
     '{ stylesheet: { selector: why } }',
   ],
   CROSS_FEATURE: [
-    "a feature depends on another feature's stylesheet: style the class in its own folder, or move the shared piece into design/",
-    '{ component: { class: why } }',
+    "a feature depends on another feature's stylesheet, or styles a class another part of the app sets: style the class in its own folder, set a class of your own (or a custom property the piece reads), or move the shared piece into design/",
+    '{ component or stylesheet: { class: why } }',
   ],
   LAYOUT_VALUES: [
     'a layout value written by hand: use a token (design/tokens/tokens.css), or a named custom property at the top of the stylesheet for a geometry of its own',

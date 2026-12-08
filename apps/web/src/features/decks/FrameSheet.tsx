@@ -8,8 +8,7 @@ import { useState } from 'react';
 import type { DeckView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
 import { Button, IconButton, Note, ScrollArea, Tilt } from '../../design';
-import { TrumpCard } from '../cards/tarot/TarotCard';
-import { CORNER_BOX } from '../cards/tarot/model';
+import { CORNER_BOX, TrumpCard } from '../cards/faces';
 import { framed, Framer } from './Framer';
 import { sendCard } from './image';
 import { cardName, ko } from './model';
@@ -91,14 +90,14 @@ export function FrameSheet({ set, n, narrow, onMove, onClose }: Props) {
               <span className="dk-size">
                 <span className="dk-real hand">
                   <Tilt>
-                    <TrumpCard n={n} picture={picture} />
+                    <TrumpCard n={n} picture={picture} className="dk-fill" />
                   </Tilt>
                 </span>
                 <small>en main</small>
               </span>
               <span className="dk-size">
                 <span className="dk-real in-list">
-                  <TrumpCard n={n} picture={picture} />
+                  <TrumpCard n={n} picture={picture} className="dk-fill" />
                 </span>
                 <small>au choix de l’hôte</small>
               </span>

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Note } from '../../../design';
 import { Hand } from '../../../features/cards/Hand';
-import { PlayingCard } from '../../../features/cards/PlayingCard';
+import { PlayingCard } from '../../../features/cards/faces';
 import type { Suit } from '../../../features/cards/model';
 
 export const title = 'Main';

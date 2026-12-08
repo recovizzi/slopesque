@@ -190,11 +190,6 @@
   width: 34px;
   height: 48px;
 }
-.dk-real > .card-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
 .dk-sheet-foot {
   display: flex;
   align-items: center;
@@ -234,9 +229,4 @@
   height: 36px;
   transform-origin: 50% 130%;
   transform: rotate(calc(var(--k) * 13deg));
-}
-.dk-preview-fan .card-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
 }

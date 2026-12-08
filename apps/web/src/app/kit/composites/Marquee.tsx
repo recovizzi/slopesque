@@ -2,7 +2,7 @@
 // and stops where it is; one row that does not move (`run="off"`: a button's face). Under « réduire les animations »:
 // one row to scroll oneself. Static data.
 import { Marquee } from '../../../design';
-import { TrumpCard } from '../../../features/cards/tarot/TarotCard';
+import { TrumpCard } from '../../../features/cards/faces';
 import { KitItem, TRUMPS } from '../parts';
 
 export const title = 'Marquee (rangée qui défile)';

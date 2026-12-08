@@ -2,7 +2,7 @@
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Holdem as H } from '@slopesque/engines';
 import { Note, RulesModal, RulesSection, Stack } from '../../../design';
-import { RuleCards } from '../PlayingCard';
+import { RuleCards } from '../faces';
 import { TableBadge } from '../SeatPill';
 import { ChipSvg, HoldemCard } from './Chips';
 import { PositionMark } from './HoldemSeats';

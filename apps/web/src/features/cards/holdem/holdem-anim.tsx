@@ -11,7 +11,7 @@ import { createRoot } from 'react-dom/client';
 import type { CardsView } from '@slopesque/shared';
 import { launch, painted, wait } from '../cards-anim';
 import { betAt, betChips, boardCard, DECK, holeAt, POT, POT_CHIPS, seatAt } from '../dom';
-import { CardBack } from '../PlayingCard';
+import { CardBack } from '../faces';
 import { Chips } from './Chips';
 
 type View = NonNullable<CardsView['holdem']>;

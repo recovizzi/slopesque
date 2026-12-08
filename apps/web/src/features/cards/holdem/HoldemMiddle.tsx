@@ -5,7 +5,7 @@
 import { Holdem as H } from '@slopesque/engines';
 import { cls, cssVars, HostNext, ResultsPanel, ResultSteps, ScoreRow } from '../../../design';
 import type { WhoOf } from '../model';
-import { CardBack } from '../PlayingCard';
+import { CardBack } from '../faces';
 import { SeatLabel } from '../SeatPill';
 import { TableCard } from '../TablePieces';
 import { TableResults } from '../TableResults';

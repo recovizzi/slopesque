@@ -5,7 +5,7 @@ import { memo } from 'react';
 import { Coinche as CO } from '@slopesque/engines';
 import { cls } from '../../../design';
 import { lateOf, sameProps, type Late, type Seated, type SeatLate, type WhoOf } from '../model';
-import { CardBack } from '../PlayingCard';
+import { CardBack } from '../faces';
 import { SeatPill, Seats, TableBadge } from '../SeatPill';
 import { TeamBadge, Word } from './CoincheCard';
 import { around, lastBy, lastWord, myTeam, pileTitle, seatTeam } from './model';

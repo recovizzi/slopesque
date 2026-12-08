@@ -8,7 +8,7 @@ import { useRef, useState } from 'react';
 import { DECK_NAME_MAX, type DeckView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
 import { Button, FileInput, Icon, IconButton, TextInput, cls, useFileDrop } from '../../design';
-import { TrumpCard } from '../cards/tarot/TarotCard';
+import { TrumpCard } from '../cards/faces';
 import { DeckTable } from './DeckTable';
 import { FrameSheet } from './FrameSheet';
 import { fromFile, sendCard } from './image';

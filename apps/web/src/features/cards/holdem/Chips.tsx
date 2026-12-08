@@ -5,7 +5,7 @@ import { memo } from 'react';
 import { Holdem as H } from '@slopesque/engines';
 import { cls, cssVars } from '../../../design';
 import { ChipFace } from '../Chip';
-import { PlayingCard } from '../PlayingCard';
+import { PlayingCard } from '../faces';
 import { chipLabel, chipLook, pileOf } from './model';
 
 /** A chip of the Hold'em: its value's colour, its value written in the middle. */

@@ -1,19 +1,7 @@
 // The Tarot's table in words: the bids, the middle's line, my hand's cards that can be chosen, my choice.
 import { describe, expect, test } from 'vitest';
 import { Tarot as TA } from '@slopesque/engines';
-import {
-  bestBid,
-  bidName,
-  CORNER_BOX,
-  handState,
-  pick,
-  pileText,
-  suitCard as S,
-  trumpCard as T,
-  trumpColors,
-  trumpCount,
-  trumpLabel,
-} from './model';
+import { bestBid, bidName, handState, pick, pileText, suitCard as S, trumpCard as T, trumpCount } from './model';
 
 const deal = (o: Partial<TA.Tarot> = {}): TA.Tarot => ({
   seats: ['a', 'b', 'c', 'd'],
@@ -45,12 +33,6 @@ const deal = (o: Partial<TA.Tarot> = {}): TA.Tarot => ({
   ...o,
 });
 const name = (id: string) => ({ a: 'Toi', b: 'Biscotte', c: 'Zinzin', d: 'Pépin' })[id]!;
-
-test('the trumps: their label, two colours, the corner box', () => {
-  expect([trumpLabel(0), trumpLabel(21)]).toEqual(['★', '21']);
-  expect(trumpColors(0)).toEqual(['hsl(210 70% 80%)', 'hsl(250 55% 52%)']);
-  expect(CORNER_BOX).toBe('M3.5 3.5H23.5A4 4 0 0 0 19.5 7.5V15.5A5 5 0 0 1 14.5 20.5H7.5A4 4 0 0 0 3.5 24.5Z');
-});
 
 test('the bids', () => {
   expect(bidName('pass')).toBe('Passe');

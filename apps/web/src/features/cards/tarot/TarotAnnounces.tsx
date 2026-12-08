@@ -10,9 +10,9 @@ import { Button, ConfirmDialog, cssVars, Pressable } from '../../../design';
 import { ChipFace } from '../Chip';
 import type { ChipTone } from '../model';
 import { TableBadge } from '../SeatPill';
+import { TRUMP_EMOJI, TrumpArtContext, trumpLabel } from '../faces';
 import { callLabel, CHELEM_ASK, handfulTerms } from './announces';
-import { TRUMP_EMOJI, trumpLabel } from './model';
-import { TarotCard, TrumpArtContext } from './TarotCard';
+import { TarotCard } from './TarotCard';
 
 type TCard = TA.TCard;
 

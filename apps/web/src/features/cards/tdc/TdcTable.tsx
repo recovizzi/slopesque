@@ -17,7 +17,7 @@ import {
   type WhoOf,
 } from '../model';
 import { CardTable } from '../CardTable';
-import { CardBack } from '../PlayingCard';
+import { CardBack } from '../faces';
 import { SeatPill, Seats, TableBadge } from '../SeatPill';
 import { TableHead } from '../TableHead';
 import { TurnLine } from '../Tricks';

@@ -108,22 +108,31 @@
   border-radius: var(--dk-card-radius);
 }
 
+/* a face filling its place (a pile's card, the framing's real card, the preview's fan) */
+.dk-fill {
+  --card-w: 100%;
+  --card-h: 100%;
+  display: block;
+}
 /* a pile: the 1 on top, the 2 and the 3 under it, deeper (they move less when it tilts) */
 .dk-pile {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
 }
-.dk-pile > .card-svg,
-.dk-under,
-.dk-under > .card-svg {
+.dk-under {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
 }
-.dk-pile > .card-svg {
+.dk-pile > .dk-fill,
+.dk-under > .dk-fill {
+  position: absolute;
+  inset: 0;
+}
+.dk-pile > .dk-fill {
   transform: translateZ(2px);
 }
 .dk-under.u1 {

@@ -6,10 +6,10 @@
 // face in both themes. A game's own card (the Tarot's trumps…) lives with the game.
 import { useId, type ReactNode } from 'react';
 import type { RoomDeckView } from '@slopesque/shared';
-import { cls } from '../../design';
-import { useTableLook } from './look';
+import { cls } from '../../../design';
+import { useTableLook } from '../look';
 import { ArtImage } from './ArtImage';
-import { isRed, SUIT_EMOJI, type Suit } from './model';
+import { isRed, SUIT_EMOJI, type Suit } from '../model';
 
 interface PlayingCardProps {
   /** What the corners say: « 7 », « D », « 10 »… */
