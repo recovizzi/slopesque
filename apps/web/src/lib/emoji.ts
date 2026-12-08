@@ -1,10 +1,11 @@
 // Emoji without DOM: the `:code:` of every emoji (src/emoji-fr.json, made by scripts/shortcodes.mjs: `:rire:` 😂,
 // `:yes:` 👍…) and their suggestions, the chat's commands in the same list, the custom emoji of a room (`:name:` in a
 // message, shown as their picture by <RichText>) and the recent reactions of a player. The picker (the web component)
-// and the suggestions' list are the chat's: features/chat/emoji/, features/chat/composer/Suggestions.tsx.
+// and the suggestions' list are the pickers': features/pickers/emoji/, features/pickers/Suggestions.tsx.
 // See openspec/changes/define-game-concept/specs/chat-activity/spec.md.
 import { EMOJI_CODE, emojiCodes } from '@slopesque/shared/syntax';
 import dataSource from '../emoji-fr.json?url';
+import { foldAccents } from './text';
 
 /** An emoji added to the game by a player, for everyone (kept with the game, purged with it). */
 export interface CustomEmoji {
@@ -22,10 +23,7 @@ export const pushRecent = (list: string[], e: string) => [e, ...list.filter(x =>
 /** A name for a custom emoji from a file name: lower case, no accents, `_` between words, free in the game. */
 export function suggestName(file: string, taken: string[]) {
   const base =
-    file
-      .replace(/\.[^.]+$/, '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
+    foldAccents(file.replace(/\.[^.]+$/, ''))
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '_')
       .replace(/^_+|_+$/g, '')

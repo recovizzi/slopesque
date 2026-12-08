@@ -62,7 +62,7 @@ export function ReactBar({ recent, custom, left, onReact, onMore, onReply, onEdi
 
 export function Reactions(p: {
   reactions: Record<string, string[]>;
-  members: Map<string, MemberView>;
+  members: ReadonlyMap<string, MemberView>;
   me: string;
   custom: CustomEmoji[];
   onReact: (e: string) => void;

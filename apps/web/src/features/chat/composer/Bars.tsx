@@ -7,7 +7,8 @@ import type { ReactNode } from 'react';
 import type { MediaView, MemberView, MessageView } from '@slopesque/shared';
 import { cls, Icon, IconButton, Thumb, type IconName } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
-import { mentionMarks, quoted, quoteParts } from '../model';
+import { mentionMarks } from '../../../lib/mentions';
+import { quoted, quoteParts } from '../model';
 import { Author, QuoteText } from '../messages/Reply';
 import type { Attach } from './useAttachments';
 
@@ -36,7 +37,7 @@ export function AttachBar({ attach, sending, onDrop }: { attach: Attach; sending
 
 interface BarProps {
   m: MessageView;
-  members: Map<string, MemberView>;
+  members: ReadonlyMap<string, MemberView>;
   me: string;
   custom: CustomEmoji[];
   onCancel: () => void;

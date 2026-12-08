@@ -34,16 +34,17 @@ export const CreditBadge = ({ v }: { v: number }) => (
   </Badge>
 );
 
+/** The class of its line in the chat. */
+export const CREDIT_LINE_CLASS = 'credit';
+
 /** A change, a line of the chat: who, the hieroglyph and the amount, to whom; then the same in words. */
 export function CreditCard({
-  id,
   data,
   members,
   me,
 }: {
-  id: number;
   data: { by: string; to: string; delta: number };
-  members: Map<string, MemberView>;
+  members: ReadonlyMap<string, MemberView>;
   me: string;
 }) {
   const name = (id: string) => (id === me ? 'Toi' : (members.get(id)?.name ?? '?'));
@@ -53,7 +54,7 @@ export function CreditCard({
   };
   const n = Math.abs(data.delta);
   return (
-    <li className="msg credit" data-msg={id}>
+    <>
       <div className={cls('credit-card', side(data.delta))}>
         <span className="credit-who">{who(data.by)}</span>
         <span className="credit-act">
@@ -66,6 +67,6 @@ export function CreditCard({
         {name(data.by)} {data.delta < 0 ? 'retire' : 'accorde'} {creditWord(n)} à {name(data.to)} ·{' '}
         {tierOf(data.delta).name}
       </p>
-    </li>
+    </>
   );
 }

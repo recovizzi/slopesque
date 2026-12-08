@@ -7,7 +7,8 @@ import type { MessageView } from '@slopesque/shared';
 import { request } from '../../../app/net';
 import { useStore } from '../../../app/store';
 import { openApp } from '../../apps/open';
-import { APP, docDataOf, emptyDraft, type Draft } from '../model';
+import { docDataOf } from '../../../lib/message-data';
+import { APP, emptyDraft, type Draft } from '../model';
 import { ASIDE, type DocEditing, DRAFT, EDITING } from './memory';
 
 /** A document to edit: its edit (from the server's answer) and the document as sent. */

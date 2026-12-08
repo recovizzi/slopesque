@@ -1,6 +1,6 @@
 // The document editor (openspec: add-richtext-app; add-proposals-app, design decision 1): a page to write a long text
 // with its styles, pictures and mentions, mounted by a host with its profile (profile.ts) and its contract (types.ts).
-// Its layout fills the host's pane: the host's banner, the tools (a vertical bar, the user's choice B) left of the page
+// Its layout fills the host's pane: the host's banner, the tools (a vertical bar) left of the page
 // — the title, optional or required, and the text, scrolling —, the footer and its main action, greyed with its reason
 // (the host's own first, then the draft's and the profile's title rule). The host sends: it reads the draft by the
 // handle. Tiptap lives only here (the hosts' chunks).
@@ -8,12 +8,14 @@ import { EditorContent } from '@tiptap/react';
 import { useImperativeHandle, useState } from 'react';
 import { docChars, RICH_DOC_LIMITS } from '@slopesque/shared';
 import { ScrollArea, TextInput } from '../../../design';
-import { SuggestionList } from '../../chat/composer/Suggestions';
+import { SuggestionList } from '../../pickers/Suggestions';
 import { blockReason, isBlank } from '../model';
 import { openPreview } from '../reader/store';
-import { useShort } from '../useShort';
+import { FOLD_BELOW, useShort } from '../useShort';
 import { Footer } from './Footer';
 import { Insert } from './Insert';
+import { PicksProvider } from './picks';
+import { EditorRoomProvider } from './room';
 import { LinkDialog } from './LinkDialog';
 import { TITLE_LABEL } from './profile';
 import { useOnline } from './room';
@@ -22,12 +24,22 @@ import type { DocEditorProps } from './types';
 import { useDocEditor } from './useDocEditor';
 import { useSuggest } from './useSuggest';
 
-export function DocEditor({ profile, draft, action, banner, handle }: DocEditorProps) {
+export function DocEditor(props: DocEditorProps) {
+  return (
+    <EditorRoomProvider value={props.room}>
+      <PicksProvider>
+        <DocEditorBody {...props} />
+      </PicksProvider>
+    </EditorRoomProvider>
+  );
+}
+
+function DocEditorBody({ profile, draft, action, banner, handle }: DocEditorProps) {
   const suggest = useSuggest(profile.mentions.specials);
   const [linking, setLinking] = useState(false);
   const d = useDocEditor(draft, profile.upload, suggest.bridge, () => setLinking(true));
   const online = useOnline();
-  const [short, side] = useShort(420);
+  const [short, side] = useShort(FOLD_BELOW);
   const { words } = profile;
   const reason =
     action.block ??
@@ -59,7 +71,7 @@ export function DocEditor({ profile, draft, action, banner, handle }: DocEditorP
   return (
     <div className="rt-app">
       {banner?.({ draft: d.final(), reason })}
-      <div className="rt-main" ref={side}>
+      <div className="rt-body" ref={side}>
         <Tools editor={d.editor} short={short} onLink={() => setLinking(true)} />
         <ScrollArea className="rt-scroll" viewClassName="rt-page">
           <TextInput

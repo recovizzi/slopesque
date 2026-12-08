@@ -3,8 +3,7 @@
 import type { RichDoc } from '@slopesque/shared';
 import { appSlot } from '../apps/api';
 import { isFiniteNumber, isRecord, orNull } from '../apps/guards';
-import { isDraft, isRichDoc } from '../richtext/draft-check';
-import { emptyDraft, type Draft } from '../richtext/model';
+import { emptyDraft, isDraft, isRichDoc, type Draft } from '../richtext';
 import { APP } from './model';
 
 /** The edit open: which proposition, when it was published, until when its save is accepted (ms, the server's clock),

@@ -328,7 +328,7 @@ app/        la coque : App (état partagé de la coque), Header, LeftDrawer, Sta
             des évènements du salon), session.ts (sélecteurs atomiques du salon : `useInRoom`, `useRoomKey`…),
             presence.ts (caché 30 s, déconnexion), site-access.ts, net.ts (Socket.IO : état complet puis événements
             numérotés ; socket.ts, request.ts, room-session.ts, upload.ts en sont les morceaux ; les GIF du serveur :
-            `features/chat/gifs/server-gifs.ts`, le code : `features/account/check.ts`), settings/ (onglets), pages/ (hors ligne, fatale,
+            `features/pickers/gifs/server-gifs.ts`, le code : `features/account/check.ts`), settings/ (onglets), pages/ (hors ligne, fatale,
             avis), players.ts (usePlayers() : nom ou « Toi », teinte et couleur d'un joueur, une seule teinte de secours
             DEFAULT_HUE), styles.ts (LA liste ordonnée des feuilles de style), kit/ (la page ?kit : une section par fichier,
             dans le dossier de sa couche — tokens/ primitives/ composites/ game/ cards/ poll/ —, trouvée sans liste)
@@ -384,13 +384,18 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               RulesSection, Felt (le tapis de jeu)
   cls.ts (cls, cssVars), hooks.ts (useEscape, useDismiss, useCopy, useFileDrop…), clock.ts (useNow) : sous toutes les couches ; index.ts : tout, réexporté
 features/   une fonctionnalité = ses composants + ses styles + sa logique pure (model.ts, testée)
-            chat/ (messages/ composer/ gifs/ emoji/ commands/ : chaque commande déclarée une fois, registry.ts ;
-            viewer/ : la visionneuse d'image, par sources — registerViewerSource / openViewer (sources.ts : une source
-            rend son image dans ViewerFrame, suivie en direct, avec son auteur, son heure, son texte et ses fenêtres ;
-            `chat` : chat-source.tsx, l'image d'un message, de son aperçu ou de son document, et sa barre de réponse) ;
-            ImageViewer ne nomme aucune source — ; video/ : le lecteur YouTube, gardé hors du message)
+            chat/ (messages/ — Line.tsx, la ligne d'un message, de ses cartes et des lignes système —, composer/
+            commands/ : chaque commande déclarée une fois, registry.ts ; docs/ : la carte d'un document et la source
+            `chat` du lecteur ; pictures/ : la source `chat` de la visionneuse, sa barre de réponse ; video/ : le lecteur
+            YouTube, gardé hors du message)
+            pickers/ (les fenêtres du champ de saisie : emoji/, gifs/, le menu des liens, les suggestions @ et :, sur le
+            composite SuggestList de design/)
+            viewer/ (la visionneuse d'image, par sources — registerViewerSource / openViewer (sources.ts : une source
+            rend son image dans ViewerFrame, suivie en direct, avec son auteur, son heure, son texte et ses fenêtres) ;
+            ImageViewer ne nomme aucune source ; ses sources sont chez leurs fonctionnalités : chat/pictures,
+            proposals)
             poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/)
-            rooms/  account/  palmares/  credit/  vote/  activity-picker/
+            rooms/ (+ People, les joueurs du tiroir)  account/  palmares/  credit/  vote/  activity-picker/
             draw/ (Dessin, add-draw-app : editor/ — l'éditeur réutilisable, son contrat dans types.ts —, app/ —
             l'application : DrawApp, l'accueil et ses cartes, la fenêtre de création — format, « Animation », fond —,
             l'enregistrement (useSaver), request.ts — la demande `draw` d'une autre application —, storage/ — les
@@ -424,15 +429,17 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             useAppRequest(id, prendre) — la demande typée par l'application elle-même (`AppRequests` augmentée dans
             son module), gardée en mémoire jusqu'à ce qu'elle la prenne, oubliée à l'annulation ou à la fermeture ;
             `ReturnPath`, la sortie de retour d'une demande)
-            richtext/ (le Texte riche, add-richtext-app, add-proposals-app : view/ — le document rendu par React, le
+            richtext/ (le Texte riche, add-richtext-app, add-proposals-app : deux entrées — `index.ts`, la légère (modèle,
+            carte, lecteur, `sendDoc`), et `editor/index.ts`, la lourde (Tiptap), que seuls les hôtes de l'éditeur importent ;
+            personne d'autre n'entre plus avant : view/ — le document rendu par React, le
             même dans l'aperçu, le lecteur et les cartes ; ses tableaux dans une ScrollArea horizontale ; DocCardView,
             la carte présentationnelle (tête et actions de l'hôte, premières lignes, vignette) —, editor/ — l'éditeur
             réutilisable, Tiptap 3 : DocEditor monté par un hôte avec un profil (profile.ts : titre facultatif ou
             obligatoire, usage des images envoyées, mentions spéciales, mots ; TEXT_PROFILE) et son contrat (types.ts :
             DraftStore — où l'hôte garde le brouillon —, l'action de l'hôte, un bandeau, la poignée DocEditorHandle
-            final/reason/clear/flush/isBlank) ; nœuds, barre B, médias, suggestions @ et :, tableaux (vue, barre,
-            création, collage coupé), pied et bandeau génériques ; le salon lu par le seul room.ts ; il n'importe
-            aucun hôte : scripts/richtext-boundaries.mjs —, app/ — l'application, hôte de l'éditeur : RichTextApp
+            final/reason/clear/flush/isBlank) ; nœuds, barre verticale, médias, suggestions @ et :, tableaux (vue, barre,
+            création, collage coupé), pied et bandeau génériques ; le salon donné par l'hôte (prop `room`, editor/room.ts ; `useRoomForEditor` côté hôte), ses choix propres à chaque éditeur (picks.tsx) ; il n'importe
+            aucun hôte et ne lit que ce que `EDITOR_MAY` liste : scripts/richtext-boundaries.mjs —, app/ — l'application, hôte de l'éditeur : RichTextApp
             (brouillon en mémoire `text`, doc:post / doc:edit), open.ts (mise de côté, modification de 15 min) —,
             reader/ — le lecteur par sources : registerReaderSource / openReader (une source rend son document dans
             ReaderFrame ; `chat` : chat-reader.tsx), l'aperçu à part ; DocReaderHost ne nomme aucune fonctionnalité —,
@@ -447,11 +454,11 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             le pointeur), store.ts (la liste partagée entre l'application et le lecteur), open.ts (`openApp('proposals',
             { open | edit })`) ; le direct : l'évènement `proposal` de net.ts passe par app/proposal-live.ts ; la ligne
             du chat : chat/messages/ProposalLine.tsx)
-lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), durées (time.ts), liens, emoji, appareil,
+lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), mentions (mentions.ts), textes (text.ts), tailles de fichier (bytes.ts), routes des images (media-url.ts), les messages lus par leur donnée (message-data.ts), durées (time.ts), liens, emoji, appareil,
             caches, géométrie, IndexedDB (idb.ts : notre enveloppe à promesses), sortie du son du panneau (sound-output.ts : un AudioContext partagé, le gain général),
             messages non lus (unread.ts : ce que le panneau décide ; la règle des pastilles — compte,
             mentions, réglage, ton — est celle de @slopesque/shared, partagée avec la bulle de l'icône)
-            (sans DOM, sauf la copie de secours clipboard.ts, l'image allégée light-image.ts et image-file.ts : le
+            (sans DOM, sauf la copie de secours clipboard.ts, et image-file.ts : le
             format d'un fichier, sa réduction avant l'envoi sur un OffscreenCanvas, l'image collée ; save-file.ts :
             un fichier enregistré par le navigateur, `saveAs` par le lien caché de son composant) ; comme design/,
             n'importe rien de features/ ni d'app/ ; l'extension : ext.ts (`closePanel`, `deviceArea` :
@@ -555,7 +562,7 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   exceptions nommées de `scripts/source-allowlist.mjs` (`DOM_BUILD`, chacune avec sa raison) : la racine de l'app
   (`main.tsx`), les effets (`fx/`), les vols de cartes et de jetons, la copie de secours, les canvas (image allégée,
   carte de chaleur). Une fenêtre près de son bouton est
-  un `Floating` ; l'élément web du sélecteur d'emoji (`features/chat/emoji/picker.ts`, un seul pour le panneau) est
+  un `Floating` ; l'élément web du sélecteur d'emoji (`features/pickers/emoji/picker.ts`, un seul pour le panneau) est
   pris dans la fenêtre React qui le montre.
 - **Animations** (cartes, jetons) : impératives, hors React, en clonant les nœuds déjà rendus (une pièce qui vole
   sans modèle sur la table, comme les jetons du Hold'em, est dessinée par React dans sa propre petite racine) ; une

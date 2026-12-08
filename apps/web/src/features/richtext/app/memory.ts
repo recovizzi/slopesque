@@ -17,7 +17,7 @@ export interface DocEditing {
   original: RichDoc;
 }
 
-export const isDocEditing = (v: unknown): v is DocEditing =>
+const isDocEditing = (v: unknown): v is DocEditing =>
   isRecord(v) &&
   isString(v.room) &&
   isFiniteNumber(v.id) &&

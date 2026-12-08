@@ -28,7 +28,7 @@ const json = (v: string) => {
 };
 
 /** Moves the media selected one block up (-1) or down (1): Alt+↑ / Alt+↓. */
-export function moveMedia(editor: Editor, dir: -1 | 1) {
+function moveMedia(editor: Editor, dir: -1 | 1) {
   const { state } = editor,
     sel = state.selection;
   if (!(sel instanceof NodeSelection) || sel.node.type.name !== 'media' || sel.$from.depth !== 0) return false;

@@ -43,7 +43,8 @@ export const DOM_BUILD = {
   'features/cards/holdem/holdem-anim.tsx':
     'chips and cards flying to the pot or a winner: copies (their face rendered by React in their own root) animated over the layout',
   'lib/clipboard.ts': 'the copy fallback without the Clipboard API: a hidden textarea selected for execCommand',
-  'lib/light-image.ts': "a screamer's image made lighter (WebP) before it is sent: drawn on a canvas, never shown",
+  'features/chat/composer/light-image.ts':
+    "a screamer's image made lighter (WebP) before it is sent: drawn on a canvas, never shown",
   'features/poll/heatmap.ts': "the gradient's heat map: drawn on a canvas, made into a picture",
   'features/chat/video/dock.ts':
     "the chat's YouTube player's block: moved (moveBefore) between its message and a park, so React must never own it — the frame rendered into it by a portal",

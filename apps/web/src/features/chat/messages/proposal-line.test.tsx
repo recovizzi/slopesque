@@ -9,7 +9,7 @@ import { afterEach, beforeEach, expect, test } from 'vitest';
 import { useStore } from '../../../app/store';
 import { resetApps, useApps } from '../../apps/testing';
 import { useAppRequest } from '../../apps/open';
-import { proposalDataOf } from '../model';
+import { proposalDataOf } from '../../../lib/message-data';
 import { MessageList } from './MessageList';
 import { account, roomState } from '../../../testing/room';
 

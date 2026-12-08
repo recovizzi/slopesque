@@ -11,7 +11,7 @@ import { useStore } from '../../app/store';
 import { Button, EmptyState, LoadingState, Note, ScrollArea } from '../../design';
 import { useAppDot, useAppSlot } from '../apps/api';
 import { useAppRequest } from '../apps/open';
-import { leaveReader } from '../richtext/reader/store';
+import { leaveReader } from '../richtext';
 import { Bar } from './Bar';
 import { DeleteDialog, type Doomed } from './DeleteDialog';
 import { Head } from './Head';

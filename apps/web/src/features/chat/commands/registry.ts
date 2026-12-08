@@ -15,14 +15,12 @@ import type {
   PlayedFormats,
 } from '@slopesque/shared';
 import type { Suggestion } from '../../../lib/emoji';
+import { foldAccents } from '../../../lib/text';
 import type { AppId } from '../../apps/catalog';
 
 /** Lower case, no accents, spaces for - and _: « Trou-du-Cul » → « trou du cul ». */
 export const norm = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+  foldAccents(s.toLowerCase())
     .replace(/[\s_-]+/g, ' ')
     .trim();
 

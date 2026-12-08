@@ -53,15 +53,7 @@ function PreviewDoc({ draft, action, note, leaving }: PreviewProps) {
           <Button variant="ghost" onClick={leaveReader}>
             Continuer à écrire
           </Button>
-          <Button
-            icon="send"
-            aria-disabled={action.reason ? true : undefined}
-            data-tip={action.reason ?? undefined}
-            onClick={() => {
-              if (action.reason) return;
-              action.run();
-            }}
-          >
+          <Button icon="send" blocked={action.reason} onClick={action.run}>
             {action.label}
           </Button>
         </>

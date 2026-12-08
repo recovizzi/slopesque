@@ -3,9 +3,9 @@
 // last message seen for the extension icon's badge; and the server's time, for every feature.
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
 import { useNow } from '../design';
-import { setPickerTheme } from '../features/chat/emoji/picker';
+import { setPickerTheme } from '../features/pickers/emoji/picker';
 import { roomCall } from '../features/apps/room-info';
-import { openVote } from '../features/chat/model';
+import { openVote } from '../lib/message-data';
 import type { Device } from '../lib/device';
 import { closePanel } from '../lib/ext';
 import { markIconSeen } from '../lib/icon-seen';

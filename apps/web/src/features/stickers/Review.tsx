@@ -3,7 +3,8 @@
 // kept at; an emoji's name (suggested from the file, checked), a sticker's « Envoyer aussi dans le chat »; the error
 // of a file that can't be a picture, or the server's refusal. The bottom band (ReviewFoot): what goes, Annuler, Ajouter.
 import { Button, Checkbox, Field, IconButton, InputGroup, Note, Panel, Segmented, TextInput, cls } from '../../design';
-import { KEPT_SIDE, keptSize, nameProblem, overLimit, summary, weight, type Pending } from './model';
+import { KEPT_SIDE, keptSize, nameProblem, overLimit, summary, type Pending } from './model';
+import { formatBytes } from '../../lib/bytes';
 import type { LibraryTab } from './open';
 import type { Review } from './useReview';
 
@@ -28,7 +29,7 @@ function Card({ p, review, taken }: { p: Pending; review: Review; taken: readonl
           options={KINDS}
         />
         <span className="lib-new-file" title={p.file.name}>
-          {p.file.name} · {weight(p.file.size)}
+          {p.file.name} · {formatBytes(p.file.size)}
         </span>
         <IconButton
           icon="close"

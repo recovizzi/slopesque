@@ -9,7 +9,8 @@ import { Icon, Pressable, RichText, Who } from '../../../design';
 import { bubbleAt } from '../../../lib/floating';
 import type { CustomEmoji } from '../../../lib/emoji';
 import type { MentionMark } from '../../../lib/rich-text';
-import { fullQuoteParts, mentionMarks, quoteMarks, quoteParts, removedLabel, type QuotePart } from '../model';
+import { mentionMarks, quoteMarks } from '../../../lib/mentions';
+import { fullQuoteParts, quoteParts, removedLabel, type QuotePart } from '../model';
 
 /** A quote's pieces: the player's text with the room's emoji and its mentions (the current name, as plain text: no
  *  colour in a quote; no link: it is one line), what a picture was. The player's text is the quoted text whole
@@ -27,14 +28,22 @@ export function QuoteText(p: { parts: QuotePart[]; custom: CustomEmoji[]; mentio
 }
 
 /** Who wrote it, in their colour (« Toi » for me), or nothing (the room). */
-export function Author({ id, members, me }: { id: string | null; members: Map<string, MemberView>; me: string }) {
+export function Author({
+  id,
+  members,
+  me,
+}: {
+  id: string | null;
+  members: ReadonlyMap<string, MemberView>;
+  me: string;
+}) {
   const m = id ? members.get(id) : null;
   return m ? <Who name={id === me ? 'Toi' : m.name} hue={m.hue} /> : null;
 }
 
 export interface ReplyRefProps {
   q: Quote;
-  members: Map<string, MemberView>;
+  members: ReadonlyMap<string, MemberView>;
   me: string;
   custom: CustomEmoji[];
   onJump: (id: number) => void;

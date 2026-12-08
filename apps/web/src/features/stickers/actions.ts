@@ -2,9 +2,9 @@
 // once, an emoji written into the chat's field, renamed, a picture deleted, the review list's pictures added one by one.
 // What fails is said in a Toast (fail), or returned to be said in place (a name refused under its field).
 import { request } from '../../app/net';
-import { upload } from '../../app/upload';
 import { useStore } from '../../app/store';
 import { insertInChat } from '../chat/insert';
+import { addEmoji, addSticker } from './library';
 import type { Pending } from './model';
 import type { LibraryTab } from './open';
 
@@ -39,11 +39,6 @@ export async function removeItem(tab: LibraryTab, id: string) {
 
 /** A file of the review list added to the library (a sticker sent to the chat too, if asked): the error, or null. */
 export async function addPending(p: Pending): Promise<string | null> {
-  const up = await upload(p.kind === 'emoji' ? 'emoji' : 'sticker', p.file);
-  if (!up.ok) return up.error;
-  const r =
-    p.kind === 'emoji'
-      ? await request('emoji:add', { name: p.name, mediaId: up.value.id })
-      : await request('sticker:add', { mediaId: up.value.id, send: p.send });
+  const r = p.kind === 'emoji' ? await addEmoji(p.file, p.name) : await addSticker(p.file, p.send);
   return r.ok ? null : r.error;
 }

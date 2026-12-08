@@ -2,7 +2,7 @@
 // here, in its own file (registry.ts says what it declares); nothing else lists them.
 import type { MessageView, RoomState } from '@slopesque/shared';
 import type { Suggestion } from '../../../lib/emoji';
-import { openVote } from '../model';
+import { openVote } from '../../../lib/message-data';
 import { activity } from './activity';
 import { apps } from './apps';
 import { credit } from './credit';

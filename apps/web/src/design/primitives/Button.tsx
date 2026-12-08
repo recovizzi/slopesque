@@ -12,6 +12,8 @@
 // - `done` (Button): a step already taken (« Prêt ✓ »): disabled, less faded than a disabled button (`.is-done`);
 // - `busy` (Button): waiting for the server — disabled, `aria-busy`, and `busyText` ("Vérification…" by default) in
 //   place of its text;
+// - `blocked` (Button): the reason the action can't be done now (null: it can): `aria-disabled`, the reason in the
+//   library's tooltip (`data-tip`, unless given), the click ignored — the button stays focusable and says why;
 // - `type` is "button" unless given ("submit" in a form); LinkButton: `href`, `external` (a new tab).
 // CSS custom properties (button.css; set on the feature's own class, on the button itself): `--btn-bg` (its
 // background) and `--btn-ink` (its text), for a button coloured by its feature (Oui in green, Non in red); its
@@ -43,6 +45,8 @@ export type ButtonProps = Look &
     busyText?: ReactNode;
     /** A step already taken: disabled, less faded. */
     done?: boolean;
+    /** Why the action can't be done now (null: it can): greyed with its reason, the click ignored. */
+    blocked?: string | null;
   };
 export type LinkButtonProps = Look &
   ComponentProps<'a'> & {
@@ -78,6 +82,8 @@ export function Button({
   busy,
   busyText = 'Vérification…',
   done,
+  blocked,
+  onClick,
   ...rest
 }: ButtonProps) {
   return (
@@ -85,6 +91,8 @@ export function Button({
       className={buttonClass(variant, size, tone, cls(done && 'is-done', className))}
       type="button"
       aria-pressed={pressed}
+      {...(blocked && { 'aria-disabled': true, 'data-tip': blocked })}
+      onClick={blocked ? undefined : onClick}
       {...rest}
       {...(done && { disabled: true })}
       {...(busy && { disabled: true, 'aria-busy': true })}

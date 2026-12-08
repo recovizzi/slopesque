@@ -2,7 +2,7 @@
 // decision 2): its head (the host's: the chat's icon, title and « Texte riche · … »; a proposal's author and title),
 // its first lines fading out (cardBlocks, rendered by DocView: never Tiptap), the thumbnail of its first picture (still:
 // a GIF moves only in the reader), and its actions (the host's: « Lire en entier », « Modifier · encore N min »). It
-// reads neither the store nor the network: the chat's DocCard mounts it, a proposal's card will.
+// reads neither the store nor the network: the chat's DocCard and a proposition's card mount it.
 import type { ReactNode } from 'react';
 import { cardBlocks, type DocPicture, type RichDoc } from '@slopesque/shared';
 import { cls, Panel } from '../../../design';

@@ -4,7 +4,7 @@
 // mounts, or at once. The tracking permission is asked once (until the app closes: its memory `asked`), as the
 // click's first call (design.md, decision 3); once answered, the card of the access to every site is due
 // (`bypassOffered`, decision 12).
-import { readAddress } from '../../lib/address';
+import { readAddress } from './address';
 import { openApp } from '../apps/open';
 import { APP, ASKED, BYPASS_OFFERED } from './memory';
 import { askTracking, trackState } from './tracking';

@@ -104,3 +104,23 @@ button.key-badge:hover {
   font-weight: 600;
   color: var(--text) !important;
 }
+/* the players (activities without points, and the Chat activity): a bare List of PlayerRow, close together (2 px
+   between the rows, 6 px around them, 8 px between their parts), names in semibold */
+.people {
+  --list-gap: var(--space-1);
+  --list-row-pad: var(--space-3);
+  --list-row-gap: var(--space-4);
+  --list-row-aside-gap: var(--space-4);
+  --list-row-weight: 600;
+  padding: var(--space-4); /* in a ScrollArea */
+}
+.people-role {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.people-note {
+  padding: var(--space-2) var(--space-7) var(--space-6);
+}

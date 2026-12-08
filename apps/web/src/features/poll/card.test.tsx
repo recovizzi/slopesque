@@ -19,7 +19,8 @@ vi.mock('../../app/net', () => ({
 vi.mock('./heatmap', () => ({ heatmapUrl: () => 'data:image/png;base64,heat' })); // a canvas, in the panel
 
 const { useStore } = await import('../../app/store');
-const { PollCard } = await import('./PollCard');
+const { PollCard, pollLineClass } = await import('./PollCard');
+const { Line } = await import('../chat/messages/Line');
 
 const here = { presence: 'here', awaySince: null } as const;
 const list: MemberView[] = [
@@ -56,7 +57,14 @@ const cp = (over: Partial<ChatPollView> = {}): ChatPollView => ({
   outcome: null,
   ...over,
 });
-const card = (v: ChatPollView) => render(<PollCard id={7} cp={v} members={members} me="lea" />);
+const card = (v: ChatPollView) =>
+  render(
+    <ul>
+      <Line id={7} className={pollLineClass(v)}>
+        <PollCard id={7} cp={v} members={members} me="lea" />
+      </Line>
+    </ul>,
+  );
 const text = (sel: string) => document.querySelector(sel)?.textContent;
 
 test('open: its settings as pills, who posted it, the way to its minimum; no « Terminer » for another', () => {

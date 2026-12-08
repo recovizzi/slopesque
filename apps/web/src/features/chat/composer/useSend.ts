@@ -7,10 +7,11 @@ import type { FormEvent, RefObject } from 'react';
 import { findMentions, type IntentName, type MessageView } from '@slopesque/shared';
 import { request } from '../../../app/net';
 import { upload } from '../../../app/upload';
+import { serverNow } from '../../../app/clock';
 import { useStore } from '../../../app/store';
 import type { RichInputHandle } from '../../../design';
 import { expandCodes, loadCodes, type CustomEmoji } from '../../../lib/emoji';
-import { lightImage } from '../../../lib/light-image';
+import { lightImage } from './light-image';
 import type { AppId } from '../../apps/catalog';
 import { openApp, openLauncher } from '../../apps/open';
 import { contextOf, runCommand, type CommandWindow, type Sending } from '../commands';
@@ -52,7 +53,7 @@ interface SendDeps {
  *  (my clock corrected by the measured skew); null outside a room. */
 export function commandContext() {
   const st = useStore.getState();
-  return st.room ? contextOf(st.room, st.account?.id ?? '', Date.now() + st.clockSkew) : null;
+  return st.room ? contextOf(st.room, st.account?.id ?? '', serverNow()) : null;
 }
 
 /** A message's text and its mentions as they leave (always a list, empty when none): `:codes:` as emoji, each « @name »

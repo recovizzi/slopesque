@@ -3,7 +3,6 @@
 // opens (the size shown is the one of the file sent; an animation's estimated, its file made when it is sent), and
 // sends it through the chat's and the library's pipes (send.ts).
 import { useState, type RefObject } from 'react';
-import { fitSide } from '@slopesque/draw';
 import { LIBRARY_LIMITS } from '@slopesque/shared';
 import { suggestName } from '../../../../lib/emoji';
 import { useStore } from '../../../../app/store';
@@ -12,7 +11,8 @@ import type { ReturnPath } from '../../../apps/open';
 import type { DrawEditorHandle, DrawInfo } from '../../editor';
 import { fileName } from '../model';
 import { OutputCard } from './OutputCard';
-import { asFile, emojiNameProblem, kindOf, OUTPUTS, RENDER_FAILED, RENDERERS, type OutputSpec } from './outputs';
+import { emojiNameProblem } from '../../../stickers/model';
+import { asFile, kindOf, OUTPUTS, RENDER_FAILED, RENDERERS, type OutputSpec } from './outputs';
 import { addToLibrary, sendToChat } from './send';
 import type { Runner } from './useRunner';
 import { useRender, type Render } from './useRender';
@@ -108,10 +108,9 @@ export function StickerCard(p: CardProps) {
     have === null ? NO_ROOM : full ? 'La bibliothèque du salon est pleine : supprime un sticker.' : undefined;
   const add = () => {
     if (!ready(render)) return;
-    const { width, height } = fitSide(p.info, OUTPUTS.sticker.side);
     const job = async () => {
       const file = await fileOf(p, OUTPUTS.sticker, render, fileName(p.name, 'webp'));
-      return file ? addToLibrary(file, { w: width, h: height }, { kind: 'stickers', send }) : RENDER_FAILED;
+      return file ? addToLibrary(file, { kind: 'stickers', send }) : RENDER_FAILED;
     };
     void p.run('sticker', job, send ? 'Sticker ajouté et envoyé' : 'Sticker ajouté');
   };
@@ -145,10 +144,9 @@ export function EmojiCard(p: CardProps) {
     taken === null ? NO_ROOM : full ? 'La bibliothèque du salon est pleine : supprime un emoji.' : undefined;
   const add = () => {
     if (!ready(render)) return;
-    const { width, height } = fitSide(p.info, OUTPUTS.emoji.side);
     const job = async () => {
       const file = await fileOf(p, OUTPUTS.emoji, render, fileName(name, 'webp'));
-      return file ? addToLibrary(file, { w: width, h: height }, { kind: 'emoji', name }) : RENDER_FAILED;
+      return file ? addToLibrary(file, { kind: 'emoji', name }) : RENDER_FAILED;
     };
     void p.run('emoji', job, `:${name}: ajouté`);
   };

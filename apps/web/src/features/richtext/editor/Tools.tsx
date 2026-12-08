@@ -1,25 +1,19 @@
-// The editor's tools (openspec: add-richtext-app, « Barre d'outils », the user's choice B): a vertical bar at the
+// The editor's tools (openspec: add-richtext-app, « Barre d'outils »): a vertical bar at the
 // left of the page, each button's name and shortcut in the library's tooltip, the marks at the caret pressed
 // (`aria-pressed`). The style (Texte, Titre 1, Titre 2), the alignment (its icon the caret's: its line's, or its
 // cells' in a table), the lists and the blocks behind a button that opens its menu
 // to the right; « Tableau » (TablePick); « Insérer »: an image, a GIF, a sticker, an emoji, a mention. A short panel (under 420 px high) puts
 // the blocks and the history behind « ⋯ ».
 import { useEditorState, type Editor } from '@tiptap/react';
-import { useRef, useState, type ReactNode } from 'react';
-import { FileInput, IconButton, Menu, MenuItem, Popover, Toolbar, type IconName } from '../../../design';
-import { RICH_DOC_LIMITS, TOO_MANY_TABLES, type DocAlign } from '@slopesque/shared';
+import { useRef, type ReactNode } from 'react';
+import { FileInput, IconButton, MenuButton, MenuItem, Toolbar, type IconName } from '../../../design';
+import { RICH_DOC_LIMITS, TOO_MANY_TABLES } from '@slopesque/shared';
 import { ALIGN_KEYS, alignAt, setAlign } from './align';
 import { addImages, startMention } from './media';
-import { tableCount } from './table';
+import { tableCount } from './table-ops';
 import { TablePick } from './TablePick';
-import { askPick } from './picks';
-
-const ALIGN_ICONS: Record<DocAlign, IconName> = { left: 'alignLeft', center: 'alignCenter', right: 'alignRight' };
-const ALIGNS: [DocAlign, string][] = [
-  ['left', 'Aligner à gauche'],
-  ['center', 'Centrer'],
-  ['right', 'Aligner à droite'],
-];
+import { usePicks } from './picks';
+import { ALIGNS } from '../model';
 
 interface Props {
   editor: Editor;
@@ -36,12 +30,11 @@ function ToolMenu({
   label: string;
   children: (close: () => void) => ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
   return (
-    <Popover
-      open={open}
-      onClose={() => setOpen(false)}
-      trigger={
+    <MenuButton
+      label={label}
+      side="right"
+      trigger={(open, toggle) => (
         <IconButton
           icon={icon}
           label={label}
@@ -49,14 +42,12 @@ function ToolMenu({
           tip
           aria-haspopup="menu"
           aria-expanded={open}
-          onClick={() => setOpen(!open)}
+          onClick={toggle}
         />
-      }
+      )}
     >
-      <Menu side="right" label={label}>
-        {children(() => setOpen(false))}
-      </Menu>
-    </Popover>
+      {children}
+    </MenuButton>
   );
 }
 
@@ -84,6 +75,7 @@ export function Tools({ editor, short, onLink }: Props) {
       redo: e.can().redo(),
     }),
   });
+  const picks = usePicks();
   const file = useRef<HTMLInputElement>(null),
     insert = useRef<HTMLSpanElement>(null);
   const run = () => editor.chain().focus();
@@ -155,17 +147,17 @@ export function Tools({ editor, short, onLink }: Props) {
           </>
         )}
       </ToolMenu>
-      <ToolMenu icon={ALIGN_ICONS[s.align]} label="Alignement">
+      <ToolMenu icon={ALIGNS.find(o => o.value === s.align)?.icon ?? 'alignLeft'} label="Alignement">
         {close =>
-          ALIGNS.map(([a, label]) => (
+          ALIGNS.map(o => (
             <MenuItem
-              key={a}
-              icon={ALIGN_ICONS[a]}
-              keys={ALIGN_KEYS[a]}
-              checked={s.align === a}
-              onClick={() => (close(), setAlign(editor, a))}
+              key={o.value}
+              icon={o.icon}
+              keys={ALIGN_KEYS[o.value]}
+              checked={s.align === o.value}
+              onClick={() => (close(), setAlign(editor, o.value))}
             >
-              {label}
+              {o.label}
             </MenuItem>
           ))
         }
@@ -222,7 +214,7 @@ export function Tools({ editor, short, onLink }: Props) {
           {close => {
             const pick = (kind: 'gif' | 'sticker' | 'emoji') => () => {
               close();
-              if (insert.current) askPick(kind, insert.current);
+              if (insert.current) picks.ask(kind, insert.current);
             };
             return (
               <>

@@ -6,7 +6,7 @@
 // while it isn't being edited. Its protocol — a lock alone, closed on green (https) or open on red (http), no text — is the prefix fused to it.
 import { useId, useState, type KeyboardEvent, type Ref } from 'react';
 import { cls, IconButton, InputGroup, TextInput } from '../../design';
-import { protocolOf } from '../../lib/address';
+import { protocolOf } from './address';
 
 const SECURE = 'Connexion sécurisée (https)';
 const INSECURE = 'Connexion non sécurisée (http)';

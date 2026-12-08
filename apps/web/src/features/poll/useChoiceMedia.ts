@@ -7,8 +7,7 @@
 import { useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import type { StickerView } from '@slopesque/shared';
 import { upload } from '../../app/upload';
-import { useStore } from '../../app/store';
-import { pushRecentGif, type Gif } from '../chat/gifs/model';
+import type { Gif } from '../pickers/gifs/model';
 import type { MediaTarget } from './ChoiceRow';
 import { atRow, insertAt, setChoice, setPic, type Draft, type DraftPic } from './model';
 
@@ -54,10 +53,8 @@ export function useChoiceMedia(
     gif,
     pickGif: (key: number, at: MediaTarget) => setGif({ key, ...at }),
     closeGif: () => setGif(null),
-    /** A GIF picked: the recent ones (shared with the chat), the choice's picture. */
+    /** A GIF picked: the choice's picture (the picker keeps it in the recent ones). */
     chooseGif(key: number, g: Gif) {
-      const st = useStore.getState();
-      st.setDevice({ gifRecent: pushRecentGif(st.device.gifRecent, g) });
       put(key, { kind: 'gif', src: g.url, w: g.w, h: g.h, gif: g });
     },
     /** The emoji window's choice, if open (several emoji in a row). */

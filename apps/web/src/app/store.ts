@@ -3,7 +3,6 @@
 import { create } from 'zustand';
 import type { AccountView, ChatPage, FatalReason, RoomState, SequencedEvent, ServerVersions } from '@slopesque/shared';
 import type { ToastItem } from '../design';
-import type { ViewerTarget } from '../features/chat/viewer/sources';
 import { saveDevice, type Device } from '../lib/device';
 import { applyRoomEvent, prependChatPage } from './room-events';
 
@@ -35,7 +34,6 @@ interface State {
   versions: ServerVersions | null; // the server's version, the oldest extension it accepts, where to update
   note: string; // a short message under the chat, to me only: a command's answer, an error of an action in the chat
   toasts: ToastItem[]; // the Toasts at the bottom of the panel: errors of my actions outside the chat (fail())
-  viewer: ViewerTarget | null; // the image viewer, open over the panel: its picture (features/chat/viewer/sources.ts)
   setDevice(p: Partial<Device>): void;
   /** The shell's own writes (the connection, the room and its status…): a feature uses the named actions below. */
   set(p: Partial<Omit<State, Action>>): void;
@@ -81,7 +79,6 @@ export const useStore = create<State>((set, get) => ({
   versions: null,
   note: '',
   toasts: [],
-  viewer: null,
   setDevice: p => {
     const device = { ...get().device, ...p };
     set({ device });
