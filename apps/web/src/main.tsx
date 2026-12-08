@@ -15,6 +15,11 @@ import { LinkButton, Note } from './design';
 
 const RELEASES = 'https://github.com/recovizzi/slopesque/releases/latest';
 const root = document.getElementById('app')!;
+/** What a render that throws is logged with: the app's own boundary shows the failure (caught), the rest is uncaught. */
+const logging = {
+  onUncaughtError: (error: unknown) => console.error('Uncaught error while rendering', error),
+  onCaughtError: (error: unknown) => console.error('Error caught by a boundary', error),
+};
 const params = new URLSearchParams(location.search);
 const inExtension = /^(chrome|moz)-extension:$/.test(location.protocol);
 
@@ -34,7 +39,7 @@ if ((import.meta.env.DEV || import.meta.env.MODE === 'kit') && params.has('kit')
   followPanel();
   keepChatOnDevice();
   keepConnectedWhileShown();
-  createRoot(root).render(
+  createRoot(root, logging).render(
     <StrictMode>
       <App />
     </StrictMode>,
