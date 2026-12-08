@@ -25,7 +25,8 @@ describe.skipIf(!dbUp)('Coinche', () => {
       if (s === a) me = j.value.me;
     }
     expect(
-      (await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'coinche', players: null } })).ok,
+      (await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'coinche', playerCount: null } }))
+        .ok,
     ).toBe(true);
     expect((await ask(a, 'coinche:set-target', { target: 1500 })).ok).toBe(false); // the host only
     expect((await ask(host, 'coinche:set-target', { target: 1500 })).ok).toBe(true);

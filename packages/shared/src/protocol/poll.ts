@@ -11,11 +11,11 @@ export type PollPicView = Poll.PollPic;
 /** A poll itself: its question, its kind, its choices (none for free answers) and their pictures (« Choix définis »). */
 export type PollContent = Poll.PollDraft;
 /** A closed poll's outcome: the answers ranked (votes, repeats, or temperature), a tie broken by its author's answer
- *  (hostEdge: the engines' name for it), or still a tie. */
+ *  (authorEdge), or still a tie. */
 export interface PollOutcome {
   ranked: { key: string; label: string; ids: string[]; value: number }[];
   winner: string | null;
-  hostEdge: boolean;
+  authorEdge: boolean;
   tie: boolean;
 }
 /** A poll of the chat: posted by any player (a poll continued from the former activity: its host for author),
@@ -54,7 +54,7 @@ const pollDraft = {
   question: z.string().trim().min(1).max(120),
   choices: z.array(z.string().trim().max(40)).max(Poll.MAX_CHOICES),
   // a choice's picture, found one way: an image uploaded for the poll, a sticker of the room, a GIF's link
-  pics: z
+  pictures: z
     .array(z.union([z.object({ mediaId: uuid }), z.object({ stickerId: uuid }), z.object({ gif: gifRef })]).nullable())
     .max(Poll.MAX_CHOICES),
 };

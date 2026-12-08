@@ -15,19 +15,19 @@ export const SCORE_NAMES: Record<ScoreKey, string> = { disk: DISK_SCORE_NAME, ..
 export interface PalmaresEvent {
   at: number;
   game: ScoreKey;
-  id: string;
+  /** The player's account id. */
+  player: string;
   name: string;
   hue: number;
   won: boolean;
-  pts?: number;
+  points?: number;
   perfect?: boolean;
   role?: Tdc.Role;
   taker?: boolean;
   partner?: boolean;
   place?: number;
-  of?: number;
-  humans?: number;
-  account: string; // the player's account id (kept in the row's data, sent as is next to `id`)
+  playerCount?: number;
+  humanCount?: number;
 }
 
 export const palmaresIntents = {

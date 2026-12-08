@@ -385,7 +385,7 @@ export interface LinkPreview {
     image: string | null;
     /** A YouTube video's id (checked by the server), played after a click by the server's own page (youtube-player.ts):
      *  null for any other preview. */
-    youtube: string | null;
+    videoId: string | null;
 }
 
 export interface LookChoice {
@@ -451,19 +451,19 @@ export interface MessageView {
 export interface PalmaresEvent {
     at: number;
     game: ScoreKey;
-    id: string;
+    /** The player's account id. */
+    player: string;
     name: string;
     hue: number;
     won: boolean;
-    pts?: number;
+    points?: number;
     perfect?: boolean;
     role?: Tdc.Role;
     taker?: boolean;
     partner?: boolean;
     place?: number;
-    of?: number;
-    humans?: number;
-    account: string;
+    playerCount?: number;
+    humanCount?: number;
 }
 
 export interface PalmaresResults {
@@ -494,7 +494,7 @@ export interface PollOutcome {
         value: number;
     }[];
     winner: string | null;
-    hostEdge: boolean;
+    authorEdge: boolean;
     tie: boolean;
 }
 

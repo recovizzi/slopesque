@@ -30,7 +30,7 @@ describe.skipIf(!dbUp)('Tarot', () => {
     }
     await ask(a, 'disk:join');
     expect(
-      (await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tarot', players: 5 } })).ok,
+      (await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tarot', playerCount: 5 } })).ok,
     ).toBe(true);
     expect((await ask(a, 'table:join')).ok).toBe(true);
   });

@@ -19,7 +19,7 @@ export const post = (over: Partial<Intent<'poll:post'>> = {}): Intent<'poll:post
   kind: 'choices',
   question: 'On mange où ?',
   choices: ['Pizza', 'Sushi'],
-  pics: [null, null],
+  pictures: [null, null],
   seconds: 180,
   secret: false,
   min: null,
@@ -102,7 +102,7 @@ export async function setup(opts: { online?: string[]; members?: number; rows?: 
       {
         provide: PollDrafts,
         useValue: {
-          build: async (_rt: RoomRt, v: Intent<'poll:post'>) => ({ ...v, pics: v.pics.map(() => null) }),
+          build: async (_rt: RoomRt, v: Intent<'poll:post'>) => ({ ...v, pictures: v.pictures.map(() => null) }),
           keep: async () => {},
         },
       },

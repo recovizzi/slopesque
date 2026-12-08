@@ -130,7 +130,7 @@ describe.skipIf(!dbUp)('Paquets de cartes', () => {
     expect((await ask(host.s, 'cards:set-look', { kind: 'back', deck: bea.id })).ok).toBe(false); // not a member's
 
     expect(
-      (await ask(host.s, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tarot', players: 5 } })).ok,
+      (await ask(host.s, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tarot', playerCount: 5 } })).ok,
     ).toBe(true);
     await ok(a, 'table:join');
     expect((await ask(a.s, 'cards:set-look', { kind: 'trumps', deck: trumps.id })).ok).toBe(false); // the host only

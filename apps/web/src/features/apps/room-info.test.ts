@@ -35,13 +35,13 @@ describe('the room as the Salon bubble says it', () => {
     expect(activityLabel(room({}))).toBe('Chat');
     expect(activityLabel(room({ activity: { activity: 'disk', mode: 'amphi' } }))).toBe('Demi-disque · Amphithéâtre');
     expect(activityLabel(room({ activity: { activity: 'disk', mode: null } }))).toBe('Demi-disque');
-    const tarot = { activity: 'cards', cardGame: 'tarot', players: null } as RoomState['activity'];
+    const tarot = { activity: 'cards', cardGame: 'tarot', playerCount: null } as RoomState['activity'];
     expect(activityLabel(room({ activity: tarot, game: 'tarot', players: 5 }))).toBe('Tarot à 5');
-    const coinche = { activity: 'cards', cardGame: 'coinche', players: null } as RoomState['activity'];
+    const coinche = { activity: 'cards', cardGame: 'coinche', playerCount: null } as RoomState['activity'];
     expect(activityLabel(room({ activity: coinche, game: 'coinche' }))).toBe('Coinche');
   });
   test('my turn at the table', () => {
-    const cards = { activity: 'cards', cardGame: 'tdc', players: null } as RoomState['activity'];
+    const cards = { activity: 'cards', cardGame: 'tdc', playerCount: null } as RoomState['activity'];
     expect(roomCall(room({ activity: cards, turn: 's2' }), false)).toBe('à toi de jouer');
     expect(roomCall(room({ activity: cards, turn: 's1' }), false)).toBeNull();
     expect(roomCall(room({ activity: cards, turn: null }), false)).toBeNull();
@@ -49,9 +49,9 @@ describe('the room as the Salon bubble says it', () => {
     expect(roomCall(room({ turn: 's2' }), false)).toBeNull();
   });
   test('a vote I can still cast', () => {
-    const v = { voters: ['lea', 'hugo'], yes: ['hugo'], no: [] };
+    const v = { voters: ['lea', 'hugo'], yesVoters: ['hugo'], noVoters: [] };
     expect(roomCall(room({ messages: [vote(v)] }), false)).toBe('un vote t’attend');
-    expect(roomCall(room({ messages: [vote({ ...v, yes: ['hugo', 'lea'] })] }), false)).toBeNull();
+    expect(roomCall(room({ messages: [vote({ ...v, yesVoters: ['hugo', 'lea'] })] }), false)).toBeNull();
     expect(roomCall(room({ messages: [vote({ ...v, result: 'yes' })] }), false)).toBeNull();
     expect(roomCall(room({ messages: [vote({ ...v, voters: ['hugo'] })] }), false)).toBeNull();
   });

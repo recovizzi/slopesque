@@ -42,7 +42,7 @@ afterEach(() => {
 });
 
 const cp = (over: Partial<ChatPollView> = {}): ChatPollView => ({
-  poll: { kind: 'choices', question: 'Où on mange ?', choices: ['Pizzeria', 'Japonais', 'Crêperie'], pics: [] },
+  poll: { kind: 'choices', question: 'Où on mange ?', choices: ['Pizzeria', 'Japonais', 'Crêperie'], pictures: [] },
   author: 'hugo',
   secret: false,
   seconds: 300,
@@ -114,7 +114,9 @@ test('my answer stays in view once sent: checked, nothing more to validate', () 
 
 test('a 2D gradient at the keyboard: 3 × → from the centre, then Entrée sends the point', async () => {
   card(
-    cp({ poll: { kind: 'gradient', question: 'Ambiance ?', choices: ['Calme', 'Jeux', 'Fête', 'Film'], pics: [] } }),
+    cp({
+      poll: { kind: 'gradient', question: 'Ambiance ?', choices: ['Calme', 'Jeux', 'Fête', 'Film'], pictures: [] },
+    }),
   );
   const slider = screen.getByRole('slider');
   slider.focus();
@@ -133,7 +135,7 @@ test('closed: validated, or the votes it missed, the results still shown', () =>
       { key: '2', label: 'Crêperie', ids: [], value: 0 },
     ],
     winner: '1',
-    hostEdge: false,
+    authorEdge: false,
     tie: false,
   };
   const closed = { closed: true, count: 2, answers: { lea: 1, hugo: 1 }, outcome, answered: ['lea', 'hugo'] };
@@ -157,7 +159,7 @@ test('closed and secret: no chip, no name, not even for its author', () => {
       { key: '2', label: 'Crêperie', ids: [], value: 0 },
     ],
     winner: '1',
-    hostEdge: false,
+    authorEdge: false,
     tie: false,
   };
   card(cp({ author: 'lea', secret: true, closed: true, count: 2, answers: { r0: 1, r1: 1 }, outcome, mine: 1 }));

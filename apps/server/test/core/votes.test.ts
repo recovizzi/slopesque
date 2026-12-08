@@ -54,7 +54,7 @@ describe('Votes', () => {
     await votes.launch(rt, ask);
     expect(chat.sendVote).toHaveBeenCalledOnce();
     expect(rt.vote?.id).toBe(7);
-    expect(rt.vote?.v.yes).toEqual(['a']);
+    expect(rt.vote?.v.yesVoters).toEqual(['a']);
     expect(emitted.map(e => e.type)).toEqual(['message-added']);
     await expect(votes.launch(rt, ask)).rejects.toThrow('Un vote est déjà en cours');
   });

@@ -65,7 +65,7 @@ describe('a poll posted in the chat', () => {
     await polls.answer(rt, 'a', id, 1);
     await polls.end(rt, 'a', id);
     const v = last(sent);
-    expect([v.closed, v.validated, v.outcome?.winner, v.outcome?.hostEdge]).toEqual([true, false, '1', true]);
+    expect([v.closed, v.validated, v.outcome?.winner, v.outcome?.authorEdge]).toEqual([true, false, '1', true]);
     await expect(polls.end(rt, 'a', id)).rejects.toThrow('Ce sondage est déjà fermé.');
   });
 
@@ -112,12 +112,12 @@ describe('a poll posted in the chat', () => {
     expect(chat.send).not.toHaveBeenCalled();
   });
 
-  it('the open polls armed again when the server starts (an old one: its host its author, a minimum of 1)', async () => {
+  it('the open polls armed again when the server starts (an old one, its author migrated: a minimum of 1)', async () => {
     const rt0 = playing();
     const old = {
-      poll: { kind: 'free', question: 'Avant ?', choices: [], pics: [] },
+      poll: { kind: 'free', question: 'Avant ?', choices: [], pictures: [] },
       round: 3,
-      host: 'h',
+      author: 'h',
       secret: false,
       seconds: 300,
       deadline: Date.now() + 1000,
@@ -132,7 +132,7 @@ describe('a poll posted in the chat', () => {
   });
 
   it('its closing line', () => {
-    const poll = { kind: 'choices' as const, question: 'Q ?', choices: ['A', 'B'], pics: [null, null] };
+    const poll = { kind: 'choices' as const, question: 'Q ?', choices: ['A', 'B'], pictures: [null, null] };
     const cp = {
       poll,
       author: 'a',

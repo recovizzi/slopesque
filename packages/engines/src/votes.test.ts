@@ -4,7 +4,7 @@ import { castVote, closeVote, needed, startVote } from './votes.js';
 describe('votes', () => {
   const base = { kind: 'activity' as const, by: 'a', label: 'propose de passer au Tarot à 5' };
   it('the launcher votes yes; the target of a kick does not vote', () => {
-    expect(startVote(base, ['a', 'b', 'c']).yes).toEqual(['a']);
+    expect(startVote(base, ['a', 'b', 'c']).yesVoters).toEqual(['a']);
     expect(startVote({ ...base, kind: 'kick', target: 'c' }, ['a', 'b', 'c']).voters).toEqual(['a', 'b']);
   });
   it('half the voters (rounded up) must vote; the majority wins; a tie is no', () => {
@@ -23,7 +23,7 @@ describe('votes', () => {
     const v = startVote(base, ['a', 'b', 'c']);
     const once = castVote(v, 'b', false)!.vote,
       twice = castVote(once, 'b', true)!.vote;
-    expect([twice.yes, twice.no]).toEqual([['a', 'b'], []]);
+    expect([twice.yesVoters, twice.noVoters]).toEqual([['a', 'b'], []]);
     expect(castVote(v, 'z', true)).toBeNull();
   });
 });

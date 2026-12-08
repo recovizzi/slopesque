@@ -151,7 +151,7 @@ export function previewView(p: LinkPreview, old: boolean): LinkPreview {
     title: p.title,
     text: p.text ?? null,
     image: old ? null : (p.image ?? null),
-    youtube: p.kind === 'video' ? playable(p.url) : null,
+    videoId: p.kind === 'video' ? playable(p.url) : null,
   };
 }
 

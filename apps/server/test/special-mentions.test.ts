@@ -57,7 +57,7 @@ describe.skipIf(!dbUp)('special mentions', () => {
 
     it('a card table: the seated players only, the author left out, frozen when sent', async () => {
       expect(
-        (await ask(a.s, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tdc', players: null } })).ok,
+        (await ask(a.s, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tdc', playerCount: null } })).ok,
       ).toBe(true);
       expect((await ask(a.s, 'cards:set-player-count', { game: 'tdc', playerCount: 3 })).ok).toBe(true);
       const seated = waitFor(

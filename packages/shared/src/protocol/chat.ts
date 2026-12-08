@@ -119,7 +119,7 @@ export interface LinkPreview {
   image: string | null; // ours (a picture stored for a week)
   /** A YouTube video's id (checked by the server), played after a click by the server's own page (youtube-player.ts):
    *  null for any other preview. */
-  youtube: string | null;
+  videoId: string | null;
 }
 /** Who added a picture of the room's library and when, who changed it last and when (null: never changed; a sticker,
  *  without a name, never is today); `by` null: an account gone. Times in ms (openspec: add-stickers-app). */

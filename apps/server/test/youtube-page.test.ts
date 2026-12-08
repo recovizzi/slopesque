@@ -16,9 +16,9 @@ describe('the preview of a video', () => {
   it('gives the YouTube id, read from the link (a preview kept with a player address too)', () => {
     const kept: LinkPreview = Object.assign(
       { kind: 'video' as const, url: `https://youtu.be/${ID}`, site: 'YouTube', title: 'Une vidéo', text: null },
-      { image: null, youtube: null, embed: `https://www.youtube-nocookie.com/embed/${ID}?autoplay=1` },
+      { image: null, videoId: null, embed: `https://www.youtube-nocookie.com/embed/${ID}?autoplay=1` },
     );
-    expect(previewView(kept, false).youtube).toBe(ID);
+    expect(previewView(kept, false).videoId).toBe(ID);
     expect(previewView(kept, false)).not.toHaveProperty('embed');
   });
   it('none for a card, or a link without a valid id', () => {
@@ -29,10 +29,10 @@ describe('the preview of a video', () => {
       title: 'Tarot',
       text: null,
       image: null,
-      youtube: null,
+      videoId: null,
     };
-    expect(previewView(card, false).youtube).toBeNull();
-    expect(previewView({ ...card, kind: 'video', url: 'https://www.youtube.com/watch?v=short' }, false).youtube).toBe(
+    expect(previewView(card, false).videoId).toBeNull();
+    expect(previewView({ ...card, kind: 'video', url: 'https://www.youtube.com/watch?v=short' }, false).videoId).toBe(
       null,
     );
   });

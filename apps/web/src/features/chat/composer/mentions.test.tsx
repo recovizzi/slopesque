@@ -112,7 +112,7 @@ test('« @activity »: the members present, or the players seated at a card tabl
   // a card table: Zoé watches, Hugo is seated (away, he keeps his seat), a robot on the other
   const seat = (player: string | null) => ({ id: `s-${player}`, player, scorer: null, bot: 'Pixel' });
   set({
-    activity: { activity: 'cards', cardGame: 'tdc', players: null },
+    activity: { activity: 'cards', cardGame: 'tdc', playerCount: null },
     cards: { seats: [seat('hugo'), seat(null)] } as CardsView,
   });
   await user.type(field, '@');

@@ -6,7 +6,7 @@ import { ACTIVITY_NAMES, CARD_GAME_NAMES, type PalmaresEvent, type RoomState } f
 
 export type StatGame = 'disk' | 'tdc' | 'tarot' | 'holdem' | 'coinche';
 /** One player's result in one round / deal (the room keeps them; the name and colour as they were): the server's event, its colour drawn from the hue. */
-export type StatEvent = Omit<PalmaresEvent, 'hue' | 'account'> & { color: string };
+export type StatEvent = Omit<PalmaresEvent, 'hue'> & { color: string };
 
 /** What changes in the room when a round or a deal is over (the Palmarès is asked again): one key to compare. */
 export function palmaresTick({ disk, cards }: Pick<RoomState, 'disk' | 'cards'>): string {
@@ -121,10 +121,10 @@ export function rows(events: StatEvent[], f: Filter, now = Date.now()): Row[] {
   >();
   for (const e of events) {
     if (e.at < since || (f.game !== 'all' && e.game !== f.game)) continue;
-    let r = map.get(e.id);
+    let r = map.get(e.player);
     if (!r) {
       r = {
-        id: e.id,
+        id: e.player,
         name: e.name,
         color: e.color,
         played: 0,
@@ -148,7 +148,7 @@ export function rows(events: StatEvent[], f: Filter, now = Date.now()): Row[] {
         placeSum: 0,
         placeN: 0,
       };
-      map.set(e.id, r);
+      map.set(e.player, r);
     }
     if (e.at >= r.last) {
       r.last = e.at;
@@ -157,7 +157,7 @@ export function rows(events: StatEvent[], f: Filter, now = Date.now()): Row[] {
     } // the latest name and colour
     r.played++;
     r.gameSet.add(e.game);
-    if ((e.humans ?? 2) < 2) continue; // alone with robots: played, not a level (openspec: leaderboard)
+    if ((e.humanCount ?? 2) < 2) continue; // alone with robots: played, not a level (openspec: leaderboard)
     r.counted++;
     if (e.won) r.won++;
     if (e.perfect) r.perfects++;
@@ -169,12 +169,12 @@ export function rows(events: StatEvent[], f: Filter, now = Date.now()): Row[] {
     if (e.place) {
       r.placeSum += e.place;
       r.placeN++;
-      if (e.place <= Math.ceil((e.of ?? 2) / 2)) r.podiums++;
+      if (e.place <= Math.ceil((e.playerCount ?? 2) / 2)) r.podiums++;
     }
-    if (e.pts !== undefined) {
-      r.ptsSum += e.pts;
+    if (e.points !== undefined) {
+      r.ptsSum += e.points;
       r.ptsN++;
-      if (e.game === 'tarot' || e.game === 'coinche') r.best = Math.max(r.best, e.pts);
+      if (e.game === 'tarot' || e.game === 'coinche') r.best = Math.max(r.best, e.points);
     }
   }
   return [...map.values()].map(({ gameSet, ptsSum, ptsN, placeSum, placeN, ...r }) => ({

@@ -175,7 +175,7 @@ export class TarotGame implements CardGame<Tarot.Move> {
         return {
           seat,
           pts: mark,
-          record: { won: mark > 0, pts: mark, taker: seat === r.taker, partner: seat === r.partner },
+          record: { won: mark > 0, points: mark, taker: seat === r.taker, partner: seat === r.partner },
         };
       }),
       lines: async () => {

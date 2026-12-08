@@ -25,7 +25,7 @@ describe("the table's game when a room is loaded", () => {
     await t.module.close();
     return rt.slots.cards.game;
   };
-  const holdem: ActivityChoice = { activity: 'cards', cardGame: 'holdem', players: null };
+  const holdem: ActivityChoice = { activity: 'cards', cardGame: 'holdem', playerCount: null };
 
   it.each([
     ['a new room: the Trou du cul', {}, 'tdc'],
@@ -68,7 +68,7 @@ describe('the game chosen, kept with the room', () => {
 
   it('another game: its table prepared, the game saved', async () => {
     const t = await setup({ cardGame: 'tdc' });
-    await t.cards.choose(t.rt, { activity: 'cards', cardGame: 'coinche', players: null });
+    await t.cards.choose(t.rt, { activity: 'cards', cardGame: 'coinche', playerCount: null });
     expect(t.table.seating.prepare).toHaveBeenCalledWith(t.rt, 'coinche');
     expect(t.saveRules).toHaveBeenCalledWith(t.rt, { cardGame: 'coinche' });
     expect(t.rt.room.rules.cardGame).toBe('coinche');
@@ -76,19 +76,19 @@ describe('the game chosen, kept with the room', () => {
 
   it('the same game: nothing written', async () => {
     const t = await setup({ cardGame: 'tarot' });
-    await t.cards.choose(t.rt, { activity: 'cards', cardGame: 'tarot', players: 5 });
+    await t.cards.choose(t.rt, { activity: 'cards', cardGame: 'tarot', playerCount: 5 });
     expect(t.saveRules).not.toHaveBeenCalled();
   });
 
   it("the number of players chosen with the game: kept as the host's « Joueurs » (update-chat-commands, decision 8)", async () => {
     const t = await setup({ cardGame: 'tdc' });
-    await t.cards.choose(t.rt, { activity: 'cards', cardGame: 'holdem', players: 3 });
+    await t.cards.choose(t.rt, { activity: 'cards', cardGame: 'holdem', playerCount: 3 });
     expect(t.table.saveSettings).toHaveBeenCalledWith(t.rt, { holdem: 3 });
     t.table.saveSettings.mockClear();
-    await t.cards.choose(t.rt, { activity: 'cards', cardGame: 'tarot', players: null }); // the table's
-    await t.cards.choose(t.rt, { activity: 'cards', cardGame: 'tdc', players: 4 }); // already 4
+    await t.cards.choose(t.rt, { activity: 'cards', cardGame: 'tarot', playerCount: null }); // the table's
+    await t.cards.choose(t.rt, { activity: 'cards', cardGame: 'tdc', playerCount: 4 }); // already 4
     expect(t.table.saveSettings).not.toHaveBeenCalled();
-    expect(t.cards.label({ activity: 'cards', cardGame: 'tdc', players: 6 })).toBe('Trou du cul à 6');
+    expect(t.cards.label({ activity: 'cards', cardGame: 'tdc', playerCount: 6 })).toBe('Trou du cul à 6');
     expect(t.cards.played(t.rt)).toEqual({ seats: { tdc: 4, tarot: 4, holdem: 6, coinche: 4 } });
   });
 

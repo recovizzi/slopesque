@@ -31,8 +31,8 @@ export function VoteCard({
 }) {
   const skew = useClockSkew();
   const need = needed(v),
-    n = v.yes.length + v.no.length,
-    mine = v.yes.includes(me) ? 'yes' : v.no.includes(me) ? 'no' : null;
+    n = v.yesVoters.length + v.noVoters.length,
+    mine = v.yesVoters.includes(me) ? 'yes' : v.noVoters.includes(me) ? 'no' : null;
   const by = members.get(v.by);
   const cast = async (yes: boolean) => {
     say(await request('vote:cast', { id, yes }));
@@ -60,14 +60,14 @@ export function VoteCard({
           {by ? <Who name={v.by === me ? 'Toi' : by.name} hue={by.hue} /> : '?'} {v.label}
         </span>
         {!v.result && (
-          <Countdown deadline={v.ends} skew={skew} hours={false} className="vote-left" title="Temps restant" />
+          <Countdown deadline={v.deadline} skew={skew} hours={false} className="vote-left" title="Temps restant" />
         )}
       </div>
       <div className="vote-bar" aria-hidden="true">
-        <span className="vb-yes" style={share(v.yes.length)} />
-        <span className="vb-no" style={share(v.no.length)} />
+        <span className="vb-yes" style={share(v.yesVoters.length)} />
+        <span className="vb-no" style={share(v.noVoters.length)} />
       </div>
-      <p className="vote-count">{voteCount(v.yes.length, v.no.length, need, v.voters.length)}</p>
+      <p className="vote-count">{voteCount(v.yesVoters.length, v.noVoters.length, need, v.voters.length)}</p>
       {v.result ? (
         <p className={cls('vote-result', v.result === 'yes' ? 'ok' : 'ko')}>
           {v.result === 'quorum' ? `Pas assez de votes : ${n} sur ${need}` : RESULT[v.result]}

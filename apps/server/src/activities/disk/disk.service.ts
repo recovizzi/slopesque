@@ -217,11 +217,11 @@ export class DiskActivity implements Activity {
     const humans = Object.keys(r.state.results).length; // the Palmarès: a round counts for the level with 2 players or more
     for (const [id, x] of Object.entries(r.state.results)) {
       await this.palmares.record(rt, 'disk', {
-        account: id,
+        player: id,
         won: x.points === top && top > 0,
-        pts: x.points,
+        points: x.points,
         perfect: x.perfect,
-        humans,
+        humanCount: humans,
       });
     }
     await this.save(rt);

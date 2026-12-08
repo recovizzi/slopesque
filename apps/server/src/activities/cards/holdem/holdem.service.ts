@@ -176,7 +176,7 @@ export class HoldemGame implements CardGame<Holdem.Move> {
     return {
       rows: order.map(seat => {
         const place = g.places[seat]!;
-        return { seat, pts: pts(seat), record: { won: place === 1, place, of: n, pts: pts(seat) } };
+        return { seat, pts: pts(seat), record: { won: place === 1, place, playerCount: n, points: pts(seat) } };
       }),
       lines: async () => {
         const parts = [];

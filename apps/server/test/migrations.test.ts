@@ -6,8 +6,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import postgres from 'postgres';
 import { activityChoice } from '@slopesque/shared';
 import { dbUp, TEST_DATABASE_URL } from './support/server.js';
+import { MESSAGES, PALMARES, ROOMS, WIRE_NAMES_REVERSE, type Shape } from './support/wire-names.js';
 
 const migration = (name: string) => readFileSync(new URL(`../drizzle/${name}.sql`, import.meta.url), 'utf8');
+/** 0017's statement on the rooms: the wire's names of an activity chosen, reached by the later migration. */
+const roomsWireNames = migration('0017_wire_names')
+  .split('--> statement-breakpoint')
+  .find(x => x.includes('UPDATE "rooms"'))!;
 
 describe.skipIf(!dbUp)('data migrations', () => {
   let sql: postgres.Sql;
@@ -96,7 +101,9 @@ describe.skipIf(!dbUp)('data migrations', () => {
       for (let i = 0; i < 2; i++) await tx.unsafe(migration('0008_activity_choice_players'));
       const rows = await tx<{ rules: Record<string, unknown> }[]>`select rules from rooms order by id`;
       expect(rows.map(r => r.rules)).toEqual(before.map(([, activity]) => ({ activity, scope: 2 })));
-      for (const [, activity] of before) expect(activityChoice.parse(activity)).toEqual(activity); // the wire's shape
+      await tx.unsafe(roomsWireNames); // renamed by 0017: the wire's shape
+      for (const { rules } of await tx<{ rules: { activity: unknown } }[]>`select rules from rooms order by id`)
+        expect(activityChoice.parse(rules.activity)).toEqual(rules.activity);
     });
   });
 
@@ -152,10 +159,9 @@ describe.skipIf(!dbUp)('data migrations', () => {
       for (let i = 0; i < 2; i++) await tx.unsafe(migration('0010_remove_lowtide_activity'));
       const rows = await tx<{ rules: Record<string, unknown> }[]>`select rules from rooms order by id`;
       expect(rows.map(r => r.rules)).toEqual(before.map(([, rules]) => rules));
-      for (const [, rules] of before) {
-        const a = (rules as { activity?: unknown }).activity;
-        if (a) expect(activityChoice.parse(a)).toEqual(a); // the wire's shape
-      }
+      await tx.unsafe(roomsWireNames); // renamed by 0017: the wire's shape
+      for (const { rules } of await tx<{ rules: { activity?: unknown } }[]>`select rules from rooms order by id`)
+        if (rules.activity) expect(activityChoice.parse(rules.activity)).toEqual(rules.activity);
     });
   });
 
@@ -170,6 +176,38 @@ describe.skipIf(!dbUp)('data migrations', () => {
       await tx.unsafe(backfill);
       const rows = await tx<{ same: boolean }[]>`select created_at = used_at as same from stickers order by id`;
       expect(rows.map(r => r.same)).toEqual([true, true]);
+    });
+  });
+
+  it('0017: the names kept in the data renamed with the wire, then back (each twice: the same)', async () => {
+    await sql.begin(async tx => {
+      await tx`create temporary table messages (id serial primary key, kind text not null, data jsonb) on commit drop`;
+      await tx`create temporary table palmares (id serial primary key, data jsonb not null) on commit drop`;
+      await tx`create temporary table rooms (id serial primary key, rules jsonb not null) on commit drop`;
+      for (const m of MESSAGES)
+        await tx`insert into messages (kind, data) values (${m.kind}, ${m.before && tx.json(m.before)})`;
+      for (const p of PALMARES) await tx`insert into palmares (data) values (${tx.json(p.before!)})`;
+      for (const r of ROOMS) await tx`insert into rooms (rules) values (${tx.json(r.before!)})`;
+      const rows = async () => [
+        (await tx<{ data: unknown }[]>`select data from messages order by id`).map(r => r.data),
+        (await tx<{ data: unknown }[]>`select data from palmares order by id`).map(r => r.data),
+        (await tx<{ rules: unknown }[]>`select rules from rooms order by id`).map(r => r.rules),
+      ];
+      const expected = (pick: (s: Shape) => unknown) => [MESSAGES.map(pick), PALMARES.map(pick), ROOMS.map(pick)];
+      const run = async (text: string) => {
+        for (const statement of text.split('--> statement-breakpoint')) await tx.unsafe(statement);
+      };
+      const forward = () => run(migration('0017_wire_names'));
+      for (let i = 0; i < 2; i++) await forward();
+      expect(await rows()).toEqual(expected(s => s.after));
+      for (const r of ROOMS) {
+        const a = (r.after as { activity?: unknown }).activity;
+        if (a) expect(activityChoice.parse(a)).toEqual(a); // the wire's shape
+      }
+      for (let i = 0; i < 2; i++) await run(WIRE_NAMES_REVERSE);
+      expect(await rows()).toEqual(expected(s => (s.back === undefined ? s.before : s.back)));
+      await forward();
+      expect(await rows()).toEqual(expected(s => s.after));
     });
   });
 });

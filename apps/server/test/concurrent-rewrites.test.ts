@@ -22,7 +22,7 @@ const PREVIEW: LinkPreview = {
   title: 'Titre',
   text: null,
   image: null,
-  youtube: null,
+  videoId: null,
 };
 
 describe.skipIf(!dbUp)('a message rewritten while it is edited', () => {

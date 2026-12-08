@@ -10,7 +10,7 @@ import { MediaService } from '../../media/media.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 
 /** What the intent says of the poll itself. */
-export type PollDraftIntent = Pick<Intent<'poll:post'>, 'kind' | 'question' | 'choices' | 'pics'>;
+export type PollDraftIntent = Pick<Intent<'poll:post'>, 'kind' | 'question' | 'choices' | 'pictures'>;
 
 @Injectable()
 export class PollDrafts {
@@ -23,9 +23,9 @@ export class PollDrafts {
    *  question or a choice (2 at least). */
   async build(rt: RoomRt, v: PollDraftIntent): Promise<PollContent> {
     const choices = v.kind === 'free' ? [] : v.choices;
-    const pics: (PollPicView | null)[] = [];
-    if (v.kind === 'choices') for (let i = 0; i < choices.length; i++) pics.push(await this.pic(rt, v.pics[i]));
-    const draft = { kind: v.kind, question: v.question, choices, pics };
+    const pictures: (PollPicView | null)[] = [];
+    if (v.kind === 'choices') for (let i = 0; i < choices.length; i++) pictures.push(await this.pic(rt, v.pictures[i]));
+    const draft = { kind: v.kind, question: v.question, choices, pictures };
     if (!Poll.ready(draft) || (v.kind !== 'free' && choices.length < Poll.MIN_CHOICES)) {
       throw new UserError('Il manque la question ou un choix.');
     }
@@ -35,12 +35,12 @@ export class PollDrafts {
   /** Its uploaded pictures are not swept before the poll's end. */
   async keep(v: PollDraftIntent, ms: number) {
     await this.media.keepFor(
-      v.pics.flatMap(x => (x && 'mediaId' in x ? [x.mediaId] : [])),
+      v.pictures.flatMap(x => (x && 'mediaId' in x ? [x.mediaId] : [])),
       ms,
     );
   }
 
-  private async pic(rt: RoomRt, p: PollDraftIntent['pics'][number] | undefined): Promise<PollPicView | null> {
+  private async pic(rt: RoomRt, p: PollDraftIntent['pictures'][number] | undefined): Promise<PollPicView | null> {
     if (!p) return null;
     if ('gif' in p) return { kind: 'gif', src: p.gif.url, w: p.gif.w, h: p.gif.h }; // a link to its provider, as in the chat
     if ('mediaId' in p) {

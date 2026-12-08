@@ -126,7 +126,7 @@ describe('running a command', () => {
       {
         do: 'send',
         intent: 'activity:choose',
-        body: { choice: { activity: 'cards', cardGame: 'tarot', players: 5 } },
+        body: { choice: { activity: 'cards', cardGame: 'tarot', playerCount: 5 } },
       },
     ],
     [

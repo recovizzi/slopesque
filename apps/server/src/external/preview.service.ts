@@ -23,7 +23,7 @@ export class PreviewService {
   async forText(text: string): Promise<LinkPreview | null> {
     const first = findLinks(text)[0];
     if (!first) return null;
-    const key = `preview:${first.href}`;
+    const key = `link-preview:${first.href}`;
     const hit = await this.cache.get<{ p: LinkPreview | null }>(key);
     if (hit) return hit.p;
     let p = this.reading.get(first.href);
@@ -60,7 +60,7 @@ export class PreviewService {
         title,
         text: null,
         image: await this.image(`https://i.ytimg.com/vi/${encodeURIComponent(yt)}/hqdefault.jpg`),
-        youtube: yt, // played by the server's own page (youtube-page.ts): an extension's page sends no Referer
+        videoId: yt, // played by the server's own page (youtube-page.ts): an extension's page sends no Referer
       };
     }
     const page = await safeFetch(href, { maxBytes: 1_000_000, accept: 'text/html,application/xhtml+xml' });
@@ -74,7 +74,7 @@ export class PreviewService {
       title: card.title,
       text: card.text,
       image: card.image ? await this.image(card.image) : null,
-      youtube: null,
+      videoId: null,
     };
   }
 

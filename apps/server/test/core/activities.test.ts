@@ -107,10 +107,10 @@ describe('Activities', () => {
 
   it('says a choice that would change nothing, with what is played (update-chat-commands, decision 9)', async () => {
     const list = await activities(FakeCards, FakeWheel),
-      tarot = playing(room({ rules: { activity: { activity: 'cards', cardGame: 'tarot', players: null } } }));
-    expect(list.unchanged(tarot, { activity: 'cards', cardGame: 'tarot', players: 5 })).toBe('Cartes');
-    expect(list.unchanged(tarot, { activity: 'cards', cardGame: 'tarot', players: null })).toBe('Cartes');
-    expect(list.unchanged(tarot, { activity: 'cards', cardGame: 'tarot', players: 4 })).toBeNull();
+      tarot = playing(room({ rules: { activity: { activity: 'cards', cardGame: 'tarot', playerCount: null } } }));
+    expect(list.unchanged(tarot, { activity: 'cards', cardGame: 'tarot', playerCount: 5 })).toBe('Cartes');
+    expect(list.unchanged(tarot, { activity: 'cards', cardGame: 'tarot', playerCount: null })).toBe('Cartes');
+    expect(list.unchanged(tarot, { activity: 'cards', cardGame: 'tarot', playerCount: 4 })).toBeNull();
     expect(list.unchanged(tarot, { activity: 'wheel' })).toBeNull();
     expect(list.unchanged(at('wheel'), { activity: 'wheel' })).toBe('Roulette');
   });

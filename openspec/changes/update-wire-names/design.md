@@ -391,7 +391,7 @@ fil gardé tel quel en base est migré avec lui** (exigence « Noms gardés en b
 ne garde aucun ancien nom.
 
 Une migration de données (`pnpm --filter @slopesque/server exec drizzle-kit generate --custom --name wire_names`,
-numérotée à la phase B), rejouable (deux fois : le même résultat) :
+`0017_wire_names.sql`), rejouable (deux fois : le même résultat) :
 
 ```sql
 -- Sondages : le départage par l'auteur, les images des choix ; un sondage d'avant add-poll-app prend son auteur.
@@ -409,6 +409,10 @@ UPDATE "messages" SET "data" = jsonb_set("data", '{vote}', (("data" -> 'vote') -
   || jsonb_build_object('yesVoters', COALESCE("data" #> '{vote,yes}', '[]'::jsonb),
     'noVoters', COALESCE("data" #> '{vote,no}', '[]'::jsonb), 'deadline', "data" #> '{vote,ends}'))
 WHERE "kind" = 'vote' AND ("data" -> 'vote') ?| array['yes', 'no', 'ends'];
+-- Le choix d'activité qu'un vote proposait : le nombre de joueurs des Cartes (comme `rooms.rules`).
+UPDATE "messages" SET "data" = jsonb_set("data" #- '{vote,choice,players}', '{vote,choice,playerCount}',
+  "data" #> '{vote,choice,players}')
+WHERE "kind" = 'vote' AND ("data" #> '{vote,choice}') ? 'players';
 -- Aperçus de liens : la vidéo YouTube.
 UPDATE "messages" SET "data" = jsonb_set("data" #- '{preview,youtube}', '{preview,videoId}',
   "data" #> '{preview,youtube}')
@@ -436,8 +440,36 @@ WHERE "rules" #>> '{activity,activity}' = 'cards' AND ("rules" -> 'activity') ? 
 - **Les tests** (`apps/server/test/migrations.test.ts`, comme `0005`) : chaque `UPDATE` sur des lignes de chaque forme
   (avec et sans le champ, `null`, un autre type de message), rejoué deux fois.
 - **Retour arrière** : une image d'avant cette migration lirait les anciens noms ; revenir en arrière après le
-  déploiement demande les mêmes requêtes, noms échangés (écrites dans le test comme aller-retour). Comme pour `0005`,
-  et la base peut encore être remise à zéro avant la 0.2.0 (l'utilisateur, A4-102).
+  déploiement demande les mêmes requêtes, noms échangés (écrites dans le test comme aller-retour :
+  `apps/server/test/support/wire-names.ts`). Le `host` d'un sondage n'est pas rendu : son `author`, que l'ancien
+  lecteur lit d'abord, suffit. Comme pour `0005`, et la base peut encore être remise à zéro avant la 0.2.0
+  (l'utilisateur, A4-102).
+
+```sql
+UPDATE "messages" SET "data" = jsonb_set("data" #- '{chatPoll,outcome,authorEdge}',
+  '{chatPoll,outcome,hostEdge}', "data" #> '{chatPoll,outcome,authorEdge}')
+WHERE "kind" = 'poll' AND ("data" #> '{chatPoll,outcome}') ? 'authorEdge';
+UPDATE "messages" SET "data" = jsonb_set("data" #- '{chatPoll,poll,pictures}',
+  '{chatPoll,poll,pics}', "data" #> '{chatPoll,poll,pictures}')
+WHERE "kind" = 'poll' AND ("data" #> '{chatPoll,poll}') ? 'pictures';
+UPDATE "messages" SET "data" = jsonb_set("data", '{vote}', (("data" -> 'vote') - 'yesVoters' - 'noVoters' - 'deadline')
+  || jsonb_build_object('yes', COALESCE("data" #> '{vote,yesVoters}', '[]'::jsonb),
+    'no', COALESCE("data" #> '{vote,noVoters}', '[]'::jsonb), 'ends', "data" #> '{vote,deadline}'))
+WHERE "kind" = 'vote' AND ("data" -> 'vote') ?| array['yesVoters', 'noVoters', 'deadline'];
+UPDATE "messages" SET "data" = jsonb_set("data" #- '{vote,choice,playerCount}', '{vote,choice,players}',
+  "data" #> '{vote,choice,playerCount}')
+WHERE "kind" = 'vote' AND ("data" #> '{vote,choice}') ? 'playerCount';
+UPDATE "messages" SET "data" = jsonb_set("data" #- '{preview,videoId}', '{preview,youtube}',
+  "data" #> '{preview,videoId}')
+WHERE ("data" -> 'preview') ? 'videoId';
+UPDATE "palmares" SET "data" = ("data" - 'player' - 'points' - 'playerCount' - 'humanCount') || jsonb_strip_nulls(
+  jsonb_build_object('account', "data" -> 'player', 'pts', "data" -> 'points', 'of', "data" -> 'playerCount',
+    'humans', "data" -> 'humanCount'))
+WHERE "data" ?| array['player', 'points', 'playerCount', 'humanCount'];
+UPDATE "rooms" SET "rules" = jsonb_set("rules" #- '{activity,playerCount}', '{activity,players}',
+  "rules" #> '{activity,playerCount}')
+WHERE "rules" #>> '{activity,activity}' = 'cards' AND ("rules" -> 'activity') ? 'playerCount';
+```
 - **Redis** : le cache des aperçus de liens (une semaine) garde l'ancienne forme : sa clé change à la phase B, l'ancienne
   expire seule. Le cache des non-lus (10 s) et celui des GIF (forme inchangée) restent.
 

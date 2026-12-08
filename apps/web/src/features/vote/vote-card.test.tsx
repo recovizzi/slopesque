@@ -18,10 +18,10 @@ const vote = (over: Partial<Vote> = {}): Vote => ({
   kind: 'activity',
   by: 'hugo',
   label: 'propose de passer au Tarot',
-  yes: [],
-  no: [],
+  yesVoters: [],
+  noVoters: [],
   voters: ['lea', 'hugo', 'zoe'],
-  ends: Date.now() + 60_000,
+  deadline: Date.now() + 60_000,
   ...over,
 });
 const line = (v: Vote, me = 'lea') => (
@@ -40,7 +40,7 @@ beforeEach(() => {
 
 test('open: who proposes, the count and what it needs, Oui and Non that vote', async () => {
   const user = userEvent.setup();
-  card(vote({ yes: ['hugo'] }));
+  card(vote({ yesVoters: ['hugo'] }));
   expect(screen.getByText(/Hugo/)).toBeTruthy();
   expect(screen.getByText(/propose de passer au Tarot/)).toBeTruthy();
   expect(screen.getByText('Oui 1 · Non 0 · il faut 2 votes pour que ça compte (3 connectés)')).toBeTruthy();
@@ -51,7 +51,7 @@ test('open: who proposes, the count and what it needs, Oui and Non that vote', a
 });
 
 test('my vote is shown ticked; « Toi » names me as the one who proposed', () => {
-  card(vote({ by: 'lea', no: ['lea'] }));
+  card(vote({ by: 'lea', noVoters: ['lea'] }));
   expect(screen.getByRole('button', { name: /Non/ }).getAttribute('aria-pressed')).toBe('true');
   expect(screen.getByRole('button', { name: 'Oui' }).getAttribute('aria-pressed')).toBe('false');
   expect(screen.getByText('Toi')).toBeTruthy();
@@ -67,11 +67,11 @@ test('not a voter: the reason is said (absent at its start, or the target), no b
 });
 
 test('over: the result replaces the buttons and the time left', () => {
-  const { container, rerender } = card(vote({ result: 'yes', yes: ['lea', 'hugo'] }));
+  const { container, rerender } = card(vote({ result: 'yes', yesVoters: ['lea', 'hugo'] }));
   expect(screen.getByText('Accepté')).toBeTruthy();
   expect(screen.queryByTitle('Temps restant')).toBeNull();
   expect(container.querySelector('li')!.className).toContain('is-yes');
-  rerender(line(vote({ result: 'quorum', yes: ['hugo'] })));
+  rerender(line(vote({ result: 'quorum', yesVoters: ['hugo'] })));
   expect(screen.getByText('Pas assez de votes : 1 sur 2')).toBeTruthy();
   rerender(line(vote({ result: 'cancelled' })));
   expect(screen.getByText('Annulé (le serveur a redémarré)')).toBeTruthy();

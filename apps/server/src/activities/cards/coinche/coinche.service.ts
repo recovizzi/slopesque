@@ -184,7 +184,11 @@ export class CoincheGame implements CardGame<Act> {
       rows: g.seats.map(seat => {
         const t = Coinche.team(g, seat),
           pts = r.score[t];
-        return { seat, pts, record: { won: t === r.attack ? r.made : !r.made, pts, taker: seat === r.contract.by } };
+        return {
+          seat,
+          pts,
+          record: { won: t === r.attack ? r.made : !r.made, points: pts, taker: seat === r.contract.by },
+        };
       }),
       lines: async () => {
         const team = await Promise.all(

@@ -57,7 +57,7 @@ export type Next = { turn: string; ms: number } | { deal: 'next' | 'new'; what: 
 /** A count due (CardGame.count): each seat's points and its Palmarès entry, in the order the chat says them (none: a
  *  deal nobody took), and the chat's lines that tell it, read once paid. */
 export interface Count {
-  rows: { seat: string; pts: number; record: Omit<PalmaresData, 'account' | 'humans'> }[];
+  rows: { seat: string; pts: number; record: Omit<PalmaresData, 'player' | 'humanCount'> }[];
   lines(): Promise<string[]>;
 }
 

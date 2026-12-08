@@ -100,15 +100,15 @@ export class CardsActivity implements Activity, OnModuleInit {
    *  update-chat-commands, decisions 4 and 8). */
   async choose(rt: RoomRt, to: ActivityChoice) {
     if (to.activity !== 'cards') return;
-    if (to.players !== null && rt.slots.cards.settings[to.cardGame] !== to.players)
-      await this.table.saveSettings(rt, { [to.cardGame]: to.players });
+    if (to.playerCount !== null && rt.slots.cards.settings[to.cardGame] !== to.playerCount)
+      await this.table.saveSettings(rt, { [to.cardGame]: to.playerCount });
     await this.table.seating.prepare(rt, to.cardGame);
     if (rt.room.rules.cardGame !== to.cardGame) await this.rooms.saveRules(rt, { cardGame: to.cardGame });
   }
   /** A number of seats chosen with the game: never fewer than the players seated (openspec: fix-seating-order). */
   refuse(rt: RoomRt, to: ActivityChoice) {
-    return to.activity === 'cards' && to.players !== null
-      ? this.table.seating.tooFew(rt, to.cardGame, to.players)
+    return to.activity === 'cards' && to.playerCount !== null
+      ? this.table.seating.tooFew(rt, to.cardGame, to.playerCount)
       : null;
   }
   async chosen(rt: RoomRt, to: ActivityChoice) {

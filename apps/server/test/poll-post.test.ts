@@ -13,7 +13,7 @@ const post = (over: Partial<Intent<'poll:post'>> = {}): Intent<'poll:post'> => (
   kind: 'choices',
   question: 'On mange où ?',
   choices: ['Pizza', 'Sushi'],
-  pics: [null, null],
+  pictures: [null, null],
   seconds: 180,
   secret: false,
   min: null,
@@ -78,7 +78,7 @@ describe.skipIf(!dbUp)('a poll posted in the chat', () => {
     };
     expect(await refused(post({ question: '   ' }))).toBe('Demande invalide.');
     expect(await refused(post({ choices: ['Pizza', ''] }))).toBe('Il manque la question ou un choix.');
-    expect(await refused(post({ choices: ['Pizza'], pics: [null] }))).toBe('Il manque la question ou un choix.');
+    expect(await refused(post({ choices: ['Pizza'], pictures: [null] }))).toBe('Il manque la question ou un choix.');
     expect(await refused({ ...post(), seconds: 200 })).toBe('Demande invalide.');
     expect(await refused({ ...post(), min: 0 })).toBe('Demande invalide.');
     expect(await refused({ ...post(), secret: undefined })).toBe('Demande invalide.');
@@ -128,7 +128,7 @@ describe.skipIf(!dbUp)('a poll posted in the chat', () => {
     const closed = pollOf(b, id, cp => cp.closed);
     expect((await ask(a, 'poll:end', { id })).ok).toBe(true);
     const { cp } = await closed;
-    expect([cp.outcome?.winner, cp.outcome?.hostEdge, cp.validated, cp.mine]).toEqual(['1', true, true, 0]);
+    expect([cp.outcome?.winner, cp.outcome?.authorEdge, cp.validated, cp.mine]).toEqual(['1', true, true, 0]);
     expect(cp.answers).toEqual({ [ids[2]!]: 0, [ids[1]!]: 1 }); // not secret: by name
   });
 
@@ -136,13 +136,13 @@ describe.skipIf(!dbUp)('a poll posted in the chat', () => {
     const shape = await ask<{ id: number }>(
       b,
       'poll:post',
-      post({ kind: 'gradient', question: 'Plutôt ?', choices: ['Mer', 'Montagne', 'Ville'], pics: [] }),
+      post({ kind: 'gradient', question: 'Plutôt ?', choices: ['Mer', 'Montagne', 'Ville'], pictures: [] }),
     );
     if (!shape.ok) throw new Error(shape.error);
     const out = await ask(host, 'poll:answer', { id: shape.value.id, answer: [0.9, -0.9] }); // in its box, out of it
     expect(out.ok ? 'ok' : out.error).toBe('Réponse invalide.');
     expect((await ask(host, 'poll:answer', { id: shape.value.id, answer: [-0.4, 0.3] })).ok).toBe(true);
-    const free = await ask<{ id: number }>(b, 'poll:post', post({ kind: 'free', choices: [], pics: [] }));
+    const free = await ask<{ id: number }>(b, 'poll:post', post({ kind: 'free', choices: [], pictures: [] }));
     if (!free.ok) throw new Error(free.error);
     expect((await ask(host, 'poll:answer', { id: free.value.id, answer: 0 })).ok).toBe(false); // not a text
     expect((await ask(host, 'poll:answer', { id: free.value.id, answer: '  Crêpes ' })).ok).toBe(true);

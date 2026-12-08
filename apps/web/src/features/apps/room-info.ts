@@ -46,7 +46,9 @@ export function roomCall(room: RoomLike, mentioned: boolean): string | null {
   }
   const vote = room.chat.messages.some(m => {
     const v = voteOf(m);
-    return !!v && !v.result && v.voters.includes(room.me) && !v.yes.includes(room.me) && !v.no.includes(room.me);
+    return (
+      !!v && !v.result && v.voters.includes(room.me) && !v.yesVoters.includes(room.me) && !v.noVoters.includes(room.me)
+    );
   });
   if (vote) return 'un vote t’attend';
   return mentioned ? 'on te mentionne' : null;

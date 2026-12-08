@@ -103,7 +103,7 @@ describe('the count', () => {
       const recorded = t.palmares.record.mock.calls.map(([, game, data]) => [game, data]);
       expect(recorded).toHaveLength(2);
       for (const n of ['Léa', 'Malo']) {
-        expect(recorded).toContainEqual([g.key, expect.objectContaining({ account: id(n), humans: 2 })]);
+        expect(recorded).toContainEqual([g.key, expect.objectContaining({ player: id(n), humanCount: 2 })]);
         expect(t.members.emit).toHaveBeenCalledWith(t.rt, id(n));
       }
       expect(t.scores.add.mock.calls.every(([, , key, pts]) => key === g.key && pts !== 0)).toBe(true);

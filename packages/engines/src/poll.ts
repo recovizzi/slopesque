@@ -1,6 +1,6 @@
 // The Sondage (openspec: add-poll-app): defined choices, free answers, or a gradient (a slider between 2
 // propositions, a polygon whose corners are 3 or more: 2D). Pure rules: answers, grouping, temperatures, the outcome
-// with the author's tie-break (`hostEdge`: the name it keeps on the wire and in the database, from the activity where the host broke it).
+// with the author's tie-break (`authorEdge`).
 // The views stay in the app.
 
 export type PollKind = 'choices' | 'free' | 'gradient';
@@ -20,7 +20,7 @@ export const MAX_FREE_ANSWER = 60;
 export type Point = [number, number];
 /** choices: the index of a choice; free: the text; gradient: a point (see corners). */
 export type PollAnswer = number | string | Point;
-/** pics: in « Choix définis », a picture per choice, optional (an image, a GIF or a sticker), aligned with choices. */
+/** pictures: in « Choix définis », a picture per choice, optional (an image, a GIF or a sticker), aligned with choices. */
 export interface PollPic {
   kind: 'image' | 'sticker' | 'gif';
   src: string;
@@ -31,7 +31,7 @@ export interface PollDraft {
   kind: PollKind;
   question: string;
   choices: string[];
-  pics: (PollPic | null)[];
+  pictures: (PollPic | null)[];
 }
 export interface Poll extends PollDraft {
   answers: Record<string, PollAnswer>;
@@ -41,12 +41,12 @@ export const emptyDraft = (kind: PollKind = 'choices'): PollDraft => ({
   kind,
   question: '',
   choices: ['', ''],
-  pics: [null, null],
+  pictures: [null, null],
 });
 /** A choice needs a text, or (Choix définis) a picture. */
 export const ready = (d: PollDraft) =>
   !!d.question.trim() &&
-  (d.kind === 'free' || d.choices.every((c, i) => c.trim() || (d.kind === 'choices' && d.pics?.[i])));
+  (d.kind === 'free' || d.choices.every((c, i) => c.trim() || (d.kind === 'choices' && d.pictures?.[i])));
 /** A chat poll's minimum of votes (openspec: add-poll-app), fixed when it is posted: the one asked for, by default half
  *  of the players online rounded up (its author among them), never more than the room's members nor less than 1. */
 export const minVotes = (asked: number | null, online: number, members: number) =>
@@ -189,7 +189,7 @@ interface Ranked {
 interface Outcome {
   ranked: Ranked[];
   winner: string | null;
-  hostEdge: boolean;
+  authorEdge: boolean;
   tie: boolean;
 }
 
@@ -222,8 +222,8 @@ export function outcome(poll: Poll, author: string): Outcome {
   ranked.sort((a, b) => b.value - a.value);
   const top = ranked[0]?.value ?? 0;
   const tied = ranked.filter(r => r.value === top);
-  if (!top) return { ranked, winner: null, hostEdge: false, tie: false };
-  if (tied.length === 1) return { ranked, winner: tied[0]!.key, hostEdge: false, tie: false };
+  if (!top) return { ranked, winner: null, authorEdge: false, tie: false };
+  if (tied.length === 1) return { ranked, winner: tied[0]!.key, authorEdge: false, tie: false };
   // a tie for number 1: the author's answer decides
   const mine = poll.answers[author];
   let key: string | null = null;
@@ -236,7 +236,7 @@ export function outcome(poll: Poll, author: string): Outcome {
     }
   }
   const win = tied.find(r => r.key === key);
-  if (!win) return { ranked, winner: null, hostEdge: false, tie: true };
+  if (!win) return { ranked, winner: null, authorEdge: false, tie: true };
   ranked = [win, ...ranked.filter(r => r !== win)];
-  return { ranked, winner: win.key, hostEdge: true, tie: false };
+  return { ranked, winner: win.key, authorEdge: true, tie: false };
 }

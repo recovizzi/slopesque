@@ -3,12 +3,12 @@
 import type { ChatPollView, MessageView } from '@slopesque/shared';
 import type { KeptChatPoll, StoredChatPoll } from '../db/schema.js';
 
-/** A chat poll as read from its message: one kept before add-poll-app (a poll continued from the activity: its `host`,
- *  no minimum) has its host for author and a minimum of 1. */
+/** A chat poll as read from its message: one kept before add-poll-app (a poll continued from the activity, no
+ *  minimum) has a minimum of 1. */
 export function storedPoll(p: KeptChatPoll): StoredChatPoll {
   return {
     poll: p.poll,
-    author: p.author ?? p.host ?? null,
+    author: p.author ?? null,
     secret: p.secret ?? false,
     seconds: p.seconds ?? 300,
     deadline: p.deadline,

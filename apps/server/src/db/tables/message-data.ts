@@ -24,9 +24,8 @@ export interface StoredChatPoll {
   closed: boolean;
   outcome: ChatPollView['outcome'];
 }
-/** A poll as it may have been kept: one continued from the activity (its `host`, no minimum) lacks fields. */
-export type KeptChatPoll = Partial<StoredChatPoll> &
-  Pick<StoredChatPoll, 'poll' | 'deadline'> & { host?: string | null };
+/** A poll as it may have been kept: one continued from the activity (no minimum) lacks fields. */
+export type KeptChatPoll = Partial<StoredChatPoll> & Pick<StoredChatPoll, 'poll' | 'deadline'>;
 
 /** A message's `data`. A player's text has `preview`, `mentions` and `participants`; a system line `literal`; each
  *  other kind its own fields: a vote's `vote`, a credit line's `by`…`words` (CreditMessageData), a poll's `chatPoll`,

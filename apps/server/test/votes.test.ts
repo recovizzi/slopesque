@@ -51,7 +51,7 @@ describe.skipIf(!dbUp)('commands and votes', () => {
       value: 'vote',
     });
     const vote = (await opened).message;
-    expect(vote.data).toMatchObject({ vote: { kind: 'activity', yes: [ids[0]], voters: ids } });
+    expect(vote.data).toMatchObject({ vote: { kind: 'activity', yesVoters: [ids[0]], voters: ids } });
     expect(await ask(c, 'activity:choose', { choice: { activity: 'disk', mode: null } })).toMatchObject({
       ok: false,
       error: 'Un vote est déjà en cours dans le chat : attends sa fin.',
@@ -70,7 +70,7 @@ describe.skipIf(!dbUp)('commands and votes', () => {
       value: 'applied',
     });
     expect(
-      await ask(b, 'activity:choose', { choice: { activity: 'cards', cardGame: 'coinche', players: null } }),
+      await ask(b, 'activity:choose', { choice: { activity: 'cards', cardGame: 'coinche', playerCount: null } }),
     ).toMatchObject({
       ok: true,
       value: 'applied',
@@ -78,25 +78,25 @@ describe.skipIf(!dbUp)('commands and votes', () => {
     expect((await ask(b, 'activity:choose', { choice: { activity: 'cards', cardGame: 'bridge' } })).ok).toBe(false);
     // the game played at other settings: applied; at the same: refused, said with the table's number of players
     expect(
-      await ask(b, 'activity:choose', { choice: { activity: 'cards', cardGame: 'coinche', players: 4 } }),
+      await ask(b, 'activity:choose', { choice: { activity: 'cards', cardGame: 'coinche', playerCount: 4 } }),
     ).toMatchObject({
       ok: false,
       error: 'Déjà en cours : Coinche.',
     });
     expect(
-      await ask(b, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tarot', players: 5 } }),
+      await ask(b, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tarot', playerCount: 5 } }),
     ).toMatchObject({
       ok: true,
       value: 'applied',
     });
     expect(
-      await ask(b, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tarot', players: null } }),
+      await ask(b, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tarot', playerCount: null } }),
     ).toMatchObject({
       ok: false,
       error: 'Déjà en cours : Tarot à 5.',
     });
     expect(
-      await ask(b, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tarot', players: 4 } }),
+      await ask(b, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tarot', playerCount: 4 } }),
     ).toMatchObject({
       ok: true,
       value: 'applied',

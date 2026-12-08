@@ -29,7 +29,7 @@ describe('LinkPreview', () => {
     title: 'Tarot — Wikipédia',
     text: 'Le tarot <b>est</b> un jeu',
     image: 'https://i.test/t.png',
-    youtube: null,
+    videoId: null,
   };
   const head = (site: string, url: string, title: string) =>
     `<span class="lp-site">${icon('link')}${site}</span>` +
@@ -66,7 +66,7 @@ describe('LinkPreview', () => {
       title: 'Big "Buck"',
       text: null,
       image: 'https://i.ytimg.com/vi/x/hq.jpg',
-      youtube: 'dQw4w9WgXcQ',
+      videoId: 'dQw4w9WgXcQ',
     };
     const title = `<a class="lp-title" href="${video.url}" target="_blank" rel="noopener noreferrer nofollow">Big &quot;Buck&quot;</a>`;
     const site = `<span class="lp-site">${icon('link')}YouTube</span>`;

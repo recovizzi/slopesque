@@ -168,7 +168,7 @@ export class TableRounds {
       c.paid[seat] = uid;
       if (!uid) continue;
       if (pts) await this.core.scores.add(rt, uid, g.key, pts);
-      await this.core.palmares.record(rt, g.key, { account: uid, ...record, humans });
+      await this.core.palmares.record(rt, g.key, { player: uid, ...record, humanCount: humans });
       await this.core.members.emit(rt, uid);
     }
     for (const line of await count.lines()) await this.core.voice.say(rt, line);

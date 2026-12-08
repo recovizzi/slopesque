@@ -50,11 +50,7 @@ const FROZEN_INTENTS = new Set(['holdem:act', 'coinche:bid', 'tarot:bid']);
 
 /** The names that still break the convention, until their domain's rename (emptied by update-wire-names, phase B). */
 const pending = (what: string, names: string) => names.split(' ').map(n => `${what} ${n}`);
-const PENDING = new Set<string>([
-  ...pending('field', 'pics players ends pts of humans'),
-  ...pending('message', 'slp-panel close ready state'),
-  ...pending('frame', 'slp:'),
-]);
+const PENDING = new Set<string>([...pending('message', 'slp-panel close ready state'), ...pending('frame', 'slp:')]);
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const words = (name: string) => name.split(/(?=[A-Z])/).map(w => w.toLowerCase());

@@ -33,17 +33,17 @@ export class Votes implements OnModuleInit, OnModuleDestroy {
     this.outcomes.set(kind, outcome);
   }
 
-  async launch(rt: RoomRt, v: Omit<Vote, 'yes' | 'no' | 'voters' | 'ends'>) {
+  async launch(rt: RoomRt, v: Omit<Vote, 'yesVoters' | 'noVoters' | 'voters' | 'deadline'>) {
     if (rt.vote) throw new UserError('Un vote est déjà en cours dans le chat : attends sa fin.');
     const vote = startVote(v, this.rooms.connected(rt));
     const row = await this.chat.sendVote(rt.room.id, v.by, vote);
     rt.vote = {
       id: row.id,
       v: vote,
-      timer: setTimeout(() => void this.finishFromTimer(rt), Math.max(0, vote.ends - Date.now())),
+      timer: setTimeout(() => void this.finishFromTimer(rt), Math.max(0, vote.deadline - Date.now())),
     };
     this.events.emit(rt, { type: 'message-added', message: row.message });
-    if (vote.yes.length === vote.voters.length) await this.finish(rt); // alone: decided at once
+    if (vote.yesVoters.length === vote.voters.length) await this.finish(rt); // alone: decided at once
   }
 
   private async save(rt: RoomRt, id: number, v: Vote) {

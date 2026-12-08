@@ -19,7 +19,7 @@ describe('parseActivity', () => {
   test('a card game with its number of players (one of its own), or its row in the window to choose one', () => {
     expect(parseActivity('tarot')).toEqual({ kind: 'cards', game: 'tarot' });
     expect(parseActivity('cartes trou du cul')).toEqual({ kind: 'cards', game: 'tdc' });
-    expect(parseActivity('tarot 5')).toEqual({ choice: { activity: 'cards', cardGame: 'tarot', players: 5 } });
+    expect(parseActivity('tarot 5')).toEqual({ choice: { activity: 'cards', cardGame: 'tarot', playerCount: 5 } });
     expect(parseActivity('cartes trou du cul 8')).toEqual({ choice: cardsChoice('tdc', 8) });
     expect(parseActivity('poker 2')).toEqual({ choice: cardsChoice('holdem', 2) });
     expect(parseActivity('tarot 6')).toBeNull();

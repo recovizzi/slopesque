@@ -22,7 +22,7 @@ import type { MessageData } from './message-data.js';
 
 export type { KeptChatPoll, MessageData, StoredChatPoll } from './message-data.js';
 /** What a result keeps in `data`: the event as sent, without what is read at list time. */
-export type PalmaresData = Omit<PalmaresEvent, 'at' | 'game' | 'id' | 'name' | 'hue'>;
+export type PalmaresData = Omit<PalmaresEvent, 'at' | 'game' | 'name' | 'hue'>;
 
 /** A player: found by the HMAC of his code (never the code). */
 export const accounts = pgTable('accounts', {

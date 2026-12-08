@@ -41,7 +41,7 @@
   `slp-panel-media`, `slp-panel-state`), `panel-core.js`, `kept-icon.js`, `features/sound/keep-alive.ts` ;
   `youtube-player.ts` (`slp-youtube-*`, `YOUTUBE_MARK` retiré), la page `/embed/youtube.js` du serveur et le lecteur du
   chat ; `FRAME_NAME_PREFIX` (`slp-`), `media-bridge.js` et les cadres nommés par le panneau ; leurs tests
-- [ ] 4.5 [server] La migration de données (`drizzle-kit generate --custom --name wire_names`, le SQL de la décision
+- [x] 4.5 [server] La migration de données (`drizzle-kit generate --custom --name wire_names`, le SQL de la décision
   5) ; `poll-view.ts` sans lecture de `host` ; `palmares.service.ts` sur `data->>'player'` ; la clé du cache Redis des
   aperçus de liens ; `test/migrations.test.ts` : chaque requête sur des lignes de chaque forme (avec, sans le champ,
   `null`, un autre type de message), rejouée deux fois, et l'aller-retour (la réécriture inverse) ; `pnpm db:check`
