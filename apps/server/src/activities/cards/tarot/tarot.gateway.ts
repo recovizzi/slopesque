@@ -41,6 +41,8 @@ export class TarotGateway {
   // ---------------------------------------------------------------- the host's options of the Tarot
   @SubscribeMessage('tarot:set-tricks-visible')
   tricks(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'tarot:set-tricks-visible', b, (v, rt, me) => this.options.tricks(rt, me.id, v.show));
+    return this.intents.inRoom(s, 'tarot:set-tricks-visible', b, (v, rt, me) =>
+      this.options.tricks(rt, me.id, v.visible),
+    );
   }
 }

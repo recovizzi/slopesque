@@ -18,10 +18,10 @@ function room(o: {
     chat: { messages: o.messages ?? [] },
     cards: {
       game,
-      players: o.players ?? 4,
+      playerCount: o.players ?? 4,
       seats: [
-        { id: 's1', user: 'hugo', credit: null, bot: '', held: 'hugo', freed: null },
-        { id: 's2', user: 'lea', credit: null, bot: '', held: 'lea', freed: null },
+        { id: 's1', player: 'hugo', scorer: null, bot: '', holder: 'hugo', freedAt: null },
+        { id: 's2', player: 'lea', scorer: null, bot: '', holder: 'lea', freedAt: null },
       ],
       [game]: o.turn === undefined ? null : { turn: o.turn },
     },

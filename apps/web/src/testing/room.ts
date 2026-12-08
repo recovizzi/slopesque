@@ -55,7 +55,7 @@ export function roomState(over: Partial<RoomState> = {}): RoomState {
     wheel: { phase: 'writing', items: [], spin: null, needle: 0, round: 0 },
     cards: {
       game: 'tdc',
-      players: 4,
+      playerCount: 4,
       settings: {
         tdc: 4,
         tarot: 4,
@@ -70,11 +70,11 @@ export function roomState(over: Partial<RoomState> = {}): RoomState {
       seats: [],
       waiting: [],
       paid: {},
-      round: false,
+      playing: false,
       turnSince: 0,
       late: null,
       look: { trumps: null, back: null, bots: null },
-      showTricks: false,
+      tricksVisible: false,
       next: null,
       tdc: null,
       tarot: null,

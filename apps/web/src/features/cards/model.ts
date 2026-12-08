@@ -32,14 +32,14 @@ export type WhoOf = (seat: string) => Seated;
 export function seatWho(seats: CardSeatView[], members: ReadonlyMap<string, MemberView>, me: string): WhoOf {
   return id => {
     const s = seats.find(x => x.id === id),
-      uid = s ? (s.user ?? s.credit) : null,
+      uid = s ? (s.player ?? s.scorer) : null,
       m = uid ? members.get(uid) : undefined;
     return {
       name: uid === me ? 'Toi' : (m?.name ?? s?.bot ?? '?'),
       hue: m ? m.hue : null,
       color: m ? hueColor(m.hue) : ROBOT_COLOR,
-      bot: !s?.user,
-      photo: s?.user ? (m?.photo ?? null) : null,
+      bot: !s?.player,
+      photo: s?.player ? (m?.photo ?? null) : null,
     };
   };
 }
@@ -118,13 +118,13 @@ export interface JoinSeats {
 }
 /** The watcher's view of these seats (the Hold'em: those still in the game). */
 export function joinSeats(seats: CardSeatView[], me: string, who: WhoOf, full: boolean, waits = true): JoinSeats {
-  const free = seats.filter(s => !s.user),
+  const free = seats.filter(s => !s.player),
     takes = Table.seatFor(seats, me);
   return {
     free: free.length,
     total: seats.length,
-    mine: takes?.held === me,
-    hand: takes?.credit === me,
+    mine: takes?.holder === me,
+    hand: takes?.scorer === me,
     takes: takes ? who(takes.id).name : '',
     full,
     waits,
@@ -169,7 +169,7 @@ export function waitNote(c: Pick<CardsView, 'game' | 'seats' | 'waiting'>, me: s
   if (i < 0) return null;
   const max = Math.max(...CARD_PLAYERS[c.game]),
     round = c.game === 'tdc' ? 'la manche' : 'la donne',
-    room = c.seats.filter(s => !s.user).length + max - c.seats.length;
+    room = c.seats.filter(s => !s.player).length + max - c.seats.length;
   const full = `Tu attends une place : la table est complète (${max} places au plus) ; tu t'assiéras`;
   if (!dealt) return `${full} dès qu'un joueur la quitte.`;
   return i < room

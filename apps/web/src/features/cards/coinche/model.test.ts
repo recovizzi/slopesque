@@ -218,10 +218,10 @@ describe('the count', () => {
 
 describe('the next deal', () => {
   const seats: CardsView['seats'] = [
-    { id: 'a', user: 'u1', credit: null, bot: '', held: null, freed: null },
-    { id: 'b', user: null, credit: null, bot: 'Robot', held: null, freed: null },
-    { id: 'c', user: 'u3', credit: null, bot: '', held: null, freed: null },
-    { id: 'd', user: 'u4', credit: null, bot: '', held: null, freed: null },
+    { id: 'a', player: 'u1', scorer: null, bot: '', holder: null, freedAt: null },
+    { id: 'b', player: null, scorer: null, bot: 'Robot', holder: null, freedAt: null },
+    { id: 'c', player: 'u3', scorer: null, bot: '', holder: null, freedAt: null },
+    { id: 'd', player: 'u4', scorer: null, bot: '', holder: null, freedAt: null },
   ];
 
   test('the players waited for and those ready, by seat', () => {

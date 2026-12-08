@@ -27,7 +27,7 @@ import { CallAnnounce, ChelemAnnounce, HandfulAnnounce, TakeAnnounce } from './t
 /** A seat's name in a view (« Toi » for me), from the room's members now. */
 const nameIn = (v: CardsView, me: string) => (id: string) => {
   const s = v.seats.find(x => x.id === id),
-    u = s?.user ?? s?.credit;
+    u = s?.player ?? s?.scorer;
   return u === me ? 'Toi' : (u && useStore.getState().room?.members.find(m => m.id === u)?.name) || s?.bot || '?';
 };
 

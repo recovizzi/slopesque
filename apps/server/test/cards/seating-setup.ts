@@ -41,7 +41,7 @@ export async function setup() {
   }).compile();
   const cards = module.get(CardsActivity),
     settings = module.get(CardsSettings);
-  const seats = () => t.rt.slots.cards.seats.map(s => (s.user ? nameOf.get(s.user) : null) ?? '-');
+  const seats = () => t.rt.slots.cards.seats.map(s => (s.player ? nameOf.get(s.player) : null) ?? '-');
   const join = (n: string) => cards.join(t.rt, people[n]!);
   const leave = (n: string) => cards.leave(t.rt, people[n]!.id);
   /** The host chooses a game (its number of seats: null, the table's), as the switch does: another game is another

@@ -33,9 +33,9 @@ const member = (id: string, name: string, hue: number, photo: string | null = nu
 });
 const members = new Map([member('u1', 'Léa', 222, 'https://x/léa.png'), member('u2', 'Hugo', 12)].map(m => [m.id, m]));
 const seats: CardSeatView[] = [
-  { id: 's1', user: 'u1', credit: 'u1', bot: 'Pépin', held: 'u1', freed: null },
-  { id: 's2', user: null, credit: 'u2', bot: 'Zinzin', held: 'u2', freed: 5 }, // Hugo left: a robot plays his seat
-  { id: 's3', user: null, credit: null, bot: 'Biscotte', held: null, freed: null }, // a robot from the start
+  { id: 's1', player: 'u1', scorer: 'u1', bot: 'Pépin', holder: 'u1', freedAt: null },
+  { id: 's2', player: null, scorer: 'u2', bot: 'Zinzin', holder: 'u2', freedAt: 5 }, // Hugo left: a robot plays his seat
+  { id: 's3', player: null, scorer: null, bot: 'Biscotte', holder: null, freedAt: null }, // a robot from the start
 ];
 
 describe('seatWho', () => {
@@ -99,15 +99,15 @@ describe('the pills around me, in the direction of play (fix-seating-order)', ()
 });
 
 describe('the watcher’s button names the seat the server gives (fix-seating-order, « Prendre une place »)', () => {
-  const free = (id: string, bot: string, freed: number | null, held: string | null = null): CardSeatView => ({
+  const free = (id: string, bot: string, freedAt: number | null, holder: string | null = null): CardSeatView => ({
     id,
-    user: null,
-    credit: null,
+    player: null,
+    scorer: null,
     bot,
-    held: freed === null ? null : (held ?? 'u7'),
-    freed,
+    holder: freedAt === null ? null : (holder ?? 'u7'),
+    freedAt,
   });
-  const taken: CardSeatView = { id: 's0', user: 'u9', credit: 'u9', bot: 'Pépin', held: 'u9', freed: null };
+  const taken: CardSeatView = { id: 's0', player: 'u9', scorer: 'u9', bot: 'Pépin', holder: 'u9', freedAt: null };
   const who = (id: string) => ({ name: id, color: ROBOT_COLOR, hue: null, bot: true, photo: null });
   test.each([
     ['a seat never held first', [taken, free('s1', 'a', 30), free('s2', 'b', null)], 'u1', 'Prendre la place de s2'],
@@ -160,8 +160,15 @@ describe('why the watcher’s button says it, in a game’s words (the Tarot, th
 });
 
 describe('my wait for a seat (fix-seating-order, « Une table complète : attendre une place »)', () => {
-  const player = (id: string): CardSeatView => ({ id, user: id, credit: id, bot: 'Pépin', held: id, freed: null });
-  const robot = (id: string): CardSeatView => ({ ...player(id), user: null, credit: null, held: 'u8', freed: 3 });
+  const player = (id: string): CardSeatView => ({
+    id,
+    player: id,
+    scorer: id,
+    bot: 'Pépin',
+    holder: id,
+    freedAt: null,
+  });
+  const robot = (id: string): CardSeatView => ({ ...player(id), player: null, scorer: null, holder: 'u8', freedAt: 3 });
   const at = (game: CardsView['game'], seats: CardSeatView[], waiting: string[]) => ({ game, seats, waiting });
   test.each([
     ['not waiting', at('tdc', [player('a')], []), true, null],

@@ -60,7 +60,7 @@ export class CardsGateway {
   @SubscribeMessage('cards:set-player-count')
   players(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'cards:set-player-count', b, (v, rt, me) =>
-      this.settings.players(rt, me.id, v.game, v.players),
+      this.settings.players(rt, me.id, v.game, v.playerCount),
     );
   }
 

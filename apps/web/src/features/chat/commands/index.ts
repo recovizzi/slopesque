@@ -29,7 +29,7 @@ export const contextOf = (room: RoomState, me: string, now: number): CommandCont
   activity: room.activity,
   now,
   voting: voteRunning(room.chat.messages),
-  cards: { round: room.cards.round, late: room.cards.late },
+  cards: { playing: room.cards.playing, late: room.cards.late },
   played: { seats: room.cards.settings, diskMode: { ...room.disk.rules, ...room.disk.pending }.mode },
 });
 

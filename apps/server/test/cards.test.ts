@@ -31,16 +31,16 @@ describe.skipIf(!dbUp)('Trou du cul', () => {
   afterAll(() => srv?.stop());
 
   it('a deal: my hand only; robots on the free seats; leaving mid-round keeps my points; the round ends', async () => {
-    expect(await ask(host, 'cards:set-player-count', { game: 'tdc', players: 9 })).toMatchObject({ ok: false });
-    expect((await ask(host, 'cards:set-player-count', { game: 'tdc', players: 3 })).ok).toBe(true);
-    const seen = cards(host, v => !v.tdc && v.seats.some(s => s.user === me)); // the others see it before the deal
+    expect(await ask(host, 'cards:set-player-count', { game: 'tdc', playerCount: 9 })).toMatchObject({ ok: false });
+    expect((await ask(host, 'cards:set-player-count', { game: 'tdc', playerCount: 3 })).ok).toBe(true);
+    const seen = cards(host, v => !v.tdc && v.seats.some(s => s.player === me)); // the others see it before the deal
     expect(await ask(a, 'table:join')).toMatchObject({ ok: true, value: 'ok' }); // seated before the deal
     await seen;
     const dealt = cards(a, c => !!c.tdc);
     expect((await ask(host, 'cards:deal')).ok).toBe(true);
     const c = await dealt;
-    const mine = c.seats.find(s => s.user === me)!;
-    expect(c.seats.filter(s => !s.user)).toHaveLength(2);
+    const mine = c.seats.find(s => s.player === me)!;
+    expect(c.seats.filter(s => !s.player)).toHaveLength(2);
     expect(c.tdc!.hands[mine.id]!.every(x => x.r > 0)).toBe(true);
     expect(
       Object.entries(c.tdc!.hands)
@@ -52,7 +52,7 @@ describe.skipIf(!dbUp)('Trou du cul', () => {
     const end = await over;
     expect(end.paid[mine.id]).toBe(me);
     expect(Object.values(end.tdc!.roles).sort()).toEqual(['neutre', 'president', 'tdc']);
-    expect(end.seats.find(s => s.id === mine.id)?.credit).toBeNull();
+    expect(end.seats.find(s => s.id === mine.id)?.scorer).toBeNull();
     const score = async () =>
       ((await ask<RoomState>(a, 'room:join', { key: keyOf, after: null })) as { value: RoomState }).value.members.find(
         m => m.id === me,

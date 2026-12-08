@@ -91,7 +91,7 @@ export class TarotGame implements CardGame<Tarot.Move> {
         before !== 'play' &&
         t.phase === 'play' &&
         t.taker &&
-        !rt.slots.cards.seats.find(s => s.id === t.taker)?.user &&
+        !rt.slots.cards.seats.find(s => s.id === t.taker)?.player &&
         TarotAI.aiChelem(Tarot.tarotView(t, t.taker), t.taker, this.table.botLevel(rt)) &&
         Tarot.announceChelem(t, t.taker)
       ) {

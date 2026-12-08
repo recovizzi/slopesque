@@ -62,7 +62,7 @@ async function setup() {
   }).compile();
   const look = looks.get(TableLook);
   look.onModuleInit(); // the snapshot at each deal (not looks.init(): the table is already initialised)
-  const robots = () => t.rt.slots.cards.seats.filter(s => !s.user).map(s => s.bot);
+  const robots = () => t.rt.slots.cards.seats.filter(s => !s.player).map(s => s.bot);
   const choose = (id: string | null) => void (t.rt.slots.cards.settings.look = { trumps: null, back: null, bots: id });
   /** The host picks a set in Partie (cards:set-look). */
   const pick = (id: string | null) => look.choose(t.rt, HOST, 'bots', id);

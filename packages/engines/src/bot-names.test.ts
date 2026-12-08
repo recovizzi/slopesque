@@ -51,7 +51,7 @@ describe('robots named from a set', () => {
       const seats = Table.renameBots(Table.seatTable(['u1', 'u2'], 8), PIRATES);
       expect(seats.every(s => PIRATES.includes(s.bot))).toBe(true);
       expect(unique(seats)).toBe(true);
-      expect(seats.slice(0, 2).map(s => s.user)).toEqual(['u1', 'u2']);
+      expect(seats.slice(0, 2).map(s => s.player)).toEqual(['u1', 'u2']);
     }
   });
 
@@ -65,7 +65,7 @@ describe('robots named from a set', () => {
       expect(s.seats.every(x => PIRATES.includes(x.bot))).toBe(true);
       const after = Table.leave(s.seats, 'u3', false, PIRATES);
       expect(unique(after)).toBe(true);
-      expect(after[2]).toMatchObject({ user: null, credit: null });
+      expect(after[2]).toMatchObject({ player: null, scorer: null });
     }
   });
 });

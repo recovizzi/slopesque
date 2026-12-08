@@ -105,7 +105,7 @@ export interface CardGame<M = unknown> {
   /** The seat whose move the round waits for (null: none, the round over or between two deals). */
   turn(rt: RoomRt): string | null;
   /** Its part of the table's view (CardsView), as this seat may see it (null: a spectator): its round, and its own
-   *  options whatever the game played (the Tarot's showTricks). */
+   *  options whatever the game played (the Tarot's tricksVisible). */
   view(rt: RoomRt, seat: string | null): Partial<CardsView>;
   /** The seats no player may take (Hold'em: eliminated), or null. */
   out?(rt: RoomRt): string[] | null;

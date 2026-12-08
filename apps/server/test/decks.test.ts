@@ -215,7 +215,7 @@ describe.skipIf(!dbUp)('Paquets de cartes', () => {
         await new Promise(res => setTimeout(res, 100));
       return seen;
     };
-    const robots = (c: CardsView) => c.seats.filter(x => !x.user).map(x => x.bot);
+    const robots = (c: CardsView) => c.seats.filter(x => !x.player).map(x => x.bot);
     await ok(host, 'cards:set-look', { kind: 'bots', id: d.id });
     const named = await deal(c => c.look.bots?.id === d.id);
     expect(robots(named).length).toBeGreaterThan(0);

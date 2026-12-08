@@ -18,7 +18,7 @@ let roomNow: () => RoomState | null = () => null;
 function seatAvatar(user: string) {
   const room = roomNow();
   if (room?.activity.activity !== 'cards') return null;
-  const seat = room.cards.seats.find(s => s.user === user);
+  const seat = room.cards.seats.find(s => s.player === user);
   const el = seat ? document.querySelector<HTMLElement>(`.cg-seat[data-seat="${CSS.escape(seat.id)}"] .avatar`) : null;
   return el && el.offsetParent !== null && el.getBoundingClientRect().width > 0 ? el : null;
 }

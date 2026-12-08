@@ -29,13 +29,15 @@ export interface CardGameViews {}
 
 export interface CardSeatView {
   id: string;
-  user: string | null;
-  credit: string | null;
+  /** The player seated there (null: a robot plays it). */
+  player: string | null;
+  /** Who gets its points: its player, or the one who left it during the round (null: a robot). */
+  scorer: string | null;
   bot: string;
   /** The last player who sat there since the table was set (null: none): his own seat when he comes back. */
-  held: string | null;
+  holder: string | null;
   /** When a player last left it, since the table was set (null: no player has left it): the seat a player takes. */
-  freed: number | null;
+  freedAt: number | null;
 }
 
 /** The robots' levels (cards:set-bots), whatever the game: the engines' levels (Bots), which every game's robots play at. */
@@ -48,11 +50,11 @@ export interface CardTableSettings {
   bots: BotLevel;
 }
 /** The table, whatever the game, then each game's round (null: none). A game's own fields sent with the table
- *  whatever the game played are added by its domain file (the Tarot's `showTricks`, the Coinche's `next`; the cards' `look`:
+ *  whatever the game played are added by its domain file (the Tarot's `tricksVisible`, the Coinche's `next`; the cards' `look`:
  *  decks.ts). */
 export interface CardsTableView {
   game: CardGameKey;
-  players: number; // the seats of the table on the table now
+  playerCount: number; // the seats of the table on the table now
   /** The host's choice for each game (its number of seats), from the next deal, and the other settings. */
   settings: { [G in CardGameKey]: number } & CardTableSettings;
   seats: CardSeatView[];
@@ -61,9 +63,9 @@ export interface CardsTableView {
   waiting: string[];
   paid: Record<string, string | null>; // the last round: who got each seat's points (null: a robot)
   /** A deal (or a game, at the Hold'em and the Coinche) is being played: /kick serves (openspec: update-chat-commands). */
-  round: boolean;
+  playing: boolean;
   turnSince: number;
-  late: { seat: string; user: string; secs: number } | null; // a player's turn has lasted 30 s: /kick possible
+  late: { seat: string; player: string; seconds: number } | null; // a player's turn has lasted 30 s: /kick possible
 }
 export type CardsView = CardsTableView & { [G in CardGameKey]: CardGameViews[G] | null };
 /** Each game's name (« Texas Hold'em »), as the server says it and the interface shows it. */
@@ -89,7 +91,7 @@ export const cardsIntents = {
   'cards:set-deal-mode': z.object({ mode: z.enum(DEAL_MODES) }),
   'cards:set-player-count': z.object({
     game: z.enum(CARD_GAME_KEYS),
-    players: z
+    playerCount: z
       .number()
       .int()
       .min(Math.min(...SEATS))

@@ -59,10 +59,10 @@ describe.skipIf(!dbUp)('special mentions', () => {
       expect(
         (await ask(a.s, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tdc', players: null } })).ok,
       ).toBe(true);
-      expect((await ask(a.s, 'cards:set-player-count', { game: 'tdc', players: 3 })).ok).toBe(true);
+      expect((await ask(a.s, 'cards:set-player-count', { game: 'tdc', playerCount: 3 })).ok).toBe(true);
       const seated = waitFor(
         a.s,
-        e => (e.type === 'cards' && e.cards.seats.some(s => s.user === b.id)) || undefined,
+        e => (e.type === 'cards' && e.cards.seats.some(s => s.player === b.id)) || undefined,
         'b seated',
       );
       expect(await ask(b.s, 'table:join')).toMatchObject({ ok: true, value: 'ok' });

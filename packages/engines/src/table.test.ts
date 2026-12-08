@@ -12,7 +12,7 @@ type Step = `+${string}` | `-${string}` | `=${number}` | 'end' | 'tick';
  *  table brought to 4 seats) and says who sits where (« - »: a robot). The clock moves 1 ms per step unless a step is
  *  « tick » (10 s). */
 function run(n: number, steps: Step[], round = false) {
-  return table(n, steps, round).map(s => s.user ?? '-');
+  return table(n, steps, round).map(s => s.player ?? '-');
 }
 function table(n: number, steps: Step[], round = false) {
   let seats = Table.seatTable([], n),
@@ -92,8 +92,8 @@ describe('taking a seat', () => {
 
   it('the memory goes with a new table (seatTable): every seat never held but the players’', () => {
     const seats = Table.seatTable(['Léa'], 3);
-    expect(seats.map(s => s.freed)).toEqual([null, null, null]);
-    expect(seats.map(s => s.held)).toEqual(['Léa', null, null]);
+    expect(seats.map(s => s.freedAt)).toEqual([null, null, null]);
+    expect(seats.map(s => s.holder)).toEqual(['Léa', null, null]);
     expect(Table.seatFor(seats, 'Malo')?.id).toBe('s1');
   });
 
@@ -101,7 +101,7 @@ describe('taking a seat', () => {
     let seats = Table.seatTable(['Léa', 'Malo'], 2);
     seats = Table.leave(seats, 'Malo', false, undefined, 5);
     seats = Table.leave(seats, 'Léa', false, undefined, 5);
-    expect(seats.map(s => s.freed)).toEqual([6, 5]);
+    expect(seats.map(s => s.freedAt)).toEqual([6, 5]);
     expect(Table.seatFor(seats, 'Zoé')?.id).toBe('s1');
   });
 });
@@ -119,7 +119,7 @@ describe('a table never has fewer seats than its players', () => {
 
 describe('another number of seats (resize): only robots lose a seat, neutral ones first', () => {
   /** Who sits where, a robot keeping a departed player's seat shown « (Léa) ». */
-  const shown = (seats: Table.CardSeat[]) => seats.map(s => s.user ?? (s.held ? `(${s.held})` : '-'));
+  const shown = (seats: Table.CardSeat[]) => seats.map(s => s.player ?? (s.holder ? `(${s.holder})` : '-'));
   it.each<[string, number, Step[], string[]]>([
     ['more seats: neutral robots after the last', 3, ['+Léa', '+Malo', '=5'], ['Léa', 'Malo', '-', '-', '-']],
     [
@@ -149,7 +149,7 @@ describe('another number of seats (resize): only robots lose a seat, neutral one
     expect(Table.seatFor(seats, 'Ana')?.id).toBe('s1'); // hers, kept
     seats = Table.resize(seats, 3); // Malo, Zoé, Léa seated: Ana's seat goes
     expect(shown(seats)).toEqual(['Léa', 'Malo', 'Zoé']);
-    expect(seats.some(s => s.held === 'Ana' || s.held === 'Hugo')).toBe(false);
+    expect(seats.some(s => s.holder === 'Ana' || s.holder === 'Hugo')).toBe(false);
   });
 
   it('a reduced table plays as a new one: the Tarot’s seat 1 speaks first, the 3 of clubs leads the Trou du cul', () => {

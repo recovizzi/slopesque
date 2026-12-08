@@ -39,11 +39,11 @@ describe.skipIf(!dbUp)('Coinche', () => {
   it("a game: my hand only; a bid under the contract refused; a deal finished by the robots after I leave, my team's points mine", async () => {
     const mine = cards(
       a,
-      c => !!c.coinche && c.coinche.phase === 'bid' && c.coinche.turn === c.seats.find(s => s.user === me)?.id,
+      c => !!c.coinche && c.coinche.phase === 'bid' && c.coinche.turn === c.seats.find(s => s.player === me)?.id,
     );
     expect((await ask(host, 'cards:deal')).ok).toBe(true);
     const c = await mine,
-      seat = c.seats.find(s => s.user === me)!.id,
+      seat = c.seats.find(s => s.player === me)!.id,
       g = c.coinche!;
     expect([c.seats.length, g.target]).toEqual([4, 1500]);
     expect(g.hands[seat]!.every(x => x.r > 0)).toBe(true);

@@ -64,7 +64,7 @@ export async function cardTable(robotDelay = 5) {
   const palmares = { record: vi.fn(async (_rt: RoomRt, _game: string, _data: object) => {}) };
   const switcher = { enter: vi.fn(async (_rt: RoomRt, _choice: ActivityChoice) => {}) };
   const options = {
-    init: (rt: RoomRt) => void (rt.slots.tarotOptions = { showTricks: true }),
+    init: (rt: RoomRt) => void (rt.slots.tarotOptions = { tricksVisible: true }),
     view: () => ({}),
   };
   const module = await Test.createTestingModule({

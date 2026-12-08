@@ -35,7 +35,7 @@ test('« Revoir les plis gagnés » refused: the reason is said, as for every se
   net.request.mockResolvedValueOnce({ ok: false, error: "Seul l'hôte change les réglages." });
   render(<CardsSettings />);
   await userEvent.setup().click(screen.getByRole('checkbox', { name: 'Revoir les plis gagnés (au survol)' }));
-  expect(net.request).toHaveBeenCalledWith('tarot:set-tricks-visible', { show: true });
+  expect(net.request).toHaveBeenCalledWith('tarot:set-tricks-visible', { visible: true });
   await vi.waitFor(() => expect(fail).toHaveBeenCalledWith("Seul l'hôte change les réglages."));
 });
 

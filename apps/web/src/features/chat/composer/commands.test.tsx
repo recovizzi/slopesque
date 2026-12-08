@@ -50,7 +50,7 @@ beforeEach(() => {
     activity: { activity: 'chat' },
     cards: {
       seats: [] as CardsView['seats'],
-      round: false,
+      playing: false,
       late: null,
       settings: { tdc: 4, tarot: 4, holdem: 6, coinche: 4 },
     } as CardsView,

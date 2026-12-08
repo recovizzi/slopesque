@@ -24,7 +24,7 @@ const ctx: registry.CommandContext = {
   activity: cardsChoice('tdc'),
   now: NOW,
   voting: false,
-  cards: { round: true, late: { seat: 's2', user: 'l', secs: 31 } },
+  cards: { playing: true, late: { seat: 's2', player: 'l', seconds: 31 } },
   played: { seats: { tdc: 4, tarot: 5, holdem: 6, coinche: 4 }, diskMode: 'ray' },
 };
 /** A room at the Chat, its host here, no card round. */
@@ -32,7 +32,7 @@ const chat: registry.CommandContext = {
   ...ctx,
   members: members.map(m => ({ ...m, ...here })),
   activity: { activity: 'chat' },
-  cards: { round: false, late: null },
+  cards: { playing: false, late: null },
 };
 const labels = (draft: string, c = ctx) => argSuggestions(draft, c)?.map(s => s.code) ?? null;
 

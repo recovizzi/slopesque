@@ -25,7 +25,7 @@ declare module './table.js' {
   }
   /** The Tarot's option, sent with the table whatever the game (the host's settings show it). */
   interface CardsTableView {
-    showTricks: boolean; // the won tricks can be looked at
+    tricksVisible: boolean; // the won tricks can be looked at
   }
 }
 
@@ -33,7 +33,7 @@ export const tarotIntents = {
   'tarot:bid': z.object({ bid: z.enum(['pass', 'prise', 'garde', 'sans', 'contre']) }),
   'tarot:call': z.object({ card: z.string().max(4) }),
   'tarot:discard': z.object({ cards: z.array(z.string().max(4)).max(6) }),
-  'tarot:set-tricks-visible': z.object({ show: z.boolean() }),
+  'tarot:set-tricks-visible': z.object({ visible: z.boolean() }),
   'tarot:announce-handful': z.object({ level: z.union([z.literal(1), z.literal(2), z.literal(3)]) }),
   'tarot:announce-chelem': z.object({}),
 } as const;

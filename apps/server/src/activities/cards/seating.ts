@@ -27,7 +27,7 @@ export class TableSeating {
 
   /** The players seated at the table now. */
   seated(rt: RoomRt) {
-    return rt.slots.cards.seats.flatMap(s => (s.user ? [s.user] : []));
+    return rt.slots.cards.seats.flatMap(s => (s.player ? [s.player] : []));
   }
   /** Why the host may not give `game` `players` seats now, or null: never fewer seats than players seated at its
    *  table — only robots lose a seat. */

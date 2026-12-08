@@ -110,7 +110,7 @@ test('« @activity »: the members present, or the players seated at a card tabl
   expect(options()).toEqual(['@everyonetout le salon', '@activityles membres présents', 'Z@Zoé']);
   await user.clear(field);
   // a card table: Zoé watches, Hugo is seated (away, he keeps his seat), a robot on the other
-  const seat = (user: string | null) => ({ id: `s-${user}`, user, credit: null, bot: 'Pixel' });
+  const seat = (player: string | null) => ({ id: `s-${player}`, player, scorer: null, bot: 'Pixel' });
   set({
     activity: { activity: 'cards', cardGame: 'tdc', players: null },
     cards: { seats: [seat('hugo'), seat(null)] } as CardsView,

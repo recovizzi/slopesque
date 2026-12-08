@@ -23,4 +23,4 @@ export interface QueueTools {
 }
 
 /** My seat in a view ('' : watching). */
-export const seatOf = (v: CardsView, me: string) => v.seats.find(x => x.user === me)?.id ?? '';
+export const seatOf = (v: CardsView, me: string) => v.seats.find(x => x.player === me)?.id ?? '';

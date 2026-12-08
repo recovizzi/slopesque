@@ -154,10 +154,10 @@ export class CoincheGame implements CardGame<Act> {
     if (g.phase !== 'done') return g.turn ? { turn: g.turn, ms: delay * pause } : null;
     if (g.over) return null;
     if (!k.next) {
-      const people = c.seats.some(s => s.user);
+      const people = c.seats.some(s => s.player);
       k.next = { at: Date.now() + robotPace(delay) * (!g.result ? 2500 : people ? 60_000 : 7000), ready: [] };
     }
-    const seated = c.seats.filter(s => s.user).map(s => s.user!),
+    const seated = c.seats.filter(s => s.player).map(s => s.player!),
       next = k.next;
     if (g.result && seated.length && seated.every(u => next.ready.includes(u))) next.at = Math.min(next.at, Date.now());
     return { deal: 'next' as const, what: 'the next deal', ms: Math.max(0, next.at - Date.now()) };
