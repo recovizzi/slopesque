@@ -1,5 +1,5 @@
 // @ts-check
-// `pnpm test:tools`: the machine's scripts (infra/deploy.sh) run by `sh` against a fake `docker` and a
+// `pnpm test:tools`: the machine's scripts (infra/deploy.sh, infra/caddy.sh) run by `sh` against a fake `docker` and a
 // fake `curl` (each call logged, each answer given by the test): nothing reaches a real Docker or the network.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -99,5 +99,38 @@ describe('deploy.sh', () => {
     const asked = calls.find(c => c[0] === 'images');
     assert.ok(asked?.join(' ').includes('{{.CreatedAt}}'));
     assert.match(readFileSync(join(INFRA, 'deploy.sh'), 'utf8'), /TZ=UTC docker images/);
+  });
+});
+
+describe('caddy.sh check', () => {
+  /** Caddy in a container on the `proxy` network, its sites mounted from `sites/`. */
+  const caddy = (/** @type {string} */ dir, /** @type {string} */ onNetwork) => [
+    { has: ['ps', '--format'], out: 'caddy caddy:2-alpine\n' },
+    { has: ['inspect', 'NetworkMode'], out: 'proxy\n' },
+    { has: ['inspect', 'NetworkSettings.Networks'], out: 'proxy \n' },
+    { has: ['inspect', '.Args'], out: 'caddy run --config /etc/caddy/Caddyfile\n' },
+    { has: ['inspect', '.Mounts'], out: `${dir}/sites|/etc/caddy/sites\n` },
+    { has: ['network', 'inspect'], out: `${onNetwork} \n` },
+  ];
+  /** @param {string} upstream @param {string} onNetwork */
+  function check(upstream, onNetwork) {
+    const site = `example.test {\n  reverse_proxy ${upstream}\n}\n`;
+    const dir = mkdtempSync(join(scratch, 'caddy-'));
+    mkdirSync(join(dir, 'sites'));
+    writeFileSync(join(dir, 'sites', 'slopesque.caddyfile'), site);
+    const rules = caddy(dir, onNetwork);
+    return runScript('caddy.sh', ['check', join(dir, 'sites')], rules);
+  }
+
+  it('succeeds when every site joins a container named on Caddy’s network', () => {
+    const { status, out } = check('slopesque-server:23100', 'caddy slopesque-server');
+    assert.match(out, /✓ slopesque\.caddyfile : example\.test → slopesque-server:23100/);
+    assert.equal(status, 0, out);
+  });
+
+  it('fails when a site joins a container missing from the network', () => {
+    const { status, out } = check('slopesque-server:23100', 'caddy');
+    assert.match(out, /✖ slopesque\.caddyfile : example\.test → slopesque-server:23100/);
+    assert.equal(status, 1, out);
   });
 });

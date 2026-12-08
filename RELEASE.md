@@ -124,7 +124,8 @@ temporaire privé sur la machine (les secrets jamais en ligne de commande), supp
 ```sh
 pnpm deploy:prod --dry-run --init  # ce qui tournerait sur la machine, affiché : rien n'est envoyé
 pnpm deploy:prod --check         # lecture seule : Caddy (son conteneur, son réseau, chaque site et le conteneur
-                                 # qu'il joint), le PUBLIC_URL de la machine, les conteneurs
+                                 # qu'il joint), le PUBLIC_URL de la machine, les conteneurs ; en échec si un site ne
+                                 # joint aucun conteneur
 pnpm deploy:prod --init          # la première fois : le infra/.env de la machine (secrets tirés au hasard, https,
                                  # TRUST_PROXY, port local seulement, réseau du proxy), l'image, puis le site Caddy
 pnpm deploy:prod                 # l'image du serveur construite ici, envoyée, démarrée, santé vérifiée

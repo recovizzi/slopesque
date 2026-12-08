@@ -150,9 +150,12 @@ const lines = [
   `for f in docker-compose.prod.yml docker-compose.proxy.yml deploy.sh caddy.sh; do as_ "cat > ${infra}/$f" < "$D/$f"; done`,
 ];
 if (check)
+  // a broken site fails the check, after the rest is shown
   lines.push(
-    `as_ 'sh ${infra}/caddy.sh check ${caddyDir}'`,
+    'bad=0',
+    `as_ 'sh ${infra}/caddy.sh check ${caddyDir}' || bad=1`,
     `as_ 'u=$(grep -E "^PUBLIC_URL=" ${infra}/.env 2>/dev/null | cut -d= -f2-); echo "PUBLIC_URL de la machine : \${u:-(pas encore de infra/.env)}"; echo "conteneurs :"; docker ps --format "  {{.Names}}  ({{.Image}})"'`,
+    'exit $bad',
   );
 else {
   if (init)

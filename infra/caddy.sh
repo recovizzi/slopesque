@@ -1,7 +1,8 @@
 #!/bin/sh
 # On the machine, as the deploy account: the reverse proxy (Caddy, in a container) seen and Slopesque's site added.
 #   sh caddy.sh check  <dir>                 what Caddy serves: its container, its network, each site and its upstream —
-#                                            a container's name on its network, or not (an address, a missing container)
+#                                            a container's name on its network, or not (an address, a missing container:
+#                                            the check fails)
 #   sh caddy.sh network <dir> <env-file>     PROXY_NETWORK added to <env-file> when Caddy is on a Docker network (before
 #                                            the server starts: it joins that network as « slopesque-server »)
 #   sh caddy.sh install <dir> <env-file>     the site read on stdin ({{UPSTREAM}} filled in), checked, Caddy reloaded
@@ -38,7 +39,7 @@ if [ "$cmd" = check ]; then
       else echo "  ✖ $(basename "$f") : ${site:-?} → $up (pas un conteneur nommé sur ${net:-le réseau de Caddy})"; bad=1; fi
     done
   done
-  exit 0
+  exit $bad # a site that joins no container fails the check
 fi
 
 if [ "$cmd" = install ]; then
