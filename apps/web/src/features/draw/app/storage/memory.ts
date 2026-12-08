@@ -13,6 +13,8 @@ interface Kept {
   /** Its kept undo steps, the newest first. */
   steps: KeptStep[];
   thumb: Blob | null;
+  /** The save the preview shows (its `savedAt`; 0: none). */
+  thumbAt: number;
 }
 
 /** Each scope's projects, for the panel's life. */
@@ -34,7 +36,10 @@ export class MemoryProjects implements ProjectStore {
   }
 
   list() {
-    return Promise.resolve(byOpening([...this.all.values()].map(k => ({ ...k.meta, thumb: k.thumb }))));
+    const fresh = (k: Kept) => k.thumb !== null && k.thumbAt >= k.meta.savedAt;
+    return Promise.resolve(
+      byOpening([...this.all.values()].map(k => ({ ...k.meta, thumb: k.thumb, fresh: fresh(k) }))),
+    );
   }
 
   create({ name, doc, blobs }: NewProject) {
@@ -42,7 +47,7 @@ export class MemoryProjects implements ProjectStore {
       if (this.all.size >= MAX_PROJECTS) throw new StorageError('full');
       const c = contentOf({ doc, blobs, past: [] });
       const meta = newMeta(newId(), name, Date.now(), c);
-      this.all.set(meta.id, { meta, doc: c.doc, blobs: c.blobs, steps: [], thumb: null });
+      this.all.set(meta.id, { meta, doc: c.doc, blobs: c.blobs, steps: [], thumb: null, thumbAt: 0 });
       return meta;
     });
   }
@@ -55,7 +60,7 @@ export class MemoryProjects implements ProjectStore {
     });
   }
 
-  save(id: string, work: Work, thumb?: Blob | null) {
+  save(id: string, work: Work) {
     return attempt(() => {
       const k = this.get(id);
       const c = contentOf(work, blobId => k.blobs.has(blobId));
@@ -63,8 +68,15 @@ export class MemoryProjects implements ProjectStore {
       k.doc = c.doc;
       k.steps = c.steps;
       k.blobs = new Map([...k.blobs, ...c.blobs].filter(([b]) => c.referenced.has(b)));
-      if (thumb !== undefined) k.thumb = thumb;
       return k.meta;
+    });
+  }
+
+  preview(id: string, picture: Blob) {
+    return attempt(() => {
+      const k = this.get(id);
+      k.thumb = picture;
+      k.thumbAt = k.meta.savedAt;
     });
   }
 
@@ -81,7 +93,8 @@ export class MemoryProjects implements ProjectStore {
       const k = this.get(id);
       const now = Date.now();
       const meta = { ...k.meta, id: newId(), name, createdAt: now, openedAt: now, savedAt: now };
-      this.all.set(meta.id, { ...k, meta, blobs: new Map(k.blobs) });
+      const thumbAt = k.thumbAt >= k.meta.savedAt ? now : 0; // a fresh preview stays fresh
+      this.all.set(meta.id, { ...k, meta, blobs: new Map(k.blobs), thumbAt });
       return meta;
     });
   }

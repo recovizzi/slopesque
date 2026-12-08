@@ -10,7 +10,8 @@
 // box of the board, without the background — a mix's picture (integer pixels, one per board pixel), a pixelised layer
 // (rendered straight: its transform given), a thumbnail. `parts`, `bitmap`: steps of recipes from several levels,
 // each through its matrix (a baked mix's frames, the rest of the project around a composition). `cell`: one cell
-// alone at its layer's size (a flattening, back to still).
+// alone at its layer's size (a flattening, back to still). Disposed while a still or a frame's pixels are being rendered
+// (the editor closed as the host renders its project's preview), it keeps its caches until the last one is done.
 import { StaticCanvas, type FabricObject, type TMat2D } from 'fabric';
 import {
   frameIndex,
@@ -103,6 +104,9 @@ export class FabricRenderer implements DrawRenderer {
     c.width = c.height = 0;
   });
 
+  private rendering = 0;
+  private disposed = false;
+
   constructor({ images, cells, comps }: KitCaches) {
     this.images = images;
     this.cells = cells;
@@ -174,14 +178,26 @@ export class FabricRenderer implements DrawRenderer {
   }
 
   still(doc: DrawDocument, blobs: DrawBlobs, o: RenderOptions): Promise<Blob> {
-    return this.board(doc, blobs, o.maxSide, o.frame, el => encode(el, o.type, o.quality));
+    return this.held(() => this.board(doc, blobs, o.maxSide, o.frame, el => encode(el, o.type, o.quality)));
   }
 
   pixels(doc: DrawDocument, blobs: DrawBlobs, o: FramePixelsOptions): Promise<ImageData> {
-    return this.board(doc, blobs, o.maxSide, o.frame, el => {
-      const data = pixelsOf(el);
-      return data ? Promise.resolve(data) : Promise.reject(new Error('render: no 2D context'));
-    });
+    return this.held(() =>
+      this.board(doc, blobs, o.maxSide, o.frame, el => {
+        const data = pixelsOf(el);
+        return data ? Promise.resolve(data) : Promise.reject(new Error('render: no 2D context'));
+      }),
+    );
+  }
+
+  /** A render counted from its call (synchronously) to its end: `dispose` waits for the last one. */
+  private async held<T>(render: () => Promise<T>): Promise<T> {
+    this.rendering++;
+    try {
+      return await render();
+    } finally {
+      if (--this.rendering === 0 && this.disposed) this.release();
+    }
   }
 
   cell(doc: DrawDocument, blobs: DrawBlobs, layer: FramesLayer, cell: Cell): Promise<RenderedPicture> {
@@ -271,6 +287,11 @@ export class FabricRenderer implements DrawRenderer {
   }
 
   dispose() {
+    this.disposed = true;
+    if (this.rendering === 0) this.release();
+  }
+
+  private release() {
     this.images.clear();
     this.cells.close();
     this.comps.close();

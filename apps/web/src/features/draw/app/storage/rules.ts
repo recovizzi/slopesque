@@ -27,8 +27,10 @@ export interface ProjectMeta {
   animated: boolean;
 }
 export interface ProjectSummary extends ProjectMeta {
-  /** The WebP preview (256 px), null before the editor made one. */
+  /** The preview (a WebP, 256 px; an animation's first frame), null before the editor made one. */
   thumb: Blob | null;
+  /** The preview shows the last save (else the editor makes it again, once, at the project's next opening). */
+  fresh: boolean;
 }
 
 /** Past its 30 days after the last opening, at `now`. */
@@ -64,6 +66,10 @@ export const STORAGE_ERRORS: Record<StorageFailure, string> = {
   gone: 'Ce projet n’est plus sur cet appareil.',
   broken: 'L’enregistrement a échoué.',
 };
+/** Said after a failure's reason when « Fermer » could not save: the editor stays open. */
+export const CLOSE_AGAIN = 'Fermer encore quitte sans ces changements.';
+/** Said before a failure's reason when the editor went without its last changes saved. */
+export const LOST = 'Les derniers changements ne sont pas enregistrés.';
 /** The one message for working in memory only (no IndexedDB: a private window). */
 export const MEMORY_ONLY = 'Pas de stockage sur cet appareil : télécharge ton dessin pour le garder.';
 

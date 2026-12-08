@@ -44,7 +44,7 @@ export function DrawProjects({ store }: { store: ProjectStore }) {
     try {
       const o = await store.open(id);
       if (!o.ok) return useStore.getState().fail('Ce projet ne s’ouvre pas.');
-      const thumbless = !list.projects.find(p => p.id === id)?.thumb;
+      const thumbless = !list.projects.find(p => p.id === id)?.fresh;
       setEditing({ meta: o.meta, doc: o.doc, past: o.past, blobs: o.blobs, thumbless, back: null });
     } catch (e) {
       fail(e);
@@ -64,9 +64,9 @@ export function DrawProjects({ store }: { store: ProjectStore }) {
         key={editing.meta.id}
         store={store}
         editing={editing}
-        onClose={saved => {
+        onClose={() => {
           setEditing(null);
-          void saved.finally(list.refresh);
+          list.refresh();
         }}
       />
     );

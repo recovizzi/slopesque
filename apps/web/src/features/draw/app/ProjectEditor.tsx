@@ -4,7 +4,9 @@
 // and the « envoyer » round (export/: the export window) —, each step saved with its kept steps (useSaver), at once on
 // Ctrl+S (a Toast says it is, or why not). The glass's tone (dark, frost) and the layers panel folded are the
 // device's (Device.glass, Device.layersFolded): the editor's theme button and the panel's chevron write them, the next
-// opening reads them. Closing never asks: what changed is saved, then the home is back.
+// opening reads them. Closing never asks: what changed is saved and the preview made, then the home is back. A save
+// that fails then keeps the editor open, the failure said in a Toast and under the name (« Réessayer »); closing again
+// leaves without those changes, said. A save that fails as the editor goes, and a rename that fails, are said too.
 import { useRef, useState } from 'react';
 import { type BlobId, type DrawDocument, type Snapshot } from '@slopesque/draw';
 import { useStore } from '../../../app/store';
@@ -13,7 +15,7 @@ import { DrawEditor, type DrawEditorHandle } from '../editor';
 import { ExportButton } from './export/ExportButton';
 import { SavedTitle } from './ProjectTitle';
 import { DRAW_PROFILE } from './profile';
-import { MEMORY_ONLY, type ProjectMeta, type ProjectStore } from './storage';
+import { asStorageError, CLOSE_AGAIN, LOST, MEMORY_ONLY, type ProjectMeta, type ProjectStore } from './storage';
 import { useSaver } from './useSaver';
 
 export interface Editing {
@@ -22,7 +24,7 @@ export interface Editing {
   /** Its kept undo steps, older first (none for a new project). */
   past: readonly Snapshot[];
   blobs: ReadonlyMap<BlobId, Blob>;
-  /** No thumbnail yet: saved once the editor can render it. */
+  /** No fresh preview (none yet, or older than its last save): made when the project is left. */
   thumbless: boolean;
   /** The return path of the request that made it (the export window's first output). */
   back: ReturnPath | null;
@@ -31,8 +33,8 @@ export interface Editing {
 export interface ProjectEditorProps {
   store: ProjectStore;
   editing: Editing;
-  /** Back to the home, once `saved` (the last save) is written. */
-  onClose: (saved: Promise<void>) => void;
+  /** Back to the home (the last save written, its preview made). */
+  onClose: () => void;
 }
 
 export function ProjectEditor({ store, editing, onClose }: ProjectEditorProps) {
@@ -42,10 +44,24 @@ export function ProjectEditor({ store, editing, onClose }: ProjectEditorProps) {
   const glass = useStore(s => s.device.glass);
   const layersFolded = useStore(s => s.device.layersFolded);
   const setDevice = useStore(s => s.setDevice);
-  const saver = useSaver(store, meta.id, handle, thumbless ? { doc, blobs, past } : null);
+  const fail = (message: string) => useStore.getState().fail(message);
+  const saver = useSaver(store, meta.id, handle, {
+    stale: thumbless,
+    onLost: failure => fail(`${LOST} ${failure.message}`),
+  });
+  const refused = useRef(false);
+  const close = async () => {
+    const failure = await saver.settle();
+    if (failure && !refused.current) {
+      refused.current = true; // the editor stays: « Réessayer », or « Fermer » again
+      return fail(`${failure.message} ${CLOSE_AGAIN}`);
+    }
+    if (failure) fail(`${LOST} ${failure.message}`);
+    onClose();
+  };
   const saveNow = async () => {
     const failure = await saver.flush();
-    if (failure) useStore.getState().fail(failure.message);
+    if (failure) fail(failure.message);
     else if (store.kind === 'memory')
       useStore.getState().toast(MEMORY_ONLY, 'neutral'); // kept for the panel's life only
     else useStore.getState().toast('Projet enregistré', 'ok');
@@ -58,17 +74,21 @@ export function ProjectEditor({ store, editing, onClose }: ProjectEditorProps) {
         past={past}
         blobs={blobs}
         onChange={saver.change}
-        onClose={() => onClose(saver.flush().then(() => undefined))}
+        onClose={() => void close()}
         onSaveShortcut={() => void saveNow()}
         title={
           <SavedTitle
             name={name}
             status={saver.status}
             memory={store.kind === 'memory'}
-            onRetry={() => void saver.flush()}
+            onRetry={() => void saver.flush().then(f => (refused.current = f !== null))}
             onRename={next => {
+              const before = name;
               setName(next);
-              void store.rename(meta.id, next).catch(() => undefined);
+              void store.rename(meta.id, next).catch((e: unknown) => {
+                setName(before);
+                fail(asStorageError(e).message);
+              });
             }}
           />
         }

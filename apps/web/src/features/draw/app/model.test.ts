@@ -29,6 +29,7 @@ const meta = (o: Partial<ProjectSummary> = {}): ProjectSummary => ({
   layers: 0,
   animated: false,
   thumb: null,
+  fresh: false,
   ...o,
 });
 

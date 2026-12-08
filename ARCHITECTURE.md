@@ -663,10 +663,12 @@ gardées par `svg-images.ts`) ; `place-svg.ts` les met en calques : images, vect
 **L'application** (`draw/app/`) consomme l'éditeur : `DrawApp` (le point d'entrée du registre des applications),
 l'accueil, la fenêtre de création (format, « Animation », fond), `useSaver` (enregistrement automatique : 1 s après le
 dernier changement, à `pagehide`, à la fermeture, tout de suite à Ctrl+S et à « Réessayer » ; l'état sous le nom du
-projet, `ProjectTitle`), `export/` (la fenêtre d'export : `outputs.ts` — chat,
+projet, `ProjectTitle` ; l'aperçu de l'accueil fait quand on quitte le travail, jamais à chaque enregistrement),
+`export/` (la fenêtre d'export : `outputs.ts` — chat,
 sticker, emoji, téléchargements —, `send.ts`). Le stockage (`storage/`) : `lib/idb.ts` (notre enveloppe à promesses),
 `projectsOf(portée)` (un `ProjectStore` par compte et serveur, ouvert une fois pour la vie du panneau) rend
-`DeviceProjects` (une base IndexedDB `slp-draw:<portée>` : `projects`, `blobs`, `history` — les 10 derniers pas
+`DeviceProjects` (une base IndexedDB `slp-draw:<portée>` : `projects` — ce que l'accueil liste et rien d'autre : la
+méta et l'aperçu —, `docs` — le document, lu à l'ouverture seulement —, `blobs`, `history` — les 10 derniers pas
 d'annulation, un enregistrement par pas, différences encodées par `@slopesque/draw` `kept-history.ts` —) ou, quand IndexedDB manque ou refuse,
 `MemoryProjects` (le même contrat, dit clairement) ; `rules.ts` : 10 projets, 30 jours après la dernière ouverture,
 40 Mo ; l'entretien `housekeep.ts` (déclaré dans le registre des applications, lancé au chargement des applications,

@@ -42,16 +42,18 @@ export type OpenedProject =
 export interface ProjectStore {
   /** `memory`: nothing survives the panel (no IndexedDB). */
   readonly kind: 'device' | 'memory';
-  /** Every project, the most recently opened first. */
+  /** Every project, the most recently opened first: its meta and its preview only (never its document). */
   list(): Promise<ProjectSummary[]>;
   /** A new project, opened now; refused past 10 (`full`: the home asks to delete one first) or 40 MB. */
   create(p: NewProject): Promise<ProjectMeta>;
   /** Its document and blobs, its opening noted (the 30 days start again). */
   open(id: string): Promise<OpenedProject>;
-  /** One save: the document and its kept steps, the new blobs, the ones no longer referenced deleted, its thumbnail
-   *  (undefined: the one kept). Refused past 40 MB for the document (`too-big`; its steps drop first), on a full device
+  /** One save: the document and its kept steps, the new blobs, the ones no longer referenced deleted (its preview kept,
+   *  then no longer fresh). Refused past 40 MB for the document (`too-big`; its steps drop first), on a full device
    *  (`quota`); the project deleted meanwhile: `gone`. */
-  save(id: string, work: Work, thumb?: Blob | null): Promise<ProjectMeta>;
+  save(id: string, work: Work): Promise<ProjectMeta>;
+  /** Its preview replaced by `picture`, made from its last save (the old one gone with it); `gone` as `save`. */
+  preview(id: string, picture: Blob): Promise<void>;
   rename(id: string, name: string): Promise<void>;
   /** A copy named `name` (its blobs copied: a blob belongs to one project), opened now; refused past 10. */
   duplicate(id: string, name: string): Promise<ProjectMeta>;

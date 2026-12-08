@@ -19,7 +19,7 @@ import {
 } from '@slopesque/draw';
 import { afterEach, expect, test, vi } from 'vitest';
 import { deleteDb, listDatabases, openDb, request, transact } from '../../../../lib/idb';
-import { B, dbName, DB_VERSION, H, P, upgrade } from './db';
+import { B, D, dbName, DB_VERSION, H, P, upgrade } from './db';
 import { MemoryProjects } from './memory';
 import { MAX_PROJECT_BYTES, openProjects, type ProjectStore } from './index';
 
@@ -134,10 +134,8 @@ test('a project kept with unreferenced assets opens without them, its kept steps
   const blobs = new Map([[hash('c'), new Blob([new Uint8Array(100)])]]);
   const p = await s.create({ name: 'P', doc: photo, blobs });
   const listed = removeLayers(photo, [photo.layers[0].id]);
-  await transact(await openDb(dbName(SCOPE), DB_VERSION, upgrade), [P], 'readwrite', async tx => {
-    const store = tx.objectStore(P);
-    const r = (await request(store.get(p.id))) as Record<string, unknown>;
-    await request(store.put({ ...r, doc: listed })); // as a save before the prune wrote it
+  await transact(await openDb(dbName(SCOPE), DB_VERSION, upgrade), [D], 'readwrite', async tx => {
+    await request(tx.objectStore(D).put({ id: p.id, doc: listed })); // as a save before the prune wrote it
   });
   const o = await reopened(s, p.id);
   expect(o.doc.assets).toEqual({});

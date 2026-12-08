@@ -73,17 +73,35 @@ test('a save keeps the new blobs and deletes the ones no longer referenced, in o
   const s = await device();
   const p = await s.create({ name: 'P', ...withPictures([hash('a'), hash('b')]) });
   const next = withPictures([hash('b'), hash('c')], 20);
-  const thumb = new Blob(['thumb']);
-  const meta = await s.save(p.id, work(next), thumb);
+  const meta = await s.save(p.id, work(next));
   expect(meta).toMatchObject({ layers: 2, animated: false, savedAt: T0 });
   const o = await s.open(p.id);
   if (!o.ok) throw new Error('refused');
   expect([...o.blobs.keys()].sort()).toEqual([hash('b'), hash('c')]);
   expect(o.blobs.get(hash('b'))?.size).toBe(10); // already stored: not written again
-  expect((await s.list())[0].thumb?.size).toBe(5);
-  await s.save(p.id, work(next)); // no thumbnail given: the one kept stays
-  expect((await s.list())[0].thumb?.size).toBe(5);
 });
+
+for (const kind of ['device', 'memory'] as const)
+  test(`${kind}: the preview replaced by the next one, fresh until a save, deleted with its project`, async () => {
+    const s = kind === 'device' ? await device() : new MemoryProjects(`p|${Math.random()}`);
+    const p = await s.create({ name: 'P', ...blank_() });
+    expect((await s.list())[0]).toMatchObject({ thumb: null, fresh: false });
+    await s.preview(p.id, new Blob(['thumb']));
+    expect((await s.list())[0]).toMatchObject({ fresh: true });
+    expect((await s.list())[0].thumb?.size).toBe(5);
+    vi.setSystemTime(T0 + 1000);
+    await s.save(p.id, work(blank_()));
+    expect((await s.list())[0]).toMatchObject({ fresh: false }); // kept, shown, made again when left
+    expect((await s.list())[0].thumb?.size).toBe(5);
+    await s.preview(p.id, new Blob(['second']));
+    expect((await s.list())[0]).toMatchObject({ fresh: true });
+    expect((await s.list())[0].thumb?.size).toBe(6); // the old one replaced
+    const copy = await s.duplicate(p.id, 'P (2)');
+    expect((await s.list()).find(x => x.id === copy.id)).toMatchObject({ fresh: true });
+    await s.remove(p.id);
+    expect((await s.list()).map(x => x.id)).toEqual([copy.id]);
+    await expect(s.preview(p.id, new Blob(['x']))).rejects.toMatchObject({ failure: 'gone' });
+  });
 
 test('the 30 days count from the last opening, not the last save', async () => {
   const s = await device();
