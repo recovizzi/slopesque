@@ -249,7 +249,7 @@ export function downloadChoices(pic: Picture): { choices: { as: DownloadAs; labe
 const two = (n: number) => String(n).padStart(2, '0');
 /** A downloaded file's name: `slopesque-<author>-<date>.<ext>` — the author's name in lower case, accents dropped, in
  *  [a-z0-9-] (32 at most; none left: no author), the message's date and time in the player's time zone
- *  (`slopesque-lea-2026-11-30-1317.webp`). The server's name (slopesque-<id>) is a direct link's. */
+ *  (`slopesque-lea-YYYY-MM-DD-hhmm.webp`). The server's name (slopesque-<id>) is a direct link's. */
 export function downloadName(author: string, at: number, ext: string) {
   const who = slug(author, 32);
   const d = new Date(at);

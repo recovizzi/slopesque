@@ -34,7 +34,7 @@ export function EmojiPicker({ anchor, onPick, onClose, keepOpen = false }: Emoji
       p => {
         if (!live || !box.current) return;
         p.style.setProperty('--num-columns', columns(width.current));
-        box.current.prepend(p); // moved from the window before, if any; its line under it
+        box.current.prepend(p); // taken out of the window it was in before, if any; its line under it
         setReady(true);
         requestAnimationFrame(() => p.shadowRoot?.querySelector<HTMLInputElement>('input[type="search"]')?.focus()); // type to search
       },
