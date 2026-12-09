@@ -1,20 +1,8 @@
-// What the Propositions' component tests share (not a test): the fake network (`vi.mock('../../app/net', () =>
-// import('./test-kit').then(m => m.fakeNet))`), a room's cards as the server pages them, the account and the room.
+// What the Propositions' component tests share (not a test): a room's cards as the server pages them, the account and the room.
 import type { MemberView, ProposalCardView, ProposalRating, ProposalView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
+import { answerTo } from '../../testing/net';
 import { account, roomState } from '../../testing/room';
-
-type Handler = (body: unknown) => unknown;
-export const calls: [string, unknown][] = [];
-export const handlers = new Map<string, Handler>();
-export const fakeNet = {
-  request: (name: string, body: unknown) => {
-    calls.push([name, body]);
-    const h = handlers.get(name);
-    return Promise.resolve(h ? h(body) : { ok: true, value: null });
-  },
-  upload: () => Promise.resolve({ ok: false, error: 'non' }),
-};
 
 export const NOW = Date.now();
 export const MIN = 60_000;
@@ -48,13 +36,13 @@ export const members = [
 
 /** The server's pages: the cards, in the order of the sort. */
 export function serve(cards: ProposalCardView[], crowns: ProposalCardView[] = cards) {
-  handlers.set('proposal:list', b => {
+  answerTo('proposal:list', b => {
     const { sort, offset } = b as { sort: string; offset: number | null };
     const all = sort === 'crowns' ? crowns : cards;
     const page = all.slice(offset ?? 0, (offset ?? 0) + 2);
     return { ok: true, value: { items: page, more: (offset ?? 0) + 2 < all.length, total: all.length } };
   });
-  handlers.set('proposal:get', b => ({ ok: true, value: view(cards.find(c => c.id === (b as { id: number }).id)!) }));
+  answerTo('proposal:get', b => ({ ok: true, value: view(cards.find(c => c.id === (b as { id: number }).id)!) }));
 }
 
 /** The player Léa in the room « Les amis du jeudi », connected. */
