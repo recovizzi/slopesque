@@ -12,9 +12,9 @@ export class ServerGifs {
     return this.get('gif:list-trending', { page });
   }
   async search(q: string, page: number) {
-    return this.get('gif:search', { q, page });
+    return this.get('gif:search', { query: q, page });
   }
-  private async get(name: 'gif:search' | 'gif:list-trending', body: { page: number; q?: string }) {
+  private async get(name: 'gif:search' | 'gif:list-trending', body: { page: number; query?: string }) {
     if (body.page === 0) {
       this.provider = null;
       this.cursor = 0;
