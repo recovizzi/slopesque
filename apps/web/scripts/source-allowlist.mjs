@@ -25,15 +25,6 @@ export const CSS_IMPORTS = {};
 /** <button>, <input>, <select>, <textarea> or a library class (`btn`…) written by hand outside design/: [count, why]. */
 export const CONTROLS = {};
 
-/** document.createElement, createRoot( or new DOMParser outside React's views: { 'file' or 'dir/': why }. */
-/** A file outside features/apps/ and app/ that imports an inner file of the applications mode (check 13): { file: why }. */
-export const APPS_INNER = {
-  'features/draw/app/DrawApp.tsx': "reads the apps' scope from the store: moves to apps/api with the Dessin package",
-  'features/draw/app/DrawProjects.tsx':
-    'reads whether the app is shown from the store: moves to apps/api with the Dessin package',
-  'features/draw/app/DrawProjects.test.tsx': 'resets the store by hand: moves to apps/testing with the Dessin package',
-};
-
 /** A feature that imports a file inside a sub-folder of another feature (check 18, feature-imports.mjs): { 'features/a':
  *  { 'features/b/sub': why } }, one line per pair; a pair no import uses any more fails. */
 export const CROSS_IMPORTS = {
@@ -76,6 +67,7 @@ export const CROSS_IMPORTS = {
   },
 };
 
+/** document.createElement, createRoot( or new DOMParser outside React's views: { 'file' or 'dir/': why }. */
 export const DOM_BUILD = {
   'main.tsx': "the app's root (createRoot): the panel, the install page, the ?kit page",
   'fx/':

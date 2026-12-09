@@ -4,7 +4,7 @@
 // that choice. The failures of the store are said in a Toast (the work in the editor stays in memory).
 import { useState } from 'react';
 import { useStore } from '../../../app/store';
-import { useApps } from '../../apps/store';
+import { useAppShown } from '../../apps/api';
 import { ReduceWindow } from '../editor';
 import { Home } from './Home';
 import { copyName } from './model';
@@ -21,7 +21,7 @@ const fail = (e: unknown) => useStore.getState().fail(asStorageError(e).message)
 
 export function DrawProjects({ store }: { store: ProjectStore }) {
   const list = useProjectList(store);
-  const shown = useApps(s => s.active === APP);
+  const shown = useAppShown(APP);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [dialog, setDialog] = useState<Dialog>(null);
   const names = list.projects.map(p => p.name);

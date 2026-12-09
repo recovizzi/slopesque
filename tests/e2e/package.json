@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "lint": "eslint . && node ../../tools/check-size.mjs",
+    "lint": "eslint . && node ../../tools/check-size.mjs && node ../../tools/check-comments.mjs",
     "test": "node --test visual/*.test.mjs suites.test.mjs",
     "e2e": "node all.mjs",
     "kit": "node kit.mjs",

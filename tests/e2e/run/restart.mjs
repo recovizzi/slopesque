@@ -89,7 +89,7 @@ export async function restart({ A, a, b, key }) {
     await until(async () => (await a.frame.locator('.chat-stage .msg', { hasText: 'merci' }).count()) === 1, 8000),
     'server back: the chat kept',
   );
-  await b.frame.locator('.chat-stage .chat').waitFor(); // B's chat moved from the drawer to the stage: its field is a new one
+  await b.frame.locator('.chat-stage .chat').waitFor(); // B's chat is now on the stage, not in the drawer: its field is a new one
 
   await a.frame.locator('[data-name="text"]').fill('toujours là ?');
   await a.frame.locator('[data-name="text"]').press('Enter');

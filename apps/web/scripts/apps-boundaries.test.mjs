@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { appsBoundaryProblems } from './apps-boundaries.mjs';
 
-const check = (files, allowed) => appsBoundaryProblems(Object.keys(files), f => files[f], allowed);
+const check = files => appsBoundaryProblems(Object.keys(files), f => files[f]);
 
 describe("the applications mode's boundary", () => {
   it('accepts its public surface, the mode itself and the shell', () => {
@@ -32,21 +32,5 @@ describe("the applications mode's boundary", () => {
     expect(p[0]).toMatch(/^features\/draw\/DrawApp\.tsx:1: imports features\/apps\/store/);
     expect(p[1]).toMatch(/DrawApp\.tsx:2: .*features\/apps\/model/);
     expect(p[3]).toMatch(/x\.test\.tsx:1: .*features\/apps\/store/);
-  });
-  it('lets a named exception through', () => {
-    expect(
-      check(
-        { 'features/draw/DrawApp.tsx': "import { useApps } from '../apps/store';" },
-        { 'features/draw/DrawApp.tsx': 'why' },
-      ),
-    ).toEqual([]);
-  });
-  it('fails an exception that matches nothing any more', () => {
-    const p = check(
-      { 'features/draw/DrawApp.tsx': "import { appSlot } from '../apps/api';" },
-      { 'features/draw/DrawApp.tsx': 'why' },
-    );
-    expect(p).toHaveLength(1);
-    expect(p[0]).toMatch(/APPS_INNER: features\/draw\/DrawApp\.tsx no longer/);
   });
 });

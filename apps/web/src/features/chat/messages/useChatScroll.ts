@@ -32,7 +32,7 @@ export function useChatScroll(listRef: RefObject<HTMLUListElement | null>) {
     }
     if (last) lastSeen.current = last.id;
     // Runs on a new message only, not on each change of one (a reaction, an edit). Not an effect event: one called
-    // from a layout effect missed the new messages (the « button counts the new messages » e2e, 2026-11-26).
+    // from a layout effect missed the new messages (the « button counts the new messages » e2e).
     // eslint-disable-next-line react-hooks/exhaustive-deps -- deliberate: keyed on the last message's id
   }, [count, last?.id, me]);
 

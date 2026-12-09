@@ -3,7 +3,7 @@
 // the home or the editor (DrawProjects). Another account or server: another store, the app started again.
 import { use } from 'react';
 import { LoadingState } from '../../../design';
-import { useApps } from '../../apps/store';
+import { useAppsScope } from '../../apps/api';
 import { DrawProjects } from './DrawProjects';
 import { projectsOf } from './storage';
 
@@ -12,6 +12,6 @@ function Scoped({ scope }: { scope: string }) {
 }
 
 export function DrawApp() {
-  const scope = useApps(s => s.scope);
+  const scope = useAppsScope();
   return scope ? <Scoped key={scope} scope={scope} /> : <LoadingState>Chargement…</LoadingState>;
 }

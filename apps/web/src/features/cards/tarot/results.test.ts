@@ -89,7 +89,7 @@ describe("the deal's count in words", () => {
     expect(tarotOutcome(done(pair, five))).toBe('Chute de 7 points');
   });
 
-  test('a fall by little, seen from each seat: the taker, his partner, a defender (CARTES-001)', () => {
+  test('a fall by little, seen from each seat: the taker, his partner, a defender', () => {
     // the engine's count of a Garde at 5 (taker b, partner d) whose Excuse, played last, went to the defence: 38 for 51
     const fell = {
       ...RESULT,

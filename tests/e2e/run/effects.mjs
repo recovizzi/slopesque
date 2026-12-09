@@ -7,7 +7,7 @@ export async function effects({ a, b }) {
   await say(b.frame, '/activity');
   await b.frame.locator('.act-tile', { hasText: 'Chat' }).click();
   check(await until(async () => await a.frame.locator('.chat-stage .chat').isVisible()), 'back to the Chat activity');
-  await b.frame.locator('.chat-stage .chat').waitFor(); // B's chat moved from the drawer to the stage: its field is a new one
+  await b.frame.locator('.chat-stage .chat').waitFor(); // B's chat is now on the stage, not in the drawer: its field is a new one
   const list = a.frame.locator('.chat-stage .chat');
   check(
     await until(async () => await list.evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight < 40)),

@@ -9,8 +9,7 @@ import { emptyDocument, type DrawDocument } from '@slopesque/draw';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { fakeKit } from '../editor/test/fake-engine';
 import { useStore } from '../../../app/store';
-import { NO_APPS } from '../../apps/model';
-import { useApps } from '../../apps/store';
+import { resetApps, useApps } from '../../apps/testing';
 import { DrawProjects } from './DrawProjects';
 import { openInDraw } from './request';
 import { DAY_MS, type ProjectStore } from './storage';
@@ -71,8 +70,7 @@ beforeEach(() => {
   vi.stubGlobal('createImageBitmap', async () => ({ width: 640, height: 480, close: () => {} }));
   fake.current = fakeKit();
   store = new MemoryProjects(`test|${++scope}`);
-  useApps.setState({ ...NO_APPS, scope: '', dots: {}, ask: null, launcher: false });
-  useApps.getState().load(`http://s|${scope}`);
+  resetApps(`http://s|${scope}`);
 });
 afterEach(() => {
   vi.useRealTimers();
