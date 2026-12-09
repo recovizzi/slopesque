@@ -50,7 +50,7 @@ export function Composer(props: ComposerProps) {
   const { inputRef, files, replyTo, setReplyTo, edit, setEdit, startEdit, custom, onModal, floor } = props;
   const roomMembers = useStore(s => s.room!.members),
     me = useStore(s => s.account)!.id,
-    setNote = useStore(s => s.set);
+    setNote = useStore(s => s.setNote);
   // the message being edited, as it is now (a message gone: no longer an edit)
   const editing = useStore(s => (edit && s.room!.chat.messages.find(m => m.id === edit.id)) || null);
   const [kept, setKept, storeDraft] = useKeptDraft(me);
@@ -166,7 +166,7 @@ export function Composer(props: ComposerProps) {
               const file = pastedFile(e.clipboardData);
               if (!file) return; // a text: pasted as always
               e.preventDefault();
-              if (editing) setNote({ note: EDITING_PICTURE_NOTE });
+              if (editing) setNote(EDITING_PICTURE_NOTE);
               else void files.choose(file);
             }}
             onBlur={suggestions.hide}
