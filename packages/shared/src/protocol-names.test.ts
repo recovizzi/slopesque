@@ -41,9 +41,9 @@ const UNITS = new Set(['bytes', 'seconds', 'points', 'ms']);
  *  players). */
 const FROZEN_NAMES = new Set(['tdc']);
 /** Frozen subtrees (decision 6), not walked: the card games' states and moves (the engines' vocabulary, sent as is),
- *  the rich document (Tiptap's names), the text ranges of the mentions (`at`, `len`). */
+ *  the rich document (Tiptap's names), the text ranges of the mentions and of a line's literal names (`at`, `len`). */
 const FROZEN_FILES =
-  /\/engines\/(dist|src)\/(tdc|tarot|holdem|coinche|deck)[./-]|\/shared\/src\/(rich-doc|mentions)\.ts$/;
+  /\/engines\/(dist|src)\/(tdc|tarot|holdem|coinche|deck)[./-]|\/shared\/src\/(rich-doc|mentions|emoji-rename)\.ts$/;
 /** In an intent's schema: the rich document (`doc`, Tiptap's names) and the card games' moves are frozen. */
 const FROZEN_INTENT_FIELDS = new Set(['doc']);
 const FROZEN_INTENTS = new Set(['holdem:act', 'coinche:bid', 'tarot:bid']);
