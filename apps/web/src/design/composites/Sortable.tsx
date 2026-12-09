@@ -4,7 +4,7 @@
 //   open its place (a transform with a transition, none under prefers-reduced-motion); letting go moves it there.
 //   Keyboard: the handle is a button in the Tab order; ↑ / ↓ (or Alt + ↑ / ↓) move the row by one, the focus stays on
 //   its handle, and the new rank is said by a live region (`describe`).
-// The list (an <ol>) takes `attach` (a callback ref: the pointer and the keys are listened on it); its rows are its direct children holding a handle (other children — a panel opened
+// The list (an <ol>, or a Stack as ol) takes `attach` (a callback ref: the pointer and the keys are listened on it); its rows are its direct children holding a handle (other children — a panel opened
 // under a row — are ignored: `onGrab` closes them before a drag measures anything); each row has `handleProps(i)` on its
 // handle. The list is not reordered here: `onMove(from, to)` is told, and the owner reorders its data (rows with a
 // stable `key`, so a row keeps its field, its picture, its focus).
@@ -73,7 +73,7 @@ export const moved = (n: number, from: number, to: number) =>
   );
 
 export function useSortable({ count, onMove, describe, onGrab }: SortableOptions) {
-  const [list, setList] = useState<HTMLOListElement | null>(null), // a callback ref: the list's element
+  const [list, setList] = useState<HTMLElement | null>(null), // a callback ref: the list's element
     [said, setSaid] = useState<{ text: string; focus: number } | null>(null);
   const move = useEffectEvent(onMove),
     say = useEffectEvent((to: number) => describe(to, count)),

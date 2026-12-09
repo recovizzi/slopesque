@@ -89,6 +89,17 @@ describe("the library's guardrails measured", () => {
     expect(Object.keys(m.lists.RAW_DROP)).toEqual(['features/x/X.tsx']);
     expect(m.lists.RAW_DROP['features/x/X.tsx']['']).toHaveLength(2);
   });
+  it('finds a list whose marks are taken off by hand, outside design/ and the kit', () => {
+    const m = measure({
+      ...DESIGN,
+      'features/x/x.css':
+        '.a { list-style: none; margin: 0 }\n.b, .c { list-style-type: none }\n.d { list-style: disc }',
+      'design/composites/list.css': '.list { list-style: none }',
+      'app/kit/kit.css': '.k { list-style: none }',
+    });
+    expect(Object.keys(m.lists.RAW_LIST)).toEqual(['features/x/x.css']);
+    expect(Object.keys(m.lists.RAW_LIST['features/x/x.css'])).toEqual(['.a', '.b, .c']);
+  });
   it('finds a class styled only by another feature', () => {
     const m = measure({
       ...DESIGN,

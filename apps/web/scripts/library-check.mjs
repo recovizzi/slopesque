@@ -31,6 +31,10 @@ const LISTS = {
     '{ file: why }',
   ],
   RAW_DROP: ['a dropped file read by hand: take it with useFileDrop (design/), or DropZone', '{ file: why }'],
+  RAW_LIST: [
+    'a list whose marks are taken off by hand (`list-style: none`): draw it with a Stack (`as="ul"`, its gap, `dir`, `wrap`) or a List of design/, its place in your own class',
+    '{ stylesheet: { selector: why } }',
+  ],
   RAW_SCROLL: [
     'a zone that scrolls by itself (overflow: auto | scroll): make it a ScrollArea of design/ (className: its place, viewClassName: its layout)',
     "{ file: { selector or 'style written': why } }",

@@ -5,7 +5,7 @@
 // unfolded the time of a renaming or of a layer's « ⋯ ». Narrow or low, the panel is a pill « Calques 7/10 » that
 // opens it as a drawer (its own « Fermer »; Échap or a click outside close the « ⋯ » first, then the drawer).
 import { useRef, type ReactNode } from 'react';
-import { Button, Glass, Icon, IconButton, ScrollArea, cls, useDismiss, useSortable } from '../../../../design';
+import { Button, Glass, Icon, IconButton, ScrollArea, Stack, cls, useDismiss, useSortable } from '../../../../design';
 import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { moveTo } from './actions';
 import { LayerMenu } from './LayerMenu';
@@ -69,11 +69,11 @@ function Panel({ onClose, fold }: { onClose: (() => void) | null; fold: ReactNod
     <Glass className="draw-layers" role="region" aria-label="Calques">
       <Head onClose={onClose} fold={fold} />
       <ScrollArea className="draw-layers-scroll" measureOn={n}>
-        <ol className="draw-layers-list" ref={attach}>
+        <Stack as="ol" gap={1} className="draw-layers-list" ref={attach}>
           {rows.map((l, i) => (
             <LayerRow key={l.id} layer={l} handle={handleProps(i)} />
           ))}
-        </ol>
+        </Stack>
         {live}
       </ScrollArea>
     </Glass>

@@ -506,7 +506,7 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   mais qu'une pièce utilisée rend, `<Counter` dans `IconButton`, compte comme utilisée), ni `confirm(`, ni `alert(`, ni `prompt(` (`NATIVE_DIALOGS`), `as CSSProperties` seulement dans
   `design/` (`STYLE_CASTS`), aucun bloc de 4 déclarations ou plus répété d'une feuille à l'autre
   (`DUPLICATE_BLOCKS`), aucune zone qui défile seule — `overflow: auto | scroll` hors de la `ScrollArea`
-  (`RAW_SCROLL`, `scripts/raw-scrolls.mjs`), aucun fichier déposé lu à la main — `dataTransfer.files` : `useFileDrop` (`RAW_DROP`), l'option « réduire les animations » lue par `lib/motion.ts` seul, aucun import d'un fichier de `design/` hors de `design/index.ts` (le kit seul
+  (`RAW_SCROLL`, `scripts/raw-scrolls.mjs`), aucun fichier déposé lu à la main — `dataTransfer.files` : `useFileDrop` (`RAW_DROP`), aucune liste dont une feuille ôte les puces à la main — `list-style: none` : `Stack as="ul"` ou `List` (`RAW_LIST`), l'option « réduire les animations » lue par `lib/motion.ts` seul, aucun import d'un fichier de `design/` hors de `design/index.ts` (le kit seul
   lit le dedans), les exports de `design/index.ts` rangés par couche puis par chemin. Les scripts lisent le source par
   `scripts/source-scan.mjs` et ont chacun leur test (`scripts/*.test.mjs`). Chaque écart fait échouer `pnpm check`, sauf une exception nommée.
 - **Ajouter une exception justifiée** : dans `scripts/source-allowlist.mjs`, sous la liste qui la signale, l'écart
