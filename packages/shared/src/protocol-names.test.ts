@@ -270,7 +270,7 @@ describe('the wire names (update-wire-names)', () => {
     ];
     expect(cases.map(([name, number]) => fieldProblem(name, number))).toEqual([
       'abbreviation « pics » (2.5)',
-      null, // a word of the language, renamed for its meaning (A4-102): no rule can tell it
+      null, // a word of the language, renamed for its meaning: no rule can tell it
       'a boolean without is/has (2.6)',
       'camelCase (2.5)',
       'abbreviation or bare word « of » (2.5)',

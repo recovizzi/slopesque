@@ -1,4 +1,4 @@
-// The holes closed by the security review of 2026-11-20 (SECURITE.md), so they stay closed.
+// The holes closed by the security review (SECURITE.md), so they stay closed.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Socket } from 'socket.io-client';
 import type { RoomState } from '@slopesque/shared';
