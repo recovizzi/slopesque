@@ -71,7 +71,7 @@ interface CoincheSeatProps extends Seated, SeatLate {
 /** Another player's pill: drawn again only when something of his changes. */
 const CoincheSeat = memo(function CoincheSeat(props: CoincheSeatProps) {
   const { id, side, word, partner, watching, turn, viewed, said, taker, belote, tricks, last } = props;
-  const { lateSecs, lateVote, onKick, name, color, hue, bot, photo } = props;
+  const { lateSecs, lateVote, onKick, name, color, hue, bot, photo, user } = props;
   const role = (
     <>
       {said ? <Word w={said} /> : taker && <TableBadge kind="president">Preneur</TableBadge>}
@@ -82,9 +82,10 @@ const CoincheSeat = memo(function CoincheSeat(props: CoincheSeatProps) {
   const sub = said || taker || belote > 0 ? role : (partner || watching) && <TeamBadge side={side}>{word}</TeamBadge>;
   return (
     <SeatPill
-      p={{ name, color, hue, bot, photo }}
+      p={{ name, color, hue, bot, photo, user }}
       className={cls('co-seat', `co-${side}`, turn && 'is-turn', viewed && 'is-viewed')}
       data-seat={id}
+      data-fx-seat={user ?? undefined}
       title={`${name} · ${word}`}
       sub={sub}
       side={<TrickPile seat={id} count={tricks} last={last} />}

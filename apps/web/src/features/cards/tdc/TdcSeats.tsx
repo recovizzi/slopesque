@@ -73,6 +73,7 @@ const TdcSeat = memo(function TdcSeat({
       p={p}
       className={cls(turn && 'is-turn', passed && 'has-passed', out && 'is-out')}
       data-seat={id}
+      data-fx-seat={p.user ?? undefined}
       sub={
         (role || state) && (
           <>

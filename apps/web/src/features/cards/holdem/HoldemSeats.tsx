@@ -56,14 +56,15 @@ interface HoldemSeatProps extends Seated, SeatLook, SeatLate {
 /** Another player's place: drawn again only when something of his changes. */
 const HoldemSeat = memo(function HoldemSeat(props: HoldemSeatProps) {
   const { id, crown, lateSecs, lateVote, onKick, out, folded, won, place, turn, bank, dealer, blind, holes } = props;
-  const { hand, actKind, actLabel, bet, name, color, hue, bot, photo } = props;
+  const { hand, actKind, actLabel, bet, name, color, hue, bot, photo, user } = props;
   return (
     <li className="hd-place">
       <SeatPill
         as="div"
-        p={{ name, color, hue, bot, photo }}
+        p={{ name, color, hue, bot, photo, user }}
         className={cls('hd-seat', turn && 'is-turn', (folded || out) && 'is-out', won > 0 && 'is-winner')}
         data-seat={id}
+        data-fx-seat={user ?? undefined}
         mark={crown && <BankCrown />}
         sub={
           out ? (

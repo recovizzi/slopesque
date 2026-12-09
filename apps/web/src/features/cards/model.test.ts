@@ -47,13 +47,14 @@ describe('seatWho', () => {
       color: 'hsl(222 58% 50%)',
       bot: false,
       photo: 'https://x/léa.png',
+      user: 'u1',
     });
   });
   test('a player who left: his name and colour, a robot plays, no photo', () => {
-    expect(who('s2')).toEqual({ name: 'Hugo', hue: 12, color: 'hsl(12 58% 50%)', bot: true, photo: null });
+    expect(who('s2')).toEqual({ name: 'Hugo', hue: 12, color: 'hsl(12 58% 50%)', bot: true, photo: null, user: null });
   });
   test('a robot from the start: its name, the grey', () => {
-    expect(who('s3')).toEqual({ name: 'Biscotte', hue: null, color: ROBOT_COLOR, bot: true, photo: null });
+    expect(who('s3')).toEqual({ name: 'Biscotte', hue: null, color: ROBOT_COLOR, bot: true, photo: null, user: null });
   });
   test('an unknown seat', () => expect(who('zz').name).toBe('?'));
   test("someone else's view: Léa by her name", () => expect(seatWho(seats, members, 'u2')('s1').name).toBe('Léa'));
@@ -108,7 +109,7 @@ describe('the watcher’s button names the seat the server gives (fix-seating-or
     freedAt,
   });
   const taken: CardSeatView = { id: 's0', player: 'u9', scorer: 'u9', bot: 'Pépin', holder: 'u9', freedAt: null };
-  const who = (id: string) => ({ name: id, color: ROBOT_COLOR, hue: null, bot: true, photo: null });
+  const who = (id: string) => ({ name: id, color: ROBOT_COLOR, hue: null, bot: true, photo: null, user: null });
   test.each([
     ['a seat never held first', [taken, free('s1', 'a', 30), free('s2', 'b', null)], 'u1', 'Prendre la place de s2'],
     [
