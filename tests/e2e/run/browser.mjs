@@ -240,10 +240,14 @@ export async function browser({ A, a, b }) {
   await scheme(b, 'dark');
   await siteLoaded(b, `${SITES.ok}/`); // a frame's load moves the focus a moment (headless): not during the check
   await cardB.getByRole('button', { name: 'Fermer', exact: true }).click();
+  // the card leaves, the frame grows back and the focus moves to Partager over a few frames: wait for all three
   check(
-    (await cardB.count()) === 0 &&
-      Math.abs((await heights()).frame - (await heights()).stage) < 1 &&
-      (await shareB.evaluate(e => e === document.activeElement)),
+    await until(
+      async () =>
+        (await cardB.count()) === 0 &&
+        Math.abs((await heights()).frame - (await heights()).stage) < 1 &&
+        (await shareB.evaluate(e => e === document.activeElement)),
+    ),
     'browser without tracking: « Fermer » hides the card, the frame has its full height, the focus on Partager',
   );
   await shot(b.page, '45i-browser-card-closed');

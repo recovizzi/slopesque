@@ -2,7 +2,17 @@
 // design.md § 13: 800 × 800, 150 frames of 100 ms, three evolving layers — a shape, a text « Compteur », a vector
 // that bends — and a live composition three levels deep, each level an evolving layer and an ink layer) and the
 // screenshots' (a night sky with a star in a composition, nested compositions).
-import { emptyDocument, makeComp, makeInk, makeShape, makeText, makeVector, newId, poseOf } from '@slopesque/draw';
+import {
+  emptyDocument,
+  makeComp,
+  makeInk,
+  makeShape,
+  makeText,
+  makeVector,
+  newId,
+  poseOf,
+  FULL_PROFILE,
+} from '@slopesque/draw';
 
 const timeline = (n, ms = 100) => ({ frames: Array.from({ length: n }, () => ({ id: newId(), ms })) });
 
@@ -41,7 +51,7 @@ function polygon(n, r, fill, bend = 0) {
 
 /** The benchmark's document. */
 export function benchDocument({ side = 800, frames = 150, depth = 3 } = {}) {
-  const doc = { ...emptyDocument({ format: 'square', background: '#f4ecdcff', animated: false }) };
+  const doc = { ...emptyDocument({ format: 'square', background: '#f4ecdcff', animated: false }, FULL_PROFILE) };
   doc.canvas = { ...doc.canvas, width: side, height: side };
   doc.timeline = timeline(frames);
   const f = doc.timeline.frames;

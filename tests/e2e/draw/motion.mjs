@@ -118,6 +118,12 @@ async function roundTrip(p, app, banner) {
   );
   // the thumbnails carry their number and delay (a few dozen px differ): a loose bound against a real move
   const thumbs = strip(app).locator('.draw-frame img');
+  // under load the strip renders its thumbnails late: wait for all 18, each decoded, before grabbing the last one
+  await until(
+    async () =>
+      (await thumbs.count()) === 18 &&
+      (await thumbs.evaluateAll(imgs => imgs.every(i => i.complete && i.naturalWidth > 0))),
+  );
   const [second, mid, last] = [
     await thumb(p, thumbs.nth(1)),
     await thumb(p, thumbs.nth(9)),
