@@ -153,7 +153,7 @@ d'elle-même après une semaine sans premier plan) MUST effacer cette mémoire, 
 
 Les **signets** (le plus récent en tête, 50 au plus) MUST au contraire être gardés sur l'appareil **indépendamment de la
 mémoire de l'application**, par serveur et par compte : ni la fermeture manuelle ni la fermeture automatique ne les
-efface. Les signets déjà présents dans la mémoire de l'application MUST être repris une fois dans cette conservation.
+efface.
 
 #### Scenario: Panneau rouvert
 - **WHEN** Léa ferme le panneau pendant qu'un site est ouvert dans le Navigateur, puis le rouvre

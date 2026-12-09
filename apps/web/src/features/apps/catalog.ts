@@ -16,7 +16,8 @@ interface AppInfo {
   icon: IconName;
   /** Its colour's hue (hueColor: the players' formula). */
   hue: number;
-  /** `soon`: shown in the launcher, « Bientôt », never opened. */
+  /** `soon`: an app announced and prepared before it exists: it answers its command and stands in the menus that list
+   *  apps, marked « Bientôt », but is never opened (except in a development build that asks for it: trySoon). */
   status: 'ready' | 'soon';
   /** `device`: one memory for every room; `room`: one per room (an app with server data). */
   memory: 'device' | 'room';

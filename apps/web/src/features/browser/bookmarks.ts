@@ -1,10 +1,8 @@
 // The Navigateur's bookmarks (openspec: add-browser-app, « Mémoire du Navigateur »): kept on the device per server and
 // account, apart from the app's memory — closing the app, by hand or after a week without foreground, frees that memory
-// but never them. Those still in the app's memory (an earlier version) are moved once.
+// but never them.
 import { useSyncExternalStore } from 'react';
-import { memoryKey, readMemory } from '../../lib/app-memory';
 import { useAppsScope } from '../apps/api';
-import { APP } from './memory';
 
 export const MAX_BOOKMARKS = 50;
 /** The storage key's start: `slp-bookmarks:<scope>`, a list of addresses. */
@@ -30,26 +28,10 @@ function save(scope: string, list: readonly string[]) {
   }
 }
 
-/** Whether bookmarks were ever kept apart for `scope` (the one-time move from the app's memory is done). */
-function kept(scope: string) {
-  try {
-    return localStorage.getItem(KEY + scope) !== null;
-  } catch {
-    return true; // storage refused: nothing to move
-  }
-}
-
 function read(scope: string): readonly string[] {
   let list = cache.get(scope);
   if (!list) {
     list = load(scope);
-    if (scope && !kept(scope)) {
-      const old = readMemory(memoryKey(scope, APP, null, 'bookmarks')); // moved once
-      if (Array.isArray(old)) {
-        list = old.filter((x): x is string => typeof x === 'string').slice(0, MAX_BOOKMARKS);
-        save(scope, list);
-      }
-    }
     cache.set(scope, list);
   }
   return list;

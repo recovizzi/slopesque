@@ -2,8 +2,9 @@
 // the chat opened on a vote that starts outside the Chat activity, the chat's unread count on the drawer's button, the
 // last message seen for the extension icon's badge; and the server's time, for every feature.
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
-import { useNow } from '../design';
-import { setPickerTheme } from '../features/pickers/emoji/picker';
+import { useNow, useMedia } from '../design';
+import { setPickerCustom, setPickerTheme } from '../features/pickers/emoji/picker';
+import { loadCodes } from '../lib/emoji';
 import { roomCall } from '../features/apps/room-info';
 import { openVote } from '../lib/message-data';
 import type { Device } from '../lib/device';
@@ -11,6 +12,7 @@ import { closePanel } from '../lib/ext';
 import { markIconSeen } from '../lib/icon-seen';
 import { away, onAway } from '../lib/panel-shown';
 import { lastMessageId, NO_BADGE, unreadBadge, unreadTally } from '../lib/unread';
+import { useCustomEmoji } from './session';
 import { useStore } from './store';
 
 /** The server's time − this device's (ms), measured at the handshake: for a piece that keeps its own time (a
@@ -23,13 +25,25 @@ export function useServerNow(every = 1000, on = true) {
   return useNow(every, on) + useClockSkew();
 }
 
-/** The device's theme: the page's, and the emoji picker's (a web component, which reads its own class). */
+/** The device's theme: the page's, and the emoji picker's (a web component, which reads its own class). « System »
+ *  follows the system's light or dark mode as it changes. */
 export function useTheme(theme: Device['theme']) {
-  const dark = theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const systemDark = useMedia('(prefers-color-scheme: dark)');
+  const dark = theme === 'dark' || (theme === 'auto' && systemDark);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     setPickerTheme(dark);
   }, [theme, dark]);
+}
+
+/** The emoji of the room, ready for every picker (the chat's field, the documents, the proposals, the polls) once the
+ *  room is entered, whichever piece is shown: the codes of the standard emoji (fetched once) and the room's custom ones. */
+export function useRoomEmojiReady(inRoom: boolean) {
+  const custom = useCustomEmoji();
+  useEffect(() => {
+    if (inRoom) void loadCodes();
+  }, [inRoom]);
+  useEffect(() => setPickerCustom(custom), [custom]);
 }
 
 /** The classes on <body>: the activity (its stage), a personal app shown, the apps' launcher open, the drawers open, a

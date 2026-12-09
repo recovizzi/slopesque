@@ -77,6 +77,17 @@ une autre est affichée, et garder leur état. Rien de ce mode n'est montré aux
 - **WHEN** Léa prépare un sondage dans l'application pendant qu'Hugo joue au Demi-disque, puis clique sur Salon
 - **THEN** la scène montre le Demi-disque à jour ; en rouvrant le Sondage, son brouillon est là
 
+### Requirement: Une application qui plante n'emporte pas le panneau
+Si une application affichée lève une erreur en se dessinant, sa place sur la scène SHALL montrer le message
+« Cette application a planté. » avec deux boutons : « Réessayer » (elle se redessine) et « Fermer » (la confirmation de
+fermeture ci-dessus). Le salon, le chat, l'activité du salon et les autres applications ouvertes MUST continuer de
+fonctionner, intacts. L'erreur MUST être écrite dans la console du panneau.
+
+#### Scenario: Une application plante
+- **WHEN** Léa a deux applications ouvertes et l'une lève une erreur en se dessinant
+- **THEN** sa place montre « Cette application a planté. » ; le chat, le salon et l'autre application restent là et
+  répondent
+
 ### Requirement: Fermer une application
 La ✕ d'une bulle SHALL ouvrir une confirmation (`ConfirmDialog`, rouge) « Fermer « <nom> » ? » avec l'icône de
 l'application et ce qui sera perdu (« Ce qu'elle garde (brouillon, réglages) sera perdu. ») ; « Fermer » MUST la

@@ -11,6 +11,7 @@ import { newCode } from '@slopesque/engines';
 import {
   useBodyClasses,
   useIconSeen,
+  useRoomEmojiReady,
   useRoomCall,
   useShellEscape,
   useTheme,
@@ -53,6 +54,7 @@ export function App() {
   const [codeModal, setCodeModal] = useState<{ first: boolean; start: CodeMode | null } | null>(null);
   const [welcomeCode] = useState(() => newCode()); // drawn at the first launch; kept only after « Continuer »
   useTheme(device.theme);
+  useRoomEmojiReady(inRoom);
 
   const first = !device.code;
   const blocked = first || !!fatal || roomStatus !== 'ok' || !inRoom || !accountId;

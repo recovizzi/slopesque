@@ -530,6 +530,11 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   `catalog.ts` (`AppId`, `appOf`), `guards.ts` et `testing.ts` ; une fonctionnalité n'importe pas le reste (le contrôle
   13 de `check-source.mjs`, `scripts/apps-boundaries.mjs` ; exceptions nommées : `APPS_INNER`). Une application déclare
   ses mémoires une fois, dans son `memory.ts` (`appSlot(app, clé, défaut, garde)` : une valeur invalide revient au défaut).
+  Une application plantée (une erreur au rendu) est contenue par `AppBoundary` : « Cette application a planté. », le
+  reste du panneau continue. **« Bientôt »** : le mécanisme (`status: 'soon'` du catalogue, `trySoon`, `SoonApp`) sert à
+  annoncer et préparer une application ou une activité à venir sans la rendre disponible : elle répond à sa commande et
+  figure dans les menus qui lui correspondent, marquée « Bientôt », mais ne s'ouvre pas (en développement seulement,
+  l'appareil peut l'ouvrir comme une coquille vide).
 - **La table de cartes** (`features/cards/`) : hors d'elle et de `app/`, une fonctionnalité (Paquets de cartes) n'en
   importe que les faces, `features/cards/faces` (`PlayingCard`, `CardBack`, `BackFace`, `TrumpCard` et ses formes,
   `ArtImage`, `SeatPill`, `ROBOT_COLOR` ; le contrôle 15 de `check-source.mjs`, `scripts/cards-boundaries.mjs`).
