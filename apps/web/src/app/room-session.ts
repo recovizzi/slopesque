@@ -1,5 +1,6 @@
 // The room I'm in, as the connection (net.ts) keeps it: entering it (and again after a reconnection or a gap), and
 // the chat kept on this device for the next opening.
+import { ROOM_UNKNOWN } from '@slopesque/shared';
 import { useStore } from './store';
 import { request } from './request';
 import { loadChat, mergeChat, saveChat } from '../lib/chat-cache';
@@ -32,7 +33,7 @@ export async function join(key: string, again = false) {
   const pending = useStore.getState().account?.rooms.find(x => x.key === key)?.pending;
   useStore
     .getState()
-    .set({ room: null, roomStatus: r.error === 'unknown' ? (pending ? 'pending' : 'unknown') : 'offline' });
+    .set({ room: null, roomStatus: r.error === ROOM_UNKNOWN ? (pending ? 'pending' : 'unknown') : 'offline' });
 }
 
 /** The room's chat kept on this device (a second after it changed): the next opening only asks for what follows. The

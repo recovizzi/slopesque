@@ -1,14 +1,12 @@
 // The server refused my code (unknown, replaced), too many tries, or this version of the extension — older than the
 // server accepts, or newer than the server speaks (openspec: update-protocol-v2, decision 7): its page instead of the
 // room, and the way out. The connection is closed on such a refusal: none of these pages retries on its own.
-import { behindSide, PROTOCOL_VERSION, type ServerVersions } from '@slopesque/shared';
+import { behindSide, PROTOCOL_VERSION, RELEASES_URL, type ServerVersions } from '@slopesque/shared';
 import { connect } from '../net';
 import { useStore } from '../store';
 import { EXT_VERSION } from '../version';
 import { Button, PageCard, LinkButton, Note } from '../../design';
 import type { CodeMode } from '../../features/account/model';
-
-const RELEASES = 'https://github.com/recovizzi/slopesque/releases/latest';
 
 /** This extension speaks a newer protocol than the server: the server must be updated, not the extension. */
 function ServerBehind({ versions }: { versions: ServerVersions }) {
@@ -43,7 +41,7 @@ export function FatalPage({ onCode }: { onCode: (m: CodeMode) => void }) {
           Cette version de l'extension ({EXT_VERSION}) n'est plus prise en charge par le serveur
           {versions ? ` : il demande la ${versions.minExtension} ou plus récente` : ''}.
         </p>
-        <LinkButton size="big" href={versions?.downloadUrl ?? RELEASES} external>
+        <LinkButton size="big" href={versions?.downloadUrl ?? RELEASES_URL} external>
           Télécharger la dernière version
         </LinkButton>
         <Note className="outdated-note">

@@ -1,4 +1,4 @@
-// The pure parts of a chat message: its view, and what a reply quotes (a chat poll's data: poll-view.ts).
+// The pure parts of a chat message: its view, and what a reply quotes (the data a kind shows by reader: kind-views.ts).
 import { youtubeId } from '@slopesque/engines';
 import {
   docTitle,
@@ -16,7 +16,7 @@ import {
   YOUTUBE_ID,
 } from '@slopesque/shared';
 import type { MessageData, messages } from '../db/schema.js';
-import { chatPollView, storedPoll } from './poll-view.js';
+import type { Reader } from './kind-views.js';
 
 export type Row = typeof messages.$inferSelect;
 /** What a credit line keeps (the interface reads it from the message's data). */
@@ -87,12 +87,14 @@ const SHARED_DATA = [
 ] as const;
 
 /** What a message's `data` shows in its view, field by field: the fields of its kind, never the link preview (a view
- *  of its own), a poll's answers as `me` may see them, a document read again by the schema with its pictures. */
-function dataView(m: Row, doc: RichDoc | null, me: string | null, pictures?: Record<string, DocPicture | null>) {
+ *  of its own), what its kind shows its reader (a poll's answers as he may see them: `reader.kinds`), a document read
+ *  again by the schema with its pictures. */
+function dataView(m: Row, doc: RichDoc | null, reader: Reader, pictures?: Record<string, DocPicture | null>) {
   const kept: MessageData = m.data ?? {};
   const data: Record<string, unknown> = {};
   for (const key of SHARED_DATA) if (kept[key] !== undefined) data[key] = kept[key];
-  if (m.kind === 'poll' && kept.chatPoll) data.chatPoll = chatPollView(storedPoll(kept.chatPoll), me);
+  const own = reader.kinds.get(m.kind);
+  if (own) Object.assign(data, own(kept, reader.me));
   if (doc) {
     data.doc = doc; // read again: a kept document gets the attributes added since
     data.pictures = pictures ?? {};
@@ -108,19 +110,19 @@ export const docParticipants = (author: string | null, frozen: readonly string[]
   ...new Set(author ? [author, ...frozen] : frozen),
 ];
 
-/** A message as everyone sees it: its reactions, the quote it answers, its picture (`pic`: our stored one, when found);
- *  a document, its shown title as its text and its pictures (`pictures`, view-batch.ts) in its data. */
+/** A message as its reader sees it: its reactions, the quote it answers, its picture (`pic`: our stored one, when
+ *  found); a document, its shown title as its text and its pictures (`pictures`, view-batch.ts) in its data. */
 export function messageView(
   m: Row,
   reactions: Record<string, string[]>,
   reply: Quote | null,
   pic: StoredPic | undefined,
-  me: string | null,
+  reader: Reader,
   pictures?: Record<string, DocPicture | null>,
 ): MessageView {
   const { preview } = m.data ?? {};
   const doc = docOf(m);
-  const data = dataView(m, doc, me, pictures);
+  const data = dataView(m, doc, reader, pictures);
   // a link's preview older than a week: its text stays, its picture (deleted after a week) no longer shown
   const old = Date.now() - m.createdAt.getTime() > RETENTION.linkPreviews;
   // the data the store writes for each kind (MessageDataOf), which the row's jsonb column does not tell the compiler

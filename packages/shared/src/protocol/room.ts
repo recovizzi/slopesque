@@ -11,6 +11,10 @@ import { literals, roomKey, rowId, same, uuid } from './common.js';
 import { DISK_MODE_NAMES, DISK_MODES, type DiskMode, type DiskView } from './disk.js';
 import type { WheelView } from './wheel.js';
 
+/** The refusal of `room:join` (and the answer of `room:check`) for a key no room has: a code the panel compares
+ *  (« salon inconnu », or pending when it is a room it asked for), never a sentence shown to a player. */
+export const ROOM_UNKNOWN = 'unknown';
+
 // ------------------------------------------------------------------ data sent to the client
 export interface AccountView {
   id: string;

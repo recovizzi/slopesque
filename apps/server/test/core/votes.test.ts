@@ -7,18 +7,19 @@ import { MessageStore } from '../../src/messages/message-store.service.js';
 import { RoomEvents } from '../../src/rooms/room-events.js';
 import { RoomRegistry } from '../../src/rooms/room-registry.js';
 import type { RoomRt } from '../../src/rooms/room-rt.js';
-import { Votes } from '../../src/rooms/votes.service.js';
+import { VOTE_CANCELLED, Votes } from '../../src/rooms/votes.service.js';
 import { playing } from './fixtures.js';
 
 async function setup(connected: string[]) {
   const order: string[] = [];
   const chat = {
     sendVote: vi.fn(async (_room: string, _by: string, _vote: Vote) => ({ id: 7, message: { id: 7 } })),
-    updateVote: vi.fn(async (_id: number, vote: Vote) => {
+    updateVote: vi.fn(async (_id: number, vote: Vote): Promise<{ id: number; vote: Vote } | null> => {
       order.push(`save:${vote.result ?? 'open'}`);
       return { id: 7, vote };
     }),
-    cancelOpenVotes: vi.fn(async () => {}),
+    cancelOpenVotes: vi.fn(async (): Promise<string[]> => []),
+    send: vi.fn(async (_o: { roomId: string; authorId: string | null; text: string; kind: string }) => ({})),
   };
   const emitted: { type: string }[] = [];
   const rooms = {
@@ -87,6 +88,17 @@ describe('Votes', () => {
     await expect(votes.cast(rt, 'b', 8, true)).rejects.toThrow('Ce vote est terminé.');
   });
 
+  it('a vote whose message is gone: nothing sent, still decided', async () => {
+    const { votes, chat, emitted, outcome } = await setup(['a', 'b']);
+    const rt = playing();
+    await votes.launch(rt, ask);
+    chat.updateVote.mockResolvedValue(null);
+    await votes.cast(rt, 'b', 7, true);
+    expect(emitted.map(e => e.type)).toEqual(['message-added']);
+    expect(rt.vote).toBeNull();
+    expect(outcome).toHaveBeenCalledOnce();
+  });
+
   it('alone: decided at once', async () => {
     const { votes, outcome } = await setup(['a']);
     const rt = playing();
@@ -108,10 +120,15 @@ describe('Votes', () => {
     expect(outcome).not.toHaveBeenCalled();
   });
 
-  it('cancelOpen at start, and the clocks stopped at shutdown', async () => {
+  it('cancelOpen at start, said in the room of each vote cancelled; the clocks stopped at shutdown', async () => {
     const { votes, chat, rooms } = await setup(['a', 'b']);
+    chat.cancelOpenVotes.mockResolvedValueOnce(['r1', 'r2']);
     await votes.onModuleInit();
     expect(chat.cancelOpenVotes).toHaveBeenCalledOnce();
+    expect(chat.send.mock.calls.map(([o]) => o)).toEqual(
+      ['r1', 'r2'].map(roomId => ({ roomId, authorId: null, text: VOTE_CANCELLED, kind: 'system' })),
+    );
+    expect(VOTE_CANCELLED).toBe('Le serveur a redémarré : vote annulé.');
     const rt = playing();
     await votes.launch(rt, ask);
     rooms.all = () => [rt];

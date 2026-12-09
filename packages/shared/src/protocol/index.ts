@@ -40,6 +40,7 @@ export {
   cardsChoice,
   choiceLabel,
   resolveChoice,
+  ROOM_UNKNOWN,
   sameChoice,
 } from './room.js';
 export { unreadQuerySchema } from './unread.js';

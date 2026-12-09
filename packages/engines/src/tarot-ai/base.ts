@@ -5,7 +5,7 @@ import { halfPoints, type TCard } from '../tarot.js';
 export type { Level, Rng } from '../ai-levels.js';
 export type { Suit };
 export type Color = Suit | 'T'; // a suit, or the trumps
-export const SUITS: Suit[] = ['S', 'H', 'C', 'D'];
+export { SUITS } from '../tarot/cards.js'; // the Tarot pack's order
 export const color = (c: TCard): Color | null => (c.kind === 'trump' ? 'T' : c.kind === 'suit' ? (c.s as Suit) : null);
 export const isPetit = (c: TCard) => c.kind === 'trump' && c.r === 1;
 export const is21 = (c: TCard) => c.kind === 'trump' && c.r === 21;

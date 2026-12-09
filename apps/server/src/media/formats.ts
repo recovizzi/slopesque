@@ -5,6 +5,11 @@
 import { USAGE_LIMITS } from '@slopesque/shared/usage-limits';
 
 export type Usage = 'emoji' | 'sticker' | 'photo' | 'chat' | 'poll' | 'card' | 'preview' | 'proposal';
+/** In the chat's bucket, 7 days after their last sending: the sweep deletes them then, whatever shows them. */
+export const EXPIRING: readonly Usage[] = ['chat', 'preview'];
+/** Kept by the sweep while their expiry is ahead, even when nothing shows them: a poll's while its poll lasts, a card's
+ *  freed (a deal keeps it), a proposition's draft image. */
+export const HELD_TO_EXPIRY: readonly Usage[] = ['poll', 'card', 'proposal'];
 export interface Target {
   side: number;
   square?: boolean;

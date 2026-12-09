@@ -5,7 +5,7 @@
 // retry on its own: the connection is closed, only « Réessayer » opens another one.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { PROTOCOL_VERSION } from '@slopesque/shared';
+import { PROTOCOL_VERSION, RELEASES_URL } from '@slopesque/shared';
 import { connect } from '../net';
 import { useStore } from '../store';
 import { FatalPage } from './FatalPage';
@@ -95,4 +95,12 @@ test('a server of a newer protocol, or an extension older than it accepts: « Me
   });
   page();
   expect(screen.getByRole('heading', { name: "Mets l'extension à jour" })).toBeTruthy();
+});
+
+test('an extension too old for a server that names no download address: the latest release', () => {
+  refuse({ reason: 'outdated' });
+  expect(useStore.getState().versions).toBeNull();
+  page();
+  expect(screen.getByRole('heading', { name: "Mets l'extension à jour" })).toBeTruthy();
+  expect(screen.getByRole('link', { name: /Télécharger la dernière version/ }).getAttribute('href')).toBe(RELEASES_URL);
 });

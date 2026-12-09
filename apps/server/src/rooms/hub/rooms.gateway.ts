@@ -1,6 +1,7 @@
 // The rooms' intents (openspec: game-session, chat-activity): check a key, join, leave; the host, /hote, /activity,
 // the votes of the chat, /credit-social, « Réinitialiser la partie ».
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
+import { ROOM_UNKNOWN } from '@slopesque/shared';
 import type { AppSocket } from '../../realtime/socket-types.js';
 import { IntentRunner } from '../../realtime/intent-runner.js';
 import { ActivitySwitch } from '../activity-switch.service.js';
@@ -30,7 +31,7 @@ export class RoomsGateway {
   check(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.run('room:check', b, async v => {
       await this.intents.limit(s, 'joins', SLOW_JOINS);
-      return (await this.store.byKey(v.key)) ? 'ok' : 'unknown';
+      return (await this.store.byKey(v.key)) ? 'ok' : ROOM_UNKNOWN;
     });
   }
 

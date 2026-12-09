@@ -1,8 +1,8 @@
 // The extension's sound (openspec add-sound-player, design.md decision 3): the messages between a frame's bridge
 // (apps/extension/src/media-bridge.js) and the panel, over a runtime.connect port. The panel validates every message
-// of a frame with `mediaFrameMessage` (bounded strings, closed states) and sends only `mediaCommand`.
+// of a frame with `mediaFrameMessage` (bounded strings, closed states) and sends only a `MediaCommand`.
 import { z } from 'zod';
-import { MEDIA_COMMANDS, MEDIA_LIMITS as L, MEDIA_STATES } from './media-wire.js';
+import { MEDIA_LIMITS as L, MEDIA_STATES, type MediaCommandName } from './media-wire.js';
 
 const link = z.object({
   name: z.string().max(L.name).nullable(),
@@ -19,9 +19,6 @@ export const mediaFrameMessage = z.object({
 });
 export type MediaFrameMessage = z.infer<typeof mediaFrameMessage>;
 
-/** The panel's: play or pause the frame's media, or the master gain (0 to 1) applied to it. */
-export const mediaCommand = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('command'), command: z.enum(MEDIA_COMMANDS) }),
-  z.object({ type: z.literal('gain'), gain: z.number().min(0).max(1) }),
-]);
-export type MediaCommand = z.infer<typeof mediaCommand>;
+/** The panel's: play or pause the frame's media, or the master gain (0 to 1) applied to it (the frame's bridge checks
+ *  what it gets: apps/extension/src/media-bridge.js). */
+export type MediaCommand = { type: 'command'; command: MediaCommandName } | { type: 'gain'; gain: number };

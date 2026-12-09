@@ -57,9 +57,11 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "PROPOSALS_PER_ROOM",
   "PROTOCOL_VERSION",
   "RATING_MAX",
+  "RELEASES_URL",
   "RESTORE_VOLUME",
   "RETENTION",
   "RICH_DOC_LIMITS",
+  "ROOM_UNKNOWN",
   "SCORE_NAMES",
   "SOUND_KEY",
   "SPECIAL_MENTIONS",
@@ -72,7 +74,6 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "TRUMP_CARDS",
   "UNREAD_CAP",
   "YOUTUBE_ID",
-  "YOUTUBE_SCRIPT_PATH",
   "YOUTUBE_VOLUME_PARAM",
   "activeIds",
   "activityChoice",
@@ -119,7 +120,6 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "linkAllowed",
   "literalsOf",
   "masterGain",
-  "mediaCommand",
   "mediaFrameMessage",
   "mentionTargets",
   "mentionsMe",
@@ -581,6 +581,7 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
   "PROPOSALS_PER_ROOM": 200,
   "PROTOCOL_VERSION": 2,
   "RATING_MAX": 10,
+  "RELEASES_URL": "https://github.com/recovizzi/slopesque/releases/latest",
   "RESTORE_VOLUME": 50,
   "RETENTION": {
     "chatImages": 604800000,
@@ -605,6 +606,7 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
     "title": 120,
     "warn": 9000,
   },
+  "ROOM_UNKNOWN": "unknown",
   "SCORE_NAMES": {
     "coinche": "de la Coinche",
     "disk": "du Demi-disque",
@@ -635,7 +637,6 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
   "TRUMP_CARDS": 22,
   "UNREAD_CAP": 10,
   "YOUTUBE_ID": /\\^\\[\\\\w-\\]\\{11\\}\\$/,
-  "YOUTUBE_SCRIPT_PATH": "/embed/youtube.js",
   "YOUTUBE_VOLUME_PARAM": "volume",
 }
 `;

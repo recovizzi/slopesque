@@ -3,6 +3,7 @@
 // library (app/kit); with ?draw-lab, in `pnpm dev` and the kit build only, the drawing editor alone (features/draw/lab).
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { RELEASES_URL } from '@slopesque/shared';
 import './app/styles';
 import './app/chat-lines';
 import { App } from './app/App';
@@ -14,7 +15,6 @@ import { keepChatOnDevice } from './app/room-session';
 import { useStore } from './app/store';
 import { LinkButton, Note } from './design';
 
-const RELEASES = 'https://github.com/recovizzi/slopesque/releases/latest';
 const root = document.getElementById('app')!;
 /** What a render that throws is logged with: the app's own boundary shows the failure (caught), the rest is uncaught. */
 const logging = {
@@ -51,7 +51,7 @@ if ((import.meta.env.DEV || import.meta.env.MODE === 'kit') && params.has('kit')
     <main className="install-card">
       <h1>Slopesque</h1>
       <p>Ce jeu se joue depuis l'extension de navigateur.</p>
-      <LinkButton size="big" href={RELEASES} external>
+      <LinkButton size="big" href={RELEASES_URL} external>
         Installer l'extension
       </LinkButton>
       <Note>Chrome, Edge, Brave et Firefox. Une fois installée, clique sur son icône dans la barre d'outils.</Note>

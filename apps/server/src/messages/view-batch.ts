@@ -8,6 +8,7 @@ import { docMedia, RETENTION, type DocPicture, type MessageView } from '@slopesq
 import type { Db } from '../db/db.module.js';
 import { media, messages, reactions, stickers } from '../db/schema.js';
 import type { MediaService } from '../media/media.service.js';
+import type { Reader } from './kind-views.js';
 import { reactionsOf } from './reactions.js';
 import { docOf, messageView, quote, type Row } from './message-views.js';
 
@@ -64,8 +65,8 @@ async function docPictures(db: Db, pics: MediaService, list: Row[]) {
   return out;
 }
 
-/** The messages as `me` sees them (his own answer to a chat poll); null: a view sent to everyone, never a poll's. */
-export async function viewsOf(db: Db, pics: MediaService, list: Row[], me: string | null): Promise<MessageView[]> {
+/** The messages as their reader sees them (his own answer to a chat poll). */
+export async function viewsOf(db: Db, pics: MediaService, list: Row[], reader: Reader): Promise<MessageView[]> {
   if (!list.length) return [];
   const ids = list.map(m => m.id);
   const reacts = await db.select().from(reactions).where(inArray(reactions.messageId, ids)).orderBy(reactions.at);
@@ -87,6 +88,6 @@ export async function viewsOf(db: Db, pics: MediaService, list: Row[], me: strin
     const r = reactionsOf(reacts.filter(x => x.messageId === m.id));
     const pic = m.mediaId ? stored.get(m.mediaId) : undefined,
       reply = m.replyTo === null ? null : quote(m.replyTo, byId.get(m.replyTo));
-    return messageView(m, r, reply, pic && pics.shown(pic), me, docs.get(m.id));
+    return messageView(m, r, reply, pic && pics.shown(pic), reader, docs.get(m.id));
   });
 }

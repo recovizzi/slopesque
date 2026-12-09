@@ -106,7 +106,7 @@ describe('a vote’s time', () => {
     const chat = {
       sendVote: async () => ({ id: 7, message: { id: 7 } }),
       updateVote: boom('the database is gone'),
-      cancelOpenVotes: async () => {},
+      cancelOpenVotes: async () => [],
     };
     const module = await Test.createTestingModule({
       providers: [
