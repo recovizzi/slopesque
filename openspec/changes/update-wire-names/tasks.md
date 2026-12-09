@@ -72,8 +72,8 @@
 
 ## 7. Phase B : la vérification
 
-- [ ] 7.1 [check] `pnpm check` (les tests de chaque paquet en nombre égal ou plus grand), `pnpm build`
-- [ ] 7.2 [check] Les huit suites e2e (`run`, `polls`, `proposals`, `cards`, `holdem`, `coinche`, `decks`, `draw`),
+- [x] 7.1 [check] `pnpm check` (les tests de chaque paquet en nombre égal ou plus grand), `pnpm build`
+- [x] 7.2 [check] Les huit suites e2e (`run`, `polls`, `proposals`, `cards`, `holdem`, `coinche`, `decks`, `draw`),
   les mêmes vérifications qu'à la référence (comparer les libellés `✓`, pas seulement leur nombre)
-- [ ] 7.3 [check] La migration sur une copie d'une base de développement remplie (sondages fermés, votes, palmarès,
+- [x] 7.3 [check] La migration sur une copie d'une base de développement remplie (sondages fermés, votes, palmarès,
   aperçus YouTube, salon aux Cartes) : le panneau montre les mêmes résultats avant et après
