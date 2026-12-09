@@ -247,6 +247,7 @@ la découverte de Nest (`DiscoveryService`) les liste en `onModuleInit` (`Activi
 sa passerelle (`@WebSocketGateway()` + `@SubscribeMessage` via `IntentRunner.inRoom`) et son module ; son domaine du
 protocole (`packages/shared/src/protocol/<nom>.ts` : vue, intentions, ajouté à `intents.ts` et `index.ts`, et sa clé
 dans `activityChoice`, son nom dans `ACTIVITY_NAMES`) ; une ligne d'import dans `activities/activities.module.ts`.
+Son interface : « Ajouter une activité (interface) » plus bas.
 
 **Ajouter un jeu de cartes** :
 
@@ -326,6 +327,7 @@ robots (minuteurs, coups refusés). Turbo lance `@slopesque/server#test` après 
 app/        la coque : App (état partagé de la coque), Header, LeftDrawer, Stage, hooks, store (zustand : actions
             nommées ; `set` reste à la coque et au lecteur), room-events.ts (`applyRoomEvent`, réducteur pur et exhaustif
             des évènements du salon), session.ts (sélecteurs atomiques du salon : `useInRoom`, `useRoomKey`…),
+            activity.ts (le contrat d'une activité, `ActivityDef`) et activities.ts (le registre `ACTIVITIES`),
             presence.ts (caché 30 s, déconnexion), site-access.ts, net.ts (Socket.IO : état complet puis événements
             numérotés ; socket.ts, request.ts, room-session.ts, upload.ts en sont les morceaux ; les GIF du serveur :
             `features/pickers/gifs/server-gifs.ts`, le code : `features/account/check.ts`), settings/ (onglets), pages/ (hors ligne, fatale,
@@ -394,7 +396,8 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             rend son image dans ViewerFrame, suivie en direct, avec son auteur, son heure, son texte et ses fenêtres) ;
             ImageViewer ne nomme aucune source ; ses sources sont chez leurs fonctionnalités : chat/pictures,
             proposals)
-            poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/)
+            poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/ ; game.ts : le contrat d'un jeu, games.ts :
+            le registre `CARD_UI`, steps.ts : les outils purs de leurs pas) — une activité : son entrée activity.tsx
             rooms/ (+ People, les joueurs du tiroir)  account/  palmares/  credit/  vote/  activity-picker/
             draw/ (Dessin, add-draw-app : editor/ — l'éditeur réutilisable, son contrat dans types.ts —, app/ —
             l'application : DrawApp, l'accueil et ses cartes, la fenêtre de création — format, « Animation », fond —,
@@ -531,7 +534,8 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   13 de `check-source.mjs`, `scripts/apps-boundaries.mjs` ; exceptions nommées : `APPS_INNER`). Une application déclare
   ses mémoires une fois, dans son `memory.ts` (`appSlot(app, clé, défaut, garde)` : une valeur invalide revient au défaut).
   Une application plantée (une erreur au rendu) est contenue par `AppBoundary` : « Cette application a planté. », le
-  reste du panneau continue. **« Bientôt »** : le mécanisme (`status: 'soon'` du catalogue, `trySoon`, `SoonApp`) sert à
+  reste du panneau continue. **« Bientôt »** : le mécanisme (`status: 'soon'` du catalogue, `trySoon`, `SoonApp` ; pour
+  une activité, `soon` de son `ActivityDef`, voir « Les registres de l'interface ») sert à
   annoncer et préparer une application ou une activité à venir sans la rendre disponible : elle répond à sa commande et
   figure dans les menus qui lui correspondent, marquée « Bientôt », mais ne s'ouvre pas (en développement seulement,
   l'appareil peut l'ouvrir comme une coquille vide).
@@ -590,12 +594,38 @@ Library sous `// @vitest-environment happy-dom`). Il sert aussitôt à une fonct
 kit (`pnpm --filter @slopesque/e2e kit`) montrent sa nouvelle section.
 
 **Ajouter une fonctionnalité** : `features/<nom>/` (composants, `<nom>.css`, `model.ts` + tests), la feuille
-ajoutée à `app/styles.ts`, la scène branchée dans `app/Stage.tsx`, ses réglages dans son dossier, branchés dans
-`app/settings/GameTab.tsx` (et lus par les autres joueurs dans `GameInfo.tsx`) ; pour une application, une ligne dans
-`apps/catalog.ts` et dans `apps/registry.ts`, ses mémoires dans son `memory.ts`.
+ajoutée à `app/styles.ts` ; une activité : voir plus bas ; pour une application, une ligne dans `apps/catalog.ts` et
+dans `apps/registry.ts`, ses mémoires dans son `memory.ts`.
 
-**Ajouter un jeu de cartes (interface)** : il n'y a pas encore de registre des jeux côté web ; voici, honnêtement, tout
-ce qu'il faut toucher.
+**Les registres de l'interface** (openspec `refactor-web-registries`) : comme le serveur trouve ses activités et ses
+jeux par `@RoomActivity()` et `@TableGame()`, l'interface les lit dans deux registres, et la coque ne les nomme pas.
+Une activité est un `ActivityDef` (`app/activity.ts`), déclaré dans son dossier (`features/<activité>/activity.tsx`)
+et listé une fois dans `app/activities.ts` (`ACTIVITIES`, une ligne par activité, dans l'ordre de la fenêtre) : sa
+scène (`Stage`, `null` pour le chat), son icône, son image et son aide dans la fenêtre des activités, ses noms pour
+`/activity`, ses formats (un choix complet chacun : les modes du Demi-disque, les jeux de cartes), son choix sans
+format (`alone`), et pour Partie son aide, son titre, les réglages de l'hôte (`Settings`) et les lignes lues par les
+autres (`rows`, `Info`). Un jeu de cartes est un `CardGameUi` (`features/cards/game.ts`, la moitié « interface » du
+`CardGame` du serveur), déclaré dans `features/cards/<jeu>/game.tsx` et listé dans `features/cards/games.ts`
+(`CARD_UI`, un type associé à la clé : `CARD_UI[k]` est le `CardGameUi<k>`) : sa table, tirée des props communes de la
+scène (`CardTableProps` : la vue de sa place, la table, la file, `act`…), ses règles, ses pas dans la file des vues
+(`GameSteps` : son état de file, ses vols, ses pauses et ses annonces ; son propre état de file déclaré par
+`declare module '../game' { interface CardGameQueues { <jeu>: … } }`, comme `CardGameViews`), ses mots (aide, ligne
+de la fenêtre, noms pour `/activity`, « la manche » ou « la donne », note sur les joueurs) et ses réglages
+(`GameSettings` ou `null`). `useCardsQueue.tsx`, `CardsStage.tsx`, `PreDeal.tsx` et `CardsSettings.tsx` ne
+connaissent que le contrat. Le contrôle 16 de `check-source.mjs` (`scripts/registry-boundaries.mjs`) le tient : la
+coque (`app/`, hors `kit/`, `styles.ts`, `dev-styles.ts` et le registre) ne nomme aucune activité que le chat — celle
+par défaut du salon, qu'elle montre elle-même — ni aucun jeu, et n'importe le dossier d'aucune ; la table commune
+(`features/cards/`, hors le dossier de chaque jeu et `games.ts`) ne nomme aucun jeu ; les clés sont lues dans le
+protocole. **« Bientôt »** : une activité ou un format marqué `soon` reste dans la fenêtre, la liste de Partie et
+`/activity`, marqué « Bientôt » (« (bientôt) »), mais ne se choisit pas (la commande répond qu'elle arrive bientôt).
+
+**Ajouter une activité (interface)** : son dossier `features/<activité>/` (sa scène, ses réglages, sa feuille dans
+`app/styles.ts`) et son `activity.tsx` (`ActivityDef<'<clé>'>`) ; une ligne dans `ACTIVITIES` (`app/activities.ts`).
+Ni `Stage.tsx`, ni le tiroir de gauche, ni Partie (`GameTab.tsx`, `GameInfo.tsx`), ni la fenêtre des activités, ni
+`/activity` ne changent. Hors du registre, encore : sa vue nulle dans `testing/room.ts`, et le Palmarès
+(`features/palmares/model.ts`) si elle compte des scores.
+
+**Ajouter un jeu de cartes (interface)** :
 
 1. Son dossier `features/cards/<jeu>/`, sur le patron des quatre jeux : `<Jeu>Table` (la table : `CardTable`, le
    squelette commun — en-tête, places, pile et sa ligne, tapis, ma part, résultats —, `TableHead`), `<Jeu>Seats` (les
@@ -604,23 +634,22 @@ ce qu'il faut toucher.
    `<Jeu>Watch` (le spectateur : `JoinBar` sur `JoinSeats`), `<Jeu>Results` (au premier plan : `TableResults`,
    `ResultsPanel`, `ScoreRow`, `ResultSteps`, `HostNext`), `<Jeu>Card` (sa face sur `faces/` : `PlayingCard`,
    `TrumpCard`), `<Jeu>Rules` (une `RulesModal`), `<Jeu>Announce` (ses annonces, `Announce`), `<Jeu>Settings` (ses
-   réglages, voir 4), `model.ts` (libellés et calculs, testés ; `plural`, `pluralS`, `fmt` de `cards/model.ts`),
-   `results.ts` (les mots des résultats, chaque nombre tiré du moteur) et, s'il a des étapes à lui, `<jeu>-step.tsx`
-   (avec les outils de `queue.ts`). Un jeu de levées prend les pièces de `Tricks.tsx` (`TurnLine`, `TrickCards`,
-   `WonPile`, `TricksView`, `trickClosed`). Pièces communes encore : `TableCard`, `LeaveTableButton`, `WatchBar`,
-   `ChoiceCard` / `ChoiceHand` et `Stamp`, `ChipFace` et `TableToggles.tsx`.
-2. `CardsStage.tsx` : sa vue choisie (`want`), sa table et ses props (`late`, `seats` = `joinSeats(…)`, `act`…), sa
-   ligne dans `waitNote(…)` (une donne sur la table) et dans la table des règles.
-3. Les animations : `cards-anim.ts` (`plays` : ses cartes posées dans l'ordre ; `sameDeal` : la même donne ; sinon pas
-   de vols), ses marques DOM dans `dom.ts` (sélecteurs `data-*` lus par les vols), et `useCardsQueue.tsx` pour ses
-   étapes ou ses annonces (comme la Coinche et le Hold'em).
-4. Ses réglages : `<Jeu>Settings.tsx` (`GameSettings` de `settings/fields.tsx` : ses champs, ses lignes lues par les
-   autres) et une ligne dans `GAME_SETTINGS` (`settings/CardsSettings.tsx`) ; son aide dans `GAME_HELP`
-   (`settings/texts.ts`).
-5. `cards/model.ts` : `preDealTitle` (avant la première donne ; `PreDeal.tsx` si son attente diffère).
-6. Hors de `cards/` : `features/apps/room-info.ts` (le nom du salon dans la bulle), `features/palmares/model.ts` (ses
-   colonnes et ses lignes), `features/activity-picker/kinds.ts` (sa description), `features/chat/commands/activity.ts`
-   (ses noms pour `/activity`), sa feuille dans `app/styles.ts`, et `testing/room.ts` (sa vue nulle).
+   réglages : `GameSettings` de `settings/fields.tsx`, ses champs et ses lignes lues par les autres), `model.ts`
+   (libellés et calculs, testés ; `plural`, `pluralS`, `fmt` de `cards/model.ts`), `results.ts` (les mots des
+   résultats, chaque nombre tiré du moteur). Un jeu de levées prend les pièces de `Tricks.tsx` (`TurnLine`,
+   `TrickCards`, `WonPile`, `TricksView`, `trickClosed`). Pièces communes encore : `TableCard`, `LeaveTableButton`,
+   `WatchBar`, `ChoiceCard` / `ChoiceHand` et `Stamp`, `ChipFace` et `TableToggles.tsx`.
+2. Son entrée, `<jeu>/game.tsx` (`CardGameUi<'<jeu>'>`) : sa table branchée sur `CardTableProps`, ses règles, ses mots,
+   ses réglages, et ses pas (`GameSteps`, au besoin dans `<jeu>-step.tsx`) : ses vols (`plays` : ses cartes posées
+   dans l'ordre, `sameDeal` : la même donne ; les outils purs de `steps.ts` — `newPlays`, `trickPlays`,
+   `trickTaken`, `roundOf`), ses étapes et ses annonces (les outils de `QueueTools` : `fly`, `hold`, `show`,
+   `setAnnounce`…) ; ses marques DOM dans `dom.ts` si ses vols en lisent de nouvelles.
+3. Une ligne dans `CARD_UI` (`features/cards/games.ts`).
+4. Hors du registre : sa feuille dans `app/styles.ts`, sa vue nulle dans `testing/room.ts`, ses colonnes et ses lignes
+   au Palmarès (`features/palmares/model.ts`).
+
+Ni `CardsStage.tsx`, ni la file des vues et ses vols, ni l'avant-donne, ni Partie, ni la fenêtre des activités, ni
+`/activity` ne changent.
 
 ## Le son (`openspec/changes/add-sound-player`)
 
