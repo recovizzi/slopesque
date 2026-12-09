@@ -3,20 +3,20 @@
 // deck to the felt (then turned over), a bet's chips from the player to the felt under him, the round's bets to the
 // pot, the pot to the winners once everyone could read the hands. The pieces on their way stay hidden at their place
 // (useCardsQueue keeps the selectors) until they land. The server waits as long before the robots go on (×
-// ROBOT_DELAY_MS / 900: the tests go fast). Imperative (outside the table's React tree): a flying piece is drawn by
-// React in its own small root (the same chips, the same back as on the table), no HTML written.
+// ROBOT_DELAY_MS / 900: the tests go fast): both read the same durations (HOLDEM_T, shared pacing.ts). Imperative
+// (outside the table's React tree): a flying piece is drawn by React in its own small root (the same chips, the same
+// back as on the table), no HTML written.
 import type { ReactElement } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import type { CardsView } from '@slopesque/shared';
+import { HOLDEM_T as T } from '@slopesque/shared/pacing';
 import { centre, EASE, launch, painted, wait } from '../cards-anim';
 import { betAt, betChips, boardCard, DECK, holeAt, POT, POT_CHIPS, seatAt } from '../dom';
 import { CardBack } from '../faces';
 import { Chips } from './Chips';
 
 type View = NonNullable<CardsView['holdem']>;
-/** The durations (ms), the server's pauses are made of the same. */
-export const T = { chips: 380, gather: 450, card: 380, cardGap: 260, deal: 90, turn: 450, read: 2800, pay: 650 };
 
 /** An amount in chips, for a flight. */
 const chips = (amount: number) => <Chips amount={amount} />;

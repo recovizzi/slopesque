@@ -3,6 +3,7 @@
 // goes on), the blinds up, a player out, the game's winner; the hand's end in the foreground while the pot waits.
 import type { CardsView, HoldemView } from '@slopesque/shared';
 import { Holdem as HE } from '@slopesque/engines';
+import { HOLDEM_T } from '@slopesque/shared/pacing';
 import { wait } from '../cards-anim';
 import type { GameSteps, QueueTools } from '../game';
 import { seatOf } from '../steps';
@@ -41,7 +42,7 @@ async function holdemStep(q: Q, el: HTMLElement, prev: CardsView, next: CardsVie
     // the hand's end in the foreground: each pot, its winner's cards + the board, the hand's name
     for (const aw of b.result?.awards ?? []) {
       q.setAnnounce(handSaid(q, next, b, aw));
-      await wait(HA.T.read);
+      await wait(HOLDEM_T.read);
     }
     q.setAnnounce(null);
   };
@@ -54,7 +55,8 @@ async function holdemStep(q: Q, el: HTMLElement, prev: CardsView, next: CardsVie
     for (const [s, l] of Object.entries(b.last))
       if (l.act === 'allin' && a!.last[s]?.act !== 'allin')
         q.flash(q.said(<AllinAnnounce name={name(s)} amount={b.bets[s] || l.amount} />), 1300);
-  if (same && b.hand !== a!.hand && b.levelUp) await q.hold(q.said(<LevelAnnounce sb={b.sb} bb={b.bb} />), 1800);
+  if (same && b.hand !== a!.hand && b.levelUp)
+    await q.hold(q.said(<LevelAnnounce sb={b.sb} bb={b.bb} />), HOLDEM_T.levelUp);
   if (p)
     await p.run(sel => {
       q.hideSel.current.delete(sel);
@@ -66,7 +68,7 @@ async function holdemStep(q: Q, el: HTMLElement, prev: CardsView, next: CardsVie
   q.update(paying(false));
   if (!same) return;
   for (const s of b.out.filter(x => !a!.out.includes(x)))
-    await q.hold(q.said(<OutAnnounce name={name(s)} place={b.places[s] ?? 0} me={s === seat} />), 2000);
+    await q.hold(q.said(<OutAnnounce name={name(s)} place={b.places[s] ?? 0} me={s === seat} />), HOLDEM_T.out);
   if (b.over && !a!.over) {
     const w = Object.keys(b.places).find(x => b.places[x] === 1);
     if (w) await q.hold(q.said(<WinAnnounce name={name(w)} me={w === seat} />), 2400);
@@ -78,7 +80,7 @@ function holdemBehind(q: Q, was: CardsView['holdem'], v: CardsView) {
   const h = v.holdem;
   if (h?.street !== 'showdown' || !h.result) return;
   if (was && was.startedAt === h.startedAt && was.hand === h.hand && was.street === 'showdown') return;
-  q.flash(handSaid(q, v, h, h.result.awards[0]!), HA.T.read);
+  q.flash(handSaid(q, v, h, h.result.awards[0]!), HOLDEM_T.read);
 }
 
 export const HOLDEM_STEPS: GameSteps<'holdem'> = {

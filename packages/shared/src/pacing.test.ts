@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   coinchePause,
   HOLDEM_STREET_MS,
+  HOLDEM_T,
   holdemDealMs,
   holdemShowdownMs,
   robotPace,
@@ -13,6 +14,21 @@ describe('the pauses the robots take for the tables’ animations', () => {
   it('scales Hold’em’s durations by the robots’ delay over 900 ms', () => {
     expect(robotPace(900)).toBe(1);
     expect(robotPace(450)).toBe(0.5);
+  });
+
+  it('pins the Hold’em table’s step durations', () => {
+    expect(HOLDEM_T).toEqual({
+      chips: 380,
+      gather: 450,
+      card: 380,
+      cardGap: 260,
+      deal: 90,
+      turn: 450,
+      read: 2800,
+      pay: 650,
+      levelUp: 1800,
+      out: 2000,
+    });
   });
 
   it('gives the deal, the street and the showdown the durations the tables show', () => {
