@@ -535,7 +535,7 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   rien n'est mémoïsé pour nous ; un composant lit donc le store par des sélecteurs fins (`app/session.ts`).
 - **Le mode applications** (`features/apps/`) : sa surface publique est `api.ts` (`appSlot`, `useAppSlot`…), `open.ts`,
   `catalog.ts` (`AppId`, `appOf`), `guards.ts` et `testing.ts` ; une fonctionnalité n'importe pas le reste (le contrôle
-  13 de `check-source.mjs`, `scripts/apps-boundaries.mjs` ; exceptions nommées : `APPS_INNER`). Une application déclare
+  13 de `check-source.mjs`, `scripts/apps-boundaries.mjs` ; aucune exception). Une application déclare
   ses mémoires une fois, dans son `memory.ts` (`appSlot(app, clé, défaut, garde)` : une valeur invalide revient au défaut).
   Une application plantée (une erreur au rendu) est contenue par `AppBoundary` : « Cette application a planté. », le
   reste du panneau continue. **« Bientôt »** : le mécanisme (`status: 'soon'` du catalogue, `trySoon`, `SoonApp` ; pour

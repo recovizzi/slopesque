@@ -81,7 +81,7 @@ const errors = [
   ...reducedMotionProblems(files, read),
   ...drawBoundaryProblems(files, read),
   ...richtextBoundaryProblems(files, read),
-  ...appsBoundaryProblems(files, read, allowlist.APPS_INNER),
+  ...appsBoundaryProblems(files, read),
   ...cardsBoundaryProblems(files, read),
   ...registryProblems(
     files,
