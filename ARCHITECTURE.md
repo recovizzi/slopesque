@@ -542,6 +542,11 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
 - **La table de cartes** (`features/cards/`) : hors d'elle et de `app/`, une fonctionnalité (Paquets de cartes) n'en
   importe que les faces, `features/cards/faces` (`PlayingCard`, `CardBack`, `BackFace`, `TrumpCard` et ses formes,
   `ArtImage`, `SeatPill`, `ROBOT_COLOR` ; le contrôle 15 de `check-source.mjs`, `scripts/cards-boundaries.mjs`).
+- **Les lignes du chat** : la liste (`features/chat/messages/`) et ses règles (`features/chat/model.ts`) n'importent
+  aucune autre fonctionnalité que les fenêtres du champ (`features/pickers/`) ; une sorte de ligne passe par le registre
+  `messages/lines.ts` (le contrôle 16 de `check-source.mjs`, `scripts/chat-boundaries.mjs`). Le chat garde le
+  `<li class="msg" data-msg>` de chaque ligne (`Line.tsx`, `Message.tsx`) ; une carte se règle par sa propre classe
+  (sa marge : `--chat-line-margin`, que lit `.msg`).
 - **La page `?kit`** (`app/kit/`) : chaque fichier `.tsx` d'un dossier de couche (`tokens/`, `primitives/`,
   `composites/`, `game/`, `cards/` pour la table de cartes) est une section : il exporte `title`, sa démonstration en
   `default` (variantes, tailles, états) et, s'il le faut, `order` (son rang dans la couche, 50 par défaut). Aucune
