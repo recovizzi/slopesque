@@ -9,7 +9,7 @@ import { middleFrames } from './motion/model';
 import { svgFonts } from './fonts/svg-fonts';
 import { PICTURE_QUALITY, stillBox } from './still';
 import { SVG_BLOCKER_TEXT } from './svg-blockers';
-import type { DrawRenderer } from './engine/types';
+import type { DrawRenderer } from './engine/render-types';
 import { blobsOf } from './store/kept';
 import type { EditorStore } from './store/state';
 import type { DrawEditorHandle, DrawInfo } from './types';

@@ -1,8 +1,8 @@
 // A composition's time in its parent (add-draw-motion task 2.6, spec « Composition : le temps »): by the
 // milliseconds from the start of its span, looping or once; its range bar's notches, end, cut and skipped frames.
 import { describe, expect, it } from 'vitest';
-import { comp, rect } from '../levels/test-support.js';
-import { blank } from '../test-support.js';
+import { comp } from '../levels/test-support.js';
+import { blank, rect } from '../test-support.js';
 import type { CompLayer, DrawDocument } from '../types.js';
 import { compCoverage, compFrameAt } from './comp-time.js';
 import { animated, ids } from './test-support.js';

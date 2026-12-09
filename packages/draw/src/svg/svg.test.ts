@@ -89,14 +89,14 @@ describe('the SVG of a document', () => {
     const d = withRects(1);
     const c = contentBounds(d);
     expect(toSvg(d, {})).toContain(`viewBox="${c?.x} ${c?.y} ${c?.w} ${c?.h}"`);
-    const sq = emptyDocument({ format: 'square', background: null, animated: false });
+    const sq = emptyDocument({ format: 'square', background: null, animated: false }, FULL_PROFILE);
     const svg = toSvg(plus(sq, makeShape(sq, { shape: 'star', w: 9, h: 9, strokeWidth: 0 }, { x: 5, y: 5 })), {});
     expect(svg).toContain('width="1024" height="1024" viewBox="0 0 1024 1024"');
     expect(svg).not.toContain('<rect');
   });
 
   it('writes the heart, the triangle and the bubble as filled paths', () => {
-    const sq = emptyDocument({ format: 'square', background: null, animated: false });
+    const sq = emptyDocument({ format: 'square', background: null, animated: false }, FULL_PROFILE);
     let d = sq;
     for (const shape of ['triangle', 'heart', 'bubble'] as const)
       d = plus(d, makeShape(d, { shape, w: 40, h: 30, strokeWidth: 2 }, { x: 5, y: 5 }));
@@ -176,7 +176,7 @@ describe('why a document cannot be an SVG', () => {
     expect(svgBlockers(d)).toEqual(['image', 'zone']);
     const hidden = d.layers.reduce((x, l) => setHidden(x, l.id, true), d);
     expect(svgBlockers(hidden)).toEqual([]);
-    const anim = emptyDocument({ format: 'square', background: null, animated: true });
+    const anim = emptyDocument({ format: 'square', background: null, animated: true }, FULL_PROFILE);
     expect(svgBlockers(anim)).toEqual(['animation']);
     const frames = plus(blank(), makeFrames(blank(), { w: 9, h: 9, source: null, cells: {} }, { x: 5, y: 5 }));
     expect(svgBlockers(frames)).toEqual(['animation']);

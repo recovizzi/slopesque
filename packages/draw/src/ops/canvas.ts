@@ -54,10 +54,7 @@ export const sideOf = (doc: DrawDocument, profile: EditorProfile) =>
 /** Another format (its size, capped; « Libre »: `size` or the format's), the content anchored at the centre. */
 export function setFormat(doc: DrawDocument, format: FormatKey, profile: EditorProfile, size?: Size): DrawDocument {
   const side = sideOf(doc, profile);
-  const s = fitSide(
-    format === 'free' && size ? size : formatSize(format, doc.timeline ? profile.animation : null),
-    side,
-  );
+  const s = format === 'free' && size ? fitSide(size, side) : formatSize(format, side);
   const c = doc.canvas;
   if (c.format === format && c.width === s.width && c.height === s.height) return doc;
   const dx = Math.round((s.width - c.width) / 2);

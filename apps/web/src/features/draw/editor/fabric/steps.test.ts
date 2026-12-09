@@ -9,6 +9,7 @@ import {
   compView,
   emptyDocument,
   levelRecipe,
+  FULL_PROFILE,
   makeComp,
   makeShape,
   makeText,
@@ -58,7 +59,10 @@ function evolve<L extends Layer>(layer: L, a: Id, b: Id, end: Partial<Pose>, mod
  *  from « Bon ». */
 function scene() {
   const doc: DrawDocument = {
-    ...emptyDocument({ format: 'free', size: { width: 800, height: 600 }, background: null, animated: false }),
+    ...emptyDocument(
+      { format: 'free', size: { width: 800, height: 600 }, background: null, animated: false },
+      FULL_PROFILE,
+    ),
     timeline: timeline(10),
   };
   const t = timeline(5);

@@ -13,7 +13,7 @@ import {
   type Id,
 } from '@slopesque/draw';
 import { pictureAsset } from '../assets';
-import type { DrawRenderer } from '../engine/types';
+import type { DrawRenderer } from '../engine/render-types';
 import { measureText } from '../fonts/measure';
 import type { DrawBlobs } from '../types';
 import type { KeptImages } from './svg-images';

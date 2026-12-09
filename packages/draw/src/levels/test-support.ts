@@ -1,13 +1,10 @@
 // Test helpers of the levels (excluded from the build): compositions, nested, in an animated project.
+import { evolve } from '../anim/motion-test-support.js';
 import { animated } from '../anim/test-support.js';
 import { newId } from '../ids.js';
-import { makeComp, makeShape } from '../layers.js';
-import { poseOf } from '../anim/pose.js';
-import type { CompLayer, DrawDocument, Id, Layer, Motion, Playback, Transform } from '../types.js';
-
-/** A rectangle of the document (100 × 50 at x, y). */
-export const rect = (doc: DrawDocument, x = 100, y = 100): Layer =>
-  makeShape(doc, { shape: 'rect', w: 100, h: 50, strokeWidth: 2 }, { x, y });
+import { makeComp } from '../layers.js';
+import { rect } from '../test-support.js';
+import type { CompLayer, DrawDocument, Id, Layer, Playback, Transform } from '../types.js';
 
 /** A composition of `layers` and a timeline of `n` frames of `ms` (new ids). */
 export function comp(doc: DrawDocument, layers: Layer[], n = 4, playback: Playback = 'loop', ms = 100): CompLayer {
@@ -30,12 +27,9 @@ export function nested(depth = 3, frames = 12): { doc: DrawDocument; path: Id[] 
   return { doc: { ...doc, layers: [...doc.layers, inner!] }, path };
 }
 
-/** A two-step evolution of `l` (frames `a` and `b`; the end's transform patched), the layer reflecting the first. */
-export function evolving<L extends Layer>(l: L, a: Id, b: Id, end: Partial<Transform> = {}): L {
-  const start = poseOf(l);
-  const keys: Motion['keys'] = [
-    { frame: a, pose: start, ease: 'smooth', spin: 'cw', turns: 0 },
-    { frame: b, pose: { ...start, t: { ...start.t, ...end } }, ease: 'smooth', spin: 'cw', turns: 0 },
-  ];
-  return { ...l, motion: { keys } };
-}
+/** A two-step evolution of `l` (frames `a` and `b`, smooth; the end's transform patched), reflecting the first. */
+export const evolving = <L extends Layer>(l: L, a: Id, b: Id, end: Partial<Transform> = {}): L =>
+  evolve(l, [
+    { frame: a, ease: 'smooth' },
+    { frame: b, ease: 'smooth', edit: p => ({ ...p, t: { ...p.t, ...end } }) },
+  ]);

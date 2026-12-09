@@ -67,7 +67,7 @@ describe('the reduction window', () => {
 
 describe('an animation pasted in the editor', () => {
   test('becomes an animated layer: the timeline its frames, the file an asset, the layer chosen', async () => {
-    const store = storeOf(emptyDocument({ format: 'sticker', background: null, animated: false }));
+    const store = storeOf(emptyDocument({ format: 'sticker', background: null, animated: false }, FULL_PROFILE));
     const { decoder } = fakeDecoder({ w: 480, h: 270, count: 12, delays: delays(12, 0) });
     const file = gif();
     expect(await importAnimation(store, file, decoder)).toBe('added');
@@ -85,7 +85,7 @@ describe('an animation pasted in the editor', () => {
   });
 
   test('a file that would make the project weigh more than the profile allows: refused before it enters', async () => {
-    const doc = emptyDocument({ format: 'sticker', background: null, animated: false });
+    const doc = emptyDocument({ format: 'sticker', background: null, animated: false }, FULL_PROFILE);
     const profile = { ...FULL_PROFILE, limits: { ...FULL_PROFILE.limits, projectBytes: projectBytes(doc) + 10 } };
     const store = storeOf(doc, profile);
     const { decoder } = fakeDecoder({ w: 480, h: 270, count: 12, delays: delays(12, 0) });
@@ -97,7 +97,7 @@ describe('an animation pasted in the editor', () => {
   });
 
   test('past the limits: the window asks in the editor, its plan is taken', async () => {
-    const store = storeOf(emptyDocument({ format: 'sticker', background: null, animated: false }));
+    const store = storeOf(emptyDocument({ format: 'sticker', background: null, animated: false }, FULL_PROFILE));
     render(
       <EditorContext value={store}>
         <ReductionHost />
@@ -114,7 +114,7 @@ describe('an animation pasted in the editor', () => {
   });
 
   test('a still canvas larger than an animation takes the first picture, its limit said', async () => {
-    const store = storeOf(emptyDocument({ format: 'square', background: null, animated: false }));
+    const store = storeOf(emptyDocument({ format: 'square', background: null, animated: false }, FULL_PROFILE));
     const { decoder } = fakeDecoder({ w: 100, h: 100, count: 3, delays: delays(3) });
     expect(await importAnimation(store, gif(), decoder)).toBe('still');
     expect(store.getState().notice?.refusal).toMatchObject({ kind: 'side', limit: 800 });
@@ -122,7 +122,7 @@ describe('an animation pasted in the editor', () => {
   });
 
   test('a single picture is not an animation', async () => {
-    const store = storeOf(emptyDocument({ format: 'sticker', background: null, animated: false }));
+    const store = storeOf(emptyDocument({ format: 'sticker', background: null, animated: false }, FULL_PROFILE));
     const { decoder } = fakeDecoder({ w: 10, h: 10, count: 1, delays: [0] });
     expect(await importAnimation(store, gif(), decoder)).toBe('still');
   });

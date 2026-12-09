@@ -3,7 +3,7 @@
 // as a browser does) with ten projects of about 2 MB of document each: the records as version 2 kept them (the
 // document inside, read whole by the list) against version 3's. The numbers are printed for the bench note.
 import 'fake-indexeddb/auto';
-import { emptyDocument } from '@slopesque/draw';
+import { emptyDocument, FULL_PROFILE } from '@slopesque/draw';
 import { afterEach, expect, test } from 'vitest';
 import { deleteDb, listDatabases, openDb, request, transact } from '../../../../lib/idb';
 import { D, dbName, P, upgrade } from './db';
@@ -19,7 +19,7 @@ afterEach(async () => {
 
 /** A document of about `mb` MB of JSON: brush strokes of many points (its validity does not matter to the list). */
 function heavy(mb: number) {
-  const doc = emptyDocument({ format: 'square', background: null, animated: false });
+  const doc = emptyDocument({ format: 'square', background: null, animated: false }, FULL_PROFILE);
   const pts = Array.from({ length: 20_000 }, (_, i) => Math.round(Math.sin(i) * 1000) / 7);
   const strokes = Array.from({ length: Math.ceil((mb * 1_000_000) / JSON.stringify(pts).length) }, (_, i) => ({
     id: `s${i}`,

@@ -1,12 +1,13 @@
 // The document v2 (add-draw-motion tasks 2.1, 2.2): `motion` on every layer, always written; the steps and their
 // poses by kind; the composition, recursive; and what `parseDocument` checks over the tree.
 import { describe, expect, it } from 'vitest';
+import { FULL_PROFILE } from './profile.js';
 import { animated, ids } from './anim/test-support.js';
 import { emptyDocument, parseDocument } from './document.js';
 import { makeComp, makeInk, makeText } from './layers.js';
-import { comp, evolving, nested, rect } from './levels/test-support.js';
+import { comp, evolving, nested } from './levels/test-support.js';
 import { DocumentSchema, EASES, LayerSchema, MAX_TURNS, SPINS, TEXT_MODES } from './schema.js';
-import { blank, blob, withImage } from './test-support.js';
+import { blank, blob, rect, withImage } from './test-support.js';
 import type { CompLayer, DrawDocument, Layer } from './types.js';
 
 const json = (x: unknown) => JSON.parse(JSON.stringify(x)) as unknown;
@@ -25,7 +26,7 @@ describe('schema v2', () => {
   });
 
   it('writes `motion: null` on every new layer and a new document is v2', () => {
-    const d = emptyDocument({ format: 'square', background: null, animated: true });
+    const d = emptyDocument({ format: 'square', background: null, animated: true }, FULL_PROFILE);
     expect(d.v).toBe(2);
     expect(d.layers[0].motion).toBeNull();
     expect(makeInk(d, { x: 1, y: 1 }).motion).toBeNull();

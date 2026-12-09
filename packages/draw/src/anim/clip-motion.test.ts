@@ -1,7 +1,8 @@
 // An evolution clipped to a range of frames (add-draw-motion task 4.1: a step outside a composition's span replaced
 // by one at its bound, at the state computed there). Written to hold with any correct `layerAt`.
 import { describe, expect, it } from 'vitest';
-import { evolving, rect } from '../levels/test-support.js';
+import { rect } from '../test-support.js';
+import { evolving } from '../levels/test-support.js';
 import type { DrawDocument, Layer } from '../types.js';
 import { clipMotion } from './clip-motion.js';
 import { layerAt } from './motion.js';

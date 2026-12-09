@@ -7,7 +7,7 @@
 // the editor open, said, and closing again leaves, said; a failure as the editor goes said; the title renames (a
 // failure gives the old name back); the export window downloads. The editor is a stand-in with the real contract.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { emptyDocument, projectSnapshot, type DrawDocument } from '@slopesque/draw';
+import { emptyDocument, FULL_PROFILE, projectSnapshot, type DrawDocument } from '@slopesque/draw';
 import { useStore } from '../../../app/store';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { ProjectEditor, type Editing } from './ProjectEditor';
@@ -18,7 +18,7 @@ const drawn = vi.hoisted(() => vi.fn());
 const still = vi.fn(async () => new Blob(['thumb'], { type: 'image/webp' }));
 vi.mock('../editor', async () => {
   const { useImperativeHandle } = await import('react');
-  const { emptyDocument: empty } = await import('@slopesque/draw');
+  const { emptyDocument: empty, FULL_PROFILE: full } = await import('@slopesque/draw');
   type Props = import('../editor').DrawEditorProps;
   return {
     DrawEditor(p: Props) {
@@ -31,7 +31,7 @@ vi.mock('../editor', async () => {
         animationWeight: () => Promise.resolve(0),
         svg: () => Promise.resolve(null),
       }));
-      const next = { ...empty({ format: 'emoji', background: null, animated: false }) };
+      const next = { ...empty({ format: 'emoji', background: null, animated: false }, full) };
       return (
         <div>
           <div data-testid="title">{p.title}</div>
@@ -71,7 +71,7 @@ beforeEach(async () => {
   vi.useFakeTimers();
   memory = new MemoryProjects(`editor|${++scope}`);
   store = onDevice(memory);
-  const doc = emptyDocument({ format: 'square', background: null, animated: false });
+  const doc = emptyDocument({ format: 'square', background: null, animated: false }, FULL_PROFILE);
   const meta = await store.create({ name: 'Bonne nuit', doc, blobs: new Map() });
   editing = { meta, doc, past: [], blobs: new Map(), thumbless: false, back: null };
   still.mockClear();

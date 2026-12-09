@@ -763,9 +763,10 @@ parties sous et sur la composition, à l'image du parent qui montre la sienne ; 
 temps (`bake.ts` : le plan du modèle, quelques images pour estimer le poids, la confirmation `BakeConfirm.tsx`, puis
 toutes les images, en un pas).
 
-**Le moteur** est derrière une interface (`engine/types.ts`) : `DrawEngine` (la vue interactive : `mount`, `show(doc)`,
-`mode`, `select`, `preview`, `view`, `on(événements)`…) et `DrawRenderer` (les images hors écran : `still`, `layers`,
-`pixels`, `cell`, et `parts` / `bitmap` : des parties de recettes dans une boîte — une cuisson, le reste du projet). Un seul sens d'écriture : un geste finit dans Fabric → un événement en termes du document →
+**Le moteur** est derrière une interface : `DrawEngine` (`engine/types.ts`, la vue interactive : `mount`, `show(doc)`,
+`mode`, `select`, `preview`, `view`, `on(événements)`…) et `DrawRenderer` (`engine/render-types.ts`, les images hors
+écran : `still`, `layers`, `pixels`, `cell`, et `parts` / `bitmap` : des parties de recettes dans une boîte — une
+cuisson, le reste du projet). Un seul sens d'écriture : un geste finit dans Fabric → un événement en termes du document →
 l'éditeur en fait une opération du modèle → un nouveau document → `show` → Fabric se réconcilie par id et révision de
 calque. Le moteur montre la vue de l'image du niveau ouvert (un calque qui évolue replacé d'image en image,
 reconstruit quand son genre change) ; un geste de rotation rapporte son angle cumulé (`transformed(changes, turned)`,
@@ -775,8 +776,10 @@ projet autour d'une composition (`rest`, deux images à 30 %), le chemin d'une �
 `KitCaches.comps` ; sans lui, une boîte vide) : `fabric/comps.ts`, UNE image par composition, sa recette à l'image
 qu'elle montre dessinée par `fabric/steps.ts`, à l'échelle où elle est dessinée (lue sur le contexte, arrondie à une
 puissance de deux), gardée dans un LRU borné en pixels (`COMP_BUDGET`, 24 Mpx, réglé par `tests/e2e/bench/motion.mjs`)
-qui ne chasse jamais une image dessinée récemment ; le rendu hors écran (`fabric/renderer.ts`) dessine les recettes et
-garde les bandes immobiles d'une image (`fabric/bands.ts`). Le calque choisi garde la prise
+qui ne chasse jamais une image dessinée récemment ; le rendu hors écran (`fabric/renderer.ts`, ses primitives — objets prêts, toile statique,
+encodage — dans `fabric/surface.ts`) dessine les recettes et garde les bandes immobiles d'une image (`fabric/bands.ts`).
+Le montage du moteur câble la toile à ses sous-systèmes (`fabric/wiring.ts` : la peinture autour des calques, les
+gestes de la sélection, le pointeur). Le calque choisi garde la prise
 (`fabric/canvas.ts` : `DrawCanvas`, sa recherche de cible ; `probe.ts` `grabLayer` pour l'outil Points) : appuyer dans
 lui, même sous un plus grand, agit sur lui ; ailleurs, le plus haut. Une page de développement, `?draw-lab` (`draw/lab/` : `pnpm
 dev` et la construction du kit), monte l'éditeur seul sur un document qu'un script donne : captures et banc d'essai. Le moteur ne modifie jamais le document. `editor/fabric/` est le seul dossier qui importe `fabric`
@@ -793,12 +796,15 @@ que l'aide liste, chacune avec ses liaisons ; `bindFor` en tire la commande). L'
 `RulesModal` de `design/game/`. L'habillage (`overlay/` : barres, colonne, couleurs, effets, aide) et les calques
 (`layers/`) lisent le même store.
 
-**Les imports** (`editor/import/`) passent tous par `put` (`imports.ts`) ou son équivalent, qui demande à
-`withinBudget` (`budget.ts`) si le projet resterait sous `limits.projectBytes` du profil (40 Mo pour l'application) :
-la mesure est `projectBytes` du modèle (`packages/draw/src/weight.ts`, le JSON du document et les blobs qu'il
-référence), la même que celle de l'enregistrement (`storage/store.ts`) ; au-delà, la limite s'affiche (`Refusal`
-`bytes`, « Ce projet dépasse 40 Mo. ») et rien n'entre. Le mixage et la pixellisation (`layers/mix.ts`) et l'import
-animé la posent aussi. Un SVG assaini (`svg-purify.ts` : seules des images `data:` PNG, JPEG, WebP ou GIF en base64 passent
+**Les imports** (`editor/import/`) passent tous par l'`apply` du store avec leurs blobs et `budget` : les blobs
+entrent dans le même `set` que le pas, et le projet est d'abord pesé contre `limits.projectBytes` du profil (40 Mo
+pour l'application) : la mesure est `projectBytes` du modèle (`packages/draw/src/weight.ts`, le JSON du document et
+les blobs qu'il référence), la même que celle de l'enregistrement (`storage/store.ts`) ; au-delà, la limite s'affiche
+(`Refusal` `bytes`, « Ce projet dépasse 40 Mo. ») et rien n'entre. Un résultat fait en asynchrone (le mixage et la
+pixellisation, `layers/mix.ts` ; la cuisson, `levels/bake.ts`) passe par `commitAsync` (`store/commit-async.ts`) :
+appliqué seulement si la vue d'où il vient est encore celle du store, avec ses blobs, pesé de même. Ce qui suit un
+changement du document (l'image courante et les clés de la frise, le trait choisi : `store/follow.ts`) se calcule
+dans le même `set` que lui (`apply`, `settle`, Annuler, Rétablir), jamais par un abonnement qui répare après coup. Un SVG assaini (`svg-purify.ts` : seules des images `data:` PNG, JPEG, WebP ou GIF en base64 passent
 dans un lien) est lu en chemins, textes (`svg-text.ts`, police par `fonts/match.ts`) et images (`svg-image.ts`,
 gardées par `svg-images.ts`) ; `place-svg.ts` les met en calques : images, vecteur, textes, du bas vers le haut.
 
@@ -837,8 +843,9 @@ dans `ops/motion.ts` (`startMotion`, `addMotionFrames`, `setPassage`, `moveStep`
 et les multiplexeurs WebP animé `webp-mux.ts` et APNG `apng-mux.ts`, octets en entrée et en sortie). Côté web (`editor/anim/`) : décoder
 (`decode.worker.ts` : `ImageDecoder` dans un worker du bundle, un par décodage), `FrameSources` (les `ImageBitmap` des
 images sources), `CellCache` (`fabric/frames.ts` : le LRU d'une quinzaine d'images composées, partagé par le moteur et
-le rendu), `useFrameThumb` (les miniatures de la frise), `upkeep.ts` (aplatir à 32 tampons, redevenir fixe : un rendu
-que le modèle demande, fait dans le pas qui le cause). Encoder : chaque image en WebP (ou en PNG) fixe puis le
+le rendu), `useFrameThumb` (les miniatures de la frise), `upkeep.ts` (aplatir à 32 tampons, redevenir fixe : un seul
+travail que le modèle demande, `cellJob` — les cellules à rendre, prises par `applyCellJob` —, fait dans le pas qui le
+cause). Encoder : chaque image en WebP (ou en PNG) fixe puis le
 multiplexeur WebP animé (ou APNG, un téléchargement seulement) ; le GIF par gifenc dans `gif.worker.ts` (palette
 commune, transparence d'un bit), tramé par défaut (Floyd–Steinberg, `dither.ts`, l'interrupteur « Tramage »), avec une
 barre de progression ; tout part de `DrawRenderer.still({ frame })` / `pixels`. Aucun WASM ni worker `blob:` (la CSP de l'extension).

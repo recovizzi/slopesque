@@ -6,7 +6,7 @@ import { estimateWeight, projectBytes, weightSamples } from './weight.js';
 import type { DrawDocument } from './types.js';
 
 const doc = (): DrawDocument => ({
-  ...emptyDocument({ format: 'square', background: null, animated: false }),
+  ...emptyDocument({ format: 'square', background: null, animated: false }, FULL_PROFILE),
   assets: { a: { mime: 'image/webp', w: 1, h: 1, bytes: 100 }, b: { mime: 'image/webp', w: 1, h: 1, bytes: 7 } },
 });
 const json = (d: DrawDocument) => new TextEncoder().encode(JSON.stringify(d)).length;

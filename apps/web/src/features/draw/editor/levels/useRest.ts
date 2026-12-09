@@ -5,7 +5,8 @@
 // rest stays as it was); the latest wins when renders cross; the pictures let go when they are replaced.
 import { useEffect } from 'react';
 import { levelView, type DrawDocument } from '@slopesque/draw';
-import type { RecipePart, RestPicture } from '../engine/types';
+import type { RestPicture } from '../engine/types';
+import type { RecipePart } from '../engine/render-types';
 import { useEditor, useEditorStore } from '../store/context';
 import { frameIndexOf, levelKey, rootDoc } from '../store/levels';
 import type { EditorStoreState } from '../store/state';

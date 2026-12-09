@@ -3,15 +3,15 @@
 // centred and as large as the canvas allows, chosen —; an animated one (a GIF, an animated WebP), an animated layer
 // (anim/import.ts: the reduction window past the limits, its first picture when it can't be one); an SVG, a vector
 // layer with its texts and its pictures as layers of their own (svg.ts, place-svg.ts; « 3 éléments ignorés » said). The
-// layers' limit refuses as any other addition does (its notice), and so does the project's weight (budget.ts: « Ce
-// projet dépasse 40 Mo. »); a file refused (not an image, its format, unreadable) is said by the host.
+// layers' limit refuses as any other addition does (its notice), and so does the project's weight (the store's `apply`
+// with `budget`: « Ce projet dépasse 40 Mo. »); a file refused (not an image, its format, unreadable) is said by the
+// host.
 import { IMAGE_ERRORS, unsupportedFormat } from '@slopesque/shared';
 import type { OpResult } from '@slopesque/draw';
 import { sniffFile } from '../../../../lib/image-file';
 import { importAnimation } from '../anim/import';
 import type { EditorStore } from '../store/state';
 import type { DrawBlobs, EditorMessage } from '../types';
-import { withinBudget } from './budget';
 import { placeRaster, placeSvg } from './place-file';
 import { ignoredLine, readSvg } from './svg';
 import { frameDoc } from '../store/levels';
@@ -38,10 +38,8 @@ function put(
   adding: 'image' | 'vector',
   blobs?: DrawBlobs,
 ): Imported {
-  if (result.ok && !withinBudget(store, result.doc, blobs)) return 'full';
-  const s = store.getState();
-  if (result.ok && blobs) s.addBlobs(blobs); // before the document that references them
-  return s.apply(result, { select: result.ok ? result.layers : undefined, adding, onScope: true }) ? 'added' : 'full';
+  const select = result.ok ? result.layers : undefined;
+  return store.getState().apply(result, { select, adding, onScope: true, blobs, budget: true }) ? 'added' : 'full';
 }
 
 /** One file into the work: a new layer, or why not. */

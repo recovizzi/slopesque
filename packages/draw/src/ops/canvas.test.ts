@@ -21,7 +21,7 @@ describe('canvas and view', () => {
     expect(s.canvas).toMatchObject({ format: 'square', width: 1024, height: 1024 });
     expect(s.layers[0].t).toMatchObject({ x: 100, y: 100 + 128 });
     expect(setFormat(s, 'square', FULL_PROFILE)).toBe(s);
-    const anim = emptyDocument({ format: 'free', background: null, animated: true });
+    const anim = emptyDocument({ format: 'free', background: null, animated: true }, FULL_PROFILE);
     expect(setFormat(anim, 'wide', FULL_PROFILE).canvas).toMatchObject({ width: 800, height: 450 });
     expect(setFormat(d, 'free', FULL_PROFILE, { width: 3000, height: 3000 }).canvas).toMatchObject({
       width: 2048,
@@ -43,10 +43,10 @@ describe('canvas and view', () => {
   });
 
   it('never grows a fixed format; an animated « Libre » grows to 800 only', () => {
-    let sq = emptyDocument({ format: 'square', background: null, animated: false });
+    let sq = emptyDocument({ format: 'square', background: null, animated: false }, FULL_PROFILE);
     sq = plus(sq, makeShape(sq, { shape: 'rect', w: 10, h: 10, strokeWidth: 0 }, { x: 5000, y: 0 }));
     expect(growCanvas(sq, FULL_PROFILE)).toBe(sq);
-    let anim = emptyDocument({ format: 'free', background: null, animated: true });
+    let anim = emptyDocument({ format: 'free', background: null, animated: true }, FULL_PROFILE);
     anim = plus(anim, makeShape(anim, { shape: 'rect', w: 10, h: 10, strokeWidth: 0 }, { x: 5000, y: 0 }));
     expect(growCanvas(anim, FULL_PROFILE).canvas.width).toBe(800);
   });

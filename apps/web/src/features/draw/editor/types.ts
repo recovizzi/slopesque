@@ -5,7 +5,8 @@
 import type { ReactNode, Ref } from 'react';
 import type { DrawDocument, EditorProfile, Id, Snapshot } from '@slopesque/draw';
 import type { GlassTone } from '../../../design';
-import type { DrawBlobs, EngineKit } from './engine/types';
+import type { EngineKit } from './engine/types';
+import type { DrawBlobs } from './engine/render-types';
 
 export type { DrawBlobs, EngineKit };
 

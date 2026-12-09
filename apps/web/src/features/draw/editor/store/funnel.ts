@@ -8,7 +8,7 @@
 // actions »), the level is written at its path (`withinLevel`, which refuses past the profile's layers of the level
 // and of the whole project), then « Libre » grows over the whole tree (`growCanvas`) and the assets nothing references
 // any more leave the document (`pruneAssets`: their blobs are no longer saved; an undo step still holding one keeps
-// it). Pure: the store pushes what it gives, `withinBudget` weighs it beforehand.
+// it). Pure: the store weighs what it gives when asked (`budget`) and pushes it.
 import {
   clearSpan,
   growCanvas,

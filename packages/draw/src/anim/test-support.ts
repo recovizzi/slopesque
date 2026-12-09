@@ -8,7 +8,7 @@ import { addFrame } from './frames.js';
 
 /** An animation from scratch (square, 800 × 800) of `n` blank frames of 100 ms and its « Animation » layer. */
 export function animated(n: number): DrawDocument {
-  let d = emptyDocument({ format: 'square', background: null, animated: true });
+  let d = emptyDocument({ format: 'square', background: null, animated: true }, FULL_PROFILE);
   for (let i = 1; i < n; i++) {
     const r = addFrame(d, d.timeline!.frames[i - 1].id, FULL_PROFILE);
     if (!r.ok) throw new Error('refused');

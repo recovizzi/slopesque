@@ -5,7 +5,7 @@
 // project that asks first (never silent), the cards' « ⋯ », a pasted picture, and a request from another app taken.
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { emptyDocument, type DrawDocument } from '@slopesque/draw';
+import { emptyDocument, FULL_PROFILE, type DrawDocument } from '@slopesque/draw';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { fakeKit } from '../editor/test/fake-engine';
 import { useStore } from '../../../app/store';
@@ -53,7 +53,7 @@ async function seed(ages: number[], animatedFirst = false) {
   const real = Date.now();
   for (const [i, age] of ages.entries()) {
     vi.setSystemTime(real - age * DAY_MS);
-    const doc = emptyDocument({ format: 'square', background: null, animated: animatedFirst && i === 0 });
+    const doc = emptyDocument({ format: 'square', background: null, animated: animatedFirst && i === 0 }, FULL_PROFILE);
     await store.create({ name: `Projet ${i + 1}`, doc, blobs: new Map() });
   }
   vi.setSystemTime(real);
@@ -153,7 +153,7 @@ test('a list out of date (another panel filled the 10): the store’s refusal as
   await user.click(await screen.findByRole('button', { name: /Page vide/ }));
   await store.create({
     name: 'Ailleurs',
-    doc: emptyDocument({ format: 'square', background: null, animated: false }),
+    doc: emptyDocument({ format: 'square', background: null, animated: false }, FULL_PROFILE),
     blobs: new Map(),
   });
   const win = screen.getByRole('dialog', { name: 'Page vide' });

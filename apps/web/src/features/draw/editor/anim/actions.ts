@@ -1,7 +1,7 @@
 // The strip's actions (spec draw-app « Animation : la frise »), one rule: every action applies to
 // the strip's scope (anim/scope.ts) — the model's operation (packages/draw anim/) on its frames, one step of the history, a
 // refusal said by the limit note. Then the selection where the person expects it: a new frame, or the copies, become
-// the current one and the selection; what went is followed by anim/follow.ts. Also the playhead's moves (a click, « , »
+// the current one and the selection; what went is followed by store/follow.ts. Also the playhead's moves (a click, « , »
 // « . », Début, Fin, the scrub) and the playback's switch.
 import {
   addFrame,

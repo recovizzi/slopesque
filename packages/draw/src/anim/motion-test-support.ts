@@ -1,8 +1,9 @@
 // Test helpers of the evolution (excluded from the build): layers with steps, levels to evolve them in.
-import { makeShape, makeText, makeVector } from '../layers.js';
+import { makeText, makeVector } from '../layers.js';
+import { rect } from '../test-support.js';
 import { withMotion, poseOf } from './pose.js';
 import { animated, ids } from './test-support.js';
-import type { DrawDocument, Ease, Id, Layer, MotionKey, Path, PoseOf, Spin } from '../types.js';
+import type { DrawDocument, Ease, Id, Layer, MotionKey, Path, PoseOf, ShapeLayer, Spin } from '../types.js';
 
 /** A step of a test evolution: its frame, its pose edited from the layer's, its passage's options. */
 export interface StepSpec<K extends Layer['kind']> {
@@ -37,10 +38,7 @@ export function level(n: number, ...make: ((d: DrawDocument, f: Id[]) => Layer)[
 export const top = (doc: DrawDocument): Layer => doc.layers[doc.layers.length - 1];
 
 /** A red rectangle 100 × 50 at (100, 100), no outline. */
-export const redRect = (d: DrawDocument) => ({
-  ...makeShape(d, { shape: 'rect', w: 100, h: 50, strokeWidth: 0 }, { x: 100, y: 100 }),
-  fill: '#ff0000ff',
-});
+export const redRect = (d: DrawDocument): ShapeLayer => ({ ...rect(d), stroke: null, fill: '#ff0000ff' });
 
 /** A text « Score : 0 », left-aligned, at (200, 200). */
 export const scoreText = (d: DrawDocument, text = 'Score : 0') =>

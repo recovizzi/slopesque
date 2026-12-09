@@ -3,7 +3,7 @@
 // added, or mixed into one when the work has not the room (spec « Importer », décision 40); a picture: pre-compressed
 // (picture.ts), centred and as large as the canvas allows, at its angle.
 import type { DrawDocument, EditorProfile, Id, OpResult } from '@slopesque/draw';
-import type { DrawRenderer } from '../engine/types';
+import type { DrawRenderer } from '../engine/render-types';
 import { measureText } from '../fonts/measure';
 import type { DrawBlobs } from '../types';
 import { compressPicture, keptSide } from './picture';

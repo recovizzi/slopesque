@@ -93,3 +93,14 @@ export class FabricView implements ViewControl {
     this.emit(this.get());
   }
 }
+
+/** The view control of an engine whose view exists once mounted (before: a zoom of 1, nothing moves). */
+export const viewControl = (view: () => ViewControl | null): ViewControl => ({
+  get: () => view()?.get() ?? { zoom: 1 },
+  zoomTo: (z, at) => view()?.zoomTo(z, at),
+  zoomBy: (k, at) => view()?.zoomBy(k, at),
+  panBy: (dx, dy) => view()?.panBy(dx, dy),
+  fit: () => view()?.fit(),
+  actual: () => view()?.actual(),
+  setFrame: r => view()?.setFrame(r),
+});

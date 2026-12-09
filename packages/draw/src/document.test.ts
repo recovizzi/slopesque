@@ -24,7 +24,7 @@ describe('emptyDocument', () => {
   });
 
   it('starts an animation from scratch: square capped to 800, one 100 ms frame, an empty « Animation » layer', () => {
-    const d = emptyDocument({ format: 'square', background: '#ffe9b0ff', animated: true });
+    const d = emptyDocument({ format: 'square', background: '#ffe9b0ff', animated: true }, FULL_PROFILE);
     expect(d.canvas).toMatchObject({ width: 800, height: 800, background: '#ffe9b0ff' });
     expect(d.timeline?.frames).toHaveLength(1);
     const frame = d.timeline!.frames[0];
@@ -39,25 +39,26 @@ describe('emptyDocument', () => {
   });
 
   it('caps every format to the animation side, keeps « Libre » from a picture, transparent background', () => {
-    expect(emptyDocument({ format: 'wide', background: null, animated: true }).canvas).toMatchObject({
+    expect(emptyDocument({ format: 'wide', background: null, animated: true }, FULL_PROFILE).canvas).toMatchObject({
       width: 800,
       height: 450,
       background: null,
     });
-    expect(emptyDocument({ format: 'sticker', background: null, animated: true }).canvas.width).toBe(320);
-    const free = emptyDocument({
-      format: 'free',
-      background: null,
-      animated: false,
-      size: { width: 4000, height: 1000 },
-    });
+    expect(emptyDocument({ format: 'sticker', background: null, animated: true }, FULL_PROFILE).canvas.width).toBe(320);
+    const free = emptyDocument(
+      {
+        format: 'free',
+        background: null,
+        animated: false,
+        size: { width: 4000, height: 1000 },
+      },
+      FULL_PROFILE,
+    );
     expect(free.canvas).toMatchObject({ width: 2048, height: 512 });
-    const square = emptyDocument({
-      format: 'square',
-      background: null,
-      animated: false,
-      size: { width: 10, height: 10 },
-    });
+    const square = emptyDocument(
+      { format: 'square', background: null, animated: false, size: { width: 10, height: 10 } },
+      FULL_PROFILE,
+    );
     expect(square.canvas).toMatchObject({ width: 1024, height: 1024 });
   });
 
@@ -111,7 +112,7 @@ describe('parseDocument', () => {
     const img = withImage(blank(), 'b', 10);
     expect(refused({ ...img, assets: {} })[0]).toMatch(/unknown asset/);
     expect(refused({ ...d, layers: [{ ...d.layers[0], span: { from: 'x', to: 'y' } }] })[0]).toMatch(/span/);
-    const anim = emptyDocument({ format: 'square', background: null, animated: true });
+    const anim = emptyDocument({ format: 'square', background: null, animated: true }, FULL_PROFILE);
     const f = anim.layers[0];
     if (f.kind !== 'frames') throw new Error('frames');
     const cells = { ...f.cells, nope: { base: { from: 'blank' as const }, stamps: [] } };
@@ -127,7 +128,7 @@ describe('parseDocument', () => {
   });
 
   it('checks the frames layer of a project with its source', () => {
-    const anim = emptyDocument({ format: 'square', background: null, animated: true });
+    const anim = emptyDocument({ format: 'square', background: null, animated: true }, FULL_PROFILE);
     const layer = makeFrames(anim, { w: 10, h: 10, source: { asset: blob('c'), count: 3 }, cells: {} }, { x: 0, y: 0 });
     expect(refused(plus(anim, layer))[0]).toMatch(/unknown asset/);
     const ok = { ...plus(anim, layer), assets: { [blob('c')]: { mime: 'image/gif', w: 10, h: 10, bytes: 5 } } };

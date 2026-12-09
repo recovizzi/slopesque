@@ -2,7 +2,9 @@
 // double click on an ink layer with Sélection) lets one stroke be chosen, moved by dragging, recoloured (the primary
 // colour), deleted (Suppr). The chosen stroke is the editor's (`stroke` in the store); its outline is shown in the
 // accent while the choice is on. Pure parts: which ink layer, which stroke; the session (brush.tsx) drags it; the hook
-// keeps the outline and the choice in line with the store.
+// keeps the outline on the canvas in line with the store. The choice goes when the brush leaves « Traits »
+// (`setPicking`), when the tool changes (the store's `setTool`), and when its stroke leaves the document
+// (store/follow.ts).
 import {
   inkOutlineD,
   inkStrokeAt,
@@ -73,14 +75,19 @@ interface Picking {
   pick: boolean;
 }
 
-/** The stroke choice of the editor: its outline shown while the brush chooses strokes, the choice dropped when the
- *  brush leaves that mode, and a double click on an ink layer with Sélection going there (the stroke under the
- *  pointer chosen, if any). Stops with the returned function. */
+/** The brush's « Traits » on or off (off: no stroke chosen any more, dropped first). */
+export function setPicking(store: EditorStore, brush: ToolDef<Picking>, pick: boolean): void {
+  const s = store.getState();
+  if (!pick && s.stroke) s.set({ stroke: null });
+  s.setOptions(brush.id, { pick });
+}
+
+/** The stroke choice of the editor: its outline shown while the brush chooses strokes, and a double click on an ink
+ *  layer with Sélection going there (the stroke under the pointer chosen, if any). Stops with the returned function. */
 export function attachInkStrokes(store: EditorStore, engine: DrawEngine, brush: ToolDef<Picking>): () => void {
   const picking = (s: EditorStoreState) => s.tool === brush.id && optionsOf(s, brush).pick;
   const show = (s: EditorStoreState) => showPreview(engine, 'tool', { marks: strokeMarks(frameDoc(s), s.stroke) });
   const off = store.subscribe((s, prev) => {
-    if (s.stroke && (!picking(s) || !chosenStroke(frameDoc(s), s.stroke))) return s.set({ stroke: null });
     const now = picking(s);
     if (now && (s.stroke !== prev.stroke || s.history !== prev.history || !picking(prev))) show(s);
     else if (!now && picking(prev)) showPreview(engine, 'tool', null);
@@ -93,7 +100,7 @@ export function attachInkStrokes(store: EditorStore, engine: DrawEngine, brush: 
       const hit = strokeAt(doc, p, id ? [id] : [], STROKE_REACH / engine.view.get().zoom);
       const layer = doc.layers.find(l => l.id === (hit?.layer ?? id));
       if (layer?.kind !== 'ink' || layer.locked) return;
-      s.setOptions(brush.id, { pick: true });
+      setPicking(store, brush, true);
       s.setTool(brush.id);
       s.select([layer.id]);
       s.set({ stroke: hit });

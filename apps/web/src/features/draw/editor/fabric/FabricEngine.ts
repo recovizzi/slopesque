@@ -1,18 +1,18 @@
 // The DrawEngine on Fabric.js 7 (design.md § 6): the interactive canvas (canvas.ts: Fabric's, the chosen layer keeping
 // the grab; sized to its host × devicePixelRatio), what is painted around the layers (painting.ts: the board, the rest
 // of the project around a composition, an evolving layer's way), the layers reconciled with the level shown on its
-// frame (scene.ts), the view (view.ts), the selection's gestures (gestures.ts), the pointer (pointer.ts), the points
+// frame (scene.ts), the view (view.ts), the selection's gestures (gestures.ts), the pointer (pointer.ts) — those three
+// wired by wiring.ts —, the points
 // mode (points.ts), the writing of a text (text.ts), what a tool previews (preview.ts), what lies at a point
 // (probe.ts). One write direction: the engine reports, the editor writes the document, `show` aligns the objects —
 // never during a transform: what would end it waits for the release (hold.ts).
 import { FabricObject } from 'fabric';
-import type { DrawDocument, Guide, Id, Pt, TextLayer } from '@slopesque/draw';
+import type { DrawDocument, Id, Pt, TextLayer } from '@slopesque/draw';
 import type {
   ChosenNode,
   DrawEngine,
   EngineEvents,
   EngineMode,
-  EnginePointer,
   EngineTheme,
   Preview,
   RestView,
@@ -21,20 +21,19 @@ import type {
 } from '../engine/types';
 import type { DrawBlobs } from '../types';
 import type { BuildContext } from './build';
-import { chooseObjects, DrawCanvas } from './canvas';
+import { chooseObjects, createCanvas, type DrawCanvas } from './canvas';
 import type { CellCache } from './frames';
-import { attachGestures } from './gestures';
 import { handles } from './handles';
 import { GestureHold } from './hold';
 import type { KitCaches } from './index';
-import { attachPainting } from './painting';
-import { applyInteraction, attachPointer } from './pointer';
+import { applyInteraction } from './pointer';
 import { PointsMode } from './points';
 import { PreviewLayers } from './preview';
 import { grabLayer, hitLayer, sampleColour } from './probe';
 import { LayerScene } from './scene';
 import { TextWriter } from './text';
-import { FabricView } from './view';
+import { FabricView, viewControl } from './view';
+import { wireCanvas } from './wiring';
 
 export class FabricEngine implements DrawEngine {
   private canvas: DrawCanvas | null = null;
@@ -52,22 +51,13 @@ export class FabricEngine implements DrawEngine {
   private current: EngineMode = { kind: 'select' };
   private held = false;
   private snap: Snapper | null = null;
-  private guides: readonly Guide[] = [];
   private previewed: PreviewLayers | null = null;
   private readonly cells: CellCache;
   private onionOn = false;
   private restView: RestView | null = null;
   private readonly hold = new GestureHold(() => !!this.canvas?._currentTransform);
 
-  readonly view: ViewControl = {
-    get: () => this.fview?.get() ?? { zoom: 1 },
-    zoomTo: (z, at) => this.fview?.zoomTo(z, at),
-    zoomBy: (k, at) => this.fview?.zoomBy(k, at),
-    panBy: (dx, dy) => this.fview?.panBy(dx, dy),
-    fit: () => this.fview?.fit(),
-    actual: () => this.fview?.actual(),
-    setFrame: r => this.fview?.setFrame(r),
-  };
+  readonly view: ViewControl = viewControl(() => this.fview);
 
   constructor({ images, cells, comps }: KitCaches) {
     this.ctx = { blobs: new Map(), images, comps };
@@ -77,57 +67,30 @@ export class FabricEngine implements DrawEngine {
   mount(host: HTMLElement, theme: EngineTheme) {
     this.colours = theme;
     Object.assign(FabricObject.ownDefaults, handles(theme));
-    const canvas = new DrawCanvas(undefined, {
-      width: host.clientWidth,
-      height: host.clientHeight,
-      enableRetinaScaling: true,
-      preserveObjectStacking: true,
-      uniformScaling: true,
-      renderOnAddRemove: false,
-      stopContextMenu: true,
-      selectionColor: theme.selection,
-      selectionBorderColor: theme.accent,
-      selectionLineWidth: 1.5,
-    });
+    const canvas = createCanvas(host, theme);
     this.canvas = canvas;
     host.append(canvas.wrapperEl);
     this.fview = new FabricView(canvas, v => this.each(l => l.view?.(v)));
     this.scene = new LayerScene(canvas, this.ctx, () => this.refresh());
     canvas.on('mouse:up', () => this.hold.release());
-    const previewed = new PreviewLayers(canvas, this.ctx);
-    this.previewed = previewed;
-    attachPainting(canvas, () =>
-      this.doc && this.colours
-        ? {
-            doc: this.doc,
-            theme: this.colours,
-            guides: [...this.guides, ...previewed.guides],
-            marks: previewed.marks,
-            motion: previewed.motion,
-            rest: this.restView,
-          }
-        : null,
-    );
-    attachGestures(canvas, {
+    this.previewed = new PreviewLayers(canvas, this.ctx);
+    wireCanvas(canvas, {
       scene: this.scene,
+      view: this.fview,
+      previewed: this.previewed,
+      doc: () => this.doc,
+      theme: () => this.colours,
+      rest: () => this.restView,
       snapper: () => this.snap,
-      setGuides: g => {
-        if (g.length || this.guides.length) canvas.requestRenderAll();
-        this.guides = g;
-      },
-      transformed: (changes, turned) => this.each(l => l.transformed?.(changes, turned)),
-      selected: ids => {
+      mode: () => this.current,
+      spaceHeld: () => this.held,
+      muted: () => this.muting > 0,
+      hit: p => this.hit(p),
+      chose: ids => {
         this.wanted = ids;
         this.each(l => l.selection?.(ids));
       },
-      muted: () => this.muting > 0,
-    });
-    attachPointer(canvas, {
-      mode: () => this.current,
-      spaceHeld: () => this.held,
-      view: this.fview,
-      pointer: (e: EnginePointer) => this.each(l => l.pointer?.(e)),
-      doubleClick: p => this.each(l => l.doubleClick?.({ p, id: this.hit(p) })),
+      emit: f => this.each(f),
     });
     this.points = new PointsMode(canvas, this.scene, {
       now: () => ({ mode: this.current, space: this.held, doc: this.doc, wanted: this.wanted, theme: this.colours }),

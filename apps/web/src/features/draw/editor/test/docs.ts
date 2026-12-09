@@ -3,15 +3,20 @@ import {
   addLayer,
   emptyDocument,
   FULL_PROFILE,
+  layerById,
   makeShape,
   type DrawDocument,
   type EditorProfile,
   type Layer,
 } from '@slopesque/draw';
-import type { DrawRenderer } from '../engine/types';
+import type { DrawRenderer } from '../engine/render-types';
 import { createEditorStore } from '../store/store';
 
-export const blank = (): DrawDocument => emptyDocument({ format: 'free', background: null, animated: false });
+export const blank = (): DrawDocument =>
+  emptyDocument({ format: 'free', background: null, animated: false }, FULL_PROFILE);
+
+/** The layer `id` of a document (present: the test put it there). */
+export const layerOf = (doc: DrawDocument | null, id: string): Layer => layerById(doc!, id)!;
 
 export function plus(doc: DrawDocument, layer: Layer): DrawDocument {
   const r = addLayer(doc, layer, FULL_PROFILE);

@@ -2,8 +2,9 @@
 // their outlines, texts as texts in their fonts — embedded as `@font-face` data the editor gives (the package has no
 // fonts) —, masks as SVG masks, the shadow as `feDropShadow`, the blur as `feGaussianBlur`, the gradient as a linear
 // or radial gradient. The canvas' size, « Libre » cropped to its content like the other exports. What cannot be
-// written (`svgBlockers`, in French: the reasons the download menu shows) is left out: an image, an animation, a blur
-// zone, a composition (it is not vector: it renders frames), an effect without an SVG equivalent. Every text and attribute is escaped (svg/xml.ts).
+// written (`svgBlockers`: codes the editor words in the download menu) is left out: an image, an animation, a blur
+// zone, a composition (it is not vector: it renders frames), an effect without an SVG equivalent. Every text and
+// attribute is escaped (svg/xml.ts).
 import { FORMATS } from '../formats.js';
 import { contentBounds, estimateText, type TextMeasure } from '../geometry/bounds.js';
 import type { DrawDocument, EffectKind, FontKey, Layer, Rect } from '../types.js';
@@ -39,7 +40,7 @@ const WEIGHT = /^\d{3}( \d{3})?$/;
 
 /** The effects an SVG holds. */
 export const SVG_EFFECTS: readonly EffectKind[] = ['shadow', 'blur', 'gradient'];
-/** Why an effect does not, in French (pixel effects: they read or make pixels). */
+
 /** Why a document cannot be an SVG: an animation, a picture, a blurring zone, a composition, or an effect — the glass,
  *  the grain, or any other the SVG does not write (`effect`). */
 export type SvgBlocker = 'animation' | 'image' | 'zone' | 'comp' | 'glass' | 'grain' | 'effect';

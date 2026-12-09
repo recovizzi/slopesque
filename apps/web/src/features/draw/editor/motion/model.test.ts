@@ -2,15 +2,14 @@
 // last step, the one arriving there —, a text's mode), the way drawn on a step (the board's border, one dot per
 // frame spaced by the ease, the arc and its words, the other step's ghost at 30 %), the pastille's steps around a
 // frame, the frames the GIF's palette samples in the middle of each passage, an ease's small curve.
-import { FULL_PROFILE, setPassage, type DrawDocument, type Layer } from '@slopesque/draw';
+import { FULL_PROFILE, setPassage } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
 import { measureText } from '../fonts/measure';
+import { layerOf } from '../test/docs';
 import { evolving } from '../test/levels';
 import { stepsAround } from './BetweenChip';
 import { easePath } from './EaseCurve';
 import { evolutionOf, GHOST_OPACITY, middleFrames, stepPreview, textWords, turnWords } from './model';
-
-const layerOf = (doc: DrawDocument, id: string): Layer => doc.layers.find(l => l.id === id)!;
 
 /** The ballon from (100, 100) on frame 1 to (280, 100) on frame 10, the Fin turned `turn` degrees. */
 function ballon(turn = 0) {
