@@ -1,7 +1,7 @@
 /* PlayerName: a player's name and its marks, on one line in a row, a cell, a pill. The name (.player-name-text) is the
-   only part cut with « … » when the room is short; the marks after it (« (toi) », « (spectateur) » muted and smaller,
-   the absence, the crown, the robot's icon) never shrink, so a 20-letter name keeps its absence icon. The absence and
-   the crown keep their own sheets (presence.css, icon.css). */
+   only part cut with « … » when the room is short; the marks after it (« (toi) », « (spectateur) », « (parti) » muted
+   and smaller, the absence, the crown, the robot's icon) never shrink, so a 20-letter name keeps its absence icon. The
+   absence and the crown keep their own sheets (presence.css, icon.css). */
 .player-name {
   display: flex;
   align-items: baseline;

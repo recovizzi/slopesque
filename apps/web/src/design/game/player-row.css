@@ -1,4 +1,5 @@
-/* PlayerRow: a ListRow of a player (.player-row): mine tinted (.is-me, unless chosen), the rank before the avatar. */
+/* PlayerRow: a ListRow of a player (.player-row): mine tinted (.is-me, unless chosen), the rank before the avatar, the
+   measure in big figures at the end (.player-row-figure). */
 .player-row.is-me:not(.is-selected) {
   background: var(--surface-2);
 }
@@ -9,5 +10,11 @@
   min-width: 18px;
   text-align: right;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.player-row-figure {
+  color: var(--text);
+  font-weight: 800;
+  font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
 }

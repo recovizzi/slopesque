@@ -383,8 +383,8 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               d'Ariane (normal, compact) sur le verre
   game/       les pièces partagées par les activités et les applications : StageLayout (la scène : en-tête, zone,
               actions ; StageActions et StageWord : la colonne des actions et le mot de la manche) et StageHead (titre, sous-ligne, minuteur, outils ; variantes compact et bar), PlayerName (le nom
-              et ses marques : « (toi) », hôte, absence, spectateur, robot), Presence (l'absence), PlayerRow
-              (sur ListRow) ; ResultsPanel / ScoreRow / ResultSteps (résultats d'une manche, l'apparence
+              et ses marques : « (toi) », hôte, absence, spectateur, parti, robot), Presence (l'absence), PlayerRow
+              (sur ListRow : rang, avatar ou pastille, le chiffre de fin d'un classement) ; ResultsPanel / ScoreRow / ResultSteps (résultats d'une manche, l'apparence
               des jeux de cartes partout : l'issue, les points, un court détail en étapes nommées, le calcul à la
               demande), HostNext (« Nouvelle manche » ou « L'hôte lance… »), Announce, RulesModal /
               RulesSection, Felt (le tapis de jeu)

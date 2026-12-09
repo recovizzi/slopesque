@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // The game pieces: the stage's layout and head (its three variants, the historic classes the e2e reads), a player's
-// name and marks, the absence (its minutes, its 5 min, drawn again while away), a player's row.
+// name and marks, the absence (its minutes, its 5 min, drawn again while away), a player's row (its figure at the end).
 import { act, render, screen } from '@testing-library/react';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -82,6 +82,11 @@ describe('PlayerName', () => {
     );
     expect(all).toContain(' <i>(spectateur)</i> <span class="player-name-bot" role="img" aria-label="Robot"');
   });
+  test('departed: « (parti) » after the spectator, before the robot', () => {
+    const m = html(<PlayerName name="Tom" spectator departed bot />);
+    expect(m).toContain(' <i>(spectateur)</i> <i>(parti)</i> <span class="player-name-bot"');
+    expect(html(<PlayerName name="Léa" />)).not.toContain('(parti)');
+  });
   test("crown false: the host without the crown (its role is said elsewhere), the absence still the host's", () => {
     const m = html(<PlayerName name="Léa" host crown={false} />);
     expect(m).toBe('<span class="player-name"><span class="player-name-text">Léa</span></span>');
@@ -144,6 +149,16 @@ describe('PlayerRow', () => {
     const m = html(<PlayerRow name="Tom" hue={12} mark="dot" rank={2} />);
     expect(m).toContain('<span class="list-row-media"><span class="player-row-rank">2</span><span class="dot"');
     expect(html(<PlayerRow name="Bob" hue={0} bot />)).toContain('class="avatar sm robot"');
+  });
+  test('a figure: the last thing at the end, after the aside; alone without an aside; a player gone', () => {
+    const m = html(<PlayerRow name="Tom" hue={12} mark="dot" rank="–" departed aside="x" figure="58 %" />);
+    expect(m).toContain('<span class="list-row-aside">x<span class="player-row-figure">58 %</span></span>');
+    expect(m).toContain('<span class="player-name-text">Tom</span> <i>(parti)</i>');
+    expect(m).toContain('<span class="player-row-rank">–</span>');
+    expect(html(<PlayerRow name="Léa" hue={1} figure={7} />)).toContain(
+      '<span class="list-row-aside"><span class="player-row-figure">7</span></span>',
+    );
+    expect(html(<PlayerRow name="Léa" hue={1} aside="12" />)).not.toContain('player-row-figure');
   });
   test('a row to choose: a button, pressed when selected', () => {
     const pick = vi.fn();
