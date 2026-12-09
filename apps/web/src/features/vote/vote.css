@@ -33,22 +33,10 @@
   font: 700 var(--text-sm) var(--font-mono);
   color: var(--muted);
 }
+/* the Yes / No bar is a Meter: it follows its values at the vote's pace, eased */
 .vote-bar {
-  display: flex;
-  height: 6px;
-  border-radius: var(--radius-pill);
-  overflow: hidden;
-  background: var(--surface-2);
-}
-.vote-bar span {
-  width: calc(var(--n) * 100%);
-  transition: width 0.3s;
-}
-.vb-yes {
-  background: var(--ok);
-}
-.vb-no {
-  background: var(--danger);
+  --meter-speed: 0.3s;
+  --meter-ease: ease;
 }
 .vote-count {
   margin: 0;

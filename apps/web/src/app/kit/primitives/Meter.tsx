@@ -37,6 +37,17 @@ const rows: [string, ReactNode][] = [
       ]}
     />,
   ],
+  [
+    'rythme et courbe (--meter-speed, --meter-ease)',
+    <Meter
+      size="sm"
+      segments={[
+        { value: 0.5, tone: 'ok' },
+        { value: 0.25, tone: 'danger' },
+      ]}
+      style={cssVars({ 'meter-speed': '0.3s', 'meter-ease': 'ease' })}
+    />,
+  ],
   ['paliers 1 / 3', <Meter size="xs" steps={3} value={1 / 3} thresholds={[...STRENGTH]} />],
   ['paliers 2 / 3', <Meter size="xs" steps={3} value={2 / 3} thresholds={[...STRENGTH]} />],
   ['paliers 3 / 3', <Meter size="xs" steps={3} value={1} thresholds={[...STRENGTH]} />],

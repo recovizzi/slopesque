@@ -2,7 +2,7 @@
 // reader is told (role="meter" with a label, else hidden).
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
-import { Meter } from '..';
+import { cssVars, Meter } from '..';
 
 const STRENGTH = [
   { from: 0, tone: 'danger' },
@@ -25,6 +25,12 @@ describe('Meter', () => {
     expect(html(<Meter size="xs" tone="soft" />)).toMatch(/^<div class="meter xs soft"/);
     expect(html(<Meter tone="custom" data-poll="3" />)).toMatch(
       /^<div class="meter custom" aria-hidden="true" data-poll="3">/,
+    );
+  });
+  test('its pace and easing are custom properties set by the feature', () => {
+    expect(html(<Meter size="sm" value={0.5} style={cssVars({ 'meter-speed': '0.3s', 'meter-ease': 'ease' })} />)).toBe(
+      '<div class="meter sm" aria-hidden="true" style="--meter-speed:0.3s;--meter-ease:ease">' +
+        '<span class="meter-fill" style="--p:0.5"></span></div>',
     );
   });
   test('a label: role="meter", its value in %', () => {

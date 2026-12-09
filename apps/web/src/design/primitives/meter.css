@@ -2,7 +2,7 @@
    (.meter.steps, .meter-step.is-lit). Its custom properties, each with its default here: --meter-color (the fill:
    --accent, or its tone), --meter-track (the empty part: --surface-2), --meter-height (by its size: 12px),
    --meter-fill-opacity (1), --meter-fill-radius (0: square, cut by the track's round ends), --meter-speed
-   (--duration). No default is set on .meter itself: a feature's class sets them without depending on the order of
+   (--duration), --meter-ease (linear). No default is set on .meter itself: a feature's class sets them without depending on the order of
    the stylesheets. */
 .meter {
   display: flex;
@@ -26,7 +26,7 @@
   background: var(--meter-color, var(--accent));
   border-radius: var(--meter-fill-radius, 0);
   opacity: var(--meter-fill-opacity, 1);
-  transition: inline-size var(--meter-speed, var(--duration)) linear;
+  transition: inline-size var(--meter-speed, var(--duration)) var(--meter-ease, linear);
 }
 .meter.soft,
 .meter-fill.soft {
