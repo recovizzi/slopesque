@@ -19,15 +19,13 @@ import { UserError } from '../errors.js';
 import { cardVersions, type CardJob } from './card.js';
 import { convert, whole, type Converted } from './convert.js';
 import { decode, formatOf } from './decode.js';
-import { CHAT_FULL, CONVERSIONS_AT_ONCE, FORMATS, type Usage } from './formats.js';
+import { CHAT_FULL, CONVERSIONS_AT_ONCE, EXPIRING, FORMATS, type Usage } from './formats.js';
 import { Semaphore } from './semaphore.js';
 import { discardMedia, sweepMedia } from './sweep.js';
 
 /** What a player is told when the storage cannot be reached or is not configured. */
 export const IMAGES_UNAVAILABLE = 'Images indisponibles pour le moment.';
 
-/** In the chat's bucket, 7 days after their last sending. */
-const EXPIRING: Usage[] = ['chat', 'preview'];
 /** 7 days after their last upload as a draft's, in the durable bucket; then kept while used (held, sweep.ts). */
 const DRAFTED: Usage[] = ['proposal'];
 /** Kept in two versions, the one shown and the large one for the viewer. */
