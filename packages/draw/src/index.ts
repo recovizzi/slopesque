@@ -21,8 +21,9 @@
 //                         flattened into frames (comp-into-frames.ts): what to render, then the pictures taken
 //   svg/                  the SVG of a vector document, and why a document cannot be one; an SVG file read
 //   anim/                 the animation: timeline queries and frame actions, delays, spans, still ↔ animated, cells
-//                         and stamps, frame recipes (recursive), a composition's time, a layer's pose and its state
-//                         at a frame (`layerAt`), import admission and re-timing, the WebP and APNG muxers
+//                         and stamps, the cells to render after a step (cell-job.ts), frame recipes (recursive), a
+//                         composition's time, a layer's pose and its state at a frame (`layerAt`), import admission
+//                         and re-timing, the WebP and APNG muxers
 //
 // Dependencies point down: the root (types, op-result.ts, layer-update.ts, rendered.ts) and geometry/ depend on nothing
 // above them, then levels/, then anim/, then ops/, mix/ and svg/. A helper several of these folders share lives in the
@@ -237,18 +238,10 @@ export {
   reverseFrames,
 } from './anim/frames.js';
 export { changeSpeed, setDelays } from './anim/delays.js';
-export { clearSpan, makeAnimated, setSpan, stillNeeds, toStill } from './anim/still.js';
+export { clearSpan, makeAnimated, setSpan } from './anim/still.js';
+export { applyCellJob, cellJob, type CellJob } from './anim/cell-job.js';
 export { type RenderedAsset } from './rendered.js';
-export {
-  addedStamps,
-  applyFlatten,
-  cellsToFlatten,
-  decomposeMatrix,
-  FLATTEN_AT,
-  mixIntoFrames,
-  restampFrames,
-  stampFrames,
-} from './anim/cells.js';
+export { addedStamps, decomposeMatrix, FLATTEN_AT, mixIntoFrames, restampFrames, stampFrames } from './anim/cells.js';
 export { cellRecipe, frameRecipe, type FrameRecipe, levelRecipe, type RecipeStep } from './anim/recipe.js';
 export { compCoverage, compFrameAt } from './anim/comp-time.js';
 export { drawnOfShown, layerAt, passageAt, stepIndices, trajectory } from './anim/motion.js';
