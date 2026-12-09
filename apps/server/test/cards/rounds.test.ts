@@ -117,6 +117,8 @@ describe('the count', () => {
       await t.table.after(t.rt, t.table.turnOf(t.rt)); // looked at again: counted once
       expect(t.palmares.record).toHaveBeenCalledTimes(counted);
     },
+    // the robots play a whole game to its count (Hold'em: 2 to 3.5 s alone, more than the unit project's 5 s under load)
+    30_000,
   );
 });
 

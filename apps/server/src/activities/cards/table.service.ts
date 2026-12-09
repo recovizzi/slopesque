@@ -40,7 +40,7 @@ const ORDER: readonly string[] = Object.keys(CARD_PLAYERS);
 export class CardsTable implements OnModuleInit, OnModuleDestroy {
   private readonly games = new Map<CardGameKey, CardGame>();
   /** What runs when a deal starts (the cards' look: its snapshot). */
-  private readonly dealers = new Listeners<[rt: RoomRt]>();
+  private readonly dealers = new Listeners<[rt: RoomRt]>('room loaded');
   /** Who sits where: seats taken, the players waiting, another number of seats, every seat freed (seating.ts). */
   readonly seating: TableSeating;
   /** The round's lifecycle, the same for every game: a deal, the moves, the robots, the count (rounds.ts). */

@@ -28,7 +28,7 @@ export interface RoomRef {
 @Injectable()
 export class RoomDecks {
   /** What runs when a player takes rooms off his list (their keys): their tables leave his creations. */
-  private readonly leftListeners = new Listeners<[account: string, keys: string[]]>();
+  private readonly leftListeners = new Listeners<[account: string, keys: string[]]>('player left');
 
   constructor(
     @Inject(DB) private readonly db: Db,
