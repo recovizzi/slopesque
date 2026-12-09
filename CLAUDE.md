@@ -17,7 +17,7 @@ concept, les règles des jeux). La maquette de référence (comportements, captu
 | `packages/draw` | le modèle pur du dessin (Dessin, add-draw-app, add-draw-motion) : document v2 (zod ; un v1 lu par `upgrade.ts`), formats, profil d'éditeur, opérations (`ops/`), `levels/` (l'arbre des calques — une composition contient ses calques et sa frise — et la lentille de niveau : une composition vue comme un document), historique (un pas = le document entier et son niveau ; ses pas gardés avec le projet : `kept-history.ts` sur `delta.ts`), géométrie (`geometry/` : boîtes, « Libre », forme → chemin, Bézier, aimantation), couleurs, `mix/` (le plan d'un mixage; ce qui varie dans le temps cuit en un calque animé, « Figer en images » : le modèle dit quoi rendre, le web rend, le modèle prend les images), `anim/` (frise, plages, tampons, admission, multiplexeurs WebP animé et APNG ; l'évolution calculée à chaque image — `layerAt`, amortis, OKLab, rotation à sens, appariement des tracés, texte — et la vue de l'image `frameView` / `settleFrameEdit` ; ses opérations dans `ops/motion.ts`), `svg/` (écrire et lire du SVG) ; sans DOM ni I/O ; dépend de `packages/shared` (`CARD_SHAPES`), zod, perfect-freehand |
 | `tests/e2e` | Playwright : deux joueurs avec la vraie extension contre le serveur (`E2E_STACK=1` : contre la pile de production locale), huit suites (`run`, `polls`, `proposals`, `cards`, `holdem`, `coinche`, `decks`, `draw`, leurs étapes dans le dossier du même nom) ; `kit.mjs` (captures de la page `?kit`), `visual/` (preuve visuelle d'un changement, `README.md`) |
 | `infra` | `docker-compose.yml` (dev, 127.0.0.1 : Postgres 23432, Redis 23379, RustFS 23900), `docker-compose.prod.yml` (un seul port public), `docker-compose.proxy.yml` (le réseau du proxy), `deploy.sh` et `caddy.sh` (copiés sur la machine par `pnpm deploy:prod` : démarrage, site ajouté à Caddy), `Caddyfile.template` |
-| `tools` | `dev.mjs`, `doctor.mjs`, `stack.mjs`, `deploy.mjs`, `release.mjs`, `env.mjs` (la configuration lue par les outils), `release-guard.mjs` (le garde-fou du protocole de `pnpm release`), `workspace.mjs` (les paquets que la version change), `scan-secrets.mjs`, `check-size.mjs` (≤ 300 lignes par fichier, lancé par le `lint` de chaque paquet et par `pnpm lint:tools`, qui vérifie aussi les types des outils : `tools/tsconfig.json`) |
+| `tools` | `dev.mjs`, `doctor.mjs`, `stack.mjs`, `deploy.mjs`, `release.mjs`, `env.mjs` (la configuration lue par les outils), `release-guard.mjs` (le garde-fou du protocole de `pnpm release`), `workspace.mjs` (les paquets que la version change), `scan-secrets.mjs`, `check-size.mjs` (≤ 300 lignes par fichier) et `check-comments.mjs` (pas d'histoire dans les commentaires), lancés par le `lint` de chaque paquet et par `pnpm lint:tools`, qui vérifie aussi les types des outils : `tools/tsconfig.json`) |
 
 ## Commandes
 
@@ -71,7 +71,9 @@ pnpm deploy:prod         # déploiement (--check, --init la 1re fois, --dry-run,
    `refs`, `purity`, `immutability`, `set-state-in-effect`… — en erreur : une règle ne se désactive que pour une ligne,
    `eslint-disable-next-line <règle> -- <raison>`, pour un vrai faux positif) ; formatage Prettier (`.prettierrc.json`, vérifié par
    `pnpm format:check` ; ni les docs Markdown ni les données générées) ; 300 lignes au plus par
-   fichier (`tools/check-size.mjs`, sinon un commentaire `size-exception: <pourquoi>` en tête).
+   fichier (`tools/check-size.mjs`, sinon un commentaire `size-exception: <pourquoi>` en tête) ; des commentaires sans
+   histoire (`tools/check-comments.mjs` : ni identifiant de tâche, ni « round N », « jalon », `semicirculardisk`, ni date
+   dans un commentaire ; l'histoire vit dans git et `openspec/`).
 
 ## Méthode de travail personnelle
 

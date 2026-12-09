@@ -523,6 +523,10 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   aucune place. Exceptions nommées : le document d'une page dans son propre onglet (`?kit`, installation).
 - **Taille** : 300 lignes au plus par fichier (sinon un commentaire `size-exception:` dit pourquoi en tête), vérifiée
   dans tous les paquets (et dans `tools/`, par `pnpm lint:tools`) par `tools/check-size.mjs`.
+- **Commentaires sans histoire** : un commentaire décrit le code tel qu'il est ; ni identifiant de tâche (`APPS-004`,
+  `A4-n`), ni « round N » (hors des jeux de cartes), « jalon », `semicirculardisk`, « Moved from <fichier> », ni date
+  `AAAA-MM-JJ` (hors des mesures de duel de `packages/engines/tools/`). Même lancement, `tools/check-comments.mjs` (il ne
+  lit que les commentaires) ; une vraie exception se nomme dans le script. Spec : `openspec/changes/add-comment-guard`.
 - **Hooks et React Compiler** : les règles des hooks et des dépendances complètes, et toutes celles du React Compiler
   de `recommended-latest` (`refs`, `purity`, `immutability`, `set-state-in-effect`, `static-components`, `use-memo`,
   `preserve-manual-memoization`, `globals`…), en erreur (ESLint `eslint-plugin-react-hooks`, `eslint.config.js`) :

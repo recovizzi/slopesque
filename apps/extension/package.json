@@ -7,7 +7,7 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "icons": "node tools/icons.mjs",
-    "lint": "eslint . && node ../../tools/check-size.mjs && web-ext lint --self-hosted --source-dir dist/extension-firefox",
+    "lint": "eslint . && node ../../tools/check-size.mjs && node ../../tools/check-comments.mjs && web-ext lint --self-hosted --source-dir dist/extension-firefox",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.tools.json && tsc -p tsconfig.test.json",
     "test": "node --test \"test/*.test.js\""
   },
