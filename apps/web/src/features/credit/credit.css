@@ -31,9 +31,9 @@
   --badge-fg: var(--danger);
 }
 /* a change in the chat: who → the hieroglyph and the amount → to whom; then in words */
-.msg.credit {
+.credit {
+  --chat-line-margin: var(--space-3) 0;
   list-style: none;
-  margin: var(--space-3) 0;
   display: flex;
   flex-direction: column;
   align-items: center;

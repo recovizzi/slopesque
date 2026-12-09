@@ -1,14 +1,14 @@
 /* A vote in the chat (Vote.tsx). */
 /* a vote: a Panel — what is proposed, the time left, yes / no in green and red, the count; over: its result */
-.msg.vote {
+.vote {
+  --chat-line-margin: var(--space-2) 0;
   list-style: none;
-  margin: var(--space-2) 0;
 }
 .vote-panel {
   --panel-gap: var(--space-3);
   --panel-pad: var(--space-4) var(--space-5);
 }
-.msg.vote.is-open .vote-panel {
+.vote.is-open .vote-panel {
   --panel-line: color-mix(in srgb, var(--accent) 55%, var(--border));
 }
 .vote-head {
