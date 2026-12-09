@@ -15,11 +15,13 @@ describe('the activities’ and the card games’ registries', () => {
     expect(
       check({
         'app/activities.ts': "import { CARDS_ACTIVITY } from '../features/cards/activity';\nconst A = { disk: D };",
-        'app/Stage.tsx': "const act = useStore(s => s.room?.activity.activity ?? 'chat');\nimport { Chat } from '../features/chat/Chat';",
+        'app/Stage.tsx':
+          "const act = useStore(s => s.room?.activity.activity ?? 'chat');\nimport { Chat } from '../features/chat/Chat';",
         'app/styles.ts': "import '../features/cards/tarot/tarot.css';",
         'app/kit/cards/Tarot.tsx': "const g = 'tarot';",
         'app/hooks.test.ts': "expect(x).toBe('disk');",
-        'features/cards/games.ts': "import { TAROT_GAME } from './tarot/game';\nexport const CARD_UI = { tarot: TAROT_GAME };",
+        'features/cards/games.ts':
+          "import { TAROT_GAME } from './tarot/game';\nexport const CARD_UI = { tarot: TAROT_GAME };",
         'features/cards/tarot/game.tsx': "key: 'tarot',",
         'features/cards/CardsStage.tsx': 'const { Table } = cardGame(want); // the tarot, the holdem',
       }),
@@ -40,10 +42,13 @@ describe('the activities’ and the card games’ registries', () => {
   });
   it('refuses a game’s folder or key in the card table', () => {
     const p = check({
-      'features/cards/useCardsQueue.tsx': "import { holdemStep } from './holdem/holdem-step';\nif (v.game === 'holdem') x(v.holdem);",
+      'features/cards/useCardsQueue.tsx':
+        "import { holdemStep } from './holdem/holdem-step';\nif (v.game === 'holdem') x(v.holdem);",
     });
     expect(p).toHaveLength(3);
-    expect(p[0]).toMatch(/useCardsQueue\.tsx:1: the card table \(features\/cards\/\) imports features\/cards\/holdem\/holdem-step/);
+    expect(p[0]).toMatch(
+      /useCardsQueue\.tsx:1: the card table \(features\/cards\/\) imports features\/cards\/holdem\/holdem-step/,
+    );
     expect(p[1]).toMatch(/useCardsQueue\.tsx:2: .* names « holdem »/);
   });
 });

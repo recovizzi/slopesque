@@ -80,7 +80,11 @@ const errors = [
   ...richtextBoundaryProblems(files, read),
   ...appsBoundaryProblems(files, read, allowlist.APPS_INNER),
   ...cardsBoundaryProblems(files, read),
-  ...registryProblems(files, read, protocolKeys(path.resolve(import.meta.dirname, '../../../packages/shared/src/protocol'))),
+  ...registryProblems(
+    files,
+    read,
+    protocolKeys(path.resolve(import.meta.dirname, '../../../packages/shared/src/protocol')),
+  ),
   // the library's guardrails (10): every finding is an error, unless it is a named exception
   ...library.strict,
   ...libraryProblems({ ...library.lists, RAW_SCROLL: rawScrolls(files, read) }, allowlist),
