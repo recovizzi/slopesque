@@ -9,7 +9,7 @@ describe('the picture and its files', () => {
     src: 'http://s/media/abc',
     full: null,
     animated: false,
-    frames: 1,
+    frameCount: 1,
     w: 800,
     h: 600,
     gif: null,
@@ -39,7 +39,7 @@ describe('the picture and its files', () => {
       title: 't',
       text: null,
       image: 'http://s/media/p',
-      youtube: null,
+      videoId: null,
     };
     expect(pictureOf(msg({ preview: card } as Partial<MessageView>), 'preview')?.large).toBe('http://s/media/p');
     expect(pictureOf(msg({ preview: { ...card, image: null } } as Partial<MessageView>), 'preview')).toBeNull();

@@ -9,7 +9,7 @@ const DAY = 86_400_000,
 const ev = (p: Partial<StatEvent>): StatEvent => ({
   at: NOW - DAY,
   game: 'disk',
-  id: 'a',
+  player: 'a',
   name: 'Léa',
   color: 'c',
   won: false,
@@ -23,7 +23,7 @@ describe('rows', () => {
       [
         ev({ won: true, at: NOW - 3 * DAY, name: 'Lea' }),
         ev({ game: 'tdc', role: 'tdc' }),
-        ev({ id: 'b', name: 'Hugo', won: true }),
+        ev({ player: 'b', name: 'Hugo', won: true }),
       ],
       all,
       NOW,
@@ -41,30 +41,30 @@ describe('rows', () => {
   });
 
   test('alone with robots: played, not counted', () => {
-    const [r] = rows([ev({ game: 'tdc', won: true, humans: 1 }), ev({ game: 'tdc', won: false })], all, NOW);
+    const [r] = rows([ev({ game: 'tdc', won: true, humanCount: 1 }), ev({ game: 'tdc', won: false })], all, NOW);
     expect(r).toMatchObject({ played: 2, counted: 1, won: 0 });
   });
 
   test("each game's measures: perfects and average, takes and best mark, average place", () => {
     const f = (game: Filter['game']) => ({ game, sort: 'won', period: 'all' }) as Filter;
-    expect(rows([ev({ perfect: true, pts: 150 }), ev({ pts: 50 })], f('disk'), NOW)[0]).toMatchObject({
+    expect(rows([ev({ perfect: true, points: 150 }), ev({ points: 50 })], f('disk'), NOW)[0]).toMatchObject({
       perfects: 1,
       avg: 100,
     });
     const tarot = [
-      ev({ game: 'tarot', taker: true, won: true, pts: 70 }),
-      ev({ game: 'tarot', taker: true, pts: -40 }),
+      ev({ game: 'tarot', taker: true, won: true, points: 70 }),
+      ev({ game: 'tarot', taker: true, points: -40 }),
     ];
     expect(rows(tarot, f('tarot'), NOW)[0]).toMatchObject({ takes: 2, takesWon: 1, takeRate: 0.5, best: 70 });
-    const holdem = [ev({ game: 'holdem', place: 1, of: 4 }), ev({ game: 'holdem', place: 4, of: 4 })];
+    const holdem = [ev({ game: 'holdem', place: 1, playerCount: 4 }), ev({ game: 'holdem', place: 4, playerCount: 4 })];
     expect(rows(holdem, f('holdem'), NOW)[0]).toMatchObject({ avgPlace: 2.5, podiums: 1 });
   });
 });
 
 test('a rate ranks the players with enough rounds; the others after, not ranked', () => {
   const list = [
-    ...Array.from({ length: 5 }, () => ev({ id: 'a', won: true })),
-    ev({ id: 'b', name: 'Hugo', won: true }),
+    ...Array.from({ length: 5 }, () => ev({ player: 'a', won: true })),
+    ev({ player: 'b', name: 'Hugo', won: true }),
   ];
   const f: Filter = { game: 'disk', sort: 'rate', period: 'all' };
   const r = ranked(rows(list, f, NOW), f);
@@ -82,7 +82,7 @@ test('the words: a percentage, a decimal comma, how long ago, a row’s context'
   expect(ago(NOW - DAY, NOW)).toBe('hier');
   expect(ago(NOW - 5 * DAY, NOW)).toBe('il y a 5 j');
   const f: Filter = { game: 'disk', sort: 'won', period: 'all' };
-  const [r] = rows([ev({ won: true, perfect: true, pts: 150 }), ev({ humans: 1 })], f, NOW);
+  const [r] = rows([ev({ won: true, perfect: true, points: 150 }), ev({ humanCount: 1 })], f, NOW);
   expect(cells(r!, f, 'won')).toEqual({
     main: '1',
     sub: ['1 / 1 tours (+1 sans autre joueur)', '100 %', '1 perfect', 'moy. 150'],

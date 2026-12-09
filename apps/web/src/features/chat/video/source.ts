@@ -4,14 +4,7 @@
 // sent to the player (at once in its address, then at each change). The source leaves with the player. A player not
 // playing for 10 min (paused, ended, never started) closes by itself (« Fermée seule après 10 min sans lecture »).
 import { useEffect, type RefObject } from 'react';
-import {
-  YOUTUBE_MARK,
-  youtubeMessage,
-  youtubeState,
-  youtubeVolume,
-  type MediaState,
-  type YoutubeCommand,
-} from '@slopesque/shared';
+import { youtubeMessage, youtubeState, youtubeVolume, type MediaState, type YoutubeCommand } from '@slopesque/shared';
 import { ownerLook } from '../../sound/owner';
 import { useSound, type SourceOwner } from '../../sound/store';
 import { useChatVideo, type ChatVideo } from './store';
@@ -64,7 +57,7 @@ export function useVideoSource(video: ChatVideo | null, frame: RefObject<PlayerF
     const onMessage = (e: MessageEvent) => {
       if (!frame.current || e.source !== frame.current.contentWindow || e.origin !== origin) return;
       const m = youtubeMessage.safeParse(e.data);
-      if (!m.success || m.data.type !== 'state') return;
+      if (!m.success || m.data.type !== 'slp-youtube-state') return;
       const fields = sourceFields(m.data, state, video, youtubeVolume(sound().settings));
       const wasPlaying = state === 'playing';
       state = fields.state;
@@ -75,8 +68,8 @@ export function useVideoSource(video: ChatVideo | null, frame: RefObject<PlayerF
         id,
         owner: CHAT_OWNER,
         ...fields,
-        play: () => post({ slp: YOUTUBE_MARK, command: 'play' }),
-        pause: () => post({ slp: YOUTUBE_MARK, command: 'pause' }),
+        play: () => post({ type: 'slp-youtube-command', command: 'play' }),
+        pause: () => post({ type: 'slp-youtube-command', command: 'pause' }),
       });
     };
     addEventListener('message', onMessage);
@@ -84,7 +77,7 @@ export function useVideoSource(video: ChatVideo | null, frame: RefObject<PlayerF
       ? () => undefined
       : useSound.subscribe((s, p) => {
           const v = youtubeVolume(s.settings);
-          if (v !== youtubeVolume(p.settings)) post({ slp: YOUTUBE_MARK, volume: v });
+          if (v !== youtubeVolume(p.settings)) post({ type: 'slp-youtube-volume', volume: v });
         });
     return () => {
       clearTimeout(idle);

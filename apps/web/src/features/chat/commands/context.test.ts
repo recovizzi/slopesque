@@ -21,7 +21,7 @@ const base: CommandContext = {
   activity: { activity: 'chat' },
   now: NOW,
   voting: false,
-  cards: { round: false, late: null },
+  cards: { playing: false, late: null },
   played: { seats: { tdc: 4, tarot: 5, holdem: 6, coinche: 4 }, diskMode: 'ray' },
 };
 const at = (over: Partial<CommandContext>): CommandContext => ({ ...base, ...over });
@@ -31,7 +31,7 @@ const said = (text: string, c: CommandContext) => {
   const o = runCommand(text, c);
   return o.do === 'note' ? o.text : o.do;
 };
-const LATE = { seat: 's2', user: 'l', secs: 31 };
+const LATE = { seat: 's2', player: 'l', seconds: 31 };
 const VOTE = 'Un vote est déjà en cours dans le chat : attends sa fin.';
 
 describe('where each command serves', () => {
@@ -62,16 +62,16 @@ describe('where each command serves', () => {
     ['at the Chat', base, '/kick ne sert que pendant une partie de cartes.'],
     [
       'at the cards, no round',
-      at({ activity: cardsChoice('tdc'), cards: { round: false, late: null } }),
+      at({ activity: cardsChoice('tdc'), cards: { playing: false, late: null } }),
       '/kick ne sert que pendant une partie de cartes.',
     ],
     [
       'a round, nobody late',
-      at({ activity: cardsChoice('tdc'), cards: { round: true, late: null } }),
+      at({ activity: cardsChoice('tdc'), cards: { playing: true, late: null } }),
       'Personne ne fait attendre la table : /kick vise le joueur dont le tour dure depuis 30 s.',
     ],
-    ['a vote running', at({ activity: cardsChoice('tdc'), cards: { round: true, late: LATE }, voting: true }), VOTE],
-    ['a player late', at({ activity: cardsChoice('tdc'), cards: { round: true, late: LATE } }), 'send'],
+    ['a vote running', at({ activity: cardsChoice('tdc'), cards: { playing: true, late: LATE }, voting: true }), VOTE],
+    ['a player late', at({ activity: cardsChoice('tdc'), cards: { playing: true, late: LATE } }), 'send'],
   ])('/kick — %s', (_, c, outcome) => {
     expect(said('/kick', c)).toBe(outcome);
     expect(list(c)!.includes('kick')).toBe(outcome === 'send');
@@ -135,15 +135,15 @@ describe('contextOf', () => {
     });
     const room = (messages: MessageView[], activity: ActivityChoice): RoomState => ({
       ...roomState({}),
-      hostId: 'h',
+      host: 'h',
       members,
       activity,
-      chat: { messages, hasMore: false, start: 'begin', since: null },
-      cards: { round: true, late: LATE, settings: base.played.seats } as RoomState['cards'],
+      chat: { messages, more: false, start: 'begin', after: null },
+      cards: { playing: true, late: LATE, settings: base.played.seats } as RoomState['cards'],
       disk: { rules: { mode: 'ray' }, pending: { mode: 'amphi' } } as RoomState['disk'],
     });
     const c = contextOf(room([vote('yes'), vote(null)], cardsChoice('tdc')), 'me', NOW);
-    expect(c).toMatchObject({ host: false, hostId: 'h', now: NOW, voting: true, cards: { round: true, late: LATE } });
+    expect(c).toMatchObject({ host: false, hostId: 'h', now: NOW, voting: true, cards: { playing: true, late: LATE } });
     expect(c.played).toEqual({ seats: base.played.seats, diskMode: 'amphi' });
     expect(contextOf(room([vote('no')], { activity: 'chat' }), 'h', NOW)).toMatchObject({ host: true, voting: false });
   });

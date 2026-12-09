@@ -17,12 +17,14 @@ export interface DraftPic extends Poll.PollPic {
   stickerId?: string;
   gif?: GifRef;
 }
-/** The poll being written; `keys` name its rows (a row keeps its field and its picture when another is removed). */
-export interface Draft extends Poll.PollDraft {
+/** The poll being written, as the app keeps it on the device: `pics` its choices' pictures (sent as `pictures`),
+ *  `keys` name its rows (a row keeps its field and its picture when another is removed). */
+export interface Draft extends Omit<Poll.PollDraft, 'pictures'> {
   pics: (DraftPic | null)[];
   keys: number[];
 }
 
+const withoutPictures = ({ pictures: _p, ...d }: Poll.PollDraft) => d;
 let lastKey = 0;
 const newKey = () => ++lastKey;
 /** A draft found again (an app's memory, after a reload): its rows' keys are not given again. */
@@ -31,7 +33,7 @@ const above = (keys: number[]) => {
 };
 
 export const emptyDraft = (kind: PollKind = 'choices'): Draft => ({
-  ...Poll.emptyDraft(kind),
+  ...withoutPictures(Poll.emptyDraft(kind)),
   pics: [null, null],
   keys: [newKey(), newKey()],
 });
@@ -74,7 +76,7 @@ export const draftBody = (d: Draft) => ({
   kind: d.kind,
   question: d.question,
   choices: d.kind === 'free' ? [] : d.choices,
-  pics:
+  pictures:
     d.kind === 'choices'
       ? d.pics.map(p =>
           p?.gif
@@ -93,7 +95,7 @@ export function insertAt(text: string, start: number, end: number, insert: strin
   return { text: (text.slice(0, start) + insert + text.slice(end)).slice(0, max), caret: start + insert.length };
 }
 
-export const picOf = (p: { pics?: (Poll.PollPic | null)[] }, i: number) => p.pics?.[i] ?? null;
+export const picOf = (p: { pictures?: (Poll.PollPic | null)[] }, i: number) => p.pictures?.[i] ?? null;
 
 // ------------------------------------------------------------------ the gradient's drawing (SVG, 300 wide)
 /** The slider (2 propositions) and the polygon (3+): fromSvg reads a click with the same numbers. */

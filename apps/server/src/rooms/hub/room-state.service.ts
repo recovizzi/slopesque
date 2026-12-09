@@ -22,10 +22,10 @@ export class RoomStates {
   async of(rt: RoomRt, me: string, after: number | null = null): Promise<RoomState> {
     const r = rt.room;
     return {
-      seq: rt.seq,
+      sequence: rt.seq,
       room: { key: r.key, name: r.name, createdAt: r.createdAt.getTime() },
       me,
-      hostId: r.hostId,
+      host: r.hostId,
       members: await this.members.list(rt),
       chat: after ? await this.chat.since(r.id, r.createdAt, me, after) : await this.chat.page(r.id, r.createdAt, me),
       serverTime: Date.now(),

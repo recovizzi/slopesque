@@ -10,7 +10,7 @@ export type ViewerPart = 'media' | 'preview' | `doc:${number}`;
 
 /** The picture of a message the viewer shows: its address in the chat and its large one (`MediaView.full`; the chat's
  *  own without one), its size if known, whether it is a provider's GIF (`original`: its standard GIF, for the
- *  download), whether it is animated and its pictures (the server says so: `MediaView.animated`, `frames`; a preview's
+ *  download), whether it is animated and its pictures (the server says so: `MediaView.animated`, `frameCount`; a preview's
  *  picture: still). Null when there is none (any more): no message, a picture taken off or gone, a sticker, a preview
  *  without image. */
 /** The n-th media of a message's document (none: not a document's message). */
@@ -36,6 +36,6 @@ export function pictureOf(m: MessageView | undefined, part: ViewerPart): Picture
     provider: md.kind === 'gif',
     original: md.gif?.original ?? null,
     animated: md.animated,
-    frames: md.frames,
+    frames: md.frameCount,
   };
 }

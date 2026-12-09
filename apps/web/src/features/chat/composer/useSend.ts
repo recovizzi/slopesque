@@ -105,21 +105,21 @@ export function useSend(d: SendDeps) {
   /** /effet screamer: the picture waiting above the field (an image goes once, made light, never stored), or an emoji. */
   async function scream(emoji: string | null) {
     const a = d.files.attach;
-    let pic: { kind: 'image' | 'sticker' | 'gif' | 'emoji'; value: string } | null = null;
+    let picture: { kind: 'image' | 'sticker' | 'gif' | 'emoji'; value: string } | null = null;
     if (a?.kind === 'image') {
       d.files.setSending(true);
       const data = await lightImage(a.file);
       d.files.setSending(false);
       if (!data) return note('Cette image ne peut pas partir en screamer.');
-      pic = { kind: 'image', value: data };
-    } else if (a?.kind === 'sticker') pic = { kind: 'sticker', value: a.id };
-    else if (a?.kind === 'gif') pic = { kind: 'gif', value: a.gif.url };
-    else if (emoji) pic = { kind: 'emoji', value: emoji };
-    if (!pic)
+      picture = { kind: 'image', value: data };
+    } else if (a?.kind === 'sticker') picture = { kind: 'sticker', value: a.id };
+    else if (a?.kind === 'gif') picture = { kind: 'gif', value: a.gif.url };
+    else if (emoji) picture = { kind: 'emoji', value: emoji };
+    if (!picture)
       return note(
         "Ajoute d'abord une image (+ → Fichier, Sticker ou GIF) : elle partira en screamer. Ou /effet screamer 😱.",
       );
-    const r = await request('effect:play', { kind: 'screamer', target: null, pic });
+    const r = await request('effect:send', { kind: 'screamer', target: null, picture });
     if (!r.ok) return note(r.error);
     d.files.dropAttach();
   }
@@ -172,9 +172,9 @@ export function useSend(d: SendDeps) {
       d.files.setSending(true);
       if (a.kind === 'image') {
         const up = await upload('chat', a.file);
-        r = up.ok ? await request('chat:media', { mediaId: up.value.id, ...body }) : up;
-      } else if (a.kind === 'sticker') r = await request('sticker:send', { id: a.id, ...body });
-      else r = await request('chat:gif', { gif: a.gif, ...body });
+        r = up.ok ? await request('chat:send-image', { mediaId: up.value.id, ...body }) : up;
+      } else if (a.kind === 'sticker') r = await request('chat:send-sticker', { id: a.id, ...body });
+      else r = await request('chat:send-gif', { gif: a.gif, ...body });
       d.files.setSending(false);
     }
     if (!r.ok) {

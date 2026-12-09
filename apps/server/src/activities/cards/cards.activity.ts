@@ -100,15 +100,15 @@ export class CardsActivity implements Activity, OnModuleInit {
    *  update-chat-commands, decisions 4 and 8). */
   async choose(rt: RoomRt, to: ActivityChoice) {
     if (to.activity !== 'cards') return;
-    if (to.players !== null && rt.slots.cards.settings[to.cardGame] !== to.players)
-      await this.table.saveSettings(rt, { [to.cardGame]: to.players });
+    if (to.playerCount !== null && rt.slots.cards.settings[to.cardGame] !== to.playerCount)
+      await this.table.saveSettings(rt, { [to.cardGame]: to.playerCount });
     await this.table.seating.prepare(rt, to.cardGame);
     if (rt.room.rules.cardGame !== to.cardGame) await this.rooms.saveRules(rt, { cardGame: to.cardGame });
   }
   /** A number of seats chosen with the game: never fewer than the players seated (openspec: fix-seating-order). */
   refuse(rt: RoomRt, to: ActivityChoice) {
-    return to.activity === 'cards' && to.players !== null
-      ? this.table.seating.tooFew(rt, to.cardGame, to.players)
+    return to.activity === 'cards' && to.playerCount !== null
+      ? this.table.seating.tooFew(rt, to.cardGame, to.playerCount)
       : null;
   }
   async chosen(rt: RoomRt, to: ActivityChoice) {
@@ -135,7 +135,7 @@ export class CardsActivity implements Activity, OnModuleInit {
       game = this.table.current(rt);
     if (Table.seatOfUser(c.seats, me.id)) return 'ok';
     if (c.waiting.includes(me.id)) return 'waiting';
-    const own = Table.seatFor(c.seats, me.id)?.held === me.id,
+    const own = Table.seatFor(c.seats, me.id)?.holder === me.id,
       r = c.waiting.length && !own && !game.noWaiting ? 'full' : await this.table.seating.sit(rt, me.id);
     if (r === 'seated') return 'ok';
     if (r === 'full') return game.noWaiting ? 'full' : this.wait(rt, me);
@@ -194,7 +194,7 @@ export class CardsActivity implements Activity, OnModuleInit {
     const playing = activityOf(rt).activity === 'cards' && this.table.inRound(rt);
     if (!playing) throw new UserError('/kick ne sert que pendant une partie de cartes.');
     const late = this.table.lateSeat(rt);
-    const lateName = late ? await this.members.nameOf(rt, late.user) : '';
+    const lateName = late ? await this.members.nameOf(rt, late.player) : '';
     if (name && (!late || lateName.toLowerCase() !== name.toLowerCase())) {
       throw new UserError(
         `${name} ne fait pas attendre la table : seul le joueur dont le tour dure depuis 30 s peut être exclu.`,
@@ -202,8 +202,8 @@ export class CardsActivity implements Activity, OnModuleInit {
     }
     if (!late)
       throw new UserError('Personne ne fait attendre la table : /kick vise le joueur dont le tour dure depuis 30 s.');
-    const label = `propose d'exclure ${lateName} de la table : son tour dure depuis ${late.secs} s`;
-    await this.votes.launch(rt, { kind: 'kick', by: me, target: late.user, label });
+    const label = `propose d'exclure ${lateName} de la table : son tour dure depuis ${late.seconds} s`;
+    await this.votes.launch(rt, { kind: 'kick', by: me, target: late.player, label });
     return 'vote';
   }
 }

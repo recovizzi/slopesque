@@ -53,7 +53,7 @@ describe('the chelem', () => {
     fireEvent.click(document.querySelector('[data-action="tarot-chelem"]')!);
     fireEvent.click(screen.getByRole('button', { name: 'Annoncer le chelem' }));
     expect(send).toHaveBeenCalledTimes(1);
-    expect(send).toHaveBeenCalledWith('tarot:chelem');
+    expect(send).toHaveBeenCalledWith('tarot:announce-chelem');
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 });
@@ -72,7 +72,7 @@ describe('a poignée', () => {
     expect(peek.getAttribute('aria-hidden')).toBe('true');
     expect([...peek.querySelectorAll('b')].map(x => x.textContent)).toEqual('1 2 4 6 8 11 13 15 17 20'.split(' '));
     fireEvent.click(b);
-    expect(send).toHaveBeenCalledWith('tarot:handful', { level: 1 });
+    expect(send).toHaveBeenCalledWith('tarot:announce-handful', { level: 1 });
   });
 });
 

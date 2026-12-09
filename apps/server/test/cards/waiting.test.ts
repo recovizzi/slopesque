@@ -150,7 +150,7 @@ describe('another number of seats: only robots lose a seat, the neutral ones fir
     const t = await six();
     await t.settings.players(t.rt, HOST, 'tdc', 3);
     expect(t.seats()).toEqual(['Léa', 'Malo', 'Zoé']);
-    expect(t.rt.slots.cards.seats.some(s => s.held === people.Ana!.id)).toBe(false);
+    expect(t.rt.slots.cards.seats.some(s => s.holder === people.Ana!.id)).toBe(false);
     expect(t.unflagged()).toEqual(['Ana']); // only her own leaving
   });
 

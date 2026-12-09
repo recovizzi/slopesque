@@ -16,7 +16,7 @@ export class ProposalsGateway {
 
   @SubscribeMessage('proposal:list')
   list(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'proposal:list', b, (v, rt, me) => this.proposals.list(rt, me.id, v.sort, v.after));
+    return this.intents.inRoom(s, 'proposal:list', b, (v, rt, me) => this.proposals.list(rt, me.id, v.sort, v.offset));
   }
 
   @SubscribeMessage('proposal:get')
@@ -32,9 +32,9 @@ export class ProposalsGateway {
     });
   }
 
-  @SubscribeMessage('proposal:edit-open')
+  @SubscribeMessage('proposal:start-edit')
   open(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'proposal:edit-open', b, (v, rt, me) => this.proposals.open(rt, me.id, v.id));
+    return this.intents.inRoom(s, 'proposal:start-edit', b, (v, rt, me) => this.proposals.open(rt, me.id, v.id));
   }
 
   @SubscribeMessage('proposal:edit')
@@ -45,9 +45,9 @@ export class ProposalsGateway {
     });
   }
 
-  @SubscribeMessage('proposal:delete')
+  @SubscribeMessage('proposal:remove')
   delete(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'proposal:delete', b, (v, rt, me) => this.proposals.delete(rt, me.id, v.id));
+    return this.intents.inRoom(s, 'proposal:remove', b, (v, rt, me) => this.proposals.delete(rt, me.id, v.id));
   }
 
   @SubscribeMessage('proposal:rate')

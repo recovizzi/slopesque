@@ -36,21 +36,21 @@ beforeEach(() => {
   const here = { presence: 'here', awaySince: null } as const;
   const room: Pick<
     RoomState,
-    'room' | 'members' | 'emoji' | 'scope' | 'chat' | 'activity' | 'cards' | 'hostId' | 'disk'
+    'room' | 'members' | 'emoji' | 'scope' | 'chat' | 'activity' | 'cards' | 'host' | 'disk'
   > = {
     room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
     members: [
       member({ id: 'lea', name: 'Léa', hue: 200, ...here }),
       member({ id: 'hugo', name: 'Hugo', hue: 30, ...here }),
     ],
-    hostId: 'hugo',
+    host: 'hugo',
     emoji: [],
     scope: '',
-    chat: { messages: [], hasMore: false, start: 'begin', since: null },
+    chat: { messages: [], more: false, start: 'begin', after: null },
     activity: { activity: 'chat' },
     cards: {
       seats: [] as CardsView['seats'],
-      round: false,
+      playing: false,
       late: null,
       settings: { tdc: 4, tarot: 4, holdem: 6, coinche: 4 },
     } as CardsView,

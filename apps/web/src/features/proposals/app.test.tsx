@@ -38,7 +38,7 @@ test('the list of the room: its head, its cards by date, the count', async () =>
   expect(screen.queryByText('Les amis du jeudi')).toBeNull(); // the room's name is not in the head
   expect(shown()).toEqual(['Idée 3', 'Idée 2']);
   expect(screen.getByText('3 propositions')).toBeTruthy(); // the room's, not the page's
-  expect(calls[0]).toEqual(['proposal:list', { sort: 'date', after: null }]);
+  expect(calls[0]).toEqual(['proposal:list', { sort: 'date', offset: null }]);
   expect(screen.getByText('Une idée à proposer ?')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Nouvelle proposition' })).toBeTruthy();
 });
@@ -49,7 +49,7 @@ test('« Afficher les plus anciennes » adds the next page after the cards held,
   await screen.findByText('Idée 3');
   await userEvent.click(screen.getByRole('button', { name: 'Afficher les plus anciennes' }));
   await screen.findByText('Idée 1');
-  expect(calls.at(-1)).toEqual(['proposal:list', { sort: 'date', after: 2 }]);
+  expect(calls.at(-1)).toEqual(['proposal:list', { sort: 'date', offset: 2 }]);
   expect(shown()).toEqual(['Idée 3', 'Idée 2', 'Idée 1']);
   expect(screen.getByText('C’est tout pour ce salon.')).toBeTruthy();
 });
@@ -63,7 +63,7 @@ test('« Par couronnes »: my rated first, then the intertitle, then the unrated
   await screen.findByText('Idée 3');
   await userEvent.click(screen.getByRole('button', { name: 'Par couronnes' }));
   await waitFor(() => expect(shown()).toEqual(['Idée 1', 'Idée 2']));
-  expect(calls.at(-1)).toEqual(['proposal:list', { sort: 'crowns', after: null }]);
+  expect(calls.at(-1)).toEqual(['proposal:list', { sort: 'crowns', offset: null }]);
   await userEvent.click(screen.getByRole('button', { name: 'Afficher les plus anciennes' }));
   await screen.findByText('Idée 3');
   const order = [...document.querySelectorAll('.proposal-title, .proposal-section')].map(e => e.textContent);

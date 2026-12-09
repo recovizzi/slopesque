@@ -26,8 +26,8 @@ export function WheelStage() {
     me = useStore(s => s.account)!.id,
     skew = useClockSkew();
   const wv = room.wheel,
-    hosting = room.hostId === me,
-    host = room.members.find(m => m.id === room.hostId);
+    hosting = room.host === me,
+    host = room.members.find(m => m.id === room.host);
   const writing = wv.phase === 'writing',
     building = hosting && writing; // my edits are shown before the server sends them back
   // my edits belong to one building of the wheel (each one has its round): a new one starts from the server's wheel
@@ -37,7 +37,7 @@ export function WheelStage() {
 
   const change = (next: WheelItem[]) => {
     setEdit({ round: wv.round, items: next });
-    void request('wheel:set', { items: next }).then(r => setNote(r.ok ? '' : r.error));
+    void request('wheel:set-items', { items: next }).then(r => setNote(r.ok ? '' : r.error));
   };
   const spin = async () => {
     const r = await request('wheel:spin');
@@ -81,7 +81,7 @@ export function WheelStage() {
             <Button
               variant="ghost"
               size="big"
-              onClick={() => void request('wheel:edit').then(r => setNote(r.ok ? '' : r.error))}
+              onClick={() => void request('wheel:continue').then(r => setNote(r.ok ? '' : r.error))}
             >
               Modifier la roue
             </Button>

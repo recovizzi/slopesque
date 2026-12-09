@@ -19,7 +19,7 @@ function seedRoom() {
   useStore.setState({
     account: account({ id: 'lea', name: 'Léa' }),
     room: roomState({
-      hostId: 'hugo',
+      host: 'hugo',
       members: [
         here('lea', 'Léa', 222),
         here('hugo', 'Hugo', 190),

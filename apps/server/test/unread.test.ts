@@ -23,7 +23,7 @@ const unread = async (body: unknown, ip = fakeIp()) =>
 /** An answer: `count` players' messages, none mentioning me, the room in a game unless said otherwise. */
 const counted = (count: number, more: Partial<UnreadAnswer> = {}) => ({
   ok: true,
-  value: { count, mentions: 0, inGame: true, ...more },
+  value: { count, mentionCount: 0, inGame: true, ...more },
 });
 const NOTHING = counted(0, { inGame: false });
 const say = async (p: Player, text: string, mentions: unknown[] = []) => {
@@ -43,7 +43,7 @@ describe.skipIf(!dbUp)('the icon badge’s count', () => {
   let key = '',
     a: Player,
     b: Player,
-    since = 0;
+    after = 0;
   beforeAll(async () => {
     srv = await startServer({ env: { CODE_ATTEMPTS_PER_MINUTE: '3', TRUST_PROXY: 'true' } });
     key = await srv.room('unread');
@@ -52,7 +52,7 @@ describe.skipIf(!dbUp)('the icon badge’s count', () => {
     expect((await ask(a.s, 'room:join', { key, after: null })).ok).toBe(true); // A first: the host
     const jb = await ask<RoomState>(b.s, 'room:join', { key, after: null });
     if (!jb.ok) throw new Error(jb.error);
-    since = jb.value.chat.messages.at(-1)!.id; // « B a rejoint le salon. »: what A's panel saw last
+    after = jb.value.chat.messages.at(-1)!.id; // « B a rejoint le salon. »: what A's panel saw last
   });
   afterAll(() => srv?.stop());
 
@@ -61,32 +61,32 @@ describe.skipIf(!dbUp)('the icon badge’s count', () => {
     await say(b, 'deux');
     expect((await ask(a.s, 'activity:choose', { choice: { activity: 'wheel' } })).ok).toBe(true); // « … passe à la Roulette. »
     await say(a, 'moi');
-    expect(await unread({ code: a.code, room: key, since })).toEqual(counted(2));
-    expect(await unread({ code: b.code, room: key, since })).toEqual(counted(1)); // A's « moi »
+    expect(await unread({ code: a.code, room: key, after })).toEqual(counted(2));
+    expect(await unread({ code: b.code, room: key, after })).toEqual(counted(1)); // A's « moi »
   });
 
   it('counts from the last id seen, up to UNREAD_CAP', async () => {
     const top = await lastId(a, key);
-    expect(await unread({ code: a.code, room: key, since: top })).toEqual(counted(0));
+    expect(await unread({ code: a.code, room: key, after: top })).toEqual(counted(0));
     const c = await player();
     expect((await ask(c.s, 'room:join', { key, after: null })).ok).toBe(true);
     for (let i = 0; i < 9; i++) await say(c, `c${i}`); // under the chat's limit (10 in 10 s)
-    expect(await unread({ code: a.code, room: key, since: top - 1 })).toEqual(counted(9)); // C's
+    expect(await unread({ code: a.code, room: key, after: top - 1 })).toEqual(counted(9)); // C's
     // from before B's arrival: B's 2 and C's 9, 11, counted up to the cap (« 9+ »)
-    expect(await unread({ code: a.code, room: key, since: since - 1 })).toEqual(counted(UNREAD_CAP));
+    expect(await unread({ code: a.code, room: key, after: after - 1 })).toEqual(counted(UNREAD_CAP));
   });
 
   it('the same question within a few seconds: the cached answer', async () => {
     const health = (await (await fetch(`${srv.URL}/api/health`)).json()) as { services: { redis: string } };
     if (health.services.redis !== 'ok') return; // no Redis: no cache, every answer fresh (still right)
-    const q = { code: a.code, room: key, since };
+    const q = { code: a.code, room: key, after };
     expect(await unread(q)).toEqual(counted(2)); // asked in the first test: not C's 9 since
   });
 
   it('0 in a room I am not in, or an unknown room: nothing told about it', async () => {
     const out = await player();
-    expect(await unread({ code: out.code, room: key, since: 0 })).toEqual(NOTHING);
-    expect(await unread({ code: a.code, room: 'ZZZZ-ZZZZ', since: 0 })).toEqual(NOTHING);
+    expect(await unread({ code: out.code, room: key, after: 0 })).toEqual(NOTHING);
+    expect(await unread({ code: a.code, room: 'ZZZZ-ZZZZ', after: 0 })).toEqual(NOTHING);
   });
 
   it('the messages that mention me, the room in the Chat or in a game; another member is not mentioned', async () => {
@@ -98,19 +98,19 @@ describe.skipIf(!dbUp)('the icon badge’s count', () => {
     await say(e, 'rien pour toi');
     const plain = await lastId(a, key); // only the mention after it
     await mention(e, a, 'tu viens ?');
-    const one = { mentions: 1 };
-    expect(await unread({ code: a.code, room: key, since: top })).toEqual(counted(2, { ...one, inGame: false }));
+    const one = { mentionCount: 1 };
+    expect(await unread({ code: a.code, room: key, after: top })).toEqual(counted(2, { ...one, inGame: false }));
     // B is asked the same room and mark: his own answer (the cache is per account), mentioning nobody
-    expect(await unread({ code: b.code, room: key, since: top })).toEqual(counted(2, { inGame: false }));
+    expect(await unread({ code: b.code, room: key, after: top })).toEqual(counted(2, { inGame: false }));
     expect((await ask(a.s, 'activity:choose', { choice: { activity: 'wheel' } })).ok).toBe(true);
-    expect(await unread({ code: a.code, room: key, since: plain })).toEqual(counted(1, one));
+    expect(await unread({ code: a.code, room: key, after: plain })).toEqual(counted(1, one));
     // a mention after more plain messages than the cap: still found (the mentions first), the count « 9+ » (asked from
     // the line « … passe au Chat. », top: not a question already answered and cached)
     for (let i = 0; i < 6; i++) await say(f, `f${i}`);
     for (let i = 0; i < 4; i++) await say(e, `e${i}`);
     await mention(f, a, 'et maintenant ?');
-    expect(await unread({ code: a.code, room: key, since: top - 1 })).toEqual(counted(UNREAD_CAP, { mentions: 2 }));
-    expect(await unread({ code: e.code, room: key, since: plain })).toEqual(counted(7)); // F's 7, not his own
+    expect(await unread({ code: a.code, room: key, after: top - 1 })).toEqual(counted(UNREAD_CAP, { mentionCount: 2 }));
+    expect(await unread({ code: e.code, room: key, after: plain })).toEqual(counted(7)); // F's 7, not his own
   });
 
   it('« @everyone », and « @activity » whose frozen participants hold me: found after more plain messages than the cap', async () => {
@@ -123,7 +123,7 @@ describe.skipIf(!dbUp)('the icon badge’s count', () => {
     for (let n = 0; n < 4; n++) await say(i, `i${n}`);
     await say(h, '@everyone ça commence', [{ special: 'everyone', at: 0 }]);
     await say(i, '@activity à vous', [{ special: 'activity', at: 0 }]); // G present: frozen among its participants
-    expect(await unread({ code: g.code, room: key, since: top })).toEqual(counted(UNREAD_CAP, { mentions: 2 }));
+    expect(await unread({ code: g.code, room: key, after: top })).toEqual(counted(UNREAD_CAP, { mentionCount: 2 }));
   });
 
   it('a reply to my message is a mention of me: found after more plain messages than the cap', async () => {
@@ -137,32 +137,32 @@ describe.skipIf(!dbUp)('the icon badge’s count', () => {
     for (let n = 0; n < 4; n++) await say(l, `l${n}`);
     const r = await ask<null>(k.s, 'chat:send', { text: 'moi !', replyTo: mine, mentions: [] });
     expect(r.ok).toBe(true);
-    expect(await unread({ code: j.code, room: key, since: mine })).toEqual(counted(UNREAD_CAP, { mentions: 1 }));
+    expect(await unread({ code: j.code, room: key, after: mine })).toEqual(counted(UNREAD_CAP, { mentionCount: 1 }));
     // K's reply mentions J only: L, who wrote nothing quoted, is not mentioned
-    expect(await unread({ code: l.code, room: key, since: mine })).toEqual(counted(7));
+    expect(await unread({ code: l.code, room: key, after: mine })).toEqual(counted(7));
   });
 
   it('refuses a bad request, and an unknown code counts as a wrong try', async () => {
     expect(await unread({ code: a.code, room: key })).toEqual({ ok: false, error: 'Demande invalide.' });
-    expect(await unread({ code: a.code, room: key, since: -1 })).toEqual({ ok: false, error: 'Demande invalide.' });
+    expect(await unread({ code: a.code, room: key, after: -1 })).toEqual({ ok: false, error: 'Demande invalide.' });
     const ip = fakeIp();
     for (let i = 0; i < 3; i++)
-      expect(await unread({ code: newCode(), room: key, since: 0 }, ip)).toEqual({
+      expect(await unread({ code: newCode(), room: key, after: 0 }, ip)).toEqual({
         ok: false,
         error: 'Code inconnu.',
       });
-    expect(await unread({ code: newCode(), room: key, since: 0 }, ip)).toEqual({
+    expect(await unread({ code: newCode(), room: key, after: 0 }, ip)).toEqual({
       ok: false,
       error: "Trop d'essais : attends une minute.",
     });
-    expect((await unread({ code: a.code, room: key, since: 0 }, ip)).ok).toBe(true); // a known code still answers
+    expect((await unread({ code: a.code, room: key, after: 0 }, ip)).ok).toBe(true); // a known code still answers
   });
 
   it('limited per account (each browser asks once a minute)', async () => {
     const d = await player();
     for (let i = 0; i < LIMITS.unread.count; i++)
-      expect((await unread({ code: d.code, room: key, since: i })).ok).toBe(true);
-    expect(await unread({ code: d.code, room: key, since: 0 })).toEqual({
+      expect((await unread({ code: d.code, room: key, after: i })).ok).toBe(true);
+    expect(await unread({ code: d.code, room: key, after: 0 })).toEqual({
       ok: false,
       error: 'Trop de demandes : attends une minute.',
     });

@@ -4,7 +4,7 @@
 // panel of their tab too, without telling it), validates each message (zod: mediaFrameMessage) and makes each frame
 // that played a source (registerSource), its commands sent back on the port; the master gain is pushed to every frame
 // (at once, and at each change once the settings are read). A frame belongs to an app by its name
-// (`<iframe name="slp:web">`, its hello); a nested frame by the frame tree (webNavigation, when given) up to a named
+// (`<iframe name="slp-web">`, its hello); a nested frame by the frame tree (webNavigation, when given) up to a named
 // frame, else by the origin of the frame above it (the one just below the panel). A frame linked to nothing (the chat's
 // YouTube player) is ignored. A source leaves the list as soon as its frame has nothing left to play or resume
 // (`media: null`) or its document is gone (the port closed: another page, the frame removed); the header's player then

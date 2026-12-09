@@ -175,8 +175,8 @@ describe('the messages', () => {
     expect(isPanelMedia(undefined)).toBe(false);
   });
   it('the panel’s state, its fields checked', () => {
-    expect(isPanelState({ type: 'slp-panel', panel: 'a1', kept: true })).toBe(true);
-    expect(isPanelState({ type: 'slp-panel', panel: 'a1', kept: 'yes' })).toBe(false);
+    expect(isPanelState({ type: 'slp-panel-state', panel: 'a1', kept: true })).toBe(true);
+    expect(isPanelState({ type: 'slp-panel-state', panel: 'a1', kept: 'yes' })).toBe(false);
     expect(isPanelState({ type: 'other', panel: 'a1', kept: true })).toBe(false);
     expect(isPanelState(null)).toBe(false);
   });
@@ -197,11 +197,13 @@ describe('the words shared with the extension', () => {
     expect(TOGGLE_COMMAND).toBe('toggle-panel');
   });
   it('the panel messages of the app: close and media', () => {
-    const close: PanelMessage = { scd: 'close' };
-    const media: PanelMessage = { scd: 'media', media: 'playing' };
-    expect(JSON.stringify([close, media])).toBe('[{"scd":"close"},{"scd":"media","media":"playing"}]');
+    const close: PanelMessage = { type: 'slp-panel-close' };
+    const media: PanelMessage = { type: 'slp-panel-media', media: 'playing' };
+    expect(JSON.stringify([close, media])).toBe(
+      '[{"type":"slp-panel-close"},{"type":"slp-panel-media","media":"playing"}]',
+    );
     expect(PANEL_CLOSE).toEqual(close);
-    expect([isPanelClose(close), isPanelClose(media), isPanelClose(null), isPanelClose({ scd: 'x' })]).toEqual([
+    expect([isPanelClose(close), isPanelClose(media), isPanelClose(null), isPanelClose({ type: 'x' })]).toEqual([
       true,
       false,
       false,
@@ -209,7 +211,7 @@ describe('the words shared with the extension', () => {
     ]);
     expect([
       isPanelMediaMessage(media),
-      isPanelMediaMessage({ scd: 'media', media: 'loud' }),
+      isPanelMediaMessage({ type: 'slp-panel-media', media: 'loud' }),
       isPanelMediaMessage(close),
     ]).toEqual([true, false, false]);
   });

@@ -124,7 +124,7 @@ export class TableRounds {
   private async robot(rt: RoomRt, g: CardGame) {
     const state = g.state(rt),
       seat = g.turn(rt);
-    if (!state || seat === null || rt.slots.cards.seats.find(s => s.id === seat)?.user) return;
+    if (!state || seat === null || rt.slots.cards.seats.find(s => s.id === seat)?.player) return;
     const own = await g.decide(rt, seat);
     if (g.state(rt) !== state || g.turn(rt) !== seat) return; // changed meanwhile
     let done = g.play(rt, seat, own);
@@ -162,13 +162,13 @@ export class TableRounds {
     if (!count) return;
     c.settled = true;
     if (!g.inRound(rt)) await this.core.rooms.setLive(rt, 'cards', null);
-    const humans = c.seats.filter(s => s.credit).length; // the Palmarès: alone with robots, it counts only as played
+    const humans = c.seats.filter(s => s.scorer).length; // the Palmarès: alone with robots, it counts only as played
     for (const { seat, pts, record } of count.rows) {
-      const uid = c.seats.find(s => s.id === seat)?.credit ?? null;
+      const uid = c.seats.find(s => s.id === seat)?.scorer ?? null;
       c.paid[seat] = uid;
       if (!uid) continue;
       if (pts) await this.core.scores.add(rt, uid, g.key, pts);
-      await this.core.palmares.record(rt, g.key, { account: uid, ...record, humans });
+      await this.core.palmares.record(rt, g.key, { player: uid, ...record, humanCount: humans });
       await this.core.members.emit(rt, uid);
     }
     for (const line of await count.lines()) await this.core.voice.say(rt, line);
@@ -185,7 +185,7 @@ export class TableRounds {
    *  theirs (on the same round only). */
   private go(rt: RoomRt, g: CardGame, next: NonNullable<Next>) {
     if ('turn' in next) {
-      if (rt.slots.cards.seats.find(s => s.id === next.turn)?.user) this.waitFor(rt);
+      if (rt.slots.cards.seats.find(s => s.id === next.turn)?.player) this.waitFor(rt);
       else this.timers.schedule(rt, g.key, "a robot's move", () => this.robot(rt, g), next.ms);
       return;
     }
@@ -209,7 +209,7 @@ export class TableRounds {
 
   /** A new round, or a new deal of a game counted at each deal: each seat's points go to whoever sits there now. */
   private credit(rt: RoomRt) {
-    rt.slots.cards.seats = rt.slots.cards.seats.map(s => ({ ...s, credit: s.user }));
+    rt.slots.cards.seats = rt.slots.cards.seats.map(s => ({ ...s, scorer: s.player }));
   }
 
   /** A step of the round: the clock of the turn starts again unless the turn is still `before`'s; the timers of the

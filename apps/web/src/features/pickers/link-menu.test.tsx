@@ -48,7 +48,7 @@ test('the preview card’s title: a plain click asks where; Ctrl keeps the brows
     title: 'Une page',
     text: null,
     image: null,
-    youtube: null,
+    videoId: null,
   };
   render(<LinkPreview p={card} playing={false} onStop={() => {}} onPlay={vi.fn()} onLink={onLink} onOpen={vi.fn()} />);
   const title = screen.getByRole('link', { name: 'Une page' });

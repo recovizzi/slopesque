@@ -135,7 +135,7 @@ function TarotActions({
     play = t.phase === 'play';
   const announces = [
     ...(play && t.taker === me && !t.chelem && !(t.started ?? []).length && !t.trick.length
-      ? [<ChelemButton key="chelem" onAnnounce={() => act.send('tarot:chelem')} />]
+      ? [<ChelemButton key="chelem" onAnnounce={() => act.send('tarot:announce-chelem')} />]
       : []),
     ...(play && myTurn
       ? TA.handfulLevels(t, me).map(lv => (
@@ -144,7 +144,7 @@ function TarotActions({
             hand={mine}
             players={t.seats.length}
             level={lv}
-            onShow={() => act.send('tarot:handful', { level: lv })}
+            onShow={() => act.send('tarot:announce-handful', { level: lv })}
           />
         ))
       : []),

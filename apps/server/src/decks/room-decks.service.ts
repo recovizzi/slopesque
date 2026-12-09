@@ -1,7 +1,7 @@
 // The creations a room may show (openspec: add-decks-app, « Apparence des cartes »): those of its current members —
 // a member who still has the room in his list (accounts.rooms), connected or not; one who took it off his list (or
 // whose account is gone) has left it —, a trump set from its first picture, every back, every set of robots' names. The host's lists ask for them
-// (decks:room); the table reads its choice again at each deal (resolve).
+// (deck:list-room); the table reads its choice again at each deal (resolve).
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { BotNames } from '@slopesque/engines';
@@ -39,7 +39,7 @@ export class RoomDecks {
   onLeft(f: (account: string, keys: string[]) => Promise<void>) {
     this.leftListeners.add(f);
   }
-  /** A player's rooms taken off his list (rooms:save): he has left them. */
+  /** A player's rooms taken off his list (account:set-rooms): he has left them. */
   async left(account: string, keys: string[]) {
     if (keys.length) await this.leftListeners.call(account, keys);
   }
@@ -115,8 +115,8 @@ export class RoomDecks {
       kind: d.kind as DeckKind,
       name: d.name,
       owner: d.ownerId,
-      edge: d.edge,
-      mirror: d.mirror,
+      bordered: d.bordered,
+      mirrored: d.mirrored,
       cards: Object.fromEntries(pictures.map(p => [String(p.card), tableOf(p.m, url)])),
       names: d.kind === 'bots' ? (d.names ?? null) : null,
       updatedAt: d.updatedAt.getTime(),

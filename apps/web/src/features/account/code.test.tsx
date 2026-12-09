@@ -22,7 +22,7 @@ vi.mock('./check', () => ({ checkCode: net.checkCode }));
 const CODE = 'ABCD-EFGH-JKLM-NPQR';
 const found = (over: Record<string, unknown> = {}) => ({
   ok: true,
-  value: { exists: false, retired: false, name: null, triesLeft: null, retryIn: null, ...over },
+  value: { exists: false, retired: false, name: null, triesLeft: null, retryMs: null, ...over },
 });
 
 beforeEach(() => {

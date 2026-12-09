@@ -32,9 +32,9 @@ test('the key reader does not render at an event of the room that leaves the key
   const inRoom = renderHook(() => useInRoom());
   expect(key.result.current).toBe('ABCD-EFGH');
   const before = renders;
-  act(() => void useStore.getState().apply({ seq: 2, type: 'host', hostId: 'hugo' }));
+  act(() => void useStore.getState().apply({ sequence: 2, type: 'host', host: 'hugo' }));
   expect(renders).toBe(before);
-  expect(inRoom.result.current.hostId).toBe('hugo');
+  expect(inRoom.result.current.host).toBe('hugo');
 });
 
 test('the named writes: the account, the note, leaving the room', () => {

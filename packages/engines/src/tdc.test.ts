@@ -49,15 +49,15 @@ describe('Trou du cul', () => {
 describe('table seats', () => {
   it('join a robot seat, leave mid-round (name and points kept), freed at the end', () => {
     let seats = Table.seatTable(['u1'], 3);
-    expect(seats.filter(s => !s.user)).toHaveLength(2);
+    expect(seats.filter(s => !s.player)).toHaveLength(2);
     const j = Table.join(seats, 'u2');
     if (typeof j === 'string') throw new Error(j);
     seats = j.seats;
     expect(Table.join(seats, 'u2')).toBe('seated');
     seats = Table.leave(seats, 'u1', true);
-    expect(seats[0]).toMatchObject({ user: null, credit: 'u1' });
+    expect(seats[0]).toMatchObject({ player: null, scorer: 'u1' });
     const s = Table.settle(seats);
     expect(s.freed).toEqual(['u1']);
-    expect(s.seats[0]!.credit).toBeNull();
+    expect(s.seats[0]!.scorer).toBeNull();
   });
 });

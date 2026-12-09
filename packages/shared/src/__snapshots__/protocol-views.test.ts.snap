@@ -6,7 +6,7 @@ exports[`what the server sends > has the pinned views, events and results 1`] = 
     name: string;
     gifFavorites: GifRef[];
     hue: number | null;
-    quick: string | null;
+    quickReaction: string | null;
     rooms: SavedRoom[];
 }
 
@@ -44,13 +44,15 @@ export interface CardPicture {
 
 export interface CardSeatView {
     id: string;
-    user: string | null;
-    credit: string | null;
+    /** The player seated there (null: a robot plays it). */
+    player: string | null;
+    /** Who gets its points: its player, or the one who left it during the round (null: a robot). */
+    scorer: string | null;
     bot: string;
     /** The last player who sat there since the table was set (null: none): his own seat when he comes back. */
-    held: string | null;
+    holder: string | null;
     /** When a player last left it, since the table was set (null: no player has left it): the seat a player takes. */
-    freed: number | null;
+    freedAt: number | null;
 }
 
 export type CardShape = keyof typeof CARD_SHAPES;
@@ -70,9 +72,9 @@ export interface CardsResults {
     'cards:deal': null;
     'cards:play': null;
     'cards:pass': null;
-    'cards:bots': null;
-    'cards:deal-mode': null;
-    'cards:players': null;
+    'cards:set-bots': null;
+    'cards:set-deal-mode': null;
+    'cards:set-player-count': null;
     /** ok: seated; waiting: no robot's seat to take, waiting for the next deal; full: no seat and no waiting (the
      *  Hold'em). */
     'table:join': 'ok' | 'full' | 'waiting';
@@ -82,7 +84,7 @@ export interface CardsResults {
 
 export interface CardsTableView {
     game: CardGameKey;
-    players: number;
+    playerCount: number;
     /** The host's choice for each game (its number of seats), from the next deal, and the other settings. */
     settings: {
         [G in CardGameKey]: number;
@@ -93,12 +95,12 @@ export interface CardsTableView {
     waiting: string[];
     paid: Record<string, string | null>;
     /** A deal (or a game, at the Hold'em and the Coinche) is being played: /kick serves (openspec: update-chat-commands). */
-    round: boolean;
+    playing: boolean;
     turnSince: number;
     late: {
         seat: string;
-        user: string;
-        secs: number;
+        player: string;
+        seconds: number;
     } | null;
 }
 
@@ -108,12 +110,13 @@ export type CardsView = CardsTableView & {
 
 export interface ChatPage {
     messages: MessageView[];
-    hasMore: boolean;
+    more: boolean;
     /** At the top of the chat when nothing older remains: « Début de la conversation », or older messages deleted. */
     start: 'begin' | 'purged' | null;
-    /** A join with the last message the device kept (\`after\`): only what follows \`since\` is sent (the new messages and a
-     *  refresh of the last ones kept); the device keeps the rest. Null: the page replaces what the device had. */
-    since: number | null;
+    /** A join with the last message the device kept (\`room:join\`'s \`after\`): only what follows \`after\` is sent (the new
+     *  messages and a refresh of the last ones kept); the device keeps the rest. Null: the page replaces what the device
+     *  had. */
+    after: number | null;
 }
 
 export interface ChatPollView {
@@ -140,26 +143,26 @@ export interface ChatPollView {
 }
 
 export interface ChatResults {
-    'chat:history': ChatPage;
+    'chat:list': ChatPage;
     'chat:send': null;
     'chat:edit': null;
     'chat:react': null;
-    'media:ticket': {
+    'media:get-ticket': {
         ticket: string;
         url: string;
     };
-    'chat:media': null;
-    'chat:gif': null;
+    'chat:send-image': null;
+    'chat:send-gif': null;
     'sticker:add': StickerView;
-    'sticker:send': null;
+    'chat:send-sticker': null;
     'sticker:remove': null;
     'emoji:add': null;
     'emoji:rename': null;
     'emoji:remove': null;
     'photo:set': null;
     'gif:search': GifPage;
-    'gif:trending': GifPage;
-    'gif:favorites': null;
+    'gif:list-trending': GifPage;
+    'gif:set-favorites': null;
 }
 
 export interface CoincheNext {
@@ -168,9 +171,9 @@ export interface CoincheNext {
 }
 
 export interface CoincheResults {
-    'coinche:say': null;
-    'coinche:next': null;
-    'coinche:target': null;
+    'coinche:bid': null;
+    'coinche:continue': null;
+    'coinche:set-target': null;
 }
 
 export type CoincheView = ReturnType<typeof Coinche.coincheView>;
@@ -186,7 +189,7 @@ export type CreditMessageData = {
 export type DealMode = (typeof DEAL_MODES)[number];
 
 export interface DeckCard extends CardPicture {
-    media: string;
+    mediaId: string;
     large: string;
     animated: boolean;
     bytes: number;
@@ -199,9 +202,9 @@ export interface DeckView {
     kind: DeckKind;
     name: string;
     /** A back: a white edge around its picture. */
-    edge: boolean;
+    bordered: boolean;
     /** A back: its top half turned over at the bottom. */
-    mirror: boolean;
+    mirrored: boolean;
     /** « 0 » … « 21 » (a back: « 0 ») → its picture; a card without one keeps the Classique look. */
     cards: Record<string, DeckCard>;
     /** A set of robots' names: its 10 names in their order (null: another kind). */
@@ -211,31 +214,31 @@ export interface DeckView {
 }
 
 export interface DecksResults {
-    'decks:list': DeckView[];
-    'decks:create': DeckView;
-    'decks:rename': DeckView;
-    'decks:card': DeckView;
-    'decks:swap': DeckView;
-    'decks:back': DeckView;
-    'decks:names': DeckView;
-    'decks:duplicate': DeckView;
-    'decks:delete': null;
-    'decks:ticket': {
+    'deck:list': DeckView[];
+    'deck:create': DeckView;
+    'deck:rename': DeckView;
+    'deck:set-card': DeckView;
+    'deck:swap': DeckView;
+    'deck:set-back': DeckView;
+    'deck:set-names': DeckView;
+    'deck:duplicate': DeckView;
+    'deck:remove': null;
+    'deck:get-ticket': {
         ticket: string;
         url: string;
     };
-    'decks:room': RoomDeckView[];
-    'cards:look': null;
+    'deck:list-room': RoomDeckView[];
+    'cards:set-look': null;
 }
 
 export type DiskMode = keyof typeof DISK_MODE_NAMES;
 
 export interface DiskResults {
-    'disk:rules': 'now' | 'pending';
+    'disk:set-rules': 'now' | 'pending';
     'disk:join': null;
     'disk:start': null;
     'disk:guess': null;
-    'disk:next': null;
+    'disk:continue': null;
 }
 
 export interface DiskView {
@@ -266,8 +269,8 @@ export interface DiskView {
 export interface DocMessageData {
     doc: RichDoc;
     pictures: Record<string, DocPicture | null>;
-    mentions?: Mention[];
-    participants?: string[];
+    mentions: Mention[];
+    participants: string[];
 }
 
 export interface DocPicture {
@@ -284,7 +287,7 @@ export interface DocResults {
         id: number;
     };
     /** Until when (ms, the server's clock) the save is accepted. */
-    'doc:edit-open': {
+    'doc:start-edit': {
         until: number;
     };
     'doc:edit': null;
@@ -298,14 +301,14 @@ export interface EffectView {
     by: string;
     target: string | null;
     hue: number | null;
-    pic: {
+    picture: {
         kind: 'image' | 'emoji';
         src: string;
     } | null;
 }
 
 export interface EffectsResults {
-    'effect:play': null;
+    'effect:send': null;
 }
 
 export interface EmojiView extends LibraryItem {
@@ -343,7 +346,7 @@ export interface Hello {
 
 export interface HoldemResults {
     'holdem:act': null;
-    'holdem:rules': null;
+    'holdem:set-rules': null;
     'holdem:end': null;
 }
 
@@ -382,7 +385,7 @@ export interface LinkPreview {
     image: string | null;
     /** A YouTube video's id (checked by the server), played after a click by the server's own page (youtube-player.ts):
      *  null for any other preview. */
-    youtube: string | null;
+    videoId: string | null;
 }
 
 export interface LookChoice {
@@ -399,7 +402,7 @@ export interface MediaView {
     animated: boolean;
     /** Its pictures as stored (1: still; more: animated; 0: not ours — a provider's GIF — or gone): the viewer offers a
      *  GIF download up to LIMITS.gifFrames (openspec add-image-viewer, Le GIF d'une longue animation). */
-    frames: number;
+    frameCount: number;
     w: number;
     h: number;
     gif: GifRef | null;
@@ -448,24 +451,24 @@ export interface MessageView {
 export interface PalmaresEvent {
     at: number;
     game: ScoreKey;
-    id: string;
+    /** The player's account id. */
+    player: string;
     name: string;
     hue: number;
     won: boolean;
-    pts?: number;
+    points?: number;
     perfect?: boolean;
     role?: Tdc.Role;
     taker?: boolean;
     partner?: boolean;
     place?: number;
-    of?: number;
-    humans?: number;
-    account: string;
+    playerCount?: number;
+    humanCount?: number;
 }
 
 export interface PalmaresResults {
-    'palmares:get': PalmaresEvent[];
-    'game:reset': null;
+    'palmares:list': PalmaresEvent[];
+    'score:reset': null;
 }
 
 export interface PlayedFormats {
@@ -491,7 +494,7 @@ export interface PollOutcome {
         value: number;
     }[];
     winner: string | null;
-    hostEdge: boolean;
+    authorEdge: boolean;
     tie: boolean;
 }
 
@@ -514,8 +517,8 @@ export interface ProposalCardView {
     at: number;
     editedAt: number | null;
     title: string;
-    card: DocRootBlock[];
-    thumb: ProposalThumb | null;
+    cardBlocks: DocRootBlock[];
+    thumbnail: ProposalThumbnail | null;
     pictures: Record<string, DocPicture | null>;
     mentions: Mention[];
     rating: ProposalRating;
@@ -540,7 +543,7 @@ export interface ProposalExportRow {
     at: number;
     editedAt: number | null;
     text: string;
-    images: number;
+    imageCount: number;
     links: string[];
     count: number;
     average: number | null;
@@ -557,7 +560,7 @@ export interface ProposalMessageData {
 
 export type ProposalRating = Proposals.Rating;
 
-export interface ProposalThumb {
+export interface ProposalThumbnail {
     src: string;
     animated: boolean;
 }
@@ -578,11 +581,11 @@ export interface ProposalsResults {
         id: number;
     };
     /** Until when (ms, the server's clock) the save is accepted. */
-    'proposal:edit-open': {
+    'proposal:start-edit': {
         until: number;
     };
     'proposal:edit': null;
-    'proposal:delete': null;
+    'proposal:remove': null;
     'proposal:rate': ProposalRating;
     'proposal:export': {
         rows: ProposalExportRow[];
@@ -609,8 +612,8 @@ export interface RoomDeckView {
     name: string;
     /** Its creator (a member of the room). */
     owner: string;
-    edge: boolean;
-    mirror: boolean;
+    bordered: boolean;
+    mirrored: boolean;
     cards: Record<string, CardPicture>;
     /** A set of robots' names: its 10 names (null: another kind). */
     names: string[] | null;
@@ -618,7 +621,7 @@ export interface RoomDeckView {
 }
 
 export type RoomEvent = {
-    type: 'message';
+    type: 'message-added';
     message: MessageView;
 } | {
     type: 'message-removed';
@@ -632,7 +635,7 @@ export type RoomEvent = {
     member: MemberView;
 } | {
     type: 'host';
-    hostId: string | null;
+    host: string | null;
 } | {
     type: 'message-updated';
     message: MessageView;
@@ -668,14 +671,14 @@ export interface RoomResults {
     'room:check': 'ok' | 'unknown';
     'room:join': RoomState;
     'room:leave': null;
-    'profile:update': AccountView;
-    'rooms:save': null;
-    'account:find': {
+    'profile:set': AccountView;
+    'account:set-rooms': null;
+    'account:check': {
         exists: boolean;
         retired: boolean;
         name: string | null;
         triesLeft: number | null;
-        retryIn: number | null;
+        retryMs: number | null;
     };
     'account:renew': null;
     'host:give': null;
@@ -687,14 +690,14 @@ export interface RoomResults {
 }
 
 export interface RoomState {
-    seq: number;
+    sequence: number;
     room: {
         key: string;
         name: string;
         createdAt: number;
     };
     me: string;
-    hostId: string | null;
+    host: string | null;
     members: MemberView[];
     chat: ChatPage;
     stickers: StickerView[];
@@ -723,14 +726,14 @@ export interface SavedRoom {
 export type ScoreKey = 'disk' | CardGameKey;
 
 export type SequencedEvent = RoomEvent & {
-    seq: number;
+    sequence: number;
 };
 
 export interface ServerVersions {
     version: string;
     protocol: number;
     minExtension: string;
-    download: string;
+    downloadUrl: string;
 }
 
 export interface SpinView {
@@ -739,7 +742,7 @@ export interface SpinView {
     angle: number;
     winner: number;
     at: number;
-    from: number;
+    startAngle: number;
 }
 
 export interface StickerView extends LibraryItem {
@@ -752,16 +755,16 @@ export interface TarotResults {
     'tarot:bid': null;
     'tarot:call': null;
     'tarot:discard': null;
-    'tarot:tricks': null;
-    'tarot:handful': null;
-    'tarot:chelem': null;
+    'tarot:set-tricks-visible': null;
+    'tarot:announce-handful': null;
+    'tarot:announce-chelem': null;
 }
 
 export type TdcRoundView = ReturnType<typeof Tdc.tdcView>;
 
 export interface UnreadAnswer {
     count: number;
-    mentions: number;
+    mentionCount: number;
     inGame: boolean;
 }
 
@@ -786,9 +789,9 @@ export interface WheelItemView {
 }
 
 export interface WheelResults {
-    'wheel:set': null;
+    'wheel:set-items': null;
     'wheel:spin': null;
-    'wheel:edit': null;
+    'wheel:continue': null;
 }
 
 export interface WheelView {
@@ -808,7 +811,7 @@ declare module './table.js' {
     interface CardGameViews {
         coinche: CoincheView;
     }
-    /** The Coinche's settings: its target score (coinche:target; default 1 000), its way of dealing (cards:deal-mode). */
+    /** The Coinche's settings: its target score (coinche:set-target; default 1 000), its way of dealing (cards:set-deal-mode). */
     interface CardTableSettings {
         coincheTarget: number;
         dealMode: DealMode;
@@ -823,7 +826,7 @@ declare module './table.js' {
     interface CardGameViews {
         holdem: HoldemView;
     }
-    /** The Hold'em's rules chosen by the host (holdem:rules; default: the engines' DEFAULT_SETTINGS). */
+    /** The Hold'em's rules chosen by the host (holdem:set-rules; default: the engines' DEFAULT_SETTINGS). */
     interface CardTableSettings {
         holdemRules: HoldemRules;
     }
@@ -833,13 +836,13 @@ declare module './table.js' {
     interface CardGameViews {
         tarot: TarotDealView;
     }
-    /** The Tarot's way of dealing (cards:deal-mode), from the next deal. */
+    /** The Tarot's way of dealing (cards:set-deal-mode), from the next deal. */
     interface CardTableSettings {
         dealMode: DealMode;
     }
     /** The Tarot's option, sent with the table whatever the game (the host's settings show it). */
     interface CardsTableView {
-        showTricks: boolean;
+        tricksVisible: boolean;
     }
 }
 

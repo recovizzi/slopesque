@@ -54,8 +54,8 @@ describe('Votes', () => {
     await votes.launch(rt, ask);
     expect(chat.sendVote).toHaveBeenCalledOnce();
     expect(rt.vote?.id).toBe(7);
-    expect(rt.vote?.v.yes).toEqual(['a']);
-    expect(emitted.map(e => e.type)).toEqual(['message']);
+    expect(rt.vote?.v.yesVoters).toEqual(['a']);
+    expect(emitted.map(e => e.type)).toEqual(['message-added']);
     await expect(votes.launch(rt, ask)).rejects.toThrow('Un vote est déjà en cours');
   });
 
@@ -70,7 +70,12 @@ describe('Votes', () => {
     expect(order).toEqual(['save:open', 'save:open', 'save:yes', 'outcome']);
     expect(rt.vote).toBeNull();
     expect(outcome).toHaveBeenCalledWith(rt, expect.objectContaining({ result: 'yes' }));
-    expect(emitted.map(e => e.type)).toEqual(['message', 'message-updated', 'message-updated', 'message-updated']);
+    expect(emitted.map(e => e.type)).toEqual([
+      'message-added',
+      'message-updated',
+      'message-updated',
+      'message-updated',
+    ]);
   });
 
   it('cast: refused for a finished vote and for a player who was not connected', async () => {

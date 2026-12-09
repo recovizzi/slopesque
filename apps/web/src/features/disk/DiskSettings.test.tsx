@@ -12,7 +12,7 @@ vi.mock('../../app/net', () => net);
 
 beforeEach(() => {
   net.request.mockReset();
-  useStore.setState({ account: account({ id: 'hugo' }), room: roomState({ me: 'hugo', hostId: 'hugo' }) });
+  useStore.setState({ account: account({ id: 'hugo' }), room: roomState({ me: 'hugo', host: 'hugo' }) });
 });
 
 test('a change that waits for the round is a pending note', async () => {

@@ -16,9 +16,9 @@ function TarotFields(p: GameSettingsProps) {
     <>
       <Checkbox
         label="Revoir les plis gagnés (au survol)"
-        checked={cards.showTricks}
+        checked={cards.tricksVisible}
         disabled={!host}
-        onChange={async show => ack(await request('tarot:tricks', { show }))}
+        onChange={async visible => ack(await request('tarot:set-tricks-visible', { visible }))}
       />
       <Note>Décoché, la partie est plus dure : personne ne peut revoir les plis déjà joués.</Note>
       <DealModeField {...p} />
@@ -30,7 +30,7 @@ function TarotFields(p: GameSettingsProps) {
 export const TAROT_SETTINGS: GameSettings = {
   Fields: TarotFields,
   rows: (cards, { bots, deal }) => [
-    ['Revoir les plis gagnés', "Au survol d'un joueur ou de sa pile", cards.showTricks ? 'Oui' : 'Non'],
+    ['Revoir les plis gagnés', "Au survol d'un joueur ou de sa pile", cards.tricksVisible ? 'Oui' : 'Non'],
     bots,
     deal,
   ],

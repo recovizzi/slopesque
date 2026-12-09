@@ -18,7 +18,7 @@ test('the rooms are kept on the device and sent', async () => {
   net.request.mockResolvedValue({ ok: true, value: null });
   await saveRooms(ROOMS);
   expect(useStore.getState().account?.rooms).toEqual(ROOMS);
-  expect(net.request).toHaveBeenCalledWith('rooms:save', { rooms: ROOMS });
+  expect(net.request).toHaveBeenCalledWith('account:set-rooms', { rooms: ROOMS });
   expect(useStore.getState().note).toBe('');
 });
 

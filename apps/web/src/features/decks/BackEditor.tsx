@@ -30,8 +30,8 @@ interface Props {
 export function BackEditor({ design, narrow, full, name: first, onBack, onDelete }: Props) {
   const card = design?.cards['0'];
   const [name, setName] = useState(design?.name ?? first),
-    [edge, setEdge] = useState(design?.edge ?? true),
-    [mirror, setMirror] = useState(design?.mirror ?? false),
+    [bordered, setBordered] = useState(design?.bordered ?? true),
+    [mirrored, setMirrored] = useState(design?.mirrored ?? false),
     [busy, setBusy] = useState(false);
   const pic = usePicture(card);
   const save = async () => {
@@ -49,22 +49,22 @@ export function BackEditor({ design, narrow, full, name: first, onBack, onDelete
     const n = name.trim() || first;
     let ok = true;
     if (!design)
-      ok = !!(await change('decks:create', {
+      ok = !!(await change('deck:create', {
         kind: 'back',
         name: n,
-        back: { mediaId: mediaId!, edge, mirror },
+        back: { mediaId: mediaId!, bordered, mirrored },
         names: null,
       }));
     else {
-      if (mediaId) ok = !!(await change('decks:card', { id: design.id, card: 0, mediaId }));
-      if (ok && (edge !== design.edge || mirror !== design.mirror))
-        ok = !!(await change('decks:back', { id: design.id, edge, mirror }));
-      if (ok && n !== design.name) ok = !!(await change('decks:rename', { id: design.id, name: n }));
+      if (mediaId) ok = !!(await change('deck:set-card', { id: design.id, card: 0, mediaId }));
+      if (ok && (bordered !== design.bordered || mirrored !== design.mirrored))
+        ok = !!(await change('deck:set-back', { id: design.id, bordered, mirrored }));
+      if (ok && n !== design.name) ok = !!(await change('deck:rename', { id: design.id, name: n }));
     }
     setBusy(false);
     if (ok) onBack();
   };
-  const look = { edge, mirror, cards: {} };
+  const look = { bordered, mirrored, cards: {} };
   const picture = pic.src ? framed('back', pic.src, pic.framing) : undefined;
   return (
     <PictureDrop
@@ -105,8 +105,8 @@ export function BackEditor({ design, narrow, full, name: first, onBack, onDelete
                 : { label: 'Retirer l’image', disabled: !pic.src, onClick: pic.restore }
             }
           />
-          <Checkbox label="Bord blanc, comme une vraie carte" checked={edge} onChange={setEdge} />
-          <Checkbox label="Miroir : le même dans les deux sens" checked={mirror} onChange={setMirror} />
+          <Checkbox label="Bord blanc, comme une vraie carte" checked={bordered} onChange={setBordered} />
+          <Checkbox label="Miroir : le même dans les deux sens" checked={mirrored} onChange={setMirrored} />
           <div className="dk-sizes">
             <span className="dk-sizes-label">À table</span>
             <Felt size="sm" className="dk-preview-felt">

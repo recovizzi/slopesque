@@ -16,9 +16,9 @@ describe('the preview of a video', () => {
   it('gives the YouTube id, read from the link (a preview kept with a player address too)', () => {
     const kept: LinkPreview = Object.assign(
       { kind: 'video' as const, url: `https://youtu.be/${ID}`, site: 'YouTube', title: 'Une vidéo', text: null },
-      { image: null, youtube: null, embed: `https://www.youtube-nocookie.com/embed/${ID}?autoplay=1` },
+      { image: null, videoId: null, embed: `https://www.youtube-nocookie.com/embed/${ID}?autoplay=1` },
     );
-    expect(previewView(kept, false).youtube).toBe(ID);
+    expect(previewView(kept, false).videoId).toBe(ID);
     expect(previewView(kept, false)).not.toHaveProperty('embed');
   });
   it('none for a card, or a link without a valid id', () => {
@@ -29,10 +29,10 @@ describe('the preview of a video', () => {
       title: 'Tarot',
       text: null,
       image: null,
-      youtube: null,
+      videoId: null,
     };
-    expect(previewView(card, false).youtube).toBeNull();
-    expect(previewView({ ...card, kind: 'video', url: 'https://www.youtube.com/watch?v=short' }, false).youtube).toBe(
+    expect(previewView(card, false).videoId).toBeNull();
+    expect(previewView({ ...card, kind: 'video', url: 'https://www.youtube.com/watch?v=short' }, false).videoId).toBe(
       null,
     );
   });
@@ -128,8 +128,8 @@ describe("the page's script", () => {
     p.ready();
     expect(p.calls.slice(1)).toEqual(['volume 25', 'play']);
     expect(p.sent).toEqual([
-      { slp: 'yt', type: 'ready', title: 'Never Gonna Give You Up', to: 'chrome-extension://abc' },
-      { slp: 'yt', type: 'state', state: 1, muted: false, volume: 25, to: 'chrome-extension://abc' },
+      { type: 'slp-youtube-ready', title: 'Never Gonna Give You Up', to: 'chrome-extension://abc' },
+      { type: 'slp-youtube-state', state: 1, muted: false, volume: 25, to: 'chrome-extension://abc' },
     ]);
   });
   it('without a volume asked, keeps the player’s own', () => {
@@ -142,14 +142,16 @@ describe("the page's script", () => {
     const p = run(`/embed/youtube/${ID}`);
     p.api();
     p.ready();
-    p.message({ slp: 'yt', command: 'pause' }, { other: true });
+    p.message({ type: 'slp-youtube-command', command: 'pause' }, { other: true });
     p.message({ command: 'pause' });
-    p.message({ slp: 'yt', volume: 140 });
+    p.message({ slp: 'yt', command: 'pause' }); // the former form
+    p.message({ type: 'slp-youtube-volume', volume: 140 });
+    p.message({ type: 'slp-youtube-command', volume: 9 }); // a volume is no command
     expect(p.calls.slice(1)).toEqual(['play']);
-    p.message({ slp: 'yt', command: 'pause' });
-    p.message({ slp: 'yt', volume: 9 });
+    p.message({ type: 'slp-youtube-command', command: 'pause' });
+    p.message({ type: 'slp-youtube-volume', volume: 9 });
     expect(p.calls.slice(1)).toEqual(['play', 'pause', 'volume 9']);
-    expect(p.sent.at(-1)).toMatchObject({ type: 'state', state: 2, volume: 9 });
+    expect(p.sent.at(-1)).toMatchObject({ type: 'slp-youtube-state', state: 2, volume: 9 });
   });
   it('does nothing for a page without a YouTube id', () => {
     const p = run('/embed/youtube/bad');

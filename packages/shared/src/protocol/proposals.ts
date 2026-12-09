@@ -19,7 +19,7 @@ export const PROPOSALS_PAGE = 20;
 export type ProposalRating = Proposals.Rating;
 
 /** A card's thumbnail: its first picture, shown still (`animated`: it may move; a GIF is its provider's link). */
-export interface ProposalThumb {
+export interface ProposalThumbnail {
   src: string;
   animated: boolean;
 }
@@ -33,8 +33,8 @@ export interface ProposalCardView {
   at: number;
   editedAt: number | null;
   title: string;
-  card: DocRootBlock[];
-  thumb: ProposalThumb | null;
+  cardBlocks: DocRootBlock[];
+  thumbnail: ProposalThumbnail | null;
   pictures: Record<string, DocPicture | null>;
   mentions: Mention[];
   rating: ProposalRating;
@@ -46,7 +46,7 @@ export interface ProposalView extends ProposalCardView {
 }
 
 /** One line of the CSV export. `average` and `count` are every proposition's, rated by me or not (decision 11, the
- *  deliberate exception to rule 4); `text` is the document's plain text without its title; `images` its media. */
+ *  deliberate exception to rule 4); `text` is the document's plain text without its title; `imageCount` its media. */
 export interface ProposalExportRow {
   id: number;
   title: string;
@@ -54,7 +54,7 @@ export interface ProposalExportRow {
   at: number;
   editedAt: number | null;
   text: string;
-  images: number;
+  imageCount: number;
   links: string[];
   count: number;
   average: number | null;
@@ -68,7 +68,7 @@ export interface ProposalMessageData {
   mentions: Mention[];
 }
 
-/** The room's `proposal` event (not numbered, like `fx`: a missed one is not replayed — a reconnection reloads the
+/** The room's `proposal` event (not numbered, like `effect`: a missed one is not replayed — a reconnection reloads the
  *  first page). `rated` is made for each player, as he may see it. */
 export type ProposalEvent =
   | { type: 'added' | 'edited'; card: ProposalCardView }
@@ -76,16 +76,16 @@ export type ProposalEvent =
   | { type: 'rated'; id: number; rating: ProposalRating };
 
 export const proposalsIntents = {
-  /** One page of the room's propositions in the order `sort`. `after`: null for the first page, else how many cards
+  /** One page of the room's propositions in the order `sort`. `offset`: null for the first page, else how many cards
    *  of that order the client already holds (an offset: the order is computed for me, so no card can mark the page);
    *  a card shifted by a new one is seen twice, which the client drops by `id`. */
-  'proposal:list': z.object({ sort: z.enum(['date', 'crowns']), after: rowId.nullable() }),
+  'proposal:list': z.object({ sort: z.enum(['date', 'crowns']), offset: rowId.nullable() }),
   'proposal:get': z.object({ id: rowId }),
   'proposal:post': z.object({ doc: richDoc }),
   /** My proposition's edit opened: the server notes when, and answers until when it accepts the save. */
-  'proposal:edit-open': z.object({ id: rowId }),
+  'proposal:start-edit': z.object({ id: rowId }),
   'proposal:edit': z.object({ id: rowId, doc: richDoc }),
-  'proposal:delete': z.object({ id: rowId }),
+  'proposal:remove': z.object({ id: rowId }),
   /** My rating (a whole number, 0 to RATING_MAX), changeable at any time; the author may rate his own. */
   'proposal:rate': z.object({ id: rowId, value: z.number().int().min(0).max(RATING_MAX) }),
   'proposal:export': z.object({}),
@@ -97,9 +97,9 @@ export interface ProposalsResults {
   'proposal:get': ProposalView;
   'proposal:post': { id: number };
   /** Until when (ms, the server's clock) the save is accepted. */
-  'proposal:edit-open': { until: number };
+  'proposal:start-edit': { until: number };
   'proposal:edit': null;
-  'proposal:delete': null;
+  'proposal:remove': null;
   'proposal:rate': ProposalRating;
   'proposal:export': { rows: ProposalExportRow[] };
 }

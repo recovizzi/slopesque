@@ -19,7 +19,7 @@ export interface Spin {
   angle: number;
   winner: number;
   at: number;
-  from: number;
+  startAngle: number;
 }
 
 /** A typed weight: null when empty, NaN when not a number ≥ 0. */
@@ -67,8 +67,8 @@ export function sectorAt(shares: number[], angle: number): number {
 }
 
 /** Draws a spin: an angle uniform on the circle, the winner under it. */
-export function draw(items: WheelItem[], at = Date.now(), from = 0): Spin {
+export function draw(items: WheelItem[], at = Date.now(), startAngle = 0): Spin {
   const sh = shares(items),
     angle = randomInt(3600) / 10;
-  return { items: structuredClone(items), shares: sh, angle, winner: sectorAt(sh, angle), at, from };
+  return { items: structuredClone(items), shares: sh, angle, winner: sectorAt(sh, angle), at, startAngle };
 }

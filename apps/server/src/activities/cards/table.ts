@@ -57,7 +57,7 @@ export type Next = { turn: string; ms: number } | { deal: 'next' | 'new'; what: 
 /** A count due (CardGame.count): each seat's points and its Palmarès entry, in the order the chat says them (none: a
  *  deal nobody took), and the chat's lines that tell it, read once paid. */
 export interface Count {
-  rows: { seat: string; pts: number; record: Omit<PalmaresData, 'account' | 'humans'> }[];
+  rows: { seat: string; pts: number; record: Omit<PalmaresData, 'player' | 'humanCount'> }[];
   lines(): Promise<string[]>;
 }
 
@@ -83,7 +83,7 @@ export interface CardGame<M = unknown> {
   /** A player finding no robot's seat never waits for one (the Hold'em: a game of elimination is joined only on a
    *  seat still in it): « Table complète ». */
   readonly noWaiting?: true;
-  /** It can be dealt « à l'ancienne » (cards:deal-mode): it reads the host's way of dealing (its `dealMode` setting)
+  /** It can be dealt « à l'ancienne » (cards:set-deal-mode): it reads the host's way of dealing (its `dealMode` setting)
    *  at each deal. */
   readonly classicDeal?: true;
   /** A round of several deals whose points are counted at each deal (the Coinche): each deal's points go to whoever
@@ -105,7 +105,7 @@ export interface CardGame<M = unknown> {
   /** The seat whose move the round waits for (null: none, the round over or between two deals). */
   turn(rt: RoomRt): string | null;
   /** Its part of the table's view (CardsView), as this seat may see it (null: a spectator): its round, and its own
-   *  options whatever the game played (the Tarot's showTricks). */
+   *  options whatever the game played (the Tarot's tricksVisible). */
   view(rt: RoomRt, seat: string | null): Partial<CardsView>;
   /** The seats no player may take (Hold'em: eliminated), or null. */
   out?(rt: RoomRt): string[] | null;

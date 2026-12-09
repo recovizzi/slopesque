@@ -7,7 +7,7 @@ import { keysOf, literals, same } from './common.js';
  *  the one list of the modes (the intents' schemas, the activity choice). */
 export const DISK_MODE_NAMES = { ray: 'Rayon libre', amphi: 'Amphithéâtre' } as const;
 export type DiskMode = keyof typeof DISK_MODE_NAMES;
-/** The modes, in their order, for the schemas (disk:rules, the activity choice). */
+/** The modes, in their order, for the schemas (disk:set-rules, the activity choice). */
 export const DISK_MODES = keysOf(DISK_MODE_NAMES);
 same<DiskMode, Disk.DiskMode>(true); // the engines' modes
 /** The Demi-disque's ranking's name (SCORE_NAMES). */
@@ -36,7 +36,7 @@ export interface DiskView {
 }
 
 export const diskIntents = {
-  'disk:rules': z.object({
+  'disk:set-rules': z.object({
     topic: z.string().trim().min(1).max(60).optional(),
     left: z.string().trim().min(1).max(40).optional(),
     right: z.string().trim().min(1).max(40).optional(),
@@ -46,13 +46,13 @@ export const diskIntents = {
   'disk:join': z.object({}),
   'disk:start': z.object({ word: z.string().trim().min(1).max(40), target: z.number() }),
   'disk:guess': z.object({ value: z.number() }),
-  'disk:next': z.object({}),
+  'disk:continue': z.object({}),
 } as const;
 
 export interface DiskResults {
-  'disk:rules': 'now' | 'pending';
+  'disk:set-rules': 'now' | 'pending';
   'disk:join': null;
   'disk:start': null;
   'disk:guess': null;
-  'disk:next': null;
+  'disk:continue': null;
 }

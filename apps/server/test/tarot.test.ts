@@ -30,7 +30,7 @@ describe.skipIf(!dbUp)('Tarot', () => {
     }
     await ask(a, 'disk:join');
     expect(
-      (await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tarot', players: 5 } })).ok,
+      (await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tarot', playerCount: 5 } })).ok,
     ).toBe(true);
     expect((await ask(a, 'table:join')).ok).toBe(true);
   });
@@ -40,7 +40,7 @@ describe.skipIf(!dbUp)('Tarot', () => {
     const dealt = cards(a, c => !!c.tarot);
     expect((await ask(host, 'cards:deal')).ok).toBe(true);
     const c = await dealt;
-    const mine = c.seats.find(s => s.user === me)!;
+    const mine = c.seats.find(s => s.player === me)!;
     expect(c.seats).toHaveLength(5);
     expect(c.tarot!.hands[mine.id]!.every(x => x.r > 0 || x.kind === 'excuse')).toBe(true);
     expect(c.tarot!.chien.every(x => x.r === 0)).toBe(true);
@@ -53,9 +53,9 @@ describe.skipIf(!dbUp)('Tarot', () => {
   });
 
   it("the host sets the robots' level; at « fort » they finish a deal (with the bonuses in the result)", async () => {
-    expect((await ask(a, 'cards:bots', { level: 'fort' })).ok).toBe(false); // the host only
+    expect((await ask(a, 'cards:set-bots', { level: 'fort' })).ok).toBe(false); // the host only
     const set = cards(host, v => v.settings.bots === 'fort');
-    expect((await ask(host, 'cards:bots', { level: 'fort' })).ok).toBe(true);
+    expect((await ask(host, 'cards:set-bots', { level: 'fort' })).ok).toBe(true);
     await set;
     const done = cards(host, v => v.tarot?.phase === 'done' && !!v.tarot.result);
     expect((await ask(host, 'cards:deal')).ok).toBe(true);
@@ -66,12 +66,12 @@ describe.skipIf(!dbUp)('Tarot', () => {
   }, 60_000); // whole deals played by the robots
 
   it("the host's option: the tricks shown or not", async () => {
-    expect((await ask(a, 'tarot:tricks', { show: false })).ok).toBe(false); // the host only
-    const hidden = cards(a, v => !v.showTricks);
-    expect((await ask(host, 'tarot:tricks', { show: false })).ok).toBe(true);
+    expect((await ask(a, 'tarot:set-tricks-visible', { visible: false })).ok).toBe(false); // the host only
+    const hidden = cards(a, v => !v.tricksVisible);
+    expect((await ask(host, 'tarot:set-tricks-visible', { visible: false })).ok).toBe(true);
     await hidden;
-    const shown = cards(a, v => v.showTricks);
-    expect((await ask(host, 'tarot:tricks', { show: true })).ok).toBe(true);
+    const shown = cards(a, v => v.tricksVisible);
+    expect((await ask(host, 'tarot:set-tricks-visible', { visible: true })).ok).toBe(true);
     await shown;
   });
 });

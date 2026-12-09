@@ -27,7 +27,7 @@ export async function openDocEdit(m: MessageView) {
     st = useStore.getState(),
     room = st.room?.room.key;
   if (!data || !room) return;
-  const r = await request('doc:edit-open', { id: m.id });
+  const r = await request('doc:start-edit', { id: m.id });
   if (!r.ok) return st.fail(r.error);
   openApp(APP, {
     editing: { room, id: m.id, at: m.at, until: r.value.until, original: data.doc },

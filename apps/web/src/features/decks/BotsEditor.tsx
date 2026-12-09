@@ -51,10 +51,11 @@ export function BotsEditor({ design, full, name: first, onBack, onDelete }: Prop
   const save = async () => {
     setBusy(true);
     let ok = true;
-    if (!design) ok = !!(await change('decks:create', { kind: 'bots', name: title, back: null, names: clean }));
+    if (!design) ok = !!(await change('deck:create', { kind: 'bots', name: title, back: null, names: clean }));
     else {
-      if (clean.join('\n') !== saved.join('\n')) ok = !!(await change('decks:names', { id: design.id, names: clean }));
-      if (ok && title !== design.name) ok = !!(await change('decks:rename', { id: design.id, name: title }));
+      if (clean.join('\n') !== saved.join('\n'))
+        ok = !!(await change('deck:set-names', { id: design.id, names: clean }));
+      if (ok && title !== design.name) ok = !!(await change('deck:rename', { id: design.id, name: title }));
     }
     setBusy(false);
     if (ok) onBack();

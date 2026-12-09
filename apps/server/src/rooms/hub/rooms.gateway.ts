@@ -72,8 +72,8 @@ export class RoomsGateway {
     return this.intents.inRoom(s, 'credit:give', b, (v, rt, me) => this.credits.give(rt, me.id, v.to, v.delta));
   }
 
-  @SubscribeMessage('game:reset')
+  @SubscribeMessage('score:reset')
   gameReset(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'game:reset', b, (_v, rt, me) => this.scores.reset(rt, me.id));
+    return this.intents.inRoom(s, 'score:reset', b, (_v, rt, me) => this.scores.reset(rt, me.id));
   }
 }

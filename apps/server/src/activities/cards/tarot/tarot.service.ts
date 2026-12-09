@@ -91,7 +91,7 @@ export class TarotGame implements CardGame<Tarot.Move> {
         before !== 'play' &&
         t.phase === 'play' &&
         t.taker &&
-        !rt.slots.cards.seats.find(s => s.id === t.taker)?.user &&
+        !rt.slots.cards.seats.find(s => s.id === t.taker)?.player &&
         TarotAI.aiChelem(Tarot.tarotView(t, t.taker), t.taker, this.table.botLevel(rt)) &&
         Tarot.announceChelem(t, t.taker)
       ) {
@@ -175,7 +175,7 @@ export class TarotGame implements CardGame<Tarot.Move> {
         return {
           seat,
           pts: mark,
-          record: { won: mark > 0, pts: mark, taker: seat === r.taker, partner: seat === r.partner },
+          record: { won: mark > 0, points: mark, taker: seat === r.taker, partner: seat === r.partner },
         };
       }),
       lines: async () => {

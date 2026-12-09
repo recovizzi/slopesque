@@ -108,12 +108,12 @@ export function MessageList({ custom, onReply, onEdit }: MessageListProps) {
             me={me}
             custom={custom}
             recent={recent}
-            quick={account.quick || THUMBS_UP}
+            quick={account.quickReaction || THUMBS_UP}
             favorite={!!m.media?.gif && favorites.some(f => f.id === m.media!.gif!.id)}
             time={time}
             reacting={reacting?.id === m.id}
             playing={playing === m.id}
-            onPlay={() => m.preview?.youtube && startChatVideo(m.id, m.preview.youtube, m.preview.title)}
+            onPlay={() => m.preview?.videoId && startChatVideo(m.id, m.preview.videoId, m.preview.title)}
             onStop={() => useChatVideo.getState().close()}
             onReact={e => void react(m.id, e)}
             onMore={anchor => setReacting({ id: m.id, anchor })}

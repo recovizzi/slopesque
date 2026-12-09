@@ -105,7 +105,7 @@ export function PollResults({ poll, answers, outcome, who, secret, custom }: Pol
         <Note>{answersText(total)}</Note>
         {body}
       </div>
-      {outcome.hostEdge ? (
+      {outcome.authorEdge ? (
         <p className="host-edge">Départagé par l'auteur</p>
       ) : (
         outcome.tie && <p className="host-edge">Égalité</p>

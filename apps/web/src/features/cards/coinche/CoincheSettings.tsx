@@ -19,7 +19,7 @@ function CoincheFields(p: GameSettingsProps) {
         <Select
           value={cards.settings.coincheTarget}
           disabled={!host}
-          onChange={async v => ack(await request('coinche:target', { target: Number(v) }))}
+          onChange={async v => ack(await request('coinche:set-target', { target: Number(v) }))}
           options={COINCHE_TARGETS.map(n => ({
             value: n,
             label: `${n} points${n === 1000 ? ' (une partie courte)' : ''}`,

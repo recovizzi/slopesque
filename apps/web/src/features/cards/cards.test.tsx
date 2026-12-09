@@ -255,13 +255,13 @@ describe('the pills around the table (fix-seating-order)', () => {
 
 describe('before the deal, the watcher’s button (fix-seating-order: my own seat each time I come back)', () => {
   const robot = { name: 'Biscotte', color: 'var(--cg-robot)', hue: null, bot: true, photo: null };
-  const seat = (id: string, user: string | null, held: string | null, freed: number | null) => ({
+  const seat = (id: string, player: string | null, holder: string | null, freedAt: number | null) => ({
     id,
-    user,
-    credit: user,
+    player,
+    scorer: player,
     bot: 'Biscotte',
-    held,
-    freed,
+    holder,
+    freedAt,
   });
   const act = { send: () => {}, join: () => {}, leave: () => {}, deal: () => {}, kick: () => {}, rules: () => {} };
   const button = (seats: ReturnType<typeof seat>[]) =>

@@ -51,7 +51,7 @@ function rowsOf(room: RoomState): Row[] {
 export function GameInfo() {
   const room = useInRoom(),
     act = room.activity.activity,
-    host = room.members.find(m => m.id === room.hostId);
+    host = room.members.find(m => m.id === room.host);
   const rows: Row[] = [['Activité', ACT_HELP[act], ACTIVITY_NAMES[act]], ...rowsOf(room)];
   return (
     <>

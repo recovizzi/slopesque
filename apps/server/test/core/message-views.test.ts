@@ -29,7 +29,7 @@ const view = (m: Row, me: string | null = null) => messageView(m, {}, null, unde
 
 const mention = { id: 'b', at: 0, len: 4 };
 const poll: StoredChatPoll = {
-  poll: { kind: 'choices', question: 'q', choices: ['x', 'y'], pics: [null, null] },
+  poll: { kind: 'choices', question: 'q', choices: ['x', 'y'], pictures: [null, null] },
   author: 'a',
   secret: false,
   seconds: 300,
@@ -50,11 +50,11 @@ describe('messageView data', () => {
       title: 't',
       text: null,
       image: null,
-      youtube: null,
+      videoId: null,
     };
     const m = row({ data: { mentions: [mention], participants: ['a', 'b'], preview } });
     expect(view(m).data).toEqual({ mentions: [mention], participants: ['a', 'b'] });
-    expect(view(m).preview).toMatchObject({ url: 'https://x.test', youtube: null });
+    expect(view(m).preview).toMatchObject({ url: 'https://x.test', videoId: null });
     expect(view(row({ data: { preview } })).data).toBeNull();
   });
 
@@ -82,9 +82,10 @@ describe('messageView data', () => {
     expect(view(row({ kind: 'text', data: { chatPoll: poll } as never })).data).toBeNull();
   });
 
-  it('reads a poll kept before the minimum and the author: its host, a minimum of 1', () => {
-    const { author: _a, min: _m, ...before } = poll;
-    expect(storedPoll({ ...before, host: 'h' })).toMatchObject({ author: 'h', min: 1, secret: false });
+  it('reads a poll kept before the minimum: a minimum of 1, its author kept (null when none)', () => {
+    const { min: _m, ...before } = poll;
+    expect(storedPoll({ ...before, author: 'h' })).toMatchObject({ author: 'h', min: 1, secret: false });
+    expect(storedPoll({ ...before, author: undefined }).author).toBeNull();
   });
 
   it('gives a document read again with its pictures, its title as the text', () => {
@@ -93,5 +94,24 @@ describe('messageView data', () => {
     expect(v.data).toMatchObject({ mentions: [mention], pictures: {} });
     expect(v.data?.doc).toEqual(doc);
     expect(v.text).toBe('Title');
+  });
+
+  it('gives a document its mentions and the players it concerns: its author first, then those frozen, each once', () => {
+    const doc = makeDoc('T', p(t('x')));
+    const data = (over: Partial<Row>) => view(row({ kind: 'doc', ...over })).data;
+    // no mention (a row kept without the two fields)
+    expect(data({ data: { doc } })).toMatchObject({ mentions: [], participants: ['a'] });
+    // an « @activity »: the participants frozen when it was sent (never its author) after him
+    const activity = { special: 'activity' as const, at: 0, len: 9 };
+    expect(data({ data: { doc, mentions: [activity], participants: ['b', 'c'] } })).toMatchObject({
+      mentions: [activity],
+      participants: ['a', 'b', 'c'],
+    });
+    expect(data({ data: { doc, participants: ['b', 'a', 'b'] } })?.participants).toEqual(['a', 'b']);
+    // its author's account deleted since: the frozen ones only
+    expect(data({ authorId: null, data: { doc } })?.participants).toEqual([]);
+    expect(data({ authorId: null, data: { doc, participants: ['b'] } })?.participants).toEqual(['b']);
+    // a player's text: its own, as kept
+    expect(view(row({ data: { mentions: [mention] } })).data).toEqual({ mentions: [mention] });
   });
 });

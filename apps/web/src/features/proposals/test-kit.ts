@@ -20,16 +20,18 @@ export const NOW = Date.now();
 export const MIN = 60_000;
 export const rating = (mine: number | null, count: number): ProposalRating =>
   mine === null
-    ? { count, mine, others: null, othersCount: null }
-    : { count, mine, others: 6.4, othersCount: count - 1 };
+    ? { count, mine, othersAverage: null, othersCount: null }
+    : { count, mine, othersAverage: 6.4, othersCount: count - 1 };
 export const card = (id: number, o: Partial<ProposalCardView> = {}): ProposalCardView => ({
   id,
   author: 'max',
   at: NOW - 60 * MIN,
   editedAt: null,
   title: `Idée ${id}`,
-  card: [{ type: 'paragraph', attrs: { align: null }, content: [{ type: 'text', text: `Texte ${id}`, marks: [] }] }],
-  thumb: null,
+  cardBlocks: [
+    { type: 'paragraph', attrs: { align: null }, content: [{ type: 'text', text: `Texte ${id}`, marks: [] }] },
+  ],
+  thumbnail: null,
   pictures: {},
   mentions: [],
   rating: rating(null, 4),
@@ -37,7 +39,7 @@ export const card = (id: number, o: Partial<ProposalCardView> = {}): ProposalCar
 });
 export const view = (c: ProposalCardView): ProposalView => ({
   ...c,
-  doc: { v: 1, title: c.title, content: c.card },
+  doc: { v: 1, title: c.title, content: c.cardBlocks },
 });
 export const members = [
   { id: 'lea', name: 'Léa', hue: 330 },
@@ -47,10 +49,10 @@ export const members = [
 /** The server's pages: the cards, in the order of the sort. */
 export function serve(cards: ProposalCardView[], crowns: ProposalCardView[] = cards) {
   handlers.set('proposal:list', b => {
-    const { sort, after } = b as { sort: string; after: number | null };
+    const { sort, offset } = b as { sort: string; offset: number | null };
     const all = sort === 'crowns' ? crowns : cards;
-    const page = all.slice(after ?? 0, (after ?? 0) + 2);
-    return { ok: true, value: { items: page, more: (after ?? 0) + 2 < all.length, total: all.length } };
+    const page = all.slice(offset ?? 0, (offset ?? 0) + 2);
+    return { ok: true, value: { items: page, more: (offset ?? 0) + 2 < all.length, total: all.length } };
   });
   handlers.set('proposal:get', b => ({ ok: true, value: view(cards.find(c => c.id === (b as { id: number }).id)!) }));
 }

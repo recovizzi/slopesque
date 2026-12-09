@@ -8,7 +8,7 @@ import { ask, dbUp, nextEvent, startServer, type Player, type Server } from './s
 
 /** `from` sends `text`: the message as the other player got it. */
 async function send(from: Player, to: Player, text: string, extra: object = {}) {
-  const got = nextEvent(to.s, 'message', e => e.message.text === text);
+  const got = nextEvent(to.s, 'message-added', e => e.message.text === text);
   expect((await ask(from.s, 'chat:send', { replyTo: null, text, mentions: [], ...extra })).ok).toBe(true);
   return (await got).message;
 }
@@ -134,7 +134,7 @@ describe.skipIf(!dbUp)('message edit', () => {
     const last = (await join(b, other)).chat.messages.at(-1)!.id;
     expect((await edit(a, m.id, 'modifié hors ligne')).ok).toBe(true);
     const page = (await join(b, other, last)).chat;
-    expect(page.since).toBe(m.id - 1); // the old ones kept by the device, everything from `m` on refreshed
+    expect(page.after).toBe(m.id - 1); // the old ones kept by the device, everything from `m` on refreshed
     expect(page.messages.find(x => x.id === m.id)?.text).toBe('modifié hors ligne');
     expect(page.messages.find(x => x.id === reply.id)?.reply?.text).toBe('modifié hors ligne');
   });

@@ -31,7 +31,7 @@ export const kick: Command = {
   hint: 'faire quitter la table au joueur qui ne joue plus depuis 30 s (vote)',
   /** A round of cards played, a player whose turn has lasted 30 s, no vote running (the server's askKick). */
   when({ activity, cards, voting }) {
-    if (activity.activity !== 'cards' || !cards.round) return '/kick ne sert que pendant une partie de cartes.';
+    if (activity.activity !== 'cards' || !cards.playing) return '/kick ne sert que pendant une partie de cartes.';
     if (!cards.late) return 'Personne ne fait attendre la table : /kick vise le joueur dont le tour dure depuis 30 s.';
     return voting ? VOTE_BUSY : null;
   },

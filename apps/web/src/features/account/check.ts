@@ -6,7 +6,7 @@ export async function checkCode(
   server: string,
   code: string,
   resume = false,
-): Promise<Ack<IntentResults['account:find']>> {
+): Promise<Ack<IntentResults['account:check']>> {
   try {
     const r = await fetch(`${server.replace(/\/+$/, '')}/api/account/check`, {
       method: 'POST',

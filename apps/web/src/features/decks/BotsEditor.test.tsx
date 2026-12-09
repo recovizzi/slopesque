@@ -22,8 +22,8 @@ const set = (names: string[]): DeckView => ({
   id: 'p',
   kind: 'bots',
   name: 'Pirates',
-  edge: true,
-  mirror: false,
+  bordered: true,
+  mirrored: false,
   cards: {},
   names,
   createdAt: 1,
@@ -41,7 +41,7 @@ describe('a set of robots’ names', () => {
     expect(screen.getAllByRole('img', { name: 'Robot' })).toHaveLength(10);
     await userEvent.click(screen.getByRole('button', { name: 'Créer le jeu' }));
     expect(calls).toContainEqual([
-      'decks:create',
+      'deck:create',
       { kind: 'bots', name: 'Robots de Hugo', back: null, names: [...BotNames.DEFAULTS] },
     ]);
     expect(back).toHaveBeenCalled();
@@ -64,7 +64,7 @@ describe('a set of robots’ names', () => {
     expect(screen.queryByText('Déjà pris plus haut')).toBeNull();
     expect(create).toHaveProperty('disabled', false);
     await userEvent.click(create);
-    const sent = calls.find(c => c[0] === 'decks:create')![1] as { names: string[] };
+    const sent = calls.find(c => c[0] === 'deck:create')![1] as { names: string[] };
     expect(sent.names[0]).toBe('Capitaine');
     expect(sent.names[4]).toBe('Jack Sparrow'); // cleaned
   });
@@ -95,6 +95,6 @@ describe('a set of robots’ names', () => {
     ).toEqual(['Silver', 'Teach', 'Read']);
     expect(screen.getByText('Nom 9 sur 10')).toBeTruthy();
     await userEvent.click(save);
-    expect(calls).toContainEqual(['decks:names', { id: 'p', names: [...names.slice(0, 8), 'Teach', 'Read'] }]);
+    expect(calls).toContainEqual(['deck:set-names', { id: 'p', names: [...names.slice(0, 8), 'Teach', 'Read'] }]);
   });
 });

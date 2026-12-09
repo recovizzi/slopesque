@@ -1,5 +1,6 @@
 import { Poll } from '@slopesque/engines';
 import { describe, expect, test } from 'vitest';
+import { canSend } from './compose/send';
 import * as M from './model';
 
 describe('the draft', () => {
@@ -12,6 +13,18 @@ describe('the draft', () => {
     expect(d.choices).toEqual(['Chat', '']);
     expect(d.keys).toEqual([k1, k2]);
     expect(d.pics.map(p => p?.stickerId ?? null)).toEqual([null, 'st']);
+  });
+  test('kept on the device with `pics`, its pictures sent as `pictures`; a choice made of a picture alone counts', () => {
+    expect(Object.keys(M.emptyDraft()).sort()).toEqual(['choices', 'keys', 'kind', 'pics', 'question']);
+    const d = M.setPic(M.setQuestion(M.emptyDraft(), 'Lequel ?'), 0, {
+      kind: 'image',
+      src: 'a.webp',
+      w: 1,
+      h: 1,
+      mediaId: 'm',
+    });
+    expect(canSend(M.setChoice(d, 1, 'Chat'))).toBe(true);
+    expect(canSend(d)).toBe(false);
   });
 
   test('a picture arriving late goes to its row wherever it is now, or nowhere if the row was removed', () => {
@@ -43,10 +56,10 @@ describe('the draft', () => {
       kind: 'choices',
       question: 'Ton animal ?',
       choices: ['', ''],
-      pics: [{ mediaId: 'm1', stickerId: undefined, gif: undefined }, null],
+      pictures: [{ mediaId: 'm1', stickerId: undefined, gif: undefined }, null],
     });
-    expect(M.draftBody(M.setKind(d, 'free'))).toMatchObject({ kind: 'free', choices: [], pics: [] });
-    expect(M.draftBody(M.setKind(d, 'gradient')).pics).toEqual([]);
+    expect(M.draftBody(M.setKind(d, 'free'))).toMatchObject({ kind: 'free', choices: [], pictures: [] });
+    expect(M.draftBody(M.setKind(d, 'gradient')).pictures).toEqual([]);
   });
 
   test('an emoji typed over the selection, the text cut at its maximum, the caret after it', () => {

@@ -9,8 +9,8 @@ export const MEDIA_PORT = 'slp-media';
 export const MEDIA_STATE_EVENT = 'slp-media-state';
 /** The bridge → the page's world: a command, as JSON text. */
 export const MEDIA_COMMAND_EVENT = 'slp-media-command';
-/** A frame the panel puts on the page names itself `slp:<owner>` (the Navigateur's: `slp:web`). */
-export const FRAME_NAME_PREFIX = 'slp:';
+/** A frame the panel puts on the page names itself `slp-<owner>` (the Navigateur's: `slp-web`). */
+export const FRAME_NAME_PREFIX = 'slp-';
 
 /** A frame's media: playing (something plays), paused (stopped, can be resumed), ended (all done). */
 export const MEDIA_STATES = ['playing', 'paused', 'ended'] as const;

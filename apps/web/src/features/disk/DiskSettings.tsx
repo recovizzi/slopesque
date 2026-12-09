@@ -12,8 +12,8 @@ export function DiskSettings() {
     r = { ...d.rules, ...d.pending };
   const [form, setForm] = useState({ topic: r.topic, left: r.left, right: r.right });
   const [note, setNote] = useState<{ text: string; failed: boolean } | null>(null);
-  const save = async (changes: Intent<'disk:rules'>) => {
-    const x = await request('disk:rules', changes);
+  const save = async (changes: Intent<'disk:set-rules'>) => {
+    const x = await request('disk:set-rules', changes);
     if (!x.ok) setNote({ text: x.error, failed: true });
     else setNote(x.value === 'pending' ? { text: 'Appliqué à la fin du placement en cours.', failed: false } : null);
   };

@@ -97,7 +97,7 @@ export function CoincheTable(props: CoincheTableProps) {
             name={name}
             teamName={tn}
             next={next}
-            onNext={() => act.send('coinche:next')}
+            onNext={() => act.send('coinche:continue')}
             onDeal={act.deal}
           />
         )

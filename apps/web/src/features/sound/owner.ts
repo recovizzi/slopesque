@@ -22,7 +22,7 @@ export function ownerLook(o: SourceOwner): OwnerLook {
   return { name: names[o.id] ?? o.id, icon: activityIconOf(o.id), color: null };
 }
 
-/** The owner a frame's name gives (`slp:web` → the Navigateur), null for none or an unknown app. */
+/** The owner a frame's name gives (`slp-web` → the Navigateur), null for none or an unknown app. */
 export function ownerOfName(name: string | null, prefix: string): SourceOwner | null {
   if (!name?.startsWith(prefix)) return null;
   const id = name.slice(prefix.length).split(':')[0] ?? '';

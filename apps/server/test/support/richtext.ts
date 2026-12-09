@@ -5,7 +5,7 @@ import { ask, nextEvent, type Player } from './server.js';
 
 /** `from` sends `d`: the message as `to` got it. */
 export async function post(from: Player, to: Player, d: RichDoc) {
-  const got = nextEvent(to.s, 'message', e => e.message.kind === 'doc' && e.message.from === from.id);
+  const got = nextEvent(to.s, 'message-added', e => e.message.kind === 'doc' && e.message.from === from.id);
   const r = await ask<{ id: number }>(from.s, 'doc:post', { doc: d });
   expect(r.ok, JSON.stringify(r)).toBe(true);
   const m = (await got).message;

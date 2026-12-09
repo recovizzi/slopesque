@@ -1,5 +1,5 @@
 // The room's `proposal` event (openspec: add-proposals-app, « Propositions en direct »), not numbered and not kept, like
-// `fx`: net.ts hands each one here, the Propositions app (its list) and its live proposition (the
+// `effect`: net.ts hands each one here, the Propositions app (its list) and its live proposition (the
 // reader, the image viewer) listen; a missed event is not replayed, a reconnection reloads its list).
 import type { ProposalEvent } from '@slopesque/shared';
 

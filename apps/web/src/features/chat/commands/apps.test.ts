@@ -12,7 +12,7 @@ const ctx: CommandContext = {
   activity: { activity: 'chat' },
   now: 0,
   voting: false,
-  cards: { round: false, late: null },
+  cards: { playing: false, late: null },
   played: { seats: { tdc: 4, tarot: 5, holdem: 6, coinche: 4 }, diskMode: 'ray' },
 };
 const run = (t: string) => runCommand(t, ctx);

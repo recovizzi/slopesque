@@ -16,9 +16,9 @@ export class CardsGateway {
     private readonly look: TableLook,
   ) {}
 
-  @SubscribeMessage('cards:look')
+  @SubscribeMessage('cards:set-look')
   chooseLook(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'cards:look', b, (v, rt, me) => this.look.choose(rt, me.id, v.kind, v.id));
+    return this.intents.inRoom(s, 'cards:set-look', b, (v, rt, me) => this.look.choose(rt, me.id, v.kind, v.deck));
   }
 
   @SubscribeMessage('cards:deal')
@@ -52,20 +52,20 @@ export class CardsGateway {
   }
 
   // ---------------------------------------------------------------- the host's settings
-  @SubscribeMessage('cards:bots')
+  @SubscribeMessage('cards:set-bots')
   bots(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'cards:bots', b, (v, rt, me) => this.settings.bots(rt, me.id, v.level));
+    return this.intents.inRoom(s, 'cards:set-bots', b, (v, rt, me) => this.settings.bots(rt, me.id, v.level));
   }
 
-  @SubscribeMessage('cards:players')
+  @SubscribeMessage('cards:set-player-count')
   players(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'cards:players', b, (v, rt, me) =>
-      this.settings.players(rt, me.id, v.game, v.players),
+    return this.intents.inRoom(s, 'cards:set-player-count', b, (v, rt, me) =>
+      this.settings.players(rt, me.id, v.game, v.playerCount),
     );
   }
 
-  @SubscribeMessage('cards:deal-mode')
+  @SubscribeMessage('cards:set-deal-mode')
   dealMode(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'cards:deal-mode', b, (v, rt, me) => this.settings.dealMode(rt, me.id, v.mode));
+    return this.intents.inRoom(s, 'cards:set-deal-mode', b, (v, rt, me) => this.settings.dealMode(rt, me.id, v.mode));
   }
 }

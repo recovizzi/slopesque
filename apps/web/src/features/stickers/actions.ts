@@ -16,7 +16,7 @@ const done = (r: { ok: true } | { ok: false; error: string }, said: string) => {
 };
 
 export async function sendSticker(id: string) {
-  return done(await request('sticker:send', { id, text: '', replyTo: null, mentions: [] }), 'Sticker envoyé');
+  return done(await request('chat:send-sticker', { id, text: '', replyTo: null, mentions: [] }), 'Sticker envoyé');
 }
 
 export async function sendEmoji(name: string) {

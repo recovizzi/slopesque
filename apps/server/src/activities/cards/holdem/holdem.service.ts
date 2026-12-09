@@ -97,7 +97,7 @@ export class HoldemGame implements CardGame<Holdem.Move> {
   nextDeal(rt: RoomRt) {
     const c = rt.slots.cards,
       g = rt.slots.holdem.game!;
-    if (!Holdem.alive(g).some(s => c.seats.find(x => x.id === s)?.credit)) {
+    if (!Holdem.alive(g).some(s => c.seats.find(x => x.id === s)?.scorer)) {
       Holdem.finish(g);
       return null;
     }
@@ -176,12 +176,12 @@ export class HoldemGame implements CardGame<Holdem.Move> {
     return {
       rows: order.map(seat => {
         const place = g.places[seat]!;
-        return { seat, pts: pts(seat), record: { won: place === 1, place, of: n, pts: pts(seat) } };
+        return { seat, pts: pts(seat), record: { won: place === 1, place, playerCount: n, points: pts(seat) } };
       }),
       lines: async () => {
         const parts = [];
         for (const sid of order) {
-          const uid = rt.slots.cards.seats.find(s => s.id === sid)?.credit ?? null;
+          const uid = rt.slots.cards.seats.find(s => s.id === sid)?.scorer ?? null;
           parts.push(
             `${g.places[sid]}. ${await this.table.seatName(rt, sid)}${uid && pts(sid) ? ` +${pts(sid)}` : ''}`,
           );

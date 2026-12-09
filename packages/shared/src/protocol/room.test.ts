@@ -18,11 +18,11 @@ describe('the activity choice', () => {
       { activity: 'chat' },
       { activity: 'disk', mode: 'amphi' },
       { activity: 'disk', mode: null },
-      { activity: 'cards', cardGame: 'holdem', players: 2 },
-      { activity: 'cards', cardGame: 'tdc', players: null },
-      { activity: 'cards', cardGame: 'coinche', players: 4 },
-      { activity: 'cards', cardGame: 'tarot', players: 5 },
-      { activity: 'cards', cardGame: 'tarot', players: null },
+      { activity: 'cards', cardGame: 'holdem', playerCount: 2 },
+      { activity: 'cards', cardGame: 'tdc', playerCount: null },
+      { activity: 'cards', cardGame: 'coinche', playerCount: 4 },
+      { activity: 'cards', cardGame: 'tarot', playerCount: 5 },
+      { activity: 'cards', cardGame: 'tarot', playerCount: null },
       { activity: 'wheel' },
     ])
       expect(activityChoice.parse(c)).toEqual(c);
@@ -35,10 +35,10 @@ describe('the activity choice', () => {
       { activity: 'cards', cardGame: 'tarot' },
       { activity: 'cards', cardGame: 'holdem' },
       { activity: 'cards', cardGame: 'tarot', tarotPlayers: 5 },
-      { activity: 'cards', cardGame: 'tarot', players: 3 },
-      { activity: 'cards', cardGame: 'coinche', players: 5 },
-      { activity: 'cards', cardGame: 'holdem', players: 9 },
-      { activity: 'cards', cardGame: 'bridge', players: null },
+      { activity: 'cards', cardGame: 'tarot', playerCount: 3 },
+      { activity: 'cards', cardGame: 'coinche', playerCount: 5 },
+      { activity: 'cards', cardGame: 'holdem', playerCount: 9 },
+      { activity: 'cards', cardGame: 'bridge', playerCount: null },
       { activity: 'quiz' },
       { activity: 'poll' }, // the Sondage is no activity any more (openspec: remove-poll-activity)
     ])
@@ -46,15 +46,15 @@ describe('the activity choice', () => {
   });
   it("keeps none of another activity's fields", () => {
     expect(activityChoice.parse({ activity: 'wheel', cardGame: 'tarot', mode: 'ray' })).toEqual({ activity: 'wheel' });
-    expect(activityChoice.parse({ activity: 'cards', cardGame: 'tdc', players: 5, mode: 'ray' })).toEqual({
+    expect(activityChoice.parse({ activity: 'cards', cardGame: 'tdc', playerCount: 5, mode: 'ray' })).toEqual({
       activity: 'cards',
       cardGame: 'tdc',
-      players: 5,
+      playerCount: 5,
     });
   });
   it('builds the cards of a game, and reads the game and the ranking of a choice', () => {
-    expect(cardsChoice('tarot')).toEqual({ activity: 'cards', cardGame: 'tarot', players: null });
-    expect(cardsChoice('holdem', 4)).toEqual({ activity: 'cards', cardGame: 'holdem', players: 4 });
+    expect(cardsChoice('tarot')).toEqual({ activity: 'cards', cardGame: 'tarot', playerCount: null });
+    expect(cardsChoice('holdem', 4)).toEqual({ activity: 'cards', cardGame: 'holdem', playerCount: 4 });
     expect(cardGameOf(cardsChoice('holdem'))).toBe('holdem');
     expect(cardGameOf({ activity: 'wheel' })).toBe('tdc');
     expect(scoreKey({ activity: 'disk', mode: null })).toBe('disk');

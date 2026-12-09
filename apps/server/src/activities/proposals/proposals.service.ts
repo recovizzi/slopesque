@@ -4,7 +4,7 @@
 // at any time. Rule 4: every view a player gets carries his own view of the ratings (Proposals.ratingOf: the others'
 // average only once he rated), the CSV export alone every average (decision 11). Published, it is announced in the
 // chat by a line of its author (a message of kind `proposal`, its mentions notifying); deleted, the line goes too. The
-// room hears of it outside the numbered events (`proposal`, as `fx`), each player as he may see it.
+// room hears of it outside the numbered events (`proposal`, as `effect`), each player as he may see it.
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { Proposals } from '@slopesque/engines';
 import {
@@ -74,8 +74,8 @@ export class ProposalsService implements OnModuleInit {
   }
 
   /** One page of the room's propositions in `sort`'s order for me (« Par couronnes »: mine rated first by average,
-   *  then the others by date — an order never betrays a hidden average), from the `after`-th. */
-  async list(rt: RoomRt, me: string, sort: 'date' | 'crowns', after: number | null) {
+   *  then the others by date — an order never betrays a hidden average), from the `offset`-th. */
+  async list(rt: RoomRt, me: string, sort: 'date' | 'crowns', offset: number | null) {
     const times = await store.proposalTimes(this.db, rt.room.id);
     const ratings = await store.ratingsOf(
       this.db,
@@ -88,7 +88,7 @@ export class ProposalsService implements OnModuleInit {
     }));
     const crowns = sort === 'crowns' ? Proposals.crownsOrder(cards) : null;
     const ordered = crowns ? [...crowns.rated, ...crowns.unrated] : Proposals.dateOrder(cards);
-    const from = after ?? 0,
+    const from = offset ?? 0,
       page = ordered.slice(from, from + PROPOSALS_PAGE);
     const ids = page.map(c => c.id);
     const rows = new Map((await store.proposalRows(this.db, ids)).map(r => [r.id, r]));
@@ -129,7 +129,7 @@ export class ProposalsService implements OnModuleInit {
       data: line.data,
     });
     await store.setLine(this.db, row.id, message.id);
-    this.events.emit(rt, { type: 'message', message });
+    this.events.emit(rt, { type: 'message-added', message });
     await this.emitCard(rt, 'added', row);
     return { id: row.id };
   }

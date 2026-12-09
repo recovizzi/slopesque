@@ -80,7 +80,7 @@ function Versions() {
       </Badge>
       {v && <span className="version-server">serveur {v.version}</span>}
       {behind && (
-        <a className="version-new" href={v.download} target="_blank" rel="noopener noreferrer">
+        <a className="version-new" href={v.downloadUrl} target="_blank" rel="noopener noreferrer">
           Une version plus récente existe
         </a>
       )}

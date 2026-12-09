@@ -37,18 +37,18 @@ export async function ratings({ G, h, g, key }) {
 
   // rule 4 over the wire: the list and the reading carry no average to the one who did not rate
   const lea = await connectAs(G, key);
-  const list = await lea.emitWithAck('proposal:list', { sort: 'date', after: null });
+  const list = await lea.emitWithAck('proposal:list', { sort: 'date', offset: null });
   const item = list.value.items.find(i => i.title === P1);
   check(
     item?.rating.count === 1 &&
       item.rating.mine === null &&
-      item.rating.others === null &&
+      item.rating.othersAverage === null &&
       item.rating.othersCount === null,
     'proposals: proposal:list: the count, no average, before Léa’s rating',
   );
   const got = await lea.emitWithAck('proposal:get', { id: item.id });
   check(
-    got.value.rating.others === null && got.value.rating.mine === null,
+    got.value.rating.othersAverage === null && got.value.rating.mine === null,
     'proposals: proposal:get: no average either',
   );
   lea.close();

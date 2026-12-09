@@ -28,7 +28,7 @@ describe('Sondage', () => {
       kind: 'free' as const,
       question: 'Un mot ?',
       choices: [],
-      pics: [],
+      pictures: [],
       answers: { a: 'Fromage !', b: 'fromage', c: 'Chocolat' },
     };
     const o = Poll.outcome(p, 'h');
@@ -40,12 +40,12 @@ describe('Sondage', () => {
       kind: 'choices' as const,
       question: 'Où ?',
       choices: ['Japon', 'Islande'],
-      pics: [null, null],
+      pictures: [null, null],
       answers: { a: 0, b: 1, h: 1 } as Record<string, Poll.PollAnswer>,
     };
-    expect(Poll.outcome(p, 'h')).toMatchObject({ winner: '1', hostEdge: false });
+    expect(Poll.outcome(p, 'h')).toMatchObject({ winner: '1', authorEdge: false });
     const tie = { ...p, answers: { a: 0, h: 1 } };
-    expect(Poll.outcome(tie, 'h')).toMatchObject({ winner: '1', hostEdge: true });
+    expect(Poll.outcome(tie, 'h')).toMatchObject({ winner: '1', authorEdge: true });
   });
   it('gradient: a corner takes all, the centre shares equally', () => {
     const cs = Poll.corners(4);

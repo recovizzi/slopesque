@@ -61,7 +61,7 @@ export class TdcGame implements CardGame<Move> {
       rt.slots.tdc,
       id => names.get(id) ?? '?',
     ));
-    const robots = seats.filter(s => !s.user).length;
+    const robots = seats.filter(s => !s.player).length;
     return [
       `Trou du cul, manche ${t.round} : ${seats.length} places${robots ? `, dont ${robots} robot${robots > 1 ? 's' : ''}` : ''}.`,
       ...t.exchanges.map(e => `Échange : ${e}`),

@@ -70,7 +70,7 @@ rooms/        le noyau des salons : il ne nomme aucune activité, aucun jeu ni l
   saved-rules.ts     `RoomRules` : les clés du jsonb `rules` (activité, session, parties en cours) ; chaque module ajoute
                      la sienne par augmentation, comme `RoomSlots`
   room-events.ts     événements numérotés : à tout le salon (emit) ou à chacun ce qu'il peut voir (emitEach) ; hors
-                     numérotation, `send` / `sendEach` (`fx`, `proposal`, `room-gone`, `state`) ; `roomChannel`, seule
+                     numérotation, `send` / `sendEach` (`effect`, `proposal`, `room-gone`, `state`) ; `roomChannel`, seule
                      source du nom du canal ; avant le démarrage du serveur Socket.IO, tout se tait (personne n'est connecté)
   admin-notice-bus.ts les avis de la console (LISTEN) : un module inscrit son avis (`ConsoleNotices`, par augmentation)
                      et son traitement (`on`, en onModuleInit) ; le noyau n'en connaît aucun d'application
@@ -106,7 +106,7 @@ activities/   une activité = un module : son Activity (<nom>.service.ts ; chat/
               par message, réarmés au démarrage du serveur, une vue par joueur par `emitEach` et
               `MessageStore.views(rows, moi)`) et `PollDrafts` (la construction d'un sondage) ; plus d'activité Sondage
               (remove-poll-activity)
-  richtext/   les documents du Texte riche (add-richtext-app) : `doc:post`, `doc:edit-open`, `doc:edit` (`ChatDocs`) ;
+  richtext/   les documents du Texte riche (add-richtext-app) : `doc:post`, `doc:start-edit`, `doc:edit` (`ChatDocs`) ;
               `DocPrep` : la préparation d'un document (limites, liens, images de l'usage de l'hôte, stickers,
               mentions relabellisées, `@everyone` / `@activity` si l'hôte les permet), partagée avec proposals/
   proposals/  les Propositions (add-proposals-app), un module sans activité : `proposal:*` (`ProposalsService`), la
@@ -203,17 +203,17 @@ noyau sait d'autre vient des catalogues du protocole (`packages/shared`) : `ACTI
 de ce que déclare chaque domaine. L'interface lit les mêmes noms (réglages, fenêtre /activity, commandes, palmarès) :
 un nom d'activité, de jeu ou de mode du Demi-disque (`DISK_MODE_NAMES`) ne s'écrit qu'une fois. Les schémas des
 intentions en sont tirés (`activityChoice` : les clés d'`ACTIVITY_NAMES` et de `DISK_MODE_NAMES`, `players` depuis
-les places de chaque jeu de `CARD_GAMES` ; `cards:players` depuis les places de `CARD_GAMES` ; `coinche:say` depuis les valeurs et atouts
+les places de chaque jeu de `CARD_GAMES` ; `cards:set-player-count` depuis les places de `CARD_GAMES` ; `coinche:bid` depuis les valeurs et atouts
 des moteurs), sans changer leur JSON (les empreintes de `protocol.test.ts`) ; une liste qui doit rester écrite telle
 que la version publiée la lit est liée à son type par une preuve à la compilation (`same<A, B>(true)`,
-`protocol/common.ts` : `holdem:act` et les coups des moteurs, `coinche:say` et `Coinche.Say`, les modes du Demi-disque).
+`protocol/common.ts` : `holdem:act` et les coups des moteurs, `coinche:bid` et `Coinche.Say`, les modes du Demi-disque).
 
 **Le contrat d'un jeu de cartes** (`activities/cards/table.ts`, `CardGame<M>`, `M` : son coup selon ses règles ;
 openspec `refactor-card-rounds`) : ses mots (`key`, `name`, `round` — ce qu'un changement ou un redémarrage annule —,
 `nextRound`, `busy` — le refus de « Distribuer » pendant une manche —, `seatsRule`), `defaultPlayers`,
 `defaultSettings` (ses réglages propres tant que l'hôte n'a pas choisi, fusionnés à la création de la table),
 `noWaiting` (on n'y attend jamais une place : le Hold'em), `classicDeal` (il se distribue « à l'ancienne » :
-`cards:deal-mode` le concerne), `countsEachDeal` (chaque donne comptée et créditée de nouveau : la Coinche) ; l'état de
+`cards:set-deal-mode` le concerne), `countsEachDeal` (chaque donne comptée et créditée de nouveau : la Coinche) ; l'état de
 sa manche (`init`, `restore`, `clear`, `state` — l'objet de la manche sur la table, jouée ou ses résultats montrés, le
 même de sa donne à sa fin —, `inRound`, `turn`, `view`, `out`) ; et ses règles à chaque étape du déroulé, que la
 table mène pour tous les jeux.
@@ -633,7 +633,7 @@ enregistrés à l'exécution par le service worker (`media-scripts.js`) tant que
 jamais dans le manifeste ; ils ne font rien hors d'une page de l'extension (`location.ancestorOrigins`). Le panneau
 (`features/sound/bridge.ts`) ne garde que les ports de son onglet — sans jamais fermer ceux des autres : un
 `port.disconnect()` fermerait le canal pour le panneau de leur onglet aussi, sans le prévenir — et valide chaque message
-(`@slopesque/shared` `mediaFrameMessage`) ; un cadre se rattache à son application par son nom (`slp:web`), un
+(`@slopesque/shared` `mediaFrameMessage`) ; un cadre se rattache à son application par son nom (`slp-web`), un
 cadre imbriqué par l'arbre des cadres ou son origine. Une source part dès que son port se ferme (le document parti) ou
 que son cadre n'a plus rien à jouer ni à reprendre (`media: null` : média retiré, vidé ou en échec). Jamais de
 `postMessage`.
@@ -649,7 +649,7 @@ message à un parking hors de la vue (la vidéo continue, sans rechargement) ; s
 sites : `features/sound/sites-access.ts`) — jamais deux fois.
 
 Le panneau gardé par le son (`openspec/changes/keep-panel-alive`) : l'app dit au panneau ce que tient son lecteur
-(`features/sound/keep-alive.ts` → `{ scd: 'media' }` au parent, vérifié par sa source comme `close`) ; fermé, le panneau
+(`features/sound/keep-alive.ts` → `slp-panel-media` au parent, vérifié par sa source comme `slp-panel-close`) ; fermé, le panneau
 (`apps/extension/src/panel-core.js`) se cache (`display: none`) au lieu de se retirer tant qu'une source est là, selon
 la règle pure `panelLife` (`@slopesque/shared/panel-wire` : sans limite en lecture, 10 min en pause, déchargé sans
 source), et se montre tel quel à l'ouverture suivante. Caché ou montré, il le dit à l'app et au service worker par

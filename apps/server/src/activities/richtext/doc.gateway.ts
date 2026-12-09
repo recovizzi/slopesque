@@ -19,9 +19,9 @@ export class DocGateway {
     });
   }
 
-  @SubscribeMessage('doc:edit-open')
+  @SubscribeMessage('doc:start-edit')
   open(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'doc:edit-open', b, (v, rt, me) => this.docs.open(rt, me.id, v.id));
+    return this.intents.inRoom(s, 'doc:start-edit', b, (v, rt, me) => this.docs.open(rt, me.id, v.id));
   }
 
   @SubscribeMessage('doc:edit')

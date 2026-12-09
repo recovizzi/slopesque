@@ -42,7 +42,7 @@ export const useProposals = create<State>((set, get) => ({
   async load(room, sort) {
     const mine = ++turn;
     set({ room, sort, list: get().room === room ? get().list : null, failed: null, paging: false });
-    const r = await request('proposal:list', { sort, after: null });
+    const r = await request('proposal:list', { sort, offset: null });
     if (mine !== turn) return;
     if (!r.ok) return set({ failed: r.error });
     set({ list: firstPage(sort, r.value) });
@@ -52,7 +52,7 @@ export const useProposals = create<State>((set, get) => ({
     if (!list?.more || paging || !list.items.length) return;
     const mine = turn;
     set({ paging: true });
-    const r = await request('proposal:list', { sort, after: list.items.length });
+    const r = await request('proposal:list', { sort, offset: list.items.length });
     if (mine !== turn || get().room !== room) return;
     const now = get().list;
     set({ paging: false });

@@ -42,7 +42,7 @@ describe.skipIf(!dbUp)('Demi-disque', () => {
   });
 
   it('rules changed during the round wait; the reveal comes when everyone validated', async () => {
-    expect(await ask(host, 'disk:rules', { roundSeconds: 60 })).toMatchObject({ ok: true, value: 'pending' });
+    expect(await ask(host, 'disk:set-rules', { roundSeconds: 60 })).toMatchObject({ ok: true, value: 'pending' });
     expect((await ask(a, 'disk:guess', { value: 41 })).ok).toBe(true);
     expect(await ask(a, 'disk:guess', { value: 10 })).toMatchObject({ ok: false, error: 'Tu as déjà validé.' });
     const revealed = disk(b, d => d.phase === 'reveal');

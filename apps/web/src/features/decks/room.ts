@@ -19,7 +19,7 @@ export function useRoomDecks(): RoomDeckView[] | null {
   const [list, setList] = useState<RoomDeckView[] | null>(null);
   useEffect(() => {
     let live = true;
-    void request('decks:room').then(r => {
+    void request('deck:list-room').then(r => {
       if (live) setList(r.ok ? r.value : []);
     });
     return () => {

@@ -39,7 +39,7 @@ const room = (key: string, messages: MessageView[]) =>
   roomState({
     room: { key, name: key, createdAt: 0 },
     me: 'me',
-    chat: { messages, hasMore: false, start: null, since: null },
+    chat: { messages, more: false, start: null, after: null },
   });
 const say = (...more: MessageView[]) =>
   act(() => {

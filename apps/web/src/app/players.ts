@@ -54,6 +54,6 @@ const NONE: MemberView[] = [];
 export function usePlayers(): Players {
   const list = useStore(s => s.room?.members ?? NONE),
     account = useStore(s => s.account),
-    hostId = useStore(s => s.room?.hostId ?? null);
+    hostId = useStore(s => s.room?.host ?? null);
   return useMemo(() => players(list, account, hostId), [list, account, hostId]);
 }

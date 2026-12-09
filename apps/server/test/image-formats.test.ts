@@ -109,9 +109,9 @@ describe.skipIf(!dbUp)('picture formats', () => {
     const long = await send(s, 'chat', await animated(40, 30, LIMITS.gifFrames + 1));
     if (!still.ok || !anim.ok || !long.ok) throw new Error('upload failed');
     // the message says which is animated and its pictures (the viewer offers GIF or PNG, a GIF up to 60 pictures)
-    expect((await post(s, still.value.id)).media).toMatchObject({ animated: false, frames: 1 });
-    expect((await post(s, anim.value.id)).media).toMatchObject({ animated: true, frames: 6, full: null });
-    expect((await post(s, long.value.id)).media).toMatchObject({ animated: true, frames: 61 });
+    expect((await post(s, still.value.id)).media).toMatchObject({ animated: false, frameCount: 1 });
+    expect((await post(s, anim.value.id)).media).toMatchObject({ animated: true, frameCount: 6, full: null });
+    expect((await post(s, long.value.id)).media).toMatchObject({ animated: true, frameCount: 61 });
     const get = (u: { value: { url: string } }, as: string) => load(`${u.value.url}/download?as=${as}`);
     const webp = await load(`${still.value.url}/download?as=webp`, { headers: { origin: 'chrome-extension://x' } });
     expect(webp.headers.get('access-control-expose-headers')).toMatch(/Content-Disposition/i); // read by the panel
@@ -129,7 +129,7 @@ describe.skipIf(!dbUp)('picture formats', () => {
     if (!big.ok) throw new Error(big.error);
     expect((await post(s, big.value.id)).media).toMatchObject({
       animated: true,
-      frames: 6,
+      frameCount: 6,
       full: `${big.value.url}/full`,
     });
     for (const [pic, kept] of [
@@ -179,7 +179,7 @@ describe.skipIf(!dbUp)('picture formats', () => {
     const chat = await send(s, 'chat', apng());
     if (!chat.ok) throw new Error(chat.error);
     expect(chat.value).toMatchObject({ w: 8, h: 6 });
-    expect((await post(s, chat.value.id)).media).toMatchObject({ animated: true, frames: 4 });
+    expect((await post(s, chat.value.id)).media).toMatchObject({ animated: true, frameCount: 4 });
     const elsewhere = { headers: { 'x-forwarded-for': '10.255.0.1' } }; // the downloads' limit spent by another test
     for (const url of [chat.value.url, `${chat.value.url}/download?as=webp`]) {
       const file = Buffer.from(await (await load(url, elsewhere)).arrayBuffer());

@@ -25,7 +25,7 @@ declare module './table.js' {
   interface CardGameViews {
     holdem: HoldemView;
   }
-  /** The Hold'em's rules chosen by the host (holdem:rules; default: the engines' DEFAULT_SETTINGS). */
+  /** The Hold'em's rules chosen by the host (holdem:set-rules; default: the engines' DEFAULT_SETTINGS). */
   interface CardTableSettings {
     holdemRules: HoldemRules;
   }
@@ -37,7 +37,7 @@ export const holdemIntents = {
     z.object({ act: z.enum(['fold', 'check', 'call', 'allin']) }),
     z.object({ act: z.literal('raise'), to: z.number().int().min(1).max(100_000_000) }),
   ]),
-  'holdem:rules': z.object({
+  'holdem:set-rules': z.object({
     stack: z
       .number()
       .int()
@@ -56,6 +56,6 @@ same<z.infer<(typeof holdemIntents)['holdem:act']>, Holdem.Move>(true);
 
 export interface HoldemResults {
   'holdem:act': null;
-  'holdem:rules': null;
+  'holdem:set-rules': null;
   'holdem:end': null;
 }

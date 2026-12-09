@@ -43,7 +43,7 @@ export function DealModeField({ cards, host, ack }: GameSettingsProps) {
           disabled={!host}
           onChange={async v => {
             const mode = oneOf(DEAL_MODES, v);
-            if (mode) ack(await request('cards:deal-mode', { mode }));
+            if (mode) ack(await request('cards:set-deal-mode', { mode }));
           }}
           options={[
             { value: 'random', label: 'Aléatoire — le paquet mélangé à chaque donne' },
@@ -71,7 +71,7 @@ export function BotLevelField({ cards, host, ack, levels }: GameSettingsProps & 
           disabled={!host}
           onChange={async v => {
             const level = oneOf(BOT_LEVELS, v);
-            if (level) ack(await request('cards:bots', { level }));
+            if (level) ack(await request('cards:set-bots', { level }));
           }}
           options={BOT_LEVELS.map((v, i) => ({ value: v, label: levels[i]! }))}
         />

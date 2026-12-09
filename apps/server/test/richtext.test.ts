@@ -62,7 +62,7 @@ describe.skipIf(!dbUp)('Texte riche documents', () => {
     const { a, b } = await pair();
     const m = await post(a, b, doc('', p(t('Pour qu’on arrête '), at(b.id, 'Hugo')), p(t('la suite'))));
     expect(m.text).toBe('Pour qu’on arrête @Hugo');
-    const got = nextEvent(a.s, 'message', e => e.message.text === 'ok !');
+    const got = nextEvent(a.s, 'message-added', e => e.message.text === 'ok !');
     expect((await ask(b.s, 'chat:send', { text: 'ok !', replyTo: m.id, mentions: [] })).ok).toBe(true);
     expect((await got).message.reply).toMatchObject({
       id: m.id,
@@ -101,11 +101,12 @@ describe.skipIf(!dbUp)('Texte riche documents', () => {
   it('its author edits it within 15 minutes: everyone gets it, a new mention kept', async () => {
     const { a, b } = await pair();
     const m = await post(a, b, doc('Liste', p(t('un'))));
-    const open = await ask<{ until: number }>(a.s, 'doc:edit-open', { id: m.id });
+    expect(m.data).toMatchObject({ mentions: [], participants: [a.id] }); // no mention, its author
+    const open = await ask<{ until: number }>(a.s, 'doc:start-edit', { id: m.id });
     expect(open.ok).toBe(true);
     const until = (open as { value: { until: number } }).value.until;
     expect(until).toBeGreaterThan(Date.now() + DOC_EDIT_WINDOW - 5000);
-    expect(await ask(b.s, 'doc:edit-open', { id: m.id })).toEqual({
+    expect(await ask(b.s, 'doc:start-edit', { id: m.id })).toEqual({
       ok: false,
       error: 'Tu ne peux modifier que tes documents.',
     });
@@ -116,6 +117,7 @@ describe.skipIf(!dbUp)('Texte riche documents', () => {
     expect(e.message.editedAt).toBeGreaterThanOrEqual(m.at);
     expect(dataOf(e.message).doc.content[0]).toEqual(p(t('un, deux '), at(b.id, 'Hugo')));
     expect(mentionsOf(e.message.data).map(x => 'id' in x && x.id)).toEqual([b.id]);
+    expect(e.message.data).toMatchObject({ participants: [a.id] });
     expect(e.quote).toMatchObject({ id: m.id, text: 'Liste', kind: 'doc' });
     // `chat:edit` never edits a document
     expect(await ask(a.s, 'chat:edit', { id: m.id, text: 'x', mentions: [], removeMedia: false })).toEqual({
@@ -129,19 +131,19 @@ describe.skipIf(!dbUp)('Texte riche documents', () => {
     const late = await post(a, b, doc('Vieux', p(t('a'))));
     await aged(late.id, 16 * 60_000);
     const LATE = { ok: false, error: 'Ce document ne peut plus être modifié.' };
-    expect(await ask(a.s, 'doc:edit-open', { id: late.id })).toEqual(LATE);
+    expect(await ask(a.s, 'doc:start-edit', { id: late.id })).toEqual(LATE);
     expect(await ask(a.s, 'doc:edit', { id: late.id, doc: doc('Vieux', p(t('b'))) })).toEqual(LATE);
 
     const m = await post(a, b, doc('Récent', p(t('a'))));
     await aged(m.id, 14 * 60_000);
-    const open = (await ask<{ until: number }>(a.s, 'doc:edit-open', { id: m.id })) as {
+    const open = (await ask<{ until: number }>(a.s, 'doc:start-edit', { id: m.id })) as {
       ok: true;
       value: { until: number };
     };
     expect(open.ok).toBe(true);
     // 20 minutes after sending, opened 6 minutes ago: saved
     await aged(m.id, 20 * 60_000, 6 * 60_000);
-    const again = (await ask<{ until: number }>(a.s, 'doc:edit-open', { id: m.id })) as { value: { until: number } };
+    const again = (await ask<{ until: number }>(a.s, 'doc:start-edit', { id: m.id })) as { value: { until: number } };
     expect(Math.abs(again.value.until - (Date.now() + 9 * 60_000))).toBeLessThan(5000); // the same opening, unchanged
     expect(await ask(a.s, 'doc:edit', { id: m.id, doc: doc('Récent', p(t('b'))) })).toEqual({ ok: true, value: null });
     // opened 16 minutes ago: no more
@@ -180,8 +182,8 @@ describe.skipIf(!dbUp)('Texte riche documents', () => {
     const res = await fetch(`${srv.URL}/api/unread`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-forwarded-for': fakeIp() },
-      body: JSON.stringify({ code: b.code, room: key, since: Number(since) }),
+      body: JSON.stringify({ code: b.code, room: key, after: Number(since) }),
     });
-    expect(await res.json()).toEqual({ ok: true, value: { count: 1, mentions: 1, inGame: false } });
+    expect(await res.json()).toEqual({ ok: true, value: { count: 1, mentionCount: 1, inGame: false } });
   });
 });

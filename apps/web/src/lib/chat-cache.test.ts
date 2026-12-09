@@ -19,44 +19,44 @@ const msg = (id: number, at = NOW): MessageView => ({
 });
 const page = (ids: number[], extra: Partial<ChatPage> = {}): ChatPage => ({
   messages: ids.map(i => msg(i)),
-  hasMore: false,
+  more: false,
   start: 'begin',
-  since: null,
+  after: null,
   ...extra,
 });
 const ids = (p: ChatPage) => p.messages.map(m => m.id);
 
 describe('mergeChat', () => {
   test('no page kept: the server page is taken as it is', () => {
-    expect(mergeChat(null, page([5, 6], { hasMore: true, start: null }))).toEqual(
-      page([5, 6], { hasMore: true, start: null }),
+    expect(mergeChat(null, page([5, 6], { more: true, start: null }))).toEqual(
+      page([5, 6], { more: true, start: null }),
     );
   });
-  test('`since`: what follows it replaces the end, the older ones and their flags are kept', () => {
-    const had = page([1, 2, 3], { hasMore: true, start: null });
-    const m = mergeChat(had, page([3, 4], { since: 2 }));
+  test('`after`: what follows it replaces the end, the older ones and their flags are kept', () => {
+    const had = page([1, 2, 3], { more: true, start: null });
+    const m = mergeChat(had, page([3, 4], { after: 2 }));
     expect(ids(m)).toEqual([1, 2, 3, 4]);
-    expect(m.hasMore).toBe(true);
+    expect(m.more).toBe(true);
     expect(m.start).toBeNull();
   });
-  test('`since` with older messages the server rewrote: they replace ours in place (add-stickers-app)', () => {
-    const had = page([1, 2, 3, 4], { hasMore: true, start: null });
-    const back = page([4, 5], { since: 3 });
+  test('`after` with older messages the server rewrote: they replace ours in place (add-stickers-app)', () => {
+    const had = page([1, 2, 3, 4], { more: true, start: null });
+    const back = page([4, 5], { after: 3 });
     back.messages.unshift({ ...msg(2), text: 'renamed' });
     const m = mergeChat(had, back);
     expect(ids(m)).toEqual([1, 2, 3, 4, 5]);
     expect(m.messages[1]!.text).toBe('renamed');
-    expect(m.hasMore).toBe(true);
+    expect(m.more).toBe(true);
   });
   test('an overlapping page refreshes the last messages and keeps the older ones', () => {
-    const m = mergeChat(page([1, 2, 3, 4], { hasMore: true, start: null }), page([3, 4, 5]));
+    const m = mergeChat(page([1, 2, 3, 4], { more: true, start: null }), page([3, 4, 5]));
     expect(ids(m)).toEqual([1, 2, 3, 4, 5]);
-    expect(m.hasMore).toBe(true);
+    expect(m.more).toBe(true);
   });
   test('a page after a gap replaces everything', () => {
-    const m = mergeChat(page([1, 2]), page([10, 11], { hasMore: true, start: null }));
+    const m = mergeChat(page([1, 2]), page([10, 11], { more: true, start: null }));
     expect(ids(m)).toEqual([10, 11]);
-    expect(m.hasMore).toBe(true);
+    expect(m.more).toBe(true);
     expect(m.start).toBeNull();
   });
 });
@@ -91,23 +91,24 @@ describe('loadChat / saveChat', () => {
     const c = loadChat('s', 'r', 'me')!;
     expect(c.messages).toHaveLength(300);
     expect(c.messages[0]!.id).toBe(51);
-    expect(c.hasMore).toBe(true);
+    expect(c.more).toBe(true);
     expect(c.start).toBeNull();
   });
   test("a message's mentions are kept with it", () => {
     const mentions = [{ id: 'b', at: 0, len: 4 }];
     saveChat('s', 'r', 'me', {
       messages: [{ ...msg(1), text: '@Léa', data: { mentions } }],
-      hasMore: false,
+      more: false,
       start: null,
-      since: null,
+      after: null,
     });
     expect(loadChat('s', 'r', 'me')!.messages[0]!.data).toEqual({ mentions });
   });
   test("another protocol's chat is never read, and dropped from the device; the other keys stay", () => {
-    const kept = JSON.stringify({ messages: [msg(1)], hasMore: false, start: 'begin' });
+    const kept = JSON.stringify({ messages: [msg(1)], more: false, start: 'begin' });
     store.set('slp-chat:s|r|me', kept); // before the chats were kept by version (protocol 1, the extension 0.1.0)
     store.set(`slp-chat:v${PROTOCOL_VERSION + 1}:s|r|me`, kept);
+    store.set(`slp-chat:v${PROTOCOL_VERSION}:s|r|me`, kept); // this protocol's, before its names (update-wire-names)
     store.set('slp-draft:s|r|me', '{}');
     expect(loadChat('s', 'r', 'me')).toBeNull();
     expect([...store.keys()]).toEqual(['slp-draft:s|r|me']);
@@ -116,13 +117,13 @@ describe('loadChat / saveChat', () => {
   });
   test('the messages the server deleted (past the retention) are left out', () => {
     const old = msg(1, Date.now() - RETENTION.messages - 1000);
-    saveChat('s', 'r', 'me', { messages: [old, msg(2)], hasMore: false, start: 'begin', since: null });
+    saveChat('s', 'r', 'me', { messages: [old, msg(2)], more: false, start: 'begin', after: null });
     expect(ids(loadChat('s', 'r', 'me')!)).toEqual([2]);
-    saveChat('s', 'r', 'me', { messages: [old], hasMore: false, start: 'begin', since: null });
+    saveChat('s', 'r', 'me', { messages: [old], more: false, start: 'begin', after: null });
     expect(loadChat('s', 'r', 'me')).toBeNull();
   });
   test('a broken entry is null, a refused write is silent', () => {
-    store.set(`slp-chat:v${PROTOCOL_VERSION}:s|r|me`, '{nope');
+    store.set(`slp-chat:v${PROTOCOL_VERSION}-names:s|r|me`, '{nope');
     expect(loadChat('s', 'r', 'me')).toBeNull();
     vi.stubGlobal('localStorage', {
       getItem: () => null,

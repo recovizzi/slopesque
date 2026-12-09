@@ -77,7 +77,7 @@ export function DeckChoices({ game, host }: { game: CardGameKey; host: boolean }
     choice = useLookChoice(),
     owner = useOwner();
   const pick = async (kind: DeckKind, id: string) => {
-    const r = await request('cards:look', { kind, id: id === CLASSIC ? null : id });
+    const r = await request('cards:set-look', { kind, deck: id === CLASSIC ? null : id });
     if (!r.ok) useStore.getState().fail(r.error);
   };
   const sets = [null, ...ofKind(list, 'trumps')],

@@ -53,7 +53,7 @@ beforeEach(() => {
       ],
       stickers: [],
       emoji: [],
-      hostId: 'hugo',
+      host: 'hugo',
     }),
   });
 });
@@ -124,7 +124,7 @@ describe('PollComposer', () => {
           kind: 'choices',
           question: 'Où on mange ?',
           choices: ['Pizzeria', 'Japonais'],
-          pics: [null, null],
+          pictures: [null, null],
           seconds: 1800,
           secret: true,
           min: 4,
@@ -160,7 +160,7 @@ describe('send.ts', () => {
       kind: 'free',
       question: 'Un mot ?',
       choices: [],
-      pics: [],
+      pictures: [],
       seconds: 300,
       secret: false,
       min: null,

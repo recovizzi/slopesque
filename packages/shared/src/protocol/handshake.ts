@@ -28,12 +28,13 @@ export function nextIncompatible(v: string) {
   const [major = 0, minor = 0] = v.split('.').map(n => parseInt(n, 10) || 0);
   return major === 0 ? `0.${minor + 1}.0` : `${major + 1}.0.0`;
 }
-/** The minimum a refusal for another protocol names to the extension `yours` (openspec: update-protocol-v2): never a
- *  version it already has. The configured minimum when it is above `yours` (never at the protocol's check: an older
- *  extension is refused as `outdated` first), else the first incompatible version after `yours` (the earliest that can
- *  speak another protocol). Before the release that raises the minimum, the published 0.1.0 reads « 0.2.0 ». */
-export const protocolMinimum = (yours: string, configured: string) =>
-  versionBelow(yours, configured) ? configured : nextIncompatible(yours);
+/** The minimum a refusal for another protocol names to the extension at `extensionVersion` (openspec:
+ *  update-protocol-v2): never a version it already has. The configured minimum when it is above `extensionVersion`
+ *  (never at the protocol's check: an older extension is refused as `outdated` first), else the first incompatible
+ *  version after `extensionVersion` (the earliest that can speak another protocol). Before the release that raises
+ *  the minimum, the published 0.1.0 reads « 0.2.0 ». */
+export const protocolMinimum = (extensionVersion: string, configured: string) =>
+  versionBelow(extensionVersion, configured) ? configured : nextIncompatible(extensionVersion);
 
 /** Why the server refuses or ends a connection (the panel shows the French text it maps to). */
 export type FatalReason = 'protocol' | 'outdated' | 'code' | 'retired' | 'limited' | 'replaced'; // outdated: the extension is older than the server accepts
@@ -51,7 +52,7 @@ export interface ServerVersions {
   version: string;
   protocol: number;
   minExtension: string;
-  download: string;
+  downloadUrl: string;
 }
 /** After a refusal for another protocol, which side is behind (openspec: update-protocol-v2, decision 7): the server
  *  when its protocol is older than mine (« Le serveur n'est pas encore à jour »), else this extension (« Mets

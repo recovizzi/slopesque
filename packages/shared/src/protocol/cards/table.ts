@@ -14,7 +14,7 @@ import { TDC_GAME } from './tdc.js';
 export const CARD_GAMES = [TDC_GAME, TAROT_GAME, HOLDEM_GAME, COINCHE_GAME] as const;
 type Entry = (typeof CARD_GAMES)[number];
 export type CardGameKey = Entry['key'];
-/** The games' keys, for the intents' schemas (the activity choice, cards:players). */
+/** The games' keys, for the intents' schemas (the activity choice, cards:set-player-count). */
 export const CARD_GAME_KEYS = CARD_GAMES.map(g => g.key) as [CardGameKey, ...CardGameKey[]];
 /** Every number of seats a game can have (cards:players: from the fewest to the most). */
 const SEATS = CARD_GAMES.flatMap(g => g.players);
@@ -29,16 +29,18 @@ export interface CardGameViews {}
 
 export interface CardSeatView {
   id: string;
-  user: string | null;
-  credit: string | null;
+  /** The player seated there (null: a robot plays it). */
+  player: string | null;
+  /** Who gets its points: its player, or the one who left it during the round (null: a robot). */
+  scorer: string | null;
   bot: string;
   /** The last player who sat there since the table was set (null: none): his own seat when he comes back. */
-  held: string | null;
+  holder: string | null;
   /** When a player last left it, since the table was set (null: no player has left it): the seat a player takes. */
-  freed: number | null;
+  freedAt: number | null;
 }
 
-/** The robots' levels (cards:bots), whatever the game: the engines' levels (Bots), which every game's robots play at. */
+/** The robots' levels (cards:set-bots), whatever the game: the engines' levels (Bots), which every game's robots play at. */
 const BOT_LEVELS = keysOf(Bots.LEVELS);
 export type BotLevel = Bots.Level;
 /** The host's settings whatever the game: the robots' level. A game's own settings are added by its domain file
@@ -48,11 +50,11 @@ export interface CardTableSettings {
   bots: BotLevel;
 }
 /** The table, whatever the game, then each game's round (null: none). A game's own fields sent with the table
- *  whatever the game played are added by its domain file (the Tarot's `showTricks`, the Coinche's `next`; the cards' `look`:
+ *  whatever the game played are added by its domain file (the Tarot's `tricksVisible`, the Coinche's `next`; the cards' `look`:
  *  decks.ts). */
 export interface CardsTableView {
   game: CardGameKey;
-  players: number; // the seats of the table on the table now
+  playerCount: number; // the seats of the table on the table now
   /** The host's choice for each game (its number of seats), from the next deal, and the other settings. */
   settings: { [G in CardGameKey]: number } & CardTableSettings;
   seats: CardSeatView[];
@@ -61,9 +63,9 @@ export interface CardsTableView {
   waiting: string[];
   paid: Record<string, string | null>; // the last round: who got each seat's points (null: a robot)
   /** A deal (or a game, at the Hold'em and the Coinche) is being played: /kick serves (openspec: update-chat-commands). */
-  round: boolean;
+  playing: boolean;
   turnSince: number;
-  late: { seat: string; user: string; secs: number } | null; // a player's turn has lasted 30 s: /kick possible
+  late: { seat: string; player: string; seconds: number } | null; // a player's turn has lasted 30 s: /kick possible
 }
 export type CardsView = CardsTableView & { [G in CardGameKey]: CardGameViews[G] | null };
 /** Each game's name (« Texas Hold'em »), as the server says it and the interface shows it. */
@@ -85,11 +87,11 @@ export const cardsIntents = {
   'cards:deal': z.object({}),
   'cards:play': z.object({ cards: z.array(z.string().max(4)).min(1).max(4) }),
   'cards:pass': z.object({}),
-  'cards:bots': z.object({ level: z.enum(BOT_LEVELS) }),
-  'cards:deal-mode': z.object({ mode: z.enum(DEAL_MODES) }),
-  'cards:players': z.object({
+  'cards:set-bots': z.object({ level: z.enum(BOT_LEVELS) }),
+  'cards:set-deal-mode': z.object({ mode: z.enum(DEAL_MODES) }),
+  'cards:set-player-count': z.object({
     game: z.enum(CARD_GAME_KEYS),
-    players: z
+    playerCount: z
       .number()
       .int()
       .min(Math.min(...SEATS))
@@ -103,9 +105,9 @@ export interface CardsResults {
   'cards:deal': null;
   'cards:play': null;
   'cards:pass': null;
-  'cards:bots': null;
-  'cards:deal-mode': null;
-  'cards:players': null;
+  'cards:set-bots': null;
+  'cards:set-deal-mode': null;
+  'cards:set-player-count': null;
   /** ok: seated; waiting: no robot's seat to take, waiting for the next deal; full: no seat and no waiting (the
    *  Hold'em). */
   'table:join': 'ok' | 'full' | 'waiting';

@@ -139,7 +139,7 @@ describe('a sheet', () => {
     expect(sheet.textContent).toContain('Ajouté par Tom le');
     expect(sheet.textContent).toContain('64 × 64 · 12 Ko');
     await userEvent.click(within(sheet).getByRole('button', { name: 'Envoyer' }));
-    expect(calls).toEqual([['sticker:send', { id: 's3', text: '', replyTo: null, mentions: [] }]]);
+    expect(calls).toEqual([['chat:send-sticker', { id: 's3', text: '', replyTo: null, mentions: [] }]]);
     await userEvent.click(screen.getByRole('button', { name: 'Tous les stickers' }));
     expect(tiles()).toHaveLength(3);
   });

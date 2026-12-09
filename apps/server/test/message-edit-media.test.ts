@@ -13,7 +13,7 @@ let srv: Server;
 
 /** `from` sends a picture (`intent`, `body`): the message as the other player got it. */
 async function sendPicture(from: Player, to: Player, intent: string, body: object) {
-  const got = nextEvent(to.s, 'message', e => e.message.from === from.id && !!e.message.media);
+  const got = nextEvent(to.s, 'message-added', e => e.message.from === from.id && !!e.message.media);
   const r = await ask(from.s, intent, body);
   expect(r.ok, JSON.stringify(r)).toBe(true);
   return (await got).message;
@@ -52,7 +52,7 @@ describe.skipIf(!dbUp)('message edit: pictures', () => {
 
   it('a picture without text is editable: a text added, then emptied (its picture stays)', async () => {
     const pic = await upload(a, 'chat');
-    const m = await sendPicture(a, b, 'chat:media', { text: '', replyTo: null, mediaId: pic.id, mentions: [] });
+    const m = await sendPicture(a, b, 'chat:send-image', { text: '', replyTo: null, mediaId: pic.id, mentions: [] });
     let { r, edited } = await edit(a, b, m.id, { text: 'la vue 🏔️' });
     expect(r.ok).toBe(true);
     expect(edited!.message).toMatchObject({ kind: 'media', text: 'la vue 🏔️', media: { kind: 'image', src: pic.url } });
@@ -64,8 +64,8 @@ describe.skipIf(!dbUp)('message edit: pictures', () => {
 
   it('an image taken off, no text left: « Image retirée », deleted for real, no longer editable, quoted so', async () => {
     const pic = await upload(a, 'chat');
-    const m = await sendPicture(a, b, 'chat:media', { text: '', replyTo: null, mediaId: pic.id, mentions: [] });
-    const reply = nextEvent(a.s, 'message', e => e.message.text === 'jolie');
+    const m = await sendPicture(a, b, 'chat:send-image', { text: '', replyTo: null, mediaId: pic.id, mentions: [] });
+    const reply = nextEvent(a.s, 'message-added', e => e.message.text === 'jolie');
     expect((await ask(b.s, 'chat:send', { text: 'jolie', replyTo: m.id, mentions: [] })).ok).toBe(true);
     const quoted = (await reply).message.reply!;
     expect(quoted.kind).toBe('image');
@@ -80,7 +80,7 @@ describe.skipIf(!dbUp)('message edit: pictures', () => {
       src: null,
       full: null,
       animated: false,
-      frames: 0,
+      frameCount: 0,
       w: 0,
       h: 0,
       gif: null,
@@ -105,7 +105,12 @@ describe.skipIf(!dbUp)('message edit: pictures', () => {
 
   it('an image taken off with its text kept: a text message', async () => {
     const pic = await upload(a, 'chat');
-    const m = await sendPicture(a, b, 'chat:media', { replyTo: null, mediaId: pic.id, text: 'oups', mentions: [] });
+    const m = await sendPicture(a, b, 'chat:send-image', {
+      replyTo: null,
+      mediaId: pic.id,
+      text: 'oups',
+      mentions: [],
+    });
     const { r, edited } = await edit(a, b, m.id, { text: 'oups, pas cette image', removeMedia: true });
     expect(r.ok).toBe(true);
     expect(edited!.message).toMatchObject({ kind: 'text', text: 'oups, pas cette image', media: null });
@@ -117,8 +122,18 @@ describe.skipIf(!dbUp)('message edit: pictures', () => {
 
   it('the same picture shown by another message is kept', async () => {
     const pic = await upload(a, 'chat');
-    const first = await sendPicture(a, b, 'chat:media', { text: '', replyTo: null, mediaId: pic.id, mentions: [] });
-    const second = await sendPicture(b, a, 'chat:media', { text: '', replyTo: null, mediaId: pic.id, mentions: [] });
+    const first = await sendPicture(a, b, 'chat:send-image', {
+      text: '',
+      replyTo: null,
+      mediaId: pic.id,
+      mentions: [],
+    });
+    const second = await sendPicture(b, a, 'chat:send-image', {
+      text: '',
+      replyTo: null,
+      mediaId: pic.id,
+      mentions: [],
+    });
     expect((await edit(a, b, first.id, { text: '', removeMedia: true })).r.ok).toBe(true);
     expect(await mediaRow(pic.id)).toBe(true);
     expect(await fileServed(pic.url)).toBe(200);
@@ -131,7 +146,7 @@ describe.skipIf(!dbUp)('message edit: pictures', () => {
     const pic = await upload(a, 'sticker');
     const st = await ask<StickerView>(a.s, 'sticker:add', { mediaId: pic.id, send: false });
     if (!st.ok) throw new Error(st.error);
-    const m = await sendPicture(a, b, 'sticker:send', { text: '', replyTo: null, id: st.value.id, mentions: [] });
+    const m = await sendPicture(a, b, 'chat:send-sticker', { text: '', replyTo: null, id: st.value.id, mentions: [] });
     const { r, edited } = await edit(a, b, m.id, { text: '', removeMedia: true });
     expect(r.ok).toBe(true);
     expect(edited!.message).toMatchObject({ kind: 'removed', media: { kind: 'sticker', removed: true } });
@@ -141,7 +156,7 @@ describe.skipIf(!dbUp)('message edit: pictures', () => {
   });
 
   it('a GIF taken off is detached', async () => {
-    const m = await sendPicture(a, b, 'chat:gif', { replyTo: null, gif: GIF, text: 'regarde', mentions: [] });
+    const m = await sendPicture(a, b, 'chat:send-gif', { replyTo: null, gif: GIF, text: 'regarde', mentions: [] });
     const { r, edited } = await edit(a, b, m.id, { text: '', removeMedia: true });
     expect(r.ok).toBe(true);
     expect(edited!.message).toMatchObject({ kind: 'removed', media: { kind: 'gif', src: null, removed: true } });
@@ -152,7 +167,7 @@ describe.skipIf(!dbUp)('message edit: pictures', () => {
   });
 
   it('refuses: a text with nothing to take off, an empty text, another player, after 5 minutes', async () => {
-    const got = nextEvent(b.s, 'message', e => e.message.text === 'du texte');
+    const got = nextEvent(b.s, 'message-added', e => e.message.text === 'du texte');
     await ask(a.s, 'chat:send', { replyTo: null, text: 'du texte', mentions: [] });
     const text = (await got).message;
     expect(await ask(a.s, 'chat:edit', { id: text.id, text: 'du texte', removeMedia: true, mentions: [] })).toEqual({
@@ -164,7 +179,7 @@ describe.skipIf(!dbUp)('message edit: pictures', () => {
       error: 'Le message ne peut pas être vide.',
     });
     const pic = await upload(a, 'chat');
-    const m = await sendPicture(a, b, 'chat:media', { text: '', replyTo: null, mediaId: pic.id, mentions: [] });
+    const m = await sendPicture(a, b, 'chat:send-image', { text: '', replyTo: null, mediaId: pic.id, mentions: [] });
     expect(await ask(b.s, 'chat:edit', { id: m.id, text: '', removeMedia: true, mentions: [] })).toEqual({
       ok: false,
       error: 'Tu ne peux modifier que tes messages.',

@@ -34,7 +34,7 @@ export function GameTab() {
     fail = useStore(s => s.fail);
   const [resetting, setResetting] = useState(false);
   if (!room) return <Note>Entre dans un salon pour voir sa partie.</Note>;
-  if (room.hostId !== me) return <GameInfo />;
+  if (room.host !== me) return <GameInfo />;
   const act = room.activity.activity,
     key = scoreKey(room.activity);
   const ack = (r: { ok: boolean; error?: string }) => {
@@ -70,7 +70,7 @@ export function GameTab() {
               onCancel={() => setResetting(false)}
               onConfirm={async () => {
                 setResetting(false);
-                ack(await request('game:reset'));
+                ack(await request('score:reset'));
               }}
             >
               Les scores du classement {SCORE_NAMES[key]} sont effacés : tout le monde repart de zéro. Le palmarès est

@@ -35,11 +35,11 @@ export function CardsSettings() {
   const room = useInRoom(),
     me = useStore(s => s.account)?.id,
     fail = useStore(s => s.fail),
-    host = room.hostId === me;
+    host = room.host === me;
   const game = cardGameOf(room.activity),
     players = room.cards.settings[game] ?? CARD_PLAYERS[game][0],
     // never fewer seats than the players seated (openspec: fix-seating-order): only robots lose a seat
-    seated = room.cards.game === game ? room.cards.seats.filter(s => s.user).length : 0;
+    seated = room.cards.game === game ? room.cards.seats.filter(s => s.player).length : 0;
   const ack: Ack = r => {
     if (!r.ok) fail(r.error ?? '');
   };
@@ -65,7 +65,7 @@ export function CardsSettings() {
         <Select
           value={players}
           disabled={!host}
-          onChange={async v => ack(await request('cards:players', { game, players: Number(v) }))}
+          onChange={async v => ack(await request('cards:set-player-count', { game, playerCount: Number(v) }))}
           options={seatOptions(game, seated)}
         />
       </Field>

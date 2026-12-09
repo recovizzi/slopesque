@@ -84,6 +84,9 @@ export const effect: Command = {
     const e = parseEffect(arg, members);
     if ('error' in e) return { complete: false, outcome: say(e.error) };
     if (e.kind === 'screamer') return { complete: true, outcome: { do: 'scream', emoji: screamEmoji(arg) } };
-    return { complete: true, outcome: send('effect:play', { kind: e.kind, target: e.target?.id ?? null, pic: null }) };
+    return {
+      complete: true,
+      outcome: send('effect:send', { kind: e.kind, target: e.target?.id ?? null, picture: null }),
+    };
   },
 };

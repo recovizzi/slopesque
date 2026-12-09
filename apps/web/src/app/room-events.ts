@@ -15,7 +15,7 @@ const keepLook = (was: CardsView, next: CardsView): CardsView =>
 export function applyRoomEvent(room: RoomState, e: RoomEvent): RoomState {
   const messages = (list: MessageView[]): RoomState => ({ ...room, chat: { ...room.chat, messages: list } });
   switch (e.type) {
-    case 'message':
+    case 'message-added':
       return messages(
         room.chat.messages.some(m => m.id === e.message.id) ? room.chat.messages : [...room.chat.messages, e.message],
       );
@@ -26,7 +26,7 @@ export function applyRoomEvent(room: RoomState, e: RoomEvent): RoomState {
     case 'member':
       return { ...room, members: upsertMember(room.members, e.member) };
     case 'host':
-      return { ...room, hostId: e.hostId };
+      return { ...room, host: e.host };
     case 'message-updated':
       return messages(mapMessage(room.chat.messages, e.message.id, () => e.message));
     case 'message-edited': {
@@ -64,9 +64,9 @@ export function prependChatPage(room: RoomState, p: ChatPage): RoomState {
     ...room,
     chat: {
       messages: [...p.messages.filter(m => !known.has(m.id)), ...room.chat.messages],
-      hasMore: p.hasMore,
+      more: p.more,
       start: p.start,
-      since: null,
+      after: null,
     },
   };
 }

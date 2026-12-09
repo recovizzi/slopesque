@@ -12,9 +12,9 @@ export class EffectsGateway {
     private readonly effects: Effects,
   ) {}
 
-  @SubscribeMessage('effect:play')
+  @SubscribeMessage('effect:send')
   play(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'effect:play', b, async (v, rt, me) => {
+    return this.intents.inRoom(s, 'effect:send', b, async (v, rt, me) => {
       await this.intents.limit(s, 'effects', SLOW_EFFECTS);
       await this.effects.play(rt, me.id, v);
       return null;

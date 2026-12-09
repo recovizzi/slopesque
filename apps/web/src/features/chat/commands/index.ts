@@ -24,12 +24,12 @@ export const voteRunning = (messages: readonly MessageView[]) => !!openVote(mess
 export const contextOf = (room: RoomState, me: string, now: number): CommandContext => ({
   members: room.members,
   me,
-  host: room.hostId === me,
-  hostId: room.hostId,
+  host: room.host === me,
+  hostId: room.host,
   activity: room.activity,
   now,
   voting: voteRunning(room.chat.messages),
-  cards: { round: room.cards.round, late: room.cards.late },
+  cards: { playing: room.cards.playing, late: room.cards.late },
   played: { seats: room.cards.settings, diskMode: { ...room.disk.rules, ...room.disk.pending }.mode },
 });
 

@@ -37,8 +37,14 @@ export const ProposalCard = memo(function ProposalCard({
   const left = ownLeft(card, me, now);
   const c = useDocContext(card.author);
   // the card holds its first lines only (the server's `cardBlocks`): a document of them, for the same rendering
-  const doc = useMemo(() => ({ v: 1 as const, title: card.title, content: card.card }), [card.title, card.card]);
-  const thumb = useMemo(() => (card.thumb ? { src: card.thumb.src, moving: card.thumb.animated } : null), [card.thumb]);
+  const doc = useMemo(
+    () => ({ v: 1 as const, title: card.title, content: card.cardBlocks }),
+    [card.title, card.cardBlocks],
+  );
+  const thumb = useMemo(
+    () => (card.thumbnail ? { src: card.thumbnail.src, moving: card.thumbnail.animated } : null),
+    [card.thumbnail],
+  );
   return (
     <DocCardView
       className={card.author === me ? 'proposal-card is-mine' : 'proposal-card'}

@@ -40,7 +40,7 @@ export interface CommandContext {
   /** A vote is running in the chat (another one can't start). */
   voting: boolean;
   /** The card table: a round played, the late player. */
-  cards: Pick<CardsView, 'round' | 'late'>;
+  cards: Pick<CardsView, 'playing' | 'late'>;
   /** What the room plays beyond its activity: each card game's seats, the Demi-disque's mode. */
   played: PlayedFormats;
 }

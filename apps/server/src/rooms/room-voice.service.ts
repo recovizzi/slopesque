@@ -25,7 +25,7 @@ export class RoomVoice {
       scope: general ? null : scopeOf(rt),
       data,
     });
-    this.events.emit(rt, { type: 'message', message });
+    this.events.emit(rt, { type: 'message-added', message });
     return message;
   }
 }

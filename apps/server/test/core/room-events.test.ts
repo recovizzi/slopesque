@@ -12,10 +12,10 @@ describe('RoomEvents', () => {
     const io = fakeIo(),
       rt = playing(),
       ev = events(io.server);
-    ev.send(rt, 'fx', { id: 'x' } as never);
+    ev.send(rt, 'effect', { id: 'x' } as never);
     ev.emit(rt, { type: 'message-removed', id: 1 });
     expect(io.sent.map(s => [s.to, s.event])).toEqual([
-      [roomChannel(rt.room.id), 'fx'],
+      [roomChannel(rt.room.id), 'effect'],
       [roomChannel(rt.room.id), 'event'],
     ]);
     expect(roomChannel('r1')).toBe('room:r1');

@@ -75,8 +75,8 @@ export const ease = (t: number) => 1 - (1 - t) ** 4;
  *  TURNS full turns, then the drawn angle; `done` once it stopped. A player joining mid-draw sees it where it is. */
 export function needleAt(spin: Spin, now: number) {
   const t = Math.min(1, (now - spin.at) / Wheel.SPIN_MS);
-  const turn = TURNS * 360 + ((((spin.angle - spin.from) % 360) + 360) % 360);
-  return { deg: (spin.from + turn * ease(Math.max(0, t))) % 360, done: t >= 1 };
+  const turn = TURNS * 360 + ((((spin.angle - spin.startAngle) % 360) + 360) % 360);
+  return { deg: (spin.startAngle + turn * ease(Math.max(0, t))) % 360, done: t >= 1 };
 }
 
 // ------------------------------------------------------------------ texts

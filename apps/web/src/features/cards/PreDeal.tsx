@@ -28,8 +28,8 @@ interface PreDealProps {
 export function PreDeal({ game, c, seated, me, host, who, full, act }: PreDealProps) {
   const n = c.settings[game] ?? 2,
     seats = c.game === game ? c.seats : [],
-    free = seats.filter(st => !st.user).length,
-    mine = Table.seatFor(seats, me)?.held === me,
+    free = seats.filter(st => !st.player).length,
+    mine = Table.seatFor(seats, me)?.holder === me,
     // no robot's seat: one added at once up to the game's largest size, then I wait (never at the Hold'em)
     grows = seats.length < Math.max(...CARD_PLAYERS[game]);
   return (

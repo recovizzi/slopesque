@@ -32,7 +32,7 @@ type ChatRoom = Pick<RoomState, 'room' | 'chat'>;
 function seed(key = 'ABCD-EFGH', ids = [7, 8]) {
   const room: ChatRoom = {
     room: { key, name: 'Salon', createdAt: 0 },
-    chat: { messages: ids.map(message), hasMore: false, start: 'begin', since: null },
+    chat: { messages: ids.map(message), more: false, start: 'begin', after: null },
   };
   useStore.setState({ room: roomState(room), device: { ...useStore.getState().device, server: `${SERVER}/` } });
 }

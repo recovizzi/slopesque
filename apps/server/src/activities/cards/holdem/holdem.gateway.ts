@@ -15,9 +15,9 @@ export class HoldemGateway {
     return this.intents.inRoom(s, 'holdem:act', b, (v, rt, me) => this.holdem.act(rt, me.id, v));
   }
 
-  @SubscribeMessage('holdem:rules')
+  @SubscribeMessage('holdem:set-rules')
   rules(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'holdem:rules', b, (v, rt, me) => this.holdem.setRules(rt, me.id, v));
+    return this.intents.inRoom(s, 'holdem:set-rules', b, (v, rt, me) => this.holdem.setRules(rt, me.id, v));
   }
 
   @SubscribeMessage('holdem:end')

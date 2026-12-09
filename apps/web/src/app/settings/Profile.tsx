@@ -12,11 +12,11 @@ import { AccountSection } from '../../features/account/AccountSection';
 import { EmojiPicker } from '../../features/pickers/emoji/EmojiPicker';
 import { codeOf, THUMBS_UP } from '../../lib/emoji';
 
-type Changes = { name?: string; hue?: number; quick?: string };
+type Changes = { name?: string; hue?: number; quickReaction?: string };
 
 /** The changes sent; true when the server took them. */
 async function save(p: Changes) {
-  const r = await request('profile:update', p);
+  const r = await request('profile:set', p);
   if (r.ok) useStore.getState().setAccount(r.value);
   else useStore.getState().fail(r.error);
   return r.ok;
@@ -51,7 +51,7 @@ export function Profile({ onCode }: { onCode: () => void }) {
         />
       </Field>
       <HueField hue={players.hue(account.id)} others={others} />
-      <QuickField quick={account.quick || THUMBS_UP} />
+      <QuickField quick={account.quickReaction || THUMBS_UP} />
       <AccountSection onChange={onCode} />
     </>
   );
@@ -133,7 +133,7 @@ function QuickField({ quick }: { quick: string }) {
               setNote("Choisis un emoji standard : un emoji personnalisé n'existe que dans son salon.");
             else {
               setNote('');
-              void save({ quick: e });
+              void save({ quickReaction: e });
             }
           }}
           onClose={() => setPicking(null)}

@@ -82,7 +82,7 @@ export class AccountsService {
       id: a.id,
       name: a.name,
       hue: a.hue,
-      quick: a.quick,
+      quickReaction: a.quickReaction,
       rooms: a.rooms,
       // kept before a GIF had its `original`: null
       gifFavorites: (a.gifFavorites as AccountView['gifFavorites']).map(gifRefOf),
@@ -91,7 +91,7 @@ export class AccountsService {
 
   /** « Reprendre un compte » / « Repartir de zéro »: does an account have this code (limited like unknown codes)? Taking an
    *  account back (resume): 3 wrong codes from an address, then 5 min to wait — even a right code waits. */
-  async find(code: string, ip: string, resume: boolean): Promise<IntentResults['account:find']> {
+  async find(code: string, ip: string, resume: boolean): Promise<IntentResults['account:check']> {
     const key = `code-resume:${ip}`,
       now = Date.now();
     if (resume && this.cache.state !== 'ok') return this.findSlowly(code, ip, now);
@@ -128,13 +128,13 @@ export class AccountsService {
   }
 
   /** What a check says of a code (its account, or a retired code), no try counted nor wait. */
-  private async found(a: { name: string } | undefined, h: string): Promise<IntentResults['account:find']> {
+  private async found(a: { name: string } | undefined, h: string): Promise<IntentResults['account:check']> {
     return {
       exists: !!a,
       retired: !a && (await this.isRetired(h)),
       name: a?.name ?? null,
       triesLeft: null,
-      retryIn: null,
+      retryMs: null,
     };
   }
 
@@ -148,7 +148,7 @@ export class AccountsService {
     const found = await this.found(a, h);
     if (!a) {
       this.slow.set(ip, now + LIMITS.codeResumeAlone);
-      return { ...found, retryIn: LIMITS.codeResumeAlone };
+      return { ...found, retryMs: LIMITS.codeResumeAlone };
     }
     return found;
   }
@@ -181,7 +181,7 @@ export class AccountsService {
     });
   }
 
-  async updateProfile(id: string, p: { name?: string; hue?: number | null; quick?: string | null }) {
+  async updateProfile(id: string, p: { name?: string; hue?: number | null; quickReaction?: string | null }) {
     const me = await this.get(id),
       changes: Partial<Account> = {};
     if (p.name !== undefined && p.name && p.name !== me.name) {
@@ -189,7 +189,7 @@ export class AccountsService {
       await this.db.insert(accountNames).values({ accountId: id, name: me.name }); // the past pseudo, for accounts:find
     }
     if (p.hue !== undefined) changes.hue = p.hue;
-    if (p.quick !== undefined) changes.quick = p.quick;
+    if (p.quickReaction !== undefined) changes.quickReaction = p.quickReaction;
     if (Object.keys(changes).length) await this.db.update(accounts).set(changes).where(eq(accounts.id, id));
     return this.get(id);
   }

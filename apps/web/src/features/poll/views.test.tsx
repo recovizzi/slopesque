@@ -9,7 +9,12 @@ import { PollResults } from './PollResults';
 vi.mock('./heatmap', () => ({ heatmapUrl: (n: number) => `data:image/png;base64,heat${n}` })); // a canvas, in the panel
 
 const pic = { kind: 'sticker' as const, src: 'https://x.test/s.webp', w: 64, h: 64 };
-const choices: PollContent = { kind: 'choices', question: 'Ton animal ?', choices: ['Chien', ''], pics: [null, pic] };
+const choices: PollContent = {
+  kind: 'choices',
+  question: 'Ton animal ?',
+  choices: ['Chien', ''],
+  pictures: [null, pic],
+};
 const who = { name: (id: string) => ({ a: 'Léa', b: 'Hugo' })[id] ?? '?', color: () => 'hsl(10 50% 50%)' };
 const noop = () => {};
 const answer = { free: '', can: true, color: 'red', custom: [], onPick: noop, onFree: noop, onSubmit: noop };
@@ -64,7 +69,7 @@ describe('PollAnswer', () => {
   });
 
   test('free: a field while I can answer, then my answer', () => {
-    const free: PollContent = { kind: 'free', question: 'On mange quoi ?', choices: [], pics: [] };
+    const free: PollContent = { kind: 'free', question: 'On mange quoi ?', choices: [], pictures: [] };
     expect(html(<PollAnswer poll={free} pick={null} {...answer} free="Pizza" />)).toMatch(
       /^<input class="poll-free" data-poll="free" maxLength="60" placeholder="Ta réponse" autoComplete="off" value="Pizza"\/>$/,
     );
@@ -74,7 +79,12 @@ describe('PollAnswer', () => {
   });
 
   test('gradient: my point, pending until validated', () => {
-    const g: PollContent = { kind: 'gradient', question: 'Mer ou montagne ?', choices: ['Mer', 'Montagne'], pics: [] };
+    const g: PollContent = {
+      kind: 'gradient',
+      question: 'Mer ou montagne ?',
+      choices: ['Mer', 'Montagne'],
+      pictures: [],
+    };
     expect(html(<PollAnswer poll={g} pick={[0.5, 0]} {...answer} />)).toContain(
       'class="g-dot is-pending" cx="150.0" cy="20.0" r="6"',
     );
@@ -91,7 +101,7 @@ describe('PollResults', () => {
       { key: '0', label: 'Chien', ids: [], value: 0 },
     ],
     winner: '1',
-    hostEdge: false,
+    authorEdge: false,
     tie: false,
   };
   const props = { poll: choices, answers: { a: 1 }, outcome: out, who, custom: [] };
@@ -115,7 +125,7 @@ describe('PollResults', () => {
   });
 
   test('free answers grouped (×n); a tie broken by the author said', () => {
-    const free: PollContent = { kind: 'free', question: 'On mange quoi ?', choices: [], pics: [] };
+    const free: PollContent = { kind: 'free', question: 'On mange quoi ?', choices: [], pictures: [] };
     const r = html(
       <PollResults
         {...props}
@@ -124,7 +134,7 @@ describe('PollResults', () => {
         outcome={{
           ranked: [{ key: 'pizza', label: 'Pizza !', ids: ['a', 'b'], value: 2 }],
           winner: 'pizza',
-          hostEdge: true,
+          authorEdge: true,
           tie: false,
         }}
         secret={false}
@@ -136,7 +146,12 @@ describe('PollResults', () => {
   });
 
   test('gradient: the heatmap, the points of each player, the temperatures', () => {
-    const g: PollContent = { kind: 'gradient', question: 'Mer ou montagne ?', choices: ['Mer', 'Montagne'], pics: [] };
+    const g: PollContent = {
+      kind: 'gradient',
+      question: 'Mer ou montagne ?',
+      choices: ['Mer', 'Montagne'],
+      pictures: [],
+    };
     const r = html(
       <PollResults
         {...props}
@@ -148,7 +163,7 @@ describe('PollResults', () => {
             { key: '0', label: 'Mer', ids: [], value: 6 },
           ],
           winner: '1',
-          hostEdge: false,
+          authorEdge: false,
           tie: false,
         }}
         secret={false}

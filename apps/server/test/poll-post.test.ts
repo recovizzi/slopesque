@@ -13,7 +13,7 @@ const post = (over: Partial<Intent<'poll:post'>> = {}): Intent<'poll:post'> => (
   kind: 'choices',
   question: 'On mange où ?',
   choices: ['Pizza', 'Sushi'],
-  pics: [null, null],
+  pictures: [null, null],
   seconds: 180,
   secret: false,
   min: null,
@@ -24,7 +24,7 @@ const pollOf = (s: Socket, id: number | null, f: (cp: ChatPollView, m: MessageVi
   waitFor(
     s,
     e => {
-      if ((e.type !== 'message' && e.type !== 'message-updated') || e.message.kind !== 'poll') return undefined;
+      if ((e.type !== 'message-added' && e.type !== 'message-updated') || e.message.kind !== 'poll') return undefined;
       const cp = e.message.data!.chatPoll as ChatPollView;
       return (id === null || e.message.id === id) && f(cp, e.message) ? { cp, m: e.message } : undefined;
     },
@@ -78,7 +78,7 @@ describe.skipIf(!dbUp)('a poll posted in the chat', () => {
     };
     expect(await refused(post({ question: '   ' }))).toBe('Demande invalide.');
     expect(await refused(post({ choices: ['Pizza', ''] }))).toBe('Il manque la question ou un choix.');
-    expect(await refused(post({ choices: ['Pizza'], pics: [null] }))).toBe('Il manque la question ou un choix.');
+    expect(await refused(post({ choices: ['Pizza'], pictures: [null] }))).toBe('Il manque la question ou un choix.');
     expect(await refused({ ...post(), seconds: 200 })).toBe('Demande invalide.');
     expect(await refused({ ...post(), min: 0 })).toBe('Demande invalide.');
     expect(await refused({ ...post(), secret: undefined })).toBe('Demande invalide.');
@@ -95,7 +95,7 @@ describe.skipIf(!dbUp)('a poll posted in the chat', () => {
     expect((await ask(b, 'poll:answer', { id, answer: 1 })).ok).toBe(true);
     expect((await mineB).cp).toMatchObject({ mine: 1, answered: [], answers: null }); // secret: not even who
     expect((await mineHost).cp.mine).toBeNull();
-    const page = await ask<ChatPage>(b, 'chat:history', { before: id + 1 });
+    const page = await ask<ChatPage>(b, 'chat:list', { before: id + 1 });
     const kept = page.ok ? page.value.messages.find(m => m.id === id) : undefined;
     expect((kept?.data?.chatPoll as ChatPollView | undefined)?.mine).toBe(1); // the history, as b sees it
     const end = await ask(host, 'poll:end', { id });
@@ -103,7 +103,7 @@ describe.skipIf(!dbUp)('a poll posted in the chat', () => {
     const closed = pollOf(host, id, cp => cp.closed),
       said = waitFor(
         host,
-        e => (e.type === 'message' && e.message.kind === 'system' ? e.message : undefined),
+        e => (e.type === 'message-added' && e.message.kind === 'system' ? e.message : undefined),
         'system message',
       );
     expect((await ask(a, 'poll:end', { id })).ok).toBe(true);
@@ -128,7 +128,7 @@ describe.skipIf(!dbUp)('a poll posted in the chat', () => {
     const closed = pollOf(b, id, cp => cp.closed);
     expect((await ask(a, 'poll:end', { id })).ok).toBe(true);
     const { cp } = await closed;
-    expect([cp.outcome?.winner, cp.outcome?.hostEdge, cp.validated, cp.mine]).toEqual(['1', true, true, 0]);
+    expect([cp.outcome?.winner, cp.outcome?.authorEdge, cp.validated, cp.mine]).toEqual(['1', true, true, 0]);
     expect(cp.answers).toEqual({ [ids[2]!]: 0, [ids[1]!]: 1 }); // not secret: by name
   });
 
@@ -136,13 +136,13 @@ describe.skipIf(!dbUp)('a poll posted in the chat', () => {
     const shape = await ask<{ id: number }>(
       b,
       'poll:post',
-      post({ kind: 'gradient', question: 'Plutôt ?', choices: ['Mer', 'Montagne', 'Ville'], pics: [] }),
+      post({ kind: 'gradient', question: 'Plutôt ?', choices: ['Mer', 'Montagne', 'Ville'], pictures: [] }),
     );
     if (!shape.ok) throw new Error(shape.error);
     const out = await ask(host, 'poll:answer', { id: shape.value.id, answer: [0.9, -0.9] }); // in its box, out of it
     expect(out.ok ? 'ok' : out.error).toBe('Réponse invalide.');
     expect((await ask(host, 'poll:answer', { id: shape.value.id, answer: [-0.4, 0.3] })).ok).toBe(true);
-    const free = await ask<{ id: number }>(b, 'poll:post', post({ kind: 'free', choices: [], pics: [] }));
+    const free = await ask<{ id: number }>(b, 'poll:post', post({ kind: 'free', choices: [], pictures: [] }));
     if (!free.ok) throw new Error(free.error);
     expect((await ask(host, 'poll:answer', { id: free.value.id, answer: 0 })).ok).toBe(false); // not a text
     expect((await ask(host, 'poll:answer', { id: free.value.id, answer: '  Crêpes ' })).ok).toBe(true);

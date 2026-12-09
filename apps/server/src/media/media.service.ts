@@ -69,11 +69,11 @@ export class MediaService {
    *  whether it is animated and its number of pictures. */
   shown(row: MediaRow) {
     const full = row.fullKey ? `${this.url(row.id)}/full` : null;
-    return { src: this.url(row.id), w: row.width, h: row.height, full, animated: row.animated, frames: row.frames };
+    return { src: this.url(row.id), w: row.width, h: row.height, full, animated: row.animated, frameCount: row.frames };
   }
 
   /** A single-use upload ticket (2 min), given over the WebSocket: the code never goes in an HTTP request. A card's
-   *  picture says its shape and frame (decks:ticket). */
+   *  picture says its shape and frame (deck:get-ticket). */
   async ticket(accountId: string, usage: Usage, card?: CardJob) {
     if (!(await this.cache.allow(`uploads:${accountId}`, LIMITS.uploads.count, LIMITS.uploads.perMs)))
       throw new UserError("Doucement : trop d'images envoyées, attends une minute.");

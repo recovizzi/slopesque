@@ -87,3 +87,34 @@ test('a list’s card: the thumbnail its host gives (none, or one), the title an
   cleanup();
   expect(render1(null).querySelector('.rt-thumb')).toBeNull(); // given none: not made from the document
 });
+
+test('its « @activity » marks a participant frozen for it, never its author named first', () => {
+  const doc: RichDoc = {
+    v: 1,
+    title: 'À vous',
+    content: [
+      {
+        type: 'paragraph',
+        attrs: { align: null },
+        content: [{ type: 'mention', attrs: { id: 'activity', label: 'activity' } }],
+      },
+    ],
+  };
+  const marked = (me: string) => {
+    const { container } = render(
+      <DocCardView
+        head={null}
+        doc={doc}
+        pictures={{}}
+        c={{ ...c, me, mine: me === 'lea', participants: ['lea', 'hugo'] }}
+        actions={null}
+      />,
+    );
+    const mention = container.querySelector('.msg-mention');
+    cleanup();
+    return [!!mention, !!mention?.classList.contains('is-me')];
+  };
+  expect(marked('lea')).toEqual([true, false]); // the author
+  expect(marked('hugo')).toEqual([true, true]);
+  expect(marked('zoe')).toEqual([true, false]);
+});

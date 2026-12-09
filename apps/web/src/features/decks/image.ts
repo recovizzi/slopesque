@@ -49,7 +49,7 @@ export async function sendCard(shape: CardShape, src: Source, f: Framing): Promi
     crop = cropOf(src, area, f);
   if (src.animated) {
     if (!fits(src.blob)) return { ok: false, error: heavyRefusal(src.blob.size) };
-    const t = await request('decks:ticket', { shape, crop });
+    const t = await request('deck:get-ticket', { shape, crop });
     return t.ok ? postMedia(t.value, src.blob) : t;
   }
   let body: Blob;
@@ -58,7 +58,7 @@ export async function sendCard(shape: CardShape, src: Source, f: Framing): Promi
   } catch {
     return { ok: false, error: 'Image illisible : choisis-en une autre.' };
   }
-  const t = await request('decks:ticket', { shape, crop: null });
+  const t = await request('deck:get-ticket', { shape, crop: null });
   return t.ok ? postMedia(t.value, body) : t;
 }
 

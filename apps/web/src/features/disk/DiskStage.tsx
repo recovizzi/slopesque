@@ -19,8 +19,8 @@ export function DiskStage() {
     players = usePlayers(),
     me = players.me;
   const d = room.disk;
-  const host = room.hostId ? players.members.get(room.hostId) : undefined;
-  const role = roleOf(room.hostId, me, !!players.members.get(me)?.playing);
+  const host = room.host ? players.members.get(room.host) : undefined;
+  const role = roleOf(room.host, me, !!players.members.get(me)?.playing);
   const mode = modeOf(d);
   const [pick, setPick] = useState<number | null>(null),
     [note, setNote] = useState('');

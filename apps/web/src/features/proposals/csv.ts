@@ -59,7 +59,7 @@ export function toCsv(rows: readonly ProposalExportRow[], nameOf: (author: strin
         textField(iso(r.at)),
         textField(iso(r.editedAt)),
         textField(r.text),
-        numberField(r.images),
+        numberField(r.imageCount),
         textField(r.links.join(' ')),
         numberField(r.count),
         numberField(r.average === null ? null : fmt10(r.average)),

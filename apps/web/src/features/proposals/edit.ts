@@ -1,5 +1,5 @@
 // Editing a proposition published (openspec: add-proposals-app, « Modifier une proposition »), the Texte riche's rule:
-// the server notes the opening (`proposal:edit-open`) and answers until when it accepts the save. The proposition's
+// the server notes the opening (`proposal:start-edit`) and answers until when it accepts the save. The proposition's
 // document is the editor's draft of its own (`edit-draft`), so the draft being written waits untouched in `draft` and
 // is there again once the edit is over. Both live in the app's memory (per room).
 import { request } from '../../app/net';
@@ -12,7 +12,7 @@ import { EDIT_DRAFT, EDITING, type Editing } from './memory';
 export async function openEdit(id: number): Promise<Editing | null> {
   const st = useStore.getState(),
     now = EDITING.get();
-  const opened = await request('proposal:edit-open', { id });
+  const opened = await request('proposal:start-edit', { id });
   if (!opened.ok) return (st.fail(opened.error), null);
   if (now?.id === id) return { ...now, until: opened.value.until };
   const got = await request('proposal:get', { id });

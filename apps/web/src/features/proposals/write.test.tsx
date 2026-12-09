@@ -17,11 +17,11 @@ const mine: ProposalCardView = {
   at: NOW - 4 * 60_000,
   editedAt: null,
   title: 'Des tapis',
-  card: [],
-  thumb: null,
+  cardBlocks: [],
+  thumbnail: null,
   pictures: {},
   mentions: [],
-  rating: { count: 0, mine: null, others: null, othersCount: null },
+  rating: { count: 0, mine: null, othersAverage: null, othersCount: null },
 };
 const paragraph = (text: string) => ({
   type: 'paragraph' as const,
@@ -34,7 +34,7 @@ vi.mock('../../app/net', () => ({
     const value: Record<string, unknown> = {
       'proposal:list': { items: [mine], more: false, total: 1 },
       'proposal:get': { ...mine, doc: { v: 1, title: 'Des tapis', content: [paragraph('Le feutre vert')] } },
-      'proposal:edit-open': { until: Date.now() + 15 * 60_000 },
+      'proposal:start-edit': { until: Date.now() + 15 * 60_000 },
       'proposal:post': { id: 6 },
     };
     return Promise.resolve({ ok: true, value: value[name] ?? null });
@@ -111,7 +111,7 @@ test('« Modifier »: the opening noted, the banner, the draft aside; « Annuler
   await screen.findByText('Des tapis');
   await userEvent.click(screen.getByRole('button', { name: 'Modifier' }));
   await waitFor(() => expect(title().value).toBe('Des tapis'));
-  expect(calls.filter(c => c[0] === 'proposal:edit-open')).toEqual([['proposal:edit-open', { id: 5 }]]);
+  expect(calls.filter(c => c[0] === 'proposal:start-edit')).toEqual([['proposal:start-edit', { id: 5 }]]);
   expect(document.querySelector('.rt-banner strong')!.textContent).toBe('Modifier ta proposition');
   expect(screen.getByText(/modifiable encore 1[45] min · tout le monde verra « modifiée »/)).toBeTruthy();
   expect(DRAFT.get().doc.title).toBe('Mon brouillon'); // aside, untouched

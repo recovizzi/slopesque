@@ -39,7 +39,7 @@ function seed(messages: MessageView[]) {
     members: [member('lea', 'Léa'), member('hugo', 'Hugo')],
     emoji: [],
     scope: '',
-    chat: { messages, hasMore: false, start: 'begin', since: null },
+    chat: { messages, more: false, start: 'begin', after: null },
   };
   useStore.setState({ account: account({ id: 'lea', name: 'Léa' }), room: roomState(room) });
 }

@@ -25,21 +25,21 @@ describe.skipIf(!dbUp)("Texas Hold'em", () => {
       if (s === a) me = j.value.me;
     }
     expect(
-      (await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'holdem', players: null } })).ok,
+      (await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'holdem', playerCount: null } })).ok,
     ).toBe(true);
-    expect((await ask(host, 'cards:players', { game: 'holdem', players: 3 })).ok).toBe(true);
-    expect((await ask(a, 'holdem:rules', { stack: 500 })).ok).toBe(false); // the host only
-    expect((await ask(host, 'holdem:rules', { stack: 500, every: 5 })).ok).toBe(true);
-    expect((await ask(host, 'holdem:rules', { stack: 123 })).ok).toBe(false);
+    expect((await ask(host, 'cards:set-player-count', { game: 'holdem', playerCount: 3 })).ok).toBe(true);
+    expect((await ask(a, 'holdem:set-rules', { stack: 500 })).ok).toBe(false); // the host only
+    expect((await ask(host, 'holdem:set-rules', { stack: 500, every: 5 })).ok).toBe(true);
+    expect((await ask(host, 'holdem:set-rules', { stack: 123 })).ok).toBe(false);
     expect((await ask(a, 'table:join')).ok).toBe(true);
   });
   afterAll(() => srv?.stop());
 
   it('a game: my two cards only, my turn waited for, a raise under the minimum refused; the host ends it, my place scored', async () => {
-    const mine = cards(a, c => !!c.holdem && c.holdem.turn === c.seats.find(s => s.user === me)?.id);
+    const mine = cards(a, c => !!c.holdem && c.holdem.turn === c.seats.find(s => s.player === me)?.id);
     expect((await ask(host, 'cards:deal')).ok).toBe(true);
     const c = await mine,
-      seat = c.seats.find(s => s.user === me)!.id,
+      seat = c.seats.find(s => s.player === me)!.id,
       g = c.holdem!;
     expect(c.seats).toHaveLength(3);
     expect(g.stacks[seat]! + (g.paid[seat] ?? 0)).toBe(g.startStacks[seat]); // hand 1, or a later one if the others folded before my turn
@@ -64,8 +64,8 @@ describe.skipIf(!dbUp)("Texas Hold'em", () => {
     expect((await ask(host, 'holdem:end')).ok).toBe(true);
     const end = (await over).holdem!;
     expect(Object.values(end.places).sort()).toEqual([1, 2, 3]);
-    const pal = await ask<PalmaresEvent[]>(a, 'palmares:get');
-    expect(pal.ok && pal.value.find(e => e.game === 'holdem' && e.id === me)?.place).toBe(end.places[seat]);
+    const pal = await ask<PalmaresEvent[]>(a, 'palmares:list');
+    expect(pal.ok && pal.value.find(e => e.game === 'holdem' && e.player === me)?.place).toBe(end.places[seat]);
   });
 
   it('robots alone (I left): the game ends by itself, nobody scores', async () => {

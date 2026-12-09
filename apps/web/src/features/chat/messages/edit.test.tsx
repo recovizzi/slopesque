@@ -21,7 +21,7 @@ function seed(messages: MessageView[]) {
     members: [member({ id: 'lea', name: 'Léa', hue: 200 }), member({ id: 'hugo', name: 'Hugo', hue: 30 })],
     emoji: [],
     scope: '',
-    chat: { messages, hasMore: false, start: 'begin', since: null },
+    chat: { messages, more: false, start: 'begin', after: null },
   };
   useStore.setState({ account: account({ id: 'lea', name: 'Léa' }), room: roomState(room), clockSkew: 0 });
 }
@@ -49,7 +49,7 @@ test('the pencil, right of « Répondre », on my messages I may still edit only
         src: null,
         full: null,
         animated: false,
-        frames: 1,
+        frameCount: 1,
         w: 0,
         h: 0,
         gif: null,
@@ -63,7 +63,7 @@ test('the pencil, right of « Répondre », on my messages I may still edit only
         src: null,
         full: null,
         animated: false,
-        frames: 1,
+        frameCount: 1,
         w: 0,
         h: 0,
         gif: null,
@@ -72,7 +72,17 @@ test('the pencil, right of « Répondre », on my messages I may still edit only
     }),
     msg(6, 'lea', '', 10_000, {
       kind: 'removed',
-      media: { kind: 'image', src: null, full: null, animated: false, frames: 1, w: 0, h: 0, gif: null, removed: true },
+      media: {
+        kind: 'image',
+        src: null,
+        full: null,
+        animated: false,
+        frameCount: 1,
+        w: 0,
+        h: 0,
+        gif: null,
+        removed: true,
+      },
     }),
   ]);
   const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
@@ -130,7 +140,7 @@ test('a picture taken off with no text left: « Image retirée », grey, its mar
     src: null,
     full: null,
     animated: false,
-    frames: 1,
+    frameCount: 1,
     w: 0,
     h: 0,
     gif: null,
@@ -147,7 +157,7 @@ test('a picture taken off with no text left: « Image retirée », grey, its mar
         src: 'x.webp',
         full: null,
         animated: false,
-        frames: 1,
+        frameCount: 1,
         w: 4,
         h: 3,
         gif: null,

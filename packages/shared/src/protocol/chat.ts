@@ -77,7 +77,7 @@ export interface MediaView {
   animated: boolean;
   /** Its pictures as stored (1: still; more: animated; 0: not ours — a provider's GIF — or gone): the viewer offers a
    *  GIF download up to LIMITS.gifFrames (openspec add-image-viewer, Le GIF d'une longue animation). */
-  frames: number;
+  frameCount: number;
   w: number;
   h: number;
   gif: GifRef | null;
@@ -119,7 +119,7 @@ export interface LinkPreview {
   image: string | null; // ours (a picture stored for a week)
   /** A YouTube video's id (checked by the server), played after a click by the server's own page (youtube-player.ts):
    *  null for any other preview. */
-  youtube: string | null;
+  videoId: string | null;
 }
 /** Who added a picture of the room's library and when, who changed it last and when (null: never changed; a sticker,
  *  without a name, never is today); `by` null: an account gone. Times in ms (openspec: add-stickers-app). */
@@ -146,12 +146,13 @@ export interface EmojiView extends LibraryItem {
 }
 export interface ChatPage {
   messages: MessageView[];
-  hasMore: boolean;
+  more: boolean;
   /** At the top of the chat when nothing older remains: « Début de la conversation », or older messages deleted. */
   start: 'begin' | 'purged' | null;
-  /** A join with the last message the device kept (`after`): only what follows `since` is sent (the new messages and a
-   *  refresh of the last ones kept); the device keeps the rest. Null: the page replaces what the device had. */
-  since: number | null;
+  /** A join with the last message the device kept (`room:join`'s `after`): only what follows `after` is sent (the new
+   *  messages and a refresh of the last ones kept); the device keeps the rest. Null: the page replaces what the device
+   *  had. */
+  after: number | null;
 }
 
 /** GIF results: the provider that answered, or why there is none (no key, key refused, no answer). */
@@ -174,7 +175,7 @@ const mentions = z
   .array(z.union([z.object({ id: uuid, at }), z.object({ special: z.enum(SPECIAL_MENTIONS), at })]))
   .max(MAX_MENTIONS);
 export const chatIntents = {
-  'chat:history': z.object({ before: rowId }),
+  'chat:list': z.object({ before: rowId }),
   'chat:send': z.object({
     text: z.string().trim().min(1).max(MAX_TEXT),
     replyTo: rowId.nullable(),
@@ -191,21 +192,21 @@ export const chatIntents = {
     removeMedia: z.boolean(),
   }),
   'chat:react': z.object({ id: rowId, emoji: z.string().min(1).max(64) }),
-  'media:ticket': z.object({ usage: z.enum(['chat', 'sticker', 'emoji', 'photo', 'poll', 'proposal']) }),
-  'chat:media': z.object({
+  'media:get-ticket': z.object({ usage: z.enum(['chat', 'sticker', 'emoji', 'photo', 'poll', 'proposal']) }),
+  'chat:send-image': z.object({
     mediaId: uuid,
     text: z.string().trim().max(MAX_TEXT),
     replyTo: rowId.nullable(),
     mentions,
   }), // text: what is written with the picture ('' : none)
-  'chat:gif': z.object({
+  'chat:send-gif': z.object({
     gif: gifRef,
     text: z.string().trim().max(MAX_TEXT),
     replyTo: rowId.nullable(),
     mentions,
   }),
   'sticker:add': z.object({ mediaId: uuid, send: z.boolean() }),
-  'sticker:send': z.object({
+  'chat:send-sticker': z.object({
     id: uuid,
     text: z.string().trim().max(MAX_TEXT),
     replyTo: rowId.nullable(),
@@ -218,33 +219,33 @@ export const chatIntents = {
   'emoji:remove': z.object({ id: uuid }),
   'photo:set': z.object({ mediaId: uuid.nullable() }),
   'gif:search': z.object({
-    q: z.string().trim().min(1).max(60),
+    query: z.string().trim().min(1).max(60),
     page: z.number().int().min(0).max(100_000),
     provider: z.string().max(16).nullable(),
   }),
-  'gif:trending': z.object({
+  'gif:list-trending': z.object({
     page: z.number().int().min(0).max(100_000),
     provider: z.string().max(16).nullable(),
   }),
-  'gif:favorites': z.object({ favorites: z.array(gifRef).max(GIF_FAVORITES_MAX) }),
+  'gif:set-favorites': z.object({ favorites: z.array(gifRef).max(GIF_FAVORITES_MAX) }),
 } as const;
 
 export interface ChatResults {
-  'chat:history': ChatPage;
+  'chat:list': ChatPage;
   'chat:send': null;
   'chat:edit': null;
   'chat:react': null;
-  'media:ticket': { ticket: string; url: string };
-  'chat:media': null;
-  'chat:gif': null;
+  'media:get-ticket': { ticket: string; url: string };
+  'chat:send-image': null;
+  'chat:send-gif': null;
   'sticker:add': StickerView; // the sticker (to show it in the preview before sending it)
-  'sticker:send': null;
+  'chat:send-sticker': null;
   'sticker:remove': null;
   'emoji:add': null;
   'emoji:rename': null;
   'emoji:remove': null;
   'photo:set': null;
   'gif:search': GifPage;
-  'gif:trending': GifPage;
-  'gif:favorites': null;
+  'gif:list-trending': GifPage;
+  'gif:set-favorites': null;
 }

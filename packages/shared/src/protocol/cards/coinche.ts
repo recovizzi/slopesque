@@ -8,7 +8,7 @@ import type { CardGameEntry, DealMode } from './card.js';
 export type CoincheView = ReturnType<typeof Coinche.coincheView>;
 /** The scores a game can be played to: the engines' (Coinche.TARGETS). */
 export const COINCHE_TARGETS = Coinche.TARGETS;
-/** After a deal's count, the next deal: at `at`, or when every seated player is ready (coinche:next). */
+/** After a deal's count, the next deal: at `at`, or when every seated player is ready (coinche:continue). */
 export interface CoincheNext {
   at: number;
   ready: string[];
@@ -26,7 +26,7 @@ declare module './table.js' {
   interface CardGameViews {
     coinche: CoincheView;
   }
-  /** The Coinche's settings: its target score (coinche:target; default 1 000), its way of dealing (cards:deal-mode). */
+  /** The Coinche's settings: its target score (coinche:set-target; default 1 000), its way of dealing (cards:set-deal-mode). */
   interface CardTableSettings {
     coincheTarget: number;
     dealMode: DealMode;
@@ -39,7 +39,7 @@ declare module './table.js' {
 
 export const coincheIntents = {
   /** The engines' words (Coinche.Say): a bid names its value and its trump, the others nothing. */
-  'coinche:say': z.discriminatedUnion('kind', [
+  'coinche:bid': z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('pass') }),
     z.object({
       kind: z.literal('bid'),
@@ -53,19 +53,19 @@ export const coincheIntents = {
     z.object({ kind: z.literal('coinche') }),
     z.object({ kind: z.literal('surcoinche') }),
   ]),
-  'coinche:next': z.object({}),
-  'coinche:target': z.object({
+  'coinche:continue': z.object({}),
+  'coinche:set-target': z.object({
     target: z
       .number()
       .int()
       .refine(n => (COINCHE_TARGETS as readonly number[]).includes(n)),
   }),
 } as const;
-// coinche:say is the engines' Coinche.Say, as is
-same<z.infer<(typeof coincheIntents)['coinche:say']>, Coinche.Say>(true);
+// coinche:bid is the engines' Coinche.Say, as is
+same<z.infer<(typeof coincheIntents)['coinche:bid']>, Coinche.Say>(true);
 
 export interface CoincheResults {
-  'coinche:say': null;
-  'coinche:next': null;
-  'coinche:target': null;
+  'coinche:bid': null;
+  'coinche:continue': null;
+  'coinche:set-target': null;
 }

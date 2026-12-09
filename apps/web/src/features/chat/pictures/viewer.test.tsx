@@ -30,7 +30,7 @@ const media = {
   src: 'http://s.test/media/abc',
   full: null,
   animated: false,
-  frames: 1,
+  frameCount: 1,
   w: 800,
   h: 600,
   gif: null,
@@ -78,7 +78,7 @@ beforeEach(() => {
     emoji: [],
     stickers: [],
     scope: '',
-    chat: { messages: [picture(1), picture(2, 'sticker')], hasMore: false, start: 'begin', since: null },
+    chat: { messages: [picture(1), picture(2, 'sticker')], more: false, start: 'begin', after: null },
   });
   useStore.setState({
     account: account({ id: 'hugo', name: 'Hugo' }),
@@ -180,7 +180,7 @@ test('a single emoji I already gave goes as a reply; the info box is always open
 test('a GIPHY GIF: « GIF » to download, its link copied', async () => {
   const write = vi.fn(() => Promise.resolve());
   vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText: write } });
-  withMedia({ kind: 'gif', src: giphy.url, animated: true, frames: 0, gif: giphy });
+  withMedia({ kind: 'gif', src: giphy.url, animated: true, frameCount: 0, gif: giphy });
   view();
   expect(await openMenu()).toEqual([['GIF', false]]);
   await userEvent.keyboard('{Escape}');
@@ -192,14 +192,14 @@ test('a GIPHY GIF: « GIF » to download, its link copied', async () => {
 test('a GIPHY GIF kept before `original` (a recent one, a favourite): its standard GIF deduced, « GIF » offered', async () => {
   const { gifRefOf } = await import('@slopesque/shared');
   const { original: _, ...before } = giphy;
-  withMedia({ kind: 'gif', src: giphy.url, animated: true, frames: 0, gif: gifRefOf(before) });
+  withMedia({ kind: 'gif', src: giphy.url, animated: true, frameCount: 0, gif: gifRefOf(before) });
   view();
   expect(await openMenu()).toEqual([['GIF', false]]);
   expect(useStore.getState().room!.chat.messages[0]!.media!.gif!.original).toBe(`${G}/giphy.gif`);
 });
 
 test('a long animation: WebP only, « GIF » unavailable and the note saying why', async () => {
-  withMedia({ animated: true, frames: 150 });
+  withMedia({ animated: true, frameCount: 150 });
   view();
   expect(await openMenu()).toEqual([
     ['WebP (tel quel)', false],

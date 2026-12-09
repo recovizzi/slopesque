@@ -37,10 +37,10 @@ describe.skipIf(!dbUp)('realtime', () => {
   };
   /** `a` sends a message, `b` replies to it and reacts to it: the ids. */
   const talk = async (a: Player, b: Player) => {
-    const got = nextEvent(b.s, 'message');
+    const got = nextEvent(b.s, 'message-added');
     await ask(a.s, 'chat:send', { replyTo: null, text: 'salut, va sur example.com', mentions: [] });
     const m = (await got).message;
-    const reply = nextEvent(a.s, 'message');
+    const reply = nextEvent(a.s, 'message-added');
     await ask(b.s, 'chat:send', { text: 'ok', replyTo: m.id, mentions: [] });
     const r = (await reply).message;
     const reacted = nextEvent(a.s, 'reactions');
@@ -68,7 +68,8 @@ describe.skipIf(!dbUp)('realtime', () => {
       const c = dial(srv.URL, { version: old });
       const e = (await refusal(c)).data;
       expect(e).toMatchObject({ reason: 'outdated', minExtension: '0.1.0', protocol: PROTOCOL_VERSION });
-      expect(String(e.download)).toMatch(/^https:\/\//);
+      expect(e.extensionVersion).toBe(old);
+      expect(String(e.downloadUrl)).toMatch(/^https:\/\//);
     }
     for (const s of [a, n, b]) s.close();
   });
@@ -82,7 +83,7 @@ describe.skipIf(!dbUp)('realtime', () => {
     expect(((await ask(a.s, 'room:check', { key: 'ZZZZ-ZZZZ' })) as { value: string }).value).toBe('unknown');
     const ja = await ask<RoomState>(a.s, 'room:join', { key: key.toLowerCase(), after: null });
     if (!ja.ok) throw new Error(ja.error);
-    expect(ja.value.hostId).toBe(a.id);
+    expect(ja.value.host).toBe(a.id);
     expect(ja.value.chat.start).toBe('begin');
     expect(ja.value.chat.messages.at(-1)?.text).toMatch(/rejoint le salon/);
 
@@ -94,7 +95,7 @@ describe.skipIf(!dbUp)('realtime', () => {
 
   it('a message reaches the other player, a reply quotes it, a reaction reaches its author', async () => {
     const { a, b } = await pair();
-    const got = nextEvent(b.s, 'message');
+    const got = nextEvent(b.s, 'message-added');
     expect((await ask(a.s, 'chat:send', { replyTo: null, text: 'salut, va sur example.com', mentions: [] })).ok).toBe(
       true,
     );
@@ -102,7 +103,7 @@ describe.skipIf(!dbUp)('realtime', () => {
     expect(m.message.text).toBe('salut, va sur example.com');
     expect(m.message.from).toBe(a.id);
 
-    const reply = nextEvent(a.s, 'message');
+    const reply = nextEvent(a.s, 'message-added');
     await ask(b.s, 'chat:send', { text: 'ok', replyTo: m.message.id, mentions: [] });
     const r = await reply;
     expect(r.message.reply).toMatchObject({ id: m.message.id, gone: false });
@@ -116,10 +117,10 @@ describe.skipIf(!dbUp)('realtime', () => {
     const { key, a, b } = await pair();
     const { m, r } = await talk(a, b);
     const again = await ask<RoomState>(b.s, 'room:join', { key, after: r.id });
-    expect(again.ok && again.value.chat.since).toBe(0); // fewer than 30 messages: the whole chat refreshed
+    expect(again.ok && again.value.chat.after).toBe(0); // fewer than 30 messages: the whole chat refreshed
     expect(again.ok && again.value.chat.messages.find(x => x.id === m.id)?.reactions['👍']).toHaveLength(1);
     const full = await ask<RoomState>(b.s, 'room:join', { key, after: null });
-    expect(full.ok && full.value.chat.since).toBeNull(); // the page replaces what the device had
+    expect(full.ok && full.value.chat.after).toBeNull(); // the page replaces what the device had
   });
 
   it('renew: the same account under a new code; the old one is refused for ever', async () => {
@@ -132,7 +133,7 @@ describe.skipIf(!dbUp)('realtime', () => {
     expect((await greeted(back)).account.id).toBe(a.id);
     expect(
       (
-        (await ask<{ exists: boolean; retired: boolean }>(b.s, 'account:find', { code: a.code, resume: false })) as {
+        (await ask<{ exists: boolean; retired: boolean }>(b.s, 'account:check', { code: a.code, resume: false })) as {
           value: { retired: boolean };
         }
       ).value.retired,

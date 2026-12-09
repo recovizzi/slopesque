@@ -10,21 +10,21 @@ export class CoincheGateway {
     private readonly coinche: CoincheGame,
   ) {}
 
-  @SubscribeMessage('coinche:say')
+  @SubscribeMessage('coinche:bid')
   say(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'coinche:say', b, async (v, rt, me) => {
+    return this.intents.inRoom(s, 'coinche:bid', b, async (v, rt, me) => {
       await this.coinche.act(rt, me.id, { say: v });
       return null;
     });
   }
 
-  @SubscribeMessage('coinche:next')
+  @SubscribeMessage('coinche:continue')
   next(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'coinche:next', b, (_v, rt, me) => this.coinche.ready(rt, me.id));
+    return this.intents.inRoom(s, 'coinche:continue', b, (_v, rt, me) => this.coinche.ready(rt, me.id));
   }
 
-  @SubscribeMessage('coinche:target')
+  @SubscribeMessage('coinche:set-target')
   target(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'coinche:target', b, (v, rt, me) => this.coinche.setTarget(rt, me.id, v.target));
+    return this.intents.inRoom(s, 'coinche:set-target', b, (v, rt, me) => this.coinche.setTarget(rt, me.id, v.target));
   }
 }

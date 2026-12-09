@@ -50,7 +50,7 @@ export interface Player {
   seen: string[];
 }
 export interface PlayerOptions extends ConnectOptions {
-  /** `profile:update` before anything else. */
+  /** `profile:set` before anything else. */
   name?: string;
   /** The room to join, and the device's last message there (`room:join`'s `after`). */
   join?: string;
@@ -145,7 +145,7 @@ export async function startServer({ env: extra = {} }: ServerOptions = {}) {
     sockets.push(s);
     s.onAny((_ev, ...args: unknown[]) => seen.push(JSON.stringify(args)));
     const hello = await greeted(s);
-    if (o.name) await ask(s, 'profile:update', { name: o.name });
+    if (o.name) await ask(s, 'profile:set', { name: o.name });
     let state: RoomState | null = null;
     if (o.join) {
       const j = await ask<RoomState>(s, 'room:join', { key: o.join, after: o.after ?? null });

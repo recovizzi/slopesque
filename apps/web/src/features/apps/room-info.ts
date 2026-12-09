@@ -17,7 +17,7 @@ import { voteOf } from '../../lib/message-data';
 export interface RoomLike {
   me: string;
   activity: RoomState['activity'];
-  cards: Pick<RoomState['cards'], 'game' | 'players' | 'seats'> &
+  cards: Pick<RoomState['cards'], 'game' | 'playerCount' | 'seats'> &
     Partial<Record<CardGameKey, { turn?: string | null } | null>>;
   chat: { messages: readonly Pick<MessageView, 'kind' | 'data'>[] };
 }
@@ -33,20 +33,22 @@ export function activityLabel(room: Pick<RoomLike, 'activity' | 'cards'>): strin
     return a.mode ? `${ACTIVITY_NAMES.disk} · ${DISK_MODE_NAMES[a.mode]}` : ACTIVITY_NAMES.disk;
   if (a.activity !== 'cards') return ACTIVITY_NAMES[a.activity];
   const game = room.cards.game;
-  return game === 'coinche' ? CARD_GAME_NAMES.coinche : `${CARD_GAME_NAMES[game]} à ${room.cards.players}`;
+  return game === 'coinche' ? CARD_GAME_NAMES.coinche : `${CARD_GAME_NAMES[game]} à ${room.cards.playerCount}`;
 }
 
 /** Why the room needs me (null: it doesn't): my turn at the table, a vote I can still cast, a mention unread
  *  (`mentioned`: the chat's unread badge is blue — under the device's notification setting). */
 export function roomCall(room: RoomLike, mentioned: boolean): string | null {
   if (room.activity.activity === 'cards') {
-    const seat = room.cards.seats.find(s => s.user === room.me)?.id,
+    const seat = room.cards.seats.find(s => s.player === room.me)?.id,
       view = room.cards[room.cards.game];
     if (seat && view?.turn === seat) return 'à toi de jouer';
   }
   const vote = room.chat.messages.some(m => {
     const v = voteOf(m);
-    return !!v && !v.result && v.voters.includes(room.me) && !v.yes.includes(room.me) && !v.no.includes(room.me);
+    return (
+      !!v && !v.result && v.voters.includes(room.me) && !v.yesVoters.includes(room.me) && !v.noVoters.includes(room.me)
+    );
   });
   if (vote) return 'un vote t’attend';
   return mentioned ? 'on te mentionne' : null;

@@ -14,7 +14,7 @@ const post = (s, over) =>
   s.emitWithAck('poll:post', {
     kind: 'choices',
     choices: [],
-    pics: [],
+    pictures: [],
     seconds: 300,
     secret: false,
     min: null,
@@ -34,7 +34,7 @@ export async function appPolls({ G, H, h, g, key }) {
   const p1 = await post(lea, {
     question: q1,
     choices: ['🍕 Pizzeria', '🍣 Japonais', 'Crêperie'],
-    pics: [null, null, null],
+    pictures: [null, null, null],
     min: 2,
   });
   const p2 = await post(lea, {

@@ -68,10 +68,10 @@ describe('Coinche', () => {
     await t.table.deal(t.rt, 'coinche');
     const g = t.rt.slots.coinche.game!;
     expect(await playUntil(() => c.settled, 1, 200_000)).toBe(true);
-    c.seats = c.seats.map(s => ({ ...s, user: s.id === 's0' ? 'u-lea' : s.user })); // Léa took seat 1 since
+    c.seats = c.seats.map(s => ({ ...s, player: s.id === 's0' ? 'u-lea' : s.player })); // Léa took seat 1 since
     const deal = g.deal;
     expect(await playUntil(() => g.deal > deal, 1, 200_000)).toBe(true);
-    expect([c.settled, c.paid, c.seats[0]!.credit]).toEqual([false, {}, 'u-lea']);
+    expect([c.settled, c.paid, c.seats[0]!.scorer]).toEqual([false, {}, 'u-lea']);
   });
 });
 
@@ -87,7 +87,7 @@ describe('a round of several deals stopped between two (its failures)', () => {
       await t.table.deal(t.rt, key);
       const state = rules.state(t.rt),
         c = t.rt.slots.cards;
-      c.seats = c.seats.map(s => (s.id === 's0' ? { ...s, credit: 'u-lea' } : s)); // Léa left during it: it goes on
+      c.seats = c.seats.map(s => (s.id === 's0' ? { ...s, scorer: 'u-lea' } : s)); // Léa left during it: it goes on
       expect(await playUntil(() => rules.inRound(t.rt) && rules.turn(t.rt) === null, 1, 200_000)).toBe(true);
       await expect(t.table.deal(t.rt, key)).rejects.toThrow('Une partie est en cours.'); // the next deal on its way
       t.table.rounds.stop(t.rt);

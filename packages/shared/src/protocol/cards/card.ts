@@ -17,7 +17,7 @@ export interface CardGameEntry {
   readonly direction: 'left' | 'right';
 }
 
-/** The ways of dealing (cards:deal-mode): « random » (the pack shuffled each deal) or « classic » (as at a table: the
+/** The ways of dealing (cards:set-deal-mode): « random » (the pack shuffled each deal) or « classic » (as at a table: the
  *  tricks gathered, cut, dealt by packets). A game that deals « à l'ancienne » declares the setting (`dealMode`). */
 export const DEAL_MODES = ['random', 'classic'] as const;
 export type DealMode = (typeof DEAL_MODES)[number];

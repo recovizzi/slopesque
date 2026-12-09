@@ -142,8 +142,8 @@ export const winWords = (g: G, team: string) =>
 /** The next deal: the seats waited for (a player behind), those ready (they clicked « Continuer »), when it starts. */
 export function nextDeal(next: CardsView['next'], seats: CardsView['seats']) {
   if (!next) return null;
-  const waiting = seats.filter(s => s.user),
-    ready = waiting.filter(s => next.ready.includes(s.user!)).map(s => s.id);
+  const waiting = seats.filter(s => s.player),
+    ready = waiting.filter(s => next.ready.includes(s.player!)).map(s => s.id);
   return { at: next.at, ready, waiting: waiting.map(s => s.id) };
 }
 export type NextDeal = NonNullable<ReturnType<typeof nextDeal>>;

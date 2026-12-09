@@ -17,19 +17,20 @@ export interface DocPicture {
 }
 
 /** A document's message's `data`: the document, its pictures by `ref` (null: gone — an image past its week, a sticker
- *  deleted), its mentions (where they are in the document's text: mentionsMe reads them) and, for an « @activity »,
- *  the participants frozen when it was sent. The message's `text` in a view is the document's shown title (docTitle). */
+ *  deleted), its mentions (where they are in the document's text: mentionsMe reads them; empty without one) and the
+ *  players it concerns: its author first (none once his account is deleted), then, for an « @activity », the
+ *  participants frozen when it was sent. The message's `text` in a view is the document's shown title (docTitle). */
 export interface DocMessageData {
   doc: RichDoc;
   pictures: Record<string, DocPicture | null>;
-  mentions?: Mention[];
-  participants?: string[];
+  mentions: Mention[];
+  participants: string[];
 }
 
 export const docIntents = {
   'doc:post': z.object({ doc: richDoc }),
   /** My document's edit opened in the app: the server notes when, and answers until when it accepts the save. */
-  'doc:edit-open': z.object({ id: rowId }),
+  'doc:start-edit': z.object({ id: rowId }),
   'doc:edit': z.object({ id: rowId, doc: richDoc }),
 } as const;
 
@@ -37,6 +38,6 @@ export interface DocResults {
   /** The document's message. */
   'doc:post': { id: number };
   /** Until when (ms, the server's clock) the save is accepted. */
-  'doc:edit-open': { until: number };
+  'doc:start-edit': { until: number };
   'doc:edit': null;
 }

@@ -43,7 +43,7 @@ export function FatalPage({ onCode }: { onCode: (m: CodeMode) => void }) {
           Cette version de l'extension ({EXT_VERSION}) n'est plus prise en charge par le serveur
           {versions ? ` : il demande la ${versions.minExtension} ou plus récente` : ''}.
         </p>
-        <LinkButton size="big" href={versions?.download ?? RELEASES} external>
+        <LinkButton size="big" href={versions?.downloadUrl ?? RELEASES} external>
           Télécharger la dernière version
         </LinkButton>
         <Note className="outdated-note">

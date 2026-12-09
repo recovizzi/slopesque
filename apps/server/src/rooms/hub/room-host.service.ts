@@ -22,7 +22,7 @@ export class RoomHost {
   async set(rt: RoomRt, to: string) {
     await this.store.setHost(rt.room.id, to);
     rt.room = { ...rt.room, hostId: to };
-    this.events.emit(rt, { type: 'host', hostId: to });
+    this.events.emit(rt, { type: 'host', host: to });
   }
 
   async give(rt: RoomRt, me: string, to: string) {

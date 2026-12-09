@@ -41,9 +41,11 @@ describe.skipIf(!dbUp)('pictures', () => {
     const img = await fetch(a.value.url);
     expect(img.headers.get('content-type')).toBe('image/webp');
     expect(img.headers.get('cache-control')).toMatch(/immutable/);
-    const msg = nextEvent(s, 'message');
-    expect((await ask(s, 'chat:media', { text: '', replyTo: null, mediaId: a.value.id, mentions: [] })).ok).toBe(true);
-    const m = (await msg) as Extract<SequencedEvent, { type: 'message' }>;
+    const msg = nextEvent(s, 'message-added');
+    expect((await ask(s, 'chat:send-image', { text: '', replyTo: null, mediaId: a.value.id, mentions: [] })).ok).toBe(
+      true,
+    );
+    const m = (await msg) as Extract<SequencedEvent, { type: 'message-added' }>;
     expect(m.message.media).toMatchObject({ kind: 'image', src: a.value.url });
   });
 
@@ -73,8 +75,10 @@ describe.skipIf(!dbUp)('pictures', () => {
   it('an upload is good only for the usage of its ticket; a ticket is used once', async () => {
     const r = await send(s, 'photo', await png(1, 2, 3));
     if (!r.ok) throw new Error(r.error);
-    expect((await ask(s, 'chat:media', { text: '', replyTo: null, mediaId: r.value.id, mentions: [] })).ok).toBe(false);
-    const t = await ask<{ ticket: string; url: string }>(s, 'media:ticket', { usage: 'chat' });
+    expect((await ask(s, 'chat:send-image', { text: '', replyTo: null, mediaId: r.value.id, mentions: [] })).ok).toBe(
+      false,
+    );
+    const t = await ask<{ ticket: string; url: string }>(s, 'media:get-ticket', { usage: 'chat' });
     if (!t.ok) throw new Error(t.error);
     const once = async () =>
       (await (
@@ -116,7 +120,7 @@ describe.skipIf(!dbUp)('pictures', () => {
   });
 
   it('GIFs without a key: the reason, no crash', async () => {
-    const r = await ask<GifPage>(s, 'gif:search', { q: 'bravo', page: 0, provider: null });
+    const r = await ask<GifPage>(s, 'gif:search', { query: 'bravo', page: 0, provider: null });
     expect(r).toMatchObject({ ok: true, value: { items: [], error: 'no-key' } });
   });
 });

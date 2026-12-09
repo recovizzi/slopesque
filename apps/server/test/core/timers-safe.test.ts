@@ -120,7 +120,7 @@ describe('a vote’s time', () => {
       .get(Votes)
       .launch(rt, { kind: 'activity', by: 'a', label: 'propose' } satisfies Omit<
         Vote,
-        'yes' | 'no' | 'voters' | 'ends'
+        'yesVoters' | 'noVoters' | 'voters' | 'deadline'
       >);
     expect(rt.vote).not.toBeNull();
     const errors = loggedErrors();

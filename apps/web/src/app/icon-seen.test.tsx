@@ -51,7 +51,7 @@ const room = (key: string, messages: MessageView[]) =>
   roomState({
     room: { key, name: key, createdAt: 0 },
     me: 'me',
-    chat: { messages, hasMore: false, start: null, since: null },
+    chat: { messages, more: false, start: null, after: null },
   });
 const written = () => set.mock.calls.map(([items]) => items['slp-seen']);
 
@@ -96,7 +96,7 @@ test('the tab hidden (the panel stays connected 30 s): nothing written until it 
 test('the panel hidden, kept alive by its sound (as closed): nothing written until it is shown again', () => {
   const stop = followPanel();
   const kept = (on: boolean) =>
-    act(() => panelSays({ type: 'slp-panel', panel: 'p1', kept: on }, { id: 'ext', tab: { id: 3 } }));
+    act(() => panelSays({ type: 'slp-panel-state', panel: 'p1', kept: on }, { id: 'ext', tab: { id: 3 } }));
   useStore.setState({ room: room('SEEN-CCCC', [msg(20)]), conn: 'ok', roomStatus: 'ok' });
   render(<Panel />);
   kept(true);

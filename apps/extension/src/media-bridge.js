@@ -4,7 +4,7 @@
 // nothing unless OUR extension's page is above it (location.ancestorOrigins holds our origin). It takes the frame's
 // state from the page's world (media-hook.js), adds what plays (the Media Session's title, else the page's) and the
 // site, and sends it to the panel of its tab over a runtime.connect port (opened at the first sound; at once in a
-// direct frame named `slp:<owner>`, its hello, so that a nested frame can be linked to it); it passes the panel's
+// direct frame named `slp-<owner>`, its hello, so that a nested frame can be linked to it); it passes the panel's
 // commands on to the page's world, checked against the closed list of media-wire.ts (no zod here: this script is
 // parsed in every frame of every site). The master gain is read from the device at once (the first sound already at
 // the right volume), then pushed by the panel. Nothing left to play or resume in the frame: `media: null` (the panel

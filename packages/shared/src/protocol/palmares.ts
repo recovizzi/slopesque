@@ -15,27 +15,27 @@ export const SCORE_NAMES: Record<ScoreKey, string> = { disk: DISK_SCORE_NAME, ..
 export interface PalmaresEvent {
   at: number;
   game: ScoreKey;
-  id: string;
+  /** The player's account id. */
+  player: string;
   name: string;
   hue: number;
   won: boolean;
-  pts?: number;
+  points?: number;
   perfect?: boolean;
   role?: Tdc.Role;
   taker?: boolean;
   partner?: boolean;
   place?: number;
-  of?: number;
-  humans?: number;
-  account: string; // the player's account id (kept in the row's data, sent as is next to `id`)
+  playerCount?: number;
+  humanCount?: number;
 }
 
 export const palmaresIntents = {
-  'palmares:get': z.object({}),
-  'game:reset': z.object({}),
+  'palmares:list': z.object({}),
+  'score:reset': z.object({}),
 } as const;
 
 export interface PalmaresResults {
-  'palmares:get': PalmaresEvent[];
-  'game:reset': null;
+  'palmares:list': PalmaresEvent[];
+  'score:reset': null;
 }

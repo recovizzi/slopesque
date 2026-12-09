@@ -25,13 +25,14 @@ describe.skipIf(!dbUp)('Coinche', () => {
       if (s === a) me = j.value.me;
     }
     expect(
-      (await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'coinche', players: null } })).ok,
+      (await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'coinche', playerCount: null } }))
+        .ok,
     ).toBe(true);
-    expect((await ask(a, 'coinche:target', { target: 1500 })).ok).toBe(false); // the host only
-    expect((await ask(host, 'coinche:target', { target: 1500 })).ok).toBe(true);
-    expect((await ask(host, 'coinche:target', { target: 1234 })).ok).toBe(false);
-    expect((await ask(a, 'cards:deal-mode', { mode: 'classic' })).ok).toBe(false); // the host only
-    expect((await ask(host, 'cards:deal-mode', { mode: 'classic' })).ok).toBe(true);
+    expect((await ask(a, 'coinche:set-target', { target: 1500 })).ok).toBe(false); // the host only
+    expect((await ask(host, 'coinche:set-target', { target: 1500 })).ok).toBe(true);
+    expect((await ask(host, 'coinche:set-target', { target: 1234 })).ok).toBe(false);
+    expect((await ask(a, 'cards:set-deal-mode', { mode: 'classic' })).ok).toBe(false); // the host only
+    expect((await ask(host, 'cards:set-deal-mode', { mode: 'classic' })).ok).toBe(true);
     expect((await ask(a, 'table:join')).ok).toBe(true);
   });
   afterAll(() => srv?.stop());
@@ -39,11 +40,11 @@ describe.skipIf(!dbUp)('Coinche', () => {
   it("a game: my hand only; a bid under the contract refused; a deal finished by the robots after I leave, my team's points mine", async () => {
     const mine = cards(
       a,
-      c => !!c.coinche && c.coinche.phase === 'bid' && c.coinche.turn === c.seats.find(s => s.user === me)?.id,
+      c => !!c.coinche && c.coinche.phase === 'bid' && c.coinche.turn === c.seats.find(s => s.player === me)?.id,
     );
     expect((await ask(host, 'cards:deal')).ok).toBe(true);
     const c = await mine,
-      seat = c.seats.find(s => s.user === me)!.id,
+      seat = c.seats.find(s => s.player === me)!.id,
       g = c.coinche!;
     expect([c.seats.length, g.target]).toEqual([4, 1500]);
     expect(g.hands[seat]!.every(x => x.r > 0)).toBe(true);
@@ -53,11 +54,11 @@ describe.skipIf(!dbUp)('Coinche', () => {
         .every(([, h]) => h.every(x => x.r === 0)),
     ).toBe(true);
     // a bid names its value and its trump (the engines' Coinche.Say): never completed by the server
-    expect(await ask(a, 'coinche:say', { kind: 'bid' })).toEqual({ ok: false, error: 'Demande invalide.' });
+    expect(await ask(a, 'coinche:bid', { kind: 'bid' })).toEqual({ ok: false, error: 'Demande invalide.' });
     if (g.contract)
-      expect((await ask(a, 'coinche:say', { kind: 'bid', value: 80, suit: 'S' })).ok).toBe(g.contract.value < 80);
+      expect((await ask(a, 'coinche:bid', { kind: 'bid', value: 80, suit: 'S' })).ok).toBe(g.contract.value < 80);
     const done = cards(host, v => !!v.coinche?.result || (v.coinche?.note !== '' && v.coinche?.phase === 'done'));
-    expect((await ask(a, 'coinche:say', { kind: 'pass' })).ok).toBe(true);
+    expect((await ask(a, 'coinche:bid', { kind: 'pass' })).ok).toBe(true);
     await ask(a, 'table:leave');
     const view = await done,
       end = view.coinche!;

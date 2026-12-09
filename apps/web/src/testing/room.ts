@@ -4,7 +4,7 @@
 import type { AccountView, MemberView, RoomState } from '@slopesque/shared';
 
 export function account(over: Partial<AccountView> = {}): AccountView {
-  return { id: 'lea', name: 'Léa', gifFavorites: [], hue: null, quick: null, rooms: [], ...over };
+  return { id: 'lea', name: 'Léa', gifFavorites: [], hue: null, quickReaction: null, rooms: [], ...over };
 }
 
 export function member(over: Partial<MemberView> = {}): MemberView {
@@ -27,12 +27,12 @@ export function member(over: Partial<MemberView> = {}): MemberView {
 /** A room in the chat activity, its chat and members empty, the player `me` its host. */
 export function roomState(over: Partial<RoomState> = {}): RoomState {
   return {
-    seq: 1,
+    sequence: 1,
     room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
     me: 'lea',
-    hostId: 'lea',
+    host: 'lea',
     members: [],
-    chat: { messages: [], hasMore: false, start: 'begin', since: null },
+    chat: { messages: [], more: false, start: 'begin', after: null },
     stickers: [],
     emoji: [],
     activity: { activity: 'chat' },
@@ -55,7 +55,7 @@ export function roomState(over: Partial<RoomState> = {}): RoomState {
     wheel: { phase: 'writing', items: [], spin: null, needle: 0, round: 0 },
     cards: {
       game: 'tdc',
-      players: 4,
+      playerCount: 4,
       settings: {
         tdc: 4,
         tarot: 4,
@@ -70,11 +70,11 @@ export function roomState(over: Partial<RoomState> = {}): RoomState {
       seats: [],
       waiting: [],
       paid: {},
-      round: false,
+      playing: false,
       turnSince: 0,
       late: null,
       look: { trumps: null, back: null, bots: null },
-      showTricks: false,
+      tricksVisible: false,
       next: null,
       tdc: null,
       tarot: null,

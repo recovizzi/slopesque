@@ -12,9 +12,9 @@ let mine: DeckView[] = [],
 vi.mock('../../app/net', () => ({
   request: (name: string, body: unknown) => {
     calls.push([name, body]);
-    if (name === 'decks:list') return Promise.resolve({ ok: true, value: mine });
-    if (name === 'decks:room') return Promise.resolve({ ok: true, value: room });
-    if (name === 'decks:create') {
+    if (name === 'deck:list') return Promise.resolve({ ok: true, value: mine });
+    if (name === 'deck:list-room') return Promise.resolve({ ok: true, value: room });
+    if (name === 'deck:create') {
       const b = body as { name: string; kind: DeckView['kind'] };
       return Promise.resolve({ ok: true, value: deck('new', b.name, b.kind) });
     }
@@ -35,7 +35,7 @@ const { useDecks } = await import('./store');
 const { DecksApp } = await import('./DecksApp');
 const { DeckChoices, DeckInfo } = await import('./DeckChoices');
 
-const pic = { src: '/media/p', still: null, media: 'p', large: '/media/p/full', animated: false, bytes: 5000 };
+const pic = { src: '/media/p', still: null, mediaId: 'p', large: '/media/p/full', animated: false, bytes: 5000 };
 function deck(id: string, name: string, kind: DeckView['kind'] = 'trumps', n = 3): DeckView {
   const cards =
     kind === 'bots'
@@ -45,7 +45,7 @@ function deck(id: string, name: string, kind: DeckView['kind'] = 'trumps', n = 3
     kind === 'bots'
       ? ['Barbe-Noire', 'Jack', 'Morgan', 'Anne', 'Kidd', 'Drake', 'Flint', 'Silver', 'Read', 'Teach']
       : null;
-  return { id, kind, name, edge: true, mirror: false, cards, names, createdAt: 1, updatedAt: 1 };
+  return { id, kind, name, bordered: true, mirrored: false, cards, names, createdAt: 1, updatedAt: 1 };
 }
 
 beforeEach(() => {
@@ -63,7 +63,7 @@ describe('the app', () => {
     expect(screen.queryByRole('button', { name: /Nuit/ })).toBeNull(); // the backs' tab
     expect(screen.getByText('3/10')).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Nouveau jeu' }));
-    expect(calls).toContainEqual(['decks:create', { kind: 'trumps', name: 'Atouts de Hugo', back: null, names: null }]);
+    expect(calls).toContainEqual(['deck:create', { kind: 'trumps', name: 'Atouts de Hugo', back: null, names: null }]);
     expect(await screen.findByRole('textbox', { name: 'Nom du jeu' })).toHaveProperty('value', 'Atouts de Hugo');
   });
   test('ten creations: 10/10, « Nouveau jeu » greyed, the alert', async () => {
@@ -116,7 +116,7 @@ describe('the app', () => {
     const dialog = screen.getByRole('alertdialog');
     expect(within(dialog).getByText(/Ses 3 images sont effacées/)).toBeTruthy();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Supprimer' }));
-    expect(calls).toContainEqual(['decks:delete', { id: 'a' }]);
+    expect(calls).toContainEqual(['deck:remove', { id: 'a' }]);
   });
 });
 
@@ -146,7 +146,7 @@ describe('« Apparence des cartes »', () => {
         .map(o => o.getAttribute('aria-label')),
     ).toEqual(['Classique', 'Jardin, de Léa : 3 cartes sur 22 illustrées']);
     await userEvent.click(within(list).getByRole('option', { name: 'Classique' }));
-    expect(calls).toContainEqual(['cards:look', { kind: 'trumps', id: null }]);
+    expect(calls).toContainEqual(['cards:set-look', { kind: 'trumps', deck: null }]);
     expect(screen.getByRole('button', { name: 'Dos des cartes : Classique' })).toBeTruthy();
   });
   test('the host: the robots’ names, Classique first, a set’s ten names in its option', async () => {
@@ -161,7 +161,7 @@ describe('« Apparence des cartes »', () => {
     expect(within(options[1]!).getByText('Léa')).toBeTruthy();
     expect(within(options[1]!).getAllByText('Teach').length).toBeGreaterThan(0);
     await userEvent.click(options[1]!);
-    expect(calls).toContainEqual(['cards:look', { kind: 'bots', id: 'p' }]);
+    expect(calls).toContainEqual(['cards:set-look', { kind: 'bots', deck: 'p' }]);
   });
   test('the others: the choice read only', async () => {
     render(<DeckInfo game="tarot" />);

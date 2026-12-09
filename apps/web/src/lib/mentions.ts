@@ -76,7 +76,7 @@ export function mentionSuggestions(q: string, members: readonly MemberView[], me
  *  is no one (it is not offered). */
 export function activityHint(room: Pick<RoomState, 'activity' | 'members' | 'cards'>, me: string) {
   if (room.activity.activity === 'cards')
-    return room.cards.seats.some(s => s.user && s.user !== me) ? 'les joueurs à la table' : null;
+    return room.cards.seats.some(s => s.player && s.player !== me) ? 'les joueurs à la table' : null;
   return room.members.some(m => m.id !== me && m.presence === 'here') ? 'les membres présents' : null;
 }
 /** « @everyone » (« tout le salon ») then « @activity » (its hint, when offered) for what is typed after « @ »: first

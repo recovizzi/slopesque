@@ -69,18 +69,18 @@ test('message-edited: the message in its place (same id), the new quote over eac
   });
   const other = msg(4, 'autre', { ...quote('ailleurs'), id: 9 });
   const room = {
-    seq: 1,
+    sequence: 1,
     chat: {
       messages: [msg(1, 'on jou ?'), msg(2, 'oui', quote('on jou ?')), msg(3, 'x'), other],
-      hasMore: false,
+      more: false,
       start: null,
-      since: null,
+      after: null,
     },
   };
   useStore.setState({ room: roomState(room) });
   const edited = { ...msg(1, 'on joue ?'), editedAt: 5 };
   expect(
-    useStore.getState().apply({ seq: 2, type: 'message-edited', message: edited, quote: quote('on joue ?') }),
+    useStore.getState().apply({ sequence: 2, type: 'message-edited', message: edited, quote: quote('on joue ?') }),
   ).toBe('ok');
   const list = useStore.getState().room!.chat.messages;
   expect(list.map(m => m.id)).toEqual([1, 2, 3, 4]);
@@ -96,15 +96,17 @@ const QUOTE = { text: '', gone: false, expired: false, removed: false, mentions:
 
 test('message-edited: the unread tally drawn from the list follows the edit (a mention added, then removed)', () => {
   const m: MessageView = { ...EMPTY, id: 7, from: 'lea', kind: 'text', text: 'on joue ?', at: 1 };
-  useStore.setState({ room: roomState({ seq: 1, chat: { messages: [m], hasMore: false, start: null, since: null } }) });
+  useStore.setState({
+    room: roomState({ sequence: 1, chat: { messages: [m], more: false, start: null, after: null } }),
+  });
   const tally = () => unreadTally(useStore.getState().room!.chat.messages, 'hugo', 0);
-  expect(tally()).toEqual({ count: 1, mentions: 0 });
+  expect(tally()).toEqual({ count: 1, mentionCount: 0 });
   const quote: Quote = { ...QUOTE, id: 7, from: 'lea', kind: 'text' };
   const mentioned = { ...m, text: 'on joue @Hugo ?', data: { mentions: [{ id: 'hugo', at: 8, len: 5 }] }, editedAt: 2 };
-  useStore.getState().apply({ seq: 2, type: 'message-edited', message: mentioned, quote });
-  expect(tally()).toEqual({ count: 1, mentions: 1 }); // the same message: counted once, now a mention
-  useStore.getState().apply({ seq: 3, type: 'message-edited', message: { ...m, editedAt: 3 }, quote });
-  expect(tally()).toEqual({ count: 1, mentions: 0 });
+  useStore.getState().apply({ sequence: 2, type: 'message-edited', message: mentioned, quote });
+  expect(tally()).toEqual({ count: 1, mentionCount: 1 }); // the same message: counted once, now a mention
+  useStore.getState().apply({ sequence: 3, type: 'message-edited', message: { ...m, editedAt: 3 }, quote });
+  expect(tally()).toEqual({ count: 1, mentionCount: 0 });
 });
 
 test('message-edited: a picture taken off with no text left (« Image retirée ») no longer counts as unread', () => {
@@ -113,19 +115,21 @@ test('message-edited: a picture taken off with no text left (« Image retirée �
     src: 'x',
     full: null,
     animated: false,
-    frames: 1,
+    frameCount: 1,
     w: 1,
     h: 1,
     gif: null,
     removed: false,
   };
   const m: MessageView = { ...EMPTY, id: 8, from: 'lea', kind: 'media', text: '', at: 1, media: pic };
-  useStore.setState({ room: roomState({ seq: 1, chat: { messages: [m], hasMore: false, start: null, since: null } }) });
+  useStore.setState({
+    room: roomState({ sequence: 1, chat: { messages: [m], more: false, start: null, after: null } }),
+  });
   const tally = () => unreadTally(useStore.getState().room!.chat.messages, 'hugo', 0);
-  expect(tally()).toEqual({ count: 1, mentions: 0 });
+  expect(tally()).toEqual({ count: 1, mentionCount: 0 });
   const quote: Quote = { ...QUOTE, id: 8, from: 'lea', kind: 'image', removed: true };
   const removed = { ...m, kind: 'removed' as const, media: { ...pic, src: null, removed: true }, editedAt: 2 };
-  useStore.getState().apply({ seq: 2, type: 'message-edited', message: removed, quote });
-  expect(tally()).toEqual({ count: 0, mentions: 0 });
+  useStore.getState().apply({ sequence: 2, type: 'message-edited', message: removed, quote });
+  expect(tally()).toEqual({ count: 0, mentionCount: 0 });
   expect(useStore.getState().room!.chat.messages).toEqual([removed]);
 });

@@ -216,14 +216,14 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
     const games = Object.assign({}, ...[...this.games.values()].map(g => g.view(rt, mine))) as Partial<CardsView>;
     return {
       game: c.game,
-      players: c.seats.length,
+      playerCount: c.seats.length,
       settings: c.settings,
       seats: c.seats,
       waiting: c.waiting,
       ...games,
       paid: c.paid,
       turnSince: c.turnSince,
-      round: this.inRound(rt),
+      playing: this.inRound(rt),
       late: this.lateSeat(rt),
       look: c.look,
     } as CardsView;
@@ -235,7 +235,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
   /** The name at a seat: its player's (or the player whose points it plays for), else its robot's. */
   async seatName(rt: RoomRt, seat: string) {
     const s = rt.slots.cards.seats.find(x => x.id === seat),
-      uid = s ? (s.user ?? s.credit) : null;
+      uid = s ? (s.player ?? s.scorer) : null;
     if (!uid) return s?.bot ?? '?';
     return this.members.nameOf(rt, uid);
   }
@@ -245,7 +245,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
     const c = rt.slots.cards,
       turn = this.turnOf(rt),
       s = turn !== null ? c.seats.find(x => x.id === turn) : null;
-    if (!s?.user || Date.now() - c.turnSince < KICK_AFTER_MS) return null;
-    return { seat: s.id, user: s.user, secs: Math.floor((Date.now() - c.turnSince) / 1000) };
+    if (!s?.player || Date.now() - c.turnSince < KICK_AFTER_MS) return null;
+    return { seat: s.id, player: s.player, seconds: Math.floor((Date.now() - c.turnSince) / 1000) };
   }
 }

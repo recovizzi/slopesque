@@ -123,12 +123,12 @@ export class CoincheGame implements CardGame<Act> {
       : "Carte impossible : fournis la couleur ; à l'atout, monte ; sinon coupe (et surcoupe, ou pisse), " +
           'sauf si ton partenaire est maître.';
   }
-  /** cards:play: a card of my hand (the first asked); a pass is a word of the bidding (coinche:say). */
+  /** cards:play: a card of my hand (the first asked); a pass is a word of the bidding (coinche:bid). */
   cardMove(rt: RoomRt, seat: string, move: CardMove): Act {
     if ('pass' in move) throw new UserError('À la Coinche, on ne passe pas un pli : joue une carte.');
     return this.card(rt, seat, move.play[0]!);
   }
-  /** A player's word in the bidding (coinche:say), or his card (cards:play). */
+  /** A player's word in the bidding (coinche:bid), or his card (cards:play). */
   async act(rt: RoomRt, me: string, act: { say: Coinche.Say } | { play: string }) {
     await this.table.play(rt, me, this, seat => ('say' in act ? act : this.card(rt, seat, act.play)));
   }
@@ -154,10 +154,10 @@ export class CoincheGame implements CardGame<Act> {
     if (g.phase !== 'done') return g.turn ? { turn: g.turn, ms: delay * pause } : null;
     if (g.over) return null;
     if (!k.next) {
-      const people = c.seats.some(s => s.user);
+      const people = c.seats.some(s => s.player);
       k.next = { at: Date.now() + robotPace(delay) * (!g.result ? 2500 : people ? 60_000 : 7000), ready: [] };
     }
-    const seated = c.seats.filter(s => s.user).map(s => s.user!),
+    const seated = c.seats.filter(s => s.player).map(s => s.player!),
       next = k.next;
     if (g.result && seated.length && seated.every(u => next.ready.includes(u))) next.at = Math.min(next.at, Date.now());
     return { deal: 'next' as const, what: 'the next deal', ms: Math.max(0, next.at - Date.now()) };
@@ -184,7 +184,11 @@ export class CoincheGame implements CardGame<Act> {
       rows: g.seats.map(seat => {
         const t = Coinche.team(g, seat),
           pts = r.score[t];
-        return { seat, pts, record: { won: t === r.attack ? r.made : !r.made, pts, taker: seat === r.contract.by } };
+        return {
+          seat,
+          pts,
+          record: { won: t === r.attack ? r.made : !r.made, points: pts, taker: seat === r.contract.by },
+        };
       }),
       lines: async () => {
         const team = await Promise.all(

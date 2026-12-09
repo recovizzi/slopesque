@@ -12,38 +12,38 @@ export interface Vote {
   target?: string; // kick: the player to make leave the table
   choice?: Record<string, unknown>; // activity: what is proposed
   label: string; // after the name of who launched it: « propose de passer au Tarot à 5 »
-  yes: string[];
-  no: string[];
+  yesVoters: string[];
+  noVoters: string[];
   voters: string[];
-  ends: number;
+  deadline: number;
   result?: VoteResult;
 }
 
 export const needed = (v: Pick<Vote, 'voters'>) => Math.ceil(v.voters.length / 2);
 
 export function startVote(
-  v: Omit<Vote, 'yes' | 'no' | 'voters' | 'ends'>,
+  v: Omit<Vote, 'yesVoters' | 'noVoters' | 'voters' | 'deadline'>,
   connected: string[],
   now = Date.now(),
 ): Vote {
   const voters = connected.filter(id => !(v.kind === 'kick' && id === v.target));
-  return { ...v, yes: voters.includes(v.by) ? [v.by] : [], no: [], voters, ends: now + VOTE_MS };
+  return { ...v, yesVoters: voters.includes(v.by) ? [v.by] : [], noVoters: [], voters, deadline: now + VOTE_MS };
 }
 
 /** A vote cast (or changed); `done` when everyone has voted (the vote then ends at once). */
 export function castVote(v: Vote, who: string, yes: boolean): { vote: Vote; done: boolean } | null {
   if (v.result || !v.voters.includes(who)) return null;
-  const next = { ...v, yes: v.yes.filter(x => x !== who), no: v.no.filter(x => x !== who) };
-  (yes ? next.yes : next.no).push(who);
-  return { vote: next, done: next.yes.length + next.no.length === next.voters.length };
+  const next = { ...v, yesVoters: v.yesVoters.filter(x => x !== who), noVoters: v.noVoters.filter(x => x !== who) };
+  (yes ? next.yesVoters : next.noVoters).push(who);
+  return { vote: next, done: next.yesVoters.length + next.noVoters.length === next.voters.length };
 }
 
 export function closeVote(v: Vote, now = Date.now()): Vote {
   if (v.result) return v;
-  const n = v.yes.length + v.no.length;
+  const n = v.yesVoters.length + v.noVoters.length;
   return {
     ...v,
-    ends: Math.min(v.ends, now),
-    result: n < needed(v) ? 'quorum' : v.yes.length > v.no.length ? 'yes' : 'no',
+    deadline: Math.min(v.deadline, now),
+    result: n < needed(v) ? 'quorum' : v.yesVoters.length > v.noVoters.length ? 'yes' : 'no',
   };
 }

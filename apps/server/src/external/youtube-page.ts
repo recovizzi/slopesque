@@ -5,7 +5,7 @@
 // (packages/shared youtube-player.ts). No inline script; the server has no cookie, nothing for YouTube's script to read.
 // No frame-ancestors: a video player has nothing to protect from being framed, and Firefox's extension origins are
 // random per install.
-import { YOUTUBE_ID, YOUTUBE_MARK, YOUTUBE_VOLUME_PARAM } from '@slopesque/shared';
+import { YOUTUBE_ID, YOUTUBE_VOLUME_PARAM } from '@slopesque/shared';
 
 /** The page (its script relative: the server may live under a path). */
 export const YOUTUBE_PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Slopesque · YouTube</title>
@@ -31,18 +31,22 @@ export const YOUTUBE_PAGE_HEADERS = {
  *  volume or the muting); the panel's commands taken from the frame above only. */
 export const YOUTUBE_SCRIPT = `(() => {
   'use strict';
-  const MARK = ${JSON.stringify(YOUTUBE_MARK)};
   const id = location.pathname.split('/').pop();
   if (!${YOUTUBE_ID}.test(id)) return;
   const asked = new URLSearchParams(location.search).get(${JSON.stringify(YOUTUBE_VOLUME_PARAM)});
   const volume = asked !== null && /^\\d{1,3}$/.test(asked) ? Math.min(100, Number(asked)) : null;
   // the panel above (its origin; '*' where the browser can't tell: a player's state is no secret)
   const to = (location.ancestorOrigins && location.ancestorOrigins[0]) || '*';
-  const send = m => parent.postMessage(Object.assign({ slp: MARK }, m), to);
+  const send = m => parent.postMessage(m, to);
   let player = null, ready = false, last = '';
   const report = () => {
     if (!ready) return;
-    const m = { type: 'state', state: player.getPlayerState(), muted: player.isMuted(), volume: player.getVolume() };
+    const m = {
+      type: 'slp-youtube-state',
+      state: player.getPlayerState(),
+      muted: player.isMuted(),
+      volume: player.getVolume(),
+    };
     const key = JSON.stringify(m);
     if (key === last) return;
     last = key;
@@ -60,7 +64,7 @@ export const YOUTUBE_SCRIPT = `(() => {
           ready = true;
           if (volume !== null) player.setVolume(volume);
           const data = player.getVideoData ? player.getVideoData() : null;
-          send({ type: 'ready', title: String((data && data.title) || '').slice(0, 300) });
+          send({ type: 'slp-youtube-ready', title: String((data && data.title) || '').slice(0, 300) });
           player.playVideo();
           report();
         },
@@ -70,11 +74,12 @@ export const YOUTUBE_SCRIPT = `(() => {
   };
   setInterval(report, 1000);
   addEventListener('message', e => {
-    const c = e.data;
-    if (e.source !== parent || !ready || !c || c.slp !== MARK) return;
-    if (c.command === 'play') player.playVideo();
-    else if (c.command === 'pause') player.pauseVideo();
-    else if (typeof c.volume === 'number' && c.volume >= 0 && c.volume <= 100) player.setVolume(Math.round(c.volume));
+    const c = e.data, type = c && c.type;
+    if (e.source !== parent || !ready || (type !== 'slp-youtube-command' && type !== 'slp-youtube-volume')) return;
+    if (type === 'slp-youtube-command' && c.command === 'play') player.playVideo();
+    else if (type === 'slp-youtube-command' && c.command === 'pause') player.pauseVideo();
+    else if (type === 'slp-youtube-volume' && typeof c.volume === 'number' && c.volume >= 0 && c.volume <= 100)
+      player.setVolume(Math.round(c.volume));
     report();
   });
   const api = document.createElement('script');

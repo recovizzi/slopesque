@@ -26,4 +26,4 @@ export const summary = (s: SendSettings, min: number) =>
 export const postBody = (d: Draft, s: SendSettings) => ({ ...draftBody(d), ...s });
 
 /** It can be sent: its question, and each choice a text or a picture. */
-export const canSend = (d: Draft) => Poll.ready(d);
+export const canSend = (d: Draft) => Poll.ready({ ...d, pictures: d.pics });

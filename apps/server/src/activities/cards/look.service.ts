@@ -1,6 +1,6 @@
 // The cards' look at the table (openspec: add-decks-app, « Apparence des cartes à la table », « Les noms des robots »):
 // the host chooses the trumps, the back and the robots' names among the creations of the room's current members
-// (cards:look, a setting of the table kept in the room's rules: `settings.look`, null: Classique), and the table shows
+// (cards:set-look, a setting of the table kept in the room's rules: `settings.look`, null: Classique), and the table shows
 // a snapshot of them, read again at each deal (CardsTable.dealing; a new hand at the Hold'em), when the room is loaded,
 // and at once while no deal is on the table — before the first one (refresh: the host's choice, a chosen creation
 // changed or deleted, its creator gone). A deal dealt keeps its look and its robots' names to its end and while its
@@ -54,7 +54,7 @@ export class TableLook implements OnModuleInit {
     return { trumps: saved.trumps ?? null, back: saved.back ?? null, bots: saved.bots ?? null };
   }
 
-  /** cards:look (host): the trumps, the back or the robots' names (null: Classique), a creation the room may show: at
+  /** cards:set-look (host): the trumps, the back or the robots' names (null: Classique), a creation the room may show: at
    *  once while no deal is on the table, else from the next deal. */
   async choose(rt: RoomRt, me: string, kind: DeckKind, id: string | null) {
     requireHost(rt, me);

@@ -47,7 +47,7 @@ describe('« Distribuer »', () => {
     async g => {
       const t = await dealt(g.key, ['Léa']);
       const c = t.rt.slots.cards;
-      expect(c.seats.find(s => s.id === seatOf(t, 'Léa'))?.credit).toBe(id('Léa'));
+      expect(c.seats.find(s => s.id === seatOf(t, 'Léa'))?.scorer).toBe(id('Léa'));
       expect([c.settled, c.paid]).toEqual([false, {}]);
       expect(t.registry.setLive).toHaveBeenCalledWith(t.rt, 'cards', g.key);
       expect(t.switcher.enter).toHaveBeenCalledExactlyOnceWith(t.rt, cardsChoice(g.key));
@@ -103,12 +103,12 @@ describe('the count', () => {
       const recorded = t.palmares.record.mock.calls.map(([, game, data]) => [game, data]);
       expect(recorded).toHaveLength(2);
       for (const n of ['Léa', 'Malo']) {
-        expect(recorded).toContainEqual([g.key, expect.objectContaining({ account: id(n), humans: 2 })]);
+        expect(recorded).toContainEqual([g.key, expect.objectContaining({ player: id(n), humanCount: 2 })]);
         expect(t.members.emit).toHaveBeenCalledWith(t.rt, id(n));
       }
       expect(t.scores.add.mock.calls.every(([, , key, pts]) => key === g.key && pts !== 0)).toBe(true);
       // their seats are robots' now, said once each
-      expect(c.seats.filter(s => s.id === lea || s.id === malo).map(s => s.credit)).toEqual([null, null]);
+      expect(c.seats.filter(s => s.id === lea || s.id === malo).map(s => s.scorer)).toEqual([null, null]);
       for (const n of ['Léa', 'Malo'])
         expect(t.lines().filter(l => l === `${n} a quitté la table : un robot prend sa place.`)).toHaveLength(1);
       // the round over is no longer played; the Coinche's game goes on to its next deal

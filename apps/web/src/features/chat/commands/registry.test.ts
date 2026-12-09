@@ -24,7 +24,7 @@ const ctx: registry.CommandContext = {
   activity: cardsChoice('tdc'),
   now: NOW,
   voting: false,
-  cards: { round: true, late: { seat: 's2', user: 'l', secs: 31 } },
+  cards: { playing: true, late: { seat: 's2', player: 'l', seconds: 31 } },
   played: { seats: { tdc: 4, tarot: 5, holdem: 6, coinche: 4 }, diskMode: 'ray' },
 };
 /** A room at the Chat, its host here, no card round. */
@@ -32,7 +32,7 @@ const chat: registry.CommandContext = {
   ...ctx,
   members: members.map(m => ({ ...m, ...here })),
   activity: { activity: 'chat' },
-  cards: { round: false, late: null },
+  cards: { playing: false, late: null },
 };
 const labels = (draft: string, c = ctx) => argSuggestions(draft, c)?.map(s => s.code) ?? null;
 
@@ -126,7 +126,7 @@ describe('running a command', () => {
       {
         do: 'send',
         intent: 'activity:choose',
-        body: { choice: { activity: 'cards', cardGame: 'tarot', players: 5 } },
+        body: { choice: { activity: 'cards', cardGame: 'tarot', playerCount: 5 } },
       },
     ],
     [
@@ -150,7 +150,7 @@ describe('running a command', () => {
           '/effet hammer Léa, /effet screamer.',
       ),
     ],
-    ['/effet hit ana', { do: 'send', intent: 'effect:play', body: { kind: 'hit', target: 'a', pic: null } }],
+    ['/effet hit ana', { do: 'send', intent: 'effect:send', body: { kind: 'hit', target: 'a', picture: null } }],
     ['/effet screamer 😱', { do: 'scream', emoji: '😱' }],
     ['/effet hit', note('/effet hit vise un joueur : par exemple /effet hit Toi.')],
     ['/kick', { do: 'send', intent: 'kick:ask', body: { name: null } }],

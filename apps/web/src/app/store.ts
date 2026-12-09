@@ -100,9 +100,9 @@ export const useStore = create<State>((set, get) => ({
   dropToast: id => set({ toasts: get().toasts.filter(t => t.id !== id) }),
   apply: e => {
     const room = get().room;
-    if (!room || e.seq <= room.seq) return 'ok';
-    if (e.seq !== room.seq + 1) return 'gap';
-    set({ room: { ...applyRoomEvent(room, e), seq: e.seq } });
+    if (!room || e.sequence <= room.sequence) return 'ok';
+    if (e.sequence !== room.sequence + 1) return 'gap';
+    set({ room: { ...applyRoomEvent(room, e), sequence: e.sequence } });
     return 'ok';
   },
   prependPage: p => {

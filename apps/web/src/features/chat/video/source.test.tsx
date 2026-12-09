@@ -61,7 +61,7 @@ describe('the sound source « Chat · YouTube »', () => {
     const win = page(),
       post = win.postMessage;
     const { unmount } = render(<Probe v={video} frame={{ contentWindow: win }} />);
-    const playing = { slp: 'yt', type: 'state', state: 1, muted: false, volume: 100 };
+    const playing = { type: 'slp-youtube-state', state: 1, muted: false, volume: 100 };
     say(page(), playing); // another frame
     say(win, playing, 'https://evil.test'); // another origin
     say(win, { ...playing, state: 'playing' }); // not the page's form
@@ -72,15 +72,15 @@ describe('the sound source « Chat · YouTube »', () => {
     ]);
     expect(S().sources[0]).toMatchObject({ state: 'playing', audible: true });
     act(() => S().pauseAll());
-    expect(post).toHaveBeenLastCalledWith({ slp: 'yt', command: 'pause' }, SERVER);
+    expect(post).toHaveBeenLastCalledWith({ type: 'slp-youtube-command', command: 'pause' }, SERVER);
     say(win, { ...playing, state: 2 });
     expect(S().sources[0]?.state).toBe('paused');
     act(() => S().resume());
-    expect(post).toHaveBeenLastCalledWith({ slp: 'yt', command: 'play' }, SERVER);
+    expect(post).toHaveBeenLastCalledWith({ type: 'slp-youtube-command', command: 'play' }, SERVER);
     act(() => S().setVolume(50));
-    expect(post).toHaveBeenLastCalledWith({ slp: 'yt', volume: 25 }, SERVER);
+    expect(post).toHaveBeenLastCalledWith({ type: 'slp-youtube-volume', volume: 25 }, SERVER);
     act(() => S().toggleMute());
-    expect(post).toHaveBeenLastCalledWith({ slp: 'yt', volume: 0 }, SERVER);
+    expect(post).toHaveBeenLastCalledWith({ type: 'slp-youtube-volume', volume: 0 }, SERVER);
     unmount();
     expect(S().sources).toEqual([]);
   });
@@ -97,7 +97,7 @@ describe('the sound source « Chat · YouTube »', () => {
       useChatVideo.setState({ video });
       const win = page();
       render(<Probe v={video} frame={{ contentWindow: win }} />);
-      const at = (state: number) => say(win, { slp: 'yt', type: 'state', state, muted: false, volume: 100 });
+      const at = (state: number) => say(win, { type: 'slp-youtube-state', state, muted: false, volume: 100 });
       act(() => vi.advanceTimersByTime(IDLE_CLOSE_MS - 1000));
       at(1); // it plays: no limit while it does
       act(() => vi.advanceTimersByTime(2 * IDLE_CLOSE_MS));

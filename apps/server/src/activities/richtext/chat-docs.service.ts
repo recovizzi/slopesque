@@ -32,7 +32,7 @@ export class ChatDocs {
     const { text, data, images } = await this.prepare(rt, me, doc, []);
     const message = await this.chat.sendDoc(rt.room.id, me, text, data);
     await this.media.renew(images);
-    this.events.emit(rt, { type: 'message', message });
+    this.events.emit(rt, { type: 'message-added', message });
     return { id: message.id };
   }
 

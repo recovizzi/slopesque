@@ -50,7 +50,7 @@ const photo = (id: number, from: string) =>
       src: `http://s.test/media/p${id}`,
       full: `http://s.test/media/p${id}/full`,
       animated: false,
-      frames: 1,
+      frameCount: 1,
       w: 800,
       h: 600,
       gif: null,
@@ -86,9 +86,9 @@ beforeEach(() => {
     scope: '',
     chat: {
       messages: [photo(1, 'lea'), photo(2, 'hugo'), photo(3, 'lea')],
-      hasMore: false,
+      more: false,
       start: 'begin',
-      since: null,
+      after: null,
     },
   });
   useStore.setState({
@@ -160,7 +160,7 @@ describe('the return path', () => {
     expect(uploads).toEqual([{ usage: 'chat', file: drawing }]);
     expect(sent).toEqual([
       {
-        ev: 'chat:media',
+        ev: 'chat:send-image',
         body: { mediaId: '6f1e3c1a-1111-4222-8333-944455556666', text: '', replyTo: 1, mentions: [] },
       },
     ]);

@@ -43,13 +43,13 @@ export function connect() {
   });
   s.on('connect_error', (e: Error & { data?: { reason?: FatalReason } & Partial<ServerVersions> }) => {
     const reason = e.data?.reason;
-    if (e.data?.download)
+    if (e.data?.downloadUrl)
       set({
         versions: {
           version: e.data.version ?? '?',
           protocol: e.data.protocol ?? 1, // unsaid: the published 0.1.0 server, protocol 1, the only one without it
           minExtension: e.data.minExtension ?? '?',
-          download: e.data.download,
+          downloadUrl: e.data.downloadUrl,
         },
       }); // where to update, or the server that is behind
     if (reason && FATAL.includes(reason)) {
@@ -74,7 +74,7 @@ export function connect() {
   s.on('event', (e: SequencedEvent) => {
     if (useStore.getState().apply(e) === 'gap') void join(useStore.getState().device.roomKey, true);
   });
-  s.on('fx', (e: EffectView) => playEffect(e, () => useStore.getState().room)); // /effet: played at once, not kept
+  s.on('effect', (e: EffectView) => playEffect(e, () => useStore.getState().room)); // /effet: played at once, not kept
   s.on('proposal', (e: ProposalEvent) => emitProposal(e)); // the Propositions app's live list, not kept either
   s.on('room-gone', () => set({ room: null, roomStatus: 'unknown' }));
   s.on('state', (st: RoomState) => {

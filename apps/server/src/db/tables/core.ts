@@ -22,7 +22,7 @@ import type { MessageData } from './message-data.js';
 
 export type { KeptChatPoll, MessageData, StoredChatPoll } from './message-data.js';
 /** What a result keeps in `data`: the event as sent, without what is read at list time. */
-export type PalmaresData = Omit<PalmaresEvent, 'at' | 'game' | 'id' | 'name' | 'hue'>;
+export type PalmaresData = Omit<PalmaresEvent, 'at' | 'game' | 'name' | 'hue'>;
 
 /** A player: found by the HMAC of his code (never the code). */
 export const accounts = pgTable('accounts', {
@@ -30,7 +30,7 @@ export const accounts = pgTable('accounts', {
   codeHmac: text('code_hmac').notNull().unique(),
   name: text('name').notNull().default(''),
   hue: integer('hue'),
-  quick: text('quick'),
+  quickReaction: text('quick'),
   rooms: jsonb('rooms').$type<SavedRoom[]>().notNull().default([]),
   gifFavorites: jsonb('gif_favorites').$type<unknown[]>().notNull().default([]),
   createdAt: at('created_at'),
@@ -220,8 +220,8 @@ export const cardDesigns = pgTable(
       .references(() => accounts.id, { onDelete: 'cascade' }),
     kind: text('kind').notNull(),
     name: text('name').notNull(),
-    edge: boolean('edge').notNull().default(true),
-    mirror: boolean('mirror').notNull().default(false),
+    bordered: boolean('edge').notNull().default(true),
+    mirrored: boolean('mirror').notNull().default(false),
     /** A set of robots' names (kind « bots »): its 10 names, in their order; null for the other kinds. */
     names: jsonb('names').$type<string[]>(),
     createdAt: at('created_at'),

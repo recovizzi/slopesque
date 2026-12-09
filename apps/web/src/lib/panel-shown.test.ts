@@ -24,7 +24,7 @@ beforeAll(() => {
 afterAll(() => vi.unstubAllGlobals());
 
 const say = (m: unknown, sender = { id: 'ext-id', tab: { id: 7 } }) => listeners.forEach(f => f(m, sender));
-const kept = (on: boolean, panel = 'p42') => ({ type: 'slp-panel', panel, kept: on });
+const kept = (on: boolean, panel = 'p42') => ({ type: 'slp-panel-state', panel, kept: on });
 
 test('hidden and shown again by its own panel; another panel’s word, a page’s or a forged one: ignored', () => {
   const stop = followPanel();
@@ -34,7 +34,7 @@ test('hidden and shown again by its own panel; another panel’s word, a page’
   say(kept(true, 'other'));
   say(kept(true), { id: 'another-extension', tab: { id: 7 } });
   say(kept(true), { id: 'ext-id' } as never); // not from a tab
-  say({ type: 'slp-panel', panel: 'p42', kept: 'yes' });
+  say({ type: 'slp-panel-state', panel: 'p42', kept: 'yes' });
   expect(panelHidden()).toBe(false);
   expect(heard).not.toHaveBeenCalled();
   say(kept(true));

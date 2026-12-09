@@ -16,26 +16,26 @@ export const EFFECT_MS: Record<EffectKind, number> = {
   screamer: 1300,
 };
 export const EFFECT_PARALLEL: Partial<Record<EffectKind, number>> = { firework: 3, confetti: 3 };
-/** An effect sent to the room's players (the « fx » channel, outside the numbered events: a missed one is not replayed). */
+/** An effect sent to the room's players (the « effect » channel, outside the numbered events: a missed one is not replayed). */
 export interface EffectView {
   id: string;
   kind: EffectKind;
   by: string;
   target: string | null;
   hue: number | null;
-  pic: { kind: 'image' | 'emoji'; src: string } | null;
+  picture: { kind: 'image' | 'emoji'; src: string } | null;
 }
 
 export const effectsIntents = {
-  'effect:play': z.object({
+  'effect:send': z.object({
     kind: z.enum(EFFECTS),
     target: uuid.nullable(), // a player's photo (hit, tomato, hammer); null: the whole screen
-    pic: z
+    picture: z
       .object({ kind: z.enum(['image', 'sticker', 'gif', 'emoji']), value: z.string().min(1).max(700_000) })
       .nullable(), // the screamer's picture; null for the others
   }),
 } as const;
 
 export interface EffectsResults {
-  'effect:play': null;
+  'effect:send': null;
 }

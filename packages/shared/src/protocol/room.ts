@@ -17,7 +17,7 @@ export interface AccountView {
   name: string;
   gifFavorites: GifRef[];
   hue: number | null;
-  quick: string | null;
+  quickReaction: string | null;
   rooms: SavedRoom[];
 }
 export interface SavedRoom {
@@ -41,10 +41,10 @@ export interface MemberView {
 }
 
 export interface RoomState {
-  seq: number;
+  sequence: number;
   room: { key: string; name: string; createdAt: number };
   me: string;
-  hostId: string | null;
+  host: string | null;
   members: MemberView[];
   chat: ChatPage;
   stickers: StickerView[];
@@ -59,11 +59,11 @@ export interface RoomState {
 }
 
 export type RoomEvent =
-  | { type: 'message'; message: MessageView }
+  | { type: 'message-added'; message: MessageView }
   | { type: 'message-removed'; id: number }
   | { type: 'reactions'; id: number; reactions: Record<string, string[]> }
   | { type: 'member'; member: MemberView }
-  | { type: 'host'; hostId: string | null }
+  | { type: 'host'; host: string | null }
   | { type: 'message-updated'; message: MessageView }
   /** A message edited by its author (openspec: add-message-edit): the message in its place (same id), and its new quote,
    *  for every reply that quotes it (`reply.id`). */
@@ -85,7 +85,7 @@ export const ACTIVITY_NAMES = {
 } as const;
 /** A card game chosen, with its number of players: one of its seats (its catalogue's), or null (the table's, unchanged). */
 const cardsVariant = <K extends string, P extends readonly [number, ...number[]]>(g: { key: K; players: P }) =>
-  z.object({ activity: z.literal('cards'), cardGame: z.literal(g.key), players: literals(g.players).nullable() });
+  z.object({ activity: z.literal('cards'), cardGame: z.literal(g.key), playerCount: literals(g.players).nullable() });
 /** An activity and its format (/activity, the host's choice; the activity played, kept in the room's rules): one
  *  variant per activity, each with exactly its own fields (openspec: update-protocol-v2, decision 9). The Demi-disque's
  *  mode (null: the one it has); the card game, always one, with its number of players (null: the table's; every game
@@ -105,8 +105,8 @@ export type ActivityChoice = z.infer<typeof activityChoice>;
 same<ActivityChoice['activity'], keyof typeof ACTIVITY_NAMES>(true); // one variant per activity of the catalogue
 same<Extract<ActivityChoice, { activity: 'cards' }>['cardGame'], CardGameKey>(true); // one variant per card game
 /** The cards with this game, at this number of players (one of its seats; null: the table's, unchanged). */
-export const cardsChoice = (game: CardGameKey, players: number | null = null) =>
-  ({ activity: 'cards', cardGame: game, players }) as ActivityChoice;
+export const cardsChoice = (game: CardGameKey, playerCount: number | null = null) =>
+  ({ activity: 'cards', cardGame: game, playerCount }) as ActivityChoice;
 /** The card game an activity plays: the cards' own; another activity: the first game, the Trou du cul. */
 export const cardGameOf = (a: ActivityChoice): CardGameKey => (a.activity === 'cards' ? a.cardGame : CARD_GAME_KEYS[0]);
 
@@ -119,7 +119,7 @@ export interface PlayedFormats {
 /** A choice as it would be played: the table's number of players for a card game chosen without one, the Demi-disque's
  *  mode for one chosen without. */
 export function resolveChoice(c: ActivityChoice, table: PlayedFormats): ActivityChoice {
-  if (c.activity === 'cards' && c.players === null) return cardsChoice(c.cardGame, table.seats[c.cardGame]);
+  if (c.activity === 'cards' && c.playerCount === null) return cardsChoice(c.cardGame, table.seats[c.cardGame]);
   if (c.activity === 'disk' && c.mode === null) return { activity: 'disk', mode: table.diskMode };
   return c;
 }
@@ -130,7 +130,7 @@ export function sameChoice(now: ActivityChoice, to: ActivityChoice, table: Playe
   if (now.activity !== to.activity) return false;
   const a = resolveChoice(to, table);
   if (a.activity === 'cards')
-    return now.activity === 'cards' && now.cardGame === a.cardGame && a.players === table.seats[a.cardGame];
+    return now.activity === 'cards' && now.cardGame === a.cardGame && a.playerCount === table.seats[a.cardGame];
   if (a.activity === 'disk') return a.mode === table.diskMode;
   return true;
 }
@@ -139,27 +139,27 @@ export function sameChoice(now: ActivityChoice, to: ActivityChoice, table: Playe
 export function choiceLabel(c: ActivityChoice) {
   if (c.activity === 'cards') {
     const name = CARD_GAME_NAMES[c.cardGame];
-    return c.players !== null && CARD_PLAYERS[c.cardGame].length > 1 ? `${name} à ${c.players}` : name;
+    return c.playerCount !== null && CARD_PLAYERS[c.cardGame].length > 1 ? `${name} à ${c.playerCount}` : name;
   }
   if (c.activity === 'disk' && c.mode) return `${ACTIVITY_NAMES.disk} · ${DISK_MODE_NAMES[c.mode]}`;
   return ACTIVITY_NAMES[c.activity];
 }
-export type SequencedEvent = RoomEvent & { seq: number };
+export type SequencedEvent = RoomEvent & { sequence: number };
 
 export const roomIntents = {
   'room:check': z.object({ key: roomKey }),
-  // after: the last message the device kept (only what follows is sent: ChatPage.since); null: none kept
+  // after: the last message the device kept (only what follows is sent: ChatPage.after); null: none kept
   'room:join': z.object({ key: roomKey, after: z.number().int().nonnegative().nullable() }),
   'room:leave': z.object({}),
-  'profile:update': z.object({
+  'profile:set': z.object({
     name: z.string().trim().max(20).optional(),
     hue: z.number().int().min(0).max(359).nullable().optional(),
-    quick: z.string().max(32).nullable().optional(),
+    quickReaction: z.string().max(32).nullable().optional(),
   }),
-  'rooms:save': z.object({
+  'account:set-rooms': z.object({
     rooms: z.array(z.object({ key: roomKey, name: z.string().max(40), pending: z.boolean() })).max(100),
   }),
-  'account:find': z.object({ code: z.string().max(64), resume: z.boolean() }), // resume: taking an account back (its wrong codes count)
+  'account:check': z.object({ code: z.string().max(64), resume: z.boolean() }), // resume: taking an account back (its wrong codes count)
   'account:renew': z.object({ code: z.string().max(64) }),
   'host:give': z.object({ to: uuid }),
   'vote:cast': z.object({ id: rowId, yes: z.boolean() }),
@@ -181,15 +181,15 @@ export interface RoomResults {
   'room:check': 'ok' | 'unknown';
   'room:join': RoomState;
   'room:leave': null;
-  'profile:update': AccountView;
-  'rooms:save': null;
-  // triesLeft: a wrong code counted (null: not counted); retryIn: the next try waits (ms; null: it doesn't)
-  'account:find': {
+  'profile:set': AccountView;
+  'account:set-rooms': null;
+  // triesLeft: a wrong code counted (null: not counted); retryMs: the next try waits (ms; null: it doesn't)
+  'account:check': {
     exists: boolean;
     retired: boolean;
     name: string | null;
     triesLeft: number | null;
-    retryIn: number | null;
+    retryMs: number | null;
   };
   'account:renew': null;
   'host:give': null;

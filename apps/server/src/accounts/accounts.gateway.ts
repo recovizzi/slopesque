@@ -21,9 +21,9 @@ export class AccountsGateway {
     private readonly roomDecks: RoomDecks,
   ) {}
 
-  @SubscribeMessage('profile:update')
+  @SubscribeMessage('profile:set')
   profile(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('profile:update', b, async v => {
+    return this.intents.run('profile:set', b, async v => {
       const a = await this.accounts.updateProfile(this.intents.me(s).id, v);
       if (v.hue != null) await this.members.setHue(a.id, v.hue); // my colour in every room
       s.data.account = a;
@@ -32,9 +32,9 @@ export class AccountsGateway {
     });
   }
 
-  @SubscribeMessage('rooms:save')
+  @SubscribeMessage('account:set-rooms')
   saveRooms(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('rooms:save', b, async v => {
+    return this.intents.run('account:set-rooms', b, async v => {
       const me = this.intents.me(s).id,
         before = (await this.accounts.get(me))?.rooms ?? [];
       await this.accounts.saveRooms(me, v.rooms);
@@ -48,9 +48,9 @@ export class AccountsGateway {
     });
   }
 
-  @SubscribeMessage('account:find')
+  @SubscribeMessage('account:check')
   find(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('account:find', b, v => this.accounts.find(v.code, s.data.ip, v.resume));
+    return this.intents.run('account:check', b, v => this.accounts.find(v.code, s.data.ip, v.resume));
   }
 
   @SubscribeMessage('account:renew')

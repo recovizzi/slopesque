@@ -66,7 +66,7 @@ test('the preview shows the alignments, and its links go through the chat’s me
     members: [],
     emoji: [],
     scope: '',
-    chat: { messages: [], hasMore: false, start: 'begin', since: null },
+    chat: { messages: [], more: false, start: 'begin', after: null },
   };
   useStore.setState({ account: account({ id: 'lea', name: 'Léa' }), room: roomState(room) });
   const open = vi.spyOn(window, 'open').mockImplementation(() => null);

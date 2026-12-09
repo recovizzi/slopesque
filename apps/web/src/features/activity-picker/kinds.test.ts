@@ -31,9 +31,9 @@ describe('activity kinds', () => {
     expect(howText(true, true)).toBe(howText(true, false));
   });
   test("an activity alone: the table's format — the cards resume the table's game, the Demi-disque its mode", () => {
-    expect(activityAlone('cards', 'holdem')).toEqual({ activity: 'cards', cardGame: 'holdem', players: null });
-    expect(activityAlone('cards', 'tdc')).toEqual({ activity: 'cards', cardGame: 'tdc', players: null }); // never played
-    expect(activityAlone('cards', 'tarot')).toEqual({ activity: 'cards', cardGame: 'tarot', players: null });
+    expect(activityAlone('cards', 'holdem')).toEqual({ activity: 'cards', cardGame: 'holdem', playerCount: null });
+    expect(activityAlone('cards', 'tdc')).toEqual({ activity: 'cards', cardGame: 'tdc', playerCount: null }); // never played
+    expect(activityAlone('cards', 'tarot')).toEqual({ activity: 'cards', cardGame: 'tarot', playerCount: null });
     expect(activityAlone('disk', 'holdem')).toEqual({ activity: 'disk', mode: null });
     expect(activityAlone('wheel', 'holdem')).toEqual({ activity: 'wheel' });
   });

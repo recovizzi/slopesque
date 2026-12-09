@@ -31,7 +31,7 @@ const msg = (id: number): MessageView => ({
   scope: null,
   editedAt: null,
 });
-const chat = (...messages: MessageView[]) => ({ messages, hasMore: false, start: null, since: null });
+const chat = (...messages: MessageView[]) => ({ messages, more: false, start: null, after: null });
 const KEY = 'ABCD-EFGH';
 
 beforeEach(() => {
@@ -45,7 +45,7 @@ afterEach(() => vi.useRealTimers());
 
 test('entered: the room, ok, the device on its key; only what follows the chat already held is asked for', async () => {
   useStore.setState({ room: roomState({ chat: chat(msg(1), msg(2)) }) });
-  request.mockResolvedValue({ ok: true, value: roomState({ chat: { ...chat(msg(3)), since: 2 } }) });
+  request.mockResolvedValue({ ok: true, value: roomState({ chat: { ...chat(msg(3)), after: 2 } }) });
   await join(KEY, true);
   expect(request).toHaveBeenCalledWith('room:join', { key: KEY, after: 2 });
   const { room, roomStatus, device } = useStore.getState();
@@ -98,7 +98,7 @@ test('a room that exists since: no longer pending in my list, and saved', async 
   request.mockResolvedValue({ ok: true, value: roomState() });
   await join(KEY);
   expect(useStore.getState().account!.rooms).toEqual([{ key: KEY, name: 'A', pending: false }]);
-  expect(request).toHaveBeenLastCalledWith('rooms:save', { rooms: [{ key: KEY, name: 'A', pending: false }] });
+  expect(request).toHaveBeenLastCalledWith('account:set-rooms', { rooms: [{ key: KEY, name: 'A', pending: false }] });
 });
 
 test('the chat is kept on the device a second after it changed, once', () => {
