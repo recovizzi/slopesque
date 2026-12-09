@@ -1,7 +1,7 @@
 // The host's numbers of seats in Partie (openspec: fix-seating-order): never fewer than the players seated — those
 // greyed, the reason said.
 import { describe, expect, test } from 'vitest';
-import { seatOptions, tooFewNote } from './texts';
+import { seatOptions, tooFewNote } from './seats';
 
 describe('« Joueurs »: never fewer seats than the players seated', () => {
   test.each([

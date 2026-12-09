@@ -2,8 +2,8 @@
 // take, the pills' columns, my hand's fan, the clock. The components (PlayingCard, SeatPill, Hand, TableHead…) draw
 // from it.
 import { hueColor, Table } from '@slopesque/engines';
-import { CARD_GAME_NAMES, CARD_PLAYERS } from '@slopesque/shared';
-import type { CardGameKey, CardSeatView, CardsView, IntentArgs, IntentName, MemberView } from '@slopesque/shared';
+import { CARD_PLAYERS } from '@slopesque/shared';
+import type { CardSeatView, CardsView, IntentArgs, IntentName, MemberView } from '@slopesque/shared';
 
 export type Suit = 'S' | 'H' | 'D' | 'C';
 export const SUIT_EMOJI: Record<Suit, string> = { S: '♠️', H: '♥️', D: '♦️', C: '♣️' };
@@ -163,12 +163,11 @@ export function joinWhy(s: JoinSeats, over: boolean, { round, points }: JoinWord
 /** What my seat's bar says while I wait for a seat (openspec: fix-seating-order, « Une table complète : attendre une
  *  place »), null when I don't: seated at the next deal (a robot's seat, or one added up to the game's largest size)
  *  — while no deal is on the table (`dealt` false), only a table at its largest makes me wait, until a player
- *  leaves. */
-export function waitNote(c: Pick<CardsView, 'game' | 'seats' | 'waiting'>, me: string, dealt: boolean) {
+ *  leaves. `round`: the game's round in words (« la manche », « la donne »). */
+export function waitNote(c: Pick<CardsView, 'game' | 'seats' | 'waiting'>, me: string, dealt: boolean, round: string) {
   const i = c.waiting.indexOf(me);
   if (i < 0) return null;
   const max = Math.max(...CARD_PLAYERS[c.game]),
-    round = c.game === 'tdc' ? 'la manche' : 'la donne',
     room = c.seats.filter(s => !s.player).length + max - c.seats.length;
   const full = `Tu attends une place : la table est complète (${max} places au plus) ; tu t'assiéras`;
   if (!dealt) return `${full} dès qu'un joueur la quitte.`;
@@ -216,14 +215,6 @@ export const pluralS = (n: number) => (n > 1 ? 's' : '');
 export const plural = (n: number, word: string) => `${n} ${word}${pluralS(n)}`;
 /** An amount: « 1 000 ». */
 export const fmt = (n: number) => n.toLocaleString('fr-FR');
-
-/** Before the first deal: the game and its number of seats, from the host's settings. */
-export function preDealTitle(game: CardGameKey, settings: CardsView['settings']) {
-  if (game === 'tarot') return `${CARD_GAME_NAMES.tarot} à ${settings.tarot}`;
-  if (game === 'holdem') return `${CARD_GAME_NAMES.holdem} à ${settings.holdem ?? 2}`;
-  if (game === 'coinche') return `${CARD_GAME_NAMES.coinche}, 2 contre 2`;
-  return `${CARD_GAME_NAMES.tdc} à ${settings.tdc}`;
-}
 
 /** A step of a game's results (ResultSteps): its name and its value, in words — never a formula. */
 export interface Step {

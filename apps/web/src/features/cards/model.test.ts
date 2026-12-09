@@ -1,6 +1,7 @@
 // The card table's pure logic: who plays a seat, the pills' columns, my hand's fan, the clock.
 import { describe, expect, test } from 'vitest';
 import type { CardSeatView, CardsView, MemberView } from '@slopesque/shared';
+import { cardGame } from './games';
 import {
   fanOf,
   handAngle,
@@ -12,7 +13,6 @@ import {
   plural,
   pluralS,
   waitNote,
-  preDealTitle,
   ROBOT_COLOR,
   seatCols,
   seatsAround,
@@ -196,7 +196,9 @@ describe('my wait for a seat (fix-seating-order, « Une table complète : attend
       false,
       "Tu attends une place : la table est complète (4 places au plus) ; tu t'assiéras dès qu'un joueur la quitte.",
     ],
-  ] as const)('%s', (_, c, dealt, want) => expect(waitNote({ ...c, waiting: [...c.waiting] }, 'me', dealt)).toBe(want));
+  ] as const)('%s', (_, c, dealt, want) =>
+    expect(waitNote({ ...c, waiting: [...c.waiting] }, 'me', dealt, cardGame(c.game).round)).toBe(want),
+  );
 });
 
 test('seatCols: one row up to 4 pills, else two', () => {
@@ -226,18 +228,4 @@ test('plural', () => {
   expect(plural(0, 'pli')).toBe('0 pli');
   expect(`annexe${pluralS(2)}`).toBe('annexes');
   expect(pluralS(1)).toBe('');
-});
-
-test('preDealTitle: the game and its seats', () => {
-  const s: CardsView['settings'] = {
-    ...{ tdc: 5, tarot: 4, holdem: 6, coinche: 4 },
-    ...{ bots: 'moyen', dealMode: 'random', holdemRules: { stack: 1000, every: 10 }, coincheTarget: 1000 },
-    look: { trumps: null, back: null, bots: null },
-  };
-  expect(['tdc', 'tarot', 'holdem', 'coinche'].map(g => preDealTitle(g as 'tdc', s))).toEqual([
-    'Trou du cul à 5',
-    'Tarot à 4',
-    "Texas Hold'em à 6",
-    'Coinche, 2 contre 2',
-  ]);
 });

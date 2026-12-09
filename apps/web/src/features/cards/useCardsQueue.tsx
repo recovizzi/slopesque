@@ -1,8 +1,9 @@
-// The server's views of the card table, shown one after the other with their animations (cards-anim.ts) and their
-// announcements over the table: the server sends each step at once, the table plays them in turn. A game's own steps
-// live with it (holdem/holdem-step.tsx: its flights and announcements; coinche/coinche-step.tsx), lent the queue's
-// tools (queue.ts). Too far behind (a hidden tab, more than 6 waiting, reduced motion): the last view at once. The
-// cards on their way stay hidden at their place until they land (set on the drawn page, outside React).
+// The server's views of the card table, shown one after the other with their animations and their announcements over
+// the table: the server sends each step at once, the table plays them in turn, each by the step of the game it shows
+// (its entry's `steps`, game.ts), lent the queue's tools — the common flights of the cards played (cards-anim.ts), the
+// announcements, the game's own queue state. Too far behind (a hidden tab, more than 6 waiting, reduced motion): the
+// last view at once. The cards on their way stay hidden at their place until they land (set on the drawn page,
+// outside React).
 import {
   useEffect,
   useEffectEvent,
@@ -13,16 +14,14 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import type { CardsView } from '@slopesque/shared';
+import { CARD_GAMES, type CardGameKey, type CardsView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
 import { reducedMotion } from '../../lib/motion';
 import * as A from './cards-anim';
 import { onTable } from './dom';
-import { coincheSaid } from './coinche/coinche-step';
-import { turnedOver } from './holdem/model';
-import { holdemBehind, holdemStep } from './holdem/holdem-step';
-import { seatOf, type QueueTools } from './queue';
-import { CallAnnounce, ChelemAnnounce, HandfulAnnounce, TakeAnnounce } from './tarot/TarotAnnounce';
+import type { CardFlights, QueueOf, QueueStates, QueueTools } from './game';
+import { cardGame } from './games';
+import { newPlays, roundOf, seatOf } from './steps';
 
 /** A seat's name in a view (« Toi » for me), from the room's members now. */
 const nameIn = (v: CardsView, me: string) => (id: string) => {
@@ -31,15 +30,18 @@ const nameIn = (v: CardsView, me: string) => (id: string) => {
   return u === me ? 'Toi' : (u && useStore.getState().room?.members.find(m => m.id === u)?.name) || s?.bot || '?';
 };
 
+/** Every game's queue state when the stage opens on `c`. */
+const initialQueues = (c: CardsView) =>
+  Object.fromEntries(CARD_GAMES.map(({ key }) => [key, cardGame(key).steps.initial(c)])) as QueueStates;
+/** The queue states with game `k`'s replaced. */
+const put = <K extends CardGameKey>(s: QueueStates, k: K, v: QueueOf<K>): QueueStates => ({ ...s, [k]: v });
+
 export function useCardsQueue(box: RefObject<HTMLDivElement | null>, me: string) {
   const cards = useStore(s => s.room!.cards);
   const [c, setShown] = useState<CardsView>(cards),
     [showLast, setShowLast] = useState(false),
-    [announce, setAnnounce] = useState<ReactElement | null>(null);
-  // the Coinche: the deal whose count is shown (after its last trick); the Hold'em: the pots paid, the hands turned
-  const [countFor, setCountFor] = useState<number | null>(cards.coinche?.result ? cards.coinche.deal : null);
-  const [pay, setPay] = useState(false),
-    [fresh, setFresh] = useState<Set<string>>(new Set());
+    [announce, setAnnounce] = useState<ReactElement | null>(null),
+    [queues, setQueues] = useState<QueueStates>(() => initialQueues(cards));
   const shown = useRef(c),
     queue = useRef<CardsView[]>([]),
     busy = useRef(false),
@@ -64,15 +66,55 @@ export function useCardsQueue(box: RefObject<HTMLDivElement | null>, me: string)
     setTimeout(() => setAnnounce(x => (x === a ? null : x)), ms);
   };
 
+  /** A view of game `k` about to be shown: its game's queue state (the Hold'em's hands just turned over). */
+  const showing = <K extends CardGameKey>(k: K, v: CardsView) => {
+    const next = cardGame(k).steps.showing,
+      view = roundOf(v, k),
+      prev = shown.current,
+      seat = seatOf(v, me);
+    if (next && view) setQueues(s => put(s, k, next(s[k], prev, view, seat)));
+  };
   const show = (v: CardsView, last = false) => {
-    // Hold'em: the hands just turned over (they flip, once)
-    if (v.holdem && v.game === 'holdem') setFresh(turnedOver(shown.current.holdem, v.holdem, seatOf(v, me)));
+    showing(v.game, v);
     shown.current = v;
     setShown(v);
     setShowLast(last);
   };
 
-  const tools: QueueTools = {
+  /** The common flights: the cards played since `prev` fly from their seat (or my hand) to their place in `next`, then
+   *  a trick just taken is shown a moment and gathered to its winner. */
+  const fly = async <K extends CardGameKey>(
+    k: K,
+    el: HTMLElement,
+    prev: CardsView,
+    next: CardsView,
+    f: CardFlights<K>,
+  ) => {
+    const a = prev.game === k ? roundOf(prev, k) : null,
+      b = roundOf(next, k),
+      same = !!a && !!b && f.sameDeal(a, b),
+      played = a && b && same ? newPlays(a, b, f) : [],
+      gather = a && b && same && f.taken ? f.taken(a, b) : null,
+      seat = seatOf(prev, me);
+    const from = played.map(p => A.sources(el, p, p.by === seat));
+    from.forEach(x => x.forEach((_, id) => hidden.current.add(id)));
+    show(next, !!gather);
+    if (from.length) {
+      await A.painted();
+      for (const x of from) {
+        await A.flyIn(el, x);
+        x.forEach((_, id) => hidden.current.delete(id));
+      }
+    }
+    hidden.current.clear();
+    if (gather) {
+      await A.wait(700);
+      await A.gather(el, gather, gather === seat);
+      setShowLast(false);
+    }
+  };
+
+  const toolsFor = <K extends CardGameKey>(k: K): QueueTools<K> => ({
     me,
     nameIn: v => nameIn(v, me),
     said,
@@ -80,8 +122,22 @@ export function useCardsQueue(box: RefObject<HTMLDivElement | null>, me: string)
     flash,
     setAnnounce,
     show: v => show(v),
-    setPay,
+    fly: (el, prev, next, f) => fly(k, el, prev, next, f),
     hideSel,
+    update: f => setQueues(s => put(s, k, f(s[k]))),
+  });
+
+  /** From `prev` to `next`, by the step of the game `next` shows (no round of it yet: shown at once). */
+  const step = async <K extends CardGameKey>(k: K, el: HTMLElement, prev: CardsView, next: CardsView) => {
+    const view = roundOf(next, k);
+    if (view) await cardGame(k).steps.step(toolsFor(k), el, prev, next, view);
+    else show(next);
+  };
+  /** Too far behind: `v` shown at once (`was`: the view shown before), and what its game still says or sets. */
+  const behind = <K extends CardGameKey>(k: K, was: CardsView, v: CardsView) => {
+    hideSel.current.clear();
+    show(v);
+    cardGame(k).steps.behind?.(toolsFor(k), was, v);
   };
 
   // declared before the effect that calls it (React Compiler: no function used before its declaration)
@@ -93,51 +149,13 @@ export function useCardsQueue(box: RefObject<HTMLDivElement | null>, me: string)
         const el = box.current;
         if (!el || queue.current.length > 6 || document.hidden || reducedMotion()) {
           // too far behind: the last view
-          const v = queue.current.at(-1)!,
-            was = shown.current.holdem;
-          hideSel.current.clear();
-          setPay(false);
-          if (v.coinche?.result) setCountFor(v.coinche.deal);
-          show(v);
+          const v = queue.current.at(-1)!;
           queue.current = [];
-          holdemBehind(tools, was, v); // behind: the winning hand all the same
+          behind(v.game, shown.current, v);
           break;
         }
-        const next = queue.current.shift()!,
-          prev = shown.current,
-          step = A.diff(prev, next);
-        if (next.game === 'holdem' && next.holdem) {
-          await holdemStep(tools, el, prev, next);
-          continue;
-        }
-        const seat = seatOf(prev, me);
-        const from = step.played.map(p => A.sources(el, p, p.by === seat));
-        from.forEach(f => f.forEach((_, id) => hidden.current.add(id)));
-        show(next, !!step.gather);
-        if (from.length) {
-          await A.painted();
-          for (const f of from) {
-            await A.flyIn(el, f);
-            f.forEach((_, id) => hidden.current.delete(id));
-          }
-        }
-        hidden.current.clear();
-        if (step.gather) {
-          await A.wait(700);
-          await A.gather(el, step.gather, step.gather === seat);
-          setShowLast(false);
-        }
-        const name = nameIn(next, me);
-        if (step.take) await hold(said(<TakeAnnounce name={name(step.take.seat)} bid={step.take.bid} />), 2000);
-        for (const h of step.handfuls)
-          await hold(said(<HandfulAnnounce name={name(h.seat)} level={h.level} cards={h.cards} />), 2400);
-        await coincheSaid(tools, prev, next); // the coinche, the contract, the belote, the deal's end
-        if (next.coinche?.result) setCountFor(next.coinche.deal); // its last trick gathered: the count in the foreground
-        if (step.chelem) await hold(said(<ChelemAnnounce name={name(step.chelem)} />), 2000);
-        if (step.call) {
-          const mine = step.call.taker !== seat && !!next.tarot?.hands[seat]?.some(x => x.id === step.call!.card.id);
-          await hold(said(<CallAnnounce name={name(step.call.taker)} card={step.call.card} mine={mine} />), 2800);
-        }
+        const next = queue.current.shift()!;
+        await step(next.game, el, shown.current, next);
       }
     } finally {
       busy.current = false;
@@ -159,5 +177,5 @@ export function useCardsQueue(box: RefObject<HTMLDivElement | null>, me: string)
       box.current?.querySelector<HTMLElement>(onTable(id))?.style.setProperty('visibility', 'hidden');
   });
 
-  return { c, showLast, announce, countFor, pay, fresh };
+  return { c, showLast, announce, queues };
 }

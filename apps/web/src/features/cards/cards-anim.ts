@@ -1,69 +1,13 @@
-// The card table's animations: the server sends each step at once, the table shows them one after the other — a card
-// flies from its seat (or my hand) to the pile, a Tarot trick stays a moment then goes to its winner, the take and the
-// called card are announced. Too far behind (a hidden tab), it jumps to the last view. Imperative (outside React): a
-// flight is a copy of the card already drawn (its nodes cloned), the card itself hidden at its place until it lands. A
-// flight flies in the table's own layers (`launch`), under its results.
-import type { CardsView } from '@slopesque/shared';
+// The card table's flights, for the queue of views (useCardsQueue) and the games' own steps: a card flies from its
+// seat (or my hand) to the pile, a trick stays a moment then goes to its winner. Imperative (outside React): a flight
+// is a copy of the card already drawn (its nodes cloned), the card itself hidden at its place until it lands. A flight
+// flies in the table's own layers (`launch`), under its results. What flies (the plays, the trick taken): steps.ts.
+import type { Play } from './game';
 import { GAME, inHand, onTable, PILE, PILE_CARDS, pileOf, seatAt, WON_PILE } from './dom';
 
-type Play = { by: string; cards: { id: string }[] };
 export const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 /** After a React update: two frames, the new table is in the page. */
 export const painted = () => new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => r())));
-
-/** The plays on the table (the trick taken last, then the current one), as card ids. */
-function plays(v: CardsView): Play[] {
-  if (v.game === 'tdc' && v.tdc) return [...v.tdc.lastTrick, ...v.tdc.trick];
-  if (v.game === 'tarot' && v.tarot)
-    return [...v.tarot.lastTrick, ...v.tarot.trick].map(p => ({ by: p.by, cards: [p.card] }));
-  if (v.game === 'coinche' && v.coinche)
-    return [...v.coinche.lastTrick, ...v.coinche.trick].map(p => ({ by: p.by, cards: [p.card] }));
-  return [];
-}
-const sameDeal = (a: CardsView, b: CardsView) =>
-  a.game === b.game &&
-  (a.game === 'coinche'
-    ? !!a.coinche && !!b.coinche && a.coinche.deal === b.coinche.deal && a.coinche.startedAt === b.coinche.startedAt
-    : a.game === 'tdc'
-      ? !!a.tdc && !!b.tdc && a.tdc.round === b.tdc.round && a.tdc.startedAt === b.tdc.startedAt
-      : !!a.tarot && !!b.tarot && a.tarot.deal === b.tarot.deal && a.tarot.startedAt === b.tarot.startedAt);
-
-interface Step {
-  played: Play[]; // new plays, to fly in this order
-  gather: string | null; // Tarot: the trick just taken, to show then send to this seat
-  take: { seat: string; bid: NonNullable<NonNullable<CardsView['tarot']>['bid']> } | null;
-  call: { taker: string; card: NonNullable<NonNullable<CardsView['tarot']>['called']> } | null;
-  handfuls: { seat: string; level: 1 | 2 | 3; cards: NonNullable<CardsView['tarot']>['chien'] }[]; // poignées just shown
-  chelem: string | null; // a chelem just announced
-}
-/** What happened between two views of the table (nothing when the deal changed). */
-export function diff(a: CardsView, b: CardsView): Step {
-  const none: Step = { played: [], gather: null, take: null, call: null, handfuls: [], chelem: null };
-  if (!sameDeal(a, b)) return none;
-  const seen = new Set(plays(a).flatMap(p => p.cards.map(c => c.id)));
-  const played = plays(b).filter(p => p.cards.some(c => !seen.has(c.id)));
-  if (b.game === 'coinche' && a.coinche && b.coinche) {
-    // the Coinche: its trick too, shown then sent to its winner
-    const x = a.coinche,
-      y = b.coinche,
-      closed = !y.trick.length && y.lastTrick.length > 0 && y.lastTrick[0]!.card.id !== x.lastTrick[0]?.card.id;
-    return { ...none, played, gather: closed ? y.lastWinner : null };
-  }
-  if (b.game !== 'tarot' || !a.tarot || !b.tarot) return { ...none, played };
-  const ta = a.tarot,
-    tb = b.tarot;
-  const closed = !tb.trick.length && tb.lastTrick.length > 0 && tb.lastTrick[0]!.card.id !== ta.lastTrick[0]?.card.id;
-  return {
-    played,
-    gather: closed ? tb.lastWinner : null,
-    take: !ta.taker && tb.taker && tb.bid ? { seat: tb.taker, bid: tb.bid } : null,
-    call: !ta.called && tb.called && tb.taker ? { taker: tb.taker, card: tb.called } : null,
-    handfuls: Object.entries(tb.handfuls ?? {})
-      .filter(([seat]) => !ta.handfuls?.[seat])
-      .map(([seat, h]) => ({ seat, level: h.level, cards: h.cards })),
-    chelem: !ta.chelem && tb.chelem ? tb.chelem : null,
-  };
-}
 
 /** A box's centre, in the window. */
 export const centre = (r: DOMRect) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });

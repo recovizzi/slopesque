@@ -4,19 +4,35 @@
 import type { CardsView, HoldemView } from '@slopesque/shared';
 import { Holdem as HE } from '@slopesque/engines';
 import { wait } from '../cards-anim';
-import { seatOf, type QueueTools } from '../queue';
+import type { GameSteps, QueueTools } from '../game';
+import { seatOf } from '../steps';
 import * as HA from './holdem-anim';
 import { AllinAnnounce, HandAnnounce, LevelAnnounce, OutAnnounce, WinAnnounce } from './HoldemAnnounce';
+import { turnedOver } from './model';
+
+/** What the queue keeps for the Hold'em: the pot being paid (the banks shown without it), the hands just turned over
+ *  (they flip, once). */
+export interface HoldemQueue {
+  pay: boolean;
+  fresh: ReadonlySet<string>;
+}
+declare module '../game' {
+  interface CardGameQueues {
+    holdem: HoldemQueue;
+  }
+}
+type Q = QueueTools<'holdem'>;
+const paying = (pay: boolean) => (s: HoldemQueue) => ({ ...s, pay });
 
 /** The hand's end: one pot's winner, his cards and the board, its name (`g`: the game in the view `v`). */
-const handSaid = (q: QueueTools, v: CardsView, g: HoldemView, award: HE.Award) => {
+const handSaid = (q: Q, v: CardsView, g: HoldemView, award: HE.Award) => {
   return q.said(
     <HandAnnounce g={g} award={award} name={q.nameIn(v)} me={seatOf(v, q.me)} pots={g.result!.awards.length} />,
   );
 };
 
 /** The step from `prev` to `next`: its flights, then what is announced. */
-export async function holdemStep(q: QueueTools, el: HTMLElement, prev: CardsView, next: CardsView) {
+async function holdemStep(q: Q, el: HTMLElement, prev: CardsView, next: CardsView) {
   const a = prev.game === 'holdem' ? prev.holdem : null,
     b = next.holdem!,
     seat = seatOf(next, q.me),
@@ -29,9 +45,9 @@ export async function holdemStep(q: QueueTools, el: HTMLElement, prev: CardsView
     }
     q.setAnnounce(null);
   };
-  const p = HA.plan(el, { a, b, me: seat, payDone: () => q.setPay(false), reveal });
+  const p = HA.plan(el, { a, b, me: seat, payDone: () => q.update(paying(false)), reveal });
   q.hideSel.current = new Set(p?.hide ?? []);
-  q.setPay(!!p && !!a && a.hand === b.hand && a.street !== 'showdown' && b.street === 'showdown' && !!b.result);
+  q.update(paying(!!p && !!a && a.hand === b.hand && a.street !== 'showdown' && b.street === 'showdown' && !!b.result));
   q.show(next);
   const same = !!a && a.startedAt === b.startedAt;
   if (same)
@@ -47,7 +63,7 @@ export async function holdemStep(q: QueueTools, el: HTMLElement, prev: CardsView
       });
     });
   q.hideSel.current.clear();
-  q.setPay(false);
+  q.update(paying(false));
   if (!same) return;
   for (const s of b.out.filter(x => !a!.out.includes(x)))
     await q.hold(q.said(<OutAnnounce name={name(s)} place={b.places[s] ?? 0} me={s === seat} />), 2000);
@@ -58,9 +74,19 @@ export async function holdemStep(q: QueueTools, el: HTMLElement, prev: CardsView
 }
 
 /** Too far behind, the last view shown at once (`was`: the hand shown before): a hand just ended is still said. */
-export function holdemBehind(q: QueueTools, was: CardsView['holdem'], v: CardsView) {
+function holdemBehind(q: Q, was: CardsView['holdem'], v: CardsView) {
   const h = v.holdem;
   if (h?.street !== 'showdown' || !h.result) return;
   if (was && was.startedAt === h.startedAt && was.hand === h.hand && was.street === 'showdown') return;
   q.flash(handSaid(q, v, h, h.result.awards[0]!), HA.T.read);
 }
+
+export const HOLDEM_STEPS: GameSteps<'holdem'> = {
+  initial: () => ({ pay: false, fresh: new Set() }),
+  showing: (s, prev, next, seat) => ({ ...s, fresh: turnedOver(prev.holdem, next, seat) }),
+  step: (q, el, prev, next) => holdemStep(q, el, prev, next),
+  behind(q, was, v) {
+    q.update(paying(false));
+    holdemBehind(q, was.holdem, v); // behind: the winning hand all the same
+  },
+};
