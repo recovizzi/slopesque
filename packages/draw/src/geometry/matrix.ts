@@ -62,7 +62,10 @@ export function layerMatrix(t: Transform): Matrix {
 export const toCanvas = (t: Transform, p: Pt): Pt => applyMatrix(layerMatrix(t), p);
 export const toLocal = (t: Transform, p: Pt): Pt => applyMatrix(invertMatrix(layerMatrix(t)), p);
 
-/** An angle in degrees brought into [0, 360). */
+/**
+ * An angle in degrees brought into [0, 360), exactly as computed. Not `mod360` (anim/rotation.ts), which snaps a hair
+ * below 360 to 0 for the travel of an evolution: a pose read off a matrix keeps its angle to the last bit.
+ */
 export const normaliseAngle = (deg: number) => ((deg % 360) + 360) % 360;
 
 /** How much the layer scales lengths (the mean of its two axes): a brush size on the canvas is size / scale inside. */

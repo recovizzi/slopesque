@@ -132,10 +132,7 @@ export function rasterBox(layers: readonly Layer[], measure: TextMeasure = estim
       return b && { x: b.x - pad, y: b.y - pad, w: b.w + 2 * pad, h: b.h + 2 * pad };
     }),
   );
-  if (!r) return null;
-  const x = Math.floor(r.x);
-  const y = Math.floor(r.y);
-  return { x, y, w: Math.max(1, Math.ceil(r.x + r.w) - x), h: Math.max(1, Math.ceil(r.y + r.h) - y) };
+  return r && pixelBox(r);
 }
 
 /** The plan of mixing (or, with `op`, combining) the chosen layers (see the head comment). */

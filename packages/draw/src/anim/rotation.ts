@@ -8,7 +8,7 @@
 import { MAX_TURNS } from '../schema/motion.js';
 import type { Motion, MotionKey, Spin } from '../types.js';
 
-/** An angle in [0, 360) (a hair below 360 snapped to 0: float noise is not a turn). */
+/** An angle in [0, 360) (a hair below 360 snapped to 0: float noise is not a turn; `normaliseAngle` keeps it). */
 export function mod360(x: number): number {
   const r = ((x % 360) + 360) % 360;
   return r > 360 - 1e-9 ? 0 : r;
