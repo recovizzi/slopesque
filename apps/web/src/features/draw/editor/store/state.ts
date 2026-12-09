@@ -77,6 +77,10 @@ export interface ApplyOptions extends FunnelOptions {
   select?: readonly Id[];
   /** The kind of layer the operation adds (said by the limit's message). */
   adding?: LayerKind;
+  /** The blobs the result brings (its new assets' pictures), kept in the same `set` as its step. */
+  blobs?: DrawBlobs;
+  /** Weighed first: past the profile's `limits.projectBytes`, refused (its notice `bytes`). */
+  budget?: boolean;
 }
 
 /** An ink stroke chosen inside its layer (the brush's « Traits »: moved, recoloured, deleted on its own). */
@@ -166,10 +170,10 @@ export interface EditorActions {
   setTool(tool: ToolId): void;
   setOptions(tool: ToolId, patch: object): void;
   select(ids: readonly Id[]): void;
-  addBlobs(blobs: DrawBlobs): void;
   /** The present replaced without a step of its own — what follows a step and belongs to it (a cell flattened, an
-   *  animation of one frame made still: anim/upkeep.ts); its undo is the step's. A whole document. */
-  settle(doc: DrawDocument): void;
+   *  animation of one frame made still: anim/upkeep.ts); its undo is the step's. A whole document, with the blobs it
+   *  brings. */
+  settle(doc: DrawDocument, blobs?: DrawBlobs): void;
   set(
     patch: Partial<
       Pick<

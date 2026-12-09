@@ -4,7 +4,6 @@
 // picture: `still`, the caller imports the first picture). A still canvas larger than an animation's side refuses
 // the animation (its notice) and takes the first picture too.
 import type { EditorStore } from '../store/state';
-import { withinBudget } from '../import/budget';
 import { animatedSource, placeAnimation, readAnimation } from './animated';
 import type { FrameDecoder } from './decode';
 import { admit, askInEditor } from './reduction';
@@ -29,8 +28,6 @@ export async function importAnimation(store: EditorStore, file: Blob, decoder?: 
     return placed.refusal.kind === 'layers' ? 'full' : 'still';
   }
   const blobs = new Map([[src.asset.id, file]]);
-  if (!withinBudget(store, placed.doc, blobs)) return 'full'; // 40 MB: its notice, before the layer enters
-  s.addBlobs(blobs);
-  s.apply(placed, { select: [placed.id], adding: 'frames' });
-  return 'added';
+  // past 40 MB: its notice, nothing enters
+  return s.apply(placed, { select: [placed.id], adding: 'frames', blobs, budget: true }) ? 'added' : 'full';
 }

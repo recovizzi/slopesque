@@ -791,12 +791,15 @@ que l'aide liste, chacune avec ses liaisons ; `bindFor` en tire la commande). L'
 `RulesModal` de `design/game/`. L'habillage (`overlay/` : barres, colonne, couleurs, effets, aide) et les calques
 (`layers/`) lisent le même store.
 
-**Les imports** (`editor/import/`) passent tous par `put` (`imports.ts`) ou son équivalent, qui demande à
-`withinBudget` (`budget.ts`) si le projet resterait sous `limits.projectBytes` du profil (40 Mo pour l'application) :
-la mesure est `projectBytes` du modèle (`packages/draw/src/weight.ts`, le JSON du document et les blobs qu'il
-référence), la même que celle de l'enregistrement (`storage/store.ts`) ; au-delà, la limite s'affiche (`Refusal`
-`bytes`, « Ce projet dépasse 40 Mo. ») et rien n'entre. Le mixage et la pixellisation (`layers/mix.ts`) et l'import
-animé la posent aussi. Un SVG assaini (`svg-purify.ts` : seules des images `data:` PNG, JPEG, WebP ou GIF en base64 passent
+**Les imports** (`editor/import/`) passent tous par l'`apply` du store avec leurs blobs et `budget` : les blobs
+entrent dans le même `set` que le pas, et le projet est d'abord pesé contre `limits.projectBytes` du profil (40 Mo
+pour l'application) : la mesure est `projectBytes` du modèle (`packages/draw/src/weight.ts`, le JSON du document et
+les blobs qu'il référence), la même que celle de l'enregistrement (`storage/store.ts`) ; au-delà, la limite s'affiche
+(`Refusal` `bytes`, « Ce projet dépasse 40 Mo. ») et rien n'entre. Un résultat fait en asynchrone (le mixage et la
+pixellisation, `layers/mix.ts` ; la cuisson, `levels/bake.ts`) passe par `commitAsync` (`store/commit-async.ts`) :
+appliqué seulement si la vue d'où il vient est encore celle du store, avec ses blobs, pesé de même. Ce qui suit un
+changement du document (l'image courante et les clés de la frise, le trait choisi : `store/follow.ts`) se calcule
+dans le même `set` que lui (`apply`, `settle`, Annuler, Rétablir), jamais par un abonnement qui répare après coup. Un SVG assaini (`svg-purify.ts` : seules des images `data:` PNG, JPEG, WebP ou GIF en base64 passent
 dans un lien) est lu en chemins, textes (`svg-text.ts`, police par `fonts/match.ts`) et images (`svg-image.ts`,
 gardées par `svg-images.ts`) ; `place-svg.ts` les met en calques : images, vecteur, textes, du bas vers le haut.
 

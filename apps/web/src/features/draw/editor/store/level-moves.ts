@@ -1,9 +1,11 @@
 // The editor going from level to level (openspec add-draw-motion, design.md § 10, § 11): entering a composition (its
 // frame the one it shows at its parent's, no layer chosen), leaving it for its parent (`fitParentTimeline`: a parent
 // still or of one frame takes the composition's delays, one step done at the parent's level), and an undo or a redo
-// taking the editor to its step's level (entering and leaving are not steps). The level left keeps its frame, strip,
-// scope and chosen layers (store/levels.ts, `LevelMemory`) for when the editor comes back.
+// taking the editor to its step's level (entering and leaving are not steps; within a level, the strip and the chosen
+// stroke follow in the same `set`: store/follow.ts). The level left keeps its frame, strip, scope and chosen layers
+// (store/levels.ts, `LevelMemory`) for when the editor comes back.
 import { fitParentTimeline, levelView, push, sameLevel, type HistoryMove, type LevelPath } from '@slopesque/draw';
+import { followed } from './follow';
 import { levelDoc, openPatch, presentIn, rootDoc } from './levels';
 import type { EditorStore } from './state';
 
@@ -14,9 +16,9 @@ export function goToStep(store: EditorStore, move: HistoryMove) {
   if (history === s.history) return;
   if (sameLevel(level, s.level)) {
     const selection = presentIn(levelDoc({ history, level }), s.selection);
-    return store.setState({ history, selection, reapply: null });
+    return store.setState(followed(s, { history, selection, reapply: null }));
   }
-  store.setState({ history, ...openPatch({ ...s, history }, level, 'back') });
+  store.setState(followed(s, { history, ...openPatch({ ...s, history }, level, 'back') }));
 }
 
 /** Up one level (see `EditorActions.leaveLevel`). */

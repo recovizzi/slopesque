@@ -28,7 +28,7 @@ import {
 import { pictureAsset } from '../assets';
 import type { RenderedPicture } from '../engine/types';
 import { measureText } from '../fonts/measure';
-import { withinBudget } from '../import/budget';
+import { commitAsync } from '../store/commit-async';
 import { levelDoc, rootDoc } from '../store/levels';
 import { askEditor } from '../store/ask';
 import type { EditorStore } from '../store/state';
@@ -97,10 +97,7 @@ async function run(store: EditorStore, make: (view: DrawDocument) => Bake | null
     const blobs: DrawBlobs = new Map(made.flatMap(m => [...m.blobs]));
     const pictures = made.map(m => m.asset);
     const r = bake.apply(pictures);
-    if (r.doc === from || !withinBudget(store, r.doc, blobs, 'level')) return false;
-    const now = store.getState();
-    now.addBlobs(blobs);
-    return now.apply(r.doc, { on: 'level', select: r.id ? [r.id] : [] });
+    return commitAsync(store, from, r.doc, { on: 'level', select: r.id ? [r.id] : [], blobs });
   } catch {
     return false; // a picture that could not be made: nothing changes
   } finally {

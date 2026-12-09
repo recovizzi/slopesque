@@ -96,8 +96,8 @@ describe('the editor store', () => {
     const asset = { mime: 'image/webp' as const, w: 10, h: 10, bytes: 10 };
     const withAsset = { ...blank(), assets: { [id]: asset } };
     const doc = plus(withAsset, makeImage(withAsset, { asset: id, w: 10, h: 10 }, { x: 5, y: 5 }));
-    const store = storeOf(doc);
-    store.getState().addBlobs(new Map([[id, new Blob(['x'])]]));
+    const blobs = new Map([[id, new Blob(['x'])]]);
+    const store = createEditorStore({ profile: FULL_PROFILE, document: doc, blobs, tool: 'select', renderer: null });
     expect(store.getState().apply(removeLayers(doc, [doc.layers[0].id]))).toBe(true);
     const present = store.getState().history.present.doc;
     expect(present.assets).toEqual({});

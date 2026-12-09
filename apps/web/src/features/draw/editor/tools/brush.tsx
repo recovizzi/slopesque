@@ -26,7 +26,15 @@ import { IconButton } from '../../../../design';
 import { stampOnFrames } from '../anim/paint';
 import { useEditor, useEditorStore } from '../store/context';
 import { colourPicker, type ColourPick } from './eyedropper';
-import { attachInkStrokes, chosenStroke, deleteChosenStroke, STROKE_REACH, strokeAt, strokeMarks } from './ink-pick';
+import {
+  attachInkStrokes,
+  chosenStroke,
+  deleteChosenStroke,
+  setPicking,
+  STROKE_REACH,
+  strokeAt,
+  strokeMarks,
+} from './ink-pick';
 import { OptionSlider, OptionsMore, type OptionsProps } from './option-parts';
 import { useToolOptions } from './options';
 import { defineTool, type PointerTool, type ToolContext, type ToolDef } from './types';
@@ -206,7 +214,7 @@ function BrushOptionsBar({ compact }: OptionsProps): ReactNode {
         label="Traits : choisir, déplacer"
         tip
         pressed={o.pick}
-        onClick={() => set({ pick: !o.pick })}
+        onClick={() => setPicking(store, brushTool, !o.pick)}
       />
       {o.pick && chosen && (
         <IconButton

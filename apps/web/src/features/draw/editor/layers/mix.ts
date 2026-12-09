@@ -5,8 +5,8 @@
 // at most the profile's), and placed exactly on that box; a pixelised layer is rendered straight then given back its
 // angle around its centre (`applyPixelise`). The document may change while a picture renders or paper.js loads:
 // the result is then dropped (it was made from another document), and so is one that would make the project
-// weigh more than its profile allows (import/budget.ts: its notice). One mix at a time per editor. What varies in time
-// is baked (levels/bake.ts: a confirmation first).
+// weigh more than its profile allows (store/commit-async.ts: its notice). One mix at a time per editor. What varies
+// in time is baked (levels/bake.ts: a confirmation first).
 import {
   applyBoolean,
   applyPixelise,
@@ -25,8 +25,8 @@ import {
 } from '@slopesque/draw';
 import { pictureAsset } from '../assets';
 import { measureText } from '../fonts/measure';
-import { withinBudget } from '../import/budget';
 import { combine } from '../geometry/boolean';
+import { commitAsync } from '../store/commit-async';
 import type { EditorStore } from '../store/state';
 import type { DrawBlobs } from '../types';
 import { frameDoc, levelDoc } from '../store/levels';
@@ -47,13 +47,8 @@ async function render(
 }
 
 /** The result applied when the document is still the one it was made from; true when applied. */
-function settle(store: EditorStore, from: DrawDocument, doc: DrawDocument, id: Id | null, blobs?: DrawBlobs) {
-  const s = store.getState();
-  if (frameDoc(s) !== from || doc === from) return false;
-  if (!withinBudget(store, doc, blobs)) return false; // past 40 MB: its notice, the project unchanged
-  if (blobs) s.addBlobs(blobs);
-  return s.apply(doc, { select: id ? [id] : [] });
-}
+const settle = (store: EditorStore, from: DrawDocument, doc: DrawDocument, id: Id | null, blobs?: DrawBlobs) =>
+  commitAsync(store, from, doc, { select: id ? [id] : [], blobs });
 
 async function once(store: EditorStore, work: () => Promise<boolean>): Promise<boolean> {
   if (busy.has(store)) return false;
