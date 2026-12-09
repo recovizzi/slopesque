@@ -77,7 +77,7 @@ interface TarotSeatProps extends Seated, SeatLate {
 /** Another player's pill: drawn again only when something of his changes. */
 const TarotSeat = memo(function TarotSeat(props: TarotSeatProps) {
   const { id, turn, viewed, won, cards, showTricks, taker, partner, bid, handful, handfulCards, chelem } = props;
-  const { lateSecs, lateVote, onKick, name, color, hue, bot, photo } = props;
+  const { lateSecs, lateVote, onKick, name, color, hue, bot, photo, user } = props;
   const sub = (taker || partner || bid || handful || chelem || won > 0) && (
     <>
       {taker ? (
@@ -107,9 +107,10 @@ const TarotSeat = memo(function TarotSeat(props: TarotSeatProps) {
   );
   return (
     <SeatPill
-      p={{ name, color, hue, bot, photo }}
+      p={{ name, color, hue, bot, photo, user }}
       className={cls(turn && 'is-turn', viewed && 'is-viewed')}
       data-seat={id}
+      data-fx-seat={user ?? undefined}
       data-won={won && showTricks ? id : undefined}
       sub={sub}
       side={

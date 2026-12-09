@@ -4,7 +4,7 @@
 // `--card-w` and `--card-h` on it or an ancestor), seats.css.
 export { ArtImage } from './ArtImage';
 export { BackFace, CardBack, PlayingCard, RuleCards } from './PlayingCard';
-export { TrumpArtContext, TrumpCard } from './TrumpCard';
+export { TrumpCard } from './TrumpCard';
 export { CORNER_BOX, CORNER_TEXT, INSET, TRUMP_EMOJI, trumpColors, trumpLabel } from './trumps';
 export { ROBOT_COLOR, type Seated } from '../model';
 export { SeatPill } from '../SeatPill';

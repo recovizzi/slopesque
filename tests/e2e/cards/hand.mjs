@@ -1,4 +1,5 @@
 // A card of my hand to click, at a point it shows (cards.mjs, cards/tarot-take.mjs).
+import { until } from '../wait.mjs';
 
 /** A card of my hand I can click (the first of `cards` that shows a point), and that point in its box — the fan turns
  *  the cards and each one covers most of the one before it: a fixed point of a card's box (its left edge) may fall on
@@ -30,4 +31,18 @@ export async function clickCard(page, cards) {
     .click({ timeout: 1500, position: at.position })
     .then(() => true)
     .catch(() => false);
+}
+
+/** The table as it is drawn now: a text that differs as soon as anything on it moved (a card, a seat, a button). */
+export const tableView = frame => frame.evaluate(() => document.querySelector('.cards-game')?.outerHTML ?? '');
+
+/** Plays a table's rounds: `move(k)` once per round, at most `max` rounds, until `done()` holds (checked before each
+ *  round); a `move` returning false gives up. After each move it waits for the table to change (`frame`, up to 3 s of
+ *  running time: the table may have nothing to show before a robot plays), instead of a fixed pause. */
+export async function playUntil(frame, done, move, max) {
+  for (let k = 0; k < max && !(await done()); k++) {
+    const before = await tableView(frame);
+    if ((await move(k)) === false) return;
+    await until(async () => (await tableView(frame)) !== before, 3000);
+  }
 }

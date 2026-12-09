@@ -5,7 +5,7 @@ import { needed, type Vote } from '@slopesque/engines';
 import type { MemberView } from '@slopesque/shared';
 import { useClockSkew } from '../../app/hooks';
 import { request } from '../../app/net';
-import { Button, cls, cssVars, Countdown, Icon, Note, Panel, Who } from '../../design';
+import { Button, cls, Countdown, Icon, Meter, type MeterTone, Note, Panel, Who } from '../../design';
 import { say } from '../chat/actions';
 import { voteCount } from './model';
 
@@ -37,7 +37,11 @@ export function VoteCard({
   const cast = async (yes: boolean) => {
     say(await request('vote:cast', { id, yes }));
   };
-  const share = (k: number) => cssVars({ n: k / Math.max(1, v.voters.length) });
+  const share = (k: number) => k / Math.max(1, v.voters.length);
+  const segments: { value: number; tone: MeterTone }[] = [
+    { value: share(v.yesVoters.length), tone: 'ok' },
+    { value: share(v.noVoters.length), tone: 'danger' },
+  ];
   const choice = (yes: boolean) => {
     const on = mine === (yes ? 'yes' : 'no');
     return (
@@ -63,10 +67,7 @@ export function VoteCard({
           <Countdown deadline={v.deadline} skew={skew} hours={false} className="vote-left" title="Temps restant" />
         )}
       </div>
-      <div className="vote-bar" aria-hidden="true">
-        <span className="vb-yes" style={share(v.yesVoters.length)} />
-        <span className="vb-no" style={share(v.noVoters.length)} />
-      </div>
+      <Meter className="vote-bar" size="sm" segments={segments} />
       <p className="vote-count">{voteCount(v.yesVoters.length, v.noVoters.length, need, v.voters.length)}</p>
       {v.result ? (
         <p className={cls('vote-result', v.result === 'yes' ? 'ok' : 'ko')}>

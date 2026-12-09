@@ -4,22 +4,18 @@ import type { EffectView, RoomState } from '@slopesque/shared';
 import { confetti } from './confetti';
 import { firework } from './firework';
 import { reducedMotion } from '../lib/motion';
-import { FxLayer, type Who } from './layer';
+import { FxLayer, seatOf, type Who } from './layer';
 import { screamer, still } from './screamer';
 import { hammer } from './hammer';
 import { hit } from './hit';
 import { tomato } from './tomato';
 
 let layer: FxLayer | null = null;
-/** The room as it is now (read again on every frame: a player may sit elsewhere meanwhile). */
-let roomNow: () => RoomState | null = () => null;
 
-/** His place at a card table, when the game is a card game and he sits there (his photo on the table). */
+/** His place at a table, when he sits there and it shows him: the avatar of the seat marked `data-fx-seat="<his id>"`
+ *  (his photo on the table), read again on every frame. */
 function seatAvatar(user: string) {
-  const room = roomNow();
-  if (room?.activity.activity !== 'cards') return null;
-  const seat = room.cards.seats.find(s => s.player === user);
-  const el = seat ? document.querySelector<HTMLElement>(`.cg-seat[data-seat="${CSS.escape(seat.id)}"] .avatar`) : null;
+  const el = document.querySelector<HTMLElement>(`${seatOf(user)} .avatar`);
   return el && el.offsetParent !== null && el.getBoundingClientRect().width > 0 ? el : null;
 }
 
@@ -42,9 +38,8 @@ const PLAY: Record<EffectView['kind'], (layer: FxLayer, e: EffectView, who: Who 
   hammer: (layer, _, who) => who && void hammer(layer, who),
 };
 
-/** Plays an effect on the layer (`room`: where the room is now, read when the effect looks for a player's place). */
+/** Plays an effect on the layer (`room`: where the room is now). */
 export function playEffect(e: EffectView, room: () => RoomState | null) {
-  roomNow = room;
   const now = room();
   if (!now) return;
   layer ??= new FxLayer(seatAvatar);

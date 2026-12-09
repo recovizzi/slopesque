@@ -13,6 +13,8 @@ export interface Who {
   photo: string | null;
 }
 /** Where a player's photo is on the page now (his place at a card table), or null. */
+/** The selector of a player's seat at a table (its pill sets `data-fx-seat`). */
+export const seatOf = (user: string) => `[data-fx-seat="${CSS.escape(user)}"]`;
 type FindAvatar = (user: string) => HTMLElement | null;
 
 export const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
@@ -116,10 +118,9 @@ export class FxLayer {
     let x = this.width / 2,
       y = this.height / 2,
       now: HTMLElement | null = real;
-    const seatId = real?.closest('[data-seat]')?.getAttribute('data-seat');
-    const hide = seatId ? document.createElement('style') : null; // his place hidden, even drawn again: the copy takes the blows
+    const hide = seat ? document.createElement('style') : null; // his place hidden, even drawn again: the copy takes the blows
     if (hide) {
-      hide.textContent = `.cg-seat[data-seat="${CSS.escape(seatId!)}"] .avatar { visibility: hidden; }`;
+      hide.textContent = `${seatOf(w.id)} .avatar { visibility: hidden; }`;
       document.head.append(hide);
     }
     const place = () => {

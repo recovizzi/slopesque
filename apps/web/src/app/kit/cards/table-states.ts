@@ -6,8 +6,15 @@ import type { Seated, WhoOf } from '../../../features/cards/model';
 import { ROBOT_COLOR } from '../../../features/cards/model';
 import type { NextDeal } from '../../../features/cards/coinche/model';
 
-const human = (name: string, hue: number): Seated => ({ name, hue, color: hueColor(hue), bot: false, photo: null });
-const robot = (name: string): Seated => ({ name, hue: null, color: ROBOT_COLOR, bot: true, photo: null });
+const human = (name: string, hue: number): Seated => ({
+  name,
+  hue,
+  color: hueColor(hue),
+  bot: false,
+  photo: null,
+  user: null,
+});
+const robot = (name: string): Seated => ({ name, hue: null, color: ROBOT_COLOR, bot: true, photo: null, user: null });
 const SEATS: Record<string, Seated> = {
   me: human('Toi', 222),
   p1: human('Léa', 12),

@@ -46,7 +46,7 @@ describe('cards', () => {
 });
 
 describe('a seat', () => {
-  const robot = { name: 'Biscotte', color: 'var(--cg-robot)', hue: null, bot: true, photo: null };
+  const robot = { name: 'Biscotte', color: 'var(--cg-robot)', hue: null, bot: true, photo: null, user: null };
   test('a robot: its grey, its icon, no empty line under its name', () => {
     const li = html(<SeatPill p={robot} data-seat="s3" sub={false} />);
     expect(li).toMatch(/^<li class="cg-seat is-robot" style="--c:var\(--cg-robot\)" data-seat="s3">/);
@@ -79,7 +79,7 @@ describe('a seat', () => {
     expect(html(<KickButton late={null} onKick={() => {}} />)).toBe('');
   });
   test('a late seat: the red edge and « Exclure ? » under its pill, or the vote running', () => {
-    const p = { name: 'Léa', color: 'red', hue: 222, bot: false, photo: null };
+    const p = { name: 'Léa', color: 'red', hue: 222, bot: false, photo: null, user: null };
     const late = html(<SeatPill p={p} className="is-turn" lateSecs={34} lateVote={false} onKick={() => {}} />);
     expect(late).toMatch(/^<li class="cg-seat is-turn is-late"/);
     expect(late).toMatch(
@@ -221,7 +221,7 @@ describe('the table: its header, its pills, a name in the results', () => {
 });
 
 describe('the pills around the table (fix-seating-order)', () => {
-  const who = (id: string) => ({ name: id, color: 'var(--cg-robot)', hue: null, bot: true, photo: null });
+  const who = (id: string) => ({ name: id, color: 'var(--cg-robot)', hue: null, bot: true, photo: null, user: null });
   const order = (markup: string) => [...markup.matchAll(/data-seat="([^"]+)"/g)].map(m => m[1]);
   const none = () => {};
   test('the Tarot, played to the right: the seat after mine on the right, the same pills deal after deal', () => {
@@ -254,7 +254,7 @@ describe('the pills around the table (fix-seating-order)', () => {
 });
 
 describe('before the deal, the watcher’s button (fix-seating-order: my own seat each time I come back)', () => {
-  const robot = { name: 'Biscotte', color: 'var(--cg-robot)', hue: null, bot: true, photo: null };
+  const robot = { name: 'Biscotte', color: 'var(--cg-robot)', hue: null, bot: true, photo: null, user: null };
   const seat = (id: string, player: string | null, holder: string | null, freedAt: number | null) => ({
     id,
     player,

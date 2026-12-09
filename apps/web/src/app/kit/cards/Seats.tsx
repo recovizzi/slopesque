@@ -11,8 +11,15 @@ import { KickButton, SeatPill, Seats, TableBadge } from '../../../features/cards
 export const title = 'Places';
 export const order = 30;
 
-const player = (name: string, hue: number): Seated => ({ name, hue, color: hueColor(hue), bot: false, photo: null });
-const ROBOT: Seated = { name: 'Biscotte', hue: null, color: ROBOT_COLOR, bot: true, photo: null };
+const player = (name: string, hue: number): Seated => ({
+  name,
+  hue,
+  color: hueColor(hue),
+  bot: false,
+  photo: null,
+  user: null,
+});
+const ROBOT: Seated = { name: 'Biscotte', hue: null, color: ROBOT_COLOR, bot: true, photo: null, user: null };
 const none = () => undefined;
 
 const Count = ({ n }: { n: number }) => (

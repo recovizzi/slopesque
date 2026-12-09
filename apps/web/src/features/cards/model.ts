@@ -24,6 +24,8 @@ export interface Seated {
   hue: number | null;
   bot: boolean;
   photo: string | null;
+  /** The player sitting there (null: a robot plays the seat): the effects find his place by it. */
+  user: string | null;
 }
 export type WhoOf = (seat: string) => Seated;
 
@@ -40,6 +42,7 @@ export function seatWho(seats: CardSeatView[], members: ReadonlyMap<string, Memb
       color: m ? hueColor(m.hue) : ROBOT_COLOR,
       bot: !s?.player,
       photo: s?.player ? (m?.photo ?? null) : null,
+      user: s?.player ?? null,
     };
   };
 }
@@ -61,6 +64,7 @@ export function paidWho(
       color: m ? hueColor(m.hue) : ROBOT_COLOR,
       bot: false,
       photo: null,
+      user: u,
     };
   };
 }

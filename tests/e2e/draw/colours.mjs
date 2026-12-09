@@ -19,9 +19,11 @@ async function pair(app) {
   return last;
 }
 
-/** The round's pieces as one box, and the pressed tool's button box (page coordinates). */
-const boxes = frame =>
-  frame.evaluate(() => {
+/** The round's pieces as one box, and the pressed tool's button box (page coordinates). With `after` (ms): arms the
+ *  read for the next keydown instead — taken `after` ms later by the page's own clock, so a host freeze does not
+ *  stretch it — and `collect` gives it. */
+const boxes = (frame, after) =>
+  frame.evaluate(after => {
     const union = els => {
       const rs = els.map(e => e.getBoundingClientRect());
       return {
@@ -31,12 +33,19 @@ const boxes = frame =>
         b: Math.max(...rs.map(r => r.bottom)),
       };
     };
-    const column = document.querySelector('.draw-tools');
-    return {
-      mark: union([...column.querySelectorAll('.glide > i')]),
-      on: union([column.querySelector('[aria-pressed="true"]')]),
+    const read = () => {
+      const column = document.querySelector('.draw-tools');
+      return {
+        mark: union([...column.querySelectorAll('.glide > i')]),
+        on: union([column.querySelector('[aria-pressed="true"]')]),
+      };
     };
-  });
+    if (after === undefined) return read();
+    window.__boxesAfterKey = new Promise(done =>
+      addEventListener('keydown', () => setTimeout(() => done(read()), after), { once: true, capture: true }),
+    );
+  }, after);
+const collect = frame => frame.evaluate(() => window.__boxesAfterKey);
 const onTarget = ({ mark, on }) =>
   Math.abs((mark.t + mark.b) / 2 - (on.t + on.b) / 2) < 2 && Math.abs((mark.l + mark.r) / 2 - (on.l + on.r) / 2) < 2;
 
@@ -66,18 +75,17 @@ export async function colours(p) {
 
   // the accent round follows the tool: it jumps when motion is reduced, glides otherwise
   await p.page.emulateMedia({ reducedMotion: 'reduce' });
+  await boxes(f, 120);
   await p.page.keyboard.press('b');
-  await p.page.waitForTimeout(120);
-  const jumped = await boxes(f);
+  const jumped = await collect(f);
   check(onTarget(jumped), 'draw: B — under reduced motion the accent round is on the brush at once');
   await p.page.emulateMedia({ reducedMotion: 'no-preference' });
-  await p.page.waitForTimeout(200);
+  await until(() => f.evaluate(() => !matchMedia('(prefers-reduced-motion: reduce)').matches), 5000);
+  await boxes(f, 60);
   await p.page.keyboard.press('v');
-  await p.page.waitForTimeout(60);
-  const mid = await boxes(f);
+  const mid = await collect(f);
   check(!onTarget(mid), 'draw: V — with motion, the round is still on its way 60 ms after the key');
-  await p.page.waitForTimeout(900);
-  check(onTarget(await boxes(f)), 'draw: the round settles under Sélection');
+  check(await until(async () => onTarget(await boxes(f)), 5000), 'draw: the round settles under Sélection');
   await toHome(p);
 }
 

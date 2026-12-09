@@ -4,13 +4,14 @@
 // the player doesn't choose) fan out above it while it is hovered or focused, like the contracts' half-cards; the cards
 // to call at 5, the one in my hand marked « seul ». Every name for a screen reader says it all. Spec: openspec
 // refactor-architecture, card-games « Confirmer un chelem », « Montrer une poignée », « Le Roi appelé dans ma main ».
-import { useContext, useState } from 'react';
+import { useState } from 'react';
 import { Tarot as TA } from '@slopesque/engines';
 import { Button, ConfirmDialog, cssVars, Pressable } from '../../../design';
 import { ChipFace } from '../Chip';
 import type { ChipTone } from '../model';
 import { TableBadge } from '../SeatPill';
-import { TRUMP_EMOJI, TrumpArtContext, trumpLabel } from '../faces';
+import { TRUMP_EMOJI, trumpLabel } from '../faces';
+import { useTrumpArt } from '../look';
 import { callLabel, CHELEM_ASK, handfulTerms } from './announces';
 import { TarotCard } from './TarotCard';
 
@@ -65,7 +66,7 @@ const HandfulSign = () => (
 
 /** A trump of a poignée's fan: its number and its picture (the room's, else its emoji). */
 function PeekCard({ card, k }: { card: TCard; k: number }) {
-  const art = useContext(TrumpArtContext)[String(card.r)];
+  const art = useTrumpArt()[String(card.r)];
   return (
     <span className="handful-peek-card" style={cssVars({ k })}>
       <b>{trumpLabel(card.r)}</b>

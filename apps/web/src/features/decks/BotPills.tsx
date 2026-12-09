@@ -8,7 +8,14 @@ import { Marquee, cls } from '../../design';
 import { ROBOT_COLOR, SeatPill, type Seated } from '../cards/faces';
 
 /** A robot as its pill shows it. */
-export const robot = (name: string): Seated => ({ name, color: ROBOT_COLOR, hue: null, bot: true, photo: null });
+export const robot = (name: string): Seated => ({
+  name,
+  color: ROBOT_COLOR,
+  hue: null,
+  bot: true,
+  photo: null,
+  user: null,
+});
 
 /** One robot's pill: its name, or a field in its place. */
 export const BotPill = ({ name, field, className }: { name: string; field?: ReactNode; className?: string }) => (
