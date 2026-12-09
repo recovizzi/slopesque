@@ -1,25 +1,21 @@
 // The chat's lines (openspec: chat-activity, data-retention, add-message-times): from the start of what is kept (30
-// days) or a button for the older ones, then each line — a player's message, a line of the room, a vote, a poll
-// continued here, a change of social credit — a separator before the first line of each period (« Aujourd'hui »,
+// days) or a button for the older ones, then each line — a player's message, a line of the room, or a kind's own line
+// (a vote, a poll continued here…: lines.ts) — a separator before the first line of each period (« Aujourd'hui »,
 // « Hier »…), the time under the last message of a player's group (line-times.ts), and the button back to the
 // bottom. Hovering a reply's quote shows it whole; a click goes to it. My messages I may still edit have the pencil
 // (openspec: add-message-edit), one timer for the list (useEditable).
 import { Fragment, useRef, useState } from 'react';
 import { literalsOf, type MessageView } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
-import { Button, Divider, Icon, Pressable, RichText, ScrollArea } from '../../../design';
+import { Button, cls, Divider, Icon, Pressable, RichText, ScrollArea } from '../../../design';
 import { markLines, PERIOD_LABELS } from './line-times';
 import { DEFAULT_REACTIONS, THUMBS_UP, type CustomEmoji } from '../../../lib/emoji';
-import { CREDIT_LINE_CLASS, CreditCard } from '../../credit/Credit';
-import { PollCard, pollLineClass } from '../../poll/PollCard';
-import { VoteCard, voteLineClass } from '../../vote/Vote';
 import { react } from '../actions';
 import { EmojiPicker } from '../../pickers/emoji/EmojiPicker';
-import { creditOf, pollOf, voteOf } from '../../../lib/message-data';
-import { inScope, lineKind, unreadCount, unreadTitle } from '../model';
+import { inScope, unreadCount, unreadTitle } from '../model';
 import { Line } from './Line';
+import { isPlayerLine, ownLine, type LineContext } from './lines';
 import { Message } from './Message';
-import { ProposalLine } from './ProposalLine';
 import { QuotePop } from './Reply';
 import { useChatScroll } from './useChatScroll';
 import { useEditable } from './useEditable';
@@ -55,9 +51,10 @@ export function MessageList({ custom, onReply, onEdit }: MessageListProps) {
   const recent = recentUsed.length ? recentUsed : DEFAULT_REACTIONS;
   const shown = messages.filter(m => inScope(m, scope));
   const marks = markLines(
-    shown.map(m => ({ at: m.at, author: lineKind(m) === 'message' ? m.from : null })),
+    shown.map(m => ({ at: m.at, author: isPlayerLine(m) ? m.from : null })),
     today,
   );
+  const drawn: LineContext = { members, me, custom };
 
   /** To a message quoted: in the middle of the list, flashed. */
   function jump(id: number) {
@@ -70,61 +67,44 @@ export function MessageList({ custom, onReply, onEdit }: MessageListProps) {
   }
 
   function line(m: MessageView, time: boolean) {
-    switch (lineKind(m)) {
-      case 'vote':
-        return (
-          <Line key={m.id} id={m.id} className={voteLineClass(voteOf(m)!)}>
-            <VoteCard id={m.id} v={voteOf(m)!} members={members} me={me} />
-          </Line>
-        );
-      case 'poll':
-        return (
-          <Line key={m.id} id={m.id} className={pollLineClass(pollOf(m)!)}>
-            <PollCard id={m.id} cp={pollOf(m)!} members={members} me={me} />
-          </Line>
-        );
-      case 'credit':
-        return (
-          <Line key={m.id} id={m.id} className={CREDIT_LINE_CLASS}>
-            <CreditCard data={creditOf(m)!} members={members} me={me} />
-          </Line>
-        );
-      case 'proposal':
-        return <ProposalLine key={m.id} m={m} members={members} me={me} custom={custom} />;
-      case 'system':
-        return (
-          <Line key={m.id} id={m.id} className="sys">
+    if (!isPlayerLine(m)) {
+      const own = ownLine(m, drawn);
+      return (
+        <Line key={m.id} id={m.id} className={own ? cls(own.room && 'sys', own.className) : 'sys'}>
+          {own ? (
+            own.content
+          ) : (
             <span>
               <RichText text={m.text} custom={custom} links={false} literal={literalsOf(m.data)} />
             </span>
-          </Line>
-        );
-      default:
-        return (
-          <Message
-            key={m.id}
-            m={m}
-            members={members}
-            me={me}
-            custom={custom}
-            recent={recent}
-            quick={account.quickReaction || THUMBS_UP}
-            favorite={!!m.media?.gif && favorites.some(f => f.id === m.media!.gif!.id)}
-            time={time}
-            reacting={reacting?.id === m.id}
-            playing={playing === m.id}
-            onPlay={() => m.preview?.videoId && startChatVideo(m.id, m.preview.videoId, m.preview.title)}
-            onStop={() => useChatVideo.getState().close()}
-            onReact={e => void react(m.id, e)}
-            onMore={anchor => setReacting({ id: m.id, anchor })}
-            onReply={() => onReply(m)}
-            editable={editable.has(m.id)}
-            onEdit={() => onEdit(m)}
-            onJump={jump}
-            onQuote={setQuote}
-          />
-        );
+          )}
+        </Line>
+      );
     }
+    return (
+      <Message
+        key={m.id}
+        m={m}
+        members={members}
+        me={me}
+        custom={custom}
+        recent={recent}
+        quick={account.quickReaction || THUMBS_UP}
+        favorite={!!m.media?.gif && favorites.some(f => f.id === m.media!.gif!.id)}
+        time={time}
+        reacting={reacting?.id === m.id}
+        playing={playing === m.id}
+        onPlay={() => m.preview?.videoId && startChatVideo(m.id, m.preview.videoId, m.preview.title)}
+        onStop={() => useChatVideo.getState().close()}
+        onReact={e => void react(m.id, e)}
+        onMore={anchor => setReacting({ id: m.id, anchor })}
+        onReply={() => onReply(m)}
+        editable={editable.has(m.id)}
+        onEdit={() => onEdit(m)}
+        onJump={jump}
+        onQuote={setQuote}
+      />
+    );
   }
 
   return (

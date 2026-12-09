@@ -4,16 +4,14 @@
 .chat-poll {
   --poll-ok: var(--ok-text);
   --poll-missed: var(--danger);
-}
-.msg.chat-poll {
+  --chat-line-margin: var(--space-2) 0;
   list-style: none;
-  margin: var(--space-2) 0;
 }
 .chat-poll-panel {
   --panel-gap: var(--space-3);
   --panel-pad: var(--space-4) var(--space-5);
 }
-.msg.chat-poll.is-open .chat-poll-panel {
+.chat-poll.is-open .chat-poll-panel {
   --panel-line: color-mix(in srgb, var(--accent) 55%, var(--border));
 }
 .chat-poll-head {

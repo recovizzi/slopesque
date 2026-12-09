@@ -3,7 +3,7 @@
 // card in the list (title, « Texte riche · N caractères · 1 image », its first lines, the thumbnail, marked when it
 // mentions me), « Lire en entier » opening the reader (the whole document, its checkbox read only), « Modifier ·
 // encore N min » for its author within 15 minutes only, the pencil of its bar gone after 15 minutes; a table counted in the summary, its beginning in the card, its merged cells in the reader.
-import { DOC_EDIT_WINDOW, type MessageView, type RichDoc, type RoomState } from '@slopesque/shared';
+import { DOC_EDIT_WINDOW, type MessageOf, type MessageView, type RichDoc, type RoomState } from '@slopesque/shared';
 import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useStore } from '../../../app/store';
@@ -11,6 +11,7 @@ import { MessageList } from '../messages/MessageList';
 import { DocReaderHost } from '../../richtext/reader/DocReader';
 import { closeReader, useDocReader } from '../../richtext/reader/store';
 import { account, member, roomState } from '../../../testing/room';
+import './doc-line';
 
 const NOW = new Date(2026, 11, 3, 14, 35).getTime();
 const PIC = '0b7c6a1e-1111-4222-8333-944455566677';
@@ -38,25 +39,25 @@ const doc: RichDoc = {
     { type: 'media', attrs: { kind: 'image', ref: PIC, gif: null, size: 'm', align: 'left', caption: null } },
   ],
 };
-const docMsg = (id: number, from: string, ago: number): MessageView =>
-  ({
-    id,
-    from,
-    kind: 'doc',
-    text: 'Règles',
-    at: NOW - ago,
-    reply: null,
-    reactions: {},
-    scope: null,
-    editedAt: null,
-    media: null,
-    preview: null,
-    data: {
-      doc,
-      pictures: { [PIC]: { src: 'https://x/p.webp', full: null, w: 640, h: 400, animated: false } },
-      mentions: [{ id: 'hugo', at: 0, len: 5 }],
-    },
-  }) as MessageView;
+const docMsg = (id: number, from: string, ago: number): MessageOf<'doc'> => ({
+  id,
+  from,
+  kind: 'doc',
+  text: 'Règles',
+  at: NOW - ago,
+  reply: null,
+  reactions: {},
+  scope: null,
+  editedAt: null,
+  media: null,
+  preview: null,
+  data: {
+    doc,
+    pictures: { [PIC]: { src: 'https://x/p.webp', full: null, w: 640, h: 400, animated: false } },
+    mentions: [{ id: 'hugo', at: 0, len: 5 }],
+    participants: [],
+  },
+});
 
 function seed(me: string, messages: MessageView[]) {
   const room: Pick<RoomState, 'room' | 'members' | 'emoji' | 'scope' | 'chat'> = {
@@ -129,7 +130,7 @@ test('a table: counted in the summary, its beginning in the card, read whole wit
     ],
   };
   const m = docMsg(1, 'lea', 60_000);
-  seed('hugo', [{ ...m, data: { doc: table, pictures: {}, mentions: [] } }]);
+  seed('hugo', [{ ...m, data: { doc: table, pictures: {}, mentions: [], participants: [] } }]);
   const { container } = render(list());
   const card = container.querySelector('[data-msg="1"] .rt-card')!;
   expect(card.classList.contains('has-table')).toBe(true);

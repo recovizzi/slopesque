@@ -3,6 +3,7 @@
 import type { Vote } from '@slopesque/engines';
 import { z } from 'zod';
 import { GIF_FAVORITES_MAX } from '../constants.js';
+import type { TextRange } from '../emoji-rename.js';
 import { MAX_MENTIONS, SPECIAL_MENTIONS, type Mention } from '../mentions.js';
 import type { ChatPollView } from './poll.js';
 import type { DocMessageData } from './doc.js';
@@ -25,26 +26,27 @@ export interface Quote {
    *  frozen participants left out: a quote shows its mentions as text). */
   mentions: Mention[];
 }
-export interface MessageView {
+/** What every message has, whatever its kind (MessageView: with its kind and that kind's data). */
+export interface MessageBase {
   id: number;
   from: string | null; // null: the room (system)
-  // poll: a poll of the chat (data.chatPoll); removed: a picture its author took off, no text left (its
-  // `media` says what it was: « Image retirée »; openspec: add-message-edit); doc: a Texte riche document (its `data`
-  // a DocMessageData, its `text` the document's shown title; openspec: add-richtext-app)
-  kind: 'text' | 'system' | 'media' | 'vote' | 'credit' | 'poll' | 'removed' | 'doc' | 'proposal';
   text: string;
   at: number;
   reply: Quote | null;
   reactions: Record<string, string[]>;
   media: MediaView | null;
   preview: LinkPreview | null; // the first link's preview, read by the server (arrives after the message)
-  data: Record<string, unknown> | null; // a player's message: `mentions`, `participants` (mentions.ts, mentionsOf)
   scope: string | null; // a game's system line: shown only during that activity's session (RoomState.scope)
   /** When its author last edited its text (ms, the server's clock; openspec: add-message-edit); never edited: null. */
   editedAt: number | null;
 }
-/** The kinds of message the room holds. */
-export type MessageKind = MessageView['kind'];
+/** The `data` of a player's text or picture (its mentions, the participants frozen for its « @activity »: mentions.ts)
+ *  and of a line of the room (the ranges it names literally: emoji-rename.ts), each only when kept; null: none. */
+export interface TextMessageData {
+  mentions?: Mention[];
+  participants?: string[];
+  literal?: TextRange[];
+}
 /** A vote's message: its `data` is the vote (the engines' Vote), rewritten as it goes (its votes, then its result). */
 export interface VoteMessageData {
   vote: Vote;
@@ -55,15 +57,30 @@ export type CreditMessageData = { by: string; to: string; delta: number; tier: s
 export interface PollMessageData {
   chatPoll: ChatPollView;
 }
-/** What the server puts in the `data` of each kind of message that has its own (plus `preview`, `mentions`,
- *  `participants`, `literal` on a player's text: mentions.ts, emoji-rename.ts). */
+/** The `data` of each kind of message: text, a player's message; media, with a picture (or a GIF); removed, a picture
+ *  its author took off, no text left (its `media` says what it was: « Image retirée »; openspec: add-message-edit);
+ *  system, a line of the room; vote; credit, a change of social credit; poll, a poll of the chat; doc, a Texte riche
+ *  document (its `text` the document's shown title; openspec: add-richtext-app); proposal, a proposition's
+ *  publication (openspec: add-proposals-app). */
 export interface MessageDataOf {
+  text: TextMessageData | null;
+  system: TextMessageData | null;
+  media: TextMessageData | null;
   vote: VoteMessageData;
   credit: CreditMessageData;
   poll: PollMessageData;
+  removed: TextMessageData | null;
   doc: DocMessageData;
   proposal: ProposalMessageData;
 }
+/** The kinds of message the room holds. */
+export type MessageKind = keyof MessageDataOf;
+/** A message's kind and its data, that kind's (`m.kind === 'vote'` makes `m.data` a VoteMessageData). */
+export type MessageKindData = { [K in MessageKind]: { kind: K; data: MessageDataOf[K] } }[MessageKind];
+/** A message of the chat, by its kind. */
+export type MessageView = MessageBase & MessageKindData;
+/** A message of one kind. */
+export type MessageOf<K extends MessageKind> = MessageBase & { kind: K; data: MessageDataOf[K] };
 /** A picture in a message: src null once it is gone (a chat image after 7 days, a sticker removed), or `removed` by
  *  its author (a message of kind `removed`). A GIF is a link to its provider (not stored): `gif` says which. `src` is
  *  the version shown in the chat; `full` the large one, for the image viewer (openspec: update-image-formats, Deux

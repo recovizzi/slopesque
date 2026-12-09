@@ -1,6 +1,7 @@
 import type { DocMediaAttrs, MessageView, RichDoc } from '@slopesque/shared';
 import { describe, expect, test } from 'vitest';
 import { docPicture, pictureOf } from './model';
+import { message } from '../../../testing/room';
 
 describe('the picture and its files', () => {
   const msg = (p: Partial<MessageView>) => ({ id: 1, media: null, preview: null, ...p }) as MessageView;
@@ -71,11 +72,11 @@ describe('a message’s document', () => {
   const pictures = {
     [REF]: { src: 'http://s/media/a', full: 'http://s/media/a/full', w: 800, h: 600, animated: false },
   };
-  const m = { id: 1, kind: 'doc', data: { doc, pictures } } as Partial<MessageView> as MessageView;
+  const m = message({ kind: 'doc', data: { doc, pictures, mentions: [], participants: [] } });
 
   test('its n-th picture by the part `doc:n`; any other message has none', () => {
     expect(docPicture(m, 0)?.large).toBe('http://s/media/a/full');
     expect(pictureOf(m, 'doc:0')?.large).toBe('http://s/media/a/full');
-    expect(docPicture({ ...m, kind: 'media' }, 0)).toBeNull();
+    expect(docPicture({ ...m, kind: 'media' } as MessageView, 0)).toBeNull(); // a document's data on another kind
   });
 });

@@ -6,6 +6,7 @@ import type { ChatPollView, Intent, MessageView, RoomEvent } from '@slopesque/sh
 import { ChatPolls } from '../../src/activities/poll/chat-poll.service.js';
 import { PollDrafts } from '../../src/activities/poll/poll-drafts.service.js';
 import { MessageStore } from '../../src/messages/message-store.service.js';
+import { chatPollView } from '../../src/messages/poll-view.js';
 import type { StoredChatPoll } from '../../src/db/schema.js';
 import { DB } from '../../src/db/db.module.js';
 import { RoomEvents } from '../../src/rooms/room-events.js';
@@ -14,6 +15,7 @@ import { RoomRegistry } from '../../src/rooms/room-registry.js';
 import type { RoomRt } from '../../src/rooms/room-rt.js';
 import { RoomVoice } from '../../src/rooms/room-voice.service.js';
 import { playing, room } from './fixtures.js';
+import { ofKind } from '../support/messages.js';
 
 export const post = (over: Partial<Intent<'poll:post'>> = {}): Intent<'poll:post'> => ({
   kind: 'choices',
@@ -32,7 +34,7 @@ export async function setup(opts: { online?: string[]; members?: number; rows?: 
   let next = 1;
   const stored = new Map<number, StoredChatPoll>();
   /** A poll's message as MessageStore gives it (only its id is read: its view is set per player). */
-  const message = (id: number): MessageView => ({
+  const message = (id: number, cp: StoredChatPoll): MessageView => ({
     id,
     from: null,
     kind: 'poll',
@@ -40,7 +42,7 @@ export async function setup(opts: { online?: string[]; members?: number; rows?: 
     at: 0,
     reply: null,
     reactions: {},
-    data: null,
+    data: { chatPoll: chatPollView(cp, null) },
     preview: null,
     media: null,
     scope: null,
@@ -50,11 +52,11 @@ export async function setup(opts: { online?: string[]; members?: number; rows?: 
     sendPoll: vi.fn(async (_room: string, cp: StoredChatPoll) => {
       const id = next++;
       stored.set(id, structuredClone(cp));
-      return { id, message: message(id) };
+      return { id, message: message(id, cp) };
     }),
     updatePoll: vi.fn(async (id: number, cp: StoredChatPoll): Promise<MessageView | null> => {
       stored.set(id, structuredClone(cp));
-      return message(id);
+      return message(id, cp);
     }),
     send: vi.fn(async () => ({})),
   };
@@ -66,7 +68,7 @@ export async function setup(opts: { online?: string[]; members?: number; rows?: 
         type,
         view: me => {
           const e = f(me);
-          return (e as { message: MessageView }).message.data!.chatPoll as ChatPollView;
+          return ofKind((e as { message: MessageView }).message, 'poll').data.chatPoll;
         },
       });
     }),

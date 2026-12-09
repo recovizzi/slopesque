@@ -1,10 +1,9 @@
 // What the Salon bubble says (openspec add-personal-apps, « Bulles du salon et des applications », « Point rouge du
 // Salon »): the room's activity (its icon, its name in the tooltip) and why the room needs me while I'm in an app — my
 // turn at the card table, a vote of the chat waiting for me, a message mentioning me. Pure: the room's state in.
-import { cardsChoice, choiceLabel, type CardGameKey, type MessageView, type RoomState } from '@slopesque/shared';
+import { cardsChoice, choiceLabel, type CardGameKey, type MessageKindData, type RoomState } from '@slopesque/shared';
 import { ACTIVITIES } from '../../app/activities';
 import type { IconName } from '../../design';
-import { voteOf } from '../../lib/message-data';
 
 /** What of the room's state this reads (a RoomState is one). */
 export interface RoomLike {
@@ -12,7 +11,7 @@ export interface RoomLike {
   activity: RoomState['activity'];
   cards: Pick<RoomState['cards'], 'game' | 'playerCount' | 'seats'> &
     Partial<Record<CardGameKey, { turn?: string | null } | null>>;
-  chat: { messages: readonly Pick<MessageView, 'kind' | 'data'>[] };
+  chat: { messages: readonly MessageKindData[] };
 }
 
 /** The room's activity's icon (the chat's before a room is open). */
@@ -35,10 +34,9 @@ export function roomCall(room: RoomLike, mentioned: boolean): string | null {
     if (seat && view?.turn === seat) return 'à toi de jouer';
   }
   const vote = room.chat.messages.some(m => {
-    const v = voteOf(m);
-    return (
-      !!v && !v.result && v.voters.includes(room.me) && !v.yesVoters.includes(room.me) && !v.noVoters.includes(room.me)
-    );
+    if (m.kind !== 'vote') return false;
+    const v = m.data.vote;
+    return !v.result && v.voters.includes(room.me) && !v.yesVoters.includes(room.me) && !v.noVoters.includes(room.me);
   });
   if (vote) return 'un vote t’attend';
   return mentioned ? 'on te mentionne' : null;

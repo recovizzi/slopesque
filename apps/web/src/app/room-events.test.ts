@@ -1,11 +1,11 @@
 // The room's state under each event of the protocol (room-events.ts), the function alone: the room given is never
 // changed, the rest of it is the same objects.
 import { describe, expect, test } from 'vitest';
-import type { MessageView, Quote, RoomEvent } from '@slopesque/shared';
+import type { MessageBase, MessageView, Quote, RoomEvent } from '@slopesque/shared';
 import { member, roomState } from '../testing/room';
 import { applyRoomEvent, prependChatPage } from './room-events';
 
-const msg = (id: number, over: Partial<MessageView> = {}): MessageView => ({
+const msg = (id: number, over: Partial<MessageBase> = {}): MessageView => ({
   id,
   from: 'lea',
   kind: 'text',

@@ -1,15 +1,17 @@
 import { describe, expect, test } from 'vitest';
-import type { CardGameKey, MessageView, RoomState } from '@slopesque/shared';
+import type { Vote } from '@slopesque/engines';
+import type { CardGameKey, MessageKindData, RoomState } from '@slopesque/shared';
 import { activityIcon, activityLabel, roomCall, roomTip, type RoomLike } from './room-info';
+import { vote as running } from '../../testing/room';
 
-const vote = (v: object): Pick<MessageView, 'kind' | 'data'> => ({ kind: 'vote', data: { vote: v } });
+const vote = (v: Partial<Vote>): MessageKindData => ({ kind: 'vote', data: { vote: running(v) } });
 
 function room(o: {
   activity?: RoomState['activity'];
   game?: CardGameKey;
   players?: number;
   turn?: string | null;
-  messages?: Pick<MessageView, 'kind' | 'data'>[];
+  messages?: MessageKindData[];
 }): RoomLike {
   const game = o.game ?? 'tdc';
   return {

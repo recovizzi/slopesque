@@ -422,31 +422,47 @@ export interface MemberView {
     joinedAt: number;
 }
 
-export interface MessageDataOf {
-    vote: VoteMessageData;
-    credit: CreditMessageData;
-    poll: PollMessageData;
-    doc: DocMessageData;
-    proposal: ProposalMessageData;
-}
-
-export type MessageKind = MessageView['kind'];
-
-export interface MessageView {
+export interface MessageBase {
     id: number;
     from: string | null;
-    kind: 'text' | 'system' | 'media' | 'vote' | 'credit' | 'poll' | 'removed' | 'doc' | 'proposal';
     text: string;
     at: number;
     reply: Quote | null;
     reactions: Record<string, string[]>;
     media: MediaView | null;
     preview: LinkPreview | null;
-    data: Record<string, unknown> | null;
     scope: string | null;
     /** When its author last edited its text (ms, the server's clock; openspec: add-message-edit); never edited: null. */
     editedAt: number | null;
 }
+
+export interface MessageDataOf {
+    text: TextMessageData | null;
+    system: TextMessageData | null;
+    media: TextMessageData | null;
+    vote: VoteMessageData;
+    credit: CreditMessageData;
+    poll: PollMessageData;
+    removed: TextMessageData | null;
+    doc: DocMessageData;
+    proposal: ProposalMessageData;
+}
+
+export type MessageKind = keyof MessageDataOf;
+
+export type MessageKindData = {
+    [K in MessageKind]: {
+        kind: K;
+        data: MessageDataOf[K];
+    };
+}[MessageKind];
+
+export type MessageOf<K extends MessageKind> = MessageBase & {
+    kind: K;
+    data: MessageDataOf[K];
+};
+
+export type MessageView = MessageBase & MessageKindData;
 
 export interface PalmaresEvent {
     at: number;
@@ -761,6 +777,12 @@ export interface TarotResults {
 }
 
 export type TdcRoundView = ReturnType<typeof Tdc.tdcView>;
+
+export interface TextMessageData {
+    mentions?: Mention[];
+    participants?: string[];
+    literal?: TextRange[];
+}
 
 export interface UnreadAnswer {
     count: number;

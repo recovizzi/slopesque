@@ -2,7 +2,7 @@
 // What the room's library changes in the chat's list (openspec add-stickers-app): a message of one to three emoji only
 // shown larger (BIG_EMOJI_MAX), standard or the room's; the line of a rename or a deletion shows its names as text —
 // never the room's emoji, though one of them exists —, the other emoji of a line of the room as pictures.
-import type { EmojiView, MessageView } from '@slopesque/shared';
+import type { EmojiView, MessageView, TextMessageData } from '@slopesque/shared';
 import { withLiterals } from '@slopesque/shared';
 import { render } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
@@ -12,7 +12,7 @@ import { MessageList } from './MessageList';
 import { account, member, roomState } from '../../../testing/room';
 
 let id = 0;
-const msg = (from: string | null, text: string, data: MessageView['data'] = null): MessageView => ({
+const msg = (from: string | null, text: string, data: TextMessageData | null = null): MessageView => ({
   id: ++id,
   from,
   kind: from ? 'text' : 'system',

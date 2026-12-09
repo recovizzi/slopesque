@@ -1,4 +1,4 @@
-import type { CardsView, MemberView, MessageView, Quote, RoomState } from '@slopesque/shared';
+import type { CardsView, MemberView, Quote, RoomState } from '@slopesque/shared';
 import { describe, expect, test } from 'vitest';
 import {
   activityHint,
@@ -9,22 +9,9 @@ import {
   quoteMarks,
   specialSuggestions,
 } from './mentions';
+import { message, type MessageOver } from '../testing/room';
 
-const msg = (p: Partial<MessageView>): MessageView => ({
-  id: 1,
-  from: 'u1',
-  kind: 'text',
-  text: '',
-  at: 0,
-  reply: null,
-  reactions: {},
-  media: null,
-  preview: null,
-  data: null,
-  scope: null,
-  editedAt: null,
-  ...p,
-});
+const msg = (p: MessageOver) => message({ from: 'u1', ...p });
 
 describe('mentions', () => {
   const members = [

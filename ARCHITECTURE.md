@@ -126,7 +126,9 @@ decks/        les paquets de cartes des joueurs (add-decks-app : jeux d'atouts, 
               Classique à la donne suivante)
 messages/     le magasin des messages en base, sous le noyau : `MessageStore` (écrire, lire par pages, purger),
               `message-views.ts` et `view-batch.ts` (la vue d'un message : `messageView` recopie champ par champ le `data` de
-              chaque sorte, typé par `MessageData` de `db/tables/message-data.ts`), `poll-view.ts`, `rewritten.ts`,
+              chaque sorte, typé par `MessageData` de `db/tables/message-data.ts` ; la vue, `MessageView` de
+              `@slopesque/shared`, est une union par sorte : `kind` donne le type de `data`, `MessageDataOf`),
+              `poll-view.ts`, `rewritten.ts`,
               `delete-lines.ts` (retirer des lignes, aussi dans la transaction d'une proposition) ; il ne nomme ni le
               chat, ni une activité, ni le hub (`scripts/server-layers.mjs`)
 chat/         le chat joué, au-dessus du noyau (`chat.module.ts` : intentions, images, stickers, emoji, photo, aperçus
@@ -386,7 +388,9 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               RulesSection, Felt (le tapis de jeu)
   cls.ts (cls, cssVars), hooks.ts (useEscape, useDismiss, useCopy, useFileDrop…), clock.ts (useNow) : sous toutes les couches ; index.ts : tout, réexporté
 features/   une fonctionnalité = ses composants + ses styles + sa logique pure (model.ts, testée)
-            chat/ (messages/ — Line.tsx, la ligne d'un message, de ses cartes et des lignes système —, composer/
+            chat/ (messages/ — Line.tsx, la ligne d'un message, de ses cartes et des lignes système ; lines.ts, le
+            registre des sortes de ligne (`registerChatLine`) : chaque fonctionnalité déclare la sienne, le chat n'en
+            nomme aucune —, composer/
             commands/ : chaque commande déclarée une fois, registry.ts ; docs/ : la carte d'un document et la source
             `chat` du lecteur ; pictures/ : la source `chat` de la visionneuse, sa barre de réponse ; video/ : le lecteur
             YouTube, gardé hors du message)
@@ -457,8 +461,8 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             (export, formules neutralisées), list.ts (règles pures : pages, évènements en direct, rien ne bouge sous
             le pointeur), store.ts (la liste partagée entre l'application et le lecteur), open.ts (`openApp('proposals',
             { open | edit })`) ; le direct : l'évènement `proposal` de net.ts passe par app/proposal-live.ts ; la ligne
-            du chat : chat/messages/ProposalLine.tsx)
-lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), mentions (mentions.ts), textes (text.ts), tailles de fichier (bytes.ts), routes des images (media-url.ts), les messages lus par leur donnée (message-data.ts), durées (time.ts), liens, emoji, appareil,
+            du chat : chat-line.tsx)
+lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), mentions (mentions.ts), textes (text.ts), tailles de fichier (bytes.ts), routes des images (media-url.ts), les données d'un message relues prudemment — un document, une proposition — et le vote en cours (message-data.ts), durées (time.ts), liens, emoji, appareil,
             caches, géométrie, IndexedDB (idb.ts : notre enveloppe à promesses), sortie du son du panneau (sound-output.ts : un AudioContext partagé, le gain général),
             messages non lus (unread.ts : ce que le panneau décide ; la règle des pastilles — compte,
             mentions, réglage, ton — est celle de @slopesque/shared, partagée avec la bulle de l'icône)
@@ -542,6 +546,11 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
 - **La table de cartes** (`features/cards/`) : hors d'elle et de `app/`, une fonctionnalité (Paquets de cartes) n'en
   importe que les faces, `features/cards/faces` (`PlayingCard`, `CardBack`, `BackFace`, `TrumpCard` et ses formes,
   `ArtImage`, `SeatPill`, `ROBOT_COLOR` ; le contrôle 15 de `check-source.mjs`, `scripts/cards-boundaries.mjs`).
+- **Les lignes du chat** : la liste (`features/chat/messages/`) et ses règles (`features/chat/model.ts`) n'importent
+  aucune autre fonctionnalité que les fenêtres du champ (`features/pickers/`) ; une sorte de ligne passe par le registre
+  `messages/lines.ts` (le contrôle 17 de `check-source.mjs`, `scripts/chat-boundaries.mjs`). Le chat garde le
+  `<li class="msg" data-msg>` de chaque ligne (`Line.tsx`, `Message.tsx`) ; une carte se règle par sa propre classe
+  (sa marge : `--chat-line-margin`, que lit `.msg`).
 - **La page `?kit`** (`app/kit/`) : chaque fichier `.tsx` d'un dossier de couche (`tokens/`, `primitives/`,
   `composites/`, `game/`, `cards/` pour la table de cartes) est une section : il exporte `title`, sa démonstration en
   `default` (variantes, tailles, états) et, s'il le faut, `order` (son rang dans la couche, 50 par défaut). Aucune
@@ -624,6 +633,16 @@ protocole. **« Bientôt »** : une activité ou un format marqué `soon` reste 
 Ni `Stage.tsx`, ni le tiroir de gauche, ni Partie (`GameTab.tsx`, `GameInfo.tsx`), ni la fenêtre des activités, ni
 `/activity` ne changent. Hors du registre, encore : sa vue nulle dans `testing/room.ts`, et le Palmarès
 (`features/palmares/model.ts`) si elle compte des scores.
+
+**Ajouter une sorte de ligne au chat** (une application qui publie dans le chat) : la sorte et son `data` dans
+`MessageDataOf` (`packages/shared/src/protocol/chat.ts` ; `MessageView` en est l'union, le serveur l'écrit dans
+`messageView`), puis, dans la fonctionnalité, un fichier `chat-line.tsx` qui appelle une fois
+`registerChatLine(sorte, …)` (`features/chat/messages/lines.ts`) : `line` — sa ligne à elle, une carte ou une ligne du
+salon (`room`) : ses classes sur le `<li class="msg">` du chat et son contenu, null s'il lui manque ce qu'elle montre (une
+ligne du salon à la place) —, ou `body` — un message de joueur dont la bulle montre son contenu à la place du texte (la
+carte d'un document), avec sa classe —, et au besoin `quote` (le mot d'une citation : « Texte riche ») et `edit` (modifié
+ailleurs que dans le champ). Une ligne dans `app/chat-lines.ts`, qui charge les sortes avec l'application. Ses styles
+dans sa feuille, sur ses propres classes. Une sorte que rien ne déclare est un message de joueur, ou une ligne du salon.
 
 **Ajouter un jeu de cartes (interface)** :
 

@@ -6,7 +6,6 @@ import {
   freshCount,
   fullQuoteParts,
   inScope,
-  lineKind,
   nearBottom,
   nearTop,
   quoted,
@@ -17,23 +16,9 @@ import {
   unreadCount,
   unreadTitle,
 } from './model';
-import { member } from '../../testing/room';
+import { member, message, type MessageOver } from '../../testing/room';
 
-const msg = (p: Partial<MessageView>): MessageView => ({
-  id: 1,
-  from: 'u1',
-  kind: 'text',
-  text: '',
-  at: 0,
-  reply: null,
-  reactions: {},
-  media: null,
-  preview: null,
-  data: null,
-  scope: null,
-  editedAt: null,
-  ...p,
-});
+const msg = (p: MessageOver) => message({ from: 'u1', ...p });
 
 describe('scrolling', () => {
   test('at the bottom under 40 px from it; at the top under 40 px', () => {
@@ -60,19 +45,6 @@ describe('scrolling', () => {
 });
 
 describe('lines', () => {
-  test('a vote, a poll, a credit only with their data; the room speaks as a system line', () => {
-    expect(lineKind(msg({ kind: 'vote', data: { vote: {} } }))).toBe('vote');
-    expect(lineKind(msg({ kind: 'vote' }))).toBe('message');
-    expect(lineKind(msg({ kind: 'poll', data: { chatPoll: {} } }))).toBe('poll');
-    expect(lineKind(msg({ kind: 'credit', data: {} }))).toBe('credit');
-    expect(lineKind(msg({ kind: 'proposal', from: 'mia' }))).toBe('system'); // without its data: a line of the room
-    expect(lineKind(msg({ kind: 'proposal', from: 'mia', data: { proposal: { id: 4, title: 'T' } } }))).toBe(
-      'proposal',
-    );
-    expect(lineKind(msg({ kind: 'system' }))).toBe('system');
-    expect(lineKind(msg({ kind: 'media' }))).toBe('message');
-  });
-
   test('reactions: who, « Toi » for me; their label', () => {
     const members = new Map([['u2', member({ name: 'Hugo' })]]);
     expect(reactionNames(['u1', 'u2', 'u9'], members, 'u1')).toBe('Toi, Hugo, ?');

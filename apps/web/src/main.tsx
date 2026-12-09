@@ -4,6 +4,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './app/styles';
+import './app/chat-lines';
 import { App } from './app/App';
 import { loadDevice } from './lib/device';
 import { followPanel } from './lib/panel-shown';

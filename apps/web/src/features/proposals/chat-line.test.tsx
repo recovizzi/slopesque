@@ -6,28 +6,31 @@ import type { MemberView, MessageView } from '@slopesque/shared';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { useStore } from '../../../app/store';
-import { resetApps, useApps } from '../../apps/testing';
-import { useAppRequest } from '../../apps/open';
-import { proposalDataOf } from '../../../lib/message-data';
-import { MessageList } from './MessageList';
-import { account, roomState } from '../../../testing/room';
+import { useStore } from '../../app/store';
+import { resetApps, useApps } from '../apps/testing';
+import { useAppRequest } from '../apps/open';
+import { proposalDataOf } from '../../lib/message-data';
+import { MessageList } from '../chat/messages/MessageList';
+import { account, roomState } from '../../testing/room';
+import './chat-line';
 
 const TEXT = 'a publié une proposition : « Des tapis » dans laquelle vous êtes cité @Max';
-const line = (data: MessageView['data'], text = TEXT, kind: MessageView['kind'] = 'proposal'): MessageView => ({
-  id: 41,
-  from: 'lea',
-  kind,
-  text,
-  at: Date.now(),
-  reply: null,
-  reactions: {},
-  media: null,
-  preview: null,
-  data,
-  scope: null,
-  editedAt: null,
-});
+/** The line as the server might send it: its data whatever it is. */
+const line = (data: unknown, text = TEXT) =>
+  ({
+    id: 41,
+    from: 'lea',
+    kind: 'proposal',
+    text,
+    at: Date.now(),
+    reply: null,
+    reactions: {},
+    media: null,
+    preview: null,
+    data,
+    scope: null,
+    editedAt: null,
+  }) as MessageView;
 const DATA = {
   proposal: { id: 7, title: 'Des tapis' },
   mentions: [{ id: 'max', at: TEXT.indexOf('@Max'), len: 4 }],

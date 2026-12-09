@@ -5,7 +5,7 @@
 // under « Hors jeux ».
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
-import type { MessageView } from '@slopesque/shared';
+import type { MessageOf, MessageView } from '@slopesque/shared';
 import { useUnreadChat } from './hooks';
 import { useStore } from './store';
 import type { NotifyMode } from '../lib/unread';
@@ -16,7 +16,8 @@ afterEach(() => {
   useStore.getState().setDevice({ notify: 'all' });
 });
 
-const msg = (id: number, from: string | null, kind: MessageView['kind'] = 'text'): MessageView => ({
+type Said = 'text' | 'system' | 'media';
+const msg = (id: number, from: string | null, kind: Said = 'text'): MessageOf<Said> => ({
   id,
   from,
   kind,
