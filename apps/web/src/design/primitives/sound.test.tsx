@@ -9,12 +9,16 @@ import { renderToStaticMarkup as html } from 'react-dom/server';
 import { describe, expect, test, vi } from 'vitest';
 import { Equalizer, VolumeGauge } from '..';
 import { wheelSteps } from './VolumeGauge';
+import { outline } from '../../testing/outline';
 
 describe('Equalizer', () => {
   test('three bars, hidden from screen readers; on, muted as classes', () => {
-    expect(html(<Equalizer on />)).toBe(
-      '<span class="equalizer is-on" aria-hidden="true"><i></i><i></i><i></i></span>',
-    );
+    expect(outline(<Equalizer on />)).toEqual({
+      tag: 'span',
+      classes: ['equalizer', 'is-on'],
+      attrs: { 'aria-hidden': 'true' },
+      children: [{ tag: 'i' }, { tag: 'i' }, { tag: 'i' }],
+    });
     expect(html(<Equalizer on={false} muted className="x" />)).toMatch(/^<span class="equalizer is-muted x"/);
   });
 });

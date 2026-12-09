@@ -580,7 +580,7 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   (`focus()`, `dispatchEvent`, un `setState` de store) se fait dans `act`, et un test async attend ce qu'il a lancé.
   Les rappels d'un `MutationObserver` s'exécutent déjà dans `act` (le setup). Un salon, un compte ou un membre de test se construit entier (`src/testing/room.ts` :
   `roomState()`, `account()`, `member()`, jamais `{…} as RoomState`, que ESLint refuse), le faux réseau d'un test de
-  composant est `src/testing/net.ts`. Un moteur de dessin sans canvas : `fakeKit` (`features/draw/editor/test/`).
+  composant est `src/testing/net.ts`. Ce que rend un composant se compare par `outline()` / `outlineAll()` (`src/testing/outline.ts` : l'élément, ses classes en ensemble, ses attributs, ses enfants lus dans le DOM, pas une chaîne HTML) ; les tests de `design/` sont un fichier par pièce (`button.test.tsx` à côté de `Button.tsx`), jamais un fichier par vague. Un moteur de dessin sans canvas : `fakeKit` (`features/draw/editor/test/`).
   Ces dépendances sont de développement : rien dans l'extension.
 - **Le temps** : une durée s'écrit par `lib/time.ts` (`formatDuration` : `'seconds'`, `'short'`, `'long'`, `'clock'`,
   et des options pour garder l'écriture de chaque écran), jamais par un formateur de la fonctionnalité ; l'heure du

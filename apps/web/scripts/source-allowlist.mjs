@@ -5,7 +5,12 @@
 // name each exception (a selector, a class, an export…) with its reason.
 
 /** innerHTML / insertAdjacentHTML / dangerouslySetInnerHTML: HTML built as text. */
-export const HTML = {};
+export const HTML = {
+  'testing/outline.ts': [
+    1,
+    'a test helper that reads markup written by hand as the DOM reads it, to compare it with what React renders',
+  ],
+};
 
 /** Colour literals in .ts/.tsx: [how many the file may keep, why]. Canvas colours live in fx/palette.ts. */
 export const COLOURS_TS = {
@@ -69,6 +74,8 @@ export const CROSS_IMPORTS = {
 
 /** document.createElement, createRoot( or new DOMParser outside React's views: { 'file' or 'dir/': why }. */
 export const DOM_BUILD = {
+  'testing/outline.ts':
+    'the test helper that reads markup written by hand: a detached element it is parsed into, never rendered',
   'main.tsx': "the app's root (createRoot): the panel, the install page, the ?kit page",
   'fx/':
     'the effects (fireworks, tomato, hammer…): canvases and pieces drawn over the panel for a moment, outside React',
