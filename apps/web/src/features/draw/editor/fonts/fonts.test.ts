@@ -2,7 +2,7 @@
 // The ten fonts (spec « Texte et polices »): their order (the handwritten ones first), files and licences, their CSS
 // families; the loader (a fake FontFace: happy-dom has none): each font's faces declared and loaded once, a failure
 // still ready (its fallback); the measure: Fabric's line box once the font is ready, the estimate before.
-import { estimateText, FONT_KEYS, makeText, emptyDocument, type FontKey } from '@slopesque/draw';
+import { estimateText, FONT_KEYS, FULL_PROFILE, makeText, emptyDocument, type FontKey } from '@slopesque/draw';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { FONT_FAMILIES, FONTS, fontBytes, fontFiles, fontOf } from './families';
 import { drawFonts, FontLoader } from './load';
@@ -107,7 +107,7 @@ describe('the loader', () => {
 });
 
 describe('the measure', () => {
-  const doc = emptyDocument({ format: 'free', background: null, animated: false });
+  const doc = emptyDocument({ format: 'free', background: null, animated: false }, FULL_PROFILE);
   const text = (font: FontKey, s: string) =>
     makeText(doc, { text: s, font, size: 40, weight: 400, italic: false, align: 'left' }, { x: 0, y: 0 });
 

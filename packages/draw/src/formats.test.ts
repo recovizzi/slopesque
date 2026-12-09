@@ -22,10 +22,10 @@ describe('formats', () => {
   });
 
   it('caps an animated canvas to 800, ratio kept; never scales up', () => {
-    expect(formatSize('free', ANIM_LIMITS)).toEqual({ width: 800, height: 600 });
-    expect(formatSize('wide', ANIM_LIMITS)).toEqual({ width: 800, height: 450 });
-    expect(formatSize('back', ANIM_LIMITS)).toEqual({ width: 480, height: 672 });
-    expect(formatSize('wide', null)).toEqual({ width: 1280, height: 720 });
+    expect(formatSize('free', ANIM_LIMITS.side)).toEqual({ width: 800, height: 600 });
+    expect(formatSize('wide', ANIM_LIMITS.side)).toEqual({ width: 800, height: 450 });
+    expect(formatSize('back', ANIM_LIMITS.side)).toEqual({ width: 480, height: 672 });
+    expect(formatSize('wide', MAX_SIDE)).toEqual({ width: 1280, height: 720 });
     expect(fitSide({ width: 100, height: 50 }, 2048)).toEqual({ width: 100, height: 50 });
     expect(fitSide({ width: 5000, height: 1 }, 2048)).toEqual({ width: 2048, height: 1 });
   });

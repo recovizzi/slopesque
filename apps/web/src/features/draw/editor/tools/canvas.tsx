@@ -58,7 +58,7 @@ function FormatMenu({ compact }: OptionsProps) {
     >
       <Menu side="top" label="Format" className="draw-choice-menu">
         {profile.formats.map(key => {
-          const size = key === 'free' ? null : formatSize(key, doc.timeline ? profile.animation : null);
+          const size = key === 'free' ? null : formatSize(key, side);
           return (
             <MenuItem
               key={key}

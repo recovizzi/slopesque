@@ -2,7 +2,6 @@
 // formats come from the decks' card shapes (×8, as the decks app renders them). An animated project caps every
 // format to the animation's side (800 px), its ratio kept.
 import { CARD_SHAPES } from '@slopesque/shared';
-import { MAX_SIDE, type AnimLimits } from './profile.js';
 import type { FormatKey } from './types.js';
 
 export interface FormatDef {
@@ -44,8 +43,7 @@ export function fitSide(size: Size, side: number): Size {
   return { width: Math.max(1, Math.round(size.width * k)), height: Math.max(1, Math.round(size.height * k)) };
 }
 
-/** A new canvas' size: the format's, capped to the animation's side when animated (Carré 800 × 800…). */
-export function formatSize(key: FormatKey, animation: AnimLimits | null): Size {
-  const f = FORMATS[key];
-  return fitSide(f, animation ? animation.side : MAX_SIDE);
+/** A new canvas' size: the format's, capped to the side allowed (the animation's when animated: Carré 800 × 800…). */
+export function formatSize(key: FormatKey, side: number): Size {
+  return fitSide(FORMATS[key], side);
 }

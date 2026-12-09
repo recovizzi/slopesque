@@ -7,7 +7,7 @@ import { fitSide, formatSize, type Size } from './formats.js';
 import { newId } from './ids.js';
 import { makeFrames } from './layers.js';
 import { DEFAULT_PALETTE } from './palette.js';
-import { FULL_PROFILE, type EditorProfile } from './profile.js';
+import type { EditorProfile } from './profile.js';
 import { DocumentSchema } from './schema.js';
 import { DOCUMENT_VERSION } from './schema/parts.js';
 import { reflectsStart } from './anim/pose.js';
@@ -101,10 +101,10 @@ export interface NewDocument {
 }
 
 /** A new document: the format's size (capped to the animation's side when animated), the default palette and view. */
-export function emptyDocument(o: NewDocument, profile: EditorProfile = FULL_PROFILE): DrawDocument {
+export function emptyDocument(o: NewDocument, profile: EditorProfile): DrawDocument {
   const anim = o.animated ? profile.animation : null;
   const side = anim ? anim.side : profile.limits.side;
-  const size = o.format === 'free' && o.size ? fitSide(o.size, side) : fitSide(formatSize(o.format, anim), side);
+  const size = o.format === 'free' && o.size ? fitSide(o.size, side) : formatSize(o.format, side);
   const doc: DrawDocument = {
     v: DOCUMENT_VERSION,
     canvas: { format: o.format, width: size.width, height: size.height, background: o.background },

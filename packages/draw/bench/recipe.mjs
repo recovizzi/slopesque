@@ -23,7 +23,7 @@ import {
 const ROUNDS = 40;
 
 function animated(n) {
-  let d = emptyDocument({ format: 'square', background: null, animated: true });
+  let d = emptyDocument({ format: 'square', background: null, animated: true }, FULL_PROFILE);
   for (let i = 1; i < n; i++) {
     const r = addFrame(d, d.timeline.frames[i - 1].id, FULL_PROFILE);
     if (!r.ok) throw new Error('refused');

@@ -12,7 +12,7 @@ import { MemoryProjects } from './memory';
 import { DAY_MS, MAX_PROJECT_BYTES, STORAGE_ERRORS, openProjects, type ProjectStore } from './index';
 
 const T0 = Date.UTC(2026, 11, 4, 12);
-const blank = () => emptyDocument({ format: 'square', background: '#ffffffff', animated: false });
+const blank = () => emptyDocument({ format: 'square', background: '#ffffffff', animated: false }, FULL_PROFILE);
 const blank_ = () => ({ doc: blank(), blobs: new Map<string, Blob>() });
 /** A save without undo steps. */
 const work = (w: { doc: DrawDocument; blobs: Map<string, Blob> }, past: DrawDocument[] = []) => ({

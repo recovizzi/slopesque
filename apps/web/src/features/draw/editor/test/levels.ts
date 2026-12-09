@@ -24,7 +24,10 @@ const done = <T extends object>(r: OpResult<T>) => {
 
 /** A still project of 800 × 600 (it can hold compositions) and `n` rectangles 100 × 50 centred at (100·i + 100, 100). */
 export function smallRects(n: number): DrawDocument {
-  let d = emptyDocument({ format: 'free', size: { width: 800, height: 600 }, background: null, animated: false });
+  let d = emptyDocument(
+    { format: 'free', size: { width: 800, height: 600 }, background: null, animated: false },
+    FULL_PROFILE,
+  );
   for (let i = 0; i < n; i++)
     d = plus(d, makeShape(d, { shape: 'rect', w: 100, h: 50, strokeWidth: 2 }, { x: 100 * i + 100, y: 100 }));
   return d;

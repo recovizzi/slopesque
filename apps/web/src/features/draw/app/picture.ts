@@ -30,7 +30,7 @@ export const PICTURE_ERRORS = { notImage: 'Ce fichier n’est pas une image.' };
 
 /** The preview of an SVG's drawing: its vectors and texts written as an SVG (its pictures are not drawn). */
 function drawingPreview(d: SvgDrawing): Blob {
-  const blank = emptyDocument({ format: 'square', background: null, animated: false });
+  const blank = emptyDocument({ format: 'square', background: null, animated: false }, DRAW_PROFILE);
   const doc = { ...blank, canvas: { ...blank.canvas, width: d.width, height: d.height } };
   const lifted = { ...DRAW_PROFILE, limits: { ...DRAW_PROFILE.limits, layers: Infinity } }; // all its layers drawn
   const added = addSvg(doc, d, new Map(), lifted, measureText);

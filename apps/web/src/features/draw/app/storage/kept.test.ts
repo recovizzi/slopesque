@@ -23,7 +23,7 @@ import { B, D, dbName, DB_VERSION, H, P, upgrade } from './db';
 import { MemoryProjects } from './memory';
 import { MAX_PROJECT_BYTES, openProjects, type ProjectStore } from './index';
 
-const blank = () => emptyDocument({ format: 'square', background: '#ffffffff', animated: false });
+const blank = () => emptyDocument({ format: 'square', background: '#ffffffff', animated: false }, FULL_PROFILE);
 const hash = (c: string) => c.repeat(64);
 const KEPT = FULL_PROFILE.limits.keptHistory;
 /** Steps at the project's level; their documents. */

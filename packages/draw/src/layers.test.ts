@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FULL_PROFILE } from './profile.js';
 import { emptyDocument } from './document.js';
 import {
   baseOf,
@@ -15,7 +16,7 @@ import { blob } from './test-support.js';
 
 describe('baseOf', () => {
   it('carries exactly the fields every layer kind has, whatever the kind', () => {
-    const d = emptyDocument({ format: 'square', background: null, animated: false });
+    const d = emptyDocument({ format: 'square', background: null, animated: false }, FULL_PROFILE);
     const at = { x: 10, y: 20 };
     const layers = [
       makeShape(d, { shape: 'rect', w: 10, h: 10, strokeWidth: 1 }, at),

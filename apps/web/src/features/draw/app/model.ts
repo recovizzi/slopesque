@@ -35,7 +35,7 @@ const times = (s: Size) => `${s.width} × ${s.height}`;
 
 /** A format's tile: « 1024 × 1024 » (capped when animated), « Libre »: « s'adapte, ≤ 2048 », or the picture's size. */
 export function formatNote(key: FormatKey, anim: AnimLimits | null, side: number, picture: Size | null) {
-  if (key !== 'free') return times(formatSize(key, anim));
+  if (key !== 'free') return times(formatSize(key, anim ? anim.side : side));
   return picture ? times(picture) : `s’adapte, ≤ ${anim ? anim.side : side}`;
 }
 

@@ -8,7 +8,8 @@ import type { DrawDocument, Layer } from './types.js';
 /** A blob id (64 hex characters) from one character. */
 export const blob = (c: string) => c.repeat(64);
 
-export const blank = (): DrawDocument => emptyDocument({ format: 'free', background: '#ffffffff', animated: false });
+export const blank = (): DrawDocument =>
+  emptyDocument({ format: 'free', background: '#ffffffff', animated: false }, FULL_PROFILE);
 
 /** The document with this layer on top (it must fit). */
 export function plus(doc: DrawDocument, layer: Layer): DrawDocument {

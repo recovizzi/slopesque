@@ -34,7 +34,7 @@ interface Opened {
 
 function Lab() {
   const [open, setOpen] = useState<Opened>(() => ({
-    doc: emptyDocument({ format: 'wide', background: null, animated: false }),
+    doc: emptyDocument({ format: 'wide', background: null, animated: false }, FULL_PROFILE),
     glass: 'dark',
     n: 0,
     kit: createFabric(),

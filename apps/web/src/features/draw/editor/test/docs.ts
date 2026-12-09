@@ -11,7 +11,8 @@ import {
 import type { DrawRenderer } from '../engine/types';
 import { createEditorStore } from '../store/store';
 
-export const blank = (): DrawDocument => emptyDocument({ format: 'free', background: null, animated: false });
+export const blank = (): DrawDocument =>
+  emptyDocument({ format: 'free', background: null, animated: false }, FULL_PROFILE);
 
 export function plus(doc: DrawDocument, layer: Layer): DrawDocument {
   const r = addLayer(doc, layer, FULL_PROFILE);
