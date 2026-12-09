@@ -1,7 +1,8 @@
 // A chat poll's data: as read from its message (one kept before the minimum and the author existed gets their defaults)
 // and as a player sees it, without the answers that are not his to see yet (openspec: add-poll-app).
 import type { ChatPollView, MessageView } from '@slopesque/shared';
-import type { KeptChatPoll, StoredChatPoll } from '../db/schema.js';
+import type { KeptChatPoll, StoredChatPoll } from '../../db/schema.js';
+import type { KindView } from '../../messages/kind-views.js';
 
 /** A chat poll as read from its message: one kept before add-poll-app (a poll continued from the activity, no
  *  minimum) has a minimum of 1. */
@@ -40,3 +41,6 @@ export function chatPollView(p: StoredChatPoll, me: string | null): ChatPollView
 export function pollMessageFor(view: MessageView, cp: StoredChatPoll, me: string): MessageView {
   return { ...view, kind: 'poll', data: { chatPoll: chatPollView(cp, me) } };
 }
+/** What a poll's message shows its reader of its data (MessageStore.showKind): his poll's view, none without a poll. */
+export const pollData: KindView = (kept, me) =>
+  kept.chatPoll ? { chatPoll: chatPollView(storedPoll(kept.chatPoll), me) } : {};

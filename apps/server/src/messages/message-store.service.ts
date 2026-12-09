@@ -20,6 +20,7 @@ import { DB, type Db } from '../db/db.module.js';
 import { messages, type MessageData, type StoredChatPoll } from '../db/schema.js';
 import { MediaService, type MediaRow } from '../media/media.service.js';
 import { RoomStore } from '../rooms/room-store.service.js';
+import type { KindView } from './kind-views.js';
 import { messageView, quote, type CreditData, type Row } from './message-views.js';
 import { toggleReaction } from './reactions.js';
 import { viewsOf } from './view-batch.js';
@@ -46,6 +47,8 @@ export interface SendOptions {
 @Injectable()
 export class MessageStore {
   private readonly log = new Logger('Chat');
+  /** What each kind of message shows its reader of its own data, said by the module that owns the kind. */
+  private readonly kinds = new Map<MessageKind, KindView>();
 
   constructor(
     @Inject(DB) private readonly db: Db,
@@ -112,13 +115,20 @@ export class MessageStore {
     return { messages: await this.views(list, me), more: false, start: null, after: since };
   }
 
-  /** The messages as `me` sees them (his own answer to a chat poll); null: a view sent to everyone, never a poll's. */
-  views(list: Row[], me: string | null): Promise<MessageView[]> {
-    return viewsOf(this.db, this.media, list, me);
+  /** What a reader sees of this kind's own data (the module that owns the kind says it once, at its start; a kind
+   *  none said shows none of its own data). */
+  showKind(kind: MessageKind, view: KindView) {
+    this.kinds.set(kind, view);
   }
 
+  /** The messages as `me` sees them (his own answer to a chat poll); null: a view sent to everyone, never a poll's. */
+  views(list: Row[], me: string | null): Promise<MessageView[]> {
+    return viewsOf(this.db, this.media, list, { me, kinds: this.kinds });
+  }
+
+  /** A message as everyone sees it (no reader's own view). */
   view(m: Row, reactions: Record<string, string[]> = {}, reply: Quote | null = null, pic?: MediaRow): MessageView {
-    return messageView(m, reactions, reply, pic && this.media.shown(pic), null);
+    return messageView(m, reactions, reply, pic && this.media.shown(pic), { me: null, kinds: this.kinds });
   }
 
   /** A picture sent in the chat (an image or a sticker), or a GIF (a link to its provider). */

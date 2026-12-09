@@ -6,6 +6,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GifPage } from '@slopesque/shared';
 import type { CacheService } from '../src/cache/cache.service.js';
 import { messageView } from '../src/messages/message-views.js';
+
+/** A view sent to everyone, no kind's own view. */
+const EVERYONE = { me: null, kinds: new Map() };
 import type { Env } from '../src/config/config.module.js';
 import { GifService } from '../src/external/gif.service.js';
 
@@ -113,10 +116,10 @@ describe("a provider's GIF and its standard GIF", () => {
     const gif = (await service({ GIPHY_API_KEY: 'k' }).page('chat', 0)).items[0]!;
     const row = (g: object) =>
       ({ id: 1, authorId: 'lea', kind: 'media', text: '', createdAt: new Date(), mediaKind: 'gif', gif: g }) as never;
-    expect(messageView(row(gif), {}, null, undefined, null).media).toMatchObject({ kind: 'gif', frameCount: 0 });
-    expect(messageView(row(gif), {}, null, undefined, null).media?.gif?.original).toBe(gif.original);
+    expect(messageView(row(gif), {}, null, undefined, EVERYONE).media).toMatchObject({ kind: 'gif', frameCount: 0 });
+    expect(messageView(row(gif), {}, null, undefined, EVERYONE).media?.gif?.original).toBe(gif.original);
     const { original: _, ...before } = gif;
-    expect(messageView(row(before), {}, null, undefined, null).media?.gif?.original).toBe(`${G}/giphy.gif`);
+    expect(messageView(row(before), {}, null, undefined, EVERYONE).media?.gif?.original).toBe(`${G}/giphy.gif`);
   });
   it('a page cached before the field: GIPHY’s deduced', async () => {
     const m = memory();

@@ -7,8 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { Poll } from '@slopesque/engines';
 import type { MessageView } from '@slopesque/shared';
 import type { messages, StoredChatPoll } from '../../src/db/schema.js';
+import { pollData, pollMessageFor } from '../../src/activities/poll/poll-view.js';
 import { messageView } from '../../src/messages/message-views.js';
-import { pollMessageFor } from '../../src/messages/poll-view.js';
 
 type Row = typeof messages.$inferSelect;
 const AT = new Date(Date.UTC(2026, 11, 1, 12));
@@ -29,8 +29,10 @@ const row = (cp: StoredChatPoll): Row => ({
   editOpenedAt: null,
   createdAt: AT,
 });
-/** The view of a page or a join, as `me` reads it (null: a view sent to everyone). */
-const pageView = (cp: StoredChatPoll, me: string | null): MessageView => messageView(row(cp), {}, null, undefined, me);
+/** The view of a page or a join, as `me` reads it (null: a view sent to everyone), the poll's view said as the server
+ *  says it (ChatPolls). */
+const pageView = (cp: StoredChatPoll, me: string | null): MessageView =>
+  messageView(row(cp), {}, null, undefined, { me, kinds: new Map([['poll', pollData]]) });
 /** The view sent to `me` when the poll changes: the view for everyone, his poll's view in it. */
 const sentView = (cp: StoredChatPoll, me: string): MessageView => pollMessageFor(pageView(cp, null), cp, me);
 

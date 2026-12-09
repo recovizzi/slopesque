@@ -3,8 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import type { messages, StoredChatPoll } from '../../src/db/schema.js';
 import { doc as makeDoc, p, t } from '../support/richtext-fixtures.js';
+import { pollData, storedPoll } from '../../src/activities/poll/poll-view.js';
 import { messageView } from '../../src/messages/message-views.js';
-import { storedPoll } from '../../src/messages/poll-view.js';
 import { ofKind } from '../support/messages.js';
 
 type Row = typeof messages.$inferSelect;
@@ -26,7 +26,9 @@ const row = (over: Partial<Row>): Row => ({
   createdAt: new Date(),
   ...over,
 });
-const view = (m: Row, me: string | null = null) => messageView(m, {}, null, undefined, me);
+/** The kinds' own views as the server says them (the chat's polls). */
+const KINDS = new Map([['poll' as const, pollData]]);
+const view = (m: Row, me: string | null = null) => messageView(m, {}, null, undefined, { me, kinds: KINDS });
 
 const mention = { id: 'b', at: 0, len: 4 };
 const poll: StoredChatPoll = {
@@ -82,6 +84,11 @@ describe('messageView data', () => {
       .chatPoll;
     expect(closed).toMatchObject({ mine: null, answers: { a: 0 } });
     expect(view(row({ kind: 'text', data: { chatPoll: poll } as never })).data).toBeNull();
+  });
+
+  it('shows none of a kind’s own data until its module says how (a poll’s answers never by default)', () => {
+    const m = row({ kind: 'poll', data: { chatPoll: { ...poll, closed: true } } });
+    expect(messageView(m, {}, null, undefined, { me: 'a', kinds: new Map() }).data).toBeNull();
   });
 
   it('reads a poll kept before the minimum: a minimum of 1, its author kept (null when none)', () => {

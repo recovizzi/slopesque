@@ -5,7 +5,14 @@
 // starts — not tied to the room being in memory (a room nobody came back to has its polls closed on time), nor to the
 // former Sondage activity (a poll it continued in the chat is a poll like any other). Each player gets his own view of
 // a poll's message (his own answer).
-import { Inject, Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Logger,
+  type OnApplicationBootstrap,
+  type OnModuleDestroy,
+  type OnModuleInit,
+} from '@nestjs/common';
 import { and, eq, sql } from 'drizzle-orm';
 import { Poll } from '@slopesque/engines';
 import type { Intent, MessageView, PollAnswer } from '@slopesque/shared';
@@ -13,7 +20,6 @@ import { DB, type Db } from '../../db/db.module.js';
 import { messages } from '../../db/schema.js';
 import type { StoredChatPoll } from '../../db/schema.js';
 import { MessageStore } from '../../messages/message-store.service.js';
-import { pollMessageFor, storedPoll } from '../../messages/poll-view.js';
 import { UserError } from '../../errors.js';
 import { RoomEvents } from '../../rooms/room-events.js';
 import { RoomMembers } from '../../rooms/room-members.service.js';
@@ -21,6 +27,7 @@ import { RoomRegistry } from '../../rooms/room-registry.js';
 import { RoomVoice } from '../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { PollDrafts } from './poll-drafts.service.js';
+import { pollData, pollMessageFor, storedPoll } from './poll-view.js';
 
 /** The pause before a chat poll whose closing failed is closed again. */
 const RETRY_MS = 10_000;
@@ -45,7 +52,7 @@ export function closedLine(cp: StoredChatPoll) {
 }
 
 @Injectable()
-export class ChatPolls implements OnApplicationBootstrap, OnModuleDestroy {
+export class ChatPolls implements OnModuleInit, OnApplicationBootstrap, OnModuleDestroy {
   private readonly log = new Logger('Sondage du chat');
   /** The open polls, by their message's id. */
   private readonly open = new Map<number, OpenPoll>();
@@ -59,6 +66,11 @@ export class ChatPolls implements OnApplicationBootstrap, OnModuleDestroy {
     private readonly members: RoomMembers,
     private readonly drafts: PollDrafts,
   ) {}
+
+  /** A poll's message shows each reader his own view of it (pollData), in every page and join. */
+  onModuleInit() {
+    this.chat.showKind('poll', pollData);
+  }
 
   /** The polls still open in any room: their clock again (closed at once if their time ran out meanwhile). */
   async onApplicationBootstrap() {

@@ -104,7 +104,8 @@ activities/   une activité = un module : son Activity (<nom>.service.ts ; chat/
   effects/ palmares/ poll/     des modules, pas des activités : personne ne les choisit, aucune manche à annuler ;
               poll/ : les sondages du chat (`ChatPolls`, add-poll-app : `poll:post` de n'importe quel joueur, gardés
               par message, réarmés au démarrage du serveur, une vue par joueur par `emitEach` et
-              `MessageStore.views(rows, moi)`) et `PollDrafts` (la construction d'un sondage) ; plus d'activité Sondage
+              `MessageStore.views(rows, moi)` : `poll-view.ts`, la vue d'un sondage par lecteur, dite au magasin des
+              messages pour la sorte `poll`) et `PollDrafts` (la construction d'un sondage) ; plus d'activité Sondage
               (remove-poll-activity)
   richtext/   les documents du Texte riche (add-richtext-app) : `doc:post`, `doc:start-edit`, `doc:edit` (`ChatDocs`) ;
               `DocPrep` : la préparation d'un document (limites, liens, images de l'usage de l'hôte, stickers,
@@ -128,7 +129,8 @@ messages/     le magasin des messages en base, sous le noyau : `MessageStore` (�
               `message-views.ts` et `view-batch.ts` (la vue d'un message : `messageView` recopie champ par champ le `data` de
               chaque sorte, typé par `MessageData` de `db/tables/message-data.ts` ; la vue, `MessageView` de
               `@slopesque/shared`, est une union par sorte : `kind` donne le type de `data`, `MessageDataOf`),
-              `poll-view.ts`, `rewritten.ts`,
+              `kind-views.ts` (ce qu'une sorte montre de son `data` à chaque lecteur : dit par le module qui la possède,
+              `MessageStore.showKind` ; une sorte que personne n'a dite n'en montre rien), `rewritten.ts`,
               `delete-lines.ts` (retirer des lignes, aussi dans la transaction d'une proposition) ; il ne nomme ni le
               chat, ni une activité, ni le hub (`scripts/server-layers.mjs`)
 chat/         le chat joué, au-dessus du noyau (`chat.module.ts` : intentions, images, stickers, emoji, photo, aperçus
