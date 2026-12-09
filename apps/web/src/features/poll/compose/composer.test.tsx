@@ -33,6 +33,12 @@ function Kept() {
 }
 
 const here = { presence: 'here', awaySince: null } as const;
+/** A text given in one paste: typed key by key, each re-renders the composer, which made the cases slow under a
+ *  loaded machine; what is asserted is the text, not the keystrokes. */
+const enter = async (el: HTMLElement, text: string) => {
+  await userEvent.click(el);
+  await userEvent.paste(text);
+};
 const member = (id: string, presence: 'here' | 'away' | 'gone' = 'here', ago = 120_000) =>
   ({ id, name: id, hue: 0, ...here, presence, awaySince: presence === 'here' ? null : Date.now() - ago }) as MemberView;
 beforeEach(() => {
@@ -92,11 +98,11 @@ describe('PollComposer', () => {
 
   test('the choices reordered at the keyboard (↑ ↓ on the handle): the sent poll follows the new order', async () => {
     render(<Kept />);
-    await userEvent.type(field('question'), 'Où on mange ?');
-    await userEvent.type(choice(0), 'Pizzeria');
-    await userEvent.type(choice(1), 'Japonais');
+    await enter(field('question'), 'Où on mange ?');
+    await enter(choice(0), 'Pizzeria');
+    await enter(choice(1), 'Japonais');
     await userEvent.click(screen.getByRole('button', { name: '+ Ajouter un choix' }));
-    await userEvent.type(choice(2), 'Crêperie');
+    await enter(choice(2), 'Crêperie');
     const handles = () => screen.getAllByRole('button', { name: 'Déplacer le choix' });
     expect(handles()).toHaveLength(3);
     handles()[2]!.focus();
@@ -110,9 +116,9 @@ describe('PollComposer', () => {
 
   test('sent into the chat, then blank again: duration and secret kept, the minimum back to its default', async () => {
     render(<Kept />);
-    await userEvent.type(field('question'), 'Où on mange ?');
-    await userEvent.type(choice(0), 'Pizzeria');
-    await userEvent.type(choice(1), 'Japonais');
+    await enter(field('question'), 'Où on mange ?');
+    await enter(choice(0), 'Pizzeria');
+    await enter(choice(1), 'Japonais');
     await userEvent.selectOptions(document.querySelector<HTMLSelectElement>('[data-poll="seconds"]')!, '1800');
     await userEvent.click(screen.getByRole('checkbox', { name: 'Résultats secrets' }));
     await userEvent.click(screen.getByRole('button', { name: 'Un vote de plus' }));
@@ -139,9 +145,9 @@ describe('PollComposer', () => {
   test('a refusal is said, the poll kept', async () => {
     answer = { ok: false, error: 'Doucement : trop de sondages.' };
     render(<Kept />);
-    await userEvent.type(field('question'), 'Encore ?');
-    await userEvent.type(choice(0), 'Oui');
-    await userEvent.type(choice(1), 'Non');
+    await enter(field('question'), 'Encore ?');
+    await enter(choice(0), 'Oui');
+    await enter(choice(1), 'Non');
     await userEvent.click(screen.getByRole('button', { name: 'Envoyer dans le chat' }));
     expect(screen.getByText('Doucement : trop de sondages.')).toBeTruthy();
     expect(field('question').value).toBe('Encore ?');

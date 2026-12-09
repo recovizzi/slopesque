@@ -72,6 +72,13 @@ afterEach(() => {
 
 const title = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Titre (obligatoire)' });
 
+/** The title given in one paste: typed key by key, each re-renders the editor, which is what made the first cases
+ *  slow under a loaded machine; what is asserted is the title, not the keystrokes. */
+const enterTitle = async (text: string) => {
+  await userEvent.click(title());
+  await userEvent.paste(text);
+};
+
 /** A draft with a text and no title yet. */
 const untitled = () => DRAFT.set({ doc: { v: 1, title: '', content: [paragraph('Un strike chacun')] }, pictures: {} });
 
@@ -86,7 +93,7 @@ test('a new proposition: the title is required, « Publier » is greyed with its
   expect(publish.getAttribute('data-tip')).toBe('Donne un titre à ta proposition.');
   await userEvent.click(publish);
   expect(calls.some(c => c[0] === 'proposal:post')).toBe(false);
-  await userEvent.type(title(), 'Une sortie au bowling');
+  await enterTitle('Une sortie au bowling');
   expect(screen.getByRole('button', { name: 'Publier' }).getAttribute('aria-disabled')).toBeNull();
 });
 
@@ -94,7 +101,7 @@ test('publishing sends the document, says it, clears the draft and goes back to 
   untitled();
   render(<ProposalsApp />);
   await userEvent.click(await screen.findByRole('button', { name: 'Nouvelle proposition' }));
-  await userEvent.type(title(), 'Une sortie au bowling');
+  await enterTitle('Une sortie au bowling');
   await userEvent.click(screen.getByRole('button', { name: 'Publier' }));
   await waitFor(() => expect(calls.at(-1)?.[0]).toBe('proposal:post'));
   expect(calls.at(-1)?.[1]).toMatchObject({ doc: { title: 'Une sortie au bowling' } });
