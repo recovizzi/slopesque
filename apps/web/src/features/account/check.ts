@@ -1,5 +1,6 @@
 // The HTTP check of a code, before any connection exists.
 import type { Ack, IntentResults } from '@slopesque/shared';
+import { serverBase } from '../../lib/server';
 
 /** HTTP, before any connection: does an account have this code? */
 export async function checkCode(
@@ -8,7 +9,7 @@ export async function checkCode(
   resume = false,
 ): Promise<Ack<IntentResults['account:check']>> {
   try {
-    const r = await fetch(`${server.replace(/\/+$/, '')}/api/account/check`, {
+    const r = await fetch(`${serverBase(server)}/api/account/check`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ code, resume }),

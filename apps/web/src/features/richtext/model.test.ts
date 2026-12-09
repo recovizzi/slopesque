@@ -1,16 +1,6 @@
 import { emptyDoc, type RichDoc } from '@slopesque/shared';
 import { describe, expect, it } from 'vitest';
-import {
-  blockReason,
-  counter,
-  emptyDraft,
-  isBlank,
-  mediaPicture,
-  minutesLeft,
-  sameDoc,
-  sizeOptions,
-  thumbOf,
-} from './model';
+import { blockReason, counter, emptyDraft, isBlank, mediaPicture, sameDoc, sizeOptions, thumbOf } from './model';
 
 const PIC = '0b7c6a1e-1111-4222-8333-944455566677';
 const p = (text: string) => ({
@@ -98,15 +88,6 @@ describe('mediaPicture', () => {
     expect(mediaPicture(attrs({ kind: 'gif', ref: null }), {})).toBeNull();
     expect(mediaPicture(attrs({}), { [PIC]: null })).toBeNull();
     expect(mediaPicture(attrs({ ref: null }), {})).toBeNull();
-  });
-});
-
-describe('minutesLeft', () => {
-  it('counts whole minutes up', () => {
-    expect(minutesLeft(10 * 60_000, 0)).toBe(10);
-    expect(minutesLeft(60_001, 0)).toBe(2);
-    expect(minutesLeft(1, 0)).toBe(1);
-    expect(minutesLeft(0, 0)).toBe(0);
   });
 });
 

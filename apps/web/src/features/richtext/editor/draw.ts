@@ -9,6 +9,7 @@
 // stay mounted), its draft kept as it changes.
 import type { Editor } from '@tiptap/core';
 import type { ReturnPath } from '../../apps/open';
+import { fetchBlob } from '../../../lib/fetch-blob';
 import { mediaRoute } from '../../../lib/media-url';
 import { openInDraw } from '../../draw/app/request';
 import { addImage, findSlot } from './media';
@@ -21,16 +22,8 @@ export const DRAW_WORDS = {
 
 /** The image's file: its large version, else the one shown (a server's picture, or the device's while it uploads). */
 async function fileOf(src: string): Promise<Blob | null> {
-  const get = async (url: string) => {
-    try {
-      const r = await fetch(url, url.startsWith('blob:') ? {} : { mode: 'cors', credentials: 'omit' });
-      return r.ok ? await r.blob() : null;
-    } catch {
-      return null;
-    }
-  };
   const large = mediaRoute(src, 'full');
-  return (large && (await get(large))) || get(src);
+  return (large && (await fetchBlob(large))) || fetchBlob(src);
 }
 
 /** The drawing in place of the slot's media: « Remplacer »'s way (media.ts addImage); its refusal, or null. */
