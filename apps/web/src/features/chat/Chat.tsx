@@ -4,16 +4,15 @@
 // command or says what failed in the chat (to me only), 8 s; what fails elsewhere is a Toast (app/store.ts). Answering
 // a message and editing mine (openspec: add-message-edit) exclude each other; a file dropped (or pasted: Composer)
 // while editing is refused (a note): an edit adds emoji only, a picture goes in a new message.
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import type { MessageView } from '@slopesque/shared';
+import { useEffect, useEffectEvent } from 'react';
 import { useCustomEmoji } from '../../app/session';
 import { useStore } from '../../app/store';
-import { DropZone, Note, type RichInputHandle } from '../../design';
+import { DropZone, Note } from '../../design';
 import { ChatModals } from './ChatModals';
 import { Composer } from './composer/Composer';
+import { ChatComposerProvider, useChatComposer } from './composer/context';
 import { ChatPanels } from './composer/Panels';
 import { EDITING_PICTURE_NOTE, useAttachments } from './composer/useAttachments';
-import type { ChatModal, Editing } from './composer/useSend';
 import { editElsewhere } from './messages/lines';
 import { MessageList } from './messages/MessageList';
 import { onChatReply } from './insert';
@@ -22,34 +21,22 @@ const NOTE_MS = 8000;
 const anyFile = () => true;
 
 /** `stage`: the chat fills the stage (its field is then where the Toasts stand above); else it is in the drawer. */
-export function Chat({ stage = false }: { stage?: boolean }) {
+export const Chat = ({ stage = false }: { stage?: boolean }) => (
+  <ChatComposerProvider>
+    <ChatBox stage={stage} />
+  </ChatComposerProvider>
+);
+
+function ChatBox({ stage }: { stage: boolean }) {
   const roomKey = useStore(s => s.room!.room.key),
     note = useStore(s => s.note),
     setNote = useStore(s => s.setNote);
   const custom = useCustomEmoji();
-  const inputRef = useRef<RichInputHandle>(null);
-  const files = useAttachments(inputRef, custom);
-  const [replyTo, setReplyTo] = useState<MessageView | null>(null);
-  const [edit, setEdit] = useState<Editing | null>(null);
-  const [modal, setModal] = useState<ChatModal>(null);
-  /** My message edited (its pencil, or ↑ in the empty field): no longer a reply. */
-  const startEdit = (m: MessageView) => {
-    setReplyTo(null);
-    setEdit({ id: m.id, text: m.text });
-    // the field holds the text once drawn: focused, the caret at its end
-    requestAnimationFrame(() => {
-      const input = inputRef.current;
-      input?.focus();
-      input?.setSelectionRange(m.text.length, m.text.length);
-    });
-  };
+  const composer = useChatComposer();
+  const files = useAttachments(composer.inputRef, custom);
 
   // a reply asked from elsewhere (a document's reader: add-richtext-app): it waits in the field
-  const replyFrom = useEffectEvent((m: MessageView) => {
-    setEdit(null);
-    setReplyTo(m);
-    requestAnimationFrame(() => inputRef.current?.focus());
-  });
+  const replyFrom = useEffectEvent(composer.reply);
   useEffect(() => onChatReply(m => replyFrom(m)), []);
   useEffect(() => {
     if (!note) return;
@@ -65,22 +52,14 @@ export function Chat({ stage = false }: { stage?: boolean }) {
       accept={anyFile}
       onFile={f => {
         // never added to (nor replacing) the picture of the message being edited: the edit goes on, untouched
-        if (edit) setNote(EDITING_PICTURE_NOTE);
+        if (composer.edit) setNote(EDITING_PICTURE_NOTE);
         else void files.choose(f);
       }}
     >
       <MessageList
         custom={custom}
-        onReply={m => {
-          setEdit(null);
-          setReplyTo(m);
-          inputRef.current?.focus();
-        }}
-        onEdit={m => {
-          const elsewhere = editElsewhere(m); // a document, in its app
-          if (elsewhere) elsewhere(m);
-          else startEdit(m);
-        }}
+        onReply={composer.reply}
+        onEdit={m => (editElsewhere(m) ?? composer.startEdit)(m)} // a document: in its app
       />
       <ChatPanels files={files} floor={stage} />
       {note && (
@@ -91,18 +70,11 @@ export function Chat({ stage = false }: { stage?: boolean }) {
       )}
       <Composer
         key={roomKey} // another room: its own draft
-        inputRef={inputRef}
         files={files}
-        replyTo={replyTo}
-        setReplyTo={setReplyTo}
-        edit={edit}
-        setEdit={setEdit}
-        startEdit={startEdit}
         custom={custom}
-        onModal={setModal}
         floor={stage}
       />
-      <ChatModals modal={modal} onModal={setModal} />
+      <ChatModals />
     </DropZone>
   );
 }
