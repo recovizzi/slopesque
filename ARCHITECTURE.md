@@ -551,6 +551,11 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   `messages/lines.ts` (le contrôle 17 de `check-source.mjs`, `scripts/chat-boundaries.mjs`). Le chat garde le
   `<li class="msg" data-msg>` de chaque ligne (`Line.tsx`, `Message.tsx`) ; une carte se règle par sa propre classe
   (sa marge : `--chat-line-margin`, que lit `.msg`).
+- **Les surfaces des fonctionnalités** : une fonctionnalité n'importe une autre que par ses fichiers de premier niveau
+  (`features/<f>/open.ts`, `api.ts`, `store.ts`…), jamais un fichier d'un sous-dossier (le contrôle 18 de
+  `check-source.mjs`, `scripts/feature-imports.mjs`) ; ce que gardent déjà les contrôles 11 à 13 et 15 (le Dessin, le
+  Texte riche, le mode applications, la table de cartes) leur reste, les tests aussi ; les paires qui restent sont des
+  exceptions nommées (`CROSS_IMPORTS`, une ligne de raison chacune), liste qui ne fait que rétrécir.
 - **La page `?kit`** (`app/kit/`) : chaque fichier `.tsx` d'un dossier de couche (`tokens/`, `primitives/`,
   `composites/`, `game/`, `cards/` pour la table de cartes) est une section : il exporte `title`, sa démonstration en
   `default` (variantes, tailles, états) et, s'il le faut, `order` (son rang dans la couche, 50 par défaut). Aucune

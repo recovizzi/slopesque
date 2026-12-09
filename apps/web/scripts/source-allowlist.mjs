@@ -34,6 +34,48 @@ export const APPS_INNER = {
   'features/draw/app/DrawProjects.test.tsx': 'resets the store by hand: moves to apps/testing with the Dessin package',
 };
 
+/** A feature that imports a file inside a sub-folder of another feature (check 18, feature-imports.mjs): { 'features/a':
+ *  { 'features/b/sub': why } }, one line per pair; a pair no import uses any more fails. */
+export const CROSS_IMPORTS = {
+  'features/apps': {
+    'features/draw/app': "the apps' registry loads the Dessin app (a lazy chunk); it has no top-level entry",
+  },
+  'features/chat': {
+    'features/pickers/emoji':
+      "the field's and the reactions' emoji picker: a window the chat reuses, with no entry file",
+    'features/pickers/gifs':
+      "the field's GIF picker, the favourites' star and the server's GIFs: windows with no entry file",
+  },
+  'features/credit': {
+    'features/chat/messages':
+      'declares its line of the chat by registerChatLine (messages/lines.ts), the registry has no entry file',
+  },
+  'features/poll': {
+    'features/chat/messages':
+      'declares its line of the chat by registerChatLine (messages/lines.ts), the registry has no entry file',
+    'features/pickers/emoji': "the poll composer's emoji picker: a window with no entry file",
+    'features/pickers/gifs': "the poll composer's GIF picker and the GIF model of a choice: no entry file",
+  },
+  'features/proposals': {
+    'features/chat/messages':
+      'declares its line of the chat by registerChatLine (messages/lines.ts), the registry has no entry file',
+  },
+  'features/richtext': {
+    'features/draw/app':
+      '« Modifier dans Dessin » opens the Dessin app with a request (draw/app/request.ts): no entry file',
+    'features/pickers/emoji': "the document editor's emoji picker: a window with no entry file",
+    'features/pickers/gifs': "the document editor's GIF picker: a window with no entry file",
+  },
+  'features/viewer': {
+    'features/draw/app':
+      '« Modifier dans Dessin » opens the Dessin app with a request (draw/app/request.ts): no entry file',
+  },
+  'features/vote': {
+    'features/chat/messages':
+      'declares its line of the chat by registerChatLine (messages/lines.ts), the registry has no entry file',
+  },
+};
+
 export const DOM_BUILD = {
   'main.tsx': "the app's root (createRoot): the panel, the install page, the ?kit page",
   'fx/':
