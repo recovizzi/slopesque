@@ -7,7 +7,7 @@
 // `id` ties it to its field: the list is `${id}-list`, option i `${id}-${i}` (the field's `aria-controls` and
 // `aria-activedescendant`). Props: `shown`, `onChoose`, `renderItem` (an option's content), `keyOf`, `className`,
 // `optionClassName`, `id`, `label`, `surface`. Sheet: suggest-list.css.
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useState, type CSSProperties, type ReactNode } from 'react';
 import { cls } from '../cls';
 
 const MAX_WIDTH = 320;
@@ -21,24 +21,30 @@ export interface SuggestShown<T> {
 
 export function useSuggestList<T extends { code: string }>() {
   const [shown, setShown] = useState<SuggestShown<T> | null>(null);
+  // stable for the life of the component, whatever compiles it: an effect may depend on `show` and call it
+  const show = useCallback((items: T[], field: HTMLElement) => {
+    if (!items.length) return setShown(null);
+    const r = field.getBoundingClientRect();
+    const style = { left: r.left, width: Math.min(r.width, MAX_WIDTH), bottom: innerHeight - r.top + 4 };
+    setShown(old => ({
+      items,
+      index: old && old.items.map(i => i.code).join() === items.map(i => i.code).join() ? old.index : 0,
+      style,
+    }));
+  }, []);
+  const hide = useCallback(() => setShown(null), []);
+  const move = useCallback(
+    (d: number) => setShown(old => old && { ...old, index: (old.index + d + old.items.length) % old.items.length }),
+    [],
+  );
   return {
     shown,
     isOpen: shown !== null,
     current: shown ? shown.items[shown.index] : undefined,
     /** Above `field`; the same list as before keeps its choice. */
-    show(items: T[], field: HTMLElement) {
-      if (!items.length) return setShown(null);
-      const r = field.getBoundingClientRect();
-      const style = { left: r.left, width: Math.min(r.width, MAX_WIDTH), bottom: innerHeight - r.top + 4 };
-      setShown(old => ({
-        items,
-        index: old && old.items.map(i => i.code).join() === items.map(i => i.code).join() ? old.index : 0,
-        style,
-      }));
-    },
-    hide: () => setShown(null),
-    move: (d: number) =>
-      setShown(old => old && { ...old, index: (old.index + d + old.items.length) % old.items.length }),
+    show,
+    hide,
+    move,
   };
 }
 export type SuggestListState<T extends { code: string }> = ReturnType<typeof useSuggestList<T>>;
