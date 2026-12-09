@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { RELEASES_URL } from './constants.js';
 import { parseEnv } from './env.js';
 
 const base = { CODE_HMAC_SECRET: 'dev-only-code-hmac-secret', DATABASE_URL: 'postgres://u:dev-only-p@h/db' };
@@ -33,6 +34,12 @@ describe('parseEnv', () => {
     expect(parseEnv({ ...base, MIN_EXTENSION_VERSION: '' }).env?.MIN_EXTENSION_VERSION).toBeNull();
     expect(parseEnv({ ...base, MIN_EXTENSION_VERSION: '0.2.0' }).env?.MIN_EXTENSION_VERSION).toBe('0.2.0');
     expect(parseEnv({ ...base, MIN_EXTENSION_VERSION: 'v0.2' }).problems[0]).toMatch(/^MIN_EXTENSION_VERSION/);
+  });
+  it('sends an extension to update to the latest release by default, else to the address given', () => {
+    expect(parseEnv(base).env?.EXTENSION_DOWNLOAD_URL).toBe(RELEASES_URL);
+    expect(parseEnv({ ...base, EXTENSION_DOWNLOAD_URL: 'https://example.test/x' }).env?.EXTENSION_DOWNLOAD_URL).toBe(
+      'https://example.test/x',
+    );
   });
   it('turns HEIC on by default, off with false', () => {
     expect(parseEnv(base).env?.IMAGES_HEIC).toBe(true);

@@ -16,6 +16,10 @@ export const PROTOCOL_VERSION = 2;
  *  other package of the repository), re-exported here for the server and the app. */
 export { KEY_ALPHABET } from '@slopesque/engines';
 
+/** Where the extension's latest release is downloaded: the server's own page, the panel opened as a web page, the
+ *  page of an extension too old when the server names no address of its own (EXTENSION_DOWNLOAD_URL's default). */
+export const RELEASES_URL = 'https://github.com/recovizzi/slopesque/releases/latest';
+
 export const MINUTE = 60_000;
 export const HOUR = 60 * MINUTE;
 export const DAY = 24 * HOUR;

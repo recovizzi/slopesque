@@ -57,6 +57,7 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "PROPOSALS_PER_ROOM",
   "PROTOCOL_VERSION",
   "RATING_MAX",
+  "RELEASES_URL",
   "RESTORE_VOLUME",
   "RETENTION",
   "RICH_DOC_LIMITS",
@@ -582,6 +583,7 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
   "PROPOSALS_PER_ROOM": 200,
   "PROTOCOL_VERSION": 2,
   "RATING_MAX": 10,
+  "RELEASES_URL": "https://github.com/recovizzi/slopesque/releases/latest",
   "RESTORE_VOLUME": 50,
   "RETENTION": {
     "chatImages": 604800000,

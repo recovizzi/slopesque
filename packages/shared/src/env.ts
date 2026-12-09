@@ -1,6 +1,6 @@
 // The server's configuration, read from the environment and checked at start (openspec: repo-and-secrets).
 import { z } from 'zod';
-import { PRESENCE } from './constants.js';
+import { PRESENCE, RELEASES_URL } from './constants.js';
 import { isInsecureUrl } from './url.js';
 
 const flag = (on: boolean) =>
@@ -47,7 +47,7 @@ export const envSchema = z.object({
   // the oldest extension accepted (an older one: « Mets l'extension à jour »); empty: the one engraved at the release
   // (apps/server/package.json « slopesque.minExtension », written by pnpm release --min-extension), else 0.1.0
   MIN_EXTENSION_VERSION: optional.refine(v => v === null || /^\d+(\.\d+)*$/.test(v), 'une version X.Y.Z, ou vide'),
-  EXTENSION_DOWNLOAD_URL: z.url().default('https://github.com/recovizzi/slopesque/releases/latest'),
+  EXTENSION_DOWNLOAD_URL: z.url().default(RELEASES_URL),
   ROBOT_DELAY_MS: z.coerce.number().int().min(0).default(900), // a card robot's thinking time (tests lower it)
   CODE_ATTEMPTS_PER_MINUTE: z.coerce.number().int().positive().default(10), // unknown codes per IP (tests raise it)
   PRESENCE_GRACE_MS: z.coerce.number().int().min(0).default(PRESENCE.graceMs), // a player away after (tests lower it)
