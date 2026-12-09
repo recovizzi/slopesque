@@ -2,7 +2,7 @@
 // The sound's pieces (openspec add-sound-player, ui-library « Jauge de volume », « Barres du son »): Equalizer's
 // markup; VolumeGauge — a slider from 0 to 100, its value shown (red while muted: a class), the keys, the wheel (a step
 // per notch, a trackpad's fine moves added up, the page not scrolled), a click and a drag along its line.
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { renderToStaticMarkup as html } from 'react-dom/server';
@@ -64,9 +64,13 @@ describe('VolumeGauge', () => {
     const changed = vi.fn<(v: number) => void>();
     render(<Gauge start={50} onChange={changed} />);
     const up = new WheelEvent('wheel', { deltaY: -100, cancelable: true });
-    slider().dispatchEvent(up);
+    act(() => {
+      slider().dispatchEvent(up);
+    });
     expect(up.defaultPrevented).toBe(true);
-    slider().dispatchEvent(new WheelEvent('wheel', { deltaY: -100, cancelable: true }));
+    act(() => {
+      slider().dispatchEvent(new WheelEvent('wheel', { deltaY: -100, cancelable: true }));
+    });
     expect(changed.mock.calls.map(c => c[0])).toEqual([55, 60]);
     fireEvent.wheel(slider(), { deltaY: 120 });
     expect(changed).toHaveBeenLastCalledWith(55);

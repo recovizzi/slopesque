@@ -4,7 +4,7 @@
 // sent; the downloads « WebP animé », « APNG », « GIF » (its progress, its 1-bit transparency said, « Tramage » on by
 // default and off again), « PNG (image 3) » and « WebP (image 3) » of the current frame, never an SVG.
 import { APNG_MAX_FRAMES } from '@slopesque/shared';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { AnimationOptions, DrawEditorHandle, DrawInfo } from '../../editor';
 import { account, roomState } from '../../../../testing/room';
@@ -95,6 +95,7 @@ test('past the server’s APNG limit (1000 pictures), the APNG is greyed with it
   fireEvent.click(apng);
   expect(animations.some(a => a.as === 'apng')).toBe(false);
   expect(dl.getByRole('button', { name: 'GIF' }).hasAttribute('disabled')).toBe(false);
+  await act(async () => {}); // the renders the window started end here, not after the test
 });
 
 test('the downloads of an animation: WebP animé first, APNG, GIF dithered or not, the current frame; no SVG', async () => {
@@ -110,14 +111,14 @@ test('the downloads of an animation: WebP animé first, APNG, GIF dithered or no
   ]);
   expect(dl.getByText('SVG : Une animation se télécharge en WebP animé, en APNG ou en GIF')).toBeTruthy();
   await waitFor(() => expect(animations.some(a => a.maxSide === null && a.as === 'webp')).toBe(true));
-  finish?.();
+  await act(async () => finish?.());
   await waitFor(() => expect(dl.getByText('9 Ko')).toBeTruthy());
   expect(dl.queryByRole('switch', { name: 'Tramage' })).toBeNull();
 
   fireEvent.click(dl.getByRole('button', { name: 'APNG' }));
   await waitFor(() => expect(animations.at(-1)).toMatchObject({ as: 'apng', maxSide: null }));
   expect(dl.getByText(/^APNG : PNG animé, sans perte/)).toBeTruthy();
-  finish?.();
+  await act(async () => finish?.());
   await waitFor(() => expect(dl.queryByRole('meter', { name: 'Préparation' })).toBeNull());
 
   fireEvent.click(dl.getByRole('button', { name: 'GIF' }));
@@ -125,13 +126,13 @@ test('the downloads of an animation: WebP animé first, APNG, GIF dithered or no
   expect(dl.getByText('GIF : 256 couleurs, transparence d’un bit')).toBeTruthy();
   const tramage = dl.getByRole('switch', { name: 'Tramage' });
   expect(tramage.getAttribute('aria-checked')).toBe('true');
-  progress?.(0.5);
+  act(() => progress?.(0.5));
   await waitFor(() => expect(dl.getByRole('meter', { name: 'Préparation' }).getAttribute('aria-valuenow')).toBe('50'));
-  finish?.();
+  await act(async () => finish?.());
   await waitFor(() => expect(dl.queryByRole('meter', { name: 'Préparation' })).toBeNull());
   fireEvent.click(tramage);
   await waitFor(() => expect(animations.at(-1)).toMatchObject({ as: 'gif', dither: false }));
-  finish?.();
+  await act(async () => finish?.());
 
   fireEvent.click(dl.getByRole('button', { name: 'PNG (image 3)' }));
   await waitFor(() => expect(stills).toContain('image/png'));

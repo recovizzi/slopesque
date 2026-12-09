@@ -22,6 +22,9 @@ vi.mock('../../app/net', () => ({
   },
   postMedia: () => Promise.resolve({ ok: false, error: 'non' }),
 }));
+// The back editor fetches a stored card's large version: no server here, so the picture is « indisponible »
+// (what a refused connection came to, with the network's own error on the console).
+vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')));
 vi.stubGlobal(
   'ResizeObserver',
   class {
