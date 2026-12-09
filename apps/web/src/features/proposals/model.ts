@@ -3,7 +3,7 @@
 import { DOC_EDIT_WINDOW, type MemberView, type ProposalCardView, type ProposalRating } from '@slopesque/shared';
 import { OFFLINE } from '../../lib/text';
 import { daysBetween, fullDateTime } from '../../lib/moments';
-import { minutesLeft as minutesUntil } from '../richtext';
+import { minutesLeft as minutesUntil } from '../../lib/moments';
 
 /** The app's id in the registry. */
 export const APP = 'proposals';

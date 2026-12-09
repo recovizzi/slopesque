@@ -16,6 +16,9 @@ export function startOfDay(at: number) {
   return d.getTime();
 }
 
+/** Whole minutes left until `until` (ms), at least 1 while some time is left; 0 once over. */
+export const minutesLeft = (until: number, now: number) => (until <= now ? 0 : Math.ceil((until - now) / 60_000));
+
 /** Calendar days from the day of `at` to the day of `now` (local time): 0 the same day, 1 the day before, negative for
  *  a later day. A day of 23 or 25 hours (a change of summer time) still counts as one. */
 export const daysBetween = (at: number, now: number) => Math.round((startOfDay(now) - startOfDay(at)) / 86_400_000);

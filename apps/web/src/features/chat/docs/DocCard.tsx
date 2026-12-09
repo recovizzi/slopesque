@@ -7,10 +7,11 @@ import { DOC_EDIT_WINDOW, docSummary, type MemberView, type MessageView } from '
 import { useServerNow } from '../../../app/hooks';
 import { Button, cssVars, Icon, RichText } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
+import { minutesLeft } from '../../../lib/moments';
 import { appColor, appOf } from '../../apps/catalog';
 import { readChatDoc } from './chat-reader';
 import { docDataOf } from '../../../lib/message-data';
-import { APP, DocCardView, minutesLeft, type DocContext } from '../../richtext';
+import { APP, DocCardView, type DocContext } from '../../richtext';
 import { useRoomKey } from '../../../app/session';
 
 interface Props {
