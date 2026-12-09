@@ -9,11 +9,11 @@ import { parseDocument } from '../document.js';
 import { layerBounds } from '../geometry/bounds.js';
 import { applyMatrix, layerMatrix, multiplyMatrix } from '../geometry/matrix.js';
 import { makeInk } from '../layers.js';
-import { comp, evolving, rect } from '../levels/test-support.js';
+import { comp, evolving } from '../levels/test-support.js';
 import { compMatrix } from '../levels/tree.js';
 import { setPlayback } from '../ops/comp.js';
 import { FULL_PROFILE } from '../profile.js';
-import { blank, blob, plus } from '../test-support.js';
+import { blank, blob, plus, rect } from '../test-support.js';
 import type { CompLayer, DrawDocument, Pt, Rect } from '../types.js';
 import { applyFreeze, planFreeze, shiftOrigin, type FreezePlan } from './freeze.js';
 

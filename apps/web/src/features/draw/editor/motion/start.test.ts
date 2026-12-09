@@ -2,16 +2,15 @@
 // « Faire évoluer » on the strip's selection (the editor on the « Fin », the layer chosen), a still project animated
 // first, fewer than 3 frames asking « Ajouter des images » (added frames, or kept), the ease remembered, a step dragged
 // as one step, the evolution stopped keeping the current frame's state.
-import { framesOf, FULL_PROFILE, makeShape, translateLayers, type DrawDocument, type Layer } from '@slopesque/draw';
+import { framesOf, FULL_PROFILE, makeShape, translateLayers, type DrawDocument } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
 import { animatedDoc } from '../test/anim';
-import { plus, storeOf } from '../test/docs';
+import { layerOf, plus, storeOf } from '../test/docs';
 import { evolving, smallRects } from '../test/levels';
 import { frameDoc, frameIndexOf, levelDoc, rootDoc } from '../store/levels';
 import type { EditorStore } from '../store/state';
 import { answerEvolve, dragStep, evolve, framesToAdd, goToStep, setPassageOf, stopEvolution } from './start';
 
-const layerOf = (doc: DrawDocument, id: string): Layer => doc.layers.find(l => l.id === id)!;
 const frameIds = (doc: DrawDocument) => framesOf(doc).map(f => f.id);
 
 /** An animation of `n` frames and a rectangle at (100, 100), the store on it, the rectangle chosen. */

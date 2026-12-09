@@ -5,9 +5,9 @@ import { FULL_PROFILE } from './profile.js';
 import { animated, ids } from './anim/test-support.js';
 import { emptyDocument, parseDocument } from './document.js';
 import { makeComp, makeInk, makeText } from './layers.js';
-import { comp, evolving, nested, rect } from './levels/test-support.js';
+import { comp, evolving, nested } from './levels/test-support.js';
 import { DocumentSchema, EASES, LayerSchema, MAX_TURNS, SPINS, TEXT_MODES } from './schema.js';
-import { blank, blob, withImage } from './test-support.js';
+import { blank, blob, rect, withImage } from './test-support.js';
 import type { CompLayer, DrawDocument, Layer } from './types.js';
 
 const json = (x: unknown) => JSON.parse(JSON.stringify(x)) as unknown;

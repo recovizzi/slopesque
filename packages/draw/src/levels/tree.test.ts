@@ -10,11 +10,11 @@ import { stampFrames } from '../anim/cells.js';
 import { animated, framesLayer, ids } from '../anim/test-support.js';
 import { FULL_PROFILE } from '../profile.js';
 import { svgBlockers } from '../svg/svg.js';
-import { blank, blob, withImage } from '../test-support.js';
+import { blank, blob, rect, withImage } from '../test-support.js';
 import type { DrawDocument, Id, Pt } from '../types.js';
 import { projectBytes } from '../weight.js';
 import { compAt } from './lens.js';
-import { comp, evolving, nested, rect } from './test-support.js';
+import { comp, evolving, nested } from './test-support.js';
 import {
   compDepth,
   compMatrix,

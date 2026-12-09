@@ -17,7 +17,8 @@ import { recolour, setColour } from '../ops/paint.js';
 import { FULL_PROFILE } from '../profile.js';
 import type { CompLayer, DrawDocument, Layer } from '../types.js';
 import { compAt, deepestLevel, levelView, withinLevel, writeLevel } from './lens.js';
-import { comp, nested, rect } from './test-support.js';
+import { rect } from '../test-support.js';
+import { comp, nested } from './test-support.js';
 import { countLayers } from './tree.js';
 
 const P = FULL_PROFILE;

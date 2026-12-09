@@ -2,8 +2,8 @@
 // each layer at its state (`layerAt`, the skeleton: itself), memoised; a still project takes the same path.
 import { describe, expect, it } from 'vitest';
 import { compAt, compView } from '../levels/lens.js';
-import { comp, evolving, nested, rect } from '../levels/test-support.js';
-import { blank } from '../test-support.js';
+import { comp, evolving, nested } from '../levels/test-support.js';
+import { blank, rect } from '../test-support.js';
 import type { CompLayer, DrawDocument } from '../types.js';
 import { layerAt } from './motion.js';
 import { frameRecipe, levelRecipe, stillRecipe, type FrameRecipe, type RecipeStep } from './recipe.js';

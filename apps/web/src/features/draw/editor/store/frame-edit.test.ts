@@ -2,14 +2,12 @@
 // step going to that step (or to every step with the scope « Toutes »), on another frame moving the whole motion so
 // that no frame jumps, any other change there refused (`between`, its notice), a rotation gesture's turn reading the
 // passage's sense and turns again.
-import { setTransform, translateLayers, type DrawDocument, type Layer } from '@slopesque/draw';
+import { setTransform, translateLayers } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
-import { storeOf } from '../test/docs';
+import { layerOf, storeOf } from '../test/docs';
 import { evolving } from '../test/levels';
 import { frameDoc, rootDoc } from './levels';
 import type { EditorStore } from './state';
-
-const layerOf = (doc: DrawDocument, id: string): Layer => doc.layers.find(l => l.id === id)!;
 
 /** The ballon: from (100, 100) on frame 1 to (280, 100) on frame 10. */
 function ballon() {

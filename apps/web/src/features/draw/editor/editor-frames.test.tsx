@@ -2,11 +2,11 @@
 // The canvas of a mounted editor on its current frame (add-draw-motion § 6.2, § 11): the engine shows the open level's
 // frame view — an evolving layer at its state there, again at each frame —, a gesture's turn reaches the evolution,
 // and a gesture the funnel leaves unchanged is shown again (the objects go back).
-import { FULL_PROFILE, setLocked, updateLayer, withMotion, type DrawDocument, type Layer } from '@slopesque/draw';
+import { FULL_PROFILE, setLocked, updateLayer, withMotion, type DrawDocument } from '@slopesque/draw';
 import { act, fireEvent, render } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import { fakeKit } from './test/fake-engine';
-import { withRects } from './test/docs';
+import { layerOf, withRects } from './test/docs';
 import { evolving } from './test/levels';
 
 const fake = vi.hoisted(() => ({ current: null as ReturnType<typeof import('./test/fake-engine').fakeKit> | null }));
@@ -30,8 +30,6 @@ function mount(document: DrawDocument) {
   const root = view.container.querySelector<HTMLElement>('.draw-editor')!;
   return { onChange, root, engine: () => fake.current!.engines.at(-1)! };
 }
-
-const layerOf = (doc: DrawDocument | null, id: string): Layer => doc!.layers.find(l => l.id === id)!;
 
 /** A rectangle going from (100, 100) on frame 1 to (280, 100) on frame 10. */
 function travelling() {

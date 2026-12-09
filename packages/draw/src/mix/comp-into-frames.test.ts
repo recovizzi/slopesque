@@ -13,10 +13,10 @@ import { animated, framesLayer, ids } from '../anim/test-support.js';
 import { parseDocument } from '../document.js';
 import { layerMatrix, multiplyMatrix } from '../geometry/matrix.js';
 import { makeInk } from '../layers.js';
-import { comp, evolving, rect } from '../levels/test-support.js';
+import { comp, evolving } from '../levels/test-support.js';
 import { addLayer, setLocked } from '../ops/layers.js';
 import { FULL_PROFILE } from '../profile.js';
-import { blob, plus } from '../test-support.js';
+import { blob, plus, rect } from '../test-support.js';
 import type { DrawDocument, TextLayer } from '../types.js';
 import { applyCompIntoFrames, planCompIntoFrames } from './comp-into-frames.js';
 
