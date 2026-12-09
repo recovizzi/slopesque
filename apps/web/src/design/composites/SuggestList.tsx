@@ -1,21 +1,26 @@
-// The suggestions above a field while typing (`:co`, `/`, `@`): a listbox fixed above the field, as wide as it (320 px
-// at most), one option chosen with ↑ ↓ (the owner moves it: `useSuggestList`), taken by a click that leaves the focus
-// in the field. `useSuggestList()` holds what is shown: `show(items, field)` (the same list as before keeps its
-// choice; an empty one hides), `hide`, `move(±1)`, `current`, `isOpen`. `SuggestList` props: `list`, `onChoose`,
-// `renderItem` (the content of an option), `className`. Sheet: suggest-list.css.
+// The suggestions of a field while typing (`:co`, `/`, `@`, the Navigateur's bookmarks): a listbox of options, the one
+// chosen marked (its owner moves it with the keys), taken by a click that leaves the focus in the field. What it shows
+// is plain data, `shown: { items, index, style } | null` (null: hidden; `index` -1: none chosen), whoever computes it.
+// By default the library's floating surface fixed over a field (placed by `style`; `useSuggestList()` holds such a
+// list for a field: `show(items, field)` above it — the same list as before keeps its choice, an empty one hides —,
+// `hide`, `move(±1)`, `current`, `isOpen`); `surface={false}`: the owner's class draws it (a dropdown under its field).
+// `id` ties it to its field: the list is `${id}-list`, option i `${id}-${i}` (the field's `aria-controls` and
+// `aria-activedescendant`). Props: `shown`, `onChoose`, `renderItem` (an option's content), `keyOf`, `className`,
+// `optionClassName`, `id`, `label`, `surface`. Sheet: suggest-list.css.
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { cls } from '../cls';
 
 const MAX_WIDTH = 320;
 
-interface Shown<T> {
-  items: T[];
+export interface SuggestShown<T> {
+  items: readonly T[];
+  /** The option chosen; -1: none. */
   index: number;
-  style: CSSProperties;
+  style?: CSSProperties;
 }
 
 export function useSuggestList<T extends { code: string }>() {
-  const [shown, setShown] = useState<Shown<T> | null>(null);
+  const [shown, setShown] = useState<SuggestShown<T> | null>(null);
   return {
     shown,
     isOpen: shown !== null,
@@ -38,28 +43,49 @@ export function useSuggestList<T extends { code: string }>() {
 }
 export type SuggestListState<T extends { code: string }> = ReturnType<typeof useSuggestList<T>>;
 
-export interface SuggestListProps<T extends { code: string }> {
-  list: SuggestListState<T>;
+export interface SuggestListProps<T> {
+  shown: SuggestShown<T> | null;
   onChoose: (item: T) => void;
   renderItem: (item: T) => ReactNode;
+  /** An option's key among the others (default: its place). */
+  keyOf?: (item: T, index: number) => string;
   className?: string;
+  optionClassName?: string;
+  /** Ties the list to its field: the list `${id}-list`, option i `${id}-${i}`. */
+  id?: string;
+  /** The list's accessible name. */
+  label?: string;
+  /** false: no floating surface of the library, the owner's class draws the list. */
+  surface?: boolean;
 }
 
-export function SuggestList<T extends { code: string }>({
-  list,
+export function SuggestList<T>({
+  shown,
   onChoose,
   renderItem,
+  keyOf = (_, i) => String(i),
   className,
+  optionClassName,
+  id,
+  label,
+  surface = true,
 }: SuggestListProps<T>) {
-  const s = list.shown;
   return (
-    <ul className={cls('suggest-list', className)} role="listbox" hidden={!s} style={s?.style}>
-      {s?.items.map((it, i) => (
+    <ul
+      className={cls(surface && 'suggest-list', className)}
+      id={id && `${id}-list`}
+      role="listbox"
+      aria-label={label}
+      hidden={!shown}
+      style={shown?.style}
+    >
+      {shown?.items.map((it, i) => (
         <li
-          key={`${i}:${it.code}`}
+          key={keyOf(it, i)}
+          id={id && `${id}-${i}`}
           role="option"
-          className={cls(i === s.index && 'on')}
-          aria-selected={i === s.index}
+          className={cls(optionClassName, i === shown.index && 'on')}
+          aria-selected={i === shown.index}
           onMouseDown={e => {
             e.preventDefault(); // keeps the focus in the field
             onChoose(it);

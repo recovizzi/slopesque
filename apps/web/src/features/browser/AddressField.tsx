@@ -5,7 +5,7 @@
 // removes the bookmark. Échap closes the list; a click in the field opens it again. The field follows the page shown
 // while it isn't being edited. Its protocol — a lock alone, closed on green (https) or open on red (http), no text — is the prefix fused to it.
 import { useId, useState, type KeyboardEvent, type Ref } from 'react';
-import { cls, IconButton, InputGroup, TextInput } from '../../design';
+import { IconButton, InputGroup, SuggestList, TextInput } from '../../design';
 import { protocolOf } from './address';
 
 const SECURE = 'Connexion sécurisée (https)';
@@ -130,19 +130,12 @@ export function AddressField({ address, bookmarks, onOpen, onRemove, reset = 0, 
           onKeyDown={key}
         />
       </InputGroup>
-      <ul className="browser-suggest" id={`${id}-list`} role="listbox" aria-label="Signets" hidden={!items.length}>
-        {items.map((b, i) => (
-          <li
-            key={b}
-            id={`${id}-${i}`}
-            role="option"
-            aria-selected={i === at}
-            className={cls('browser-suggestion', i === at && 'on')}
-            onMouseDown={e => {
-              e.preventDefault(); // the focus stays in the field
-              go(b);
-            }}
-          >
+      <SuggestList
+        shown={items.length ? { items, index: at } : null}
+        onChoose={go}
+        keyOf={b => b}
+        renderItem={b => (
+          <>
             <span className="browser-suggestion-text">{b}</span>
             <IconButton
               icon="close"
@@ -155,9 +148,14 @@ export function AddressField({ address, bookmarks, onOpen, onRemove, reset = 0, 
                 onRemove(b);
               }}
             />
-          </li>
-        ))}
-      </ul>
+          </>
+        )}
+        surface={false}
+        className="browser-suggest"
+        optionClassName="browser-suggestion"
+        id={id}
+        label="Signets"
+      />
     </div>
   );
 }

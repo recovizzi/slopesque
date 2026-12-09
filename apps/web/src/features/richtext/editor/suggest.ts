@@ -1,7 +1,7 @@
 // The editor's suggestions (openspec: add-richtext-app, « Mentions et emoji »), the chat's: `@` (« @everyone »,
 // « @activity », then the members: a mention node), `:co` (the emoji: a standard one written itself, a room's one as
 // its picture). Tiptap's Suggestion plugins find what is typed before the caret; the list is React's (useSuggest.ts,
-// the chat's SuggestionList), told through the bridge; the keys (↑ ↓ Entrée Tab Échap) go to it while it is shown.
+// the pickers' SuggestionList), told through the bridge; the keys (↑ ↓ Entrée Tab Échap) go to it while it is shown.
 import { Extension, type Editor, type Range } from '@tiptap/core';
 import { PluginKey } from '@tiptap/pm/state';
 import { Suggestion } from '@tiptap/suggestion';

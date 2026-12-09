@@ -3,7 +3,16 @@
 // their colour):
 // ↑ ↓ to choose, Entrée or Tab to write it, Échap to leave (useDraft.ts), a click to take one (the focus stays in the
 // field). Fixed above the field, as wide as it (320 px at most).
-import { Avatar, CustomEmoji, Icon, SuggestList, useSuggestList, Who, type SuggestListState } from '../../design';
+import {
+  Avatar,
+  CustomEmoji,
+  Icon,
+  SuggestList,
+  useSuggestList,
+  Who,
+  type SuggestListState,
+  type SuggestShown,
+} from '../../design';
 import type { Suggestion } from '../../lib/emoji';
 
 export const useSuggestions = () => useSuggestList<Suggestion>();
@@ -47,6 +56,17 @@ function Row({ it }: { it: Suggestion }) {
   );
 }
 
-export function SuggestionList({ list, onChoose }: { list: Suggestions; onChoose: (s: Suggestion) => void }) {
-  return <SuggestList list={list} onChoose={onChoose} renderItem={it => <Row it={it} />} className="emoji-suggest" />;
+const keyOf = (it: Suggestion, i: number) => `${i}:${it.code}`;
+
+/** `shown`: the chat's (useSuggestions) or any owner's, as plain data. */
+export function SuggestionList(p: { shown: SuggestShown<Suggestion> | null; onChoose: (s: Suggestion) => void }) {
+  return (
+    <SuggestList
+      shown={p.shown}
+      onChoose={p.onChoose}
+      renderItem={it => <Row it={it} />}
+      keyOf={keyOf}
+      className="emoji-suggest"
+    />
+  );
 }

@@ -174,7 +174,7 @@ export function Composer({ files, custom, floor }: ComposerProps) {
         </form>
       </div>
       <FileInput ref={fileRef} accept="image/*,.heic,.heif" onFiles={([f]) => void files.choose(f!)} />
-      <SuggestionList list={suggestions} onChoose={typing.complete} />
+      <SuggestionList shown={suggestions.shown} onChoose={typing.complete} />
       {gif && <GifPicker anchor={gif} onPick={chooseGif} onClose={() => setGif(null)} />}
       {emoji && <EmojiPicker anchor={emoji} keepOpen onPick={typing.insert} onClose={() => setEmoji(null)} />}
     </>

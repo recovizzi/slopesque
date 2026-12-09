@@ -15,7 +15,7 @@ export default function SuggestLists() {
   return (
     <div className="kit-col">
       <TextInput ref={field} defaultValue=":ri" readOnly aria-label="Champ" />
-      <SuggestList list={list} onChoose={() => undefined} renderItem={it => `:${it.code}:`} />
+      <SuggestList shown={list.shown} onChoose={() => undefined} renderItem={it => `:${it.code}:`} />
     </div>
   );
 }
