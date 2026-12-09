@@ -6,6 +6,7 @@
 // confirmations are Toasts (the viewer hides the chat's note).
 import { useStore } from '../../app/store';
 import { copyText } from '../../lib/clipboard';
+import { fetchBlob } from '../../lib/fetch-blob';
 import { localGif } from '../../lib/gif-cache';
 import { downloadUrl, type DownloadAs } from '../../lib/media-url';
 import { saveAs } from '../../lib/save-file';
@@ -21,9 +22,7 @@ export function fileOf(pic: Picture) {
   if (!p) {
     p = (async () => {
       try {
-        const url = pic.provider ? await localGif(pic.large) : pic.large;
-        const r = await fetch(url, { mode: 'cors', credentials: 'omit' });
-        return r.ok ? await r.blob() : null;
+        return await fetchBlob(pic.provider ? await localGif(pic.large) : pic.large);
       } catch {
         return null;
       }

@@ -8,7 +8,6 @@
 // Entrée replaces the message; ↑ in the empty field edits my last message still editable. A text inserted from elsewhere
 // (insert.ts: « Insérer » of the Stickers et emoji app) is written at the caret.
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type RefObject } from 'react';
-import type { MessageView } from '@slopesque/shared';
 import { serverNow } from '../../../app/clock';
 import { useStore } from '../../../app/store';
 import { FileInput, IconButton, RichInput, type RichInputHandle } from '../../../design';
@@ -28,35 +27,29 @@ import { PlusMenu } from './PlusMenu';
 import { SuggestionList, useSuggestions } from '../../pickers/Suggestions';
 import { EDITING_PICTURE_NOTE, type Attachments } from './useAttachments';
 import { useDraft } from './useDraft';
-import { useSend, type ChatModal, type Editing } from './useSend';
+import { useChatComposer } from './context';
+import { useSend } from './useSend';
 
 interface ComposerProps {
-  inputRef: RefObject<RichInputHandle | null>;
   files: Attachments;
-  replyTo: MessageView | null;
-  setReplyTo: (m: MessageView | null) => void;
-  /** My message being edited, and its new text; an edit started (the pencil, ↑). */
-  edit: Editing | null;
-  setEdit: (e: Editing | null) => void;
-  startEdit: (m: MessageView) => void;
   custom: CustomEmoji[];
-  onModal: (m: ChatModal) => void;
   /** The chat is the stage: its field (with the bars above it) is the stage's bottom band, the Toasts stand above it
    *  (design's toast.css: data-toast-floor). */
   floor?: boolean;
 }
 
-export function Composer(props: ComposerProps) {
-  const { inputRef, files, replyTo, setReplyTo, edit, setEdit, startEdit, custom, onModal, floor } = props;
+export function Composer({ files, custom, floor }: ComposerProps) {
+  const composer = useChatComposer(),
+    { inputRef, replyTo, edit } = composer;
   const roomMembers = useStore(s => s.room!.members),
     me = useStore(s => s.account)!.id,
-    setNote = useStore(s => s.set);
+    setNote = useStore(s => s.setNote);
   // the message being edited, as it is now (a message gone: no longer an edit)
   const editing = useStore(s => (edit && s.room!.chat.messages.find(m => m.id === edit.id)) || null);
   const [kept, setKept, storeDraft] = useKeptDraft(me);
   // the field: the edit's text while editing, else the draft (kept on the device)
   const draft = editing ? edit!.text : kept,
-    setDraft = editing ? (text: string) => setEdit({ ...edit!, text }) : setKept;
+    setDraft = editing ? composer.rewrite : setKept;
   const [menu, setMenu] = useState(false),
     [picked, setPicked] = useState<{ id: string; name: string }[]>([]); // members taken after « @ », this message
   const [gif, setGif] = useState<Element | null>(null),
@@ -69,18 +62,12 @@ export function Composer(props: ComposerProps) {
     draft,
     setDraft,
     storeDraft,
-    replyTo,
-    setReplyTo,
     files,
     custom,
-    inputRef,
-    onModal,
     hideSuggestions: suggestions.hide,
     picked,
     clearPicked: () => setPicked([]),
-    edit: editing && edit,
-    editPicture: !!editing?.media,
-    endEdit: () => setEdit(null),
+    editing,
   });
   const typing = useDraft({
     draft,
@@ -90,9 +77,8 @@ export function Composer(props: ComposerProps) {
     suggestions,
     command,
     cancel: () => {
-      if (editing) setEdit(null);
-      else if (replyTo) setReplyTo(null);
-      else return false;
+      if (!editing && !replyTo) return false;
+      composer.cancel();
       return true;
     },
     plain: !!editing,
@@ -108,7 +94,7 @@ export function Composer(props: ComposerProps) {
           serverNow(),
         ).at(-1),
         m = id === undefined ? undefined : list.find(x => x.id === id);
-      if (m) startEdit(m);
+      if (m) composer.startEdit(m);
       return !!m;
     },
   });
@@ -129,7 +115,7 @@ export function Composer(props: ComposerProps) {
           <AttachBar attach={files.attach} sending={files.sending} onDrop={files.dropAttach} />
         )}
         {replyTo && !editing && (
-          <ReplyBar m={replyTo} members={members} me={me} custom={custom} onCancel={() => setReplyTo(null)} />
+          <ReplyBar m={replyTo} members={members} me={me} custom={custom} onCancel={composer.cancel} />
         )}
         {editing && (
           <EditBar
@@ -137,9 +123,9 @@ export function Composer(props: ComposerProps) {
             members={members}
             me={me}
             custom={custom}
-            onCancel={() => setEdit(null)}
+            onCancel={composer.cancel}
             removed={!!edit!.removeMedia}
-            onRemove={removeMedia => setEdit({ ...edit!, removeMedia })}
+            onRemove={composer.takeOff}
           />
         )}
         <form className="chat-form" data-form="chat" onSubmit={e => void send(e)}>
@@ -166,7 +152,7 @@ export function Composer(props: ComposerProps) {
               const file = pastedFile(e.clipboardData);
               if (!file) return; // a text: pasted as always
               e.preventDefault();
-              if (editing) setNote({ note: EDITING_PICTURE_NOTE });
+              if (editing) setNote(EDITING_PICTURE_NOTE);
               else void files.choose(file);
             }}
             onBlur={suggestions.hide}
@@ -188,7 +174,7 @@ export function Composer(props: ComposerProps) {
         </form>
       </div>
       <FileInput ref={fileRef} accept="image/*,.heic,.heif" onFiles={([f]) => void files.choose(f!)} />
-      <SuggestionList list={suggestions} onChoose={typing.complete} />
+      <SuggestionList shown={suggestions.shown} onChoose={typing.complete} />
       {gif && <GifPicker anchor={gif} onPick={chooseGif} onClose={() => setGif(null)} />}
       {emoji && <EmojiPicker anchor={emoji} keepOpen onPick={typing.insert} onClose={() => setEmoji(null)} />}
     </>

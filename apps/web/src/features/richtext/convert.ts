@@ -4,6 +4,7 @@
 // without marks, a media's picture taken apart (the draft's `pictures`). Back: the room's `:name:` of a text as emoji
 // nodes, each media with its picture's address and size (for the editor's view); a table's rows and cells (their spans
 // and alignments, their lines or their media), a line's alignment, Tiptap's column widths left out. Pure (convert.test.ts).
+import { RICH_DOC_LIMITS } from '@slopesque/shared';
 import { emojiCodes } from '@slopesque/shared/syntax';
 import type {
   DocAlign,
@@ -12,6 +13,7 @@ import type {
   DocMedia,
   DocTable,
   DocTableCell,
+  DocVAlign,
   DocInline,
   DocListItem,
   DocMark,
@@ -20,7 +22,7 @@ import type {
   DocTaskItem,
   DocText,
 } from '@slopesque/shared';
-import type { Draft } from './model';
+import { ALIGNS as ALIGN_CHOICES, VALIGNS as VALIGN_LIST, type Draft } from './model';
 
 /** A node of the editor's JSON. */
 export interface PmNode {
@@ -134,8 +136,8 @@ function mediaFrom(n: PmNode, pictures: Draft['pictures']): DocMedia | null {
   };
 }
 
-const ALIGNS = new Set(['left', 'center', 'right']),
-  VALIGNS = new Set(['top', 'middle', 'bottom']);
+const ALIGNS = new Set<string>(ALIGN_CHOICES.map(a => a.value)),
+  VALIGNS = new Set<string>(VALIGN_LIST);
 const span = (v: unknown, max: number) =>
   typeof v === 'number' && Number.isInteger(v) ? Math.min(Math.max(v, 1), max) : 1;
 /** A table: its rows and cells (their spans and alignment; their lines, or their media alone). */
@@ -153,10 +155,10 @@ function tableFrom(n: PmNode, pictures: Draft['pictures']): DocTable {
     return {
       type: c.type === 'tableHeader' ? 'tableHeader' : 'tableCell',
       attrs: {
-        colspan: span(c.attrs?.colspan, 8),
-        rowspan: span(c.attrs?.rowspan, 40),
+        colspan: span(c.attrs?.colspan, RICH_DOC_LIMITS.tableCols),
+        rowspan: span(c.attrs?.rowspan, RICH_DOC_LIMITS.tableRows),
         align: typeof align === 'string' && ALIGNS.has(align) ? (align as DocTableCell['attrs']['align']) : null,
-        valign: typeof valign === 'string' && VALIGNS.has(valign) ? (valign as DocTableCell['attrs']['valign']) : null,
+        valign: typeof valign === 'string' && VALIGNS.has(valign) ? (valign as DocVAlign) : null,
       },
       content: content.length ? content : [{ type: 'paragraph', content: [] }],
     };

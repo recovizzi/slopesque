@@ -5,9 +5,7 @@
 import type { CardsView, MemberView, Presence, RoomState } from '@slopesque/shared';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { useRef } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import type { RichInputHandle } from '../../../design';
 import { caretAt, caretOf, chatField, valueOf } from './field.testing';
 import { account, roomState } from '../../../testing/room';
 import { resetNet, sent } from '../../../testing/net';
@@ -19,8 +17,7 @@ vi.mock('../../../lib/emoji', async orig => ({
 }));
 
 const { useStore } = await import('../../../app/store');
-const { Composer } = await import('./Composer');
-const { useAttachments } = await import('./useAttachments');
+const { ComposerAlone } = await import('./composer.testing');
 
 const member = (id: string, name: string, hue: number, presence: Presence = 'away') =>
   ({ id, name, hue, photo: null, presence }) as MemberView;
@@ -51,23 +48,7 @@ afterEach(() => {
   useStore.setState({ room: null, account: null });
 });
 
-function Field() {
-  const ref = useRef<RichInputHandle>(null),
-    files = useAttachments(ref, []);
-  return (
-    <Composer
-      inputRef={ref}
-      files={files}
-      replyTo={null}
-      setReplyTo={() => {}}
-      edit={null}
-      setEdit={() => {}}
-      startEdit={() => {}}
-      custom={[]}
-      onModal={() => {}}
-    />
-  );
-}
+const Field = () => <ComposerAlone />;
 
 test('« @ » suggests the members but me; Tab writes the one chosen; the message carries who it mentions', async () => {
   const user = userEvent.setup();

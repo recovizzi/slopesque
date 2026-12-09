@@ -4,7 +4,7 @@
 // back) and the main action (« Enregistrer »), greyed with its reason.
 import { useState } from 'react';
 import { Button, ConfirmDialog, Note, Timestamp } from '../../../design';
-import { minutesLeft } from '../model';
+import { minutesLeft } from '../../../lib/moments';
 import type { DocEditorWords } from './profile';
 
 export interface EditBannerProps {

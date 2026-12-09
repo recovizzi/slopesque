@@ -5,6 +5,7 @@
 import { create } from 'zustand';
 import { YOUTUBE_VOLUME_PARAM, youtubePlayerPath, youtubeVolume } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
+import { serverBase } from '../../../lib/server';
 import { sitesAccess } from '../../../lib/site-access';
 import { useSound } from '../../sound/store';
 
@@ -34,7 +35,7 @@ export const useChatVideo = create<ChatVideoStore>(set => ({
 
 /** The player's page of video `id` on `server`, at `volume` (null: the player's own). */
 export function playerSrc(server: string, id: string, volume: number | null): string {
-  const url = new URL(`${server.replace(/\/+$/, '')}${youtubePlayerPath(id)}`);
+  const url = new URL(`${serverBase(server)}${youtubePlayerPath(id)}`);
   if (volume !== null) url.searchParams.set(YOUTUBE_VOLUME_PARAM, String(volume));
   return url.toString();
 }

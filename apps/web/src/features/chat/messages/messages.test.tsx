@@ -6,7 +6,7 @@ import type { ReactElement } from 'react';
 import type { Quote } from '@slopesque/shared';
 import { describe, expect, test } from 'vitest';
 import { Icon } from '../../../design';
-import { SuggestionList, type Suggestions } from '../../pickers/Suggestions';
+import { SuggestionList } from '../../pickers/Suggestions';
 import { quoteParts } from '../model';
 import { LinkPreview } from './LinkPreview';
 import { MediaBox } from './MediaBox';
@@ -194,16 +194,8 @@ describe('replies and reactions', () => {
 });
 
 describe('suggestions', () => {
-  const list = (items: Suggestions['shown']): Suggestions => ({
-    shown: items,
-    isOpen: !!items,
-    current: undefined,
-    show: none,
-    hide: none,
-    move: none,
-  });
   test('closed: an empty hidden list', () => {
-    expect(html(<SuggestionList list={list(null)} onChoose={none} />)).toBe(
+    expect(html(<SuggestionList shown={null} onChoose={none} />)).toBe(
       '<ul class="suggest-list emoji-suggest" role="listbox" hidden=""></ul>',
     );
   });
@@ -214,7 +206,7 @@ describe('suggestions', () => {
       { code: 'Hugo', cmd: 'joueur', arg: true },
       { code: 'rire', emoji: '😂' },
     ];
-    expect(html(<SuggestionList list={list({ items, index: 2, style: {} })} onChoose={none} />)).toBe(
+    expect(html(<SuggestionList shown={{ items, index: 2, style: {} }} onChoose={none} />)).toBe(
       '<ul class="suggest-list emoji-suggest" role="listbox">' +
         '<li role="option" class="" aria-selected="false"><span class="sg-code">/hote</span>' +
         '<span class="sg-hint">devenir l&#x27;hôte</span></li>' +
@@ -227,15 +219,7 @@ describe('suggestions', () => {
 describe('mention suggestions', () => {
   test('a member: his picture (or letter) and « @name » in his colour', () => {
     const items = [{ code: 'Hugo', who: { id: 'h', hue: 30, photo: null } }];
-    const shown: Suggestions = {
-      shown: { items, index: 0, style: {} },
-      isOpen: true,
-      current: undefined,
-      show: none,
-      hide: none,
-      move: none,
-    };
-    const out = html(<SuggestionList list={shown} onChoose={none} />);
+    const out = html(<SuggestionList shown={{ items, index: 0, style: {} }} onChoose={none} />);
     expect(out).toContain(
       '<li role="option" class="on" aria-selected="true"><span class="sg-emoji"><span class="avatar',
     );

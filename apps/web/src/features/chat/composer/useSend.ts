@@ -3,57 +3,32 @@
 // does, run here) that is not a message to everyone: what fails is said to me only (the store's note). While editing
 // my message (openspec: add-message-edit), its new text replaces it instead (no command, no picture added), its
 // picture taken off with it when asked.
-import type { FormEvent, RefObject } from 'react';
+import type { FormEvent } from 'react';
 import { findMentions, type IntentName, type MessageView } from '@slopesque/shared';
 import { request } from '../../../app/net';
 import { upload } from '../../../app/upload';
-import { serverNow } from '../../../app/clock';
 import { useStore } from '../../../app/store';
-import type { RichInputHandle } from '../../../design';
 import { expandCodes, loadCodes, type CustomEmoji } from '../../../lib/emoji';
 import { lightImage } from './light-image';
 import type { AppId } from '../../apps/catalog';
 import { openApp, openLauncher } from '../../apps/open';
-import { contextOf, runCommand, type CommandWindow, type Sending } from '../commands';
+import { commandContext, runCommand, type Sending } from '../commands';
+import { useChatComposer, type Editing } from './context';
 import type { Attachments } from './useAttachments';
-
-/** A window opened by a command (/activity, /credit-social), or none. */
-export type ChatModal = CommandWindow | null;
-/** My message being edited: its id, its text in the field (the draft set aside meanwhile), and whether its picture is
- *  taken off when it is sent. */
-export interface Editing {
-  id: number;
-  text: string;
-  removeMedia?: boolean;
-}
 
 interface SendDeps {
   draft: string;
   setDraft: (text: string) => void;
   /** The draft kept on the device only (the field unchanged): emptied as a message leaves, written back if it fails. */
   storeDraft: (text: string) => void;
-  replyTo: MessageView | null;
-  setReplyTo: (m: MessageView | null) => void;
   files: Attachments;
   custom: CustomEmoji[];
-  inputRef: RefObject<RichInputHandle | null>;
   hideSuggestions: () => void;
-  onModal: (m: ChatModal) => void;
   /** The members taken from the suggestions after « @ » (the latest first): they win over a namesake. */
   picked: readonly { id: string; name: string }[];
   clearPicked: () => void;
-  /** My message being edited (the field's text is its new text), whether it has a picture (then its text may be
-   *  empty), and the end of the edit (the draft back). */
-  edit: Editing | null;
-  editPicture: boolean;
-  endEdit: () => void;
-}
-
-/** The commands' context now (features/chat/commands, contextOf): the room as the store has it, at the server's time
- *  (my clock corrected by the measured skew); null outside a room. */
-export function commandContext() {
-  const st = useStore.getState();
-  return st.room ? contextOf(st.room, st.account?.id ?? '', serverNow()) : null;
+  /** My message being edited, as it is now (the field's text is its new text; with a picture, it may be empty). */
+  editing: MessageView | null;
 }
 
 /** A message's text and its mentions as they leave (always a list, empty when none): `:codes:` as emoji, each « @name »
@@ -73,12 +48,16 @@ function openApps(app: AppId | null) {
   else openLauncher();
 }
 
+/** The field's « Envoyer » and its commands, for the chat's field (the message answered, the edit, the field itself:
+ *  useChatComposer). */
 export function useSend(d: SendDeps) {
+  const composer = useChatComposer(),
+    edit = d.editing && composer.edit;
   const note = (text: string) => useStore.getState().setNote(text);
   /** The field focused again once sent (from the field or « Envoyer »), unless the player went on elsewhere while
    *  the server answered — into the first field of the activity a command opened: a late answer must not take it. */
   const refocus = () => {
-    const input = d.inputRef.current,
+    const input = composer.inputRef.current,
       el = input?.element,
       at = el?.ownerDocument.activeElement;
     if (input && el && (!at || at === el.ownerDocument.body || el.closest('form')?.contains(at))) input.focus();
@@ -91,7 +70,7 @@ export function useSend(d: SendDeps) {
     d.setDraft('');
     note('');
     if (o.do === 'note') note(o.text);
-    else if (o.do === 'open') d.onModal(o.window);
+    else if (o.do === 'open') composer.openWindow(o.window);
     else if (o.do === 'apps') openApps(o.app);
     else if (o.do === 'scream') await scream(o.emoji);
     else await sent(o);
@@ -130,7 +109,7 @@ export function useSend(d: SendDeps) {
    *  stays as it is. Empty only with a picture: it stays alone, or « Image retirée » when taken off. */
   async function saveEdit(edit: Editing) {
     const text = edit.text.trim();
-    if (!text && !d.editPicture) return note('Le message ne peut pas être vide.');
+    if (!text && !d.editing?.media) return note('Le message ne peut pas être vide.');
     d.hideSuggestions();
     await loadCodes();
     if (useStore.getState().conn !== 'ok')
@@ -141,7 +120,7 @@ export function useSend(d: SendDeps) {
       removeMedia: !!edit.removeMedia,
     });
     if (!r.ok) return note(r.error);
-    d.endEdit();
+    composer.cancel(); // the edit ends: the draft back
     d.clearPicked();
     note('');
     refocus();
@@ -149,7 +128,7 @@ export function useSend(d: SendDeps) {
 
   async function send(e: FormEvent) {
     e.preventDefault();
-    if (d.edit) return saveEdit(d.edit);
+    if (edit) return saveEdit(edit);
     const text = d.draft.trim(),
       a = d.files.attach;
     if ((!text && !a) || d.files.sending) return;
@@ -162,7 +141,7 @@ export function useSend(d: SendDeps) {
     await loadCodes();
     if (useStore.getState().conn !== 'ok')
       return note('Reconnexion en cours : ton message partira quand le salon sera de retour.');
-    const body = { ...written(text), replyTo: d.replyTo?.id ?? null };
+    const body = { ...written(text), replyTo: composer.replyTo?.id ?? null };
     // gone from the device as it leaves: the panel closed before the server answers must not find it again (sent twice)
     d.storeDraft('');
     let r: { ok: boolean; error?: string };
@@ -182,8 +161,8 @@ export function useSend(d: SendDeps) {
       return note(r.error ?? '');
     }
     // emptied only if it still holds what left: a next message typed while the server answered is kept
-    if ((d.inputRef.current?.value ?? '').trim() === text) d.setDraft('');
-    d.setReplyTo(null);
+    if ((composer.inputRef.current?.value ?? '').trim() === text) d.setDraft('');
+    composer.answered();
     d.clearPicked();
     d.files.dropAttach();
     note('');

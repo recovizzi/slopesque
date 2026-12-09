@@ -13,6 +13,7 @@ import {
   type DocMediaSize,
   type DocMessageData,
   type DocPicture,
+  type DocVAlign,
   type RichDoc,
 } from '@slopesque/shared';
 import type { IconName } from '../../design';
@@ -67,6 +68,8 @@ export const ALIGNS: { value: DocAlign; icon: IconName; label: string }[] = [
   { value: 'center', icon: 'alignCenter', label: 'Centrer' },
   { value: 'right', icon: 'alignRight', label: 'Aligner à droite' },
 ];
+/** The vertical alignments of a table cell. */
+export const VALIGNS: readonly DocVAlign[] = ['top', 'middle', 'bottom'];
 /** A media as it is inserted: an image or a GIF « Moyenne », a sticker « Petit », on the left. */
 export const DEFAULT_SIZE: Record<DocMediaKind, DocMediaSize> = { image: 'm', gif: 'm', sticker: 's' };
 /** A sticker's width (the chat's sizes). */
@@ -112,11 +115,8 @@ export function thumbOf(d: Pick<DocMessageData, 'doc' | 'pictures'>): { src: str
   return pic ? { src: pic.src, moving: pic.animated } : null;
 }
 
-/** Whole minutes left until `until` (ms), at least 1 while some time is left; 0 once over. */
 /** Whether two documents are the same one (an edit with nothing changed). */
 export const sameDoc = (a: RichDoc, b: RichDoc) => JSON.stringify(a) === JSON.stringify(b);
-
-export const minutesLeft = (until: number, now: number) => (until <= now ? 0 : Math.ceil((until - now) / 60_000));
 
 /** What blocks a draft besides itself: an image uploading, the server, the title's rule (an editor's profile) and why
  *  a required one waits. */

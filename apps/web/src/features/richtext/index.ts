@@ -5,7 +5,7 @@
 // app itself is loaded lazily by the apps' registry. scripts/richtext-boundaries.mjs checks that no one reaches inside.
 export { openDocEdit } from './app/open';
 export { isDraft, isRichDoc } from './draft-check';
-export { APP, emptyDraft, minutesLeft, sameDoc, type Draft } from './model';
+export { APP, emptyDraft, sameDoc, type Draft } from './model';
 export { DocReaderHost } from './reader/DocReader';
 export { ReaderFrame } from './reader/ReaderFrame';
 export {

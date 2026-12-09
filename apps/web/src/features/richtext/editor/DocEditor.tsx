@@ -96,7 +96,7 @@ function DocEditorBody({ profile, draft, action, banner, handle }: DocEditorProp
         onPreview={preview}
         onMain={run}
       />
-      <SuggestionList list={suggest.list} onChoose={suggest.choose} />
+      <SuggestionList shown={suggest.shown} onChoose={suggest.choose} />
       <Insert editor={d.editor} />
       {linking && <LinkDialog editor={d.editor} onClose={() => setLinking(false)} />}
     </div>

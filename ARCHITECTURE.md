@@ -392,12 +392,14 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
 features/   une fonctionnalité = ses composants + ses styles + sa logique pure (model.ts, testée)
             chat/ (messages/ — Line.tsx, la ligne d'un message, de ses cartes et des lignes système ; lines.ts, le
             registre des sortes de ligne (`registerChatLine`) : chaque fonctionnalité déclare la sienne, le chat n'en
-            nomme aucune —, composer/
-            commands/ : chaque commande déclarée une fois, registry.ts ; docs/ : la carte d'un document et la source
+            nomme aucune —, composer/ — l'état du champ partagé par ses pièces (la réponse, la modification, la
+            fenêtre d'une commande) : `ChatComposerProvider` / `useChatComposer`, context.tsx —,
+            commands/ : chaque commande déclarée une fois, registry.ts ; son contexte lu dans le salon, context.ts ; docs/ : la carte d'un document et la source
             `chat` du lecteur ; pictures/ : la source `chat` de la visionneuse, sa barre de réponse ; video/ : le lecteur
             YouTube, gardé hors du message)
             pickers/ (les fenêtres du champ de saisie : emoji/, gifs/, le menu des liens, les suggestions @ et :, sur le
-            composite SuggestList de design/)
+            composite SuggestList de design/ — des données simples `shown`, que le chat, l'éditeur du Texte riche et la
+            barre d'adresse du Navigateur calculent chacun —)
             viewer/ (la visionneuse d'image, par sources — registerViewerSource / openViewer (sources.ts : une source
             rend son image dans ViewerFrame, suivie en direct, avec son auteur, son heure, son texte et ses fenêtres) ;
             ImageViewer ne nomme aucune source ; ses sources sont chez leurs fonctionnalités : chat/pictures,

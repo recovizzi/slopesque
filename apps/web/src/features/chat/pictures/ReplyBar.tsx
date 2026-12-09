@@ -86,7 +86,7 @@ export function ReplyBar({ m, custom, onBusy }: ReplyBarProps) {
         />
         <IconButton icon="send" label="Envoyer" tip type="submit" disabled={sending} />
       </Glass>
-      <SuggestionList list={suggestions} onChoose={typing.complete} />
+      <SuggestionList shown={suggestions.shown} onChoose={typing.complete} />
       {emoji && <EmojiPicker anchor={emoji} keepOpen onPick={typing.insert} onClose={() => openEmoji(null)} />}
     </>
   );

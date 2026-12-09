@@ -1,7 +1,7 @@
 // A message's time and its full date (moments.ts), and the calendar days between two moments, in the local time zone
 // (the dates are built with local constructors: the tests hold in any zone).
 import { describe, expect, test } from 'vitest';
-import { clockTime, daysBetween, fullDateTime, startOfDay } from './moments';
+import { clockTime, daysBetween, fullDateTime, minutesLeft, startOfDay } from './moments';
 
 const at = (d: number, h = 0, m = 0, s = 0, month = 10) => new Date(2026, month, d, h, m, s).getTime();
 
@@ -40,5 +40,17 @@ describe('startOfDay, daysBetween', () => {
   test('across a change of summer time (Europe: the last Sundays of March and October), still whole days', () => {
     expect(daysBetween(new Date(2026, 2, 28, 12).getTime(), new Date(2026, 2, 30, 12).getTime())).toBe(2);
     expect(daysBetween(new Date(2026, 9, 24, 12).getTime(), new Date(2026, 9, 26, 12).getTime())).toBe(2);
+  });
+});
+
+describe('minutesLeft', () => {
+  test('counts whole minutes up', () => {
+    expect(minutesLeft(10 * 60_000, 0)).toBe(10);
+    expect(minutesLeft(60_001, 0)).toBe(2);
+    expect(minutesLeft(1, 0)).toBe(1);
+  });
+  test('is 0 once over', () => {
+    expect(minutesLeft(0, 0)).toBe(0);
+    expect(minutesLeft(5, 10)).toBe(0);
   });
 });

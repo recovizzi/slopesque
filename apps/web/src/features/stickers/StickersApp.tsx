@@ -3,52 +3,38 @@
 // search, a sort per tab, a sheet per picture in place of the grid, the confirmations, the review list of the files to
 // add. Its memory, per room: the tab, each tab's order, the sheet open. Offline: its actions greyed, the review dropped.
 // The entry point the apps' registry loads on its first opening (features/apps/registry.ts), its own chunk.
-import { useRef, useState, type ClipboardEvent } from 'react';
+import { useState } from 'react';
 import { LIBRARY_LIMITS, type EmojiView, type StickerView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
 import { OFFLINE } from '../../lib/text';
 import { DropZone, EmptyState, ScrollArea, cls } from '../../design';
-import { useAppSlot } from '../apps/api';
-import { useAppRequest } from '../apps/open';
-import { removeItem, renameEmoji } from './actions';
-import { asksFirst, LibraryConfirm, type ConfirmAsked } from './Confirms';
-import { EmojiGrid, StickerGrid } from './Grids';
+import { LibraryConfirm } from './Confirms';
 import { LibraryHead } from './Head';
-import { DETAIL, SORT, TAB } from './memory';
-import { pastedImages, sortLibrary } from './model';
-import { APP, type LibraryTab } from './open';
-import { blocked, ReviewFoot, ReviewList } from './Review';
-import { EmojiSheet, StickerSheet } from './Sheets';
+import { LibraryBody } from './LibraryBody';
+import { blocked, ReviewFoot } from './Review';
 import { SortMenu } from './SortMenu';
+import { useLibraryAsk } from './useLibraryAsk';
+import { useLibraryAdd } from './useLibraryAdd';
+import { useLibraryView } from './useLibraryView';
 import { useReview } from './useReview';
 
 const NO_STICKERS: StickerView[] = [],
   NO_EMOJI: EmojiView[] = [];
 
 export function StickersApp() {
-  const inRoom = useStore(s => !!s.room),
-    stickers = useStore(s => s.room?.stickers ?? NO_STICKERS),
+  const stickers = useStore(s => s.room?.stickers ?? NO_STICKERS),
     emoji = useStore(s => s.room?.emoji ?? NO_EMOJI),
     members = useStore(s => s.room?.members),
     me = useStore(s => s.account?.id ?? ''),
     online = useStore(s => s.conn === 'ok');
-  const [tab, setTab] = useAppSlot(TAB),
-    [sorts, setSorts] = useAppSlot(SORT),
-    [detail, setDetail] = useAppSlot(DETAIL);
-  const [query, setQuery] = useState(''),
-    [renaming, setRenaming] = useState<{ name: string; error: string } | null>(null),
-    [asked, setAsked] = useState<ConfirmAsked | null>(null),
-    [acting, setActing] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
-  // « Gérer » from the chat: this tab, its grid
-  useAppRequest(APP, r => {
-    setTab(r.tab);
-    setDetail(null);
-    setRenaming(null);
-  });
+  const view = useLibraryView(),
+    { tab } = view;
+  const [query, setQuery] = useState('');
   const names = emoji.map(e => e.name);
   const review = useReview(tab, names);
-  if (!inRoom || !members)
+  const { fileRef, take, onPaste, pick } = useLibraryAdd(review, online);
+  const { asked, acting, act, ask, cancel } = useLibraryAsk(view, me);
+  if (!members)
     return (
       <EmptyState icon="smile" framed>
         Rejoins un salon pour voir ses stickers et ses emoji.
@@ -62,86 +48,9 @@ export function StickersApp() {
   const canAdd = online && !review.busy && !full[tab];
   const addTitle =
     off || (full[tab] ? 'La bibliothèque est pleine' : 'Choisir des images (ou glisse-les, ou colle-les ici)');
-  const sticker = tab === 'stickers' ? stickers.find(s => s.id === detail) : undefined,
-    emojiOpen = tab === 'emoji' ? emoji.find(e => e.id === detail) : undefined,
-    sheet = !adding && (sticker || emojiOpen);
+  const sheet = (tab === 'stickers' ? stickers : emoji).some(it => it.id === view.detail);
   const people = { members, me };
-
-  const show = (t: LibraryTab) => {
-    setTab(t);
-    setDetail(null);
-    setRenaming(null);
-  };
-  const open = (id: string | null) => {
-    setDetail(id);
-    setRenaming(null);
-  };
-  const take = (files: readonly File[]) => {
-    if (online && files.length) void review.add(files);
-  };
-  const onPaste = (e: ClipboardEvent) => {
-    const files = pastedImages(e.clipboardData);
-    if (!files.length) return;
-    e.preventDefault();
-    take(files);
-  };
-
-  /** A confirmation's « yes », or a rename of my own emoji at once. */
-  async function act(a: ConfirmAsked) {
-    setActing(true);
-    if (a.what === 'rename') {
-      const error = await renameEmoji(a.it.id, a.to);
-      if (error) setRenaming({ name: a.to, error });
-      else setRenaming(null);
-    } else if (await removeItem(a.tab, a.it.id)) setDetail(null);
-    setActing(false);
-    setAsked(null);
-  }
-  const ask = (a: ConfirmAsked) => (asksFirst(a, me) ? setAsked(a) : void act(a));
-
-  let body;
-  if (adding) body = <ReviewList review={review} taken={names} />;
-  else if (sticker) body = <StickerSheet it={sticker} {...people} off={off} onBack={() => open(null)} onAsk={ask} />;
-  else if (emojiOpen)
-    body = (
-      <EmojiSheet
-        it={emojiOpen}
-        taken={names}
-        renaming={renaming}
-        onRenaming={setRenaming}
-        {...people}
-        off={off}
-        onBack={() => open(null)}
-        onAsk={ask}
-      />
-    );
-  else if (tab === 'stickers')
-    body = (
-      <StickerGrid
-        list={sortLibrary(stickers, sorts.stickers)}
-        full={full.stickers}
-        onOpen={open}
-        {...people}
-        canAdd={canAdd}
-        onAdd={() => fileRef.current?.click()}
-      />
-    );
-  else
-    body = (
-      <EmojiGrid
-        list={sortLibrary(emoji, sorts.emoji)}
-        full={full.emoji}
-        query={query}
-        onClear={() => setQuery('')}
-        onOpen={open}
-        {...people}
-        canAdd={canAdd}
-        onAdd={() => fileRef.current?.click()}
-      />
-    );
-
-  const sort = <SortMenu tab={tab} order={sorts[tab]} onOrder={o => setSorts(s => ({ ...s, [tab]: o }))} />;
-  const tools = !adding && !sheet && (tab === 'emoji' ? emoji.length > 0 : stickers.length > 0);
+  const sort = <SortMenu tab={tab} order={view.sorts[tab]} onOrder={o => view.setSorts(s => ({ ...s, [tab]: o }))} />;
   return (
     <DropZone
       className="lib"
@@ -153,20 +62,26 @@ export function StickersApp() {
       <div className="lib-frame" tabIndex={-1} onPaste={onPaste} data-library={tab}>
         <LibraryHead
           tab={tab}
-          onTab={show}
+          onTab={view.show}
           have={have}
           canAdd={canAdd}
           addTitle={addTitle}
-          onAdd={() => fileRef.current?.click()}
+          onAdd={pick}
           onFiles={take}
           fileRef={fileRef}
           query={query}
           onQuery={setQuery}
-          showTools={tools}
+          showTools={!adding && !sheet && have[tab] > 0}
           sort={sort}
         />
         <ScrollArea className="lib-scroll" viewClassName={cls('lib-body', adding && 'is-adding')}>
-          {body}
+          <LibraryBody
+            {...{ view, stickers, emoji, off, full, canAdd, query, ...people }}
+            review={adding ? review : null}
+            onQuery={setQuery}
+            onPick={pick}
+            onAsk={ask}
+          />
         </ScrollArea>
         {adding && (
           <ReviewFoot
@@ -178,13 +93,7 @@ export function StickersApp() {
         )}
       </div>
       {asked && (
-        <LibraryConfirm
-          asked={asked}
-          busy={acting}
-          {...people}
-          onConfirm={() => void act(asked)}
-          onCancel={() => setAsked(null)}
-        />
+        <LibraryConfirm asked={asked} busy={acting} {...people} onConfirm={() => void act(asked)} onCancel={cancel} />
       )}
     </DropZone>
   );

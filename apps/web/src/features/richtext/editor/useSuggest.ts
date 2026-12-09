@@ -1,9 +1,10 @@
 // The editor's suggestion list (suggest.ts), as the chat computes it: `@` the special mentions (when the profile
-// offers them) then the members (me left out), `:co` the emoji (the room's first; the room read by room.ts). Under the caret, 320 px at most, kept in the panel. Its keys: ↑ ↓
-// choose, Entrée or Tab take, Échap closes.
+// offers them) then the members (me left out), `:co` the emoji (the room's first; the room read by room.ts). Under the
+// caret, 320 px at most, kept in the panel; what it shows is the SuggestionList's plain `shown`. Its keys: ↑ ↓ choose,
+// Entrée or Tab take, Échap closes.
 import { useEffect, useRef, useState } from 'react';
 import { suggest, type Suggestion } from '../../../lib/emoji';
-import type { Suggestions } from '../../pickers/Suggestions';
+import type { SuggestShown } from '../../../design';
 import { useMentions, useRoomEmoji } from './room';
 import type { SuggestBridge, SuggestOpen } from './suggest';
 
@@ -53,13 +54,6 @@ export function useSuggest(specials: boolean) {
   const style = r
     ? { left: Math.max(4, Math.min(r.left, innerWidth - WIDTH - 4)), top: r.bottom + 4, width: WIDTH }
     : {};
-  const list: Suggestions = {
-    shown: open && items.length ? { items, index: at, style } : null,
-    isOpen: !!open && items.length > 0,
-    current: items[at],
-    show: () => undefined,
-    hide: () => setOpen(null),
-    move: d => setIndex((at + d + items.length) % Math.max(1, items.length)),
-  };
-  return { bridge, list, choose: (s: Suggestion) => open?.choose(s) };
+  const shown: SuggestShown<Suggestion> | null = open && items.length ? { items, index: at, style } : null;
+  return { bridge, shown, choose: (s: Suggestion) => open?.choose(s) };
 }

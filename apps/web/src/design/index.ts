@@ -76,7 +76,13 @@ export { ScrollArea, type ScrollAreaProps } from './composites/ScrollArea';
 export { Segmented, type SegmentedOption, type SegmentedProps } from './composites/Segmented';
 export { Slider, type SliderProps } from './composites/Slider';
 export { SortHandle, moveItem, useSortable, type SortableOptions, type SortHandleProps } from './composites/Sortable';
-export { SuggestList, useSuggestList, type SuggestListProps, type SuggestListState } from './composites/SuggestList';
+export {
+  SuggestList,
+  useSuggestList,
+  type SuggestListProps,
+  type SuggestListState,
+  type SuggestShown,
+} from './composites/SuggestList';
 export { Tabs, type TabItem, type TabsProps } from './composites/Tabs';
 export { Tilt, type TiltProps } from './composites/Tilt';
 export { Timer, type TimerProps } from './composites/Timer';

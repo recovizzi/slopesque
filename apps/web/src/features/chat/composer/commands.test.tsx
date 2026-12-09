@@ -6,9 +6,7 @@
 import type { CardsView, RoomState } from '@slopesque/shared';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { useRef } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import type { RichInputHandle } from '../../../design';
 import { chatField, valueOf } from './field.testing';
 import { account, member, roomState } from '../../../testing/room';
 
@@ -26,8 +24,7 @@ vi.mock('../../../lib/emoji', async orig => ({
 }));
 
 const { useStore } = await import('../../../app/store');
-const { Composer } = await import('./Composer');
-const { useAttachments } = await import('./useAttachments');
+const { ComposerAlone } = await import('./composer.testing');
 
 const onModal = vi.fn();
 beforeEach(() => {
@@ -68,23 +65,7 @@ afterEach(() => {
   useStore.setState({ room: null, account: null });
 });
 
-function Field() {
-  const ref = useRef<RichInputHandle>(null),
-    files = useAttachments(ref, []);
-  return (
-    <Composer
-      inputRef={ref}
-      files={files}
-      replyTo={null}
-      setReplyTo={() => {}}
-      edit={null}
-      setEdit={() => {}}
-      startEdit={() => {}}
-      custom={[]}
-      onModal={onModal}
-    />
-  );
-}
+const Field = () => <ComposerAlone onWindow={onModal} />;
 const field = chatField;
 const options = () => screen.queryAllByRole('option').map(o => o.textContent);
 
