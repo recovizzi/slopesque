@@ -34,5 +34,6 @@ export const HOLDEM_GAME: CardGameUi<'holdem'> = {
   command: {
     code: 'holdem',
     names: ['texas holdem', 'texasholdem', "texas hold'em", 'texas hold em', "hold'em", 'holdem', 'texas', 'poker'],
+    rank: 3,
   },
 };

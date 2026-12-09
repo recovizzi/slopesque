@@ -34,5 +34,5 @@ export const COINCHE_GAME: CardGameUi<'coinche'> = {
   players: { note: () => ' (deux contre deux)' },
   settings: COINCHE_SETTINGS,
   pick: 'La belote coinchée, deux contre deux · 4 joueurs',
-  command: { code: 'coinche', names: ['coinche', 'belote coinchee', 'belote', 'contree', 'couinche'] },
+  command: { code: 'coinche', names: ['coinche', 'belote coinchee', 'belote', 'contree', 'couinche'], rank: 2 },
 };

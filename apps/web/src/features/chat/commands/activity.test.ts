@@ -3,7 +3,8 @@
 // decision 8; without its number, the window on its row: update-chat-commands, third round).
 import { describe, expect, test } from 'vitest';
 import { cardsChoice } from '@slopesque/shared';
-import { parseActivity } from './activity';
+import { ACTIVITY_LIST } from '../../../app/activities';
+import { actsOf, parseActivity } from './activity';
 
 describe('parseActivity', () => {
   test('an activity without a format', () => {
@@ -31,4 +32,23 @@ describe('parseActivity', () => {
     expect(parseActivity('low tide')).toBeNull();
     expect(parseActivity('jeux web')).toBeNull();
   });
+});
+
+describe('an activity announced (« Bientôt »)', () => {
+  const soon = (k: 'wheel' | 'disk') => actsOf(ACTIVITY_LIST.map(a => (a.key === k ? { ...a, soon: true } : a)));
+  test('said, never chosen: the activity, or any of its formats', () => {
+    expect(parseActivity('roulette', soon('wheel'))).toEqual({ soon: 'Roulette' });
+    expect(parseActivity('demi-disque', soon('disk'))).toEqual({ soon: 'Demi-disque' });
+    expect(parseActivity('demi-disque amphi', soon('disk'))).toEqual({ soon: 'Demi-disque' });
+    const amphi = actsOf(
+      ACTIVITY_LIST.map(a =>
+        a.key === 'disk' ? { ...a, formats: a.formats?.map(f => ({ ...f, soon: f.code === 'amphitheatre' })) } : a,
+      ),
+    );
+    expect(parseActivity('demi-disque amphi', amphi)).toEqual({ soon: 'Amphithéâtre' });
+    expect(parseActivity('amphi', amphi)).toEqual({ soon: 'Amphithéâtre' });
+    expect(parseActivity('demi-disque rayon', amphi)).toEqual({ choice: { activity: 'disk', mode: 'ray' } });
+    expect(parseActivity('roulette', soon('disk'))).toEqual({ choice: { activity: 'wheel' } });
+  });
+  test('none today', () => expect(actsOf().filter(a => a.soon)).toEqual([]));
 });

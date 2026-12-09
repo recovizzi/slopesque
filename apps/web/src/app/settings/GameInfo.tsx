@@ -1,58 +1,18 @@
 // Partie, for the players who aren't the host: each setting on its line — what it is (and does) on the left, the
-// host's choice on the right — read only; a long choice goes on its own line.
-import type { ReactNode } from 'react';
-import { ACTIVITY_NAMES, DISK_MODE_NAMES, cardGameOf, type RoomState } from '@slopesque/shared';
-import { ACT_HELP } from './texts';
+// host's choice on the right — read only; a long choice goes on its own line. The activity's own lines, and what
+// follows them, are its entry's (app/activities.ts).
+import { ACTIVITY_NAMES } from '@slopesque/shared';
+import { ACTIVITIES } from '../activities';
+import type { InfoRow } from '../activity';
 import { Avatar, Badge, Note } from '../../design';
-import { cardsRows } from '../../features/cards/settings/CardsSettings';
-import { DeckInfo } from '../../features/decks/DeckChoices';
 import { useInRoom } from '../session';
-
-type Row = [label: string, help: string, value: ReactNode];
-
-function diskRows(room: RoomState): Row[] {
-  const d = { ...room.disk.rules, ...room.disk.pending },
-    amphi = d.mode === 'amphi';
-  return [
-    ['Sujet', 'La question posée à chaque tour', d.topic],
-    [
-      'Extrémités',
-      'Les deux bouts du demi-disque',
-      <>
-        {d.left} <span className="ro-arrow">↔</span> {d.right}
-      </>,
-    ],
-    [
-      'Mode de scrutin',
-      amphi ? "Une colonne pour l'hôte, un siège par candidat" : 'Chacun place son rayon où il veut',
-      DISK_MODE_NAMES[amphi ? 'amphi' : 'ray'],
-    ],
-    ['Temps de réponse', 'Pour placer sa réponse', `${d.roundSeconds} s`],
-  ];
-}
-
-/** The lines of the activity's settings. */
-function rowsOf(room: RoomState): Row[] {
-  const act = room.activity.activity;
-  if (act === 'disk') return diskRows(room);
-  if (act === 'wheel')
-    return [
-      [
-        'Propositions',
-        "Écrites par l'hôte dans la zone de jeu",
-        String(room.wheel.items.filter(i => i.label.trim()).length),
-      ],
-      ['Tirage', 'Le numéro du tirage en cours', `n° ${room.wheel.round}`],
-    ];
-  if (act === 'cards') return cardsRows(room);
-  return [];
-}
 
 export function GameInfo() {
   const room = useInRoom(),
-    act = room.activity.activity,
+    act = ACTIVITIES[room.activity.activity],
+    { Info } = act.partie,
     host = room.members.find(m => m.id === room.host);
-  const rows: Row[] = [['Activité', ACT_HELP[act], ACTIVITY_NAMES[act]], ...rowsOf(room)];
+  const rows: InfoRow[] = [['Activité', act.partie.help, ACTIVITY_NAMES[act.key]], ...act.partie.rows(room)];
   return (
     <>
       <div className="ro-head">
@@ -75,7 +35,7 @@ export function GameInfo() {
           </li>
         ))}
       </ul>
-      {act === 'cards' && <DeckInfo game={cardGameOf(room.activity)} />}
+      {Info && <Info />}
       <Note>Seul l'hôte modifie la partie ; propose une autre activité au vote avec /activity.</Note>
     </>
   );

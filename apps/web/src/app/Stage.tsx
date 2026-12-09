@@ -1,5 +1,5 @@
-// The stage: the activity of the room (the chat, the Demi-disque, the Roulette, the cards), or
-// a page instead of it — the first launch, a refused code, a server down, a room that can't be entered; or a personal
+// The stage: the activity of the room (its entry's stage, app/activities.ts; the chat, the room's default, is the page
+// itself), or a page instead of it — the first launch, a refused code, a server down, a room that can't be entered; or a personal
 // app (openspec add-personal-apps): the room's activity then stays mounted, hidden (`.room-stage`), but for the Chat,
 // in the left drawer meanwhile; the open apps stay mounted too (AppsStage), and the launcher goes over it all.
 import { useStore } from './store';
@@ -8,11 +8,9 @@ import { OfflinePage } from './pages/OfflinePage';
 import { PageCard, Note, ScrollArea } from '../design';
 import type { CodeMode } from '../features/account/model';
 import { Welcome } from '../features/account/Welcome';
-import { CardsStage } from '../features/cards/CardsStage';
 import { Chat } from '../features/chat/Chat';
-import { DiskStage } from '../features/disk/DiskStage';
 import { RoomPage } from '../features/rooms/RoomPage';
-import { WheelStage } from '../features/wheel/WheelStage';
+import { ACTIVITIES } from './activities';
 import { AppsStage } from '../features/apps/AppsStage';
 import { Launcher } from '../features/apps/Launcher';
 
@@ -53,18 +51,16 @@ function Page({ welcomeCode, onCode, onRooms }: Pick<StageProps, 'welcomeCode' |
 }
 
 export function Stage({ blocked, app, launcher, ...page }: StageProps) {
-  const act = useStore(s => s.room?.activity.activity ?? 'chat');
-  const on = (a: string) => !blocked && act === a;
+  const act = useStore(s => s.room?.activity.activity ?? 'chat'),
+    { Stage: Play } = ACTIVITIES[act];
   return (
     <ScrollArea as="main" className="stage-scroll" viewClassName="stage">
       <ScrollArea className="room-page" viewClassName="room-page-view">
         <Page {...page} />
       </ScrollArea>
       <div className="room-stage">
-        <div className="chat-stage">{on('chat') && !app && <Chat stage />}</div>
-        {on('disk') && <DiskStage />}
-        {on('wheel') && <WheelStage />}
-        {on('cards') && <CardsStage />}
+        <div className="chat-stage">{!blocked && !Play && !app && <Chat stage />}</div>
+        {!blocked && Play && <Play />}
       </div>
       <AppsStage />
       {launcher && !blocked && <Launcher />}

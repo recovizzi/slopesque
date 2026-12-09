@@ -1,6 +1,7 @@
 // The shell's behaviours (App.tsx): the theme, the classes on <body> that the CSS lays the panel out with, Escape,
 // the chat opened on a vote that starts outside the Chat activity, the chat's unread count on the drawer's button, the
 // last message seen for the extension icon's badge; and the server's time, for every feature.
+import { ACTIVITY_NAMES } from '@slopesque/shared';
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
 import { useNow, useMedia } from '../design';
 import { setPickerCustom, setPickerTheme } from '../features/pickers/emoji/picker';
@@ -46,7 +47,7 @@ export function useRoomEmojiReady(inRoom: boolean) {
   useEffect(() => setPickerCustom(custom), [custom]);
 }
 
-/** The classes on <body>: the activity (its stage), a personal app shown, the apps' launcher open, the drawers open, a
+/** The classes on <body>: the activity (`activity-<key>`, its stage), a personal app shown, the apps' launcher open, the drawers open, a
  *  room that can't be entered, the first launch. */
 export function useBodyClasses(o: {
   activity?: string;
@@ -59,10 +60,9 @@ export function useBodyClasses(o: {
   first: boolean;
 }) {
   useEffect(() => {
-    const b = document.body.classList;
-    b.toggle('activity-chat', !o.room || o.activity === 'chat');
-    b.toggle('activity-wheel', o.activity === 'wheel');
-    b.toggle('activity-cards', o.activity === 'cards');
+    const b = document.body.classList,
+      shown = o.room ? o.activity : 'chat'; // out of a room: the chat's
+    for (const k of Object.keys(ACTIVITY_NAMES)) b.toggle(`activity-${k}`, shown === k);
     b.toggle('app-on', o.app);
     b.toggle('launcher-open', o.launcher);
     b.toggle('left-open', o.left);

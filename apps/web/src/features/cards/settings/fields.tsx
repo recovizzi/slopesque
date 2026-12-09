@@ -3,15 +3,13 @@
 // its lines for the others (GameInfo: what a setting is, the host's choice).
 import type { ReactNode } from 'react';
 import type { CardsView, DealMode } from '@slopesque/shared';
+import type { InfoRow } from '../../../app/activity';
 import { request } from '../../../app/net';
 import { Field, Note, Select } from '../../../design';
 import { BOT_LEVELS } from './texts';
 
 /** A request's answer: a refusal shown (the store's Toast). */
 export type Ack = (r: { ok: boolean; error?: string }) => void;
-
-/** A setting as the players who aren't the host read it: its name, what it is (and does), the host's choice. */
-export type InfoRow = [label: string, help: string, value: ReactNode];
 
 /** What a game's own settings get: the table, the host or not (the others see them greyed), the refusal's display. */
 export interface GameSettingsProps {

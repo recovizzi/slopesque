@@ -82,15 +82,12 @@ describe('the room', () => {
     expect(applyRoomEvent(room, { type: 'wheel', wheel: room.wheel }).wheel).toBe(room.wheel);
     expect(applyRoomEvent(room, { type: 'cards', cards: room.cards }).cards).toBe(room.cards);
   });
-  test('the table’s look: the same object while it is equal (its cards are not drawn again), a new one when it changes', () => {
+  test('an activity’s view: replaced whole under its key, the rest of the room kept', () => {
     const room = roomState(),
-      look = room.cards.look,
-      same = applyRoomEvent(room, { type: 'cards', cards: { ...room.cards, look: { ...look } } }).cards;
-    expect(same.look).toBe(look);
-    const back = { id: 'b', name: 'Nuit' } as never,
-      changed = applyRoomEvent(room, { type: 'cards', cards: { ...room.cards, look: { ...look, back } } }).cards;
-    expect(changed.look).not.toBe(look);
-    expect(changed.look.back).toBe(back);
+      cards = { ...room.cards, playerCount: 7 },
+      next = applyRoomEvent(room, { type: 'cards', cards });
+    expect(next.cards).toBe(cards);
+    expect([next.disk, next.wheel, next.chat]).toEqual([room.disk, room.wheel, room.chat]);
   });
   test('the sequence number is not touched here', () => {
     const room = roomState({ sequence: 4 });

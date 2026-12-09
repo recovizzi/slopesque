@@ -4,13 +4,14 @@
 // only: cardsRows.
 import { CARD_GAME_NAMES, CARD_GAMES, CARD_PLAYERS, cardGameOf, cardsChoice } from '@slopesque/shared';
 import type { RoomState } from '@slopesque/shared';
+import type { InfoRow } from '../../../app/activity';
 import { request } from '../../../app/net';
 import { useInRoom } from '../../../app/session';
 import { useStore } from '../../../app/store';
 import { Field, Note, Select } from '../../../design';
 import { DeckChoices } from '../../decks/DeckChoices';
 import { cardGame } from '../games';
-import { oneOf, type Ack, type InfoRow } from './fields';
+import { oneOf, type Ack } from './fields';
 import { seatOptions, tooFewNote } from './seats';
 import { LEVEL_NAMES } from './texts';
 

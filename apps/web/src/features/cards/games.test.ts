@@ -16,6 +16,8 @@ describe('the card games’ registry', () => {
       names = CARD_GAME_KEYS.flatMap(k => cardGame(k).command.names);
     expect(new Set(codes).size).toBe(codes.length);
     expect(new Set(names).size).toBe(names.length);
+    const ranks = CARD_GAME_KEYS.map(k => cardGame(k).command.rank);
+    expect(new Set(ranks).size).toBe(ranks.length);
   });
   test('the wait for a seat: none in a game of elimination', () => {
     expect(CARD_GAME_KEYS.filter(k => cardGame(k).noWaiting)).toEqual(['holdem']);

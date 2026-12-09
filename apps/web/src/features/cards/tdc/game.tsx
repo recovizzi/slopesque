@@ -34,5 +34,5 @@ export const TDC_GAME: CardGameUi<'tdc'> = {
   players: { note: () => '' },
   settings: null,
   pick: 'Se débarrasser de ses cartes le premier · de 3 à 8 joueurs',
-  command: { code: 'trou-du-cul', names: ['trou du cul', 'tdc', 'president'] },
+  command: { code: 'trou-du-cul', names: ['trou du cul', 'tdc', 'president'], rank: 0 },
 };

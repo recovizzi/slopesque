@@ -129,8 +129,9 @@ export interface CardGameUi<K extends CardGameKey> {
   settings: GameSettings | null;
   /** The /activity window: its line. */
   pick: string;
-  /** The /activity command: its code and the names typed (normalised: no accents, lower case). */
-  command: { code: string; names: string[] };
+  /** The /activity command: its code, the names typed (normalised: no accents, lower case) and its place among the
+   *  suggestions (the lowest first: the command keeps its own order, Trou du cul, Tarot, Coinche, Hold'em). */
+  command: { code: string; names: string[]; rank: number };
 }
 
 /** Every game's entry, by key (games.ts). */

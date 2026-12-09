@@ -2,7 +2,7 @@
 // and colour from the apps' catalogue; an activity's from the protocol's names and the activities' icons. Pure.
 import { ACTIVITY_NAMES } from '@slopesque/shared';
 import type { IconName } from '../../design';
-import { activityIconOf } from '../activity-picker/icons';
+import { activityIconOf } from '../../app/activities';
 import { appColor, findApp } from '../apps/catalog';
 import type { SourceOwner } from './store';
 

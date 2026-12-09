@@ -2,15 +2,15 @@
 // (where there is one) its exact format — a card game with its number of players, the table's chosen first. The host
 // launches it at once; another player proposes it to a vote, which carries the number. The activity played and its
 // format are marked « en cours »; choosing them again with the same settings would change nothing: greyed, the reason
-// in their help (openspec: update-chat-commands, decisions 8 and 9). An activity the V1 can't play yet is shown greyed
-// (« bientôt »). Opened on a card game (`/activity cartes tarot`, no number written), its row is marked and its number
+// in their help (openspec: update-chat-commands, decisions 8 and 9). An activity announced but not playable yet is
+// shown greyed (« Bientôt »). Opened on a card game (`/activity cartes tarot`, no number written), its row is marked and its number
 // of players focused, to choose one. The games' cards share one width, their numbers in a column of their own (under
 // them in a narrow window).
 import { useEffect, useRef, useState } from 'react';
 import type { ActivityChoice, CardGameKey, PlayedFormats } from '@slopesque/shared';
 import { Badge, Button, Choice, cls, Icon, Modal, Note, Segmented } from '../../design';
 import { ActivityArt } from './ActivityArt';
-import { formatView, howText, kindOff, KINDS, severalSeats, type Format, type Kind } from './kinds';
+import { formatView, howText, kindOff, kindsOf, severalSeats, type Format, type Kind } from './kinds';
 
 interface ActivityPickerProps {
   /** The kind whose formats are shown, or null: every kind. */
@@ -33,7 +33,8 @@ interface ActivityPickerProps {
 
 export function ActivityPicker(props: ActivityPickerProps) {
   const { kind, game = null, activity, played, seated, host, busy, onKind, onPick, onClose } = props;
-  const k = KINDS.find(x => x.id === kind);
+  const kinds = kindsOf(),
+    k = kinds.find(x => x.id === kind);
   return (
     <Modal title="Changer d'activité" className="act-picker" size="lg" closeButton onClose={onClose}>
       <Note className={cls('act-how', !host && busy && 'is-busy')}>
@@ -53,7 +54,7 @@ export function ActivityPicker(props: ActivityPickerProps) {
         />
       ) : (
         <ul className="act-grid">
-          {KINDS.map(x => {
+          {kinds.map(x => {
             const off = kindOff(x),
               on = activity.activity === x.id,
               why = x.choice ? formatView(x.choice, activity, played, null).why : null;
@@ -63,9 +64,9 @@ export function ActivityPicker(props: ActivityPickerProps) {
                   layout="tile"
                   className="act-tile"
                   current={on}
-                  media={<ActivityArt kind={x.id} />}
+                  media={<ActivityArt art={x.art} />}
                   title={x.name}
-                  help={off ? 'Bientôt dans la V1' : (why ?? x.help)}
+                  help={off ? 'Bientôt' : (why ?? x.help)}
                   disabled={(!host && busy) || (!!x.choice && off) || !!why}
                   onClick={() => (x.formats ? onKind(x.id) : onPick(x.choice!))}
                 >
@@ -100,14 +101,10 @@ function Formats(p: {
         ← Toutes les activités
       </Button>
       <div className="act-kind-head">
-        <ActivityArt kind={p.k.id} />
+        <ActivityArt art={p.k.art} />
         <div>
           <b>{p.k.name}</b>
-          <small>
-            {p.k.id === 'cards'
-              ? 'Choisis le nombre de joueurs, puis le jeu ; des robots complètent les places libres'
-              : 'Choisis le format'}
-          </small>
+          <small>{p.k.formatsHelp ?? 'Choisis le format'}</small>
         </div>
       </div>
       <ul className="act-formats">

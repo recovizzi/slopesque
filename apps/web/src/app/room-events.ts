@@ -1,15 +1,22 @@
 // The room's state under the events the server numbers (openspec chat-activity; store.ts keeps the order: a gap asks for
 // the full state again): one pure function, exhaustive — an event type added to the protocol that is not handled here
-// does not compile.
-import type { CardsView, ChatPage, MemberView, MessageView, RoomEvent, RoomState } from '@slopesque/shared';
+// does not compile. An activity's view comes in an event named by the activity, carrying it under its key (its part
+// of the room's state): replaced whole, whatever the activity.
+import type { ActivityChoice, ChatPage, MemberView, MessageView, RoomEvent, RoomState } from '@slopesque/shared';
 
 const upsertMember = (list: MemberView[], m: MemberView) =>
   list.some(x => x.id === m.id) ? list.map(x => (x.id === m.id ? m : x)) : [...list, m];
 const mapMessage = (list: MessageView[], id: number, f: (m: MessageView) => MessageView) =>
   list.map(m => (m.id === id ? f(m) : m));
-/** The table's new view, its look the same object while it is equal (the cards drawn with it: features/cards/look.ts). */
-const keepLook = (was: CardsView, next: CardsView): CardsView =>
-  next.look !== was.look && JSON.stringify(was.look) === JSON.stringify(next.look) ? { ...next, look: was.look } : next;
+
+/** An activity's view: the event named by its activity, its view under the same key of the room's state. */
+type ViewEvent = Extract<RoomEvent, { type: ActivityChoice['activity'] }>;
+/** The room with an activity's new view. */
+function withView(room: RoomState, e: ViewEvent): RoomState {
+  const { type: _activity, ...view } = e,
+    part: Partial<RoomState> = view; // its view is the room's state's own part (a key of RoomState)
+  return { ...room, ...part };
+}
 
 /** The room after `e`, a new object (the sequence number is the store's). */
 export function applyRoomEvent(room: RoomState, e: RoomEvent): RoomState {
@@ -44,16 +51,8 @@ export function applyRoomEvent(room: RoomState, e: RoomEvent): RoomState {
       return { ...room, emoji: e.emoji };
     case 'activity':
       return { ...room, activity: e.activity, scope: e.scope };
-    case 'disk':
-      return { ...room, disk: e.disk };
-    case 'wheel':
-      return { ...room, wheel: e.wheel };
-    case 'cards':
-      return { ...room, cards: keepLook(room.cards, e.cards) };
-    default: {
-      const unhandled: never = e;
-      return unhandled;
-    }
+    default:
+      return withView(room, e); // an event of the protocol that is neither the above nor a view does not compile
   }
 }
 

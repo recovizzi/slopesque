@@ -1,16 +1,9 @@
 // What the Salon bubble says (openspec add-personal-apps, « Bulles du salon et des applications », « Point rouge du
 // Salon »): the room's activity (its icon, its name in the tooltip) and why the room needs me while I'm in an app — my
 // turn at the card table, a vote of the chat waiting for me, a message mentioning me. Pure: the room's state in.
-import {
-  ACTIVITY_NAMES,
-  CARD_GAME_NAMES,
-  DISK_MODE_NAMES,
-  type CardGameKey,
-  type MessageView,
-  type RoomState,
-} from '@slopesque/shared';
+import { cardsChoice, choiceLabel, type CardGameKey, type MessageView, type RoomState } from '@slopesque/shared';
+import { ACTIVITIES } from '../../app/activities';
 import type { IconName } from '../../design';
-import { ACTIVITY_ICONS } from '../activity-picker/icons';
 import { voteOf } from '../../lib/message-data';
 
 /** What of the room's state this reads (a RoomState is one). */
@@ -24,16 +17,13 @@ export interface RoomLike {
 
 /** The room's activity's icon (the chat's before a room is open). */
 export const activityIcon = (room: Pick<RoomLike, 'activity'> | null): IconName =>
-  ACTIVITY_ICONS[room?.activity.activity ?? 'chat'];
+  ACTIVITIES[room?.activity.activity ?? 'chat'].icon;
 
-/** The room's activity as the tooltip says it: « Chat », « Demi-disque · Amphithéâtre », « Tarot à 4 ». */
+/** The room's activity as the tooltip says it: « Chat », « Demi-disque · Amphithéâtre », « Tarot à 4 » (the cards: the
+ *  table's game, with its seats when it has several numbers of them). */
 export function activityLabel(room: Pick<RoomLike, 'activity' | 'cards'>): string {
   const a = room.activity;
-  if (a.activity === 'disk')
-    return a.mode ? `${ACTIVITY_NAMES.disk} · ${DISK_MODE_NAMES[a.mode]}` : ACTIVITY_NAMES.disk;
-  if (a.activity !== 'cards') return ACTIVITY_NAMES[a.activity];
-  const game = room.cards.game;
-  return game === 'coinche' ? CARD_GAME_NAMES.coinche : `${CARD_GAME_NAMES[game]} à ${room.cards.playerCount}`;
+  return choiceLabel(a.activity === 'cards' ? cardsChoice(room.cards.game, room.cards.playerCount) : a);
 }
 
 /** Why the room needs me (null: it doesn't): my turn at the table, a vote I can still cast, a mention unread

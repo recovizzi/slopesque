@@ -2,7 +2,7 @@
 // openspec add-personal-apps), the chat beside the stage, the
 // ranking (a game with points) or the players, and the Palmarès kept for every game. In a game, the Chat tab counts
 // the chat's new messages while another tab is chosen (openspec add-unread-badge).
-import type { MemberView } from '@slopesque/shared';
+import { scoreKey, type MemberView } from '@slopesque/shared';
 import { request } from './net';
 import { useStore } from './store';
 import { Drawer, IconButton, Tabs, type TabItem } from '../design';
@@ -41,7 +41,7 @@ export function LeftDrawer({ tab, onTab, open, onClose, blocked, unread, app = f
   const room = useStore(s => s.room),
     account = useStore(s => s.account);
   const act = room?.activity.activity ?? 'chat',
-    scored = act === 'disk' || act === 'cards'; // the others have no points: their players
+    scored = !!room && scoreKey(room.activity) !== null; // the others have no points: their players
   const giveHost = async (m: MemberView) => {
     const r = await request('host:give', { to: m.id });
     if (!r.ok) useStore.getState().fail(r.error);

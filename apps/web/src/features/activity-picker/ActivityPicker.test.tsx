@@ -5,7 +5,9 @@ import { cardsChoice, type ActivityChoice } from '@slopesque/shared';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { ActivityPicker } from './ActivityPicker';
-import { formatView, howText, kindOff, KINDS } from './kinds';
+import { formatView, howText, kindOff, kindsOf } from './kinds';
+
+const KINDS = kindsOf();
 
 const noop = () => {};
 const count = (s: string, re: RegExp) => (s.match(re) ?? []).length;

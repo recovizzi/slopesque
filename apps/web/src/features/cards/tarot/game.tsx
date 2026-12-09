@@ -34,5 +34,5 @@ export const TAROT_GAME: CardGameUi<'tarot'> = {
   },
   settings: TAROT_SETTINGS,
   pick: 'Le preneur contre les autres · à 4, ou à 5 avec un Roi appelé',
-  command: { code: 'tarot', names: ['tarot'] },
+  command: { code: 'tarot', names: ['tarot'], rank: 1 },
 };

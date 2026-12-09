@@ -1,89 +1,43 @@
 // The kinds of activity of the /activity window (openspec: chat-activity), and their exact formats where there are
-// several — a card game with its numbers of players. An activity or a format announced before it can be played
-// (`soon`) is shown greyed, « bientôt »; the one played is marked « en cours », and greyed with its reason when choosing it again
-// would change nothing (openspec: update-chat-commands, decisions 8 and 9).
-import {
-  ACTIVITY_NAMES,
-  CARD_GAMES,
-  DISK_MODE_NAMES,
-  cardsChoice,
-  sameChoice,
-  type ActivityChoice,
-  type CardGameKey,
-  type PlayedFormats,
-} from '@slopesque/shared';
-import type { ArtKind } from './ActivityArt';
+// several — a card game with its numbers of players —, from the activities' registry (app/activities.ts), in its order.
+// An activity or a format announced before it can be played (`soon`) is shown greyed, « bientôt »; the one played is
+// marked « en cours », and greyed with its reason when choosing it again would change nothing (openspec:
+// update-chat-commands, decisions 8 and 9).
+import type { ReactNode } from 'react';
+import { ACTIVITY_NAMES, cardsChoice, sameChoice, type ActivityChoice, type PlayedFormats } from '@slopesque/shared';
+import { ACTIVITY_LIST } from '../../app/activities';
+import type { ActivityFormat, ActivityKey, AnyActivity } from '../../app/activity';
 
-export interface Format {
-  label: string;
-  help: string;
-  choice: ActivityChoice;
-  /** Announced, not playable yet. */
-  soon?: boolean;
-  /** A card game's numbers of players (several: chosen with it). */
-  seats?: readonly number[];
-}
+export type Format = Pick<ActivityFormat, 'label' | 'help' | 'choice' | 'soon' | 'seats'>;
 export interface Kind {
-  id: ArtKind;
+  id: ActivityKey;
   name: string;
   help: string;
+  /** Its picture (ActivityArt). */
+  art: ReactNode;
+  /** What its formats' list says above them. */
+  formatsHelp?: string;
   choice?: ActivityChoice;
   formats?: Format[];
   /** Announced, not playable yet (a kind with formats: when all of them are). */
   soon?: boolean;
 }
 
-/** What each card game's format says (its name and seats from the protocol's catalogue, CARD_GAMES). */
-const CARD_HELP: Record<CardGameKey, string> = {
-  tdc: 'Se débarrasser de ses cartes le premier · de 3 à 8 joueurs',
-  tarot: 'Le preneur contre les autres · à 4, ou à 5 avec un Roi appelé',
-  holdem: 'Le poker en tournoi, jetons fictifs · de 2 à 8 joueurs',
-  coinche: 'La belote coinchée, deux contre deux · 4 joueurs',
-};
+/** The window's kinds: each activity of `list` (the registry's), its formats (an announced activity's announced with
+ *  it), or its choice alone. */
+export const kindsOf = (list: readonly AnyActivity[] = ACTIVITY_LIST): Kind[] =>
+  list.map(a => ({
+    id: a.key,
+    name: ACTIVITY_NAMES[a.key],
+    help: a.window.help,
+    art: a.window.art,
+    formatsHelp: a.window.formats,
+    soon: a.soon,
+    ...(a.formats
+      ? { formats: a.formats.map(f => (a.soon ? { ...f, soon: true } : f)) }
+      : { choice: { activity: a.key } as ActivityChoice }), // an activity without a format: its variant alone
+  }));
 
-export const KINDS: Kind[] = [
-  {
-    id: 'disk',
-    name: ACTIVITY_NAMES.disk,
-    help: 'Placer un mot entre deux extrémités',
-    formats: [
-      {
-        label: DISK_MODE_NAMES.ray,
-        help: 'Chacun place son rayon où il veut',
-        choice: { activity: 'disk', mode: 'ray' },
-      },
-      {
-        label: DISK_MODE_NAMES.amphi,
-        help: "Un siège par candidat, l'hôte choisit une colonne",
-        choice: { activity: 'disk', mode: 'amphi' },
-      },
-    ],
-  },
-  {
-    id: 'wheel',
-    name: ACTIVITY_NAMES.wheel,
-    help: 'Tirer au sort parmi des propositions',
-    choice: { activity: 'wheel' },
-  },
-  { id: 'chat', name: ACTIVITY_NAMES.chat, help: 'Discuter, sans jeu', choice: { activity: 'chat' } },
-  {
-    id: 'cards',
-    name: ACTIVITY_NAMES.cards,
-    help: 'Des jeux de cartes à plusieurs',
-    formats: CARD_GAMES.map(g => ({
-      label: g.name,
-      help: CARD_HELP[g.key],
-      choice: cardsChoice(g.key),
-      seats: g.players,
-    })),
-  },
-];
-
-/** An activity chosen without its format (the host's « Activité » list in Partie), in the table's format: the
- *  Demi-disque keeps its mode, the cards resume the game the table plays or last played (`CardsView.game`: the Trou du
- *  cul for a table that never played; the Tarot with the table's seats) (openspec: update-chat-commands). */
-export const activityAlone = (a: ActivityChoice['activity'], table: CardGameKey): ActivityChoice =>
-  a === 'disk' ? { activity: 'disk', mode: null } : a === 'cards' ? cardsChoice(table) : { activity: a };
 /** A kind that can't be played yet: announced, or all of its formats are. */
 export const kindOff = (k: Kind) => !!k.soon || (!!k.formats?.length && k.formats.every(f => f.soon));
 
