@@ -1,10 +1,11 @@
-// The Tarot's cards: a trump (faces/TrumpCard) or the Excuse with the table's pictures (TrumpArtContext), the suit
+// The Tarot's cards: a trump (faces/TrumpCard) or the Excuse with the table's pictures (`useTrumpArt()`), the suit
 // cards (as the other games'), and a card in short (« R ♥️ »). A card is drawn again only when its own picture
 // changes.
-import { memo, useContext } from 'react';
+import { memo } from 'react';
 import { Tarot as TA } from '@slopesque/engines';
 import { cls } from '../../../design';
-import { PlayingCard, TrumpArtContext, TrumpCard } from '../faces';
+import { PlayingCard, TrumpCard } from '../faces';
+import { useTrumpArt } from '../look';
 import { isRed, SUIT_EMOJI } from '../model';
 
 type TCard = TA.TCard;
@@ -12,7 +13,7 @@ type TCard = TA.TCard;
 /** Any Tarot card: a trump, the Excuse (with the room's picture), or a suit card (1 … 10, V, C, D, R). */
 export const TarotCard = memo(
   function TarotCard({ card, className }: { card: TCard; className?: string }) {
-    const art = useContext(TrumpArtContext);
+    const art = useTrumpArt();
     return card.kind === 'suit' ? (
       <PlayingCard value={TA.suitLabel(card.r)} suit={card.s!} label={TA.cardName(card)} className={className} />
     ) : (

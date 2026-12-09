@@ -8,10 +8,9 @@ import { cardGameOf, type CardGameKey, type CardSeatView } from '@slopesque/shar
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { openVote } from '../../lib/message-data';
-import { TrumpArtContext } from './faces';
 import type { CardTableProps } from './game';
 import { CARD_UI, cardGame } from './games';
-import { picturesOf, useTableLook } from './look';
+
 import { joinSeats, seatWho, waitNote, type TableActions } from './model';
 import { PreDeal } from './PreDeal';
 import { roundOf } from './steps';
@@ -59,8 +58,6 @@ export function CardsStage() {
           : null,
       [note],
     );
-  const look = useTableLook(),
-    art = useMemo(() => picturesOf(look.trumps), [look.trumps]); // the same object while unchanged
 
   const act = useMemo<TableActions>(() => {
     const ack = (r: { ok: boolean; error?: string }) => {
@@ -113,11 +110,9 @@ export function CardsStage() {
       }}
       onMouseLeave={() => setWonView(null)}
     >
-      <TrumpArtContext.Provider value={art}>
-        <SeatWaitContext.Provider value={wait}>{table}</SeatWaitContext.Provider>
-        {announce && <div className="announce-layer">{announce}</div>}
-        {rules && <Rules game={want} onClose={closeRules} />}
-      </TrumpArtContext.Provider>
+      <SeatWaitContext.Provider value={wait}>{table}</SeatWaitContext.Provider>
+      {announce && <div className="announce-layer">{announce}</div>}
+      {rules && <Rules game={want} onClose={closeRules} />}
     </div>
   );
 }
