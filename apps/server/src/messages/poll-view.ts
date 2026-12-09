@@ -38,5 +38,5 @@ export function chatPollView(p: StoredChatPoll, me: string | null): ChatPollView
 }
 /** A poll's message as one player sees it: the view built once for everyone (reactions, quote), his poll's view in it. */
 export function pollMessageFor(view: MessageView, cp: StoredChatPoll, me: string): MessageView {
-  return { ...view, data: { ...view.data, chatPoll: chatPollView(cp, me) } };
+  return { ...view, kind: 'poll', data: { chatPoll: chatPollView(cp, me) } };
 }

@@ -7,7 +7,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, expect, test } from 'vitest';
-import type { MessageView, RoomState } from '@slopesque/shared';
+import type { MessageOf, MessageView, RoomState } from '@slopesque/shared';
 import { Header } from './Header';
 import { useUnreadChat } from './hooks';
 import { LeftDrawer, type LeftTab } from './LeftDrawer';
@@ -20,7 +20,7 @@ afterEach(() => {
   useStore.getState().setDevice({ notify: 'all' });
 });
 
-const msg = (id: number, from: string): MessageView => ({
+const msg = (id: number, from: string): MessageOf<'text'> => ({
   id,
   from,
   kind: 'text',

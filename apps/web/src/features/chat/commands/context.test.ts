@@ -2,10 +2,11 @@
 // a command that doesn't serve is neither in the « / » list, nor its argument suggested, nor in the unknown command's
 // note, and running it says why (nothing sent). One context per case; contextOf builds it from the room.
 import { cardsChoice, type ActivityChoice, type MemberView, type MessageView, type RoomState } from '@slopesque/shared';
+import type { VoteResult } from '@slopesque/engines';
 import { describe, expect, test } from 'vitest';
 import { argSuggestions, commandSuggestions, contextOf, runCommand } from './index';
 import type { CommandContext } from './registry';
-import { roomState } from '../../../testing/room';
+import { message, roomState, vote as running } from '../../../testing/room';
 
 const NOW = 1_000_000_000,
   MIN = 60_000;
@@ -128,11 +129,7 @@ describe('the activity played, chosen again', () => {
 
 describe('contextOf', () => {
   test('the room as the commands read it, at the server time given', () => {
-    const vote = (result: string | null): MessageView => ({
-      ...({} as MessageView),
-      kind: 'vote',
-      data: { vote: { result } },
-    });
+    const vote = (result?: VoteResult) => message({ kind: 'vote', data: { vote: running(result && { result }) } });
     const room = (messages: MessageView[], activity: ActivityChoice): RoomState => ({
       ...roomState({}),
       host: 'h',
@@ -142,7 +139,7 @@ describe('contextOf', () => {
       cards: { playing: true, late: LATE, settings: base.played.seats } as RoomState['cards'],
       disk: { rules: { mode: 'ray' }, pending: { mode: 'amphi' } } as RoomState['disk'],
     });
-    const c = contextOf(room([vote('yes'), vote(null)], cardsChoice('tdc')), 'me', NOW);
+    const c = contextOf(room([vote('yes'), vote()], cardsChoice('tdc')), 'me', NOW);
     expect(c).toMatchObject({ host: false, hostId: 'h', now: NOW, voting: true, cards: { playing: true, late: LATE } });
     expect(c.played).toEqual({ seats: base.played.seats, diskMode: 'amphi' });
     expect(contextOf(room([vote('no')], { activity: 'chat' }), 'h', NOW)).toMatchObject({ host: true, voting: false });

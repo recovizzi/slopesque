@@ -14,9 +14,9 @@ import { Composer } from './composer/Composer';
 import { ChatPanels } from './composer/Panels';
 import { EDITING_PICTURE_NOTE, useAttachments } from './composer/useAttachments';
 import type { ChatModal, Editing } from './composer/useSend';
+import { editElsewhere } from './messages/lines';
 import { MessageList } from './messages/MessageList';
 import { onChatReply } from './insert';
-import { openDocEdit } from '../richtext';
 
 const NOTE_MS = 8000;
 const anyFile = () => true;
@@ -76,7 +76,11 @@ export function Chat({ stage = false }: { stage?: boolean }) {
           setReplyTo(m);
           inputRef.current?.focus();
         }}
-        onEdit={m => (m.kind === 'doc' ? void openDocEdit(m) : startEdit(m))}
+        onEdit={m => {
+          const elsewhere = editElsewhere(m); // a document, in its app
+          if (elsewhere) elsewhere(m);
+          else startEdit(m);
+        }}
       />
       <ChatPanels files={files} floor={stage} />
       {note && (

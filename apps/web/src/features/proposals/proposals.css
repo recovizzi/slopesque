@@ -216,3 +216,14 @@
     white-space: nowrap;
   }
 }
+/* a proposition's publication line in the chat (chat-line.tsx): a line of the room that is a button, as wide as its
+   text */
+.msg-proposal {
+  --btn-pad: var(--space-1) var(--space-3);
+  max-width: 100%;
+  height: auto;
+  font-style: inherit;
+  font-weight: inherit;
+  text-align: left;
+  white-space: normal;
+}

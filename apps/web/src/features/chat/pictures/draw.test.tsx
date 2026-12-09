@@ -173,7 +173,7 @@ describe('the return path', () => {
     const set = (messages: MessageView[]) => useStore.setState({ room: { ...room, chat: { ...room.chat, messages } } });
     set([photo(2, 'hugo')]);
     expect(await back().deliver(drawing)).toBe(REPLY_WORDS.gone);
-    set([{ ...photo(1, 'lea'), kind: 'removed' }]);
+    set([{ ...photo(1, 'lea'), kind: 'removed', data: null }]);
     expect(await back().deliver(drawing)).toBe(REPLY_WORDS.gone);
     set([photo(1, 'lea')]);
     useStore.setState({ conn: 'reconnecting' as never });

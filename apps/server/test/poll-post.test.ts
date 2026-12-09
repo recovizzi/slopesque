@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Socket } from 'socket.io-client';
 import { type ChatPage, type ChatPollView, type Intent, type MessageView, type RoomState } from '@slopesque/shared';
 import { ask, dbUp, startServer, waitFor, type Server } from './support/server.js';
+import { ofKind } from './support/messages.js';
 
 let srv: Server;
 const connect = async () => (await srv.player()).s;
@@ -25,7 +26,7 @@ const pollOf = (s: Socket, id: number | null, f: (cp: ChatPollView, m: MessageVi
     s,
     e => {
       if ((e.type !== 'message-added' && e.type !== 'message-updated') || e.message.kind !== 'poll') return undefined;
-      const cp = e.message.data!.chatPoll as ChatPollView;
+      const cp = e.message.data.chatPoll;
       return (id === null || e.message.id === id) && f(cp, e.message) ? { cp, m: e.message } : undefined;
     },
     'poll message',
@@ -97,7 +98,7 @@ describe.skipIf(!dbUp)('a poll posted in the chat', () => {
     expect((await mineHost).cp.mine).toBeNull();
     const page = await ask<ChatPage>(b, 'chat:list', { before: id + 1 });
     const kept = page.ok ? page.value.messages.find(m => m.id === id) : undefined;
-    expect((kept?.data?.chatPoll as ChatPollView | undefined)?.mine).toBe(1); // the history, as b sees it
+    expect(ofKind(kept, 'poll').data.chatPoll.mine).toBe(1); // the history, as b sees it
     const end = await ask(host, 'poll:end', { id });
     expect(end.ok ? 'ok' : end.error).toBe('Seul son auteur peut terminer ce sondage.'); // not even the room's host
     const closed = pollOf(host, id, cp => cp.closed),

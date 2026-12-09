@@ -5,6 +5,7 @@ import type { messages, StoredChatPoll } from '../../src/db/schema.js';
 import { doc as makeDoc, p, t } from '../support/richtext-fixtures.js';
 import { messageView } from '../../src/messages/message-views.js';
 import { storedPoll } from '../../src/messages/poll-view.js';
+import { ofKind } from '../support/messages.js';
 
 type Row = typeof messages.$inferSelect;
 const row = (over: Partial<Row>): Row => ({
@@ -75,9 +76,10 @@ describe('messageView data', () => {
   });
 
   it('shows a poll as its reader sees it: his own answer, and the answers only once it is closed', () => {
-    const open = view(row({ kind: 'poll', data: { chatPoll: poll } }), 'a').data?.chatPoll as Record<string, unknown>;
+    const open = ofKind(view(row({ kind: 'poll', data: { chatPoll: poll } }), 'a'), 'poll').data.chatPoll;
     expect(open).toMatchObject({ count: 1, mine: 0, answered: ['a'], answers: null });
-    const closed = view(row({ kind: 'poll', data: { chatPoll: { ...poll, closed: true } } }), 'b').data?.chatPoll;
+    const closed = ofKind(view(row({ kind: 'poll', data: { chatPoll: { ...poll, closed: true } } }), 'b'), 'poll').data
+      .chatPoll;
     expect(closed).toMatchObject({ mine: null, answers: { a: 0 } });
     expect(view(row({ kind: 'text', data: { chatPoll: poll } as never })).data).toBeNull();
   });
@@ -90,15 +92,15 @@ describe('messageView data', () => {
 
   it('gives a document read again with its pictures, its title as the text', () => {
     const doc = makeDoc('Title', p(t('body')));
-    const v = view(row({ kind: 'doc', text: 'whole', data: { doc, mentions: [mention] } }));
+    const v = ofKind(view(row({ kind: 'doc', text: 'whole', data: { doc, mentions: [mention] } })), 'doc');
     expect(v.data).toMatchObject({ mentions: [mention], pictures: {} });
-    expect(v.data?.doc).toEqual(doc);
+    expect(v.data.doc).toEqual(doc);
     expect(v.text).toBe('Title');
   });
 
   it('gives a document its mentions and the players it concerns: its author first, then those frozen, each once', () => {
     const doc = makeDoc('T', p(t('x')));
-    const data = (over: Partial<Row>) => view(row({ kind: 'doc', ...over })).data;
+    const data = (over: Partial<Row>) => ofKind(view(row({ kind: 'doc', ...over })), 'doc').data;
     // no mention (a row kept without the two fields)
     expect(data({ data: { doc } })).toMatchObject({ mentions: [], participants: ['a'] });
     // an « @activity »: the participants frozen when it was sent (never its author) after him
@@ -107,10 +109,10 @@ describe('messageView data', () => {
       mentions: [activity],
       participants: ['a', 'b', 'c'],
     });
-    expect(data({ data: { doc, participants: ['b', 'a', 'b'] } })?.participants).toEqual(['a', 'b']);
+    expect(data({ data: { doc, participants: ['b', 'a', 'b'] } }).participants).toEqual(['a', 'b']);
     // its author's account deleted since: the frozen ones only
-    expect(data({ authorId: null, data: { doc } })?.participants).toEqual([]);
-    expect(data({ authorId: null, data: { doc, participants: ['b'] } })?.participants).toEqual(['b']);
+    expect(data({ authorId: null, data: { doc } }).participants).toEqual([]);
+    expect(data({ authorId: null, data: { doc, participants: ['b'] } }).participants).toEqual(['b']);
     // a player's text: its own, as kept
     expect(view(row({ data: { mentions: [mention] } })).data).toEqual({ mentions: [mention] });
   });

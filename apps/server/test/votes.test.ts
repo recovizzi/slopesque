@@ -56,9 +56,11 @@ describe.skipIf(!dbUp)('commands and votes', () => {
       ok: false,
       error: 'Un vote est déjà en cours dans le chat : attends sa fin.',
     });
-    const decided = (d: Record<string, unknown> | null | undefined) =>
-      !!(d?.vote as { result?: string } | undefined)?.result;
-    const result = nextEvent(c, 'message-updated', e => e.message.id === vote.id && decided(e.message.data));
+    const result = nextEvent(
+      c,
+      'message-updated',
+      e => e.message.id === vote.id && e.message.kind === 'vote' && !!e.message.data.vote.result,
+    );
     await ask(b, 'vote:cast', { id: vote.id, yes: true });
     await ask(c, 'vote:cast', { id: vote.id, yes: false });
     expect((await result).message.data).toMatchObject({ vote: { result: 'yes' } });

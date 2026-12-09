@@ -6,12 +6,11 @@ import {
   CARD_GAME_NAMES,
   DISK_MODE_NAMES,
   type CardGameKey,
-  type MessageView,
+  type MessageKindData,
   type RoomState,
 } from '@slopesque/shared';
 import type { IconName } from '../../design';
 import { ACTIVITY_ICONS } from '../activity-picker/icons';
-import { voteOf } from '../../lib/message-data';
 
 /** What of the room's state this reads (a RoomState is one). */
 export interface RoomLike {
@@ -19,7 +18,7 @@ export interface RoomLike {
   activity: RoomState['activity'];
   cards: Pick<RoomState['cards'], 'game' | 'playerCount' | 'seats'> &
     Partial<Record<CardGameKey, { turn?: string | null } | null>>;
-  chat: { messages: readonly Pick<MessageView, 'kind' | 'data'>[] };
+  chat: { messages: readonly MessageKindData[] };
 }
 
 /** The room's activity's icon (the chat's before a room is open). */
@@ -45,10 +44,9 @@ export function roomCall(room: RoomLike, mentioned: boolean): string | null {
     if (seat && view?.turn === seat) return 'à toi de jouer';
   }
   const vote = room.chat.messages.some(m => {
-    const v = voteOf(m);
-    return (
-      !!v && !v.result && v.voters.includes(room.me) && !v.yesVoters.includes(room.me) && !v.noVoters.includes(room.me)
-    );
+    if (m.kind !== 'vote') return false;
+    const v = m.data.vote;
+    return !v.result && v.voters.includes(room.me) && !v.yesVoters.includes(room.me) && !v.noVoters.includes(room.me);
   });
   if (vote) return 'un vote t’attend';
   return mentioned ? 'on te mentionne' : null;

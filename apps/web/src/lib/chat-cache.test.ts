@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { PROTOCOL_VERSION, RETENTION, type ChatPage, type MessageView } from '@slopesque/shared';
+import { PROTOCOL_VERSION, RETENTION, type ChatPage, type MessageOf } from '@slopesque/shared';
 import { loadChat, mergeChat, saveChat } from './chat-cache';
 
 const NOW = Date.now();
-const msg = (id: number, at = NOW): MessageView => ({
+const msg = (id: number, at = NOW): MessageOf<'text'> => ({
   id,
   from: 'a',
   kind: 'text',

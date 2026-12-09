@@ -22,6 +22,7 @@ import { onChatInsert } from '../insert';
 import { GifPicker } from '../../pickers/gifs/GifPicker';
 import type { Gif } from '../../pickers/gifs/model';
 import { editableIds } from '../model';
+import { editElsewhere } from '../messages/lines';
 import { AttachBar, EditBar, ReplyBar } from './Bars';
 import { PlusMenu } from './PlusMenu';
 import { SuggestionList, useSuggestions } from '../../pickers/Suggestions';
@@ -100,9 +101,9 @@ export function Composer(props: ComposerProps) {
       if (editing || replyTo) return false;
       const st = useStore.getState(),
         list = st.room!.chat.messages,
-        // a document is edited in its app, not here: ↑ skips it
+        // a message edited elsewhere (a document, in its app): ↑ skips it
         id = editableIds(
-          list.filter(x => x.kind !== 'doc'),
+          list.filter(x => !editElsewhere(x)),
           me,
           serverNow(),
         ).at(-1),

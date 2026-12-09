@@ -123,10 +123,11 @@ export function messageView(
   const data = dataView(m, doc, me, pictures);
   // a link's preview older than a week: its text stays, its picture (deleted after a week) no longer shown
   const old = Date.now() - m.createdAt.getTime() > RETENTION.linkPreviews;
+  // the data the store writes for each kind (MessageDataOf), which the row's jsonb column does not tell the compiler
   return {
     id: m.id,
     from: m.authorId,
-    kind: m.kind as MessageView['kind'],
+    kind: m.kind,
     text: doc ? docTitle(doc) : m.text,
     at: m.createdAt.getTime(),
     reply,
@@ -136,7 +137,7 @@ export function messageView(
     media: mediaView(m, pic),
     scope: m.scope,
     editedAt: m.editedAt?.getTime() ?? null,
-  };
+  } as MessageView;
 }
 
 /** A video's YouTube id, read again from its link: a preview kept before had a player's address instead (`embed`). The

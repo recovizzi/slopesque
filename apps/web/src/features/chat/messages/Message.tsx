@@ -6,13 +6,13 @@
 // author took off with no text left is a grey line, « Image retirée » (add-message-edit). A click on its picture (not a
 // sticker) or its link preview's opens the image viewer (add-image-viewer). A plain click on a link of its text asks
 // where to open it: the Navigateur or a new tab (add-browser-app, LinkMenu). A text of one to three emoji only shows
-// them large (add-stickers-app, « Grands emoji »: lib/emoji.ts bigEmoji). A document is its card (add-richtext-app).
+// them large (add-stickers-app, « Grands emoji »: lib/emoji.ts bigEmoji). A kind may show its own content in the
+// bubble in place of the text (lines.ts: a document, its card; add-richtext-app).
 import { useRef, useState, type MouseEvent } from 'react';
 import { mentionsMe, type MemberView, type MessageView } from '@slopesque/shared';
 import { toggleGifFavorite } from '../../pickers/gifs/server-gifs';
 import { cls, RichText, Timestamp } from '../../../design';
 import { bigEmoji, type CustomEmoji } from '../../../lib/emoji';
-import { DocCard } from '../docs/DocCard';
 import { mentionMarks } from '../../../lib/mentions';
 import { removedLabel } from '../model';
 import { viewChatPicture } from '../pictures/chat-source';
@@ -21,6 +21,7 @@ import { LinkPreview } from './LinkPreview';
 import { MediaBox } from './MediaBox';
 import { ReactBar, Reactions } from './Reactions';
 import { Author, ReplyRef, type ReplyRefProps } from './Reply';
+import { ownBody } from './lines';
 
 interface MessageProps {
   m: MessageView;
@@ -111,24 +112,24 @@ export function Message(p: MessageProps) {
       </>
     )
   );
-  const doc = m.kind === 'doc' && (
-    <DocCard
-      m={m}
-      members={p.members}
-      me={p.me}
-      custom={p.custom}
-      edited={mark}
-      onEdit={p.editable ? p.onEdit : undefined}
-      onLink={links.ask}
-    />
-  );
+  const own = ownBody(m);
+  const body =
+    own &&
+    own.render(m, {
+      members: p.members,
+      me: p.me,
+      custom: p.custom,
+      edited: mark,
+      onEdit: p.editable ? p.onEdit : undefined,
+      onLink: links.ask,
+    });
   return (
     <li
       ref={li}
       className={cls(
         'msg',
         m.media && !m.media.removed && 'has-media',
-        doc && 'has-doc',
+        own?.className,
         m.reply && 'is-reply',
         p.reacting && 'is-reacting',
         mentionsMe(m, p.me) && 'is-mention',
@@ -149,9 +150,9 @@ export function Message(p: MessageProps) {
         }}
       >
         <Author id={m.from} members={p.members} me={p.me} />{' '}
-        {doc ? (
+        {own ? (
           <>
-            {doc}
+            {body}
             {links.menu}
           </>
         ) : (
