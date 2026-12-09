@@ -1,12 +1,11 @@
 // The Palmarès (openspec: leaderboard): every result kept with the room, by game, measure and period; asked to the
-// server when shown and after each round. The filters, then one row per player (the measure in big, its context in
-// small); the counting is model.ts.
+// server when shown and after each round. The filters, then one PlayerRow per player (the measure in big at the end,
+// its context on one line under the name, whole in the row's tooltip); the counting is model.ts.
 import { useEffect, useState } from 'react';
-import { hueColor } from '@slopesque/engines';
 import { cardGameOf, type PalmaresEvent } from '@slopesque/shared';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { cls, Dot, Field, Note, ScrollArea, Select, Stack, useNow } from '../../design';
+import { Field, List, Note, PlayerRow, ScrollArea, Select, Stack, useNow } from '../../design';
 import * as Pal from './model';
 import { useInRoom } from '../../app/session';
 
@@ -28,23 +27,23 @@ export function Palmares() {
   const f = filter,
     now = useNow(30_000),
     present = new Set(room.members.map(m => m.id));
-  const stats: Pal.StatEvent[] = events.map(e => ({ ...e, color: hueColor(e.hue) }));
-  const { sort, ranked, unranked } = Pal.ranked(Pal.rows(stats, f, now), f);
+  const { sort, ranked, unranked } = Pal.ranked(Pal.rows(events, f, now), f);
   const row = (r: Pal.Row, i: number | null) => {
-    const cell = Pal.cells(r, f, sort.key);
+    const cell = Pal.cells(r, f, sort.key),
+      context = [...cell.sub, Pal.ago(r.last, now)].join(' · ');
     return (
-      <li key={r.id} className={cls('pal-row', r.id === me && 'is-me')}>
-        <span className="pal-rank">{i === null ? '–' : i + 1}</span>
-        <Dot color={r.color} />
-        <span className="pal-who">
-          <b>{r.name}</b>
-          {!present.has(r.id) && <i> (parti)</i>}
-          <small>
-            {cell.sub.join(' · ')} · {Pal.ago(r.last, now)}
-          </small>
-        </span>
-        <span className="pal-main">{cell.main}</span>
-      </li>
+      <PlayerRow
+        key={r.id}
+        className={r.id === me ? 'is-me' : undefined}
+        mark="dot"
+        rank={i === null ? '–' : i + 1}
+        name={r.name}
+        hue={r.hue}
+        departed={!present.has(r.id)}
+        help={<span className="pal-context">{context}</span>}
+        tooltip={context}
+        figure={cell.main}
+      />
     );
   };
   return (
@@ -52,14 +51,18 @@ export function Palmares() {
       <Filters filter={f} sort={sort.key} onChange={setFilter} />
       {ranked.length || unranked.length ? (
         <>
-          <ol className="pal-list">{ranked.map((r, i) => row(r, i))}</ol>
+          <List as="ol" variant="bare" className="pal-list">
+            {ranked.map((r, i) => row(r, i))}
+          </List>
           {unranked.length > 0 && (
             <>
               <Note className="pal-sep">
                 Moins de {sort.key === 'takeRate' ? '3 prises' : `${Pal.MIN_PLAYED} ${Pal.GAMES[f.game].unit}`} : pas
                 encore classés sur ce taux
               </Note>
-              <ol className="pal-list">{unranked.map(r => row(r, null))}</ol>
+              <List as="ol" variant="bare" className="pal-list">
+                {unranked.map(r => row(r, null))}
+              </List>
             </>
           )}
         </>

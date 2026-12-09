@@ -5,8 +5,6 @@
 import { ACTIVITY_NAMES, CARD_GAME_NAMES, type PalmaresEvent, type RoomState } from '@slopesque/shared';
 
 export type StatGame = 'disk' | 'tdc' | 'tarot' | 'holdem' | 'coinche';
-/** One player's result in one round / deal (the room keeps them; the name and colour as they were): the server's event, its colour drawn from the hue. */
-export type StatEvent = Omit<PalmaresEvent, 'hue'> & { color: string };
 
 /** What changes in the room when a round or a deal is over (the Palmarès is asked again): one key to compare. */
 export function palmaresTick({ disk, cards }: Pick<RoomState, 'disk' | 'cards'>): string {
@@ -40,7 +38,7 @@ export const GAMES: Record<StatGame | 'all', { name: string; unit: string; win: 
 export interface Row {
   id: string;
   name: string;
-  color: string;
+  hue: number;
   played: number;
   won: number;
   rate: number;
@@ -113,7 +111,7 @@ export interface Filter {
 }
 
 /** One row per player who played this game in the period (players gone from the room too). */
-export function rows(events: StatEvent[], f: Filter, now = Date.now()): Row[] {
+export function rows(events: PalmaresEvent[], f: Filter, now = Date.now()): Row[] {
   const since = f.period === 'all' ? 0 : now - Number(f.period) * 86_400_000;
   const map = new Map<
     string,
@@ -126,7 +124,7 @@ export function rows(events: StatEvent[], f: Filter, now = Date.now()): Row[] {
       r = {
         id: e.player,
         name: e.name,
-        color: e.color,
+        hue: e.hue,
         played: 0,
         counted: 0,
         won: 0,
@@ -153,8 +151,8 @@ export function rows(events: StatEvent[], f: Filter, now = Date.now()): Row[] {
     if (e.at >= r.last) {
       r.last = e.at;
       r.name = e.name;
-      r.color = e.color;
-    } // the latest name and colour
+      r.hue = e.hue;
+    } // the latest name and hue
     r.played++;
     r.gameSet.add(e.game);
     if ((e.humanCount ?? 2) < 2) continue; // alone with robots: played, not a level (openspec: leaderboard)
