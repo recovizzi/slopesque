@@ -60,6 +60,7 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "RESTORE_VOLUME",
   "RETENTION",
   "RICH_DOC_LIMITS",
+  "ROOM_UNKNOWN",
   "SCORE_NAMES",
   "SOUND_KEY",
   "SPECIAL_MENTIONS",
@@ -605,6 +606,7 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
     "title": 120,
     "warn": 9000,
   },
+  "ROOM_UNKNOWN": "unknown",
   "SCORE_NAMES": {
     "coinche": "de la Coinche",
     "disk": "du Demi-disque",

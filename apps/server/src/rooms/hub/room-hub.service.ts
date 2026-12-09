@@ -4,16 +4,12 @@
 // (ActivitySwitch), the social credit (SocialCredit), the rankings (Scores), the votes (Votes); the console's notices
 // are AdminNotices'.
 import { Injectable } from '@nestjs/common';
-import type { RoomState } from '@slopesque/shared';
+import { ROOM_UNKNOWN, type RoomState } from '@slopesque/shared';
 import { UserError } from '../../errors.js';
 import { Presence, type Connection } from './presence.service.js';
 import { RoomLoader } from './room-loader.service.js';
 import { RoomStates } from './room-state.service.js';
 import { RoomStore } from '../room-store.service.js';
-
-/** The refusal of a key no room has: a code the panel compares (« salon inconnu », or pending when it is a new one), not a
- *  sentence to translate. */
-const ROOM_UNKNOWN = 'unknown';
 
 @Injectable()
 export class RoomHub {
