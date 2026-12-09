@@ -1,5 +1,5 @@
 // Back to the Chat, the chat's scroll button, /effet, the Palmarès and the read-only Partie tab.
-import { check, quiet, shot, until } from '../lib.mjs';
+import { check, shot, until } from '../lib.mjs';
 import { chooseFile, png, say } from '../page.mjs';
 
 export async function effects({ a, b }) {
@@ -74,7 +74,14 @@ export async function effects({ a, b }) {
     ),
     '/effet: one effect on a photo at a time (said to A)',
   );
-  await quiet(3000);
+  check(
+    await until(
+      async () =>
+        (await a.frame.locator('.fx-spot').count()) === 0 && (await b.frame.locator('.fx-spot').count()) === 0,
+      15000,
+    ),
+    '/effet hammer Hugo: the effect ends (both panels), the next one is accepted',
+  );
   await say(a.frame, '/effet screamer');
   check(
     await until(async () =>

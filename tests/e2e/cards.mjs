@@ -4,7 +4,7 @@
 // (cards/waiting.mjs: three more players over Socket.IO). Independent of the other suites.
 import { check, onTop, shot, shown, startServer, until } from './lib.mjs';
 import { createRoom, finish, openSolo } from './room.mjs';
-import { clickable } from './cards/hand.mjs';
+import { clickCard, playUntil } from './cards/hand.mjs';
 import { tarotTake } from './cards/tarot-take.mjs';
 import { checkSides, takeSeatAgain } from './cards/seating.mjs';
 import { waitForSeat } from './cards/waiting.mjs';
@@ -54,15 +54,19 @@ await frame.getByRole('button', { name: 'Prendre une place' }).click();
 await frame.getByRole('button', { name: 'Distribuer' }).click();
 await frame.locator('.cg-hand .in-hand').first().waitFor();
 await snap('20-tdc-fly');
-for (let k = 0; k < 6 && !(await seen()).handFly; k++) {
-  // my turns: my strongest card if it can be played, else I pass
-  if (!(await until(async () => (await frame.locator('.cards-game.my-turn').count()) === 1, 8000))) break;
-  await frame.locator('.cg-hand .in-hand').last().click();
-  if (await frame.locator('[data-action="cards-play"]:not([disabled])').count())
-    await frame.locator('[data-action="cards-play"]').click();
-  else await frame.locator('[data-action="cards-pass"]').click();
-  await page.waitForTimeout(900);
-}
+await playUntil(
+  frame,
+  async () => (await seen()).handFly,
+  async () => {
+    // my turns: my strongest card if it can be played, else I pass
+    if (!(await until(async () => (await frame.locator('.cards-game.my-turn').count()) === 1, 8000))) return false;
+    await frame.locator('.cg-hand .in-hand').last().click();
+    if (await frame.locator('[data-action="cards-play"]:not([disabled])').count())
+      await frame.locator('[data-action="cards-play"]').click();
+    else await frame.locator('[data-action="cards-pass"]').click();
+  },
+  6,
+);
 let s = await seen();
 check(s.handFly >= 1, `Trou du cul: my card flies from my hand to the pile (${s.handFly})`);
 await frame.getByRole('button', { name: 'Quitter la table' }).click(); // the robots play on (mine too), from their seat
@@ -107,50 +111,47 @@ await frame.locator('[data-action="table-join"]').first().click();
 let passed = false,
   playedMine = 0,
   viewed = false;
-for (let k = 0; k < 500 && !(viewed && passed && playedMine); k++) {
-  const deal = frame.locator('[data-action="cards-deal"]:not([disabled])');
-  if (await deal.count()) await deal.click({ timeout: 1500 }).catch(() => {});
-  const pass = frame.locator('[data-action="tarot-bid"][data-v="pass"]:not([disabled])');
-  if (await pass.count()) {
-    await pass.click({ timeout: 1500 }).catch(() => {});
-    passed = await until(async () => !(await pass.count()), 3000); // said: no longer my turn to bid
-  }
-  const mine = frame.locator('.cards-game.my-turn .cg-hand .in-hand:not(.is-off)');
-  if (!(await frame.locator('[data-action="tarot-bid"]').count()) && (await mine.count())) {
-    await page.mouse.move(1, 1); // no card of the fan lifted by the pointer while the point is chosen
-    await page.waitForTimeout(250);
-    const at = await clickable(mine);
-    if (at)
-      await mine
-        .nth(at.k)
-        .click({ timeout: 1500, position: at.position })
-        .catch(() => {});
-    if (await frame.locator('[data-action="cards-play"]:not([disabled])').count())
-      await frame
-        .locator('[data-action="cards-play"]')
-        .click({ timeout: 1500 })
-        .then(() => playedMine++)
-        .catch(() => {}); // the table moved on meanwhile (a robot's card, the trick gathered)
-  }
-  const won = frame.locator('[data-won]');
-  if (!viewed && (await won.count())) {
-    await won
-      .first()
-      .hover({ timeout: 1500 })
-      .catch(() => {});
-    viewed = await until(async () => (await frame.locator('.tricks-view').count()) === 1, 1500);
-    if (viewed) {
-      check(await onTop(frame, '.tricks-view'), "a player's tricks seen again in front of the seats");
-      await shown(frame, '.tricks-view');
-      await shot(page, '23-tarot-tricks-view');
+await playUntil(
+  frame,
+  () => viewed && passed && playedMine,
+  async () => {
+    const deal = frame.locator('[data-action="cards-deal"]:not([disabled])');
+    if (await deal.count()) await deal.click({ timeout: 1500 }).catch(() => {});
+    const pass = frame.locator('[data-action="tarot-bid"][data-v="pass"]:not([disabled])');
+    if (await pass.count()) {
+      await pass.click({ timeout: 1500 }).catch(() => {});
+      passed = await until(async () => !(await pass.count()), 3000); // said: no longer my turn to bid
     }
-    await frame
-      .locator('.cg-hand')
-      .hover()
-      .catch(() => {});
-  }
-  await page.waitForTimeout(300);
-}
+    const mine = frame.locator('.cards-game.my-turn .cg-hand .in-hand:not(.is-off)');
+    if (!(await frame.locator('[data-action="tarot-bid"]').count()) && (await mine.count())) {
+      await clickCard(page, mine);
+      if (await frame.locator('[data-action="cards-play"]:not([disabled])').count())
+        await frame
+          .locator('[data-action="cards-play"]')
+          .click({ timeout: 1500 })
+          .then(() => playedMine++)
+          .catch(() => {}); // the table moved on meanwhile (a robot's card, the trick gathered)
+    }
+    const won = frame.locator('[data-won]');
+    if (!viewed && (await won.count())) {
+      await won
+        .first()
+        .hover({ timeout: 1500 })
+        .catch(() => {});
+      viewed = await until(async () => (await frame.locator('.tricks-view').count()) === 1, 1500);
+      if (viewed) {
+        check(await onTop(frame, '.tricks-view'), "a player's tricks seen again in front of the seats");
+        await shown(frame, '.tricks-view');
+        await shot(page, '23-tarot-tricks-view');
+      }
+      await frame
+        .locator('.cg-hand')
+        .hover()
+        .catch(() => {});
+    }
+  },
+  500,
+);
 if (!passed) console.log(`  (the table: ${await frame.locator('.cg-head .cg-info').textContent()})`);
 check(passed, 'Tarot: my turn to bid — I pass');
 check(playedMine >= 1, `Tarot: a card chosen then played with « Jouer » (${playedMine})`);

@@ -4,6 +4,7 @@
 import { check, onTop, shot, shown, startServer, until } from './lib.mjs';
 import { createRoom, finish, openSolo } from './room.mjs';
 import { coincheBids } from './coinche/bids.mjs';
+import { playUntil } from './cards/hand.mjs';
 import { refusedToast } from './cards/toast.mjs';
 import { checkSides, takeSeatAgain } from './cards/seating.mjs';
 
@@ -36,57 +37,61 @@ check((await frame.locator('.cg-seat .co-team', { hasText: 'Partenaire' }).count
 
 // the bidding: on my turn I bid 80 in my longest suit if nobody did, else I pass
 let bidSeen = false;
-for (let k = 0; k < 40; k++) {
-  if (
+await playUntil(
+  frame,
+  async () =>
     (await frame.locator('.cards-game.coinche .cg-hand .is-off').count()) ||
-    (await frame.locator('.cg-trick .on-table').count())
-  )
-    break;
-  if (await frame.locator('[data-action="co-value"]').count()) {
-    if (!bidSeen) {
-      bidSeen = true;
-      const v80 = frame.locator('[data-action="co-value"][data-v="80"]:not([disabled])');
-      if (await v80.count()) {
-        check(
-          (await frame.locator('[data-action="co-suit"][data-v="SA"]').count()) === 1 &&
-            (await frame.locator('[data-action="co-suit"][data-v="TA"]').count()) === 1,
-          'the bidding offers « Sans atout » and « Tout atout » beside the suits',
-        );
-        await v80.click();
-        await frame.locator('[data-action="co-suit"][data-v="H"]').click();
-        check(
-          /Annoncer 80/.test((await frame.locator('[data-action="co-bid"]').textContent()) ?? ''),
-          'the bid button says it: « Annoncer 80 ♥ »',
-        );
-        await shot(page, '40-coinche-bid');
-        await frame.locator('[data-action="co-bid"]').click();
-        await page.waitForTimeout(400);
-        continue;
+    (await frame.locator('.cg-trick .on-table').count()),
+  async () => {
+    if (await frame.locator('[data-action="co-value"]').count()) {
+      if (!bidSeen) {
+        bidSeen = true;
+        const v80 = frame.locator('[data-action="co-value"][data-v="80"]:not([disabled])');
+        if (await v80.count()) {
+          check(
+            (await frame.locator('[data-action="co-suit"][data-v="SA"]').count()) === 1 &&
+              (await frame.locator('[data-action="co-suit"][data-v="TA"]').count()) === 1,
+            'the bidding offers « Sans atout » and « Tout atout » beside the suits',
+          );
+          await v80.click();
+          await frame.locator('[data-action="co-suit"][data-v="H"]').click();
+          check(
+            /Annoncer 80/.test((await frame.locator('[data-action="co-bid"]').textContent()) ?? ''),
+            'the bid button says it: « Annoncer 80 ♥ »',
+          );
+          await shot(page, '40-coinche-bid');
+          await frame.locator('[data-action="co-bid"]').click();
+          return;
+        }
       }
-    }
-    await frame.locator('[data-action="co-pass"]').first().click();
-  } else if (await frame.locator('[data-action="co-surcoinche"]').count())
-    await frame.locator('[data-action="co-pass"]').click();
-  await page.waitForTimeout(400);
-}
+      await frame.locator('[data-action="co-pass"]').first().click();
+    } else if (await frame.locator('[data-action="co-surcoinche"]').count())
+      await frame.locator('[data-action="co-pass"]').click();
+  },
+  40,
+);
 check(bidSeen, 'the bidding bar on my turn');
 
 // the play: my legal card chosen, then played by a second click and by « Jouer » at once — the second refused, its
 // Toast above my side, opaque, gone in 3 s (cards/toast.mjs)
 let played = false;
-for (let k = 0; k < 60 && !played; k++) {
-  if (
-    (await frame.locator('.cards-game.coinche.my-turn .cg-hand .in-hand:not(.is-off)').count()) &&
-    !(await frame.locator('[data-action="co-pass"]').count())
-  ) {
-    await frame.locator('.cg-hand .in-hand:not(.is-off)').first().click();
-    await until(async () => (await frame.locator('.cg-hand .in-hand.is-selected').count()) === 1, 2000);
-    const chosen = '.cg-hand .in-hand.is-selected';
-    await refusedToast({ page, frame }, 'Coinche', '40b-coinche-refused', chosen, '[data-action="cards-play"]');
-    played = true;
-  }
-  await page.waitForTimeout(400);
-}
+await playUntil(
+  frame,
+  () => played,
+  async () => {
+    if (
+      (await frame.locator('.cards-game.coinche.my-turn .cg-hand .in-hand:not(.is-off)').count()) &&
+      !(await frame.locator('[data-action="co-pass"]').count())
+    ) {
+      await frame.locator('.cg-hand .in-hand:not(.is-off)').first().click();
+      await until(async () => (await frame.locator('.cg-hand .in-hand.is-selected').count()) === 1, 2000);
+      const chosen = '.cg-hand .in-hand.is-selected';
+      await refusedToast({ page, frame }, 'Coinche', '40b-coinche-refused', chosen, '[data-action="cards-play"]');
+      played = true;
+    }
+  },
+  60,
+);
 check(played || (await frame.locator('.co-results').count()) > 0, 'I play a legal card (or the deal ended)');
 // the trick on the table — or already gathered: the refused move's Toast takes up to 3 s, time enough for the robots
 // to finish the trick; if I won it, it's my lead and the table stays empty until I play (or the deal ended)
@@ -113,33 +118,37 @@ const taken = async () =>
     [...document.querySelectorAll('.co-pile b, .won-pile .won-n')].reduce((n, b) => n + Number(b.textContent), 0),
   );
 let lastSeen = false;
-for (let k = 0; k < 60 && !lastSeen; k++) {
-  const c = frame.locator('.cards-game.coinche.my-turn .cg-hand .in-hand:not(.is-off)');
-  if (await c.count()) {
-    await c
-      .first()
-      .click({ timeout: 1500 })
-      .catch(() => {});
-    await c
-      .first()
-      .click({ timeout: 1500 })
-      .catch(() => {});
-  }
-  if ((await taken()) >= 2 && (await frame.locator('[data-won]').count())) {
-    await frame.locator('[data-won]').first().hover();
-    lastSeen = await until(async () => (await frame.locator('.co-last .pcard').count()) === 4, 2000);
-    if (lastSeen) {
-      check(await onTop(frame, '.co-last'), 'the last trick seen again in front of the seats');
-      await shown(frame, '.co-last');
-      await shot(page, '41b-coinche-last-trick');
+await playUntil(
+  frame,
+  () => lastSeen,
+  async () => {
+    const c = frame.locator('.cards-game.coinche.my-turn .cg-hand .in-hand:not(.is-off)');
+    if (await c.count()) {
+      await c
+        .first()
+        .click({ timeout: 1500 })
+        .catch(() => {});
+      await c
+        .first()
+        .click({ timeout: 1500 })
+        .catch(() => {});
     }
-    await frame
-      .locator('.cg-hand')
-      .hover()
-      .catch(() => {});
-  }
-  await page.waitForTimeout(400);
-}
+    if ((await taken()) >= 2 && (await frame.locator('[data-won]').count())) {
+      await frame.locator('[data-won]').first().hover();
+      lastSeen = await until(async () => (await frame.locator('.co-last .pcard').count()) === 4, 2000);
+      if (lastSeen) {
+        check(await onTop(frame, '.co-last'), 'the last trick seen again in front of the seats');
+        await shown(frame, '.co-last');
+        await shot(page, '41b-coinche-last-trick');
+      }
+      await frame
+        .locator('.cg-hand')
+        .hover()
+        .catch(() => {});
+    }
+  },
+  60,
+);
 check((await taken()) >= 2, `the piles count the tricks taken (${await taken()})`);
 check(lastSeen, "the last trick shown again, hovering its winner's pile");
 await frame.locator('.co-board').hover();
@@ -154,20 +163,24 @@ await shot(page, '41c-coinche-score');
 
 // I play to the end of the deal: its count in the foreground, « Continuer » for the next one
 const countTop = onTop(frame, '.co-results', { watch: 2500, wait: 600000 }); // over the last trick and its flights
-for (let k = 0; k < 120 && !(await frame.locator('.cg-overlay').count()); k++) {
-  const c = frame.locator('.cards-game.coinche.my-turn .cg-hand .in-hand:not(.is-off)');
-  if (await c.count()) {
-    await c
-      .first()
-      .click({ timeout: 1500 })
-      .catch(() => {});
-    await c
-      .first()
-      .click({ timeout: 1500 })
-      .catch(() => {});
-  }
-  await page.waitForTimeout(400);
-}
+await playUntil(
+  frame,
+  () => frame.locator('.cg-overlay').count(),
+  async () => {
+    const c = frame.locator('.cards-game.coinche.my-turn .cg-hand .in-hand:not(.is-off)');
+    if (await c.count()) {
+      await c
+        .first()
+        .click({ timeout: 1500 })
+        .catch(() => {});
+      await c
+        .first()
+        .click({ timeout: 1500 })
+        .catch(() => {});
+    }
+  },
+  120,
+);
 check(
   (await frame.locator('.cg-overlay .co-results').count()) === 1,
   "the deal's count in the foreground: contract made or fallen, each team's points, the score sheet",
