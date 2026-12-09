@@ -114,6 +114,20 @@ describe("the library's guardrails measured", () => {
     });
     expect(Object.keys(m.lists.CROSS_FEATURE)).toEqual(['features/b/b.css']);
   });
+  it("finds a feature's sheet that re-styles a class another feature sets and styles", () => {
+    const m = measure({
+      ...DESIGN,
+      'features/a/A.tsx': 'const x = <i className="a-face" />;',
+      'features/a/a.css': '.a-face { top: 0 }',
+      'features/b/B.tsx': 'const x = <i className="b-own" />;',
+      'features/b/b.css': '.a-face { top: 1px }\n.b-own .a-face { left: 0 }',
+    });
+    expect(Object.keys(m.lists.CROSS_FEATURE)).toEqual(['features/b/b.css']);
+    expect(m.lists.CROSS_FEATURE['features/b/b.css']['a-face']).toHaveLength(2);
+    expect(m.lists.CROSS_FEATURE['features/b/b.css']['a-face'][0]).toMatch(
+      /b\.css:1: « \.a-face » styles \.a-face, a class set by features\/a\/A\.tsx:1/,
+    );
+  });
   it('reads the card games from the folders of features/cards/', () => {
     const m = measure({
       ...DESIGN,
