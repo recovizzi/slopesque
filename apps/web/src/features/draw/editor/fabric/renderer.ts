@@ -12,7 +12,7 @@
 // each through its matrix (a baked mix's frames, the rest of the project around a composition). `cell`: one cell
 // alone at its layer's size (a flattening, back to still). Disposed while a still or a frame's pixels are being rendered
 // (the editor closed as the host renders its project's preview), it keeps its caches until the last one is done.
-import { StaticCanvas, type FabricObject, type TMat2D } from 'fabric';
+import type { TMat2D } from 'fabric';
 import {
   frameIndex,
   levelRecipe,
@@ -22,7 +22,6 @@ import {
   type FramesLayer,
   type Layer,
   type Rect,
-  type RecipeStep,
 } from '@slopesque/draw';
 import type {
   DrawRenderer,
@@ -31,11 +30,11 @@ import type {
   RecipePart,
   RenderedPicture,
   RenderOptions,
-} from '../engine/types';
+} from '../engine/render-types';
 import { Lru } from '../anim/lru';
 import { loadFonts } from '../fonts/load';
 import { measureText } from '../fonts/measure';
-import { PICTURE_QUALITY, stillBox, stillScale } from '../still';
+import { stillBox, stillScale } from '../still';
 import type { DrawBlobs } from '../types';
 import { bandKey, bandsOf } from './bands';
 import { buildLayer, type BuildContext, type CompPictures } from './build';
@@ -45,56 +44,10 @@ import type { ImageCache } from './images';
 import type { KitCaches } from './index';
 import { place } from './place';
 import { recipeContext, stepObjects } from './steps';
-
-type Surface = HTMLCanvasElement | OffscreenCanvas;
-type Reader<T> = (el: Surface) => Promise<T>;
-interface Made {
-  objs: FabricObject[];
-  pending: Promise<unknown>[];
-}
+import { copyOf, drawObjects, encode, encodeAs, fontsOf, pixelsOf, viewOf, type Made, type Reader } from './surface';
 
 /** The static bands kept (a frame has a few: under and over what changes). */
 const BANDS = 8;
-
-const encode = (el: Surface, type: string, quality?: number): Promise<Blob> =>
-  el instanceof OffscreenCanvas
-    ? el.convertToBlob({ type, quality })
-    : new Promise((resolve, reject) =>
-        el.toBlob(b => (b ? resolve(b) : reject(new Error('render: the browser made no picture'))), type, quality),
-      );
-
-const pixelsOf = (el: Surface) => el.getContext('2d')?.getImageData(0, 0, el.width, el.height);
-
-/** Every pixel of the canvas is opaque. */
-function opaque(el: Surface): boolean {
-  const data = pixelsOf(el)?.data;
-  if (!data) return false;
-  for (let i = 3; i < data.length; i += 4) if (data[i] !== 255) return false;
-  return true;
-}
-
-/** Building again while pictures arrive: a few rounds at most (a file, then a stamp's picture, a composition's). */
-const ROUNDS = 4;
-
-/** Objects once everything they show is ready (what is still missing after a few rounds: left empty). */
-async function settled(make: () => Made): Promise<FabricObject[]> {
-  let m = make();
-  for (let i = 0; m.pending.length && i < ROUNDS; i++) {
-    await Promise.all(m.pending).catch(() => undefined);
-    m = make();
-  }
-  return m.objs;
-}
-
-const fontsOf = (steps: readonly RecipeStep[]) => steps.flatMap(s => (s.layer.kind === 'text' ? [s.layer.font] : []));
-const viewOf = (box: Rect, k: number): TMat2D => [k, 0, 0, k, -box.x * k, -box.y * k];
-
-/** A copy of a canvas' pixels. */
-function copyOf(el: Surface): OffscreenCanvas {
-  const out = new OffscreenCanvas(el.width, el.height);
-  out.getContext('2d')?.drawImage(el, 0, 0);
-  return out;
-}
 
 export class FabricRenderer implements DrawRenderer {
   private readonly images: ImageCache;
@@ -111,31 +64,6 @@ export class FabricRenderer implements DrawRenderer {
     this.images = images;
     this.cells = cells;
     this.comps = comps;
-  }
-
-  /** Objects drawn on a canvas of `size` through `view`, then given to `take`. */
-  private async drawn<T>(
-    make: () => Made,
-    size: { width: number; height: number; background: string },
-    view: TMat2D,
-    take: (el: HTMLCanvasElement) => Promise<T> | T,
-  ): Promise<T> {
-    const objs = await settled(make);
-    const canvas = new StaticCanvas(undefined, {
-      width: size.width,
-      height: size.height,
-      enableRetinaScaling: false,
-      renderOnAddRemove: false,
-      backgroundColor: size.background,
-    });
-    try {
-      canvas.setViewportTransform(view);
-      if (objs.length) canvas.add(...objs);
-      canvas.renderAll();
-      return await take(canvas.getElement());
-    } finally {
-      void canvas.dispose();
-    }
   }
 
   /** The work's still box on frame `frame` (null: a still document, or the first frame), read by `read`. */
@@ -157,7 +85,7 @@ export class FabricRenderer implements DrawRenderer {
     const ctx = recipeContext({ blobs, images: this.images, comps: this.comps }, doc, recipe, this.cells);
     const view = viewOf(box, k);
     const bands = bandsOf(doc, recipe.steps);
-    if (!bands) return this.drawn(() => stepObjects(recipe.steps, ctx), { width, height, background }, view, read);
+    if (!bands) return drawObjects(() => stepObjects(recipe.steps, ctx), { width, height, background }, view, read);
     const out = new OffscreenCanvas(width, height);
     const g = out.getContext('2d');
     if (g && background) {
@@ -169,7 +97,7 @@ export class FabricRenderer implements DrawRenderer {
       const key = band.still ? bandKey(band, `${width}x${height}|${view.join(',')}`) : null;
       let picture = key ? this.bands.get(key) : undefined;
       if (!picture) {
-        picture = await this.drawn(() => stepObjects(band.steps, ctx), plain, view, copyOf);
+        picture = await drawObjects(() => stepObjects(band.steps, ctx), plain, view, copyOf);
         if (key) this.bands.set(key, picture);
       }
       g?.drawImage(picture, 0, 0);
@@ -210,7 +138,7 @@ export class FabricRenderer implements DrawRenderer {
     };
     const w = Math.max(1, Math.round(layer.w));
     const h = Math.max(1, Math.round(layer.h));
-    return this.drawn(make, { width: w, height: h, background: '' }, [1, 0, 0, 1, w / 2, h / 2], async el => ({
+    return drawObjects(make, { width: w, height: h, background: '' }, [1, 0, 0, 1, w / 2, h / 2], async el => ({
       blob: await encode(el, 'image/png'),
       w,
       h,
@@ -241,12 +169,7 @@ export class FabricRenderer implements DrawRenderer {
       return { objs: built.map(b => b.obj), pending: built.flatMap(b => (b.pending ? [b.pending] : [])) };
     };
     const size = { width: w, height: h, background: '' };
-    return this.drawn(make, size, viewOf(box, k), el => this.encoded(el, o.type, w, h));
-  }
-
-  private async encoded(el: Surface, type: LayersRenderOptions['type'], w: number, h: number) {
-    const t = type === 'auto' ? (opaque(el) ? 'image/webp' : 'image/png') : type;
-    return { blob: await encode(el, t, PICTURE_QUALITY), w, h };
+    return drawObjects(make, size, viewOf(box, k), el => encodeAs(el, o.type, w, h));
   }
 
   /** Parts of recipes in `box` at `scale`, each part on its own canvas through its matrix, drawn in order. */
@@ -262,7 +185,7 @@ export class FabricRenderer implements DrawRenderer {
       const ctx = recipeContext(base, p.view, p.recipe, this.cells);
       const view = multiplyMatrix(viewOf(box, scale), p.matrix) as TMat2D;
       const size = { width, height, background: '' };
-      await this.drawn(
+      await drawObjects(
         () => stepObjects(p.steps, ctx),
         size,
         view,
@@ -279,7 +202,7 @@ export class FabricRenderer implements DrawRenderer {
     o: { scale: number; type: LayersRenderOptions['type'] },
   ) {
     const el = await this.partsCanvas(parts, blobs, box, o.scale);
-    return this.encoded(el, o.type, el.width, el.height);
+    return encodeAs(el, o.type, el.width, el.height);
   }
 
   async bitmap(parts: readonly RecipePart[], blobs: DrawBlobs, box: Rect, scale: number) {

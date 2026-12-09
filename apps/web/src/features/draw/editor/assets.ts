@@ -3,7 +3,7 @@
 // (given with the operation that uses it: `apply` or `settle`, one `set`, the host's `onChange` gets both together).
 import type { RenderedAsset } from '@slopesque/draw';
 import { blobId } from '../../../lib/blob-id';
-import type { RenderedPicture } from './engine/types';
+import type { RenderedPicture } from './engine/render-types';
 import type { DrawBlobs } from './types';
 
 export async function pictureAsset(p: RenderedPicture): Promise<{ asset: RenderedAsset; blobs: DrawBlobs }> {

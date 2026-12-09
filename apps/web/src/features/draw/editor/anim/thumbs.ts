@@ -4,7 +4,7 @@
 // for by the strip's thumbnails that are mounted (`want`), one render at a time, the newest documents first; every
 // URL revoked when the project closes (`close`).
 import { frameRecipe, type DrawDocument, type Id } from '@slopesque/draw';
-import type { DrawRenderer } from '../engine/types';
+import type { DrawRenderer } from '../engine/render-types';
 import { stillBox } from '../still';
 import type { DrawBlobs } from '../types';
 

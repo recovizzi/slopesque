@@ -5,6 +5,7 @@
 // could not be moved. Here a press within the chosen object's bounds is its own (a move), even under another; a press
 // outside them goes back to Fabric's top-most target (which may then be chosen). Nothing is reordered.
 import { ActiveSelection, Canvas, type FabricObject, type TPointerEvent } from 'fabric';
+import type { EngineTheme } from '../engine/types';
 import type { LayerScene } from './scene';
 
 /** What a press finds (Fabric's target info, as far as the choice goes). */
@@ -38,4 +39,20 @@ export function chooseObjects(canvas: Canvas, scene: LayerScene, ids: readonly s
   });
   if (objs.length === 1) canvas.setActiveObject(objs[0]);
   else if (objs.length > 1) canvas.setActiveObject(new ActiveSelection(objs, { canvas }));
+}
+
+/** The editor's canvas in `host`, sized to it (× devicePixelRatio), its selection in the theme's colours. */
+export function createCanvas(host: HTMLElement, theme: EngineTheme): DrawCanvas {
+  return new DrawCanvas(undefined, {
+    width: host.clientWidth,
+    height: host.clientHeight,
+    enableRetinaScaling: true,
+    preserveObjectStacking: true,
+    uniformScaling: true,
+    renderOnAddRemove: false,
+    stopContextMenu: true,
+    selectionColor: theme.selection,
+    selectionBorderColor: theme.accent,
+    selectionLineWidth: 1.5,
+  });
 }

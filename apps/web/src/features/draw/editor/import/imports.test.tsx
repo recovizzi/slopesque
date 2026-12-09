@@ -11,7 +11,7 @@ import { fakeKit } from '../test/fake-engine';
 import type { EditorMessage } from '../types';
 import { refusalLabel } from '../overlay/refusals';
 import { IMPORT_ERRORS, importFiles } from './imports';
-import type { DrawRenderer } from '../engine/types';
+import type { DrawRenderer } from '../engine/render-types';
 
 const compress = vi.hoisted(() => vi.fn());
 vi.mock('./picture', async original => ({

@@ -19,7 +19,8 @@ import type { Flash, Reapply } from '../anim/reapply';
 import type { ReductionAnswer, Refused } from '../anim/reduction';
 import type { Scope } from '../anim/scope';
 import type { FrameThumbs } from '../anim/thumbs';
-import type { ChosenNode, DrawBlobs, DrawEngine, DrawRenderer } from '../engine/types';
+import type { ChosenNode, DrawEngine } from '../engine/types';
+import type { DrawBlobs, DrawRenderer } from '../engine/render-types';
 import type { FunnelOptions } from './funnel';
 import type { LevelMemory } from './levels';
 

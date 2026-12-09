@@ -761,9 +761,10 @@ parties sous et sur la composition, à l'image du parent qui montre la sienne ; 
 temps (`bake.ts` : le plan du modèle, quelques images pour estimer le poids, la confirmation `BakeConfirm.tsx`, puis
 toutes les images, en un pas).
 
-**Le moteur** est derrière une interface (`engine/types.ts`) : `DrawEngine` (la vue interactive : `mount`, `show(doc)`,
-`mode`, `select`, `preview`, `view`, `on(événements)`…) et `DrawRenderer` (les images hors écran : `still`, `layers`,
-`pixels`, `cell`, et `parts` / `bitmap` : des parties de recettes dans une boîte — une cuisson, le reste du projet). Un seul sens d'écriture : un geste finit dans Fabric → un événement en termes du document →
+**Le moteur** est derrière une interface : `DrawEngine` (`engine/types.ts`, la vue interactive : `mount`, `show(doc)`,
+`mode`, `select`, `preview`, `view`, `on(événements)`…) et `DrawRenderer` (`engine/render-types.ts`, les images hors
+écran : `still`, `layers`, `pixels`, `cell`, et `parts` / `bitmap` : des parties de recettes dans une boîte — une
+cuisson, le reste du projet). Un seul sens d'écriture : un geste finit dans Fabric → un événement en termes du document →
 l'éditeur en fait une opération du modèle → un nouveau document → `show` → Fabric se réconcilie par id et révision de
 calque. Le moteur montre la vue de l'image du niveau ouvert (un calque qui évolue replacé d'image en image,
 reconstruit quand son genre change) ; un geste de rotation rapporte son angle cumulé (`transformed(changes, turned)`,
@@ -773,8 +774,10 @@ projet autour d'une composition (`rest`, deux images à 30 %), le chemin d'une �
 `KitCaches.comps` ; sans lui, une boîte vide) : `fabric/comps.ts`, UNE image par composition, sa recette à l'image
 qu'elle montre dessinée par `fabric/steps.ts`, à l'échelle où elle est dessinée (lue sur le contexte, arrondie à une
 puissance de deux), gardée dans un LRU borné en pixels (`COMP_BUDGET`, 24 Mpx, réglé par `tests/e2e/bench/motion.mjs`)
-qui ne chasse jamais une image dessinée récemment ; le rendu hors écran (`fabric/renderer.ts`) dessine les recettes et
-garde les bandes immobiles d'une image (`fabric/bands.ts`). Le calque choisi garde la prise
+qui ne chasse jamais une image dessinée récemment ; le rendu hors écran (`fabric/renderer.ts`, ses primitives — objets prêts, toile statique,
+encodage — dans `fabric/surface.ts`) dessine les recettes et garde les bandes immobiles d'une image (`fabric/bands.ts`).
+Le montage du moteur câble la toile à ses sous-systèmes (`fabric/wiring.ts` : la peinture autour des calques, les
+gestes de la sélection, le pointeur). Le calque choisi garde la prise
 (`fabric/canvas.ts` : `DrawCanvas`, sa recherche de cible ; `probe.ts` `grabLayer` pour l'outil Points) : appuyer dans
 lui, même sous un plus grand, agit sur lui ; ailleurs, le plus haut. Une page de développement, `?draw-lab` (`draw/lab/` : `pnpm
 dev` et la construction du kit), monte l'éditeur seul sur un document qu'un script donne : captures et banc d'essai. Le moteur ne modifie jamais le document. `editor/fabric/` est le seul dossier qui importe `fabric`

@@ -23,7 +23,7 @@ import {
   type LevelPath,
   type Matrix,
 } from '@slopesque/draw';
-import type { RecipePart } from '../engine/types';
+import type { RecipePart } from '../engine/render-types';
 import { measureText } from '../fonts/measure';
 import { objectRef } from '../refs';
 

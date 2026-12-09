@@ -26,7 +26,7 @@ import {
   type RenderJob,
 } from '@slopesque/draw';
 import { pictureAsset } from '../assets';
-import type { RenderedPicture } from '../engine/types';
+import type { RenderedPicture } from '../engine/render-types';
 import { measureText } from '../fonts/measure';
 import { commitAsync } from '../store/commit-async';
 import { levelDoc, rootDoc } from '../store/levels';

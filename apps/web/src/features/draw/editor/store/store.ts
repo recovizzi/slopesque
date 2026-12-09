@@ -28,7 +28,7 @@ import {
   type ToolId,
 } from '@slopesque/draw';
 import type { FrameThumbs } from '../anim/thumbs';
-import type { DrawBlobs, DrawRenderer } from '../engine/types';
+import type { DrawBlobs, DrawRenderer } from '../engine/render-types';
 import { followed, startSelection } from './follow';
 import { funnel } from './funnel';
 import { enterLevel, goToStep, leaveLevel } from './level-moves';

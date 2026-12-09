@@ -1,16 +1,8 @@
 // A DrawEngine without a canvas (Fabric needs a real 2D context): it records what the editor asks of it and lets a
 // test play the canvas' events.
 import type { Cell, DrawDocument, Id, Layer, Pt, Rect, Rgba, TextLayer } from '@slopesque/draw';
-import type {
-  ChosenNode,
-  DrawEngine,
-  DrawRenderer,
-  EngineEvents,
-  EngineMode,
-  Preview,
-  RecipePart,
-  RestView,
-} from '../engine/types';
+import type { ChosenNode, DrawEngine, EngineEvents, EngineMode, Preview, RestView } from '../engine/types';
+import type { DrawRenderer, RecipePart } from '../engine/render-types';
 import type { EngineKit } from '../engine/types';
 
 export class FakeEngine implements DrawEngine {

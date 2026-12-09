@@ -9,7 +9,7 @@ import {
   type EditorProfile,
   type Layer,
 } from '@slopesque/draw';
-import type { DrawRenderer } from '../engine/types';
+import type { DrawRenderer } from '../engine/render-types';
 import { createEditorStore } from '../store/store';
 
 export const blank = (): DrawDocument =>
