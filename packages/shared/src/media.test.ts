@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { mediaCommand, mediaFrameMessage } from './media.js';
-import { MEDIA_LIMITS } from './media-wire.js';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import { mediaFrameMessage, type MediaCommand } from './media.js';
+import { MEDIA_COMMANDS, MEDIA_LIMITS } from './media-wire.js';
 
 const ok = {
   link: { name: 'slp-web', depth: 0, origin: 'https://site.test' },
@@ -24,15 +24,13 @@ describe('mediaFrameMessage', () => {
   });
 });
 
-describe('mediaCommand', () => {
-  it('takes play, pause and a gain from 0 to 1', () => {
-    expect(mediaCommand.safeParse({ type: 'command', command: 'play' }).success).toBe(true);
-    expect(mediaCommand.safeParse({ type: 'command', command: 'pause' }).success).toBe(true);
-    expect(mediaCommand.safeParse({ type: 'gain', gain: 0.25 }).success).toBe(true);
-  });
-  it('refuses anything else', () => {
-    expect(mediaCommand.safeParse({ type: 'command', command: 'seek' }).success).toBe(false);
-    expect(mediaCommand.safeParse({ type: 'gain', gain: 1.5 }).success).toBe(false);
-    expect(mediaCommand.safeParse({ type: 'eval', code: '1' }).success).toBe(false);
+describe('MediaCommand', () => {
+  it('is a command of the closed list, or a gain', () => {
+    expectTypeOf<Extract<MediaCommand, { type: 'command' }>['command']>().toEqualTypeOf<
+      (typeof MEDIA_COMMANDS)[number]
+    >();
+    expectTypeOf<Extract<MediaCommand, { type: 'gain' }>['gain']>().toEqualTypeOf<number>();
+    expectTypeOf<MediaCommand['type']>().toEqualTypeOf<'command' | 'gain'>();
+    expect(MEDIA_COMMANDS).toEqual(['play', 'pause']);
   });
 });

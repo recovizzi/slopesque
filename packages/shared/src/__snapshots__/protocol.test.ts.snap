@@ -74,7 +74,6 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "TRUMP_CARDS",
   "UNREAD_CAP",
   "YOUTUBE_ID",
-  "YOUTUBE_SCRIPT_PATH",
   "YOUTUBE_VOLUME_PARAM",
   "activeIds",
   "activityChoice",
@@ -121,7 +120,6 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "linkAllowed",
   "literalsOf",
   "masterGain",
-  "mediaCommand",
   "mediaFrameMessage",
   "mentionTargets",
   "mentionsMe",
@@ -639,7 +637,6 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
   "TRUMP_CARDS": 22,
   "UNREAD_CAP": 10,
   "YOUTUBE_ID": /\\^\\[\\\\w-\\]\\{11\\}\\$/,
-  "YOUTUBE_SCRIPT_PATH": "/embed/youtube.js",
   "YOUTUBE_VOLUME_PARAM": "volume",
 }
 `;

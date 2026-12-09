@@ -8,9 +8,8 @@ import { masterGain, type MediaState, type SoundSettings } from './media-wire.js
 
 /** A YouTube video's id: 11 characters. */
 export const YOUTUBE_ID = /^[\w-]{11}$/;
-/** The player's page and its script on the server. */
+/** The player's page on the server (its script, `/embed/youtube.js`, is named by the page itself). */
 export const youtubePlayerPath = (id: string) => `/embed/youtube/${id}`;
-export const YOUTUBE_SCRIPT_PATH = '/embed/youtube.js';
 /** The query parameter of the starting volume (0 to 100; absent: the player's own). */
 export const YOUTUBE_VOLUME_PARAM = 'volume';
 /** The IFrame API's states: -1 not started, 0 ended, 1 playing, 2 paused, 3 buffering, 5 cued. */
