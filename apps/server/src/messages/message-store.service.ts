@@ -229,17 +229,18 @@ export class MessageStore {
     return { id: m.id, message: this.view(m) };
   }
 
-  /** A vote's message rewritten (its votes, then its result): its view. */
+  /** A vote's message rewritten (its votes, then its result): its view, null when the message is gone. */
   async updateVote(id: number, vote: Vote) {
-    return this.view((await this.rewrite(id, { vote }))!);
+    const row = await this.rewrite(id, { vote });
+    return row ? this.view(row) : null;
   }
 
   private async rewrite(id: number, data: Row['data']) {
     return (await this.db.update(messages).set({ data }).where(eq(messages.id, id)).returning())[0];
   }
 
-  /** The votes a restart left open are cancelled (their message rewritten), and it is said in each room. */
-  async cancelOpenVotes() {
+  /** The votes a restart left open, cancelled (their message rewritten): the room of each, in their order. */
+  async cancelOpenVotes(): Promise<string[]> {
     const open = await this.db
       .select()
       .from(messages)
@@ -247,13 +248,8 @@ export class MessageStore {
     for (const m of open) {
       const vote: Vote = { ...m.data!.vote!, result: 'cancelled' };
       await this.rewrite(m.id, { vote });
-      await this.send({
-        roomId: m.roomId,
-        authorId: null,
-        text: 'Le serveur a redémarré : vote annulé.',
-        kind: 'system',
-      });
     }
+    return open.map(m => m.roomId);
   }
 
   /** A chat poll's message rewritten (its answers kept): its view for everyone (reactions, quote; its poll as nobody's

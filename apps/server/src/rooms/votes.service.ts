@@ -13,6 +13,9 @@ import { safely } from './safely.js';
 
 type Outcome = (rt: RoomRt, v: Vote) => Promise<void>;
 
+/** What a room is told of its vote a restart cancelled. */
+export const VOTE_CANCELLED = 'Le serveur a redémarré : vote annulé.';
+
 @Injectable()
 export class Votes implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('Votes');
@@ -46,8 +49,10 @@ export class Votes implements OnModuleInit, OnModuleDestroy {
     if (vote.yesVoters.length === vote.voters.length) await this.finish(rt); // alone: decided at once
   }
 
+  /** Its message rewritten and sent again (nothing to send once the message is gone). */
   private async save(rt: RoomRt, id: number, v: Vote) {
-    this.events.emit(rt, { type: 'message-updated', message: await this.chat.updateVote(id, v) });
+    const message = await this.chat.updateVote(id, v);
+    if (message) this.events.emit(rt, { type: 'message-updated', message });
   }
 
   async cast(rt: RoomRt, me: string, id: number, yes: boolean) {
@@ -75,9 +80,10 @@ export class Votes implements OnModuleInit, OnModuleDestroy {
     if (v.result === 'yes') await this.outcomes.get(v.kind)?.(rt, v);
   }
 
-  /** At start: the votes left open by a restart are cancelled, and it is said. */
+  /** At start: the votes left open by a restart are cancelled, and it is said in their room. */
   async cancelOpen() {
-    await this.chat.cancelOpenVotes();
+    for (const roomId of await this.chat.cancelOpenVotes())
+      await this.chat.send({ roomId, authorId: null, text: VOTE_CANCELLED, kind: 'system' });
   }
 
   /** The server stops: no vote's clock runs any more. */
