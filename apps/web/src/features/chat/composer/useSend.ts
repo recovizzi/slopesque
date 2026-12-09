@@ -7,14 +7,13 @@ import type { FormEvent, RefObject } from 'react';
 import { findMentions, type IntentName, type MessageView } from '@slopesque/shared';
 import { request } from '../../../app/net';
 import { upload } from '../../../app/upload';
-import { serverNow } from '../../../app/clock';
 import { useStore } from '../../../app/store';
 import type { RichInputHandle } from '../../../design';
 import { expandCodes, loadCodes, type CustomEmoji } from '../../../lib/emoji';
 import { lightImage } from './light-image';
 import type { AppId } from '../../apps/catalog';
 import { openApp, openLauncher } from '../../apps/open';
-import { contextOf, runCommand, type CommandWindow, type Sending } from '../commands';
+import { commandContext, runCommand, type CommandWindow, type Sending } from '../commands';
 import type { Attachments } from './useAttachments';
 
 /** A window opened by a command (/activity, /credit-social), or none. */
@@ -47,13 +46,6 @@ interface SendDeps {
   edit: Editing | null;
   editPicture: boolean;
   endEdit: () => void;
-}
-
-/** The commands' context now (features/chat/commands, contextOf): the room as the store has it, at the server's time
- *  (my clock corrected by the measured skew); null outside a room. */
-export function commandContext() {
-  const st = useStore.getState();
-  return st.room ? contextOf(st.room, st.account?.id ?? '', serverNow()) : null;
 }
 
 /** A message's text and its mentions as they leave (always a list, empty when none): `:codes:` as emoji, each « @name »

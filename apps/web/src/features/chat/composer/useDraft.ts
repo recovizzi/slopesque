@@ -10,7 +10,7 @@ import type { KeyboardEvent, RefObject } from 'react';
 import type { RichInputHandle } from '../../../design';
 import { useStore } from '../../../app/store';
 import { applyEmojiSuggestion, suggest, type CustomEmoji, type Suggestion } from '../../../lib/emoji';
-import { argSuggestions, commandSuggestions, isComplete } from '../commands';
+import { argSuggestions, commandContext, commandSuggestions, isComplete } from '../commands';
 import {
   activityHint,
   applyMention,
@@ -19,7 +19,6 @@ import {
   specialSuggestions,
 } from '../../../lib/mentions';
 import type { Suggestions } from '../../pickers/Suggestions';
-import { commandContext } from './useSend';
 
 interface DraftDeps {
   draft: string;

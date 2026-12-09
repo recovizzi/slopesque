@@ -1,8 +1,6 @@
 // The chat's commands (openspec: chat-activity, Commandes du chat), in the order of the « / » list. A command is added
 // here, in its own file (registry.ts says what it declares); nothing else lists them.
-import type { MessageView, RoomState } from '@slopesque/shared';
 import type { Suggestion } from '../../../lib/emoji';
-import { openVote } from '../../../lib/message-data';
 import { activity } from './activity';
 import { apps } from './apps';
 import { credit } from './credit';
@@ -13,25 +11,9 @@ import { host, kick } from './room';
 
 export type { CommandOutcome, CommandWindow, Sending } from './registry';
 export { screamEmoji } from './effect';
+export { commandContext, contextOf, voteRunning } from './context';
 
 export const COMMANDS: readonly registry.Command[] = [activity, apps, host, credit, kick, effect];
-
-/** A vote is running in the chat (its card has no result yet): another can't start (the server's Votes.launch). */
-export const voteRunning = (messages: readonly MessageView[]) => !!openVote(messages);
-
-/** What the commands read of the room, for me, at the server's time `now` (openspec: update-chat-commands, decision
- *  10). */
-export const contextOf = (room: RoomState, me: string, now: number): CommandContext => ({
-  members: room.members,
-  me,
-  host: room.host === me,
-  hostId: room.host,
-  activity: room.activity,
-  now,
-  voting: voteRunning(room.chat.messages),
-  cards: { playing: room.cards.playing, late: room.cards.late },
-  played: { seats: room.cards.settings, diskMode: { ...room.disk.rules, ...room.disk.pending }.mode },
-});
 
 /** `/word the rest`: the command's id (null: unknown), the word as typed, the rest. */
 export function parseCommand(text: string) {
