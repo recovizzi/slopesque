@@ -4,7 +4,7 @@
 // (picture.ts), centred and as large as the canvas allows, at its angle.
 import type { DrawDocument, EditorProfile, Id, OpResult } from '@slopesque/draw';
 import type { DrawRenderer } from '../engine/render-types';
-import { measureText } from '../fonts/measure';
+import { currentMeasure } from '../fonts/measure';
 import type { DrawBlobs } from '../types';
 import { compressPicture, keptSide } from './picture';
 import { addPicture } from './place';
@@ -62,7 +62,7 @@ export async function placeSvg(
     }
   }
   return {
-    result: addSvg(doc, drawing, pictures.kept, profile, measureText, o.index),
+    result: addSvg(doc, drawing, pictures.kept, profile, currentMeasure(), o.index),
     blobs: pictures.blobs,
     mixed: false,
     ignored,

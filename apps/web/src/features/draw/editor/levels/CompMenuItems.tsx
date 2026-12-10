@@ -7,7 +7,7 @@
 // Nothing without compositions in the profile.
 import { composeRefusal, planFreeze, type Id, type Playback } from '@slopesque/draw';
 import { MenuItem, MenuSection, Segmented } from '../../../../design';
-import { measureText } from '../fonts/measure';
+import { currentMeasure } from '../fonts/measure';
 import { MIX_REASONS } from '../layers/model';
 import { refusalReason } from '../overlay/refusals';
 import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
@@ -26,7 +26,7 @@ export function CompMenuItems({ ids, onDone }: { ids: readonly Id[]; onDone: () 
   };
   const one = ids.length === 1 ? doc.layers.find(l => l.id === ids[0]) : undefined;
   if (one?.kind === 'comp') {
-    const frozen = planFreeze(doc, one.id, profile, { measure: measureText });
+    const frozen = planFreeze(doc, one.id, profile, { measure: currentMeasure() });
     const why = frozen.kind === 'refused' ? MIX_REASONS[frozen.reason] : null;
     return (
       <>

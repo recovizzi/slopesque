@@ -24,7 +24,7 @@ import {
   type PassagePatch,
 } from '@slopesque/draw';
 import { goToFrame, selectedFrames } from '../anim/selection';
-import { measureText } from '../fonts/measure';
+import { currentMeasure } from '../fonts/measure';
 import { frameIndexOf, levelDoc } from '../store/levels';
 import type { EditorStore } from '../store/state';
 
@@ -89,7 +89,7 @@ export function setPassageOf(store: EditorStore, id: Id, k: number, patch: Passa
 export function stopEvolution(store: EditorStore, id: Id) {
   const s = store.getState();
   const index = frameIndexOf(s);
-  if (index !== null) s.apply(stopMotion(levelDoc(s), id, index, { measure: measureText }), LEVEL);
+  if (index !== null) s.apply(stopMotion(levelDoc(s), id, index, { measure: currentMeasure() }), LEVEL);
 }
 
 /** The playhead to step k of the layer's evolution (the frame and the strip's selection). */

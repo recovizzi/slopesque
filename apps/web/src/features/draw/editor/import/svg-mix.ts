@@ -14,7 +14,7 @@ import {
 } from '@slopesque/draw';
 import { pictureAsset } from '../assets';
 import type { DrawRenderer } from '../engine/render-types';
-import { measureText } from '../fonts/measure';
+import { currentMeasure } from '../fonts/measure';
 import type { DrawBlobs } from '../types';
 import type { KeptImages } from './svg-images';
 import { addSvg } from './place-svg';
@@ -42,9 +42,9 @@ export async function mixedSvg(
   const { profile, doc: from } = into;
   if (from.layers.length >= profile.limits.layers) return null;
   const lifted = { ...profile, limits: { ...profile.limits, layers: Infinity } };
-  const made = addSvg(from, drawing, pictures.kept, lifted, measureText);
+  const made = addSvg(from, drawing, pictures.kept, lifted, currentMeasure());
   if (!made.ok) return null;
-  const plan = planMix(made.doc, made.layers, profile, { measure: measureText });
+  const plan = planMix(made.doc, made.layers, profile, { measure: currentMeasure() });
   let result: { doc: DrawDocument; id: Id | null };
   let blobs: DrawBlobs | undefined;
   if (plan.kind === 'vector') result = applyVectorMix(made.doc, made.layers, plan.layer);

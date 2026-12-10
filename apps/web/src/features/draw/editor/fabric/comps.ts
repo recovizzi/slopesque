@@ -25,7 +25,7 @@ import {
   type Rect,
 } from '@slopesque/draw';
 import { PixelLru } from '../anim/pixel-lru';
-import { measureText } from '../fonts/measure';
+import { currentMeasure } from '../fonts/measure';
 import { objectRef } from '../refs';
 import { emptyBox, type BuildContext, type Built, type CompPictures } from './build';
 import type { CellCache } from './frames';
@@ -187,8 +187,9 @@ export class CompCache implements CompPictures {
       return s;
     }
     const view = compView(w.parent, comp);
-    const recipe = inner ?? levelRecipe(view, w.at, { measure: measureText });
-    const r = stepsBox(recipe.steps, view.canvas, undefined, measureText);
+    const measure = currentMeasure();
+    const recipe = inner ?? levelRecipe(view, w.at, { measure });
+    const r = stepsBox(recipe.steps, view.canvas, undefined, measure);
     const box = r && { x: r.x - 1, y: r.y - 1, w: r.w + 2, h: r.h + 2 }; // its anti-aliased edges
     s = { key: w.key, comp: comp.id, version, view, recipe, box, ctx, ready: false };
     this.sources.set(w.key, s);

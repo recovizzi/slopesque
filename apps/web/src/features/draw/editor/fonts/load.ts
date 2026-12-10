@@ -26,6 +26,12 @@ export class FontLoader {
     return this.settled.has(key);
   }
 
+  /** The count of fonts ready: it changes exactly when one becomes ready, so when a measure of text may answer
+   *  otherwise (measure.ts `currentMeasure`). */
+  generation(): number {
+    return this.settled.size;
+  }
+
   /** Loads these fonts (each one once); resolves when all are ready, never rejects. */
   async load(keys: Iterable<FontKey>): Promise<void> {
     await Promise.all([...new Set(keys)].map(k => this.one(k)));
@@ -63,3 +69,4 @@ export const drawFonts = new FontLoader(
 
 export const loadFonts = (keys: Iterable<FontKey>) => drawFonts.load(keys);
 export const fontReady = (key: FontKey) => drawFonts.ready(key);
+export const fontsGeneration = () => drawFonts.generation();

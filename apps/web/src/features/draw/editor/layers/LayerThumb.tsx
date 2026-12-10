@@ -13,7 +13,7 @@ import {
   type Layer,
   type Rect,
 } from '@slopesque/draw';
-import { measureText } from '../fonts/measure';
+import { currentMeasure } from '../fonts/measure';
 import { Icon } from '../../../../design';
 import { useEditor, useEditorStore } from '../store/context';
 import { KIND_ICONS } from './model';
@@ -27,8 +27,9 @@ const DELAY_MS = 150;
 function thumbBox(layer: Layer, doc: DrawDocument): Rect | null {
   if (layer.kind !== 'comp') return rasterBox([layer]);
   const at = compFrameAt(doc, layer, doc.timeline ? 0 : null);
-  const inner = levelRecipe(compView(doc, layer), at, { measure: measureText });
-  return stepsBox([{ kind: 'comp', layer, inner }], doc.canvas, undefined, measureText);
+  const measure = currentMeasure();
+  const inner = levelRecipe(compView(doc, layer), at, { measure });
+  return stepsBox([{ kind: 'comp', layer, inner }], doc.canvas, undefined, measure);
 }
 
 export function LayerThumb({ layer }: { layer: Layer }) {

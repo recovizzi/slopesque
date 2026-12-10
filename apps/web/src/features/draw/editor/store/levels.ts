@@ -19,7 +19,7 @@ import {
   type LevelPath,
 } from '@slopesque/draw';
 import type { Scope } from '../anim/scope';
-import { measureText } from '../fonts/measure';
+import { currentMeasure } from '../fonts/measure';
 import type { EditorState, FrameKeys } from './state';
 
 /** What a level keeps while the editor is elsewhere (the top of the store holds the open level's). */
@@ -57,7 +57,7 @@ export function frameIndexOf(s: LevelState): number | null {
 /** The open level on its current frame: each evolving layer at its state there (the level itself when nothing
  *  evolves; memoised: the same level and frame, the same view). */
 export const frameDoc = (s: LevelState): DrawDocument =>
-  frameView(levelDoc(s), frameIndexOf(s), { measure: measureText });
+  frameView(levelDoc(s), frameIndexOf(s), { measure: currentMeasure() });
 
 /** Where an edit of the canvas is made: the open level's frame, the strip's scope, a rotation gesture's turn. */
 export const frameEditOf = (s: LevelState & Pick<EditorState, 'scope'>, turned: number | null = null): FrameEdit => ({

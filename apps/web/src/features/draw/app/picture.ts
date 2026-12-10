@@ -6,7 +6,7 @@
 import { IMAGE_ERRORS, unsupportedFormat } from '@slopesque/shared';
 import { emptyDocument, toSvg, type Size } from '@slopesque/draw';
 import { sniffFile } from '../../../lib/image-file';
-import { addSvg, ignoredLine, measureText, readSvg, type SvgDrawing } from '../editor';
+import { addSvg, currentMeasure, ignoredLine, readSvg, type SvgDrawing } from '../editor';
 import { DRAW_PROFILE } from './profile';
 
 export interface Picture {
@@ -33,7 +33,7 @@ function drawingPreview(d: SvgDrawing): Blob {
   const blank = emptyDocument({ format: 'square', background: null, animated: false }, DRAW_PROFILE);
   const doc = { ...blank, canvas: { ...blank.canvas, width: d.width, height: d.height } };
   const lifted = { ...DRAW_PROFILE, limits: { ...DRAW_PROFILE.limits, layers: Infinity } }; // all its layers drawn
-  const added = addSvg(doc, d, new Map(), lifted, measureText);
+  const added = addSvg(doc, d, new Map(), lifted, currentMeasure());
   return new Blob([toSvg(added.ok ? added.doc : doc, {})], { type: 'image/svg+xml' });
 }
 

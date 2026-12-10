@@ -4,7 +4,7 @@
 // frame, the frames the GIF's palette samples in the middle of each passage, an ease's small curve.
 import { FULL_PROFILE, setPassage } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
-import { measureText } from '../fonts/measure';
+import { currentMeasure } from '../fonts/measure';
 import { layerOf } from '../test/docs';
 import { evolving } from '../test/levels';
 import { stepsAround } from './BetweenChip';
@@ -65,7 +65,7 @@ describe('the way on a step', () => {
   test('the board’s border, one dot per frame, the Début’s ghost at 30 %', () => {
     const { doc, id } = ballon();
     const evo = evolutionOf(doc, 9, [id], FULL_PROFILE)!;
-    const p = stepPreview(doc, evo, measureText)!;
+    const p = stepPreview(doc, evo, currentMeasure())!;
     expect(p.motion.border).toEqual({ x: 0, y: 0, w: doc.canvas.width, h: doc.canvas.height });
     expect(p.motion.path).toHaveLength(10);
     expect(p.motion.path[0].x).toBeCloseTo(100);
@@ -79,7 +79,7 @@ describe('the way on a step', () => {
   test('« Ralentit »: the dots draw closer towards the Fin', () => {
     const { doc, id } = ballon();
     const eased = setPassage(doc, id, 0, { ease: 'out' });
-    const path = stepPreview(eased, evolutionOf(eased, 9, [id], FULL_PROFILE)!, measureText)!.motion.path;
+    const path = stepPreview(eased, evolutionOf(eased, 9, [id], FULL_PROFILE)!, currentMeasure())!.motion.path;
     const gap = (i: number) => path[i + 1].x - path[i].x;
     expect(gap(0)).toBeGreaterThan(gap(8));
   });
@@ -87,17 +87,17 @@ describe('the way on a step', () => {
   test('a turn and a quarter clockwise: the arc, its words; on the Début the Fin’s ghost', () => {
     const { doc, id } = ballon(90);
     const turned = setPassage(doc, id, 0, { turns: 1 });
-    const arc = stepPreview(turned, evolutionOf(turned, 9, [id], FULL_PROFILE)!, measureText)!.motion.arc!;
+    const arc = stepPreview(turned, evolutionOf(turned, 9, [id], FULL_PROFILE)!, currentMeasure())!.motion.arc!;
     expect(arc.sweep).toBe(450);
     expect(arc.words).toBe('1 tour + 90°');
     expect(arc.radius).toBeGreaterThan(50);
-    const start = stepPreview(turned, evolutionOf(turned, 0, [id], FULL_PROFILE)!, measureText)!;
+    const start = stepPreview(turned, evolutionOf(turned, 0, [id], FULL_PROFILE)!, currentMeasure())!;
     expect(start.ghost.t.x).toBe(280);
   });
 
   test('none between two steps', () => {
     const { doc, id } = ballon();
-    expect(stepPreview(doc, evolutionOf(doc, 4, [id], FULL_PROFILE)!, measureText)).toBeNull();
+    expect(stepPreview(doc, evolutionOf(doc, 4, [id], FULL_PROFILE)!, currentMeasure())).toBeNull();
   });
 });
 

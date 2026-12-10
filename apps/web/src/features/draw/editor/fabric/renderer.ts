@@ -33,7 +33,7 @@ import type {
 } from '../engine/render-types';
 import { Lru } from '../anim/lru';
 import { loadFonts } from '../fonts/load';
-import { measureText } from '../fonts/measure';
+import { currentMeasure } from '../fonts/measure';
 import { stillBox, stillScale } from '../still';
 import type { DrawBlobs } from '../types';
 import { bandKey, bandsOf } from './bands';
@@ -80,8 +80,8 @@ export class FabricRenderer implements DrawRenderer {
     const height = Math.max(1, Math.round(box.h * k));
     const background = doc.canvas.background ?? '';
     const index = doc.timeline ? Math.max(0, frame ? frameIndex(doc, frame) : 0) : null;
-    await loadFonts(fontsOf(levelRecipe(doc, index).steps)); // before measuring (the recipe keys on it) and painting
-    const recipe = levelRecipe(doc, index, { measure: measureText });
+    await loadFonts(fontsOf(levelRecipe(doc, index).steps)); // before measuring (a new measure once they are) and painting
+    const recipe = levelRecipe(doc, index, { measure: currentMeasure() });
     const ctx = recipeContext({ blobs, images: this.images, comps: this.comps }, doc, recipe, this.cells);
     const view = viewOf(box, k);
     const bands = bandsOf(doc, recipe.steps);

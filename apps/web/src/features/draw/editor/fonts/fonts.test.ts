@@ -6,7 +6,7 @@ import { estimateText, FONT_KEYS, FULL_PROFILE, makeText, emptyDocument, type Fo
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { FONT_FAMILIES, FONTS, fontBytes, fontFiles, fontOf } from './families';
 import { drawFonts, FontLoader } from './load';
-import { LINE_BOX, measureText } from './measure';
+import { currentMeasure, LINE_BOX } from './measure';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -113,7 +113,7 @@ describe('the measure', () => {
 
   test('before its font is ready: the model’s estimate', () => {
     const l = text('lora', 'Bonne nuit');
-    expect(measureText(l)).toEqual(estimateText(l));
+    expect(currentMeasure()(l)).toEqual(estimateText(l));
   });
 
   test('ready: the widest line at its size, Fabric’s line box', async () => {
@@ -132,10 +132,10 @@ describe('the measure', () => {
     await drawFonts.load(['fredoka']);
     warn.mockRestore();
     const l = { ...text('fredoka', 'Bonne\nnuit Inès'), italic: true, weight: 700 };
-    const box = measureText(l);
+    const box = currentMeasure()(l);
     expect(box.w).toBe(9 * 100 * (40 / 400)); // « nuit Inès »
     expect(box.h).toBeCloseTo(40 * LINE_BOX * (l.lineHeight + 1));
     expect(fonts[0]).toBe("italic 700 400px 'Fredoka', sans-serif");
-    expect(measureText(l)).toBe(box); // remembered for this layer
+    expect(currentMeasure()(l)).toBe(box); // remembered for this layer
   });
 });
