@@ -17,6 +17,9 @@ fonctionnalité pose et style.
 - **Style d'une classe d'une autre fonctionnalité** : la mesure `CROSS_FEATURE` du contrôle 10 (`library-rules.mjs`) lit
   déjà les feuilles — une feuille d'une fonctionnalité qui style une classe posée par une autre partie de l'application
   est refusée, que celle-ci la style aussi ou non. Un test épingle ce cas ; aucune mesure n'est ajoutée.
+- **Contrôle 19** (`apps/web/scripts/orphan-classes.mjs`, testé) : chaque classe qu'une feuille sélectionne est écrite
+  par une source ; les exceptions (classe posée par une bibliothèque, gabarit sans tiret) sont nommées
+  (`ORPHAN_CLASSES`). Il aurait refusé le sélecteur oublié du Demi-disque (`.disk-seat.col-band`).
 - [docs] `ARCHITECTURE.md` et `CLAUDE.md`.
 
 Rien ne change à l'écran, sur le fil ni dans les formats gardés.
@@ -24,7 +27,8 @@ Rien ne change à l'écran, sur le fil ni dans les formats gardés.
 ## Capabilities
 
 ### Modified Capabilities
-- `platform-architecture` : une exigence ajoutée, « Les fonctionnalités de l'interface ne s'importent que par leur surface ».
+- `platform-architecture` : deux exigences ajoutées, « Les fonctionnalités de l'interface ne s'importent que par leur
+  surface » et « Aucune règle de style pour une classe que personne ne pose ».
 
 ## Impact
 
