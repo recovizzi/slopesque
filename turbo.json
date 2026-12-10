@@ -3,10 +3,24 @@
   "tasks": {
     "build": { "dependsOn": ["^build"], "outputs": ["dist/**"], "env": ["SLOPESQUE_RELEASE", "VITE_SERVER_URL"] },
     "typecheck": { "dependsOn": ["^build"] },
-    "lint": { "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/eslint.config.js", "$TURBO_ROOT$/tools/check-size.mjs"] },
+    "lint": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/eslint.config.js",
+        "$TURBO_ROOT$/tools/check-size.mjs",
+        "$TURBO_ROOT$/tools/check-comments.mjs",
+        "$TURBO_ROOT$/tools/comments.mjs"
+      ]
+    },
     "@slopesque/extension#lint": {
       "dependsOn": ["build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/eslint.config.js", "$TURBO_ROOT$/tools/check-size.mjs"]
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/eslint.config.js",
+        "$TURBO_ROOT$/tools/check-size.mjs",
+        "$TURBO_ROOT$/tools/check-comments.mjs",
+        "$TURBO_ROOT$/tools/comments.mjs"
+      ]
     },
     "test": { "dependsOn": ["^build"] },
     "@slopesque/server#test": {

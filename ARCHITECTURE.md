@@ -173,10 +173,14 @@ ChatModule     Messages, Media, Accounts, Cache, Realtime, External
 ExternalModule Cache, Media
 RealtimeModule Cache, Rooms (réexporté : le module d'une passerelle n'importe que lui)
 RoomsModule    Messages, Media, Discovery, Socket
-MessagesModule Media, RoomStore  MediaModule  Storage, Cache (+ `UploadBody` : le corps de POST /api/media)       AccountsModule  Cache, AdminLog
+MessagesModule Media, RoomStore
+MediaModule    Storage, Cache (+ `UploadBody` : le corps de POST /api/media)
+AccountsModule Cache, AdminLog
+UpkeepModule   Storage, Retention (les tâches de fond du serveur ; jamais importé par la console)
+RetentionModule Messages, Media (la passe de purge, sans minuterie : `purge:run` et Upkeep)
 UnreadModule   Accounts, Cache
 RoomStoreModule, CacheModule, StorageModule, SocketModule, AdminLogModule : aucun
-ConsoleModule  Config, Db, Cache, Storage, Media, Accounts, Messages, RoomStore (la console ne joue aucun salon)
+ConsoleModule  Config, Db, Cache, Storage, Media, Accounts, Messages, RoomStore, Retention (la console ne joue aucun salon)
 ```
 
 Le noyau (`RoomsModule`) ne dépend ni du chat joué, ni du moyeu, ni d'une activité ; `RoomRegistry` ne dépend ni de
@@ -715,7 +719,7 @@ avec le panneau par `postMessage` (`@slopesque/shared` `youtube-player.ts`, vali
 (`features/chat/video/`) : `ChatVideoHost` le tient hors du message, son bloc passe par `moveBefore` de la place du
 message à un parking hors de la vue (la vidéo continue, sans rechargement) ; sa source « Chat · YouTube »
 (`source.ts`) ; le volume général par l'API du lecteur, sauf si le crochet tourne dans son cadre (accès à tous les
-sites : `features/sound/sites-access.ts`) — jamais deux fois.
+sites : `lib/site-access.ts`, lu par les composants par `app/site-access.ts`, `useSitesAccess`) — jamais deux fois.
 
 Le panneau gardé par le son (`openspec/changes/keep-panel-alive`) : l'app dit au panneau ce que tient son lecteur
 (`features/sound/keep-alive.ts` → `slp-panel-media` au parent, vérifié par sa source comme `slp-panel-close`) ; fermé, le panneau
