@@ -1,11 +1,13 @@
 // The evolution as the editor shows it (openspec add-draw-motion, design.md § 5.1, § 11; spec « Évolution : le bandeau
 // et les étapes »), pure: the banner of the chosen evolving layer — its steps (« Début », « 2 », « 3 »…, « Fin »), the
-// one the playhead is on, the passage whose options « ▾ » opens (on a step: the one leaving it, on the last: the one
-// arriving there; between two: the one under way), its ease, sense and turns, a text's mode and the note « Formes
+// one the playhead is on, the evolution's one ease, the passage whose options « ▾ » opens (on a step: the one leaving
+// it, on the last: the one arriving there; between two: the one under way), its sense and turns, a text's mode and the
+// note « Formes
 // trop différentes : fondu » —, and the way drawn on the canvas on a step (`MotionPreview`: the board's accent border,
 // the trajectory, the rotation's arc and its words, the other step's ghost at 30 %).
 import {
   countApplies,
+  evolutionEase,
   framesOf,
   layerAt,
   layerBounds,
@@ -80,6 +82,8 @@ export interface EvolutionModel {
   /** The passage whose options « ▾ » opens (from step k to step k + 1), and its first step's options. */
   k: number;
   key: MotionKey;
+  /** The ease of the whole evolution (decision 37: its first step's). */
+  ease: Ease;
   text: TextChoice | null;
   /** The passage's shapes are too different: a subpath fades (« Formes trop différentes : fondu »). */
   faded: boolean;
@@ -107,7 +111,8 @@ export function evolutionOf(
       ? { mode: a.mode, plays: resolveTextMode(a.text, b.text, a.mode), count: countApplies(a.text, b.text) }
       : null;
   const faded = a.kind === 'vector' && b.kind === 'vector' && pathsFade(a.items, b.items);
-  return frames.length ? { layer, steps, step: p.step, k: p.k, key: keys[p.k], text, faded } : null;
+  const ease = evolutionEase(layer.motion);
+  return frames.length ? { layer, steps, step: p.step, k: p.k, key: keys[p.k], ease, text, faded } : null;
 }
 
 /** « Texte : Automatique (Compteur) », « Texte : Fondu ». */

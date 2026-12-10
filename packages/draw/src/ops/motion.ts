@@ -1,11 +1,12 @@
 // The operations of an evolution (openspec add-draw-motion, design.md § 6.1, spec « Évolution »), on a level seen as a
 // document (levels/lens.ts): « Faire évoluer » (two steps, the « Début » and the « Fin », at the layer's state; a length
 // from the current frame, several layers, a still project: ops/evolve.ts), « Ajouter des images » (frames inserted
-// after the « Début » when the strip's selection covers fewer than 3), a passage's options (ease, direction,
-// turns, a text's mode), a step dragged along the strip (its state with it, strictly between its neighbours),
+// after the « Début » when the strip's selection covers fewer than 3), a passage's options (direction, turns, a
+// text's mode; the ease, the whole evolution's), a step dragged along the strip (its state with it, strictly between its neighbours),
 // « Supprimer l'étape », and « Retirer l'évolution » (the layer keeps the state of a frame). A step's own edits go
 // through the frame view (anim/frame-edit.ts). A locked layer does not change.
 import { MAX_TURNS } from '../schema/motion.js';
+import { evolutionEase, withEase } from '../anim/ease.js';
 import { reshape } from '../anim/reshape.js';
 import { stillAt, stepIndices, type MotionOptions } from '../anim/motion.js';
 import { poseOf, withMotion } from '../anim/pose.js';
@@ -90,8 +91,8 @@ export function addMotionFrames(
   return { ok: true, doc, ids: added.map(f => f.id) };
 }
 
-/** The options of passage k (from step k to step k + 1): its ease, its direction, its whole turns (0 to 20), a text's
- *  mode. */
+/** The options of passage k (from step k to step k + 1): its direction, its whole turns (0 to 20), a text's mode;
+ *  and the ease, of the whole evolution (decision 37: written on every step). */
 export interface PassagePatch {
   ease?: Ease;
   spin?: Spin;
@@ -108,7 +109,7 @@ function editMotion(view: DrawDocument, id: Id, f: (m: Motion, l: Layer) => Moti
   });
 }
 
-/** A passage's options (the banner's « ▾ », a ◆'s menu). */
+/** A passage's options (the banner's « ▾ », a ◆'s menu); an ease goes to every step: the whole evolution's. */
 export function setPassage(view: DrawDocument, id: Id, k: number, patch: PassagePatch): DrawDocument {
   return editMotion(view, id, m => {
     const key = m.keys[k];
@@ -117,15 +118,12 @@ export function setPassage(view: DrawDocument, id: Id, k: number, patch: Passage
       patch.turns === undefined || !Number.isFinite(patch.turns)
         ? key.turns
         : Math.max(0, Math.min(MAX_TURNS, Math.round(patch.turns)));
-    const ease = patch.ease ?? key.ease;
     const spin = patch.spin ?? key.spin;
     const p = key.pose;
     const pose = p.kind === 'text' && patch.mode && patch.mode !== p.mode ? { ...p, mode: patch.mode } : p;
-    if (ease === key.ease && spin === key.spin && turns === key.turns && pose === p) return m;
-    const next = { ...key, ease, spin, turns, pose };
-    const keys = m.keys.slice();
-    keys[k] = next;
-    return { keys };
+    const keys = patch.ease ? withEase(m.keys, patch.ease) : m.keys.slice();
+    if (spin !== key.spin || turns !== key.turns || pose !== p) keys[k] = { ...keys[k], spin, turns, pose };
+    return keys.every((x, i) => x === m.keys[i]) ? m : { keys };
   });
 }
 
@@ -152,9 +150,19 @@ export function stopMotion(view: DrawDocument, id: Id, index: number, o: MotionO
   return updateLayer(view, id, l => (!l.motion || l.locked ? l : { ...stillAt(view, l, index, o), motion: null }));
 }
 
-/** « Supprimer l'étape »: step `k` removed, the passage before it reaching the next step with its own ease, direction
- *  and turns; removing the « Début » or the « Fin » makes the neighbour the new one. An evolution keeps 2 steps at
- *  least, and the layer's span stays: it is as visible as before. Locked, out of range or at 2 steps: nothing changes. */
+/** « Supprimer l'étape »: step `k` removed, the passage before it reaching the next step with its own direction and
+ *  turns; removing the « Début » or the « Fin » makes the neighbour the new one; the evolution keeps its ease. An
+ *  evolution keeps 2 steps at least, and the layer's span stays: it is as visible as before. Locked, out of range or
+ *  at 2 steps: nothing changes. */
 export function removeStep(view: DrawDocument, id: Id, k: number): DrawDocument {
-  return editMotion(view, id, m => (m.keys.length <= 2 || !m.keys[k] ? m : { keys: m.keys.filter((_, i) => i !== k) }));
+  return editMotion(view, id, m =>
+    m.keys.length <= 2 || !m.keys[k]
+      ? m
+      : {
+          keys: withEase(
+            m.keys.filter((_, i) => i !== k),
+            evolutionEase(m),
+          ),
+        },
+  );
 }

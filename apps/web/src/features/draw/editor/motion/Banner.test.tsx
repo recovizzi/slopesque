@@ -62,7 +62,7 @@ describe('the banner', () => {
     fireEvent.click(within(bar()).getByRole('button', { name: 'Amorti : Régulière' }));
     const menu = screen.getByRole('menu', { name: 'Passage' });
     expect(
-      within(within(menu).getByRole('group', { name: 'Amorti' }))
+      within(within(menu).getByRole('group', { name: 'Amorti de toute l’évolution' }))
         .getAllByRole('menuitemradio')
         .map(i => i.textContent),
     ).toEqual(['Douce', 'Régulière', 'Accélère', 'Ralentit', 'Rebond', 'D’un coup']);
@@ -73,11 +73,37 @@ describe('the banner', () => {
     expect(within(bar()).getByRole('button', { name: 'Amorti : Ralentit' })).toBeTruthy();
   });
 
+  test('one ease for the whole evolution: a stored one says its first passage’s; chosen on any, every step has it', () => {
+    const { store, id, frames } = ballon();
+    const view = levelDoc(store.getState());
+    const motion = view.layers.find(l => l.id === id)!.motion!;
+    const keys = [
+      { ...motion.keys[0], ease: 'out' as const },
+      { ...motion.keys[1], frame: frames[5], ease: 'back' as const },
+      { ...motion.keys[1], ease: 'in' as const },
+    ];
+    act(() => {
+      store
+        .getState()
+        .apply(
+          { ...view, layers: view.layers.map(l => (l.id === id ? { ...l, motion: { ...motion, keys } } : l)) },
+          { on: 'level' },
+        );
+    });
+    for (const f of [frames[0], frames[5], frames[7], frames[9]]) {
+      on(store, f);
+      expect(within(bar()).getByRole('button', { name: 'Amorti : Ralentit' })).toBeTruthy();
+    }
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Amorti : Ralentit' }));
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Accélère' }));
+    expect([0, 1, 2].map(k => keyOf(store, id, k).ease)).toEqual(['in', 'in', 'in']);
+  });
+
   test('Sens and Tours: one step each', () => {
     const { store, id } = ballon();
     fireEvent.click(within(bar()).getByRole('button', { name: 'Amorti : Régulière' }));
     const menu = screen.getByRole('menu', { name: 'Passage' });
-    expect(within(menu).getByRole('group', { name: 'Rotation' })).toBeTruthy();
+    expect(within(menu).getByRole('group', { name: 'Rotation de ce passage' })).toBeTruthy();
     expect(within(menu).getByRole('menuitemradio', { name: 'horaire' }).getAttribute('aria-checked')).toBe('true');
     fireEvent.click(within(menu).getByRole('menuitemradio', { name: 'antihoraire' }));
     expect(keyOf(store, id).spin).toBe('ccw');

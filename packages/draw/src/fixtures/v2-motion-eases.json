@@ -1,0 +1,302 @@
+{
+  "v": 2,
+  "canvas": {
+    "format": "square",
+    "width": 800,
+    "height": 800,
+    "background": null
+  },
+  "layers": [
+    {
+      "id": "6KLaPR8vhejw",
+      "name": "Animation",
+      "hidden": false,
+      "locked": false,
+      "opacity": 1,
+      "t": {
+        "x": 400,
+        "y": 400,
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "flipX": false,
+        "flipY": false,
+        "lockRatio": false
+      },
+      "mask": [],
+      "effects": [],
+      "span": null,
+      "motion": null,
+      "kind": "frames",
+      "w": 800,
+      "h": 800,
+      "source": null,
+      "cells": {
+        "1TfefURfr9ZQ": {
+          "base": {
+            "from": "blank"
+          },
+          "stamps": []
+        },
+        "pHnBfgsnW6Yk": {
+          "base": {
+            "from": "blank"
+          },
+          "stamps": []
+        },
+        "LoMS6nXEOwdZ": {
+          "base": {
+            "from": "blank"
+          },
+          "stamps": []
+        },
+        "BRc0qVG7nUo0": {
+          "base": {
+            "from": "blank"
+          },
+          "stamps": []
+        },
+        "IDjHAhDDX6Ei": {
+          "base": {
+            "from": "blank"
+          },
+          "stamps": []
+        },
+        "9looEL37GJOU": {
+          "base": {
+            "from": "blank"
+          },
+          "stamps": []
+        },
+        "cA5o89q9bs2m": {
+          "base": {
+            "from": "blank"
+          },
+          "stamps": []
+        },
+        "FeY0yiqDzeGT": {
+          "base": {
+            "from": "blank"
+          },
+          "stamps": []
+        },
+        "8B65KdCMhQBU": {
+          "base": {
+            "from": "blank"
+          },
+          "stamps": []
+        },
+        "F9aQEuVPuyJU": {
+          "base": {
+            "from": "blank"
+          },
+          "stamps": []
+        },
+        "hhEf0yDGYIcY": {
+          "base": {
+            "from": "blank"
+          },
+          "stamps": []
+        },
+        "z3KNpnLp2lB3": {
+          "base": {
+            "from": "blank"
+          },
+          "stamps": []
+        },
+        "u0HmLcvO4uQ1": {
+          "base": {
+            "from": "blank"
+          },
+          "stamps": []
+        }
+      }
+    },
+    {
+      "id": "ball",
+      "name": "Ballon",
+      "hidden": false,
+      "locked": false,
+      "opacity": 1,
+      "t": {
+        "x": 100,
+        "y": 100,
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "flipX": false,
+        "flipY": false,
+        "lockRatio": false
+      },
+      "mask": [],
+      "effects": [],
+      "span": null,
+      "motion": {
+        "keys": [
+          {
+            "frame": "1TfefURfr9ZQ",
+            "pose": {
+              "kind": "shape",
+              "t": {
+                "x": 100,
+                "y": 100,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "flipX": false,
+                "flipY": false,
+                "lockRatio": false
+              },
+              "opacity": 1,
+              "shape": "rect",
+              "w": 100,
+              "h": 50,
+              "corner": 0,
+              "sides": 6,
+              "inner": 0.45,
+              "fill": "#ff0000ff",
+              "stroke": null
+            },
+            "ease": "out",
+            "spin": "ccw",
+            "turns": 1
+          },
+          {
+            "frame": "cA5o89q9bs2m",
+            "pose": {
+              "kind": "shape",
+              "t": {
+                "x": 400,
+                "y": 100,
+                "rotation": 90,
+                "scaleX": 1,
+                "scaleY": 1,
+                "flipX": false,
+                "flipY": false,
+                "lockRatio": false
+              },
+              "opacity": 1,
+              "shape": "rect",
+              "w": 100,
+              "h": 50,
+              "corner": 0,
+              "sides": 6,
+              "inner": 0.45,
+              "fill": "#ff0000ff",
+              "stroke": null
+            },
+            "ease": "back",
+            "spin": "cw",
+            "turns": 0
+          },
+          {
+            "frame": "u0HmLcvO4uQ1",
+            "pose": {
+              "kind": "shape",
+              "t": {
+                "x": 700,
+                "y": 300,
+                "rotation": 180,
+                "scaleX": 1,
+                "scaleY": 1,
+                "flipX": false,
+                "flipY": false,
+                "lockRatio": false
+              },
+              "opacity": 1,
+              "shape": "rect",
+              "w": 100,
+              "h": 50,
+              "corner": 0,
+              "sides": 6,
+              "inner": 0.45,
+              "fill": "#ff0000ff",
+              "stroke": null
+            },
+            "ease": "in",
+            "spin": "cw",
+            "turns": 0
+          }
+        ]
+      },
+      "kind": "shape",
+      "shape": "rect",
+      "w": 100,
+      "h": 50,
+      "corner": 0,
+      "sides": 6,
+      "inner": 0.45,
+      "fill": "#ff0000ff",
+      "stroke": null
+    }
+  ],
+  "timeline": {
+    "frames": [
+      {
+        "id": "1TfefURfr9ZQ",
+        "ms": 100
+      },
+      {
+        "id": "pHnBfgsnW6Yk",
+        "ms": 100
+      },
+      {
+        "id": "LoMS6nXEOwdZ",
+        "ms": 100
+      },
+      {
+        "id": "BRc0qVG7nUo0",
+        "ms": 100
+      },
+      {
+        "id": "IDjHAhDDX6Ei",
+        "ms": 100
+      },
+      {
+        "id": "9looEL37GJOU",
+        "ms": 100
+      },
+      {
+        "id": "cA5o89q9bs2m",
+        "ms": 100
+      },
+      {
+        "id": "FeY0yiqDzeGT",
+        "ms": 100
+      },
+      {
+        "id": "8B65KdCMhQBU",
+        "ms": 100
+      },
+      {
+        "id": "F9aQEuVPuyJU",
+        "ms": 100
+      },
+      {
+        "id": "hhEf0yDGYIcY",
+        "ms": 100
+      },
+      {
+        "id": "z3KNpnLp2lB3",
+        "ms": 100
+      },
+      {
+        "id": "u0HmLcvO4uQ1",
+        "ms": 100
+      }
+    ]
+  },
+  "stamps": {},
+  "assets": {},
+  "palette": {
+    "primary": "#ffcc33ff",
+    "secondary": "#3a2a10ff",
+    "before": null,
+    "recent": []
+  },
+  "view": {
+    "grid": "off",
+    "step": 16,
+    "guides": true
+  }
+}

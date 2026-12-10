@@ -1,4 +1,5 @@
-// L'Évolution (spec « Aide », design.md § 17): Faire évoluer, Début et Fin, the banner, the six eases and their curves,
+// L'Évolution (spec « Aide », design.md § 17): Faire évoluer, Début et Fin, the banner, the six eases and their curves
+// (one for the whole evolution),
 // « Enchaîner », the sense and the turns, a step put by an edit between two, the text's modes, the scope « Toutes ». Only with a
 // profile that has evolutions.
 import { Note } from '../../../../../design';
@@ -41,8 +42,9 @@ export const EVOLUTION_HELP: HelpSection = {
         couvrait, comme le ✕ du bandeau ; plusieurs calques choisis : tous, en un seul pas).
       </p>
       <p>
-        L’<b>amorti</b> (« Douce ▾ ») règle l’allure du passage d’une étape à la suivante, chacun avec sa petite courbe
-        ; celui choisi sert à l’évolution suivante.
+        L’<b>amorti</b> (« Douce ▾ ») règle l’allure de <b>toute l’évolution</b>, du Début à la Fin, chacun avec sa
+        petite courbe : les étapes du milieu ne la coupent pas (poser une étape sans rien changer ne change aucune image
+        ; pour deux allures, deux calques) ; celui choisi sert à l’évolution suivante.
       </p>
       <EasesExample />
       <p>

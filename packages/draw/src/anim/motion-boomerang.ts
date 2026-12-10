@@ -1,12 +1,14 @@
 // « Aller-retour » and the evolutions (openspec add-draw-motion, design.md § 6.3): when the selection holds a step,
 // the copies show the states their originals had — a step on the copy of each step's frame of the selection and on
-// the last copy (its computed state), the return's passages mirrored —; so that the frames around keep theirs too, a
-// step is also set on the turn (the selection's last frame) and on the frame after the copies when they fall inside
-// a passage. Each new passage's rotation travels exactly what the original frames turned between its two states (the
-// direction and turns read from it). Beyond 8 steps the action is refused (`steps`, « 8 étapes au plus »).
+// the last copy (its computed state), the return's passages turned over —; a step is also set on the turn (the
+// selection's last frame) and on the frame after the copies when they fall inside a passage. Each new passage's
+// rotation travels exactly what the original frames turned between its two states (the direction and turns read from
+// it). The evolution keeps its one ease (decision 37), now over its new length. Beyond 8 steps the action is refused
+// (`steps`, « 8 étapes au plus »).
 import type { OpResult, Refusal } from '../op-result.js';
 import { MAX_KEYS } from '../schema/motion.js';
 import type { DrawDocument, Id, Layer, MotionKey, Pose } from '../types.js';
+import { evolutionEase, withEase } from './ease.js';
 import { passageAt, poseAt, stepIndices } from './motion.js';
 import { withOptions } from './motion-frames.js';
 import { withMotion } from './pose.js';
@@ -73,14 +75,14 @@ function boomerangLayer(
   const out = entries.map((x, i): MotionKey => {
     const y = entries[i + 1];
     if (x.key && y?.key && keys.indexOf(y.key) === keys.indexOf(x.key) + 1) return x.key;
-    const base: MotionKey = x.key ?? { frame: x.frame, pose: x.pose, ease: 'smooth', spin: 'cw', turns: 0 };
+    const base: MotionKey = x.key ?? { frame: x.frame, pose: x.pose, ease: keys[0].ease, spin: 'cw', turns: 0 };
     if (!y) return x.key ?? withOptions(base, keys[passageOfFrame(x.j)], false);
     const back = y.j < x.j;
     const options = withOptions(base, keys[passageOfFrame(back ? y.j : x.j)], back);
     const T = turned(y.j) - turned(x.j);
     return { ...options, ...passageOf(T, x.pose.t.rotation, y.pose.t.rotation, options.spin) };
   });
-  return withMotion(l, { keys: out });
+  return withMotion(l, { keys: withEase(out, evolutionEase(motion)) });
 }
 
 const isRefusal = (x: Layer | Refusal): x is Refusal => !('id' in x);

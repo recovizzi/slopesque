@@ -108,7 +108,7 @@ export function Banner({ compact }: { compact: boolean }) {
 
 /** What makes the full row wider or narrower: measured again when it changes. */
 function contentKey(evo: EvolutionModel) {
-  return [evo.layer.id, evo.steps.length, evo.step, evo.key.ease, evo.text && textWords(evo.text), evo.faded].join('|');
+  return [evo.layer.id, evo.steps.length, evo.step, evo.ease, evo.text && textWords(evo.text), evo.faded].join('|');
 }
 
 function BannerRow({ evo, compact }: { evo: EvolutionModel; compact: boolean }) {
@@ -129,7 +129,7 @@ function BannerRow({ evo, compact }: { evo: EvolutionModel; compact: boolean }) 
         data-key={key}
       >
         <Steps evo={evo} />
-        <PassageMenu layer={evo.layer.id} k={evo.k} passage={evo.key} compact={tight} />
+        <PassageMenu layer={evo.layer.id} k={evo.k} passage={evo.key} ease={evo.ease} compact={tight} />
         {evo.text && <TextModeMenu layer={evo.layer.id} k={evo.k} text={evo.text} compact={tight} />}
         {evo.faded && (
           <span className="draw-banner-note" role="note" aria-label={FADED} data-tip={tight ? FADED : undefined}>

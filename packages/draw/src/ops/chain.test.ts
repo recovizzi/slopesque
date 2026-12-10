@@ -24,20 +24,21 @@ describe('chainMotion', () => {
   test('the frames after the « Fin » first: the timeline keeps its length', () => {
     const { doc, l, f } = ball(24, 0, 9);
     expect(chainStart(doc, l.id)).toEqual({ end: 9, after: 14, ms: 100, proposed: 9 });
-    const r = chainMotion(doc, l.id, 6, 'linear', FULL_PROFILE);
+    const r = chainMotion(doc, l.id, 6, FULL_PROFILE);
     if (!r.ok) throw new Error('refused');
     expect(r.doc.timeline?.frames).toHaveLength(24);
     expect(r.end).toBe(f[15]);
     const keys = r.doc.layers.at(-1)!.motion!.keys;
     expect(keys.map(k => k.frame)).toEqual([f[0], f[9], f[15]]);
-    expect(keys[1]).toMatchObject({ ease: 'linear', spin: 'cw', turns: 0 });
+    expect(keys.map(k => k.ease)).toEqual(['smooth', 'smooth', 'smooth']);
+    expect(keys[1]).toMatchObject({ spin: 'cw', turns: 0 });
     expect(keys[2].pose).toEqual(keys[1].pose);
     valid(r.doc);
   });
 
   test('frames added at the end when too few follow; nothing jumps', () => {
     const { doc, l, f } = ball(10, 0, 9);
-    const r = chainMotion(doc, l.id, 10, 'smooth', FULL_PROFILE);
+    const r = chainMotion(doc, l.id, 10, FULL_PROFILE);
     if (!r.ok) throw new Error('refused');
     const frames = r.doc.timeline!.frames;
     expect(frames).toHaveLength(20);
@@ -60,7 +61,7 @@ describe('chainMotion', () => {
       ...b.doc,
       layers: b.doc.layers.map(x => (x.id === l.id ? { ...x, span: { from: f[0], to: f[9] } } : x)),
     };
-    const r = chainMotion(doc, l.id, 5, 'smooth', FULL_PROFILE);
+    const r = chainMotion(doc, l.id, 5, FULL_PROFILE);
     if (!r.ok) throw new Error('refused');
     expect(r.doc.layers.at(-1)!.span).toEqual({ from: f[0], to: f[14] });
   });
@@ -69,7 +70,7 @@ describe('chainMotion', () => {
     const { doc, l } = ball(10, 0, 9);
     const start = chainStart(doc, l.id)!;
     expect(chainRoom(doc, start, FULL_PROFILE)).toBe(FULL_PROFILE.animation!.frames - 10);
-    const r = chainMotion(doc, l.id, 1000, 'smooth', FULL_PROFILE);
+    const r = chainMotion(doc, l.id, 1000, FULL_PROFILE);
     expect(r).toMatchObject({ ok: false, refusal: { kind: 'frames' } });
   });
 
@@ -81,9 +82,9 @@ describe('chainMotion', () => {
     const eight: Layer = { ...base, motion: { keys } };
     const doc = { ...d, layers: [...d.layers, eight] };
     expect(chainRefusal(doc, eight.id)).toEqual({ kind: 'steps', limit: 8 });
-    expect(chainMotion(doc, eight.id, 2, 'smooth', FULL_PROFILE)).toMatchObject({ ok: false });
+    expect(chainMotion(doc, eight.id, 2, FULL_PROFILE)).toMatchObject({ ok: false });
     const { doc: locked, l } = ball(10, 0, 5, { locked: true });
     expect(chainRefusal(locked, l.id)).toEqual({ kind: 'locked' });
-    expect(chainMotion(locked, l.id, 2, 'smooth', FULL_PROFILE)).toMatchObject({ ok: true, doc: locked, end: null });
+    expect(chainMotion(locked, l.id, 2, FULL_PROFILE)).toMatchObject({ ok: true, doc: locked, end: null });
   });
 });
