@@ -242,9 +242,22 @@ Décisions 22 à 26 et choix par défaut 30 à 34 de la proposal (tests pratique
       scénarios « Plusieurs calques, une durée chacun », « Un groupe de calques »), design § 6.1, aide « L'évolution »
 - [x] 13.2 [draw] `ops/evolve.ts` : `evolveStart`, `evolveRoom`, `evolveFor`, `startMotions`, `evolveBlock`,
       `appendFrames` (partagé avec `chainMotion`) ; `startMotion` sans le cas du projet fixe ; tests
-- [x] 13.3 [web] La fenêtre « Faire évoluer » (`EvolveWindow`, sa dernière durée gardée : `lastLength`) ; « Faire
-      évoluer » sur plusieurs calques choisis (menu du calque, barre d'options de Sélection), grisé en nommant le calque
-      qui bloque ; tests
+- [x] 13.3 [web] La fenêtre qui demande la durée à chaque évolution (remplacée en 14.3) ; « Faire évoluer » sur
+      plusieurs calques choisis (menu du calque, barre d'options de Sélection), grisé en nommant le calque qui bloque ;
+      tests
 - [x] 13.4 [e2e] Étapes `draw/evolution.mjs` : trois calques l'un après l'autre, la fenêtre à chaque fois, des durées
       différentes, la frise qui ne grandit que s'il le faut (`evolveEach`) ; un groupe de deux calques déplacé sur la
       Fin (`evolveGroup`)
+
+## 14. Retour du 2026-12-10 : la fenêtre d'avant et son rythme
+
+- [x] 14.1 [docs] Proposal (décisions 25, 28 et 33 : la fenêtre « Ajouter des images » d'avant, ses images par seconde),
+      spec `draw-app` (l'exigence, le scénario « Plusieurs calques, une durée chacun »), design § 6.1, aide
+      « L'évolution »
+- [x] 14.2 [draw] `evolveRoom` et `evolveFor` au rythme choisi (`ms`) : images ajoutées de cette durée, images
+      réutilisées gardant la leur, projet fixe animé à ce rythme ; tests
+- [x] 14.3 [web] « Faire évoluer » ouvre `AddFramesWindow` (durée s / images, 10 / 15 / 25 images/s, « Garder ces
+      images », dernier choix gardé) ; `evolvePlan` / `evolveWords` ; la fenêtre `EvolveWindow` et `lastLength`
+      supprimés ; tests
+- [x] 14.4 [e2e] `evolveEach` choisit 25 images/s une fois (nombre d'images, durée des images ajoutées) ; plusieurs
+      calques choisis au Ctrl+clic ; les étapes qui ouvraient « Faire évoluer » ouvrent « Ajouter des images »

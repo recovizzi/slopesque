@@ -3,8 +3,9 @@
 // frames, the editor on the « Fin », the banner « ◆ Début | Fin ◆ · Douce ▾ · ✕ » —; on the Fin, the rectangle moved:
 // the Début's thumbnail differs from the Fin's; « Ralentit » chosen; « Début » takes the playhead to the first frame;
 // ✕ removes the evolution, Annuler brings it back. Three rectangles made to evolve in turn (two from their « ⋯ », one
-// from Sélection's options bar): the window « Faire évoluer » asks each time, opening on the last length; the strip
-// grows only by what runs past its end. A group of two evolves together, moved on the Fin.
+// from Sélection's options bar): the window « Ajouter des images » asks each time, opening on the last length and
+// rate; the strip grows only by what runs past its end, the frames added at the rate chosen (25 per second: 40 ms), the
+// existing ones keeping theirs. A group of two (Ctrl + click) evolves together, moved on the Fin.
 import { check, shot, until } from '../lib.mjs';
 import { rectangle } from './layers-panel.mjs';
 import { blank, boardArea, centre, counter, differ, drag, grab, rows, strip, toHome, tool } from './setup.mjs';
@@ -20,12 +21,12 @@ export async function evolution(p) {
   await tool(app, 'Sélection').click();
   await app.getByRole('button', { name: 'Actions du calque' }).first().click();
   await p.frame.getByRole('menuitem', { name: 'Faire évoluer' }).click();
-  const asked = p.frame.getByRole('dialog', { name: 'Faire évoluer' });
+  const asked = p.frame.getByRole('dialog', { name: 'Ajouter des images' });
   check(
     await until(async () => (await asked.count()) === 1),
     'draw: « Faire évoluer » on a still page — the window asks the length',
   );
-  await asked.getByRole('button', { name: 'Faire évoluer', exact: true }).click();
+  await asked.getByRole('button', { name: 'Ajouter', exact: true }).click();
   const banner = app.getByRole('toolbar', { name: /^Évolution de / });
   check(
     await until(async () => (await banner.count()) === 1),
@@ -94,7 +95,7 @@ async function askEvolve(p, app, row, how, by = 'menu') {
     await rows(app).nth(row).locator('.draw-layer-pick').click();
     await app.getByRole('button', { name: 'Faire évoluer' }).click();
   }
-  const w = p.frame.getByRole('dialog', { name: 'Faire évoluer' });
+  const w = p.frame.getByRole('dialog', { name: 'Ajouter des images' });
   check(
     await until(async () => (await w.count()) === 1),
     `draw: « Faire évoluer » ${how} — the window asks the length`,
@@ -102,17 +103,35 @@ async function askEvolve(p, app, row, how, by = 'menu') {
   return w;
 }
 
-/** The window answered: `value` written (null: as it opened, `opened`), it says `words`, then « Faire évoluer ». */
-async function answer(w, { opened, value = null, words, how }) {
+/** The rate pressed in the window, « 10 ». */
+const rate = w =>
+  w
+    .getByRole('button', { name: / images par seconde$/, pressed: true })
+    .evaluate(e => e.getAttribute('aria-label') ?? e.textContent)
+    .then(t => t.trim().split(' ')[0]);
+
+/** The window answered: it opened on `opened` at `rates` per second; `value` written (null: as it opened), `fps` chosen
+ *  (null: as it opened), it says `words`, then `send` (« Ajouter » when frames are added, « Faire évoluer » if not). */
+async function answer(w, { opened, rates = '10', value = null, fps = null, words, send = 'Ajouter', how }) {
   const field = w.getByRole('textbox', { name: /^Durée de l’évolution/ });
   const was = await field.inputValue();
+  const wasRate = await rate(w);
+  if (fps !== null) await w.getByRole('button', { name: `${fps} images par seconde` }).click();
   if (value !== null) await field.fill(value);
   check(
-    was === opened && (await until(async () => (await w.getByText(words, { exact: true }).count()) === 1)),
-    `draw: ${how} — the window opens on « ${was} », then says « ${words} »`,
+    was === opened &&
+      wasRate === rates &&
+      (await until(async () => (await w.getByText(words, { exact: true }).count()) === 1)),
+    `draw: ${how} — the window opens on « ${was} » at ${wasRate} per second, then says « ${words} »`,
   );
-  await w.getByRole('button', { name: 'Faire évoluer' }).click();
+  await w.getByRole('button', { name: send, exact: true }).click();
 }
+
+/** The delays of the strip's frames, « 100 ms » each, from its cells' names (« Image 3, 100 ms »). */
+const delays = app =>
+  strip(app)
+    .locator('.draw-frame')
+    .evaluateAll(es => es.map(e => e.getAttribute('aria-label').replace(/^Image \d+, /, '')));
 
 /** The step marks of a row, « Début 1, Fin 10 ». */
 const marks = (app, row) =>
@@ -145,14 +164,27 @@ export async function evolveEach(p) {
   await answer(w, {
     opened: '1',
     value: '0,5',
-    words: 'Images 10 → 14 : 4 images ajoutées à la fin de la frise',
-    how: 'the second, 0,5 s from frame 10',
+    fps: 25,
+    words: 'Images 10 → 22 : 12 images ajoutées à la fin de la frise ; les images existantes gardent leur durée',
+    how: 'the second, 0,5 s at 25 per second from frame 10',
   });
-  await landed(p, app, { at: '14 / 14', row: 1, steps: 'Début 10, Fin 14', how: 'the second: 4 frames added' });
+  await landed(p, app, { at: '22 / 22', row: 1, steps: 'Début 10, Fin 22', how: 'the second: 12 frames added' });
+  const ms = await delays(app);
+  const want = [...Array(10).fill('100 ms'), ...Array(12).fill('40 ms')];
+  check(
+    ms.join() === want.join(),
+    `draw: the 12 frames added last 40 ms (25 per second), the first 10 keep their 100 ms (${ms.join(' ')})`,
+  );
   await strip(app).locator('.draw-frame[aria-label^="Image 1,"]').click();
   w = await askEvolve(p, app, 2, 'on the third, by Sélection’s options bar, from frame 1', 'bar');
-  await answer(w, { opened: '0,5', words: 'Images 1 → 5', how: 'the third, the last length again' });
-  await landed(p, app, { at: '5 / 14', row: 2, steps: 'Début 1, Fin 5', how: 'the third: no frame added' });
+  await answer(w, {
+    opened: '0,5',
+    rates: '25',
+    words: 'Images 1 → 13 : les images existantes gardent leur durée',
+    send: 'Faire évoluer',
+    how: 'the third, the last length and rate again',
+  });
+  await landed(p, app, { at: '13 / 22', row: 2, steps: 'Début 1, Fin 13', how: 'the third: no frame added' });
   await shot(p.page, '79b-draw-evolve-each');
   await toHome(p);
 }

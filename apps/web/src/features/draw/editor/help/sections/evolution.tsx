@@ -13,15 +13,16 @@ export const EVOLUTION_HELP: HelpSection = {
     <>
       <p>
         <b>Faire évoluer</b> (le « ⋯ » d’un calque, ou le bouton de la barre de Sélection) donne au calque deux{' '}
-        <b>étapes</b> : le <b>Début</b> et la <b>Fin</b>, où l’éditeur saute. Une fenêtre demande chaque fois la{' '}
-        <b>durée</b> : l’évolution part de l’image courante, reprend les images qui suivent et n’en ajoute à la fin de
-        la frise que s’il en manque ; un dessin fixe devient une animation de cette durée. Elle s’ouvre sur la dernière
-        durée choisie ; un clic sur son unité (« s ») la dit en images, la valeur convertie, pour régler une évolution
-        courte image par image. Avec une sélection de la frise, l’évolution va de sa première image à sa dernière, sans
-        fenêtre (moins de 3 images : « Ajouter des images » en propose, 10, 15 ou 25 par seconde). Sur la Fin, déplace,
-        agrandis, tourne, recolore : les images entre les deux sont <b>calculées</b>. Plusieurs calques choisis évoluent
-        ensemble, s’ils le peuvent chacun : même Début, même Fin, et sur la Fin, ce que tu leur fais change la Fin de
-        chacun.
+        <b>étapes</b> : le <b>Début</b> et la <b>Fin</b>, où l’éditeur saute. La fenêtre « Ajouter des images » demande
+        chaque fois la <b>durée</b> et le nombre d’images par seconde (10, 15 ou 25) : l’évolution part de l’image
+        courante, reprend les images qui suivent (elles gardent leur durée) et n’en ajoute à la fin de la frise, à ce
+        rythme, que s’il en manque ; « Garder ces images » s’arrête à la fin de la frise ; un dessin fixe devient une
+        animation de cette durée. Elle s’ouvre sur la dernière durée et le dernier rythme choisis ; un clic sur l’unité
+        (« s ») dit la durée en images, la valeur convertie, pour régler une évolution courte image par image. Avec une
+        sélection de la frise, l’évolution va de sa première image à sa dernière, sans fenêtre (moins de 3 images : la
+        même fenêtre en insère après le Début). Sur la Fin, déplace, agrandis, tourne, recolore : les images entre les
+        deux sont <b>calculées</b>. Plusieurs calques choisis évoluent ensemble, s’ils le peuvent chacun : même Début,
+        même Fin, et sur la Fin, ce que tu leur fais change la Fin de chacun.
       </p>
       <TrajectoryExample />
       <p>

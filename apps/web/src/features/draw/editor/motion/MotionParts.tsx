@@ -1,5 +1,5 @@
 // The evolution's parts of the overlay (openspec add-draw-motion, design.md § 11): the banner above the board, the
-// pastille of an edit refused between two steps, the windows « Faire évoluer », « Ajouter des images » and « Enchaîner
+// pastille of an edit refused between two steps, the windows « Ajouter des images » and « Enchaîner
 // une évolution », and — on a step of the chosen evolving layer, the animation not playing — its way on the canvas (the
 // engine's `motion` preview channel: the other step's ghost at 30 %, the trajectory, the rotation's arc, the board's
 // border).
@@ -13,7 +13,6 @@ import { AddFramesWindow } from './AddFramesWindow';
 import { Banner } from './Banner';
 import { BetweenChip } from './BetweenChip';
 import { ChainWindow } from './ChainWindow';
-import { EvolveWindow } from './EvolveWindow';
 import { evolutionOf, stepPreview } from './model';
 
 /** The `motion` preview of a state: on a step of the chosen evolving layer, its way and the other step's ghost. */
@@ -53,7 +52,6 @@ export function MotionParts({ compact }: { compact: boolean }) {
     <>
       <Banner compact={compact} />
       <BetweenChip />
-      <EvolveWindow />
       <AddFramesWindow />
       <ChainWindow />
     </>

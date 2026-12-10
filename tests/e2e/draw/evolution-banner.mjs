@@ -7,8 +7,8 @@ import { animatedProject, boardArea, boxWithin, centre, dragBox, openApp, rows, 
 
 const bannerOf = app => app.getByRole('toolbar', { name: /^Évolution de / });
 
-/** « Faire évoluer », « Ajouter des images » and « Enchaîner » ask a length in s or images, the unit switched with a
- *  click. */
+/** « Ajouter des images » (from the current frame, or on a strip's selection) and « Enchaîner » ask a length in s or
+ *  images, the unit switched with a click. */
 export async function lengthUnits(p) {
   const app = await animatedProject(p);
   const c = await centre(boardArea(app));
@@ -17,10 +17,11 @@ export async function lengthUnits(p) {
   await dragBox(p, c, 20, -20, 60, 20);
   await tool(app, 'Sélection').click();
   const aside = d => d.locator('.unit-input-aside').innerText();
-  // « Faire évoluer » without a selection: its window, 1 s at the frame's rate, the unit switched; 1 s: 10 frames
+  // « Faire évoluer » without a selection: the window, 1 s at 10 per second the first time, the unit switched and
+  // back (the window keeps it for the next time); 1 s: the frame there is and 9 added
   await rows(app).first().getByRole('button', { name: 'Actions du calque' }).click();
   await p.frame.getByRole('menuitem', { name: 'Faire évoluer' }).click();
-  let dialog = p.frame.getByRole('dialog', { name: 'Faire évoluer' });
+  let dialog = p.frame.getByRole('dialog', { name: 'Ajouter des images' });
   let field = dialog.getByRole('textbox', { name: 'Durée de l’évolution' });
   check(
     (await until(async () => (await field.count()) === 1)) &&
@@ -33,7 +34,8 @@ export async function lengthUnits(p) {
     (await field.inputValue()) === '10',
     `draw: the unit clicked — 1 s becomes 10 images (${await field.inputValue()})`,
   );
-  await dialog.getByRole('button', { name: 'Faire évoluer', exact: true }).click();
+  await dialog.getByRole('button', { name: /^Unité : images/ }).click();
+  await dialog.getByRole('button', { name: 'Ajouter', exact: true }).click();
   await until(async () => (await dialog.count()) === 0);
   // « Ajouter des images »: the other rectangle on the strip's frames 4 → 5
   const cell = n =>
@@ -102,8 +104,8 @@ async function textBanner(p) {
   await rows(app).first().getByRole('button', { name: 'Actions du calque' }).click();
   await p.frame.getByRole('menuitem', { name: 'Faire évoluer' }).click();
   await p.frame
-    .getByRole('dialog', { name: 'Faire évoluer' })
-    .getByRole('button', { name: 'Faire évoluer', exact: true })
+    .getByRole('dialog', { name: 'Ajouter des images' })
+    .getByRole('button', { name: 'Ajouter', exact: true })
     .click();
   const banner = bannerOf(app);
   await until(async () => (await banner.count()) === 1);

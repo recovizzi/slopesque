@@ -10,7 +10,6 @@ import type {
   Id,
   LayerCopy,
   LayerKind,
-  LengthUnit,
   LevelPath,
   OpResult,
   Refusal,
@@ -26,10 +25,11 @@ import type { FunnelOptions } from './funnel';
 import type { LevelMemory } from './levels';
 
 /** The window waiting for an answer: an imported animation past the limits, its reduction (anim/reduction.ts); a mix
- *  baked or a composition frozen, its confirmation (levels/bake.ts); « Faire évoluer », the window « Faire évoluer » (its
- *  length; on a strip's selection of fewer than 3 frames, « Ajouter des images »: motion/start.ts); « Enchaîner », the window « Enchaîner une évolution » on the layer
- *  (motion/chain.ts). The reduction and the confirmation carry the `answer` that ends the wait (`askEditor`). One at a
- *  time, never replaced (store/ask.ts). */
+ *  baked or a composition frozen, its confirmation (levels/bake.ts); « Faire évoluer », the window « Ajouter des
+ *  images » (its length and rate, from the current frame; on a strip's selection of fewer than 3 frames, the frames
+ *  inserted: motion/start.ts); « Enchaîner », the window « Enchaîner une évolution » on the layer (motion/chain.ts).
+ *  The reduction and the confirmation carry the `answer` that ends the wait (`askEditor`). One at a time, never
+ *  replaced (store/ask.ts). */
 export type EditorAsk =
   | {
       kind: 'reduction';
@@ -134,8 +134,6 @@ export interface EditorState {
   scope: Scope;
   /** The next evolution's ease: the last one chosen (« Faire évoluer », add-draw-motion § 6.1). */
   lastEase: Ease;
-  /** The length the window « Faire évoluer » opens with: the last one asked (null: 1 s). */
-  lastLength: { value: number; unit: LengthUnit } | null;
   /** « Voir le reste » in a composition: the rest of the project dimmed or hidden (add-draw-motion § 11). */
   rest: 'dim' | 'hidden';
   /** « Aussi sur »: the last action of the scope, offered again on the frames it missed (anim/reapply.ts). */
@@ -200,7 +198,6 @@ export interface EditorActions {
         | 'frameKeys'
         | 'scope'
         | 'lastEase'
-        | 'lastLength'
         | 'rest'
         | 'flash'
         | 'playing'

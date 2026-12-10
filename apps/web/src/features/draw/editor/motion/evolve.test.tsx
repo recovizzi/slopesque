@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 // « Faire évoluer » from a layer's « ⋯ » and Sélection's options bar (spec « Évolution : faire évoluer un calque »):
-// one layer or several (a group: the same evolution), greyed with its reason; the window « Faire évoluer » every time
-// without a strip's selection; on a selection of 2 frames, the window « Ajouter des images » (« Trop peu d'images »:
-// 1 s at 10 per second, the evolution then covering 10 frames); the ◆ on the span bar (« Déplacer une étape »: a click
-// goes there, on the current one its options, a drag one step); « Mixer dans l'animation » of an evolving layer.
+// one layer or several (a group: the same evolution), greyed with its reason; the window « Ajouter des images » every
+// time without a strip's selection (from the current frame); on a selection of 2 frames, frames inserted (« Trop peu
+// d'images »: 1 s at 10 per second, the evolution then covering 10 frames); the ◆ on the span bar (« Déplacer une
+// étape »: a click goes there, on the current one its options, a drag one step); « Mixer dans l'animation » of an
+// evolving layer.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { framesOf, FULL_PROFILE, setLocked, translateLayers, type EditorProfile } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
@@ -17,7 +18,6 @@ import { plus, storeOf, withRects } from '../test/docs';
 import { evolving } from '../test/levels';
 import { AddFramesWindow } from './AddFramesWindow';
 import { EvolveButton, EvolveItem, evolveEntry } from './EvolveItem';
-import { EvolveWindow } from './EvolveWindow';
 
 const NO_EVOLUTION: EditorProfile = { ...FULL_PROFILE, animation: { ...FULL_PROFILE.animation!, evolution: false } };
 const on = (store: EditorStore, a: string, b = a) => act(() => store.getState().set({ frame: b, frameKeys: { a, b } }));
@@ -39,7 +39,6 @@ function mount(
         <EvolveItem ids={ids(rects)} onDone={() => {}} />
       </div>
       <EvolveButton ids={button(rects)} />
-      <EvolveWindow />
       <AddFramesWindow />
     </EditorContext>,
   );
@@ -50,12 +49,13 @@ const keyFrames = (store: EditorStore, id: string) =>
   levelDoc(store.getState())
     .layers.find(l => l.id === id)!
     .motion!.keys.map(k => k.frame);
-/** The window « Faire évoluer » answered with `value` (its unit as it opened). */
-function answer(value?: string) {
-  const w = within(screen.getByRole('dialog', { name: 'Faire évoluer' }));
+/** The window « Ajouter des images » answered with `value` (its unit as it opened), at `fps` images per second. */
+function answer(value?: string, fps?: number) {
+  const w = within(screen.getByRole('dialog', { name: 'Ajouter des images' }));
   if (value !== undefined)
     fireEvent.change(w.getByRole('textbox', { name: /^Durée de l’évolution/ }), { target: { value } });
-  fireEvent.click(w.getByRole('button', { name: 'Faire évoluer' }));
+  if (fps) fireEvent.click(w.getByRole('button', { name: `${fps} images par seconde` }));
+  fireEvent.click(w.getByRole('button', { name: /^(Ajouter|Faire évoluer)$/ }));
 }
 
 describe('« Faire évoluer »', () => {

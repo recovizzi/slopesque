@@ -301,20 +301,22 @@ Machine à écrire, Fondu, **Brouillage**.
   `startMotions(view, ids, from, to, …)` : la même évolution pour chaque calque d'un groupe, un seul résultat (rien si
   l'un ne peut pas ; `evolveBlock` nomme le premier qui bloque : verrouillé ou en évolution — décision 29).
 - `ops/evolve.ts` (décision 28) : **sur une sélection de plusieurs images** de la frise, le Début est la première, la
-  Fin la dernière (`startMotions`, sans fenêtre). **Sinon**, la fenêtre « Faire évoluer » demande chaque fois la durée :
-  `evolveStart(view, current, profile)` — le Début sur l'image courante (un projet fixe : la première, à la durée
-  initiale du profil), les images qui le suivent, la durée de son image —, `evolveRoom` — au plus
-  `1 + après + framesThatFit` images, le Début compté (un projet fixe : ce qu'une animation tient) —, puis `evolveFor(view, ids,
-  current, count, ease, profile)` : les images après le Début réutilisées, celles qui dépassent la fin de la frise
-  ajoutées à la fin (`appendFrames`, de la durée de l'image du Début, les cellules des calques animés tenant leur
-  dernière, comme `chainMotion`), un projet fixe animé de `count` images
-  (`makeAnimated(…, { frames: count, layer: false })`), puis `startMotions` du Début à l'image `Début + count − 1`. La fenêtre s'ouvre sur la dernière durée demandée
-  (`lastLength` du store ; 1 s la première fois), au taux de l'image du Début ; l'éditeur saute à la Fin, les calques
-  choisis.
+  Fin la dernière (`startMotions`, sans fenêtre). **Sinon**, la fenêtre « Ajouter des images » (`AddFramesWindow`, la
+  même que pour une courte sélection) demande chaque fois la durée et les images par seconde (10, 15 ou 25 : `ms` 100,
+  70, 40) : `evolveStart(view, current, profile)` — le Début sur l'image courante (un projet fixe : la première), les
+  images qui le suivent —, `evolveRoom(view, start, ms, profile)` — au plus `1 + après + framesThatFit` images au
+  rythme choisi, le Début compté (un projet fixe : ce qu'une animation tient) —, puis `evolveFor(view, ids, current,
+  count, ms, ease, profile)` : les images après le Début réutilisées avec leur durée, celles qui dépassent la fin de la
+  frise ajoutées à la fin (`appendFrames`, de `ms`, les cellules des calques animés tenant leur dernière, comme
+  `chainMotion`), un projet fixe animé de `count` images de `ms` (`makeAnimated(…, { frames: count, layer: false })`),
+  puis `startMotions` du Début à l'image `Début + count − 1`. Côté web, `evolvePlan` / `evolveWords` (`motion/start.ts`)
+  disent les images couvertes, ajoutées, et si les images existantes gardent une autre durée ; la fenêtre garde la
+  durée, l'unité et le rythme écrits la fois d'avant (son état, la fenêtre restant montée ; 1 s à 10 images/s la
+  première fois) ; l'éditeur saute à la Fin, les calques choisis.
 - `addMotionFrames(view, after, count, ms, profile)` : « Ajouter des images », proposé quand une sélection de la frise
-  couvre **moins de 3 images** : 1 s à 10 (défaut), 15 ou 25 images par seconde (`ms` 100, 70, 40), insérées après le
-  Début (les cellules des calques animés liées à celle du Début), la Fin sur la dernière ; refusé au-delà des limites de
-  la frise (la fenêtre dit combien tiennent) ; « Garder ces images » passe outre.
+  couvre **moins de 3 images** : la durée et les images par seconde de la même fenêtre, insérées après le Début (les
+  cellules des calques animés liées à celle du Début), la Fin sur la dernière ; refusé au-delà des limites de la frise
+  (la fenêtre dit combien tiennent) ; « Garder ces images » passe outre.
 - `setPassage(view, id, k, { ease?, spin?, turns?, mode? })` : les options d'un passage (le bandeau, le menu d'un ◆).
 - `moveStep(view, id, k, frame)` : glisser un ◆ ; l'état suit ; borné strictement entre les étapes voisines.
 - `stopMotion(view, id, index)` : « Supprimer l'évolution (garder l'état de cette image) » : le calque prend

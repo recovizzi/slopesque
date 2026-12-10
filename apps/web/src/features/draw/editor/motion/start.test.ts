@@ -3,7 +3,7 @@
 // évoluer » every time (a still project animated, the frames after the « Début » reused, the missing ones added at the
 // end), a selection of fewer than 3 frames asking « Ajouter des images » (added frames, or kept), the ease remembered,
 // a step dragged as one step, the evolution stopped keeping the current frame's state.
-import { framesOf, FULL_PROFILE, makeShape, translateLayers, type DrawDocument } from '@slopesque/draw';
+import { evolveStart, framesOf, FULL_PROFILE, makeShape, translateLayers, type DrawDocument } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
 import { animatedDoc } from '../test/anim';
 import { layerOf, plus, storeOf } from '../test/docs';
@@ -15,6 +15,8 @@ import {
   answerEvolveLength,
   dragStep,
   evolve,
+  evolvePlan,
+  evolveWords,
   framesToAdd,
   goToStep,
   setPassageOf,
@@ -47,7 +49,7 @@ describe('« Faire évoluer »', () => {
     expect(s.history.past.length).toBe(1);
   });
 
-  test('without a strip’s selection, the window « Faire évoluer » asks every time; nothing done before its answer', () => {
+  test('without a strip’s selection, the window asks every time; nothing done before its answer', () => {
     const { store, id, frames } = withBallon(10);
     on(store, frames[3]);
     expect(evolve(store, [id])).toBe(false);
@@ -55,7 +57,6 @@ describe('« Faire évoluer »', () => {
     expect(answerEvolveLength(store, null)).toBe(false);
     expect(store.getState().ask).toBeNull();
     expect(store.getState().history.past).toHaveLength(0);
-    expect(store.getState().lastLength).toBeNull();
   });
 
   test('a still project: the length asked makes it animated, the Début on the first, the Fin on the last', () => {
@@ -64,14 +65,43 @@ describe('« Faire évoluer »', () => {
     const id = still.layers[0].id;
     evolve(store, [id]);
     expect(store.getState().ask).toEqual({ kind: 'evolveLength', layers: [id], from: null });
-    expect(answerEvolveLength(store, { count: 10, length: { value: 1, unit: 's' } })).toBe(true);
+    expect(answerEvolveLength(store, { count: 10, ms: 100 })).toBe(true);
     const view = levelDoc(store.getState());
     expect(framesOf(view)).toHaveLength(10);
     expect(view.layers.some(l => l.kind === 'frames')).toBe(false);
     const keys = layerOf(view, id).motion!.keys;
     expect(keys.map(k => k.frame)).toEqual([framesOf(view)[0].id, framesOf(view)[9].id]);
     expect(frameIndexOf(store.getState())).toBe(9);
-    expect(store.getState().lastLength).toEqual({ value: 1, unit: 's' });
+    expect(framesOf(view).every(f => f.ms === 100)).toBe(true);
+  });
+
+  test('the plan of a length: frames reused keep their delay, those added take the rate’s; said in the window', () => {
+    const { store, frames } = withBallon(10);
+    const view = levelDoc(store.getState());
+    const at = evolveStart(view, frames[3], FULL_PROFILE)!;
+    const fast = evolvePlan(view, at, 10, 40, FULL_PROFILE);
+    expect(fast).toEqual({ wanted: 10, count: 10, added: 3, keeps: true });
+    expect(evolveWords(at, fast)).toBe(
+      'Images 4 → 13 : 3 images ajoutées à la fin de la frise ; les images existantes gardent leur durée',
+    );
+    expect(evolveWords(at, evolvePlan(view, at, 5, 100, FULL_PROFILE))).toBe('Images 4 → 8');
+    expect(evolveWords(at, evolvePlan(view, at, 1, 100, FULL_PROFILE))).toBe('Images 4 → 5'); // 2 at least
+    const still = evolveStart(smallRects(1), null, FULL_PROFILE)!;
+    expect(evolveWords(still, evolvePlan(smallRects(1), still, 25, 40, FULL_PROFILE))).toBe(
+      'Images 1 → 25 : le dessin devient une animation',
+    );
+    const full = animatedDoc(150);
+    const end = evolveStart(full, framesOf(full)[149].id, FULL_PROFILE)!;
+    expect(evolveWords(end, evolvePlan(full, end, 10, 100, FULL_PROFILE))).toBe(
+      'Aucune image de plus ne tient dans la frise',
+    );
+    const near = animatedDoc(147);
+    const last = evolveStart(near, framesOf(near)[140].id, FULL_PROFILE)!;
+    const cut = evolvePlan(near, last, 20, 100, FULL_PROFILE);
+    expect(cut).toMatchObject({ wanted: 20, count: 10, added: 3 });
+    expect(evolveWords(last, cut)).toBe(
+      'Images 141 → 150 : 3 images ajoutées à la fin de la frise ; la frise n’en tient pas plus',
+    );
   });
 
   test('three layers in turn, a length each: the frames after the Début reused, added only past the end', () => {
@@ -81,7 +111,7 @@ describe('« Faire évoluer »', () => {
     const each = (id: string, count: number) => {
       expect(evolve(store, [id])).toBe(false);
       expect(store.getState().ask?.kind).toBe('evolveLength');
-      expect(answerEvolveLength(store, { count, length: { value: count, unit: 'frames' } })).toBe(true);
+      expect(answerEvolveLength(store, { count, ms: 100 })).toBe(true);
       return frameIds(levelDoc(store.getState()));
     };
     expect(each(a, 10)).toHaveLength(10);

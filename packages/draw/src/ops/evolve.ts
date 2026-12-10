@@ -1,10 +1,10 @@
 // « Faire évoluer » on one or several layers (openspec add-draw-motion, design.md § 6.1, spec « Évolution : faire
 // évoluer un calque »; proposal decisions 28 and 29): which layers may evolve together (each as it could alone: not
-// locked, not evolving yet), where an evolution of a chosen length starts — on the current frame, at the delay of
-// its frame (a still project: the profile's initial delay) — and how many frames it may cover; then the evolution
-// itself: the frames after the « Début » reused, the missing ones added at the end of the timeline (as « Enchaîner »
-// adds them; a still project becomes animated with them, without an animated layer), every layer given the same
-// « Début » and « Fin ».
+// locked, not evolving yet), where an evolution of a chosen length and rate starts — on the current frame, its delay
+// suggesting the rate (a still project: the profile's initial delay) — and how many frames it may cover; then the
+// evolution itself: the frames after the « Début » reused with their delays, the missing ones added at the end of the
+// timeline at the rate chosen (as « Enchaîner » adds them; a still project becomes animated with them, without an
+// animated layer), every layer given the same « Début » and « Fin ».
 import { makeAnimated } from '../anim/still.js';
 import { reshape } from '../anim/reshape.js';
 import { frameIndex, framesOf, timelineRefusal } from '../anim/timeline.js';
@@ -29,7 +29,7 @@ export function evolveBlock(
 }
 
 /** Where an evolution of a chosen length starts: the « Début »'s frame index (0 in a still project), the frames
- *  after it, the delay of the frames it adds (its frame's; the profile's initial one in a still project). */
+ *  after it, its frame's delay (the profile's initial one in a still project: what the rate starts from). */
 export interface EvolveStart {
   from: number;
   after: number;
@@ -48,13 +48,19 @@ export function evolveStart(view: DrawDocument, current: Id | null, profile: Edi
   return { from, after: frames.length - 1 - from, ms: frames[from].ms, still: false };
 }
 
-/** The most frames an evolution from `start` may cover, the « Début » counted: those after it and as many as the
- *  timeline still takes (a still project: as many as an animation holds). */
-export function evolveRoom(view: DrawDocument, start: EvolveStart, profile: EditorProfile): number {
+/** The most frames an evolution from `start` may cover, the « Début » counted, those it adds being of `ms`: the
+ *  frames after it and as many as the timeline still takes (a still project: as many as an animation holds). */
+export function evolveRoom(view: DrawDocument, start: EvolveStart, ms: number, profile: EditorProfile): number {
   const anim = profile.animation;
-  if (!anim || !(start.ms > 0)) return 0;
-  if (start.still) return Math.min(anim.frames, Math.floor(anim.ms / start.ms));
-  return 1 + start.after + framesThatFit(view, start.ms, profile);
+  if (!anim || !(ms > 0)) return 0;
+  if (start.still) return Math.min(anim.frames, Math.floor(anim.ms / ms));
+  return 1 + start.after + framesThatFit(view, ms, profile);
+}
+
+/** Every frame of the timeline of `ms` (a still project just animated, at the rate chosen). */
+function withDelays(doc: DrawDocument, ms: number): DrawDocument {
+  const frames = framesOf(doc);
+  return doc.timeline ? { ...doc, timeline: { ...doc.timeline, frames: frames.map(f => ({ ...f, ms })) } } : doc;
 }
 
 /** `count` frames of `ms` added at the end of the timeline, the animated layers' cells holding their last one;
@@ -97,14 +103,15 @@ export function startMotions(
   return { ok: true, doc, end: to };
 }
 
-/** « Faire évoluer » for a length: the layers of `ids` evolve over `count` frames from the current one (see the head
- *  comment); refused beyond the timeline's limits, as `makeAnimated` refuses, and without evolutions in the profile;
+/** « Faire évoluer » for a length: the layers of `ids` evolve over `count` frames from the current one, the frames it
+ *  adds (all of them in a still project) of `ms`, the frames it reuses keeping theirs (see the head comment); refused beyond the timeline's limits, as `makeAnimated` refuses, and without evolutions in the profile;
  *  fewer than 2 frames, or a layer that can't evolve: nothing changes. `end`: the « Fin »'s frame. */
 export function evolveFor(
   view: DrawDocument,
   ids: readonly Id[],
   current: Id | null,
   count: number,
+  ms: number,
   ease: Ease,
   profile: EditorProfile,
 ): OpResult<{ end: Id | null }> {
@@ -113,12 +120,13 @@ export function evolveFor(
   const start = evolveStart(view, current, profile);
   const n = Math.floor(count);
   const none = { ok: true, doc: view, end: null } as const;
-  if (!start || !(n >= 2) || !ids.length || evolveBlock(view, ids) || ids.some(id => !layerById(view, id))) return none;
+  if (!start || !(n >= 2) || !(ms > 0) || !ids.length || evolveBlock(view, ids) || ids.some(id => !layerById(view, id)))
+    return none;
   const r = start.still
     ? makeAnimated(view, profile, { frames: n, layer: false })
-    : appendFrames(view, n - 1 - start.after, start.ms, profile);
+    : appendFrames(view, n - 1 - start.after, Math.round(ms), profile);
   if (!r.ok) return r;
-  const doc = r.doc;
+  const doc = start.still ? withDelays(r.doc, Math.round(ms)) : r.doc;
   const over = start.still && timelineRefusal(framesOf(doc), anim);
   if (over) return { ok: false, refusal: over };
   const frames = framesOf(doc);

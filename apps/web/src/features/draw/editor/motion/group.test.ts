@@ -17,7 +17,7 @@ function group() {
   const ids = still.layers.slice(0, 2).map(l => l.id);
   store.getState().select(ids);
   evolve(store, ids);
-  answerEvolveLength(store, { count: 10, length: { value: 1, unit: 's' } });
+  answerEvolveLength(store, { count: 10, ms: 100 });
   return { store, ids, other: still.layers[2].id };
 }
 

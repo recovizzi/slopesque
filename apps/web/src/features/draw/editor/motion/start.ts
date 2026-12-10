@@ -1,14 +1,15 @@
 // The evolution's actions on the store (openspec add-draw-motion, design.md § 6.1, § 11; spec « Évolution : faire
 // évoluer un calque », « le bandeau et les étapes »), each one step of the history built on the level's view: « Faire
 // évoluer » on one layer or several — on the strip's selection of several frames, from its first to its last (fewer
-// than 3 frames: the window « Ajouter des images » asked first, the store's `ask` of kind `evolve`); otherwise the
-// window « Faire évoluer » asks its length every time (`evolveLength`), from the current frame, the frames after it
-// reused and the missing ones added at the end (a still project animated by it) —, then the editor on the « Fin », the
-// layers chosen; a passage's options (the ease remembered for the next evolution), a step dragged, the evolution
-// stopped keeping the current frame's state, the playhead to a step.
+// than 3 frames: the window « Ajouter des images » asked first, the store's `ask` of kind `evolve`); otherwise the same
+// window asks the length and the rate every time (`evolveLength`), from the current frame, the frames after it reused
+// with their delays and the missing ones added at the end at that rate (a still project animated by it) —, then the
+// editor on the « Fin », the layers chosen; a passage's options (the ease remembered for the next evolution), a step
+// dragged, the evolution stopped keeping the current frame's state, the playhead to a step.
 import {
   addMotionFrames,
   evolveFor,
+  evolveRoom,
   framesThatFit,
   frameIndex,
   framesOf,
@@ -21,7 +22,7 @@ import {
   type DrawDocument,
   type EditorProfile,
   type Id,
-  type LengthUnit,
+  type EvolveStart,
   type OpResult,
   type PassagePatch,
 } from '@slopesque/draw';
@@ -63,19 +64,41 @@ export function evolve(store: EditorStore, ids: readonly Id[]): boolean {
   return false;
 }
 
-/** The answer of the window « Faire évoluer »: the evolution over `count` frames from its « Début », the length as
- *  written remembered for the next window (null: cancelled); true when the evolution was made. */
-export function answerEvolveLength(
-  store: EditorStore,
-  answer: { count: number; length: { value: number; unit: LengthUnit } } | null,
-): boolean {
+/** The answer of the window « Ajouter des images » asked without a strip's selection: the evolution over `count`
+ *  frames from its « Début », the frames it adds of `ms` (null: closed); true when the evolution was made. */
+export function answerEvolveLength(store: EditorStore, answer: { count: number; ms: number } | null): boolean {
   const s = store.getState();
   const ask = s.ask?.kind === 'evolveLength' ? s.ask : null;
   if (ask) s.set({ ask: null });
   if (!ask || !answer) return false;
-  s.set({ lastLength: answer.length });
-  const r = evolveFor(levelDoc(s), ask.layers, ask.from, answer.count, s.lastEase, s.profile);
+  const r = evolveFor(levelDoc(s), ask.layers, ask.from, answer.count, answer.ms, s.lastEase, s.profile);
   return started(store, ask.layers, r);
+}
+
+/** What an evolution covering `covers` frames from `start` does, its added frames of `ms`: the frames it covers
+ *  (`wanted`, 2 at least; `count`, as many as the timeline takes), those added at the end of the strip, and whether
+ *  frames it reuses keep a delay other than `ms`. */
+export function evolvePlan(view: DrawDocument, start: EvolveStart, covers: number, ms: number, profile: EditorProfile) {
+  const wanted = Math.max(2, Math.round(covers));
+  const count = Math.min(wanted, evolveRoom(view, start, ms, profile));
+  const added = start.still ? count : Math.max(0, count - 1 - start.after);
+  const reused = start.still ? [] : framesOf(view).slice(start.from, start.from + count);
+  return { wanted, count, added, keeps: reused.some(f => f.ms !== Math.round(ms)) };
+}
+
+/** The window's line for a plan: « Images 4 → 13 : 3 images ajoutées à la fin de la frise ; les images existantes
+ *  gardent leur durée », « Images 1 → 10 : le dessin devient une animation », or that nothing more fits. */
+export function evolveWords(start: EvolveStart, plan: ReturnType<typeof evolvePlan>): string {
+  if (plan.count < 2) return 'Aucune image de plus ne tient dans la frise';
+  const n = plan.added;
+  const parts = [
+    start.still ? 'le dessin devient une animation' : '',
+    n && !start.still ? `${n} ${n > 1 ? 'images ajoutées' : 'image ajoutée'} à la fin de la frise` : '',
+    plan.keeps ? 'les images existantes gardent leur durée' : '',
+    plan.count < plan.wanted ? 'la frise n’en tient pas plus' : '',
+  ].filter(Boolean);
+  const span = `Images ${start.from + 1} → ${start.from + plan.count}`;
+  return parts.length ? `${span} : ${parts.join(' ; ')}` : span;
 }
 
 /** « Ajouter des images »'s frames: an evolution covering `covers` frames of `ms`, the « Début » counted (1 s at 10

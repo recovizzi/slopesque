@@ -65,7 +65,6 @@ export function createEditorStore(init: EditorInit): EditorStore {
     frameKeys: first ? { a: first, b: first } : null,
     scope: 'selection',
     lastEase: 'smooth',
-    lastLength: null,
     rest: 'dim',
     reapply: null,
     flash: null,
