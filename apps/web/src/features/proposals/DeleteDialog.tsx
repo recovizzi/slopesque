@@ -6,7 +6,7 @@ import { useServerNow } from '../../app/clock';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { ConfirmDialog } from '../../design';
-import { minutesLeft, WORDS } from './model';
+import { editMinutesLeft, WORDS } from './model';
 
 /** What the question says of the proposition. */
 export interface Doomed {
@@ -39,7 +39,7 @@ export function DeleteDialog({ doomed, onCancel, onDeleted }: Props) {
     st.toast(WORDS.deleted, 'ok');
     onDeleted();
   }
-  const left = minutesLeft(doomed.at, now);
+  const left = editMinutesLeft(doomed.at, now);
   return (
     <ConfirmDialog
       title="Supprimer ta proposition ?"
