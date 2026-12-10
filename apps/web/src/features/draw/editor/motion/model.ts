@@ -52,11 +52,59 @@ export const TEXT_ORDER: readonly TextMode[] = ['auto', 'count', 'type', 'fade',
 
 /** The ghost of the other step: this see-through (the onion skin's). */
 export const GHOST_OPACITY = 0.3;
-/** The banner shows every step up to this many; beyond, « ‹ Étape 2/5 › ». */
+/** The banner names the step the playhead is on by its rank (« 2 ») up to this many steps; beyond, « Étape 2/5 ». */
 export const STEPS_SHOWN = 4;
 
 /** A step's word: « Début », « Fin », or its rank between them. */
 export const stepWord = (k: number, n: number) => (k === 0 ? 'Début' : k === n - 1 ? 'Fin' : `${k + 1}`);
+
+/** A button of the banner's way through the steps (decision 36): the step it takes the playhead to; its words (full,
+ *  and `short`: compact) and its tooltip; an end (« ◆ Début », « Fin ◆ »: pressed when the playhead is there) or a
+ *  neighbour (« ‹ Précédent », « Suivant › »: a long press, or Maj, goes to the end). */
+export interface StepNavButton {
+  to: number;
+  word: string;
+  short: string;
+  tip: string | null;
+  end: boolean;
+  pressed: boolean;
+}
+
+/** The banner's way through more than two steps: the button before, the name of where the playhead is (null: none),
+ *  the button after. */
+export interface StepNav {
+  before: StepNavButton;
+  name: string | null;
+  after: StepNavButton;
+}
+
+const START: Omit<StepNavButton, 'pressed'> = { to: 0, word: '◆ Début', short: '◆ Début', tip: null, end: true };
+const BACK = { word: '‹ Précédent', short: '‹', tip: 'Étape d’avant — appui long ou Maj : le Début', end: false };
+const NEXT = { word: 'Suivant ›', short: '›', tip: 'Étape d’après — appui long ou Maj : la Fin', end: false };
+
+/** Where the playhead is among `n` steps (on step `step`; -1: between steps k and k + 1), in words: the step's rank
+ *  (« 2 ») when there are up to four, on a step between the ends (the pressed end names itself; between two steps
+ *  nothing); « Étape 2/5 » beyond four, « Étapes 2–3/5 » between two. */
+function stepName(n: number, step: number, k: number): string | null {
+  if (n > STEPS_SHOWN) return step >= 0 ? `Étape ${step + 1}/${n}` : `Étapes ${k + 1}–${k + 2}/${n}`;
+  return step > 0 && step < n - 1 ? `${step + 1}` : null;
+}
+
+/** The banner's two buttons around the step's name (decision 36), the one place of their words: on the left
+ *  « ◆ Début » when the step before is the « Début » (pressed on it), else « ‹ Précédent » to the step before; on the
+ *  right « Fin ◆ » or « Suivant › » the same. Between two steps, they go to those two, nothing pressed. */
+export function stepNav(n: number, step: number, k: number): StepNav {
+  const last = n - 1;
+  const [prev, next] = step >= 0 ? [step - 1, step + 1] : [k, k + 1];
+  return {
+    before: prev <= 0 ? { ...START, pressed: step === 0 } : { ...BACK, to: prev, pressed: false },
+    name: stepName(n, step, k),
+    after:
+      next >= last
+        ? { to: last, word: 'Fin ◆', short: 'Fin ◆', tip: null, end: true, pressed: step === last }
+        : { ...NEXT, to: next, pressed: false },
+  };
+}
 
 interface StepButton {
   k: number;

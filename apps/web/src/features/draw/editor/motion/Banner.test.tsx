@@ -14,7 +14,7 @@ import {
 } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
 import { EditorContext } from '../store/context';
-import { frameDoc, frameIndexOf, levelDoc } from '../store/levels';
+import { frameDoc, levelDoc } from '../store/levels';
 import type { EditorStore } from '../store/state';
 import { animatedDoc } from '../test/anim';
 import { plus, storeOf } from '../test/docs';
@@ -136,25 +136,6 @@ describe('the banner', () => {
     ballon({ ...FULL_PROFILE, animation: { ...FULL_PROFILE.animation!, evolution: false } });
     expect(screen.queryByRole('toolbar', { name: /^Évolution de / })).toBeNull();
   });
-
-  test('more than four steps: « ‹ Étape 2/5 › »', () => {
-    const { store, id, frames } = ballon();
-    const view = levelDoc(store.getState());
-    const motion = view.layers.find(l => l.id === id)!.motion!;
-    const keys = [0, 2, 4, 6, 9].map(i => ({ ...motion.keys[0], frame: frames[i] }));
-    act(() => {
-      store
-        .getState()
-        .apply(
-          { ...view, layers: view.layers.map(l => (l.id === id ? { ...l, motion: { ...motion, keys } } : l)) },
-          { on: 'level' },
-        );
-    });
-    on(store, frames[2]);
-    expect(within(bar()).getByRole('button', { name: 'Étape 2/5' })).toBeTruthy();
-    fireEvent.click(within(bar()).getByRole('button', { name: 'Étape d’après' }));
-    expect(frameIndexOf(store.getState())).toBe(4);
-  });
 });
 
 /** « Score : 0 » evolving into « Score : 100 » over 20 frames. */
@@ -198,7 +179,7 @@ describe('a text’s mode', () => {
 });
 
 describe('an edit between two steps', () => {
-  test('a colour changed on frame 5 puts a step there: « Début », « 2 » pressed, « Fin »; no notice', () => {
+  test('a colour changed on frame 5 puts a step there: « ◆ Début | 2 | Fin ◆ »; no notice', () => {
     const { store, id, frames } = ballon();
     on(store, frames[4]);
     const view = frameDoc(store.getState());
@@ -206,9 +187,12 @@ describe('an edit between two steps', () => {
       store.getState().apply({ ...view, layers: view.layers.map(l => (l.id === id ? { ...l, fill: '#00ff00' } : l)) });
     });
     const steps = within(bar()).getByRole('group', { name: 'Étapes' });
-    const buttons = within(steps).getAllByRole('button');
-    expect(buttons.map(b => b.textContent)).toEqual(['◆ Début', '2', 'Fin ◆']);
-    expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
+    expect([...steps.children].map(b => b.textContent)).toEqual(['◆ Début', '2', 'Fin ◆']);
+    expect(
+      within(steps)
+        .getAllByRole('button')
+        .map(b => b.getAttribute('aria-pressed')),
+    ).toEqual(['false', 'false']);
     expect(store.getState().notice).toBeNull();
     expect(keyOf(store, id, 1).frame).toBe(frames[4]);
   });

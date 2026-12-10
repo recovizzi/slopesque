@@ -552,11 +552,16 @@ wholeMotion: boolean;                          // « Déplacer toute l'évolutio
   image », « Une évolution garde 2 étapes — Retirer l'évolution », « Calque verrouillé » ; le menu du ◆ les propose
   aussi, le ✕ du bandeau fait « Retirer l'évolution »).
 - **L'évolution** (`editor/motion/`) : quand le calque choisi évolue, un **bandeau** de verre au-dessus de la planche,
-  « ◆ Début | Fin ◆ · Douce ▾ · ✕ » (plus d'étapes : « Début », « 2 », « 3 »…, « Fin » ; au-delà de quatre,
-  « ‹ Étape 2/5 › ») : Début et Fin amènent la tête de lecture sur l'étape et sont enfoncés quand on y est ; « ▾ »
-  ouvre les options du **passage où l'on est** (sur une étape : celui qui en part, sur la dernière : celui qui y
-  arrive) : l'**amorti** (six, chacun sa petite courbe dessinée, `EaseCurve`), « **Sens** : horaire | antihoraire »,
-  « **Tours** », et pour un texte « **Texte** : Automatique (Compteur) ▾ » ; le ✕ retire l'évolution en gardant l'état
+  « ◆ Début | Fin ◆ · Douce ▾ · ✕ » : Début et Fin amènent la tête de lecture sur l'étape et sont enfoncés quand on y
+  est. Plus de deux étapes (décision 36) : deux boutons autour du nom de l'étape où l'on est (« 2 » ; jusqu'à quatre
+  étapes, aucun nom sur le Début ou la Fin — le bouton du bout, enfoncé, la dit — ni entre deux ; au-delà, « Étape
+  2/5 », entre deux « Étapes 2–3/5 » ; entre deux étapes, rien d'enfoncé) — à gauche « ◆ Début » quand
+  l'étape d'avant est le Début (enfoncé sur lui), sinon « ‹ Précédent » ; à droite « Fin ◆ » ou « Suivant › » ; un
+  appui de plus de 2 s (`useLongPress` de `design/`) ou Maj + Entrée / Maj + Espace va au bout ; le libellé vient d'une
+  fonction pure (`motion/model.ts`, `stepNav`). « ▾ » ouvre l'**amorti de toute l'évolution** (six, chacun sa petite
+  courbe dessinée, `EaseCurve`), puis les options du **passage où l'on est** (sur une étape : celui qui en part, sur
+  la dernière : celui qui y arrive) : « **Sens** : horaire | antihoraire », « **Tours** », et pour un texte
+  « **Texte** : Automatique (Compteur) ▾ » ; le ✕ retire l'évolution en gardant l'état
   de l'image (infobulle). À 360 px et dans un panneau bas, le bandeau se centre et l'amorti n'y montre que sa courbe. Sur
   une étape : un liseré d'accent, l'**autre étape en fantôme** à 30 % (la pelure réutilisée), la **trajectoire** du
   centre (un point par image : l'espacement montre l'amorti) et l'**arc de rotation** (§ 5.1) — par `Preview.motion`,

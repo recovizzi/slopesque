@@ -144,8 +144,8 @@ plus ») et sur un calque verrouillé.
 #### Scenario: Le ballon repart
 - **WHEN** le ballon traverse des images 1 à 10 d'une frise de 10 images, et Léa clique « Enchaîner », choisit 10 images
   et, sur la nouvelle Fin, fait monter le ballon
-- **THEN** la frise a 20 images ; le ballon traverse jusqu'à l'image 10, puis monte jusqu'à l'image 20, sans saut ; le
-  bandeau montre « Début », « 2 », « Fin »
+- **THEN** la frise a 20 images ; le ballon traverse jusqu'à l'image 10, puis monte jusqu'à l'image 20, sans saut ; sur
+  la nouvelle Fin, le bandeau montre « ‹ Précédent », « Fin ◆ » (Précédent amène à l'étape 2, l'image 10)
 
 #### Scenario: Des images déjà là
 - **WHEN** l'évolution va de l'image 1 à l'image 10 d'une frise de 24 images et Léa enchaîne 6 images

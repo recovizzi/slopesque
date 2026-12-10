@@ -45,6 +45,9 @@
   gap: var(--space-1);
   font-variant-numeric: tabular-nums;
 }
+.draw-banner-step {
+  padding-inline: var(--space-1);
+}
 .draw-banner-note {
   display: inline-flex;
   align-items: center;

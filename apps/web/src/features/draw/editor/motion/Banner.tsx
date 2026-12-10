@@ -1,17 +1,20 @@
 // The evolution's banner (spec « Évolution : le bandeau et les étapes »; design.md § 11): above the board when the
-// chosen layer evolves, a glass bar « ◆ Début | Fin ◆ · Douce ▾ · ✕ » — the steps (more than two: « Début », « 2 »,
-// « 3 »…, « Fin »; beyond four: « ‹ Étape 2/5 › »), each taking the playhead there and pressed when it is there; the
-// passage's options (PassageMenu), a text's mode (TextModeMenu), the note « Formes trop différentes : fondu »,
+// chosen layer evolves, a glass bar « ◆ Début | Fin ◆ · Douce ▾ · ✕ » — the steps, each taking the playhead there and
+// pressed when it is there; more than two: two buttons around the step's name (`stepNav`: « ◆ Début » or
+// « ‹ Précédent », « 2 » or « Étape 2/5 », « Suivant › » or « Fin ◆ »; held 2 s or with Maj, Précédent and Suivant go to
+// the end) —; the evolution's ease and the passage's options (PassageMenu), a text's mode (TextModeMenu), the note
+// « Formes trop différentes : fondu »,
 // « Enchaîner » (a new passage after the « Fin »: motion/chain.ts, greyed at 8 steps or locked), and ✕
 // (the evolution gone, the current frame's state kept; Annuler brings it back). Centred over the free area, its
 // content's width on one row; compact in a narrow or low panel, or when its words do not fit on one row (oneRow.ts: the
 // ease by its curve only, the note in a tip). Hidden while playing, and by a profile without evolutions.
+import type { Id } from '@slopesque/draw';
 import { useRef } from 'react';
-import { Button, Glass, Icon, IconButton, Segmented } from '../../../../design';
+import { Button, Glass, Icon, IconButton, Segmented, useLongPress } from '../../../../design';
 import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
 import { frameIndexOf } from '../store/levels';
 import { askChain, chainReason } from './chain';
-import { evolutionOf, STEPS_SHOWN, textWords, type EvolutionModel } from './model';
+import { evolutionOf, stepNav, textWords, type EvolutionModel, type StepNavButton } from './model';
 import { useTooWide } from './oneRow';
 import { PassageMenu } from './PassageMenu';
 import { goToStep, stopEvolution } from './start';
@@ -25,11 +28,33 @@ function stepText(word: string, k: number, n: number) {
   return k === 0 ? `${DIAMOND} ${word}` : k === n - 1 ? `${word} ${DIAMOND}` : word;
 }
 
-function Steps({ evo }: { evo: EvolutionModel }) {
+/** « ◆ Début », « ‹ Précédent », « Suivant › », « Fin ◆ »: a click to its step, a long press (or Maj) to `edge`. */
+function StepButton({ b, edge, layer, compact }: { b: StepNavButton; edge: number; layer: Id; compact: boolean }) {
+  const store = useEditorStore();
+  const press = useLongPress(
+    () => goToStep(store, layer, b.to),
+    () => goToStep(store, layer, edge),
+  );
+  return (
+    <Button
+      size="xs"
+      tone="glass"
+      variant="ghost"
+      pressed={b.end ? b.pressed : undefined}
+      aria-label={compact && b.short !== b.word ? b.word : undefined}
+      data-tip={b.tip ?? undefined}
+      {...press}
+    >
+      {compact ? b.short : b.word}
+    </Button>
+  );
+}
+
+function Steps({ evo, compact }: { evo: EvolutionModel; compact: boolean }) {
   const store = useEditorStore();
   const n = evo.steps.length;
   const go = (k: number) => goToStep(store, evo.layer.id, k);
-  if (n <= STEPS_SHOWN)
+  if (n <= 2)
     return (
       <Segmented
         tone="glass"
@@ -40,23 +65,13 @@ function Steps({ evo }: { evo: EvolutionModel }) {
         options={evo.steps.map(s => ({ value: String(s.k), label: stepText(s.word, s.k, n), title: s.word }))}
       />
     );
-  // beyond four steps: the one before, the one shown (or the passage between two), the one after
-  const here = evo.step >= 0 ? evo.step : evo.k;
-  const before = evo.step >= 0 ? evo.step - 1 : evo.k;
-  const after = evo.step >= 0 ? evo.step + 1 : evo.k + 1;
+  const nav = stepNav(n, evo.step, evo.k);
+  const layer = evo.layer.id;
   return (
     <span className="draw-banner-steps" role="group" aria-label="Étapes">
-      <IconButton icon="chevronLeft" size="sm" label="Étape d’avant" disabled={before < 0} onClick={() => go(before)} />
-      <Button size="xs" tone="glass" variant="ghost" pressed={evo.step >= 0} onClick={() => go(here)}>
-        {evo.step >= 0 ? `Étape ${evo.step + 1}/${n}` : `Étapes ${evo.k + 1}–${evo.k + 2}/${n}`}
-      </Button>
-      <IconButton
-        icon="chevronRight"
-        size="sm"
-        label="Étape d’après"
-        disabled={after > n - 1}
-        onClick={() => go(after)}
-      />
+      <StepButton b={nav.before} edge={0} layer={layer} compact={compact} />
+      {nav.name && <span className="draw-banner-step">{nav.name}</span>}
+      <StepButton b={nav.after} edge={n - 1} layer={layer} compact={compact} />
     </span>
   );
 }
@@ -108,7 +123,9 @@ export function Banner({ compact }: { compact: boolean }) {
 
 /** What makes the full row wider or narrower: measured again when it changes. */
 function contentKey(evo: EvolutionModel) {
-  return [evo.layer.id, evo.steps.length, evo.step, evo.ease, evo.text && textWords(evo.text), evo.faded].join('|');
+  return [evo.layer.id, evo.steps.length, evo.step, evo.k, evo.ease, evo.text && textWords(evo.text), evo.faded].join(
+    '|',
+  );
 }
 
 function BannerRow({ evo, compact }: { evo: EvolutionModel; compact: boolean }) {
@@ -128,7 +145,7 @@ function BannerRow({ evo, compact }: { evo: EvolutionModel; compact: boolean }) 
         data-full={!tight}
         data-key={key}
       >
-        <Steps evo={evo} />
+        <Steps evo={evo} compact={tight} />
         <PassageMenu layer={evo.layer.id} k={evo.k} passage={evo.key} ease={evo.ease} compact={tight} />
         {evo.text && <TextModeMenu layer={evo.layer.id} k={evo.k} text={evo.text} compact={tight} />}
         {evo.faded && (
