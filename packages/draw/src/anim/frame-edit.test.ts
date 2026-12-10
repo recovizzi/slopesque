@@ -22,7 +22,7 @@ function edit(
   turned: number | null = null,
 ) {
   const fv = frameView(view, index);
-  return settleFrameEdit(view, fv, op(fv), { index, scope, turned });
+  return settleFrameEdit(view, op(fv), { index, scope, turned });
 }
 function settled(
   view: DrawDocument,
@@ -68,6 +68,26 @@ describe('the frame view', () => {
     expect(settled(doc, 7, v => v)).toBe(doc);
     const renamed = settled(doc, 7, v => renameLayer(v, v.layers[0].id, 'Fond'));
     expect(renamed.layers[1]).toBe(doc.layers[1]);
+  });
+
+  it('on the « Début » the view is the level itself, and a move there still goes to the Début: every frame from it', () => {
+    const { doc } = balloon();
+    expect(frameView(doc, 0)).toBe(doc);
+    const y = top(doc).t.y;
+    const next = settled(doc, 0, v => setTransform(v, id(v), { y: y + 60 }));
+    expect(keys(next).map(k => k.pose.t.y)).toEqual([y + 60, y]);
+    expect(keys(next).map(k => k.pose.t.x)).toEqual([100, 700]);
+    expect(top(next).t.y).toBe(y + 60);
+    expect(shown(next, 10).t.y).toBeGreaterThan(y);
+    expect(shown(next, 10).t.y).toBeLessThan(y + 60);
+    expect(reflectsStart(top(next))).toBe(true);
+  });
+
+  it('a level where nothing evolves takes the result as it is', () => {
+    const { doc } = level(10, d => redRect(d));
+    const moved = setTransform(doc, id(doc), { y: 0 });
+    const r = settleFrameEdit(doc, moved, { index: 3, scope: 'frame', turned: null });
+    expect(r.ok && r.doc).toBe(moved);
   });
 });
 

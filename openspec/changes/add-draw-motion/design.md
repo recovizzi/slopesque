@@ -363,7 +363,12 @@ Machine à écrire, Fondu, **Brouillage**.
 L'éditeur montre et modifie une **vue de l'image** : `frameView(view, index)` = la vue du niveau où chaque calque qui
 évolue est **matérialisé** à cette image (ses champs évolutifs = `layerAt`, son `motion` gardé, même objet). Les outils
 travaillent dessus comme aujourd'hui (le calque qu'ils voient est celui que Fabric montre) ; le résultat repasse par
-`settleFrameEdit(view, frameView, result, ctx)` (pur, testé) avant d'entrer dans le document :
+`settleFrameEdit(view, result, ctx)` (pur, testé) avant d'entrer dans le document, à **toute** image d'un niveau où
+un calque évolue. Le modèle y retrouve lui-même la vue de l'image (`frameView(view, ctx.index)`, même mesure) :
+l'identité de cette vue est un mémo — sur le Début et avant lui, le calque est lui-même, et la vue peut être le niveau
+lui-même —, jamais le signe que rien n'évolue ; un appelant ne compare donc jamais la vue de l'image au niveau pour
+décider de régler ou non (le Début est une étape : une modification y va à cette étape ; avant lui, elle pose un
+nouveau Début, décision 31). Un niveau où rien n'évolue prend le résultat tel quel :
 
 - un calque matérialisé **inchangé** redevient le calque du document ;
 - un calque dont le **`motion` a changé** (une opération du mouvement, un remodelage de la frise) est pris tel quel,

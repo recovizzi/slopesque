@@ -23,7 +23,7 @@ import {
 } from '@slopesque/draw';
 import { scopeFrames } from '../anim/scope';
 import { currentMeasure } from '../fonts/measure';
-import { frameDoc, frameEditOf, rootDoc, type LevelState } from './levels';
+import { frameEditOf, rootDoc, type LevelState } from './levels';
 import type { EditorState } from './state';
 
 /** The view an operation was built on (store/levels.ts). */
@@ -52,16 +52,14 @@ export function funnel(s: FunnelState, next: DrawDocument | OpResult, o: FunnelO
   return { ok: true, doc: pruneAssets(grown(made.doc, s.profile)) };
 }
 
-/** The result written at the open level: a frame view's edit settled first. */
+/** The result written at the open level: a frame view's edit settled first (on every frame, a « Début » too). */
 function intoLevel(s: FunnelState, root: DrawDocument, result: DrawDocument, o: FunnelOptions): OpResult {
-  const frame = o.on === 'level' ? null : frameDoc(s);
   const edit = frameEditOf(s, o.turned ?? null);
   return withinLevel(
     root,
     s.level,
     view => {
-      const settled =
-        !frame || frame === view ? result : settleFrameEdit(view, frame, result, edit, { measure: currentMeasure() });
+      const settled = o.on === 'level' ? result : settleFrameEdit(view, result, edit, { measure: currentMeasure() });
       if (!o.onScope || ('ok' in settled && !settled.ok)) return settled;
       const doc = 'ok' in settled ? settled.doc : settled;
       return { ok: true, doc: onScope(view, doc, s) };

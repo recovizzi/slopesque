@@ -1,7 +1,9 @@
 // Editing a frame of an evolution (openspec add-draw-motion, design.md § 5.2, § 6.2): no operation rewritten. The
 // editor shows and edits a FRAME VIEW — the level where each evolving layer is MATERIALISED on that frame (its evolving
 // fields its state there, `layerAt`; its `motion` the same object) —, its tools work on it as they always did, and
-// their result goes through `settleFrameEdit` before it enters the document:
+// their result goes through `settleFrameEdit` before it enters the document. It takes the level, the frame and the
+// result, and finds the frame view again itself: the view's identity is a memo (on a « Début », and on every frame
+// before it, the layer is itself, and the view may be the level itself), never a sign that nothing evolves there:
 // - a materialised layer left as it was is the document's layer again;
 // - a layer whose `motion` changed (an operation of the evolution, the strip reshaping it) is taken as it is, its
 //   reflection of the « Début » made again;
@@ -36,10 +38,14 @@ export interface FrameEdit {
 
 const views = byMeasure<DrawDocument, Map<number, DrawDocument>>();
 
+/** Does a layer of the level evolve (an animated level, an evolution on one of its layers)? */
+const evolves = (view: DrawDocument) => !!view.timeline && view.layers.some(l => l.motion);
+
 /** The level seen on frame `index`: each evolving layer at its state there (memoised: the same measure, level and
- *  frame, the same view; no evolving layer, or a still level: the level itself). */
+ *  frame, the same view; no evolving layer, a still level, or every evolving layer on or before its « Début » there:
+ *  the level itself — an identity that says nothing of whether an edit there must be settled). */
 export function frameView(view: DrawDocument, index: number | null, o: MotionOptions = {}): DrawDocument {
-  if (index === null || !view.timeline || !view.layers.some(l => l.motion)) return view;
+  if (index === null || !evolves(view)) return view;
   const byIndex = views(measureOf(o), view, () => new Map());
   let v = byIndex.get(index);
   if (!v) {
@@ -197,16 +203,18 @@ function settleLayer(
   return spanOverSteps(view, withMotion(base, turnStep({ keys: next }, step, turn)));
 }
 
-/** The result of an operation made on the frame view `frame` (`frameView(view, ctx.index)`) settled into the level
- *  `view` (see the head comment); refused (`steps`) when a step would be put on an evolution that has 8 already
- *  (several layers: one refusal refuses the whole edit). */
+/** The result of an operation made on the frame view of `ctx.index` (`frameView(view, ctx.index, o)`, found again
+ *  here, the same measure given) settled into the level `view` (see the head comment): a level where nothing evolves
+ *  takes it as it is; refused (`steps`) when a step would be put on an evolution that has 8 already (several layers:
+ *  one refusal refuses the whole edit). */
 export function settleFrameEdit(
   view: DrawDocument,
-  frame: DrawDocument,
   result: DrawDocument,
   ctx: FrameEdit,
   o: MotionOptions = {},
 ): OpResult {
+  if (!evolves(view)) return { ok: true, doc: result };
+  const frame = frameView(view, ctx.index, o);
   if (result === frame) return { ok: true, doc: view };
   const docs = new Map(view.layers.map(l => [l.id, l]));
   const shown = new Map(frame.layers.map(l => [l.id, l]));

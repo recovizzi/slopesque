@@ -14,7 +14,7 @@ import { reflectsStart } from './pose.js';
 
 function edit(view: DrawDocument, index: number, op: (v: DrawDocument) => DrawDocument, turned: number | null = null) {
   const fv = frameView(view, index);
-  return settleFrameEdit(view, fv, op(fv), { index, scope: 'frame' as StripScope, turned });
+  return settleFrameEdit(view, op(fv), { index, scope: 'frame' as StripScope, turned });
 }
 function settled(
   view: DrawDocument,
