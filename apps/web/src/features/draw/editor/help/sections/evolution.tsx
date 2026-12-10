@@ -33,10 +33,11 @@ export const EVOLUTION_HELP: HelpSection = {
         « Fin ◆ » quand c’est le bout) ; entre eux, le nom de l’étape (« 2 », « Étape 2/5 ») quand le bandeau a la place
         de le montrer sur une ligne ; un <b>appui long</b> (2 secondes) ou <b>Maj + Entrée</b> va directement au Début
         ou à la Fin. Sur une étape, le dessin montre la trajectoire, l’autre étape en transparence et le bord du dessin.
-        Les <b>◆</b> sont aussi sur la barre de plage du calque : on les glisse vers une autre image, un clic sur celle
-        de l’image courante ouvre ses options. <b>Enchaîner</b> ajoute un passage après la Fin : on choisit sa longueur
-        en images (celle du passage d’avant au départ) ou en secondes, à la fréquence de l’évolution, rappelée, la frise
-        s’allonge s’il le faut, la Fin devient « 2 » et la nouvelle Fin part du même état.
+        Les <b>◆</b> sont aussi sur la barre de plage du calque : on les glisse vers une autre image (le Début ou la Fin
+        glissé plus loin allonge la plage du calque), un clic sur celle de l’image courante ouvre ses options.{' '}
+        <b>Enchaîner</b> ajoute un passage après la Fin : on choisit sa longueur en images (celle du passage d’avant au
+        départ) ou en secondes, à la fréquence de l’évolution, rappelée, la frise s’allonge s’il le faut, la Fin devient
+        « 2 » et la nouvelle Fin part du même état.
       </p>
       <p>
         Le « ⋯ » d’un calque qui évolue (et le menu d’un ◆) a, dans <b>Animation</b>, <b>Déplacer toute l’évolution</b>{' '}
