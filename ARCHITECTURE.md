@@ -563,8 +563,8 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
 - **Les lignes du chat** : la liste (`features/chat/messages/`) et ses règles (`features/chat/model.ts`) n'importent
   aucune autre fonctionnalité que les fenêtres du champ (`features/pickers/`) ; une sorte de ligne passe par le registre
   `messages/lines.ts` (le contrôle 17 de `check-source.mjs`, `scripts/chat-boundaries.mjs`). Le chat garde le
-  `<li class="msg" data-msg>` de chaque ligne (`Line.tsx`, `Message.tsx`) ; une carte se règle par sa propre classe
-  (sa marge : `--chat-line-margin`, que lit `.msg`).
+  `<li class="msg" data-msg>` de chaque ligne, un seul composant (`Line.tsx`, qu'habille aussi `Message.tsx`) ; une carte se
+  règle par sa propre classe (sa marge : `--chat-line-margin`, que lit `.msg`).
 - **Les surfaces des fonctionnalités** : une fonctionnalité n'importe une autre que par ses fichiers de premier niveau
   (`features/<f>/open.ts`, `api.ts`, `store.ts`…), jamais un fichier d'un sous-dossier (le contrôle 18 de
   `check-source.mjs`, `scripts/feature-imports.mjs`) ; ce que gardent déjà les contrôles 11 à 13 et 15 (le Dessin, le
