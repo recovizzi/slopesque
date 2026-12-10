@@ -1,5 +1,5 @@
 // One row of the layers panel (spec « Calques »): the handle that reorders it (drag, or ↑ / ↓ on it), its thumbnail
-// with its kind's icon, its name and detail — a click chooses the layer, Maj or Ctrl + click adds it, a double click
+// with its kind's icon, its name and detail — a click chooses the layer, Ctrl + click adds it, Maj + click chooses the range, a double click
 // (or F2, or « Renommer ») makes the name a field: Entrée keeps it, Échap leaves it; a composition's opens it —, its
 // eye, its lock, its « ⋯ » (a right click opens it too). In an animated project, the bar of its span under its name
 // (anim/SpanBar.tsx).
@@ -47,7 +47,8 @@ export function LayerRow({ layer, handle }: { layer: Layer; handle: { 'data-sort
 
   const choose = (e: MouseEvent) => {
     const s = store.getState();
-    s.select(chooseLayer(s.selection, layer.id, e.shiftKey || e.ctrlKey || e.metaKey));
+    const order = doc.layers.map(l => l.id).reverse(); // as shown: the top first
+    s.select(chooseLayer(s.selection, layer.id, { add: e.ctrlKey || e.metaKey, range: e.shiftKey }, order));
     s.set({ layerMenu: null });
   };
   /** The « ⋯ »: on the chosen layers when this row is one of them, else on this layer, chosen first. */

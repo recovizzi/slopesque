@@ -171,7 +171,7 @@ Chaque élément SHALL être un calque : image, forme, vecteur, texte, **encre**
 floue** ; **10 calques au plus**. Le panneau des calques MUST montrer une ligne par calque : une poignée pour
 réordonner (glisser, ou Alt+↑ / ↓), l'aperçu avec l'icône de son genre, le nom, un détail (« 4 traits »,
 « Vecteur », « gommé », « 24 images », la plage où il est visible), l'œil, le verrou, « ⋯ ». Un clic (ou un clic sur la
-planche) choisit un calque, Maj + clic en ajoute ; double-clic ou F2 renomme. Le « ⋯ » d'un calque MUST offrir
+planche) choisit un calque, dans la liste des calques, Ctrl + clic en ajoute ou en retire un, Maj + clic choisit tous les calques de la liste entre le dernier choisi et celui-là (Ctrl + Maj : ils s'ajoutent aux calques déjà choisis) ; sur la planche, Maj + clic en ajoute toujours un ; double-clic ou F2 renomme. Le « ⋯ » d'un calque MUST offrir
 « Mixer » (plusieurs calques choisis, Ctrl+E), la rangée **Combiner** (vecteurs seulement), « Pixelliser »,
 « Débloquer les proportions » / « Bloquer les proportions » (une image), Dupliquer (Ctrl+D), Monter, Descendre,
 Renommer, Supprimer (Suppr) ; dans une animation, « Visible sur la sélection » et « Mixer dans l'animation ». Au

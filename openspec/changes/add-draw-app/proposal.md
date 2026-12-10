@@ -139,6 +139,12 @@ d'abord, `.ai-docs/apps-004/round3/`) :
 41. **APNG** : une animation de plus de 1000 images (la limite du serveur) bloque le choix APNG, avec sa raison ; une
     seule constante, partagée avec le serveur.
 
+**Test manuel (2026-12-10, l'utilisateur)** — dans la **liste des calques**, Ctrl + clic ajoute un calque à la
+sélection (ou le retire), et **Maj + clic choisit tous les calques de la liste entre le dernier choisi et celui sur
+lequel on clique**, bornes comprises (Ctrl + Maj : cette plage s'ajoute aux calques déjà choisis ; rien de choisi : le
+calque seul). Avant, Maj et Ctrl faisaient la même chose. Sur la **planche**, Maj + clic en ajoute toujours un ; les
+raccourcis, les calques verrouillés ou cachés et les limites du choix ne changent pas.
+
 ## Choix par défaut (à confirmer par l'utilisateur)
 
 Les huit recommandations de la maquette, prises comme validées avec elle :

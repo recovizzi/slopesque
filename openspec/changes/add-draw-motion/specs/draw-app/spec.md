@@ -576,7 +576,7 @@ projet**. Le panneau des calques MUST montrer une ligne par calque du niveau ouv
 (glisser, ou Alt+↑ / ↓), l'aperçu avec l'icône de son genre, le nom, un détail (« 4 traits », « Vecteur », « gommé »,
 « 24 images », « 12 images », la plage où il est visible), l'œil, le verrou, « ⋯ » ; son titre a le bouton qui le
 replie (exigence « Calques : replier le panneau »). Un clic (ou un clic sur la
-planche) choisit un calque, Maj + clic en ajoute ; double-clic ou F2 renomme (sur une composition, double-clic l'ouvre).
+planche) choisit un calque, dans la liste des calques, Ctrl + clic en ajoute ou en retire un, Maj + clic choisit tous les calques de la liste entre le dernier choisi et celui-là (Ctrl + Maj : ils s'ajoutent aux calques déjà choisis) ; sur la planche, Maj + clic en ajoute toujours un ; double-clic ou F2 renomme (sur une composition, double-clic l'ouvre).
 Le « ⋯ » d'un calque MUST ranger ses entrées en **sections titrées** (comme le « ⋯ » de la frise), après le nom du
 calque : **Édition** — Copier (Ctrl+C), Coller (Ctrl+V), Dupliquer (Ctrl+D), Renommer ; **Animation** — « Animer ce
 calque » (plusieurs : « Animer ensemble » ; une composition : « Ouvrir la composition »), « Faire évoluer », « Figer en

@@ -50,9 +50,31 @@ export const layerCount = (doc: DrawDocument, limit: number) => ({
   full: doc.layers.length >= limit,
 });
 
-/** A click on a row: this layer alone; with Maj (or Ctrl), added to (or taken from) the chosen ones. */
-export function chooseLayer(selection: readonly string[], id: string, add: boolean): string[] {
-  if (!add) return [id];
+/** How a click on a row was made: Ctrl / Cmd (`add`), Maj (`range`), both, or neither. */
+export interface RowClick {
+  add: boolean;
+  range: boolean;
+}
+
+/** A click on a row: this layer alone; with Ctrl (or Cmd), added to (or taken from) the chosen ones; with Maj, every
+ *  layer of `order` (the list as shown) from the last chosen one — the anchor, the selection's last — to this one;
+ *  with both, that range added to the chosen ones. The anchor stays the last of the selection, so Maj + clicks in a
+ *  row each take their range from the same layer. Without an anchor in `order`, Maj alone chooses this layer. */
+export function chooseLayer(
+  selection: readonly string[],
+  id: string,
+  click: RowClick,
+  order: readonly string[],
+): string[] {
+  const anchor = order.indexOf(selection.at(-1) ?? '');
+  const to = order.indexOf(id);
+  if (click.range && anchor >= 0 && to >= 0) {
+    const [from, end] = anchor < to ? [anchor, to] : [to, anchor];
+    const span = order.slice(from, end + 1);
+    if (anchor < to) span.reverse(); // the anchor last
+    return click.add ? [...selection.filter(x => !span.includes(x)), ...span] : span;
+  }
+  if (!click.add) return [id];
   return selection.includes(id) ? selection.filter(x => x !== id) : [...selection, id];
 }
 

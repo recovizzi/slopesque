@@ -13,11 +13,13 @@ export const LAYERS_HELP: HelpSection = {
         <b>{p.limits.layers} calques au plus</b> ; au-delà, on mixe ou on supprime.
       </p>
       <p>
-        Dans le panneau : un clic choisit un calque, Maj ou Ctrl + clic en ajoute ; la poignée le glisse plus haut ou
-        plus bas (Alt+↑ / ↓) ; un double-clic ou F2 le renomme ; l’œil le cache, le cadenas le fige. « ⋯ » ouvre ses
-        actions : copier, coller, dupliquer, monter, descendre, renommer, supprimer, et pour une image, bloquer ou
-        débloquer ses proportions. Dans un panneau étroit, la pastille « Calques » ouvre le panneau ; ailleurs, la
-        flèche de son titre le <b>replie</b> sur « Calques » et leur nombre, et l’appareil s’en souvient.
+        Dans le panneau : un clic choisit un calque, <b>Ctrl + clic</b> en ajoute ou en retire un, <b>Maj + clic</b>{' '}
+        choisit tous les calques entre le dernier choisi et celui-là (Ctrl + Maj : en plus des calques déjà choisis) ;
+        la poignée le glisse plus haut ou plus bas (Alt+↑ / ↓) ; un double-clic ou F2 le renomme ; l’œil le cache, le
+        cadenas le fige. « ⋯ » ouvre ses actions : copier, coller, dupliquer, monter, descendre, renommer, supprimer, et
+        pour une image, bloquer ou débloquer ses proportions. Dans un panneau étroit, la pastille « Calques » ouvre le
+        panneau ; ailleurs, la flèche de son titre le <b>replie</b> sur « Calques » et leur nombre, et l’appareil s’en
+        souvient.
       </p>
       <p>
         <b>Copier, coller</b> (Ctrl+C, Ctrl+V) : les copies arrivent au-dessus, à la même place, choisies, d’un seul pas

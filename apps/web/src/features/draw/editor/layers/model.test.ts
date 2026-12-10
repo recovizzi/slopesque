@@ -33,10 +33,29 @@ describe('the layers panel’s model', () => {
     expect(layerCount(withRects(10), 10)).toEqual({ text: '10/10', full: true });
   });
 
-  test('a click chooses one layer; Maj adds or takes away', () => {
-    expect(chooseLayer(['a', 'b'], 'c', false)).toEqual(['c']);
-    expect(chooseLayer(['a'], 'b', true)).toEqual(['a', 'b']);
-    expect(chooseLayer(['a', 'b'], 'a', true)).toEqual(['b']);
+  test('a click chooses one layer; Ctrl adds or takes away', () => {
+    const order = ['a', 'b', 'c'];
+    expect(chooseLayer(['a', 'b'], 'c', { add: false, range: false }, order)).toEqual(['c']);
+    expect(chooseLayer(['a'], 'b', { add: true, range: false }, order)).toEqual(['a', 'b']);
+    expect(chooseLayer(['a', 'b'], 'a', { add: true, range: false }, order)).toEqual(['b']);
+  });
+
+  test('Maj chooses the range from the last chosen layer, the anchor staying last', () => {
+    const order = ['a', 'b', 'c', 'd', 'e'];
+    const maj = { add: false, range: true };
+    expect(chooseLayer(['b'], 'd', maj, order)).toEqual(['d', 'c', 'b']);
+    expect(chooseLayer(['d'], 'b', maj, order)).toEqual(['b', 'c', 'd']);
+    expect(chooseLayer(['b'], 'b', maj, order)).toEqual(['b']);
+    expect(chooseLayer(['a', 'b'], 'd', maj, order)).toEqual(['d', 'c', 'b']); // the anchor: the last chosen
+    expect(chooseLayer(['d', 'c', 'b'], 'e', maj, order)).toEqual(['e', 'd', 'c', 'b']); // from b: not a fresh range
+    expect(chooseLayer([], 'c', maj, order)).toEqual(['c']); // nothing chosen yet
+    expect(chooseLayer(['x'], 'c', maj, order)).toEqual(['c']); // an anchor out of the list
+  });
+
+  test('Ctrl + Maj adds the range to the chosen layers', () => {
+    const order = ['a', 'b', 'c', 'd', 'e'];
+    expect(chooseLayer(['a', 'b'], 'd', { add: true, range: true }, order)).toEqual(['a', 'd', 'c', 'b']);
+    expect(chooseLayer(['e', 'b'], 'd', { add: true, range: true }, order)).toEqual(['e', 'd', 'c', 'b']);
   });
 });
 

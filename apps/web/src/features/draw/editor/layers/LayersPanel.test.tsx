@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The layers panel on the editor's store: its rows (the top one first), a click and Maj + click, renaming in place
+// The layers panel on the editor's store: its rows (the top one first), a click, Ctrl + click and Maj + click, renaming in place
 // (double click, F2; Entrée keeps, Échap leaves), reordering by a handle's keys and Alt+↑ / ↓, the « ⋯ » and its
 // entries per the chosen layers and the profile, in titled sections (Édition, Animation, Calque), Mixer from it, the
 // pill and its
@@ -34,7 +34,7 @@ const key = (store: EditorStore, k: string, mods: { ctrlKey?: boolean; altKey?: 
 };
 
 describe('the rows', () => {
-  test('the top layer first, its detail, the count; a click chooses, Maj + click adds', () => {
+  test('the top layer first, its detail, the count; a click chooses, Ctrl + click adds, Maj + click chooses the range', () => {
     const { store } = mount();
     expect(rows().map(r => within(r).getByRole('button', { pressed: false }).textContent)).toEqual([
       'Rectangle 3Forme',
@@ -44,8 +44,21 @@ describe('the rows', () => {
     expect(screen.getByRole('region', { name: 'Calques' }).textContent).toContain('3/10');
     fireEvent.click(screen.getByText('Rectangle 2'));
     expect(store.getState().selection).toEqual([ids(store)[1]]);
-    fireEvent.click(screen.getByText('Rectangle 3'), { shiftKey: true });
+    fireEvent.click(screen.getByText('Rectangle 3'), { ctrlKey: true });
     expect(store.getState().selection).toEqual([ids(store)[1], ids(store)[2]]);
+  });
+
+  test('Maj + click chooses every layer of the list between the last chosen one and this one', () => {
+    const { store } = mount({ n: 4 });
+    const at = (n: number) => ids(store)[n - 1];
+    fireEvent.click(screen.getByText('Rectangle 4')); // the top row
+    fireEvent.click(screen.getByText('Rectangle 2'), { shiftKey: true });
+    expect([...store.getState().selection].sort()).toEqual([at(2), at(3), at(4)].sort());
+    fireEvent.click(screen.getByText('Rectangle 1'), { ctrlKey: true });
+    expect(store.getState().selection).toHaveLength(4);
+    fireEvent.click(screen.getByText('Rectangle 3')); // alone, then Maj + Ctrl adds a range
+    fireEvent.click(screen.getByText('Rectangle 1'), { ctrlKey: true, shiftKey: true });
+    expect([...store.getState().selection].sort()).toEqual([at(1), at(2), at(3)].sort());
   });
 
   test('the eye and the lock', () => {

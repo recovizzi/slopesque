@@ -97,7 +97,8 @@ export async function none(p) {
   await toHome(p);
 }
 
-/** Maj + click on a row adds the layer to the chosen ones (spec « Calques »: not a range); « Mixer » is then there. */
+/** Ctrl + click on a row adds the layer to the chosen ones, Maj + click chooses the range (spec « Calques »); « Mixer »
+ *  is then there. */
 async function shapeRows(p, app) {
   const rows = app.locator('.draw-layer');
   const on = i => rows.nth(i).getAttribute('class');
@@ -105,11 +106,11 @@ async function shapeRows(p, app) {
   await rows
     .nth(2)
     .locator('.draw-layer-pick')
-    .click({ modifiers: ['Shift'] });
+    .click({ modifiers: ['Control'] });
   const state = await Promise.all([0, 1, 2, 3].map(async i => (await on(i)).includes('is-on')));
   check(
     state.join() === 'true,false,true,false',
-    `draw: a click chooses a layer, Maj + click adds one — rows chosen ${state.map(s => (s ? '●' : '○')).join('')}`,
+    `draw: a click chooses a layer, Ctrl + click adds one — rows chosen ${state.map(s => (s ? '●' : '○')).join('')}`,
   );
   const more = rows.nth(2).getByRole('button', { name: 'Actions du calque' });
   await more.click();
@@ -119,4 +120,20 @@ async function shapeRows(p, app) {
     'draw: with two layers chosen, « Mixer » is available in the « ⋯ » menu',
   );
   await more.click(); // closes the menu
+  // 4 layers: the 1st, Maj + the 3rd → the range of 3; Ctrl + the 4th → all 4
+  const chosen = () => app.locator('.draw-layer.is-on').count();
+  await rows.nth(0).locator('.draw-layer-pick').click();
+  await rows
+    .nth(2)
+    .locator('.draw-layer-pick')
+    .click({ modifiers: ['Shift'] });
+  check(
+    await until(async () => (await chosen()) === 3 && (await on(1)).includes('is-on')),
+    'draw: Maj + click chooses the layers of the list between the first and the third (3 chosen)',
+  );
+  await rows
+    .nth(3)
+    .locator('.draw-layer-pick')
+    .click({ modifiers: ['Control'] });
+  check(await until(async () => (await chosen()) === 4), 'draw: Ctrl + click then adds the fourth (4 chosen)');
 }

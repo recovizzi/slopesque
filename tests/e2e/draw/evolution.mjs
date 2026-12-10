@@ -166,7 +166,7 @@ export async function evolveGroup(p) {
   await rows(app)
     .nth(1)
     .locator('.draw-layer-pick')
-    .click({ modifiers: ['Shift'] });
+    .click({ modifiers: ['Control'] });
   const w = await askEvolve(p, app, 1, 'on two rectangles chosen');
   check(
     (await w.getByText('Le dessin devient une animation, pour les 2 calques choisis.').count()) === 1,
@@ -185,7 +185,7 @@ export async function evolveGroup(p) {
   await rows(app)
     .nth(1)
     .locator('.draw-layer-pick')
-    .click({ modifiers: ['Shift'] });
+    .click({ modifiers: ['Control'] });
   check(await until(async () => (await counter(app)) === '10 / 10'), 'draw: back on the Fin, the two chosen');
 
   // on the Fin, the two moved right together: each one's place changes on the Fin, and not on the Début
@@ -231,7 +231,7 @@ export async function evolveGroup(p) {
   await rows(app)
     .nth(1)
     .locator('.draw-layer-pick')
-    .click({ modifiers: ['Shift'] });
+    .click({ modifiers: ['Control'] });
   await rows(app).nth(1).getByRole('button', { name: 'Actions du calque' }).click();
   const item = p.frame.getByRole('menuitem', { name: 'Faire évoluer' });
   const tip = await item.getAttribute('data-tip');
