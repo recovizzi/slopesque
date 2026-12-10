@@ -1,11 +1,11 @@
 // A step put on a frame of an evolution that is not one of its steps (openspec add-draw-motion, decision 31; spec
 // « Évolution : modifier entre deux étapes »), holding the layer's state there — what an edit on that frame then
-// changes (frame-edit.ts) —, the steps already there unchanged. Between two steps the passage cut becomes two: both
-// keep its ease, and its travel (rotation.ts) is shared by the angle reached there, each half's direction and turns
-// read from its share, so that the frame shows what it showed and the frames around it move only as much as the ease
-// played on each half allows (none with « Régulière »). Before the « Début » or after the « Fin », the step is the
-// new « Début » (the passage to the old one: its ease and direction, no turn) or the new « Fin » (the old « Fin »'s
-// passage: the one before it's ease and direction, no turn), and the layer's span covers it.
+// changes (frame-edit.ts) —, the steps already there unchanged, the new one with the evolution's ease (decision 37).
+// Between two steps the passage cut becomes two, its travel (rotation.ts) shared by the angle reached there, each
+// half's direction and turns read from its share: the evolution's one ease read between the steps' progresses, no
+// other frame changes. Before the « Début » or after the « Fin », the step is the new « Début » (the passage to the old
+// one: its direction, no turn) or the new « Fin » (the old « Fin »'s passage: the one before it's direction, no turn),
+// and the layer's span covers it (the evolution, longer, eases over its new length).
 import { MAX_KEYS } from '../schema/motion.js';
 import type { DrawDocument, Layer, Motion, MotionKey, TextMode } from '../types.js';
 import { preparePaths } from './match.js';
@@ -28,9 +28,9 @@ export function putStep(view: DrawDocument, layer: Layer, index: number, o: Moti
   const last = keys.length - 1;
   if (index < at[0]) return { motion: { keys: [{ ...keys[0], frame, turns: 0 }, ...keys] }, step: 0 };
   if (index > at[last]) {
-    const { ease, spin } = keys[last - 1];
-    const end = { ...keys[last], ease, spin, turns: 0 };
-    return { motion: { keys: [...keys.slice(0, last), end, { ...keys[last], frame }] }, step: last + 1 };
+    const ease = keys[0].ease;
+    const end = { ...keys[last], ease, spin: keys[last - 1].spin, turns: 0 };
+    return { motion: { keys: [...keys.slice(0, last), end, { ...keys[last], frame, ease }] }, step: last + 1 };
   }
   const p = passageAt(view, layer, index);
   if (!p) return null;
@@ -44,7 +44,7 @@ export function putStep(view: DrawDocument, layer: Layer, index: number, o: Moti
   const put: MotionKey = {
     frame,
     pose: { ...pose, t: { ...pose.t, rotation: angle } },
-    ease: a.ease,
+    ease: keys[0].ease,
     ...passageOf(T - first, angle, b.pose.t.rotation, a.spin),
   };
   return { motion: { keys: [...keys.slice(0, p.k), cut, put, ...keys.slice(p.k + 1)] }, step: p.k + 1 };

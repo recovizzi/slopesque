@@ -1,9 +1,10 @@
 // A layer at a frame of its level (openspec add-draw-motion, design.md § 4, § 5): itself when it does not evolve;
 // else its evolving fields replaced by the state computed between its two steps around that frame, its other fields
-// (mask, effects, strokes, cells, layers, name) kept. The progress is read BY THE TIME: at frame i, between steps a
-// and b, p = (T_i − T_a) / (T_b − T_a) (frame starts in ms: frames inserted between two steps are interpolated, Durée…
-// keeps the speed), eased by the passage's ease (ease.ts); before the first step its state, after the last its
-// state, on a step its EXACT state. Memoised by (timeline, layer, frame): on one frame the same object, and on every
+// (mask, effects, strokes, cells, layers, name) kept. The progress is read BY THE TIME (frame starts in ms: frames
+// inserted between two steps are interpolated, Durée… keeps the speed) and eased ONCE for the whole evolution
+// (decision 37, ease.ts `passageEase`): at frame i, x = (T_i − T_Début) / (T_Fin − T_Début), its progress ease(x); a
+// frame between steps a and b is read between their progresses, e = (ease(x) − ease(x_a)) / (ease(x_b) − ease(x_a));
+// before the first step its state, after the last its state, on a step its EXACT state. Memoised by (timeline, layer, frame): on one frame the same object, and on every
 // frame held (before the « Début », after the « Fin », a « D'un coup » passage) the SAME object as the step's — the
 // « Début »'s being the layer itself (it reflects its first step) — what the thumbnails' cache and the grouping of a
 // baked mix rely on. A computed state depends on the text measure (an evolving text keeps its anchor by it): the memo
@@ -14,7 +15,7 @@ import { estimateText } from '../geometry/bounds.js';
 import { anchoredTransform } from '../geometry/text.js';
 import type { DrawDocument, Layer, Pose, TextLayer, TextMode, Timeline } from '../types.js';
 import { frameStarts } from './timeline.js';
-import { easeAt } from './ease.js';
+import { evolutionEase, passageEase } from './ease.js';
 import { mixLayer, type Drawn, type Mixed } from './interpolate.js';
 import { poseOf, posed } from './pose.js';
 import { passageTravel } from './rotation.js';
@@ -70,8 +71,8 @@ function computedOf(layer: Layer, timeline: Timeline): Computed {
   return c;
 }
 
-/** Where a frame is in an evolution: the passage `k` (from step k to step k + 1), its eased progress `e` (0 before
- *  the first step, 1 after the last), and the step on that frame (-1: none). */
+/** Where a frame is in an evolution: the passage `k` (from step k to step k + 1), its eased progress `e` in that
+ *  passage (0 before the first step, 1 after the last), and the step on that frame (-1: none). */
 export interface PassageProgress {
   k: number;
   e: number;
@@ -87,8 +88,8 @@ function progressOf(c: Computed, layer: Layer, index: number): PassageProgress {
   while (k < last - 1 && at[k + 1] <= index) k++;
   if (index === at[k]) return { k, e: 0, step: k };
   const s = frameStarts(c.timeline);
-  const p = (s[index] - s[at[k]]) / (s[at[k + 1]] - s[at[k]]);
-  return { k, e: easeAt(layer.motion!.keys[k].ease, p), step: -1 };
+  const x = (i: number) => (s[i] - s[at[0]]) / (s[at[last]] - s[at[0]]);
+  return { k, e: passageEase(evolutionEase(layer.motion!), x(index), x(at[k]), x(at[k + 1])), step: -1 };
 }
 
 /** The state of an evolving layer on frame `index` of its level (null: it does not evolve there). */

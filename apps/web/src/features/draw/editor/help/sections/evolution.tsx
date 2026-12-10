@@ -1,4 +1,6 @@
-// L'Évolution (spec « Aide », design.md § 17): Faire évoluer, Début et Fin, the banner, the six eases and their curves,
+// L'Évolution (spec « Aide », design.md § 17): Faire évoluer, Début et Fin, the banner (Précédent / Suivant, the long
+// press), the six eases and their curves
+// (one for the whole evolution),
 // « Enchaîner », the sense and the turns, a step put by an edit between two, the text's modes, the scope « Toutes ». Only with a
 // profile that has evolutions.
 import { Note } from '../../../../../design';
@@ -26,12 +28,15 @@ export const EVOLUTION_HELP: HelpSection = {
       </p>
       <TrajectoryExample />
       <p>
-        Le <b>bandeau</b> au-dessus du dessin montre les étapes (« ◆ Début », « 2 », « Fin ◆ ») : un clic y va. Sur une
-        étape, le dessin montre la trajectoire, l’autre étape en transparence et le bord du dessin. Les <b>◆</b> sont
-        aussi sur la barre de plage du calque : on les glisse vers une autre image, un clic sur celle de l’image
-        courante ouvre ses options. <b>Enchaîner</b> ajoute un passage après la Fin : on choisit sa longueur en images
-        (celle du passage d’avant au départ) ou en secondes, à la fréquence de l’évolution, rappelée, la frise s’allonge
-        s’il le faut, la Fin devient « 2 » et la nouvelle Fin part du même état.
+        Le <b>bandeau</b> au-dessus du dessin montre les étapes (« ◆ Début | Fin ◆ ») : un clic y va. Avec plus de deux
+        étapes, deux boutons entourent celle où l’on est (« 2 ») : <b>‹ Précédent</b> et <b>Suivant ›</b> vont à l’étape
+        d’avant ou d’après (« ◆ Début » et « Fin ◆ » quand c’est le bout) ; un <b>appui long</b> (2 secondes) ou{' '}
+        <b>Maj + Entrée</b> va directement au Début ou à la Fin. Sur une étape, le dessin montre la trajectoire, l’autre
+        étape en transparence et le bord du dessin. Les <b>◆</b> sont aussi sur la barre de plage du calque : on les
+        glisse vers une autre image, un clic sur celle de l’image courante ouvre ses options. <b>Enchaîner</b> ajoute un
+        passage après la Fin : on choisit sa longueur en images (celle du passage d’avant au départ) ou en secondes, à
+        la fréquence de l’évolution, rappelée, la frise s’allonge s’il le faut, la Fin devient « 2 » et la nouvelle Fin
+        part du même état.
       </p>
       <p>
         Le « ⋯ » d’un calque qui évolue (et le menu d’un ◆) a, dans <b>Animation</b>, <b>Déplacer toute l’évolution</b>{' '}
@@ -41,8 +46,9 @@ export const EVOLUTION_HELP: HelpSection = {
         couvrait, comme le ✕ du bandeau ; plusieurs calques choisis : tous, en un seul pas).
       </p>
       <p>
-        L’<b>amorti</b> (« Douce ▾ ») règle l’allure du passage d’une étape à la suivante, chacun avec sa petite courbe
-        ; celui choisi sert à l’évolution suivante.
+        L’<b>amorti</b> (« Douce ▾ ») règle l’allure de <b>toute l’évolution</b>, du Début à la Fin, chacun avec sa
+        petite courbe : les étapes du milieu ne la coupent pas (poser une étape sans rien changer ne change aucune image
+        ; pour deux allures, deux calques) ; celui choisi sert à l’évolution suivante.
       </p>
       <EasesExample />
       <p>

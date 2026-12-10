@@ -100,7 +100,7 @@ async function thumb(p, t) {
   return grab(p, { x: Math.round(b.x), y: Math.round(b.y), width: Math.round(b.width), height: Math.round(b.height) });
 }
 
-async function roundTrip(p, app, banner) {
+async function roundTrip(p, app) {
   const scope = p.frame.getByRole('group', { name: 'Appliquer à' });
   const more = strip(app).getByRole('button', { name: 'Actions sur les images' });
   // the selection is one frame: « Aller-retour » asks for two at least
@@ -117,8 +117,8 @@ async function roundTrip(p, app, banner) {
     `draw: scope « Toutes » then « Aller-retour » — 18 frames (${await counter(app)})`,
   );
   check(
-    await until(async () => (await banner.getByRole('group', { name: 'Étapes' }).getByRole('button').count()) === 3),
-    'draw: the banner now shows three steps (Début, 2, Fin)',
+    await until(async () => (await app.locator('.draw-step-mark').count()) === 3),
+    'draw: the evolution now has three steps (Début, 2, Fin: their ◆ on the span bar)',
   );
   // the thumbnails carry their number and delay (a few dozen px differ): a loose bound against a real move
   const thumbs = strip(app).locator('.draw-frame img');
@@ -148,7 +148,7 @@ export async function evolutionMore(p) {
   await rotation(p, app, banner);
   const w = await animatedWebp(p);
   checkWebp(w, 10, 'the evolution');
-  await roundTrip(p, app, banner);
+  await roundTrip(p, app);
   await toHome(p);
 }
 

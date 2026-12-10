@@ -1,8 +1,9 @@
-// The eases of an evolution (openspec add-draw-motion, design.md § 5): six, set on the passage's first step — Douce
-// (the default, CSS `ease-in-out`), Régulière (linear), Accélère (`ease-in`), Ralentit (`ease-out`), Rebond (it
-// overshoots by about 10 % and comes back) and D'un coup (a hold: the start until the next step's frame, the end on
-// it). A curve is a CSS `cubic-bezier`, solved as browsers do: Newton's method on x, bisection when it stalls.
-import type { Ease } from '../types.js';
+// The eases of an evolution (openspec add-draw-motion, design.md § 5; decision 37): six — Douce (the default, CSS
+// `ease-in-out`), Régulière (linear), Accélère (`ease-in`), Ralentit (`ease-out`), Rebond (it overshoots by about
+// 10 % and comes back) and D'un coup (a hold: each step's state until the next step's frame). ONE ease for the whole
+// evolution, from its « Début » to its « Fin »: the first step's (`evolutionEase`; the others' are written alike and
+// never read). A curve is a CSS `cubic-bezier`, solved as browsers do: Newton's method on x, bisection when it stalls.
+import type { Ease, Motion, MotionKey } from '../types.js';
 
 /** A cubic Bézier from (0, 0) to (1, 1) through its two control points: [x1, y1, x2, y2]. */
 export type BezierCurve = readonly [number, number, number, number];
@@ -64,4 +65,23 @@ export function bezierAt(c: BezierCurve, p: number): number {
 export function easeAt(ease: Ease, p: number): number {
   if (ease === 'hold') return p >= 1 ? 1 : 0;
   return bezierAt(EASE_CURVES[ease], p);
+}
+
+/** The ease of a whole evolution: its first step's (a stored evolution whose passages had several: the first's). */
+export const evolutionEase = (m: Motion): Ease => m.keys[0].ease;
+
+/** The steps, each with the ease `ease` (the same objects where they have it already). */
+export const withEase = (keys: readonly MotionKey[], ease: Ease): MotionKey[] =>
+  keys.map(k => (k.ease === ease ? k : { ...k, ease }));
+
+/** The eased progress, inside the passage from step a to step b, of a frame of an evolution with one ease (decision
+ *  37): `x`, `xa`, `xb` are the frame's and the two steps' times from the « Début », as shares of the time to the
+ *  « Fin » (xa < x < xb). The evolution's progress is the ease on that time; each step has its own frame's; the frame
+ *  is read between the two steps' (past 1 or below 0 for « Rebond »: each field bounds itself). Two steps (xa = 0,
+ *  xb = 1): `easeAt` itself. « D'un coup »: 0, the step before held; two steps at one progress: by the time. */
+export function passageEase(ease: Ease, x: number, xa: number, xb: number): number {
+  if (ease === 'hold') return 0;
+  const [p, pa, pb] = [easeAt(ease, x), easeAt(ease, xa), easeAt(ease, xb)];
+  const d = pb - pa;
+  return Math.abs(d) > 1e-9 ? (p - pa) / d : (x - xa) / (xb - xa);
 }

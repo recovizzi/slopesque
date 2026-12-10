@@ -2,15 +2,15 @@
 // passage after an evolution's « Fin », on a level seen as a document. It covers `count` frames after the « Fin »:
 // those that follow it first, then the missing ones added at the end of the timeline (of the « Fin » frame's delay;
 // the animated layers' cells holding their last one), within the timeline's limits. A new step, a copy of the « Fin »,
-// goes on the last of them — the old « Fin » becomes a step in the middle, nothing jumps —; the new passage takes the
-// given ease, clockwise, no turn; the layer's span covers the new passage. Refused at 8 steps; a
-// locked layer, or one without an evolution, does not change.
+// goes on the last of them — the old « Fin » becomes a step in the middle, nothing jumps —; the new passage goes
+// clockwise, no turn, and the evolution's ease (decision 37) now runs to the new « Fin »; the layer's span covers the
+// new passage. Refused at 8 steps; a locked layer, or one without an evolution, does not change.
 import { MAX_KEYS } from '../schema/motion.js';
 import { stepIndices } from '../anim/motion.js';
 import { withMotion } from '../anim/pose.js';
 import { coverSpan, framesOf } from '../anim/timeline.js';
 import type { EditorProfile } from '../profile.js';
-import type { DrawDocument, Ease, Id } from '../types.js';
+import type { DrawDocument, Id } from '../types.js';
 import { layerById, updateLayer } from '../layer-update.js';
 import { NO_ANIMATION, type OpResult, type Refusal } from '../op-result.js';
 import { appendFrames } from './evolve.js';
@@ -55,7 +55,6 @@ export function chainMotion(
   view: DrawDocument,
   id: Id,
   count: number,
-  ease: Ease,
   profile: EditorProfile,
 ): OpResult<{ end: Id | null }> {
   const none = { ok: true, doc: view, end: null } as const;
@@ -71,8 +70,8 @@ export function chainMotion(
   const target = framesOf(doc)[start.end + n].id;
   const next = updateLayer(doc, id, l => {
     const keys = l.motion!.keys;
-    const fin = keys[keys.length - 1];
-    const chained = [...keys.slice(0, -1), { ...fin, ease, spin: 'cw' as const, turns: 0 }, { ...fin, frame: target }];
+    const fin = { ...keys[keys.length - 1], ease: keys[0].ease };
+    const chained = [...keys.slice(0, -1), { ...fin, spin: 'cw' as const, turns: 0 }, { ...fin, frame: target }];
     return coverSpan(doc, withMotion(l, { keys: chained }), start.end, start.end + n);
   });
   return { ok: true, doc: next, end: target };

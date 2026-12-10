@@ -29,7 +29,7 @@ function ballon() {
 const bar = () => screen.getByRole('toolbar', { name: /^Évolution de / });
 
 describe('« Enchaîner »', () => {
-  test('the window: the passage before’s length; 10 more frames; the steps Début, 2, Fin; one step', () => {
+  test('the window: the passage before’s length; 10 more frames; on the new Fin « ‹ Précédent | Fin ◆ »; one step', () => {
     const { store, id } = ballon();
     fireEvent.click(within(bar()).getByRole('button', { name: 'Enchaîner une évolution depuis la Fin' }));
     const dialog = screen.getByRole('dialog', { name: 'Enchaîner une évolution' });
@@ -48,7 +48,7 @@ describe('« Enchaîner »', () => {
       within(steps)
         .getAllByRole('button')
         .map(b => b.textContent),
-    ).toEqual(['◆ Début', '2', 'Fin ◆']);
+    ).toEqual(['‹ Précédent', 'Fin ◆']);
     act(() => store.getState().undo());
     expect(framesOf(levelDoc(store.getState()))).toHaveLength(10);
     expect(levelDoc(store.getState()).layers.find(l => l.id === id)!.motion!.keys).toHaveLength(2);

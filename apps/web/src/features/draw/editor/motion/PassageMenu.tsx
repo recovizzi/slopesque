@@ -1,9 +1,9 @@
-// The banner's « Douce ▾ » (spec « Évolution : le bandeau et les étapes », « le sens de la rotation »): the options of
-// the passage where the playhead is, in a menu opened under it, in titled sections — « Amorti »: the ease among six,
-// each with its small curve (`EaseCurve`); « Rotation »: the sense « horaire | antihoraire » (one choice, a Segmented
-// in the menu) and « Tours » (0 to 20). Each choice is one step (motion/
-// start.ts); a chosen ease becomes the next evolution's. Compact (a narrow or low panel), its button shows the curve
-// only.
+// The banner's « Douce ▾ » (spec « Évolution : le bandeau et les étapes », « un amorti pour toute l'évolution »), in
+// a menu opened under it, in titled sections — « Amorti de toute l'évolution »: the ease among six, each with its
+// small curve (`EaseCurve`), for the whole evolution from its « Début » to its « Fin »; « Rotation de ce passage »:
+// the sense « horaire | antihoraire » (one choice, a Segmented in the menu) and « Tours » (0 to 20) of the passage
+// where the playhead is. Each choice is one step (motion/start.ts); a chosen ease becomes the next evolution's.
+// Compact (a narrow or low panel), its button shows the curve only.
 import { MAX_TURNS, type Ease, type Id, type MotionKey, type Spin } from '@slopesque/draw';
 import { useState } from 'react';
 import { Button, Icon, IconButton, Menu, MenuItem, MenuSection, Popover, Segmented } from '../../../../design';
@@ -22,16 +22,18 @@ export interface PassageProps {
   /** The passage (from step k to step k + 1) and its first step's options. */
   k: number;
   passage: MotionKey;
+  /** The whole evolution's ease. */
+  ease: Ease;
 }
 
 /** The passage's options as menu entries (here, and in a ◆'s menu: motion/StepMarks.tsx); `onDone` after an ease. */
-export function PassageItems({ layer, k, passage, onDone }: PassageProps & { onDone: () => void }) {
+export function PassageItems({ layer, k, passage, ease, onDone }: PassageProps & { onDone: () => void }) {
   const store = useEditorStore();
   const set = (patch: { ease?: Ease; spin?: Spin; turns?: number }) => setPassageOf(store, layer, k, patch);
-  const { ease, spin, turns } = passage;
+  const { spin, turns } = passage;
   return (
     <>
-      <MenuSection title="Amorti">
+      <MenuSection title="Amorti de toute l’évolution">
         {EASE_ORDER.map(e => (
           <MenuItem
             key={e}
@@ -46,7 +48,7 @@ export function PassageItems({ layer, k, passage, onDone }: PassageProps & { onD
           </MenuItem>
         ))}
       </MenuSection>
-      <MenuSection title="Rotation">
+      <MenuSection title="Rotation de ce passage">
         <Segmented
           menu
           tone="glass"
@@ -83,9 +85,9 @@ export function PassageItems({ layer, k, passage, onDone }: PassageProps & { onD
   );
 }
 
-export function PassageMenu({ layer, k, passage, compact }: PassageProps & { compact: boolean }) {
+export function PassageMenu({ layer, k, passage, ease, compact }: PassageProps & { compact: boolean }) {
   const [open, setOpen] = useState(false);
-  const word = EASE_WORDS[passage.ease];
+  const word = EASE_WORDS[ease];
   return (
     <Popover
       open={open}
@@ -102,14 +104,14 @@ export function PassageMenu({ layer, k, passage, compact }: PassageProps & { com
           data-tip={compact ? `Amorti : ${word}` : undefined}
           onClick={() => setOpen(!open)}
         >
-          <EaseCurve ease={passage.ease} />
+          <EaseCurve ease={ease} />
           {!compact && word}
           <Icon name="chevronDown" />
         </Button>
       }
     >
       <Menu side="bottom" label="Passage" className="draw-banner-menu">
-        <PassageItems layer={layer} k={k} passage={passage} onDone={() => setOpen(false)} />
+        <PassageItems layer={layer} k={k} passage={passage} ease={ease} onDone={() => setOpen(false)} />
       </Menu>
     </Popover>
   );

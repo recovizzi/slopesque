@@ -284,10 +284,10 @@ Décisions 22 à 26 et choix par défaut 30 à 34 de la proposal (tests pratique
       ; design § 11
 - [ ] 15.7 [e2e] Étapes `draw/` : une étape posée entre deux ; deux calques choisis déplacés entre deux ; « Déplacer
       toute l'évolution » ; « Supprimer l'étape » ; « Retirer l'évolution »
-- [ ] 15.8 [draw] Un amorti pour toute l'évolution : l'avancée de chaque image (l'amorti sur le temps du Début à la
+- [x] 15.8 [draw] Un amorti pour toute l'évolution : l'avancée de chaque image (l'amorti sur le temps du Début à la
       Fin), l'état entre deux étapes selon leurs avancées ; « D'un coup », « Rebond » ; `setPassage` donne l'amorti à
       toute l'évolution ; un dessin enregistré lu avec l'amorti du premier passage ; tests ; design § 5, § 6
-- [ ] 15.9 [web] Le bandeau : « ‹ Précédent » / « Suivant › » quand une étape du milieu est entre l'image et le bout,
+- [x] 15.9 [web] Le bandeau : « ‹ Précédent » / « Suivant › » quand une étape du milieu est entre l'image et le bout,
       l'appui long (2 s) et Maj + Entrée vers le bout, l'infobulle ; l'amorti dans « ▾ » pour toute l'évolution ;
       Aide ; tests ; e2e
 - [ ] 15.10 [web] « Mixer » et « Mixer dans l'animation » distincts (libellés, place, infobulles, Aide) ; mixer un

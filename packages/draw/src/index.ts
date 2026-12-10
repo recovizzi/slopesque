@@ -249,7 +249,7 @@ export { compCoverage, compFrameAt } from './anim/comp-time.js';
 export { drawnOfShown, layerAt, passageAt, stepIndices, trajectory } from './anim/motion.js';
 export { poseOf, withMotion } from './anim/pose.js';
 // the evolution: eases, colours in OKLab, rotation, paths and texts on their way, the frame view
-export { EASE_CURVES, easeAt } from './anim/ease.js';
+export { EASE_CURVES, easeAt, evolutionEase } from './anim/ease.js';
 export { rotationArc } from './anim/rotation.js';
 export { pathsFade } from './anim/match.js';
 export { countApplies, graphemes, resolveTextMode, type TextPhase } from './anim/text-motion.js';

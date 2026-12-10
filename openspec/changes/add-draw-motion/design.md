@@ -71,7 +71,10 @@ export const DocumentSchema = z.strictObject({ v: z.literal(2), /* canvas, layer
 
 - **`motion` toujours écrit** (requis, `null` sans évolution) : la règle du dépôt, d'où une version 2. Une étape porte
   son état **entier** (`pose`), discriminé par le genre du calque comme `LayerSchema` (jamais de champ facultatif).
-- **Le texte** : son mode est celui du passage qui part de l'étape (`pose.mode`), comme `ease`, `spin` et `turns`.
+- **Le texte** : son mode est celui du passage qui part de l'étape (`pose.mode`), comme `spin` et `turns`.
+- **L'amorti** (décision 37) : un seul pour toute l'évolution, celui de la **première** étape (`evolutionEase`) ;
+  chaque étape porte le même (`ease`, écrit partout par `setPassage`, pris par chaque étape ajoutée), sans changer le
+  format : un dessin enregistré dont les étapes en ont plusieurs se lit avec celui de la première, les autres ignorés.
 - **Une composition** (`kind: 'comp'`) **contient** ses calques (du bas vers le haut) et **sa frise** (jamais `null`,
   une image au moins), et sa lecture dans son parent (`playback`). Son plan local est **la toile** : ses calques sont
   en pixels de la planche, comme ceux du projet, et sa transformation `t` les place, l'origine au centre de la toile —
@@ -183,16 +186,22 @@ stillRecipe(doc): FrameRecipe;              // a still project: the same path (i
 
 ### 5. L'interpolation (`anim/motion.ts`, `anim/ease.ts`, `anim/match.ts`, `anim/text-motion.ts`, `colour-mix.ts`)
 
-**La progression** à l'image *i* entre les étapes *a* et *b* (consécutives dans la frise de son niveau) se lit **au
-temps** : `p = (T_i − T_a) / (T_b − T_a)` (débuts des images en ms) ; avant la première étape, son état ; après la
-dernière, son état. `e = ease_a(p)`. **Aux étapes, l'état exact** (aucun arrondi : `e = 0` rend le Début, `e = 1` la
-Fin, « Aucune » comprise). Insérer des images entre deux étapes les interpole seules ; Durée…, Une image sur deux
-gardent la vitesse.
+**La progression** se lit **au temps** (débuts des images en ms), avec **un seul amorti pour toute l'évolution**
+(décision 37, `ease.ts` : `passageEase`) : à l'image *i*, `x_i = (T_i − T_Début) / (T_Fin − T_Début)` et son avancée
+`ease(x_i)` ; chaque étape a l'avancée de son image ; entre les étapes *a* et *b* (consécutives), `e = (ease(x_i) −
+ease(x_a)) / (ease(x_b) − ease(x_a))`, l'état entre elles ; avant la première étape, son état ; après la dernière, son
+état. Avec deux étapes, `e = ease(p)` comme avant. Poser une étape sur l'état qu'une image montre ne change donc
+aucune autre image (les champs linéaires — position, échelle en logarithme, rotation par le trajet, couleurs OKLab —
+exactement). Deux étapes à la même avancée (le Rebond qui revient) : `e` au temps entre elles, jamais NaN. **Aux
+étapes, l'état exact** (aucun arrondi : `e = 0` rend le Début, `e = 1` la Fin, « Aucune » comprise). Insérer des
+images entre deux étapes les interpole seules ; Durée…, Une image sur deux gardent la vitesse. Allonger ou raccourcir
+l'évolution (Enchaîner, une étape posée avant le Début ou après la Fin, un ◆ du bout glissé, Aller-retour) répartit
+l'amorti sur la nouvelle durée.
 
-**Les amortis** (sur l'étape de départ du passage ; le dernier choisi devient celui de la prochaine évolution, une
-mémoire de l'éditeur) : Douce `cubic-bezier(.42, 0, .58, 1)` (défaut), Régulière linéaire, Accélère `(.42, 0, 1, 1)`,
-Ralentit `(0, 0, .58, 1)`, Rebond `(.34, 1.56, .64, 1)` (dépasse d'environ 10 %), D'un coup (palier : `e = 0` jusqu'à
-l'image de l'étape suivante, `1` sur elle). Une courbe se résout comme en CSS (Newton, repli par dichotomie). Le
+**Les amortis** (le dernier choisi devient celui de la prochaine évolution, une mémoire de l'éditeur) : Douce
+`cubic-bezier(.42, 0, .58, 1)` (défaut), Régulière linéaire, Accélère `(.42, 0, 1, 1)`, Ralentit `(0, 0, .58, 1)`,
+Rebond `(.34, 1.56, .64, 1)` (dépasse la Fin d'environ 10 % du chemin entier : le dernier passage prolongé), D'un coup
+(palier : `e = 0` jusqu'à l'image de l'étape suivante, `1` sur elle — chaque étape tenue jusqu'à la suivante). Une courbe se résout comme en CSS (Newton, repli par dichotomie). Le
 dépassement du Rebond est **borné par champ** : opacité dans [0, 1], tailles ≥ 0 (échelle > 0), couleurs dans la gamme,
 `inner` dans [0,05, 1].
 
@@ -249,21 +258,21 @@ Sur une image qui n'est **pas une étape** (entre deux, avant le Début, après 
 (l'état figé, `poseAt`, celui d'« Aller-retour ») ; le geste la modifie ensuite comme une étape (§ 6.2). Les étapes déjà
 placées ne changent pas.
 
-- **Entre deux étapes**, le passage coupé (trajet `T`, progression amortie `e` sur l'image) devient deux passages : le
-  même amorti ; l'angle de l'étape posée `a + T·e` (ramené dans [0, 360[) ; les trajets `T·e` et `T − T·e`, dont le
-  sens et les tours sont relus (§ 5.1) — les tours partagés selon l'angle parcouru (2 tours + 90° coupés au milieu :
-  1 tour + 45° de chaque côté). L'image courante montre exactement ce que le geste a laissé ; avec « Régulière », une
-  étape posée sans rien changer laisse **toutes** les images où elles étaient (position linéaire, échelle en
-  logarithme, rotation par le trajet), avec un autre amorti elles bougent autant que l'amorti joué sur chaque moitié.
-  Un texte garde le mode du passage coupé.
-- **Avant le Début** : l'étape devient le nouveau Début (le passage vers l'ancien : son amorti et son sens, 0 tour) ;
-  **après la Fin** : la nouvelle Fin (le passage de l'ancienne Fin : l'amorti et le sens du passage d'avant, 0 tour) ;
-  la plage du calque couvre l'évolution (`coverSpan`).
+- **Entre deux étapes**, le passage coupé (trajet `T`, progression amortie `e` sur l'image) devient deux passages
+  (l'amorti reste celui de toute l'évolution, § 5) ; l'angle de l'étape posée `a + T·e` (ramené dans [0, 360[) ; les
+  trajets `T·e` et `T − T·e`, dont le sens et les tours sont relus (§ 5.1) — les tours partagés selon l'angle parcouru
+  (2 tours + 90° coupés au milieu : 1 tour + 45° de chaque côté). L'image courante montre exactement ce que le geste a
+  laissé ; une étape posée sans rien changer laisse **toutes** les images où elles étaient, quel que soit l'amorti
+  (position linéaire, échelle en logarithme, rotation par le trajet ; une valeur bornée — l'opacité — dans le
+  dépassement du Rebond excepté). Un texte garde le mode du passage coupé.
+- **Avant le Début** : l'étape devient le nouveau Début (le passage vers l'ancien : son sens, 0 tour) ; **après la
+  Fin** : la nouvelle Fin (le passage de l'ancienne Fin : le sens du passage d'avant, 0 tour) ; la plage du calque
+  couvre l'évolution (`coverSpan`) ; l'amorti court alors sur la nouvelle durée.
 - **8 étapes** déjà : le refus `steps` (« 8 étapes au plus »), le moteur remontre l'état ; plusieurs calques : un refus
   refuse tout le geste.
 - **Une forme entre deux sortes** (un vecteur sur ces images) : l'étape posée est ce vecteur, et toutes les étapes
   deviennent des vecteurs (la règle de l'outil Points, § 5.3) ; les deux étapes autour sont prises point pour point
-  telles que le passage les appariait (`vectorSteps`), si bien que les images autour ne bougent pas plus que l'amorti.
+  telles que le passage les appariait (`vectorSteps`), si bien que les images autour ne bougent pas.
 
 Le **mouvement entier** — la portée **Toutes**, sur une étape comme entre deux, et « **Déplacer toute l'évolution** »
 pour un geste (menu du calque : l'éditeur passe alors la portée Toutes) — change chaque étape du même geste :
@@ -337,10 +346,13 @@ Machine à écrire, Fondu, **Brouillage**.
   couvre **moins de 3 images** : la durée et les images par seconde de la même fenêtre, insérées après le Début (les
   cellules des calques animés liées à celle du Début), la Fin sur la dernière ; refusé au-delà des limites de la frise
   (la fenêtre dit combien tiennent) ; « Garder ces images » passe outre.
-- `setPassage(view, id, k, { ease?, spin?, turns?, mode? })` : les options d'un passage (le bandeau, le menu d'un ◆).
+- `setPassage(view, id, k, { ease?, spin?, turns?, mode? })` : les options d'un passage (le bandeau, le menu d'un ◆) —
+  le sens, les tours et le mode du texte de ce passage ; l'amorti, celui de **toute l'évolution**, écrit sur chaque
+  étape (décision 37). Les étapes ajoutées (`putStep`, `chainMotion`, Aller-retour) prennent l'amorti de l'évolution ;
+  `chainMotion(view, id, count, profile)` n'en reçoit plus.
 - `moveStep(view, id, k, frame)` : glisser un ◆ ; l'état suit ; borné strictement entre les étapes voisines.
 - `removeStep(view, id, k)` : « Supprimer l'étape » : l'étape k disparaît, le passage d'avant va jusqu'à l'étape
-  suivante en gardant son amorti, son sens et ses tours (ceux du passage supprimé s'en vont) ; supprimer le Début ou la
+  suivante en gardant son sens et ses tours (ceux du passage supprimé s'en vont), l'évolution son amorti ; supprimer le Début ou la
   Fin fait de la voisine le Début ou la Fin (le reflet du Début est réécrit par `withMotion`) ; la plage du calque ne
   change pas (il reste visible comme avant, décision 27) ; 2 étapes au moins, calque verrouillé : rien.
 - `stopMotion(view, id, index)` : « Retirer l'évolution (garder l'état de cette image) » : le calque prend
@@ -375,12 +387,13 @@ modifie ? »).
 de sa voisine — la première après elle pour le Début et une étape du milieu, la dernière avant elle pour la Fin —, sans
 atteindre l'image de cette voisine ; aucune : elle part (avec son état) ; une évolution réduite à une étape s'arrête (le
 calque garde cet état). Quand l'ordre de deux étapes consécutives s'inverse (**Inverser**), elles sont rangées de nouveau
-et le passage garde ses options, son sens **retourné** et son amorti **en miroir** (Accélère ↔ Ralentit ; les autres
-inchangés) : l'évolution se joue exactement à l'envers ; deux étapes devenues voisines sans l'avoir été gardent les
-options de la première. **Dupliquer**
+et le passage garde ses options, son sens **retourné** ; une évolution dont le Début vient alors après la Fin a son
+amorti **en miroir** (Accélère ↔ Ralentit ; les autres inchangés) : l'évolution entière inversée se joue exactement à
+l'envers ; deux étapes devenues voisines sans l'avoir été gardent les options de la première. **Dupliquer**
 et **Ajouter une image** : les copies entre deux étapes s'interpolent, après la Fin elles tiennent la Fin.
 **Aller-retour** : les copies reçoivent l'état qu'avait leur original — une étape à la copie de chaque image d'étape de
-la sélection et à la dernière copie (son état calculé), passages en miroir — quand la sélection contient une étape ;
+la sélection et à la dernière copie (son état calculé), passages au sens retourné — quand la sélection contient une
+étape ; l'évolution garde son amorti, sur sa nouvelle durée (entre les étapes, les copies suivent cette courbe) ;
 au-delà de 8 étapes, l'action est refusée (`steps`, « 8 étapes au plus »).
 
 ### 7. Les opérations de la composition (`ops/comp.ts`)
@@ -539,11 +552,16 @@ wholeMotion: boolean;                          // « Déplacer toute l'évolutio
   image », « Une évolution garde 2 étapes — Retirer l'évolution », « Calque verrouillé » ; le menu du ◆ les propose
   aussi, le ✕ du bandeau fait « Retirer l'évolution »).
 - **L'évolution** (`editor/motion/`) : quand le calque choisi évolue, un **bandeau** de verre au-dessus de la planche,
-  « ◆ Début | Fin ◆ · Douce ▾ · ✕ » (plus d'étapes : « Début », « 2 », « 3 »…, « Fin » ; au-delà de quatre,
-  « ‹ Étape 2/5 › ») : Début et Fin amènent la tête de lecture sur l'étape et sont enfoncés quand on y est ; « ▾ »
-  ouvre les options du **passage où l'on est** (sur une étape : celui qui en part, sur la dernière : celui qui y
-  arrive) : l'**amorti** (six, chacun sa petite courbe dessinée, `EaseCurve`), « **Sens** : horaire | antihoraire »,
-  « **Tours** », et pour un texte « **Texte** : Automatique (Compteur) ▾ » ; le ✕ retire l'évolution en gardant l'état
+  « ◆ Début | Fin ◆ · Douce ▾ · ✕ » : Début et Fin amènent la tête de lecture sur l'étape et sont enfoncés quand on y
+  est. Plus de deux étapes (décision 36) : deux boutons autour du nom de l'étape où l'on est (« 2 » ; jusqu'à quatre
+  étapes, aucun nom sur le Début ou la Fin — le bouton du bout, enfoncé, la dit — ni entre deux ; au-delà, « Étape
+  2/5 », entre deux « Étapes 2–3/5 » ; entre deux étapes, rien d'enfoncé) — à gauche « ◆ Début » quand
+  l'étape d'avant est le Début (enfoncé sur lui), sinon « ‹ Précédent » ; à droite « Fin ◆ » ou « Suivant › » ; un
+  appui de plus de 2 s (`useLongPress` de `design/`) ou Maj + Entrée / Maj + Espace va au bout ; le libellé vient d'une
+  fonction pure (`motion/model.ts`, `stepNav`). « ▾ » ouvre l'**amorti de toute l'évolution** (six, chacun sa petite
+  courbe dessinée, `EaseCurve`), puis les options du **passage où l'on est** (sur une étape : celui qui en part, sur
+  la dernière : celui qui y arrive) : « **Sens** : horaire | antihoraire », « **Tours** », et pour un texte
+  « **Texte** : Automatique (Compteur) ▾ » ; le ✕ retire l'évolution en gardant l'état
   de l'image (infobulle). À 360 px et dans un panneau bas, le bandeau se centre et l'amorti n'y montre que sa courbe. Sur
   une étape : un liseré d'accent, l'**autre étape en fantôme** à 30 % (la pelure réutilisée), la **trajectoire** du
   centre (un point par image : l'espacement montre l'amorti) et l'**arc de rotation** (§ 5.1) — par `Preview.motion`,

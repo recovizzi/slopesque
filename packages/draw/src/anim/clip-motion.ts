@@ -1,10 +1,11 @@
 // An evolution clipped to a range of its level's frames (add-draw-motion design.md § 7, « Animer ce calque »): the
 // composition's timeline is a copy of its span's frames only, so a step outside it is replaced by a step at the
-// range's bound, at the state computed there (`layerAt`); its passage keeps its ease and its direction, its whole
-// turns re-read from the travel left. Down to one step (or none), the layer simply takes that state: it no longer
+// range's bound, at the state computed there (`layerAt`); its passage keeps its direction, its whole turns re-read
+// from the travel left; the evolution keeps its one ease (decision 37), over the range's part. Down to one step (or none), the layer simply takes that state: it no longer
 // evolves on those frames.
 import { MAX_TURNS } from '../schema/motion.js';
 import type { DrawDocument, Layer, MotionKey } from '../types.js';
+import { withEase } from './ease.js';
 import { layerAt } from './motion.js';
 import { poseOf, posed } from './pose.js';
 import { mod360, travel } from './rotation.js';
@@ -62,5 +63,5 @@ export function clipMotion(view: DrawDocument, l: Layer, from: number, to: numbe
     const passage = q && (cut.get(k) ?? cut.get(q));
     return passage ? { ...k, turns: partTurns(view, passage[0], passage[1], k, q) } : k;
   });
-  return { ...posed(l, steps[0].pose), motion: { keys: steps } };
+  return { ...posed(l, steps[0].pose), motion: { keys: withEase(steps, keys[0].ease) } };
 }

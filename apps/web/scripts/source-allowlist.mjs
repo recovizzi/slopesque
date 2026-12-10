@@ -178,6 +178,8 @@ export const NO_KIT = {
   useEscape:
     'a hook, no view: every layered piece closes with it, and the Launcher (tested: the piece opened last takes Escape)',
   useKeyed: 'a hook, no view: the card table’s choices that hold for a turn (my cards, a bid, my chips) (tested)',
+  useLongPress:
+    'a hook, no view: the long press of Dessin’s « ‹ Précédent » / « Suivant › », which goes to an end (tested)',
   useMedia: 'a hook, no view: the Marquee stands still with it, the Paquets de cartes narrow (tested)',
   useNow: 'a hook, no view: the clock under Countdown and Elapsed, which the ?kit page shows (tested)',
 };

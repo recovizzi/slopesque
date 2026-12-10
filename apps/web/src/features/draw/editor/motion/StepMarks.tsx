@@ -1,6 +1,6 @@
 // The ◆ of an evolving layer's steps on its span bar (spec « Évolution : le bandeau et les étapes »; design.md § 11):
 // one at each step's frame, a full line between the first and the last. A click goes to the step; a click on the step
-// the playhead is on opens its options (the passage's ease, sense and turns, « Supprimer l'étape », « Retirer
+// the playhead is on opens its options (the evolution's ease, the passage's sense and turns, « Supprimer l'étape », « Retirer
 // l'évolution »); dragging moves it between its neighbours, its state with it (`moveStep`, one step for the drag), as
 // ← / → do frame by frame once it is focused. Not with a profile without evolutions.
 import { stepIndices, type Layer } from '@slopesque/draw';
@@ -94,7 +94,13 @@ export function StepMarks({ layer, bar, n }: { layer: Layer; bar: RefObject<HTML
           maxW={300}
           maxH={420}
         >
-          <PassageItems layer={layer.id} k={passage} passage={keys[passage]} onDone={() => setMenu(null)} />
+          <PassageItems
+            layer={layer.id}
+            k={passage}
+            passage={keys[passage]}
+            ease={keys[0].ease}
+            onDone={() => setMenu(null)}
+          />
           <MenuSection title="Évolution">
             <MotionMenuItems ids={[layer.id]} onDone={() => setMenu(null)} />
           </MenuSection>
