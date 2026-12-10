@@ -239,8 +239,11 @@ l'utilisateur) ; les points marqués « (question n) » ont été confirmés par
     Début/Précédent et Fin/Suivant ça reste lisible, clair et ça tient dans la largeur, car je pense que juste les deux
     boutons existants mais changeant entre les options en fonction du nombre d'étapes restantes jusqu'à la limite, et
     avec l'appui long on va directement à l'extrême » : **les deux boutons seuls** par défaut ; le nom au milieu reste
-    une variante, montrée en captures (étroit et large, clair et sombre, 2, 3 et 5 étapes), à garder seulement si
-    l'utilisateur la choisit après les avoir vues.
+    une variante, montrée en captures (étroit et large, clair et sombre, 2, 3 et 5 étapes). Après les captures,
+    l'utilisateur (2026-12-10) tranche : **le nom s'adapte à la place** — dans un panneau étroit, aucun nom entre les
+    deux boutons (il y est peu net et fait passer le bandeau à la ligne) ; en grand, le nom de l'étape (« 2 »,
+    « Étape 2/5 ») est un plus et se montre. Il ne se montre que quand le bandeau a la place de le tenir sur une ligne ;
+    rien ne passe jamais à la ligne.
 37. **Un amorti pour toute l'évolution** (question 4, remplace l'amorti par passage) : « la vitesse de réalisation de
     l'évolution reste basée sur la courbe sélectionnée et est partagée sur l'animation et non sur le passage entre deux
     keyframes car on souhaite faire simple pour commencer et avec deux calques on peut segmenter cela si on en a

@@ -83,8 +83,9 @@ telle. Le mot « clé » n'est jamais employé pour une étape.
 ### Requirement: Évolution : le bandeau et les étapes
 Quand le calque choisi évolue, un **bandeau** de verre au-dessus de la planche SHALL montrer « ◆ Début | Fin ◆ · Douce ▾
 · ✕ » : Début et Fin amènent la tête de lecture sur l'étape et sont enfoncés quand on y est. Avec plus de deux
-étapes, le bandeau MUST montrer deux boutons, sans nom d'étape entre eux :
-celui de gauche dit « ◆ Début » quand l'étape d'avant est le Début, sinon « ‹ Précédent » et amène à l'étape d'avant ;
+étapes, le bandeau MUST montrer deux boutons, avec entre eux le nom de l'étape où l'on est (« 2 », « Étape 2/5 »)
+**seulement quand il a la place** de le tenir sur une ligne (jamais dans un panneau étroit ; rien ne passe à la
+ligne) : celui de gauche dit « ◆ Début » quand l'étape d'avant est le Début, sinon « ‹ Précédent » et amène à l'étape d'avant ;
 celui de droite « Fin ◆ » ou « Suivant › » de même ; un **appui de plus de 2 secondes** sur « Précédent » ou
 « Suivant » (au clavier : **Maj + Entrée** ou Maj + Espace sur le bouton) MUST amener directement au Début ou à la Fin,
 et son infobulle le dit (« Étape d'avant — appui long ou Maj : le Début »). « ▾ » ouvre l'**amorti** de toute
@@ -108,8 +109,9 @@ des valeurs permises (une opacité reste entre 0 et 100 %, une taille positive).
 
 #### Scenario: Précédent et Suivant
 - **WHEN** l'évolution du ballon a quatre étapes (images 1, 6, 12, 20) et Léa est sur l'image 6
-- **THEN** le bandeau dit « ◆ Début », « Suivant › » ; « Suivant › » amène à l'image 12, où le bandeau dit
-  « ‹ Précédent », « Fin ◆ »
+- **THEN** le bandeau dit « ◆ Début », « 2 », « Suivant › » dans un grand panneau, « ◆ Début », « › » à 360 px ;
+  « Suivant › » amène à l'image 12, où le bandeau dit « ‹ Précédent », « 3 », « Fin ◆ » (à 360 px : « ‹ », « Fin ◆ »),
+  toujours sur une ligne
 
 #### Scenario: Un appui long
 - **WHEN** Léa, sur l'image 6, garde « Suivant › » enfoncé plus de 2 secondes (ou y appuie sur Maj + Entrée)
