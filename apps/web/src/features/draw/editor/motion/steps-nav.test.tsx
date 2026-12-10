@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 // The banner's way through more than two steps (add-draw-motion decision 36; spec « Évolution : le bandeau et les
-// étapes »): two buttons alone — « ◆ Début » / « ‹ Précédent », « Suivant › » / « Fin ◆ » — or, the variant
-// (`STEP_NAME_SHOWN`), around the step's name (« 2 », « Étape 2/5 »); a click to the step before or after, held 2 s or
-// Maj + Entrée to the end; between two steps nothing pressed; compact, Précédent and Suivant by their chevron. The
-// words: `stepNav`, pure.
+// étapes »): two buttons — « ◆ Début » / « ‹ Précédent », « Suivant › » / « Fin ◆ » — around the step's name (« 2 »,
+// « Étape 2/5 »: in the full row, shown when it has room — oneRow.test.ts —; never compact; the group's description
+// always); a click to the step before or after, held 2 s or Maj + Entrée to the end; between two steps nothing pressed;
+// compact, Précédent and Suivant by their chevron. The words: `stepNav`, pure.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { FULL_PROFILE } from '@slopesque/draw';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -13,7 +13,7 @@ import type { EditorStore } from '../store/state';
 import { storeOf } from '../test/docs';
 import { evolving } from '../test/levels';
 import { Banner } from './Banner';
-import { STEP_NAME_SHOWN, stepNav } from './model';
+import { stepNav } from './model';
 
 /** The ballon with steps on frames `at` (of 10), chosen, the editor on frame `on`; the banner shown. */
 function ballon(at: number[], on: number, compact = false) {
@@ -51,31 +51,25 @@ const LONG_PRESS_MS = 2000;
 afterEach(cleanup);
 
 describe('the words, pure', () => {
-  test('the two buttons alone are the default', () => {
-    expect(STEP_NAME_SHOWN).toBe(false);
-    expect(stepNav(4, 1, 1).name).toBeNull();
-    expect(stepNav(5, 1, 1).name).toBeNull();
-  });
-
-  test('four steps: on the 2nd « ◆ Début | Suivant › », on the 3rd « ‹ Précédent | Fin ◆ »', () => {
-    const second = stepNav(4, 1, 1, false);
-    expect([second.before.word, second.name, second.after.word]).toEqual(['◆ Début', null, 'Suivant ›']);
+  test('four steps: on the 2nd « ◆ Début | 2 | Suivant › », on the 3rd « ‹ Précédent | 3 | Fin ◆ »', () => {
+    const second = stepNav(4, 1, 1);
+    expect([second.before.word, second.name, second.after.word]).toEqual(['◆ Début', '2', 'Suivant ›']);
     expect([second.before.to, second.after.to, second.before.pressed]).toEqual([0, 2, false]);
-    const third = stepNav(4, 2, 2, false);
-    expect([third.before.word, third.name, third.after.word]).toEqual(['‹ Précédent', null, 'Fin ◆']);
+    const third = stepNav(4, 2, 2);
+    expect([third.before.word, third.name, third.after.word]).toEqual(['‹ Précédent', '3', 'Fin ◆']);
     expect(third.before.tip).toBe('Étape d’avant — appui long ou Maj : le Début');
     expect(third.after.end).toBe(true);
   });
 
   test('on an end: it pressed; between two steps: those two, nothing pressed', () => {
-    const start = stepNav(4, 0, 0, false);
+    const start = stepNav(4, 0, 0);
     expect([start.before.word, start.before.pressed, start.name, start.after.word]).toEqual([
       '◆ Début',
       true,
       null,
       'Suivant ›',
     ]);
-    const between = stepNav(4, -1, 1, false);
+    const between = stepNav(4, -1, 1);
     expect([between.before.word, between.before.to, between.name, between.after.to]).toEqual([
       '‹ Précédent',
       1,
@@ -86,23 +80,17 @@ describe('the words, pure', () => {
   });
 
   test('beyond four steps: compact, « ‹ » and « › »; the same buttons', () => {
-    const nav = stepNav(5, 2, 2, false);
+    const nav = stepNav(5, 2, 2);
     expect([nav.before.short, nav.after.short]).toEqual(['‹', '›']);
     expect([nav.before.to, nav.after.to]).toEqual([1, 3]);
   });
 
-  test('the variant with the name: « 2 » on a middle step up to four, « Étape 2/5 » beyond, « Étapes 2–3/5 » between', () => {
-    const second = stepNav(4, 1, 1, true);
-    expect([second.before.word, second.name, second.after.word]).toEqual(['◆ Début', '2', 'Suivant ›']);
-    expect(stepNav(4, 2, 2, true).name).toBe('3');
-    expect([stepNav(4, 0, 0, true).name, stepNav(4, 3, 3, true).name, stepNav(4, -1, 1, true).name]).toEqual([
-      null,
-      null,
-      null,
-    ]);
-    expect(stepNav(5, 1, 1, true).name).toBe('Étape 2/5');
-    expect(stepNav(5, 0, 0, true).name).toBe('Étape 1/5');
-    expect(stepNav(5, -1, 1, true).name).toBe('Étapes 2–3/5');
+  test('the name: « 2 » on a middle step up to four, « Étape 2/5 » beyond, « Étapes 2–3/5 » between', () => {
+    expect(stepNav(4, 2, 2).name).toBe('3');
+    expect([stepNav(4, 0, 0).name, stepNav(4, 3, 3).name, stepNav(4, -1, 1).name]).toEqual([null, null, null]);
+    expect(stepNav(5, 1, 1).name).toBe('Étape 2/5');
+    expect(stepNav(5, 0, 0).name).toBe('Étape 1/5');
+    expect(stepNav(5, -1, 1).name).toBe('Étapes 2–3/5');
   });
 });
 
@@ -110,15 +98,15 @@ describe('in the banner', () => {
   beforeEach(() => void vi.useFakeTimers());
   afterEach(() => void vi.useRealTimers());
 
-  test('« ◆ Début | Suivant › »; Suivant to the 3rd step: « ‹ Précédent | Fin ◆ »', () => {
+  test('« ◆ Début | 2 | Suivant › »; Suivant to the 3rd step: « ‹ Précédent | 3 | Fin ◆ »', () => {
     const { store } = ballon([0, 2, 5, 9], 2);
-    expect(words()).toEqual(['◆ Début', 'Suivant ›']);
+    expect(words()).toEqual(['◆ Début', '2', 'Suivant ›']);
     expect(button('◆ Début').getAttribute('aria-pressed')).toBe('false');
     expect(button('Suivant ›').hasAttribute('aria-pressed')).toBe(false);
     expect(button('Suivant ›').getAttribute('data-tip')).toBe('Étape d’après — appui long ou Maj : la Fin');
     fireEvent.click(button('Suivant ›'));
     expect(frameIndexOf(store.getState())).toBe(5);
-    expect(words()).toEqual(['‹ Précédent', 'Fin ◆']);
+    expect(words()).toEqual(['‹ Précédent', '3', 'Fin ◆']);
     fireEvent.click(button('‹ Précédent'));
     expect(frameIndexOf(store.getState())).toBe(2);
   });
@@ -147,9 +135,25 @@ describe('in the banner', () => {
     expect(frameIndexOf(store.getState())).toBe(5);
   });
 
-  test('five steps: compact, Précédent and Suivant by their chevron', () => {
+  test('the name: the full row’s optional item, hidden from assistive technology; the group’s description', () => {
+    ballon([0, 2, 4, 6, 9], 4);
+    const name = steps().querySelector('.draw-banner-step');
+    expect(name?.textContent).toBe('Étape 3/5');
+    expect([name?.hasAttribute('data-optional'), name?.getAttribute('aria-hidden')]).toEqual([true, 'true']);
+    expect(steps().getAttribute('aria-description')).toBe('Étape 3/5');
+    expect(screen.getByRole('toolbar').hasAttribute('data-name')).toBe(false); // hidden until measured to fit
+  });
+
+  test('on an end of four steps, no name: the pressed end names itself', () => {
+    ballon([0, 2, 5, 9], 0);
+    expect(words()).toEqual(['◆ Début', 'Suivant ›']);
+    expect(steps().hasAttribute('aria-description')).toBe(false);
+  });
+
+  test('five steps: compact, Précédent and Suivant by their chevron, no name (the group’s description says it)', () => {
     const { store } = ballon([0, 2, 4, 6, 9], 4, true);
     expect(words()).toEqual(['‹', '›']);
+    expect(steps().getAttribute('aria-description')).toBe('Étape 3/5');
     fireEvent.click(button('Suivant ›'));
     expect(frameIndexOf(store.getState())).toBe(6);
   });

@@ -43,6 +43,16 @@ export async function evolvedRectangle(p) {
   return { app, banner };
 }
 
+/** The banner's steps as seen, « ‹ Précédent | 3 | Fin ◆ »: the step's name between them only when shown (it stays in
+ *  the row, hidden, when the row has no room for it). */
+export const stepWords = banner =>
+  banner.getByRole('group', { name: 'Étapes' }).evaluate(g =>
+    [...g.children]
+      .filter(e => e.checkVisibility({ visibilityProperty: true }))
+      .map(e => e.textContent)
+      .join(' | '),
+  );
+
 /** The pressed state of a choice of the open « Amorti » menu, and the turns it shows. */
 const menu = frame => ({
   pressed: name =>

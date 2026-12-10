@@ -1,13 +1,14 @@
 // The evolution's banner (spec « Évolution : le bandeau et les étapes »; design.md § 11): above the board when the
 // chosen layer evolves, a glass bar « ◆ Début | Fin ◆ · Douce ▾ · ✕ » — the steps, each taking the playhead there and
-// pressed when it is there; more than two: two buttons alone (`stepNav`: « ◆ Début » or « ‹ Précédent », « Suivant › »
-// or « Fin ◆ »; held 2 s or with Maj, Précédent and Suivant go to the end; the step's name between them, « 2 » or
-// « Étape 2/5 », is a variant: `STEP_NAME_SHOWN` in model.ts) —; the evolution's ease and the passage's options (PassageMenu), a text's mode (TextModeMenu), the note
-// « Formes trop différentes : fondu »,
-// « Enchaîner » (a new passage after the « Fin »: motion/chain.ts, greyed at 8 steps or locked), and ✕
-// (the evolution gone, the current frame's state kept; Annuler brings it back). Centred over the free area, its
-// content's width on one row; compact in a narrow or low panel, or when its words do not fit on one row (oneRow.ts: the
-// ease by its curve only, the note in a tip). Hidden while playing, and by a profile without evolutions.
+// pressed when it is there; more than two: two buttons (`stepNav`: « ◆ Début » or « ‹ Précédent », « Suivant › » or
+// « Fin ◆ »; held 2 s or with Maj, Précédent and Suivant go to the end) and between them the step's name, « 2 » or
+// « Étape 2/5 », shown only when the row has room for it (oneRow.ts; never compact; the group's description says it
+// always) —; the evolution's ease and the passage's options (PassageMenu), a text's mode (TextModeMenu), the note
+// « Formes trop différentes : fondu », « Enchaîner » (a new passage after the « Fin »: motion/chain.ts, greyed at 8
+// steps or locked), and ✕ (the evolution gone, the current frame's state kept; Annuler brings it back). Centred over
+// the free area, its content's width on one row, never wrapped: the step's name goes first when its words do not fit,
+// then it goes compact as in a narrow or low panel (oneRow.ts: the ease by its curve only, the note in a tip). Hidden
+// while playing, and by a profile without evolutions.
 import type { Id } from '@slopesque/draw';
 import { useRef } from 'react';
 import { Button, Glass, Icon, IconButton, Segmented, useLongPress } from '../../../../design';
@@ -68,9 +69,13 @@ function Steps({ evo, compact }: { evo: EvolutionModel; compact: boolean }) {
   const nav = stepNav(n, evo.step, evo.k);
   const layer = evo.layer.id;
   return (
-    <span className="draw-banner-steps" role="group" aria-label="Étapes">
+    <span className="draw-banner-steps" role="group" aria-label="Étapes" aria-description={nav.name ?? undefined}>
       <StepButton b={nav.before} edge={0} layer={layer} compact={compact} />
-      {nav.name && <span className="draw-banner-step">{nav.name}</span>}
+      {nav.name && !compact && (
+        <span className="draw-banner-step" data-optional aria-hidden>
+          {nav.name}
+        </span>
+      )}
       <StepButton b={nav.after} edge={n - 1} layer={layer} compact={compact} />
     </span>
   );

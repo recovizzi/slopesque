@@ -1,11 +1,12 @@
 // The gesture on an evolving layer (openspec add-draw-motion decisions 30-32, spec « Évolution : modifier entre deux
 // étapes », « le menu du calque »): moved on a frame between its Début and its Fin, a rectangle gets a step there (the
-// banner « ◆ Début | Fin ◆ »), one Annuler takes it back; two rectangles evolving together, both chosen, dragged
+// banner « ◆ Début | 2 | Fin ◆ » in this wide panel), one Annuler takes it back; two rectangles evolving together, both chosen, dragged
 // with the mouse between the steps: each gets its step there, their Débuts stay; « Déplacer toute l’évolution » from
 // the « ⋯ »: the options bar says « Toute l’évolution », the next drag moves the whole evolutions (no step), then the
 // mode is gone.
 import { check, shot, until } from '../lib.mjs';
 import { rectangle } from './layers-panel.mjs';
+import { stepWords } from './motion.mjs';
 import { blank, boardArea, centre, counter, differ, drag, grab, rows, strip, toHome } from './setup.mjs';
 
 /** The step marks of a row, « Début 1, 2 5, Fin 10 ». */
@@ -49,10 +50,11 @@ export async function evolutionGesture(p) {
   await app.locator('.draw-editor').focus();
   await p.page.keyboard.press('Shift+ArrowDown');
   const banner = app.getByRole('toolbar', { name: /^Évolution de / });
-  const steps = () =>
-    banner.getByRole('group', { name: 'Étapes' }).evaluate(g => [...g.children].map(e => e.textContent).join(' | '));
+  const steps = () => stepWords(banner);
   check(
-    await until(async () => (await steps()) === '◆ Début | Fin ◆' && (await marks(app, 0)) === 'Début 1, 2 5, Fin 10'),
+    await until(
+      async () => (await steps()) === '◆ Début | 2 | Fin ◆' && (await marks(app, 0)) === 'Début 1, 2 5, Fin 10',
+    ),
     `draw: moved on frame 5 — a step there, the banner « ${await steps()} », the marks « ${await marks(app, 0)} »`,
   );
   await shot(p.page, '79d-draw-step-between');
