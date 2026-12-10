@@ -46,8 +46,6 @@ export const BACKGROUND_NAMES: Readonly<Record<BackgroundKey, string>> = {
   transparent: 'Transparent',
 };
 
-/** The longest layer name. */
-
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** « <base> <n> », n one more than the highest number already used with that base (1 for the first); `bare`: the
