@@ -2,7 +2,9 @@
 // the last message when it was there (or when I just wrote); shown again, resized, or a line grown (a picture, a
 // preview, a reaction, a poll), it stays at its bottom.
 // Higher up, a button brings it back down, with the number of messages arrived since; at its top, the older messages
-// are asked for (the place kept).
+// are asked for (the place kept). Brought to its bottom by the code, it stays there until the reader moves: the scroll
+// event of the code's own move comes a frame later, when something else may have shrunk the list meanwhile (a panel
+// above the field), and is not the reader leaving.
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject, type UIEvent, type WheelEvent } from 'react';
 import { request } from '../../../app/net';
 import { useStore } from '../../../app/store';
@@ -10,13 +12,20 @@ import { freshCount, nearBottom, nearTop } from '../model';
 
 const SETTLE = 700; // ms after the button: what grew meanwhile (a picture loaded), at the very bottom in the end
 
+/** The list brought to its bottom by the code, `pinned` told where that is. */
+function pin(el: HTMLElement, pinned: { current: number }) {
+  el.scrollTop = el.scrollHeight;
+  pinned.current = el.scrollTop;
+}
+
 export function useChatScroll(listRef: RefObject<HTMLUListElement | null>) {
   const chat = useStore(s => s.room!.chat),
     scope = useStore(s => s.room!.scope),
     me = useStore(s => s.account!.id);
   const atBottom = useRef(true),
     lastSeen = useRef(0),
-    goingDown = useRef(0); // the button was clicked: on its way down
+    goingDown = useRef(0), // the button was clicked: on its way down
+    pinned = useRef(-1); // where the code last brought the list to its bottom (its scroll event: not the reader's)
   const [away, setAway] = useState(false),
     [unread, setUnread] = useState(0),
     [loadingMore, setLoadingMore] = useState(false);
@@ -25,7 +34,7 @@ export function useChatScroll(listRef: RefObject<HTMLUListElement | null>) {
 
   useLayoutEffect(() => {
     const el = listRef.current;
-    if (el && (atBottom.current || last?.from === me)) el.scrollTop = el.scrollHeight;
+    if (el && (atBottom.current || last?.from === me)) pin(el, pinned);
     else if (last && lastSeen.current && last.id > lastSeen.current) {
       const fresh = freshCount(chat.messages, lastSeen.current, scope);
       setUnread(n => n + fresh);
@@ -42,7 +51,7 @@ export function useChatScroll(listRef: RefObject<HTMLUListElement | null>) {
   useEffect(() => {
     const el = listRef.current!;
     const ro = new ResizeObserver(() => {
-      if (atBottom.current) el.scrollTop = el.scrollHeight;
+      if (atBottom.current) pin(el, pinned);
     });
     ro.observe(el);
     for (const line of el.children) ro.observe(line);
@@ -69,7 +78,7 @@ export function useChatScroll(listRef: RefObject<HTMLUListElement | null>) {
     clearTimeout(goingDown.current);
     goingDown.current = window.setTimeout(() => {
       goingDown.current = 0;
-      if (atBottom.current) el.scrollTop = el.scrollHeight;
+      if (atBottom.current) pin(el, pinned);
     }, SETTLE);
   }
 
@@ -93,8 +102,10 @@ export function useChatScroll(listRef: RefObject<HTMLUListElement | null>) {
   function onScroll(e: UIEvent<HTMLElement>) {
     const el = e.currentTarget;
     if (nearTop(el)) void more();
+    const mine = el.scrollTop === pinned.current; // the code's move to the bottom, not the reader's
+    pinned.current = -1;
     if (goingDown.current) return; // on its way down (the button): not « away »
-    atBottom.current = nearBottom(el);
+    atBottom.current = mine || nearBottom(el);
     setAway(!atBottom.current);
     if (atBottom.current) setUnread(0);
   }
