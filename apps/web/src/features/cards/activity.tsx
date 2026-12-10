@@ -2,7 +2,7 @@
 // formats — one per game of the protocol, its words from the game's entry (games.ts) —, its picture and words in the
 // /activity window and command, its settings in Partie, what the others read of them and the cards' look.
 import { CARD_GAMES, cardGameOf, cardsChoice, choiceLabel } from '@slopesque/shared';
-import type { ActivityDef, ActivityFormat } from '../../app/activity';
+import type { ActivityDef } from '../../app/activity';
 import { useInRoom } from '../../app/session';
 import { DeckInfo } from '../decks/DeckChoices';
 import { CardsStage } from './CardsStage';
@@ -34,8 +34,6 @@ function CardsInfo() {
   return <DeckInfo game={cardGameOf(useInRoom().activity)} />;
 }
 
-let formats: ActivityFormat[] | undefined;
-
 export const CARDS_ACTIVITY: ActivityDef<'cards'> = {
   key: 'cards',
   icon: 'cards',
@@ -50,16 +48,13 @@ export const CARDS_ACTIVITY: ActivityDef<'cards'> = {
     formats: 'Choisis le nombre de joueurs, puis le jeu ; des robots complètent les places libres',
   },
   command: { code: 'cartes', names: ['cartes', 'carte', 'cards'] },
-  // read when asked, not at load: CARD_UI's modules reach back to the registry through the chat (an import cycle)
-  get formats() {
-    return (formats ??= CARD_GAMES.map(g => ({
-      label: g.name,
-      help: CARD_UI[g.key].pick,
-      choice: cardsChoice(g.key),
-      seats: g.players,
-      ...CARD_UI[g.key].command,
-    })));
-  },
+  formats: CARD_GAMES.map(g => ({
+    label: g.name,
+    help: CARD_UI[g.key].pick,
+    choice: cardsChoice(g.key),
+    seats: g.players,
+    ...CARD_UI[g.key].command,
+  })),
   alone: room => cardsChoice(room.cards.game),
   label: room => choiceLabel(cardsChoice(room.cards.game, room.cards.playerCount)),
   myTurn: room => {

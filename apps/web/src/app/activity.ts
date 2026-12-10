@@ -3,8 +3,7 @@
 // Partie (the « Activité » list, the host's settings, what the others read) —, the /activity window and command and the
 // Salon bubble ask of each activity. Its folder exports its entry (`features/<activité>/activity.tsx`, typed
 // `ActivityDef<'<activité>'>`), and one line of app/activities.ts lists it: the shell names no activity but the chat,
-// the room's default (scripts/registry-boundaries.mjs). Its name is the protocol's (ACTIVITY_NAMES). An entry reads no
-// other module's export when it is loaded (its stage reaches the registry through the chat: an import cycle).
+// the room's default (scripts/registry-boundaries.mjs). Its name is the protocol's (ACTIVITY_NAMES).
 import type { ComponentType, ReactNode } from 'react';
 import type { ActivityChoice, RoomState } from '@slopesque/shared';
 import type { IconName } from '../design';
