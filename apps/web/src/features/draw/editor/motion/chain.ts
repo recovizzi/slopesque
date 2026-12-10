@@ -6,6 +6,7 @@ import { chainMotion, chainRefusal, type Id } from '@slopesque/draw';
 import { refusalReason } from '../overlay/refusals';
 import { goToFrame } from '../anim/selection';
 import { levelDoc } from '../store/levels';
+import { showAsk } from '../store/ask';
 import type { EditorState, EditorStore } from '../store/state';
 
 /** Why « Enchaîner » is greyed on the layer (« 8 étapes au plus », « Un calque est verrouillé »); null: it can be. */
@@ -15,7 +16,7 @@ export function chainReason(s: EditorState, id: Id): string | null {
 }
 
 /** The banner's « Enchaîner »: its window opened on the layer. */
-export const askChain = (store: EditorStore, id: Id) => store.getState().set({ ask: { kind: 'chain', layer: id } });
+export const askChain = (store: EditorStore, id: Id) => showAsk(store, { kind: 'chain', layer: id });
 
 /** The window's answer: `count` frames after the « Fin » (null: cancelled); true when the passage was chained. */
 export function answerChain(store: EditorStore, count: number | null): boolean {

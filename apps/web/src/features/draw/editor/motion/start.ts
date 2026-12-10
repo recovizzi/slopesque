@@ -26,6 +26,7 @@ import {
 import { goToFrame, selectedFrames } from '../anim/selection';
 import { currentMeasure } from '../fonts/measure';
 import { frameIndexOf, levelDoc } from '../store/levels';
+import { showAsk } from '../store/ask';
 import type { EditorStore } from '../store/state';
 
 /** Built on the level's view (its timeline, its layers as they are: never a frame's state). */
@@ -49,7 +50,7 @@ export function evolve(store: EditorStore, id: Id): boolean {
   const b = motionBounds(view, id, current, selectedFrames(view, s));
   const covers = b ? motionCoverage(view, b.from, b.to) : 1;
   if (!b || covers < MOTION_MIN_FRAMES) {
-    store.getState().set({ ask: { kind: 'evolve', layer: id, from: b?.from ?? current, to: b?.to ?? null, covers } });
+    showAsk(store, { kind: 'evolve', layer: id, from: b?.from ?? current, to: b?.to ?? null, covers });
     return false;
   }
   return started(store, id, startMotion(view, id, b.from, b.to, s.lastEase, s.profile));
