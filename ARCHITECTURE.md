@@ -173,10 +173,14 @@ ChatModule     Messages, Media, Accounts, Cache, Realtime, External
 ExternalModule Cache, Media
 RealtimeModule Cache, Rooms (réexporté : le module d'une passerelle n'importe que lui)
 RoomsModule    Messages, Media, Discovery, Socket
-MessagesModule Media, RoomStore  MediaModule  Storage, Cache (+ `UploadBody` : le corps de POST /api/media)       AccountsModule  Cache, AdminLog
+MessagesModule Media, RoomStore
+MediaModule    Storage, Cache (+ `UploadBody` : le corps de POST /api/media)
+AccountsModule Cache, AdminLog
+UpkeepModule   Storage, Retention (les tâches de fond du serveur ; jamais importé par la console)
+RetentionModule Messages, Media (la passe de purge, sans minuterie : `purge:run` et Upkeep)
 UnreadModule   Accounts, Cache
 RoomStoreModule, CacheModule, StorageModule, SocketModule, AdminLogModule : aucun
-ConsoleModule  Config, Db, Cache, Storage, Media, Accounts, Messages, RoomStore (la console ne joue aucun salon)
+ConsoleModule  Config, Db, Cache, Storage, Media, Accounts, Messages, RoomStore, Retention (la console ne joue aucun salon)
 ```
 
 Le noyau (`RoomsModule`) ne dépend ni du chat joué, ni du moyeu, ni d'une activité ; `RoomRegistry` ne dépend ni de
@@ -436,7 +440,7 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             son point d'entrée chargé à la demande par import(), et au besoin son entretien `housekeep` (un petit
             morceau lancé au chargement des applications, ouverte ou non : housekeep.ts) et `foldChatBelow` (la
             largeur sous laquelle l'afficher replie le volet de gauche, tenu par App.tsx : fold.ts) —, bulles de
-            l'en-tête, lanceur, scène des applications, confirmations ; leur API : useAppMemory, useAppDot dans
+            l'en-tête, lanceur, scène des applications, confirmations ; leur API : appSlot / useAppSlot, useAppDot dans
             api.ts ; open.ts : openApp(id, demande?), le seul moyen d'ouvrir une application d'ailleurs, et
             useAppRequest(id, prendre) — la demande typée par l'application elle-même (`AppRequests` augmentée dans
             son module), gardée en mémoire jusqu'à ce qu'elle la prenne, oubliée à l'annulation ou à la fermeture ;
@@ -585,7 +589,7 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
 - **Le temps** : une durée s'écrit par `lib/time.ts` (`formatDuration` : `'seconds'`, `'short'`, `'long'`, `'clock'`,
   et des options pour garder l'écriture de chaque écran), jamais par un formateur de la fonctionnalité ; l'heure du
   serveur (mon horloge corrigée du décalage mesuré à la connexion) par `useServerNow()` / `useClockSkew()`
-  (`app/hooks.ts`), jamais en lisant `clockSkew` dans le store.
+  (`app/clock.ts` : `useServerNow`, `useClockSkew`), jamais en lisant `clockSkew` dans le store.
 - **Erreurs** : l'erreur qu'une action faite hors du chat reçoit du serveur (réglages, compte, rôle d'hôte, coup refusé
   à une table de cartes) passe par `fail()` du store et s'affiche en `Toast` (le `Toaster` de `App`), où que l'on soit
   dans le panneau : opaque, 3 s au plus, la même erreur répétée en un seul `Toast` ; une commande du chat ou une action
@@ -629,7 +633,7 @@ et listé une fois dans `app/activities.ts` (`ACTIVITIES`, une ligne par activit
 scène (`Stage`, `null` pour le chat), son icône, son image et son aide dans la fenêtre des activités, ses noms pour
 `/activity`, ses formats (un choix complet chacun : les modes du Demi-disque, les jeux de cartes), son choix sans
 format (`alone`), et pour Partie son aide, son titre, les réglages de l'hôte (`Settings`) et les lignes lues par les
-autres (`rows`, `Info`). Un jeu de cartes est un `CardGameUi` (`features/cards/game.ts`, la moitié « interface » du
+autres (`rows`, `Info`), et pour la bulle du Salon son nom (`label`) et son tour (`myTurn`) quand ils lui sont propres : `features/apps/room-info.ts` ne nomme aucune activité (garde-fou 16). Un jeu de cartes est un `CardGameUi` (`features/cards/game.ts`, la moitié « interface » du
 `CardGame` du serveur), déclaré dans `features/cards/<jeu>/game.tsx` et listé dans `features/cards/games.ts`
 (`CARD_UI`, un type associé à la clé : `CARD_UI[k]` est le `CardGameUi<k>`) : sa table, tirée des props communes de la
 scène (`CardTableProps` : la vue de sa place, la table, la file, `act`…), ses règles, ses pas dans la file des vues
@@ -715,7 +719,7 @@ avec le panneau par `postMessage` (`@slopesque/shared` `youtube-player.ts`, vali
 (`features/chat/video/`) : `ChatVideoHost` le tient hors du message, son bloc passe par `moveBefore` de la place du
 message à un parking hors de la vue (la vidéo continue, sans rechargement) ; sa source « Chat · YouTube »
 (`source.ts`) ; le volume général par l'API du lecteur, sauf si le crochet tourne dans son cadre (accès à tous les
-sites : `features/sound/sites-access.ts`) — jamais deux fois.
+sites : `lib/site-access.ts`, lu par les composants par `app/site-access.ts`, `useSitesAccess`) — jamais deux fois.
 
 Le panneau gardé par le son (`openspec/changes/keep-panel-alive`) : l'app dit au panneau ce que tient son lecteur
 (`features/sound/keep-alive.ts` → `slp-panel-media` au parent, vérifié par sa source comme `slp-panel-close`) ; fermé, le panneau

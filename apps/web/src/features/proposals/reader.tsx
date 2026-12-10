@@ -6,7 +6,7 @@
 // Toast) and when the room changes.
 import { useEffect, useRef, useState } from 'react';
 import type { ProposalRating, ProposalView } from '@slopesque/shared';
-import { useServerNow } from '../../app/hooks';
+import { useServerNow } from '../../app/clock';
 import { useStore } from '../../app/store';
 import { Button, Timestamp } from '../../design';
 import { openApp } from '../apps/open';

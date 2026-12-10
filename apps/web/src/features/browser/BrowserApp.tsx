@@ -6,7 +6,7 @@
 // webNavigation permission (tracking.ts), asked at the first opening of an address; without it, a floating card says
 // so and sharing is blocked. A site refusing frames shown anyway with the access to every site (bypass.ts), asked apart
 // by its own floating card (SitesCard) and by the refused card's « Afficher quand même ». When the cards show:
-// notices.ts. Its memory (useAppMemory, on the device, freed when the app closes): the stack of pages (its current
+// notices.ts. Its memory (appSlot, on the device, freed when the app closes): the stack of pages (its current
 // entry: the last address), `asked`, those cards; the bookmarks are kept apart (bookmarks.ts), never freed.
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { FRAME_NAME_PREFIX } from '@slopesque/shared';

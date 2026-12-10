@@ -2,7 +2,7 @@
 // « 2 / 4 votes pour valider · 5 attendus »), who answered (a Chip each, not their answer).
 import { hueColor } from '@slopesque/engines';
 import { activeIds, type ChatPollView, type MemberView } from '@slopesque/shared';
-import { useServerNow } from '../../app/hooks';
+import { useServerNow } from '../../app/clock';
 import { Badge, Chip, Meter, Stack } from '../../design';
 import { expectedVoters, fmtDuration, votes } from './model';
 

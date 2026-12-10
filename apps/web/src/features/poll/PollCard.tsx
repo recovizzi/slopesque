@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import { hueColor, Poll } from '@slopesque/engines';
 import type { ChatPollView, MemberView, PollAnswer as Answer } from '@slopesque/shared';
-import { useClockSkew } from '../../app/hooks';
+import { useClockSkew } from '../../app/clock';
 import { request } from '../../app/net';
 import { Button, cls, Countdown, Icon, Note, Panel, Stack, Who } from '../../design';
 import { answers, closedVerdict } from './model';

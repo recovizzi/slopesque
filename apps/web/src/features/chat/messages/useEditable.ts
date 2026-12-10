@@ -4,7 +4,7 @@
 // comes or goes, never every second.
 import { useEffect, useState } from 'react';
 import type { MessageView } from '@slopesque/shared';
-import { useClockSkew } from '../../../app/hooks';
+import { useClockSkew } from '../../../app/clock';
 import { editableIds } from '../model';
 
 const TICK = 1000;

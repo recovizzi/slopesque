@@ -1,6 +1,6 @@
 // The personal apps kept on this device (openspec add-personal-apps, panel-persistence « Applications ouvertes gardées
 // sur l'appareil »): which apps are open (their order, when each was opened) and the one shown, per server and account;
-// and each app's memory (features/apps/api.ts, useAppMemory), shared by the rooms or kept per room. In the panel page's
+// and each app's memory (features/apps/api.ts, appSlot / useAppSlot), shared by the rooms or kept per room. In the panel page's
 // localStorage, as the chat's draft (features/chat/composer/draft-store.ts): read at once, on the first render. Never sent anywhere.
 
 const OPEN = 'slp-apps:';

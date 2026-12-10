@@ -12,9 +12,9 @@ export interface Who {
   hue: number;
   photo: string | null;
 }
-/** Where a player's photo is on the page now (his place at a card table), or null. */
 /** The selector of a player's seat at a table (its pill sets `data-fx-seat`). */
 export const seatOf = (user: string) => `[data-fx-seat="${CSS.escape(user)}"]`;
+/** Where a player's photo is on the page now (his place at a table), or null. */
 type FindAvatar = (user: string) => HTMLElement | null;
 
 export const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));

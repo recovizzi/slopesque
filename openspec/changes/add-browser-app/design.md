@@ -154,7 +154,7 @@ de plus pour l'usage le plus courant) ; Tab qui ouvre (Tab sert à se déplacer 
 
 ### 7. La mémoire de l'application
 
-`useAppMemory('web', …)` (mémoire `device`) : `bookmarks` (les adresses, la plus récente en tête, 50 au plus),
+`appSlot('web', …)` (mémoire `device`) : `bookmarks` (les adresses, la plus récente en tête, 50 au plus),
 `history` (la pile de Précédent et Suivant, décision 14 : son entrée actuelle est la dernière adresse ouverte, rouverte
 au rechargement du panneau ; elle remplace la clé `url`, jamais publiée), `asked` (la permission déjà demandée), `trackingCardHidden` (la vignette du suivi fermée), `bypassOffered` et
 `bypassCardHidden` (la vignette de l'affichage forcé : due, fermée ; décision 12). Effacées à la
