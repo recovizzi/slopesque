@@ -10,6 +10,7 @@ import { frameDoc, rootDoc } from '../store/levels';
 import { storeOf } from '../test/docs';
 import { evolving } from '../test/levels';
 import { Banner } from './Banner';
+import { setPassageOf } from './start';
 
 afterEach(cleanup);
 
@@ -51,5 +52,14 @@ describe('the banner of a locked evolving layer', () => {
     fireEvent.click(slower);
     const refusedWithWords = rootDoc(store.getState()) === before && store.getState().notice !== null;
     expect(slower.getAttribute('aria-disabled') === 'true' || refusedWithWords).toBe(true);
+  });
+
+  test('a refused ease change leaves the next evolution’s ease alone', () => {
+    const { store, id } = lockedBallon();
+    const before = rootDoc(store.getState());
+    const ease = store.getState().lastEase;
+    setPassageOf(store, id, 0, { ease: 'back' });
+    expect(rootDoc(store.getState())).toBe(before);
+    expect(store.getState().lastEase).toBe(ease);
   });
 });

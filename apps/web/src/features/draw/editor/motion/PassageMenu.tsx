@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { Button, Icon, IconButton, Menu, MenuItem, MenuSection, Popover, Segmented } from '../../../../design';
 import { useEditorStore } from '../store/context';
 import { EaseCurve } from './EaseCurve';
+import { LOCKED } from './menu';
 import { EASE_ORDER, EASE_WORDS } from './model';
 import { setPassageOf } from './start';
 
@@ -24,10 +25,12 @@ export interface PassageProps {
   passage: MotionKey;
   /** The whole evolution's ease. */
   ease: Ease;
+  /** The layer is locked: its options are shown greyed, none can change. */
+  locked: boolean;
 }
 
 /** The passage's options as menu entries (here, and in a ◆'s menu: motion/StepMarks.tsx); `onDone` after an ease. */
-export function PassageItems({ layer, k, passage, ease, onDone }: PassageProps & { onDone: () => void }) {
+export function PassageItems({ layer, k, passage, ease, locked, onDone }: PassageProps & { onDone: () => void }) {
   const store = useEditorStore();
   const set = (patch: { ease?: Ease; spin?: Spin; turns?: number }) => setPassageOf(store, layer, k, patch);
   const { spin, turns } = passage;
@@ -38,6 +41,8 @@ export function PassageItems({ layer, k, passage, ease, onDone }: PassageProps &
           <MenuItem
             key={e}
             checked={e === ease}
+            disabled={locked}
+            tip={locked ? LOCKED : undefined}
             onClick={() => {
               set({ ease: e });
               onDone();
@@ -54,7 +59,7 @@ export function PassageItems({ layer, k, passage, ease, onDone }: PassageProps &
           tone="glass"
           size="xs"
           label="Sens"
-          options={SPINS}
+          options={SPINS.map(o => ({ ...o, disabled: locked }))}
           value={spin}
           onChange={v => set({ spin: v })}
         />
@@ -65,7 +70,7 @@ export function PassageItems({ layer, k, passage, ease, onDone }: PassageProps &
             size="sm"
             label="Un tour de moins"
             role="menuitem"
-            disabled={turns <= 0}
+            disabled={locked || turns <= 0}
             onClick={() => set({ turns: turns - 1 })}
           />
           <output className="draw-banner-turns" aria-live="polite">
@@ -76,7 +81,7 @@ export function PassageItems({ layer, k, passage, ease, onDone }: PassageProps &
             size="sm"
             label="Un tour de plus"
             role="menuitem"
-            disabled={turns >= MAX_TURNS}
+            disabled={locked || turns >= MAX_TURNS}
             onClick={() => set({ turns: turns + 1 })}
           />
         </div>
@@ -85,7 +90,7 @@ export function PassageItems({ layer, k, passage, ease, onDone }: PassageProps &
   );
 }
 
-export function PassageMenu({ layer, k, passage, ease, compact }: PassageProps & { compact: boolean }) {
+export function PassageMenu({ layer, k, passage, ease, locked, compact }: PassageProps & { compact: boolean }) {
   const [open, setOpen] = useState(false);
   const word = EASE_WORDS[ease];
   return (
@@ -101,7 +106,8 @@ export function PassageMenu({ layer, k, passage, ease, compact }: PassageProps &
           aria-haspopup="menu"
           aria-expanded={open}
           aria-label={`Amorti : ${word}`}
-          data-tip={compact ? `Amorti : ${word}` : undefined}
+          disabled={locked}
+          data-tip={locked ? LOCKED : compact ? `Amorti : ${word}` : undefined}
           onClick={() => setOpen(!open)}
         >
           <EaseCurve ease={ease} />
@@ -111,7 +117,7 @@ export function PassageMenu({ layer, k, passage, ease, compact }: PassageProps &
       }
     >
       <Menu side="bottom" label="Passage" className="draw-banner-menu">
-        <PassageItems layer={layer} k={k} passage={passage} ease={ease} onDone={() => setOpen(false)} />
+        <PassageItems layer={layer} k={k} passage={passage} ease={ease} locked={locked} onDone={() => setOpen(false)} />
       </Menu>
     </Popover>
   );

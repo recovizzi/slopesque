@@ -15,6 +15,7 @@ import { Button, Glass, Icon, IconButton, Segmented, useLongPress } from '../../
 import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
 import { frameIndexOf } from '../store/levels';
 import { askChain, chainReason } from './chain';
+import { LOCKED } from './menu';
 import { evolutionOf, stepNav, textWords, type EvolutionModel, type StepNavButton } from './model';
 import { useTooWide } from './oneRow';
 import { PassageMenu } from './PassageMenu';
@@ -140,6 +141,7 @@ function BannerRow({ evo, compact }: { evo: EvolutionModel; compact: boolean }) 
   const key = contentKey(evo);
   const tooWide = useTooWide(place, row, key);
   const tight = compact || tooWide;
+  const locked = !!evo.layer.locked;
   return (
     <div ref={place} className="draw-banner-place">
       <Glass
@@ -151,8 +153,8 @@ function BannerRow({ evo, compact }: { evo: EvolutionModel; compact: boolean }) 
         data-key={key}
       >
         <Steps evo={evo} compact={tight} />
-        <PassageMenu layer={evo.layer.id} k={evo.k} passage={evo.key} ease={evo.ease} compact={tight} />
-        {evo.text && <TextModeMenu layer={evo.layer.id} k={evo.k} text={evo.text} compact={tight} />}
+        <PassageMenu layer={evo.layer.id} k={evo.k} passage={evo.key} ease={evo.ease} locked={locked} compact={tight} />
+        {evo.text && <TextModeMenu layer={evo.layer.id} k={evo.k} text={evo.text} locked={locked} compact={tight} />}
         {evo.faded && (
           <span className="draw-banner-note" role="note" aria-label={FADED} data-tip={tight ? FADED : undefined}>
             {tight ? <Icon name="info" /> : FADED}
@@ -163,7 +165,9 @@ function BannerRow({ evo, compact }: { evo: EvolutionModel; compact: boolean }) 
           icon="close"
           size="sm"
           label="Retirer l’évolution (garder l’état de cette image)"
+          title={locked ? LOCKED : undefined}
           tip
+          disabled={locked}
           onClick={() => stopEvolution(store, evo.layer.id)}
         />
       </Glass>

@@ -56,7 +56,7 @@ export function StepMarks({ layer, bar, n }: { layer: Layer; bar: RefObject<HTML
           aria-pressed={i === index}
           aria-haspopup="menu"
           onPointerDown={e => {
-            if (e.button !== 0) return;
+            if (e.button !== 0 || layer.locked) return;
             e.stopPropagation();
             e.currentTarget.setPointerCapture?.(e.pointerId);
             held.current = { k, from: i, moved: false };
@@ -78,7 +78,7 @@ export function StepMarks({ layer, bar, n }: { layer: Layer; bar: RefObject<HTML
           }}
           onKeyDown={e => {
             const dir = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
-            if (!dir) return;
+            if (!dir || layer.locked) return;
             e.preventDefault();
             e.stopPropagation();
             dragStep(store, layer.id, k, i + dir, false);
@@ -99,6 +99,7 @@ export function StepMarks({ layer, bar, n }: { layer: Layer; bar: RefObject<HTML
             k={passage}
             passage={keys[passage]}
             ease={keys[0].ease}
+            locked={!!layer.locked}
             onDone={() => setMenu(null)}
           />
           <MenuSection title="Évolution">
