@@ -7,6 +7,7 @@
 // Measured on 2026-11-20 (3 000 hands, 150 games): moyen over facile +32 bb / 100, places 3.06 / 3.94; fort over moyen
 // +10 to +13 bb / 100, places 3.39 / 3.61; fort over facile +77 bb / 100, places 2.89 / 4.11.
 import { Holdem as H, HoldemAI as AI } from '../dist/index.js';
+import { duplicate } from './duplicate.mjs';
 
 const hands = Number(process.argv[2] ?? 1000),
   games = Number(process.argv[3] ?? 60);
@@ -17,14 +18,12 @@ function playHand(g0, level) {
   return g;
 }
 function headsUp(x, y) {
-  let won = 0;
-  for (let i = 0; i < hands; i++) {
-    const g0 = H.newGame(['a', 'b'], { stack: 2000, every: 0 });
-    const one = playHand(g0, s => (s === 'a' ? x : y)),
-      two = playHand(g0, s => (s === 'a' ? y : x));
-    won += one.stacks.a - 2000 + (two.stacks.b - 2000);
-  }
-  return (won / 20 / (2 * hands)) * 100; // big blinds (20) per 100 hands
+  const { gain } = duplicate(hands, {
+    deal: () => H.newGame(['a', 'b'], { stack: 2000, every: 0 }),
+    play: (g0, swapped) => playHand(g0, s => ((s === 'a') !== swapped ? x : y)),
+    margin: (one, two) => one.stacks.a - 2000 + (two.stacks.b - 2000),
+  });
+  return (gain / 20 / (2 * hands)) * 100; // big blinds (20) per 100 hands
 }
 function tournaments(x, y) {
   const places = { [x]: 0, [y]: 0 };
