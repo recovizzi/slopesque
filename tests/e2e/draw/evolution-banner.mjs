@@ -111,7 +111,7 @@ async function textBanner(p) {
   await until(async () => (await banner.count()) === 1);
   await banner.getByRole('button', { name: 'Enchaîner une évolution depuis la Fin' }).click();
   await p.frame.getByRole('dialog').getByRole('button', { name: 'Enchaîner', exact: true }).click();
-  await until(async () => (await banner.getByRole('group', { name: 'Étapes' }).getByRole('button').count()) === 3);
+  await until(async () => (await banner.getByRole('button', { name: '‹ Précédent' }).count()) === 1);
   await p.page.waitForTimeout(500);
   return { app, banner };
 }

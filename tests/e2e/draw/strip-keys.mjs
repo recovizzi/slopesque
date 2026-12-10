@@ -1,6 +1,6 @@
 // Dessin, the strip of frames: the scope at the top of its « ⋯ » with its badge, a new layer visible on the scope, the
-// strip at the keyboard (←, →, Début, Fin, Maj+←), « Enchaîner » on an evolution (10 more frames, the steps
-// Début | 2 | Fin).
+// strip at the keyboard (←, →, Début, Fin, Maj+←), « Enchaîner » on an evolution (10 more frames, on the new Fin
+// « ‹ Précédent | Fin ◆ »).
 import { check, shot, until } from '../lib.mjs';
 import { scopeTo } from './animation.mjs';
 import { evolvedRectangle } from './motion.mjs';
@@ -95,12 +95,14 @@ export async function chain(p) {
   await dialog.getByRole('button', { name: 'Enchaîner', exact: true }).click();
   const steps = () => banner.getByRole('group', { name: 'Étapes' }).getByRole('button').allInnerTexts();
   check(
-    await until(async () => (await counter(app)) === '20 / 20' && (await steps()).length === 3),
+    await until(
+      async () => (await counter(app)) === '20 / 20' && (await steps()).join(' | ') === '‹ Précédent | Fin ◆',
+    ),
     `draw: chained — 20 frames, the editor on the new Fin, the steps ${(await steps()).join(' | ')} (${await counter(app)})`,
   );
   await p.page.keyboard.press('Control+z');
   check(
-    await until(async () => (await counter(app)).endsWith('/ 10') && (await steps()).length === 2),
+    await until(async () => (await counter(app)).endsWith('/ 10') && (await steps()).join(' | ') === '◆ Début | Fin ◆'),
     `draw: one Annuler takes the whole passage back (${await counter(app)})`,
   );
   await toHome(p);

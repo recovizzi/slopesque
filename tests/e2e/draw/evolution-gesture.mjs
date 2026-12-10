@@ -50,10 +50,7 @@ export async function evolutionGesture(p) {
   await p.page.keyboard.press('Shift+ArrowDown');
   const banner = app.getByRole('toolbar', { name: /^Évolution de / });
   const steps = () =>
-    banner
-      .getByRole('group', { name: 'Étapes' })
-      .getByRole('button')
-      .evaluateAll(es => es.map(e => e.textContent).join(' | '));
+    banner.getByRole('group', { name: 'Étapes' }).evaluate(g => [...g.children].map(e => e.textContent).join(' | '));
   check(
     await until(
       async () => (await steps()) === '◆ Début | 2 | Fin ◆' && (await marks(app, 0)) === 'Début 1, 2 5, Fin 10',
