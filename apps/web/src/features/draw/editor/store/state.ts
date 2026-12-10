@@ -27,7 +27,8 @@ import type { LevelMemory } from './levels';
 /** The window waiting for an answer: an imported animation past the limits, its reduction (anim/reduction.ts); a mix
  *  baked or a composition frozen, its confirmation (levels/bake.ts); « Faire évoluer » on fewer than 3 frames, the window
  *  « Ajouter des images » (motion/start.ts); « Enchaîner », the window « Enchaîner une évolution » on the layer
- *  (motion/chain.ts). The reduction and the confirmation carry the `answer` that ends the wait (`askEditor`). */
+ *  (motion/chain.ts). The reduction and the confirmation carry the `answer` that ends the wait (`askEditor`). One at a
+ *  time, never replaced (store/ask.ts). */
 export type EditorAsk =
   | { kind: 'reduction'; info: AnimInfo; admission: Refused; answer(a: ReductionAnswer): void }
   | {

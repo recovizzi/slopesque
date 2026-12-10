@@ -1,6 +1,7 @@
 // The memos of the evolution, of the recipes and of the frame views key on the text measure: a state computed with
 // the estimate is never given for a measured one, so the same calls in any order give the same states (a « Compteur »
-// anchored by its measured width whether the thumbnails, which estimate, asked first or not).
+// anchored by its measured width whether the thumbnails, which estimate, asked first or not). A measure whose answers
+// change (a font came) is given as a new function (the web's `currentMeasure`): the memo keys on the function.
 import { describe, expect, it } from 'vitest';
 import type { TextMeasure } from '../geometry/bounds.js';
 import type { DrawDocument, TextLayer } from '../types.js';
@@ -56,6 +57,22 @@ describe('the memos key on the measure', () => {
     const other = counting();
     frameView(other, 5);
     expect((top(frameView(other, 5, { measure: wide })) as TextLayer).t.x).toBe(measured);
+  });
+
+  it('a measure whose answers changed, given as a new function, gives the new state; the old one its old state', () => {
+    const doc = counting();
+    let ready = false;
+    const font: TextMeasure = l => (ready ? wide(l) : { w: l.text.length * 10, h: l.size * 1.2 });
+    const before = (layerAt(doc, top(doc), 5, { measure: font }) as TextLayer).t.x;
+    ready = true; // the font came: the same function answers otherwise
+    const after: TextMeasure = l => font(l);
+    const x = (layerAt(doc, top(doc), 5, { measure: after }) as TextLayer).t.x;
+    expect(x).not.toBe(before);
+    const fresh = counting();
+    expect(x).toBe((layerAt(fresh, top(fresh), 5, { measure: wide }) as TextLayer).t.x);
+    expect((layerAt(doc, top(doc), 5, { measure: font }) as TextLayer).t.x).toBe(before); // memoised by the function
+    expect((top(frameView(doc, 5, { measure: after })) as TextLayer).t.x).toBe(x);
+    expect(recipeX(doc, 5, after)).toBe(x);
   });
 
   it('the held frames stay the same objects for every measure (the thumbnails’ cache, the grouping of a mix)', () => {

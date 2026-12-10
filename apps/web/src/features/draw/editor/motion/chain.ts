@@ -1,11 +1,12 @@
-// « Enchaîner » (openspec add-draw-motion, spec « Évolution : enchaîner »; proposal choice 29): the banner's button asks
-// the window « Enchaîner une évolution » (`chainAsk`), whose answer — a number of frames after the « Fin » — is the
-// model's `chainMotion` on the level's view, one step; then the editor goes to the new « Fin », the layer chosen. The
-// passage takes the last ease chosen.
+// « Enchaîner » (openspec add-draw-motion, spec « Évolution : enchaîner »; proposal choice 29): the banner's button
+// asks the window « Enchaîner une évolution » (the store's `ask` of kind `chain`), whose answer — a number of frames
+// after the « Fin » — is the model's `chainMotion` on the level's view, one step; then the editor goes to the new
+// « Fin », the layer chosen. The passage takes the last ease chosen.
 import { chainMotion, chainRefusal, type Id } from '@slopesque/draw';
 import { refusalReason } from '../overlay/refusals';
 import { goToFrame } from '../anim/selection';
 import { levelDoc } from '../store/levels';
+import { showAsk } from '../store/ask';
 import type { EditorState, EditorStore } from '../store/state';
 
 /** Why « Enchaîner » is greyed on the layer (« 8 étapes au plus », « Un calque est verrouillé »); null: it can be. */
@@ -15,7 +16,7 @@ export function chainReason(s: EditorState, id: Id): string | null {
 }
 
 /** The banner's « Enchaîner »: its window opened on the layer. */
-export const askChain = (store: EditorStore, id: Id) => store.getState().set({ ask: { kind: 'chain', layer: id } });
+export const askChain = (store: EditorStore, id: Id) => showAsk(store, { kind: 'chain', layer: id });
 
 /** The window's answer: `count` frames after the « Fin » (null: cancelled); true when the passage was chained. */
 export function answerChain(store: EditorStore, count: number | null): boolean {

@@ -4,7 +4,7 @@
 import { frameIndex, svgBlockers, toSvg, type DrawDocument } from '@slopesque/draw';
 import { encodeApng, encodeGif, encodeWebp, estimateWebp, type FrameRendering } from './anim/encode';
 import { workerGif } from './anim/gif';
-import { measureText } from './fonts/measure';
+import { currentMeasure } from './fonts/measure';
 import { middleFrames } from './motion/model';
 import { svgFonts } from './fonts/svg-fonts';
 import { PICTURE_QUALITY, stillBox } from './still';
@@ -64,7 +64,7 @@ export function editorHandle(store: EditorStore, renderer: DrawRenderer): DrawEd
     animationWeight: o => estimateWebp(rendering(store, renderer, o.maxSide)),
     svg: async () => {
       const d = doc();
-      return svgBlockers(d).length ? null : toSvg(d, await svgFonts(d), { measure: measureText });
+      return svgBlockers(d).length ? null : toSvg(d, await svgFonts(d), { measure: currentMeasure() });
     },
   };
 }

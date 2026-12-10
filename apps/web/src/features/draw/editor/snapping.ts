@@ -14,7 +14,7 @@ import {
   type SnapOptions,
 } from '@slopesque/draw';
 import type { Snapper, TransformChange } from './engine/types';
-import { measureText } from './fonts/measure';
+import { currentMeasure } from './fonts/measure';
 import type { EditorStore } from './store/state';
 import { frameDoc } from './store/levels';
 
@@ -22,9 +22,8 @@ import { frameDoc } from './store/levels';
 function snapOptions(doc: DrawDocument, zoom: number, moving: readonly Id[]): SnapOptions | null {
   const grid = doc.view.grid === 'off' ? null : doc.view.step;
   if (!grid && !doc.view.guides) return null;
-  const others = doc.layers.flatMap(l =>
-    l.hidden || moving.includes(l.id) ? [] : (layerBounds(l, measureText) ?? []),
-  );
+  const measure = currentMeasure();
+  const others = doc.layers.flatMap(l => (l.hidden || moving.includes(l.id) ? [] : (layerBounds(l, measure) ?? [])));
   return {
     grid,
     guides: doc.view.guides,

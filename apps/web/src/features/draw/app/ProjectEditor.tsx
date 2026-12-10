@@ -6,8 +6,8 @@
 // device's (Device.glass, Device.layersFolded): the editor's theme button and the panel's chevron write them, the next
 // opening reads them. Closing never asks: what changed is saved and the preview made, then the home is back. A save
 // that fails then keeps the editor open, the failure said in a Toast and under the name (« Réessayer »); closing again
-// leaves without those changes, said. A save that fails as the editor goes, and a rename that fails, are said too.
-import { useRef, useState } from 'react';
+// leaves without those changes, said, unless a save succeeded in between. A save that fails as the editor goes, and a rename that fails, are said too.
+import { useEffect, useRef, useState } from 'react';
 import { type BlobId, type DrawDocument, type Snapshot } from '@slopesque/draw';
 import { useStore } from '../../../app/store';
 import type { ReturnPath } from '../../apps/open';
@@ -49,7 +49,16 @@ export function ProjectEditor({ store, editing, onClose }: ProjectEditorProps) {
     stale: thumbless,
     onLost: failure => fail(`${LOST} ${failure.message}`),
   });
+  /** « Fermer » was refused once (a failed save, « Fermer encore » said): the next one leaves. A save that succeeds
+   *  (by itself, Ctrl+S or « Réessayer ») clears it. */
   const refused = useRef(false);
+  useEffect(
+    () =>
+      saver.status.subscribe(() => {
+        if (saver.status.get().kind === 'saved') refused.current = false;
+      }),
+    [saver.status],
+  );
   const close = async () => {
     const failure = await saver.settle();
     if (failure && !refused.current) {
@@ -81,7 +90,7 @@ export function ProjectEditor({ store, editing, onClose }: ProjectEditorProps) {
             name={name}
             status={saver.status}
             memory={store.kind === 'memory'}
-            onRetry={() => void saver.flush().then(f => (refused.current = f !== null))}
+            onRetry={() => void saver.flush()}
             onRename={next => {
               const before = name;
               setName(next);

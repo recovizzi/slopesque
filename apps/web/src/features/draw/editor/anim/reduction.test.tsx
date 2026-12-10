@@ -2,7 +2,8 @@
 // An imported animation (add-draw-app 4.5): admitted as it is when it fits; past the limits the reduction window,
 // asked once, with its figures (« 212 images, 640 × 360 → … »), « Réduire la taille » checked, « une image sur deux »,
 // the cut said, « Image fixe (la première) »; a paste or a drop in the editor becomes an animated layer (the file kept
-// as an asset), the window answered through the store; a still canvas too large takes the first picture.
+// as an asset), the window answered through the store (two at once: one window after the other); a still canvas too
+// large takes the first picture.
 import { ANIM_LIMITS, emptyDocument, FULL_PROFILE, projectBytes, type AnimInfo } from '@slopesque/draw';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
@@ -111,6 +112,27 @@ describe('an animation pasted in the editor', () => {
     expect(store.getState().ask).toBeNull();
     const frames = store.getState().history.present.doc.timeline!.frames.length;
     expect(frames).toBeLessThanOrEqual(150);
+  });
+
+  test('two past the limits at once (two drops): one window, then the other; neither import is left waiting', async () => {
+    const store = storeOf(emptyDocument({ format: 'sticker', background: null, animated: false }, FULL_PROFILE));
+    render(
+      <EditorContext value={store}>
+        <ReductionHost />
+      </EditorContext>,
+    );
+    const one = fakeDecoder({ ...LONG, delays: [...LONG.delays], count: 212 }).decoder;
+    const two = fakeDecoder({ ...LONG, delays: [...LONG.delays], count: 212 }).decoder;
+    const first = importAnimation(store, gif(), one);
+    const second = importAnimation(store, gif(), two);
+    const still = { name: 'Image fixe (la première)' };
+    await waitFor(() => expect(screen.getByRole('button', still)).toBeTruthy());
+    await act(async () => fireEvent.click(screen.getByRole('button', still)));
+    expect(await first).toBe('still');
+    await waitFor(() => expect(screen.getByRole('button', still)).toBeTruthy());
+    await act(async () => fireEvent.click(screen.getByRole('button', still)));
+    expect(await second).toBe('still');
+    expect(store.getState().ask).toBeNull();
   });
 
   test('a still canvas larger than an animation takes the first picture, its limit said', async () => {

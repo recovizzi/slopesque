@@ -850,7 +850,8 @@ et les multiplexeurs WebP animé `webp-mux.ts` et APNG `apng-mux.ts`, octets en 
 images sources), `CellCache` (`fabric/frames.ts` : le LRU d'une quinzaine d'images composées, partagé par le moteur et
 le rendu), `useFrameThumb` (les miniatures de la frise), `upkeep.ts` (aplatir à 32 tampons, redevenir fixe : un seul
 travail que le modèle demande, `cellJob` — les cellules à rendre, prises par `applyCellJob` —, fait dans le pas qui le
-cause). Encoder : chaque image en WebP (ou en PNG) fixe puis le
+cause ; ces cellules sont encore dessinées une à une par `DrawRenderer.cell`, à côté du `RenderJob` — groupes et
+recettes — des cuissons : un seul chemin de rendu pour les deux reste à faire). Encoder : chaque image en WebP (ou en PNG) fixe puis le
 multiplexeur WebP animé (ou APNG, un téléchargement seulement) ; le GIF par gifenc dans `gif.worker.ts` (palette
 commune, transparence d'un bit), tramé par défaut (Floyd–Steinberg, `dither.ts`, l'interrupteur « Tramage »), avec une
 barre de progression ; tout part de `DrawRenderer.still({ frame })` / `pixels`. Aucun WASM ni worker `blob:` (la CSP de l'extension).

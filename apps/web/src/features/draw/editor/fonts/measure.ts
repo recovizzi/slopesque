@@ -2,10 +2,12 @@
 // growth and crop, the SVG), the way Fabric lays the text out, so that the box is the one painted: each line measured
 // by a 2D context at 400 px then scaled (Fabric's cache size), the widest line; a line's height is the size × 1.13
 // (Fabric's `_fontSizeMult`) × the line height, the last line without it. Until the font is ready (or without a 2D
-// context: the tests), the model's estimate, not remembered.
+// context: the tests), the model's estimate, not remembered. The model memoises what it computes with a measure by the
+// measure function (an evolving text's state between two steps): `currentMeasure` gives one function per set of ready
+// fonts, a new one when a font becomes ready, so that a state computed with the estimate is computed again.
 import { estimateText, type TextLayer, type TextMeasure } from '@slopesque/draw';
 import { fontStack } from './families';
-import { fontReady } from './load';
+import { fontReady, fontsGeneration } from './load';
 
 /** Fabric's line box, in font sizes. */
 export const LINE_BOX = 1.13;
@@ -27,7 +29,7 @@ const measuring = () =>
 
 const known = new WeakMap<TextLayer, { w: number; h: number }>();
 
-export const measureText: TextMeasure = l => {
+const measureText: TextMeasure = l => {
   const ctx = fontReady(l.font) ? measuring() : null;
   if (!ctx) return estimateText(l);
   const hit = known.get(l);
@@ -42,3 +44,12 @@ export const measureText: TextMeasure = l => {
   known.set(l, box);
   return box;
 };
+
+let current: { generation: number; measure: TextMeasure } | null = null;
+
+/** The measure of texts to give the model now: the same function until a font becomes ready, then a new one. */
+export function currentMeasure(): TextMeasure {
+  const generation = fontsGeneration();
+  if (current?.generation !== generation) current = { generation, measure: l => measureText(l) };
+  return current.measure;
+}

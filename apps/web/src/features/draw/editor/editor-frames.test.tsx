@@ -1,18 +1,31 @@
 // @vitest-environment happy-dom
 // The canvas of a mounted editor on its current frame (add-draw-motion § 6.2, § 11): the engine shows the open level's
 // frame view — an evolving layer at its state there, again at each frame —, a gesture's turn reaches the evolution,
-// and a gesture the funnel leaves unchanged is shown again (the objects go back).
-import { FULL_PROFILE, setLocked, updateLayer, withMotion, type DrawDocument } from '@slopesque/draw';
+// and a gesture the funnel leaves unchanged is shown again (the objects go back); a font becoming ready shows the
+// frame again, its texts measured with it.
+import {
+  frameView,
+  FULL_PROFILE,
+  setLocked,
+  updateLayer,
+  withMotion,
+  type DrawDocument,
+  type TextLayer,
+} from '@slopesque/draw';
 import { act, fireEvent, render } from '@testing-library/react';
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { drawFonts } from './fonts/load';
 import { fakeKit } from './test/fake-engine';
 import { layerOf, withRects } from './test/docs';
-import { evolving } from './test/levels';
+import { countingText, evolving, wideCanvas } from './test/levels';
 
 const fake = vi.hoisted(() => ({ current: null as ReturnType<typeof import('./test/fake-engine').fakeKit> | null }));
 vi.mock('./fabric', () => ({ createFabric: () => fake.current!.kit }));
 
 const { DrawEditor } = await import('./DrawEditor');
+const { currentMeasure } = await import('./fonts/measure');
+
+afterEach(() => vi.unstubAllGlobals());
 
 function mount(document: DrawDocument) {
   fake.current = fakeKit();
@@ -75,5 +88,40 @@ describe('the canvas on the current frame', () => {
     expect(onChange).not.toHaveBeenCalled();
     expect(engine().shows).toBe(shows + 1);
     expect(engine().shown).toBe(shown);
+  });
+
+  test('a font becoming ready shows the frame again: a counting text between its steps, measured with the font', async () => {
+    vi.stubGlobal('OffscreenCanvas', wideCanvas());
+    const { doc, id } = countingText('caveat');
+    const { root, engine } = mount(doc);
+    for (let i = 0; i < 5; i++) fireEvent.keyDown(root, { key: '.' });
+    const estimated = (layerOf(engine().shown, id) as TextLayer).t.x;
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {}); // no FontFace in this test's page
+    await act(() => drawFonts.load(['caveat']));
+    warn.mockRestore();
+    const fresh = countingText('caveat');
+    const measured = (layerOf(frameView(fresh.doc, 5, { measure: currentMeasure() }), fresh.id) as TextLayer).t.x;
+    expect(measured).not.toBe(estimated);
+    expect((layerOf(engine().shown, id) as TextLayer).t.x).toBe(measured);
+  });
+
+  test('a font ready while a text is being written is not shown then: at the next change of the store', async () => {
+    vi.stubGlobal('OffscreenCanvas', wideCanvas());
+    const { doc, id } = countingText('marker');
+    const { root, engine } = mount(doc);
+    for (let i = 0; i < 5; i++) fireEvent.keyDown(root, { key: '.' });
+    const estimated = (layerOf(engine().shown, id) as TextLayer).t.x;
+    engine().writing = true;
+    const shows = engine().shows;
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await act(() => drawFonts.load(['marker']));
+    warn.mockRestore();
+    expect(engine().shows).toBe(shows);
+    engine().writing = false;
+    act(() => engine().emit(l => l.selection?.([])));
+    const fresh = countingText('marker');
+    const measured = (layerOf(frameView(fresh.doc, 5, { measure: currentMeasure() }), fresh.id) as TextLayer).t.x;
+    expect(measured).not.toBe(estimated);
+    expect((layerOf(engine().shown, id) as TextLayer).t.x).toBe(measured);
   });
 });
