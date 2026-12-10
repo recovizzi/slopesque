@@ -250,6 +250,16 @@ export const RAW_SCROLL = {
   },
 };
 
+/** A class a stylesheet selects that no source writes (check 19, orphan-classes.mjs): { stylesheet: { class: why } }. */
+export const ORPHAN_CLASSES = {
+  'features/cards/coinche/coinche.css': {
+    t1: "a watcher's view of the second team, built as `t${team}` (model.ts seatTeam): a prefix without a dash",
+  },
+  'features/richtext/editor/table-edit.css': {
+    selectedCell: 'the cells of a table selection, marked by the table plugin of ProseMirror (Tiptap), not by our code',
+  },
+};
+
 /** A block of 4 declarations or more repeated in another stylesheet: { stylesheet: { selector: why } }. */
 const COVER = 'a picture that covers its frame (the same four declarations, on its own element)';
 const CENTRED_COLUMN = "a centred column with a one-step gap (a Stack's layout) on an element a Stack cannot be";
