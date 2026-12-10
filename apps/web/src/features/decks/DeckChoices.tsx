@@ -50,7 +50,7 @@ export function OwnerLine({ d, who, bots }: { d: RoomDeckView | null; who: Owner
     );
   return (
     <span className="dk-owner" style={cssVars({ c: who.color })}>
-      <Dot color={who.color} size="xs" />
+      <Dot color={who.color} size="xs" className="dk-owner-dot" />
       <b>{who.name}</b>
       <span className="dk-set">{d.name}</span>
     </span>

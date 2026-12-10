@@ -350,7 +350,7 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               icons-editor, icons-media, icons-draw, icons-apps : les outils du Texte riche, le son, le Dessin, les
               applications), Avatar, Badge, Counter, Crown, CrownRating (l'envie en couronnes : 0 à 10 par
               demi-couronnes, glissé rendu au relâcher, clavier, la moyenne des autres en or fondu et un trait ; son
-              échelle pure : crown-scale.ts), Chip / Dot,
+              échelle pure : crown-scale.ts), Chip / Dot (sans marge extérieure : l'écart est à qui la pose),
               Stack, Divider (un trait, son texte au milieu), Timestamp (l'heure d'un message, sa date au survol),
               VisuallyHidden (un texte pour lecteur d'écran seulement), Thumb, Meter (valeur, parts empilées, paliers), Glass (un bloc sur la surface de verre des boutons
               ronds : l'encart et la barre de réponse de la visionneuse), VolumeGauge (la jauge du volume, verticale ou

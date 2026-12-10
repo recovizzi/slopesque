@@ -6,6 +6,9 @@
   color: var(--muted);
   font-size: var(--text-sm);
 }
+.chip > .dot {
+  margin-right: var(--space-2); /* the player's dot, apart from his name */
+}
 .chip.done {
   border-style: solid;
   border-color: var(--c);

@@ -64,6 +64,9 @@
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+.score-row > .dot {
+  margin-right: var(--space-2); /* the dot closer to the rank than to the name */
+}
 .score-row-who {
   flex: 1;
   min-width: 0;
