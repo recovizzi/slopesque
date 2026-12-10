@@ -16,7 +16,7 @@ const goTo = (app, n) => strip(app).locator(`.draw-frame[aria-label^="Image ${n}
 const entry = (p, name) => p.frame.getByRole('menuitem', { name });
 const open = (app, row = 0) => rows(app).nth(row).getByRole('button', { name: 'Actions du calque' }).click();
 
-/** A rectangle evolving over 10 frames, chained once: steps on the frames 1, 10 and 20; the layer chosen. */
+/** A rectangle evolving over 10 frames, chained once: steps on the frames 1, 10 and the last; the layer chosen. */
 async function threeSteps(p) {
   const app = await blank(p, 'Sticker');
   await rectangle(p, app);
@@ -48,7 +48,7 @@ export async function evolutionMenu(p) {
   );
   await p.page.keyboard.press('Escape');
 
-  await goTo(app, 20);
+  await strip(app).locator('.draw-frame').last().click();
   await open(app);
   check((await remove.getAttribute('aria-disabled')) === null, 'draw: « Supprimer l’étape » is offered on the Fin');
   await remove.click();
