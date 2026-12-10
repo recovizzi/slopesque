@@ -15,10 +15,11 @@ export const EVOLUTION_HELP: HelpSection = {
         <b>Faire évoluer</b> (le « ⋯ » d’un calque, ou le bouton de la barre de Sélection) donne au calque deux{' '}
         <b>étapes</b> : le <b>Début</b>, l’image courante (ou la première de la sélection de la frise), et la <b>Fin</b>
         , la dernière de la sélection, où l’éditeur saute. Sur la Fin, déplace, agrandis, tourne, recolore : les images
-        entre les deux sont <b>calculées</b>. Un dessin fixe devient d’abord une animation d’une seconde, dix images. Si
-        l’évolution couvrirait moins de 3 images, « Ajouter des images » en propose (10, 15 ou 25 par seconde). Un clic
-        sur l’unité de la durée (« s ») la dit en images, la valeur convertie, pour régler une évolution courte image
-        par image. Un seul calque à la fois.
+        entre les deux sont <b>calculées</b>. Un dessin fixe devient d’abord une animation d’une seconde, dix images.
+        Sans sélection, près de la fin de la frise (juste après une autre évolution), l’évolution reprend les images qui
+        existent : toute la plage du calque, sinon toute la frise. Si l’évolution couvrirait encore moins de 3 images, «
+        Ajouter des images » en propose (10, 15 ou 25 par seconde). Un clic sur l’unité de la durée (« s ») la dit en
+        images, la valeur convertie, pour régler une évolution courte image par image. Un seul calque à la fois.
       </p>
       <TrajectoryExample />
       <p>

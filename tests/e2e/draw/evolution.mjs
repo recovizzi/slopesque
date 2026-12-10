@@ -2,9 +2,11 @@
 // rectangle on a still Sticker page, « Faire évoluer » from the layer's « ⋯ » — the page becomes an animation of 10
 // frames, the editor on the « Fin », the banner « ◆ Début | Fin ◆ · Douce ▾ · ✕ » —; on the Fin, the rectangle moved:
 // the Début's thumbnail differs from the Fin's; « Ralentit » chosen; « Début » takes the playhead to the first frame;
-// ✕ removes the evolution, Annuler brings it back.
+// ✕ removes the evolution, Annuler brings it back. Three rectangles made to evolve in turn (two from their « ⋯ », one
+// from Sélection's options bar): the still page gets its 10 frames once, the others reuse them, nothing asked.
 import { check, shot, until } from '../lib.mjs';
-import { blank, boardArea, centre, counter, differ, drag, grab, strip, toHome, tool } from './setup.mjs';
+import { rectangle } from './layers-panel.mjs';
+import { blank, boardArea, centre, counter, differ, drag, grab, rows, strip, toHome, tool } from './setup.mjs';
 
 export async function evolution(p) {
   const app = await blank(p, 'Sticker');
@@ -73,5 +75,39 @@ export async function evolution(p) {
   check(await until(async () => (await banner.count()) === 0), 'draw: ✕ — the evolution gone, the banner too');
   await app.getByRole('button', { name: /^Annuler/ }).click();
   check(await until(async () => (await banner.count()) === 1), 'draw: Annuler brings the evolution back');
+  await toHome(p);
+}
+
+export async function evolveEach(p) {
+  const app = await blank(p, 'Sticker');
+  for (const dx of [-150, 0, 150]) await rectangle(p, app, dx);
+  const asked = p.frame.getByRole('dialog', { name: 'Ajouter des images' });
+  const frames = () => strip(app).locator('.draw-frame').count();
+  const steps = row =>
+    rows(app)
+      .nth(row)
+      .getByRole('button', { name: /^Étape / });
+  const evolved = async (row, how) => {
+    check(
+      await until(async () => (await counter(app)) === '10 / 10' && (await steps(row).count()) === 2),
+      `draw: « Faire évoluer » ${how} — on the Fin, 10 / 10 (${await counter(app)})`,
+    );
+    await p.page.waitForTimeout(300);
+    const marks = await steps(row).evaluateAll(es => es.map(e => e.getAttribute('aria-label')).join(', '));
+    check(
+      (await frames()) === 10 && (await asked.count()) === 0 && marks === 'Étape Début : image 1, Étape Fin : image 10',
+      `draw: « Faire évoluer » ${how} — the same 10 frames, nothing asked (${await frames()} frames; ${marks})`,
+    );
+  };
+  await rows(app).nth(0).getByRole('button', { name: 'Actions du calque' }).click();
+  await p.frame.getByRole('menuitem', { name: 'Faire évoluer' }).click();
+  await evolved(0, 'on the first rectangle (the still page animated)');
+  await rows(app).nth(1).getByRole('button', { name: 'Actions du calque' }).click();
+  await p.frame.getByRole('menuitem', { name: 'Faire évoluer' }).click();
+  await evolved(1, 'on the second, from the Fin, by its « ⋯ »');
+  await rows(app).nth(2).locator('.draw-layer-pick').click();
+  await app.getByRole('button', { name: 'Faire évoluer' }).click();
+  await evolved(2, 'on the third, by Sélection’s options bar');
+  await shot(p.page, '79b-draw-evolve-each');
   await toHome(p);
 }

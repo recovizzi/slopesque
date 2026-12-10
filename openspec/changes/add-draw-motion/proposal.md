@@ -153,6 +153,17 @@ les choix par défaut des tours 3 et 4** (1 à 29 ci-dessous, qui deviennent des
     plage vide devient Début → Fin ; un calque sur toutes les images ne change pas). Un calque visible par défaut
     seulement : l'utilisateur peut ensuite réduire sa plage.
 
+**Test manuel (2026-12-10, l'utilisateur)** — plusieurs calques qu'on fait évoluer l'un après l'autre ajoutaient des
+images à chaque fois (l'éditeur, sur la Fin de l'évolution d'avant, prenait cette dernière image pour Début : moins de
+3 images, « Ajouter des images ») ; la frise grandissait sans fin.
+
+28. **Une nouvelle évolution réutilise les images existantes** : les images sont ajoutées une fois (un projet fixe
+    animé, ou « Ajouter des images »), puis les évolutions suivantes les reprennent. Sans sélection de plusieurs images
+    sur la frise, quand l'image courante laisserait moins de 3 images jusqu'à la Fin, l'évolution couvre toute la plage
+    du calque (si elle compte 3 images ou plus), sinon toute la frise. Une sélection de la frise reste le choix de
+    l'utilisateur ; « Ajouter des images » n'est plus proposé que pour une sélection de 2 images ou une frise trop
+    courte.
+
 ## Choix par défaut (validés le 2026-12-06, tests du tour 4)
 
 1. **« ✓ Appliquer »** (l'icône coche et le mot ; infobulle « Appliquer à Projet (Échap) », ou « Appliquer à
@@ -196,8 +207,9 @@ les choix par défaut des tours 3 et 4** (1 à 29 ci-dessous, qui deviennent des
 15. **La portée « Toutes » sur une étape** : position, taille et rotation décalent tout le mouvement (la règle de la
     décision 5) ; toute autre propriété prend la nouvelle valeur à toutes les étapes.
 16. **Hors des étapes** (avant le Début, après la Fin) : comme sur une image intermédiaire.
-17. **« Ajouter des images »** : proposé quand l'évolution couvrirait moins de 3 images ; 1 s à **10 images par
-    seconde** par défaut (15, 25 au choix), insérées après le Début ; « Garder ces images » passe outre.
+17. **« Ajouter des images »** : proposé quand l'évolution couvrirait encore moins de 3 images (décision 28 des
+    décisions de l'utilisateur) ; 1 s à **10 images par seconde** par défaut (15, 25 au choix), insérées après le
+    Début ; « Garder ces images » passe outre.
 18. **Les tours** : de 0 à 20.
 19. **Huit étapes au plus** (le modèle) : un Aller-retour qui en ferait plus est refusé (« 8 étapes au plus »).
 20. **Ce qui n'évolue pas** (masque, effets, traits d'encre, cellules, nom, verrou) se modifie à toute image : c'est le

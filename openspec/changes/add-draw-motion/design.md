@@ -298,13 +298,17 @@ Machine à écrire, Fondu, **Brouillage**.
 - `startMotion(view, id, from, to, ease, profile)` : refusé sans `animation.evolution` au profil, sur un calque
   verrouillé, si `from` n'est pas avant `to` ; deux étapes à l'état actuel (`ease` : le dernier choisi, Douce sinon ;
   horaire, 0 tour ; texte Automatique). **Le Début** : l'image courante, ou la première de la sélection de la frise ;
-  **la Fin** : la dernière de la sélection, sinon de la plage du calque (toute la frise sans plage) ; l'éditeur saute
-  à la Fin. Un projet fixe devient animé d'abord, **sans calque animé** : 1 s, 10 images de 100 ms (Début la première,
-  Fin la dernière ; `makeAnimated(…, { layer: false })`).
+  **la Fin** : la dernière de la sélection, sinon de la plage du calque (toute la frise sans plage) ; l'éditeur saute à
+  la Fin. Sans sélection de plusieurs images, quand l'image courante laisserait moins de 3 images jusqu'à la Fin (au
+  bout de la frise, juste après une autre évolution), les images existantes sont réutilisées : toute la plage du calque
+  si elle en compte 3 ou plus, sinon toute la frise (`motionBounds`, décision 28). Un projet fixe devient animé d'abord,
+  **sans calque animé** : 1 s, 10 images de 100 ms (Début la première, Fin la dernière ;
+  `makeAnimated(…, { layer: false })`).
 - `addMotionFrames(view, after, count, ms, profile)` : « Ajouter des images », proposé quand l'évolution couvrirait
-  **moins de 3 images** : 1 s à 10 (défaut), 15 ou 25 images par seconde (`ms` 100, 70, 40), insérées après le Début (les
-  cellules des calques animés liées à celle du Début), la Fin sur la dernière ; refusé au-delà des limites de la frise
-  (la fenêtre dit combien tiennent) ; « Garder ces images » passe outre.
+  encore **moins de 3 images** (une sélection de 2 images, une frise trop courte) : 1 s à 10 (défaut), 15 ou 25 images
+  par seconde (`ms` 100, 70, 40), insérées après le Début (les cellules des calques animés liées à celle du Début), la
+  Fin sur la dernière ; refusé au-delà des limites de la frise (la fenêtre dit combien tiennent) ; « Garder ces images »
+  passe outre.
 - `setPassage(view, id, k, { ease?, spin?, turns?, mode? })` : les options d'un passage (le bandeau, le menu d'un ◆).
 - `moveStep(view, id, k, frame)` : glisser un ◆ ; l'état suit ; borné strictement entre les étapes voisines.
 - `stopMotion(view, id, index)` : « Supprimer l'évolution (garder l'état de cette image) » : le calque prend

@@ -92,8 +92,44 @@ describe('« Faire évoluer »', () => {
       layers: doc.layers.map(l => (l.id === id ? { ...l, span: { from: f[1], to: f[6] } } : l)),
     };
     expect(motionBounds(spanned, id, f[2], [])).toEqual({ from: f[2], to: f[6] });
-    expect(motionBounds(doc, id, f[9], [])).toBeNull();
+    expect(motionBounds(doc, id, f[7], [])).toEqual({ from: f[7], to: f[9] });
     expect(motionCoverage(doc, f[3], f[4])).toBe(2);
+  });
+
+  it('reuses the existing frames when the current frame leaves fewer than 3 up to the « Fin »: the span, else all', () => {
+    const { doc, f } = rectLevel(10);
+    const id = top(doc).id;
+    const spanned = (span: Layer['span']) => ({
+      ...doc,
+      layers: doc.layers.map(l => (l.id === id ? { ...l, span } : l)),
+    });
+    expect(motionBounds(doc, id, f[9], [])).toEqual({ from: f[0], to: f[9] });
+    expect(motionBounds(doc, id, f[8], [f[8]])).toEqual({ from: f[0], to: f[9] });
+    expect(motionBounds(spanned({ from: f[1], to: f[6] }), id, f[6], [])).toEqual({ from: f[1], to: f[6] });
+    expect(motionBounds(spanned({ from: f[0], to: f[0] }), id, f[9], [])).toEqual({ from: f[0], to: f[9] });
+    expect(motionBounds(spanned({ empty: true }), id, f[9], [])).toEqual({ from: f[0], to: f[9] });
+    // the strip's selection is the user's choice, even of two frames; a timeline of two frames has nothing to reuse
+    expect(motionBounds(doc, id, f[9], [f[3], f[4]])).toEqual({ from: f[3], to: f[4] });
+    const two = rectLevel(2);
+    expect(motionBounds(two.doc, top(two.doc).id, two.f[0], [])).toEqual({ from: two.f[0], to: two.f[1] });
+    expect(motionBounds(two.doc, top(two.doc).id, two.f[1], [])).toBeNull();
+  });
+
+  it('three layers made to evolve in turn: the still project gets its 10 frames once, the others reuse them', () => {
+    const still: DrawDocument = { ...level(1).doc, timeline: null, layers: [] };
+    const doc = [0, 1, 2].reduce(d => plus(d, redRect(d)), still);
+    const ids = doc.layers.map(l => l.id);
+    let d = doc;
+    let at: string | null = null;
+    for (const id of ids) {
+      const b = at ? motionBounds(d, id, at, [at]) : null;
+      const r = startMotion(d, id, b?.from ?? null, b?.to ?? null, 'smooth', FULL_PROFILE);
+      if (!r.ok || !r.end) throw new Error('not started');
+      [d, at] = [r.doc, r.end];
+    }
+    const frames = framesOf(d).map(x => x.id);
+    expect(frames).toHaveLength(10);
+    for (const l of d.layers) expect(l.motion!.keys.map(k => k.frame)).toEqual([frames[0], frames[9]]);
   });
 
   it('Trop peu d’images: on frames 4 → 5, « Ajouter des images » at 10 per second makes it cover 10 frames', () => {

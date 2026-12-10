@@ -74,6 +74,18 @@ describe('« Faire évoluer »', () => {
     expect(screen.queryByRole('button', { name: /Faire évoluer/ })).toBeNull();
   });
 
+  test('the options bar’s button on one layer, then the menu on the other: the same 10 frames, no window', () => {
+    const { store, rects, frames } = mount(10, r => [r[1]]);
+    fireEvent.click(screen.getByRole('button', { name: 'Faire évoluer' }));
+    expect(frameIndexOf(store.getState())).toBe(9);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Faire évoluer' }));
+    expect(screen.queryByRole('dialog', { name: 'Ajouter des images' })).toBeNull();
+    const view = levelDoc(store.getState());
+    expect(framesOf(view).map(f => f.id)).toEqual(frames);
+    for (const id of rects)
+      expect(view.layers.find(l => l.id === id)!.motion!.keys.map(k => k.frame)).toEqual([frames[0], frames[9]]);
+  });
+
   test('« Trop peu d’images »: on 4 → 5, the window offers 1 s at 10 per second; accepted, 10 frames covered', () => {
     const { store, rects, frames } = mount(8, r => [r[0]]);
     on(store, frames[3], frames[4]);

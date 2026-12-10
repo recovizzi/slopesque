@@ -234,3 +234,12 @@ Décisions 22 à 26 et choix par défaut 30 à 34 de la proposal (tests pratique
       n'est plus vidée : l'objet du canvas pouvait encore la dessiner, et le canvas cassait (rendu en escalier, fond
       effacé) dès qu'un projet avait plus d'images dessinées que le cache n'en garde ; une image vide n'est jamais
       dessinée (`fabric/picture.ts`) ; étape e2e `draw/cells.mjs` (20 images dessinées)
+
+## 13. Retour du 2026-12-10 (test manuel)
+
+- [x] 13.1 [docs] Proposal (décision 28), spec `draw-app` (une nouvelle évolution réutilise les images existantes ;
+      scénario « Plusieurs calques, les mêmes images »), design § 6.1, aide « L'évolution »
+- [x] 13.2 [draw] `motionBounds` : sans sélection, trop près de la fin, toute la plage du calque, sinon toute la frise ;
+      tests
+- [x] 13.3 [web] [e2e] « Faire évoluer » sur trois calques l'un après l'autre (menu du calque, barre d'options de
+      Sélection) : les 10 images d'abord ajoutées, puis réutilisées ; étape `draw/evolution.mjs` (`evolveEach`)

@@ -50,6 +50,34 @@ describe('« Faire évoluer »', () => {
     expect(frameIndexOf(store.getState())).toBe(9);
   });
 
+  test('three layers of a still project in turn: 10 frames once, then the others reuse them, nothing asked', () => {
+    const still = smallRects(3);
+    const store = storeOf(still);
+    for (const l of still.layers) {
+      expect(evolve(store, l.id)).toBe(true);
+      expect(store.getState().ask).toBeNull();
+    }
+    const view = levelDoc(store.getState());
+    const all = frameIds(view);
+    expect(all).toHaveLength(10);
+    for (const l of view.layers) expect(l.motion!.keys.map(k => k.frame)).toEqual([all[0], all[9]]);
+    expect(frameIndexOf(store.getState())).toBe(9);
+    expect(store.getState().history.past).toHaveLength(3);
+  });
+
+  test('on the last frame or the one before, without a selection: the whole timeline; from frame 8, 8 → 10', () => {
+    const { store, id, frames } = withBallon(10);
+    on(store, frames[8]);
+    expect(evolve(store, id)).toBe(true);
+    expect(layerOf(levelDoc(store.getState()), id).motion!.keys.map(k => k.frame)).toEqual([frames[0], frames[9]]);
+    const other = withBallon(10);
+    on(other.store, other.frames[7]);
+    expect(evolve(other.store, other.id)).toBe(true);
+    const keys = layerOf(levelDoc(other.store.getState()), other.id).motion!.keys.map(k => k.frame);
+    expect(keys).toEqual([other.frames[7], other.frames[9]]);
+    expect(frameIds(levelDoc(other.store.getState()))).toHaveLength(10);
+  });
+
   test('fewer than 3 frames covered: « Ajouter des images » asked, nothing changed yet', () => {
     const { store, id, frames } = withBallon(2);
     on(store, frames[0], frames[1]);

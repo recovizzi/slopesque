@@ -30,7 +30,10 @@ export const MOTION_FPS = [
 
 /** Where « Faire évoluer » puts the steps (design.md § 6.1): the « Début » on the current frame, or the first of the
  *  strip's selection (of more than one frame); the « Fin » on the selection's last, else the last of the layer's span
- *  (the whole timeline without one). null: still, or no frame after the « Début » (the editor offers more frames). */
+ *  (the whole timeline without one). Without a selection, when the current frame leaves fewer than 3 frames up to the
+ *  « Fin » (at the end of the timeline, where the editor stands after another evolution), the evolution reuses the
+ *  existing frames: the layer's whole span when it has 3 frames or more, else the whole timeline. null: still, or no
+ *  frame after the « Début » and too few frames to reuse (the editor offers more frames). */
 export function motionBounds(
   view: DrawDocument,
   id: Id,
@@ -42,10 +45,13 @@ export function motionBounds(
   if (!frames.length || !l) return null;
   const sel = frames.filter(f => selection.includes(f.id));
   if (sel.length > 1) return { from: sel[0].id, to: sel[sel.length - 1].id };
-  const from = frameIndex(view, current);
   const span = spanIndices(view, l);
-  const to = span === 'all' || span === 'none' ? frames.length - 1 : span.to;
-  return from >= 0 && to > from ? { from: current, to: frames[to].id } : null;
+  const whole = { from: 0, to: frames.length - 1 };
+  const own = span === 'all' || span === 'none' ? whole : span;
+  const covers = (r: { from: number; to: number }) => r.from >= 0 && r.to - r.from + 1 >= MOTION_MIN_FRAMES;
+  const here = { from: frameIndex(view, current), to: own.to };
+  const r = [here, own, whole].find(covers) ?? here;
+  return r.from >= 0 && r.to > r.from ? { from: frames[r.from].id, to: frames[r.to].id } : null;
 }
 
 /** How many frames the evolution from `from` to `to` covers (both included; 0: unknown frames). */
