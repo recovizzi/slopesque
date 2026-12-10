@@ -1,6 +1,7 @@
 // A coloured dot that marks a player (in lists, before a name). Props: `color` (any CSS colour, usually `colorOf(hue)`),
 // `size` (`sm` 10 px, the default; `xs` 8 px; `md` 12 px), `className`; the other attributes go to the <span>.
-// CSS custom properties: `--c` (set from `color`). Class: `.dot`. It carries a right margin (--space-2).
+// CSS custom properties: `--c` (set from `color`). Class: `.dot`. No outer margin: its user sets the gap around it
+// (a flex gap, or a margin of its own rule).
 import type { ComponentProps } from 'react';
 import { cls, cssVars } from '../cls';
 

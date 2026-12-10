@@ -1,4 +1,4 @@
-/* Dot (.dot): a player's colour mark. */
+/* Dot (.dot): a player's colour mark, without an outer margin (its user sets the gap around it). */
 .dot {
   display: inline-block;
   width: 10px;
@@ -7,7 +7,6 @@
   background: var(--c);
   flex: none;
   vertical-align: 0;
-  margin-right: var(--space-2);
 }
 .dot.xs {
   width: 8px;

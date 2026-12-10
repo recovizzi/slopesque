@@ -1,17 +1,18 @@
 // The Palmarès counts: rounds played and won by game and period, a rate ranked only after enough rounds, a round
 // alone with robots counted as played but not as a level.
 import { describe, expect, test } from 'vitest';
+import type { PalmaresEvent } from '@slopesque/shared';
 import { roomState } from '../../testing/room';
-import { ago, cells, num, palmaresTick, pct, ranked, rows, SORTS, type Filter, type StatEvent } from './model';
+import { ago, cells, num, palmaresTick, pct, ranked, rows, SORTS, type Filter } from './model';
 
 const DAY = 86_400_000,
   NOW = 100 * DAY;
-const ev = (p: Partial<StatEvent>): StatEvent => ({
+const ev = (p: Partial<PalmaresEvent>): PalmaresEvent => ({
   at: NOW - DAY,
   game: 'disk',
   player: 'a',
   name: 'Léa',
-  color: 'c',
+  hue: 0,
   won: false,
   ...p,
 });

@@ -94,6 +94,10 @@
 .stage-head.compact .stage-head-title {
   font-size: var(--text-lg);
 }
+.stage-head .sub > .dot,
+.stage-head-sub > .dot {
+  margin-right: var(--space-2); /* a player's dot in the sub-line, apart from his name */
+}
 .stage-head-sub {
   min-width: 0;
   overflow: hidden;

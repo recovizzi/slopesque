@@ -3,7 +3,7 @@
 // `.rank-row.is-me .rank-score`.
 import { scoreKey, type MemberView } from '@slopesque/shared';
 import { usePlayers } from '../../app/players';
-import { Avatar, cls, cssVars, IconButton, List, PlayerRow, ScrollArea } from '../../design';
+import { Avatar, cssVars, IconButton, List, PlayerRow, ScrollArea } from '../../design';
 import { useInRoom } from '../../app/session';
 
 export function Ranking({ onGiveHost }: { onGiveHost: (m: MemberView) => void }) {
@@ -37,7 +37,8 @@ export function Ranking({ onGiveHost }: { onGiveHost: (m: MemberView) => void })
             return (
               <PlayerRow
                 key={p.id}
-                className={cls('rank-row', players.isMe(p.id) && 'is-me')}
+                className="rank-row"
+                tint={players.isMe(p.id)}
                 mark="dot"
                 rank={i + 1}
                 name={p.name}

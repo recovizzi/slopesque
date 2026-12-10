@@ -1,6 +1,5 @@
-/* The Palmarès (Palmares.tsx, model.ts): filters, then one row per player (the measure in big, its context in
-   small). Its rows are a table of four columns aligned from row to row (rank, colour, the player and the measure's
-   context, the measure), not PlayerRows: a PlayerRow's media and text flow, and its end does not hold a big figure. */
+/* The Palmarès (Palmares.tsx, model.ts): filters, then one PlayerRow per player (rank, dot, the name and the
+   measure's whole context under it, wrapped; the measure in big at the end). */
 .palmares-scroll {
   flex: 1; /* a ScrollArea: .palmares is its view */
 }
@@ -20,53 +19,8 @@
   font-size: var(--text-sm);
 }
 .pal-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-.pal-row {
-  display: grid;
-  grid-template-columns: 18px 10px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-}
-.pal-row.is-me {
-  background: var(--surface-2);
-}
-.pal-rank {
-  text-align: right;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-.pal-who {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-.pal-who b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.pal-who i {
-  color: var(--muted);
-  font-weight: 400;
-  font-size: var(--text-xs);
-}
-.pal-who small {
-  color: var(--muted);
-  font-size: var(--text-2xs);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.pal-main {
-  font-weight: 800;
-  font-size: var(--text-lg);
-  font-variant-numeric: tabular-nums;
+  /* bare Lists of PlayerRows, set closer than the ranking's (the context, a row's help, wraps under the name) */
+  --list-gap: var(--space-1);
+  --list-row-pad: var(--space-3);
+  --list-row-gap: var(--space-4);
 }
