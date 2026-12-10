@@ -1,6 +1,6 @@
 // ?kit: PlayerRow — a players' list (me, host, away, aside), a ranking (rank and dot), a row to choose, a drawer's
-// bare list, set closer (the role at the end, crown={false}), a Palmarès (the measure in big, its context under the
-// name, a player gone, one not ranked yet).
+// bare list, set closer (the role at the end, crown={false}), a Palmarès (the measure in big, its whole context under
+// the name, wrapped, a long name cut, a player gone, one not ranked yet).
 import { useState } from 'react';
 import { Badge, Crown, IconButton, List, PlayerRow } from '../../../design';
 
@@ -66,10 +66,18 @@ export default function PlayerRowDemo() {
           tint
           mark="dot"
           rank={1}
-          help="7 / 12 tours · 58 % · 2 perfects · aujourd'hui"
+          help="7 / 12 tours · 58 % · 2 perfects · moy. 81,4 · aujourd'hui"
           figure="7"
         />
-        <PlayerRow name="Hugo" hue={26} mark="dot" rank={2} departed help="4 / 9 tours · 44 % · hier" figure="4" />
+        <PlayerRow
+          name="Maximilien-Alexandre de la Tour"
+          hue={26}
+          mark="dot"
+          rank={2}
+          departed
+          help="4 / 9 tours · 44 % · 0 perfect · moy. 101 · il y a 3 j"
+          figure="4"
+        />
         <PlayerRow name="Zoé" hue={275} mark="dot" rank="–" help="1 / 2 tours · 50 % · il y a 3 j" figure="1" />
       </List>
     </div>

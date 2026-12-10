@@ -8,11 +8,13 @@
 //   tint       my row tinted (.is-me) without « (toi) »: a ranking, where the tint alone says which row is mine
 //   mark       'avatar' (the default) or 'dot' (a ranking's coloured dot)
 //   rank       before the mark (1, 2…: .player-row-rank, right-aligned in tabular figures)
-//   help       under the name (ListRow's help)
+//   help       under the name (ListRow's help: small, whole, wrapped on as many lines as it needs: a ranking's
+//              context)
 //   aside      at the end (ListRow's aside)
 //   figure     the last thing at the end, in big tabular figures (.player-row-figure): a ranking's measure
 //   selected, current, onClick, disabled, tooltip, className   ListRow's (a row to choose, controlled by its parent)
-// CSS custom properties: none of its own (the Avatar's and the Dot's --c). Sheet: player-row.css.
+// CSS custom properties: none of its own (the Avatar's and the Dot's --c; the List's --list-row-* reach its rows).
+// Sheet: player-row.css.
 import type { ReactNode } from 'react';
 import { cls } from '../cls';
 import { ListRow } from '../composites/List';

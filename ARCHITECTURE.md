@@ -365,7 +365,7 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               qui s'incline sous le pointeur, son reflet), Toolbar (une pastille de boutons, ← →), Lightbox (le
               calque assombri et modal de la visionneuse, sur la zone de son parent), ColorPicker (le sélecteur de
               couleur : carré, teinte, opacité, code hexa ; écrit pour la bibliothèque), Floating (fenêtre près de son bouton : emoji, GIF), Toast /
-              Toaster, HoverTip (l'infobulle de la bibliothèque, au survol et au focus : `data-tip`, la date d'un message, une absence ; `data-names`, les noms derrière un compte), PageCard, Panel / PanelHead, List / ListRow, DropZone (un
+              Toaster, HoverTip (l'infobulle de la bibliothèque, au survol et au focus : `data-tip`, la date d'un message, une absence ; `data-names`, les noms derrière un compte), PageCard, Panel / PanelHead, List / ListRow (l'aide sous le titre entière, sur autant de lignes qu'il faut), DropZone (un
               fichier déposé), LoadingState, ImageGrid (une grille d'images à choisir : les
               stickers du salon), Timer (sur Meter), Countdown / Elapsed (temps restant,
               temps écoulé), RichText, RichInput (le champ d'une ligne dont des morceaux du texte s'affichent en image :
@@ -388,7 +388,7 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
   game/       les pièces partagées par les activités et les applications : StageLayout (la scène : en-tête, zone,
               actions ; StageActions et StageWord : la colonne des actions et le mot de la manche) et StageHead (titre, sous-ligne, minuteur, outils ; variantes compact et bar), PlayerName (le nom
               et ses marques : « (toi) », hôte, absence, spectateur, parti, robot), Presence (l'absence), PlayerRow
-              (sur ListRow : rang, avatar ou pastille, le chiffre de fin d'un classement) ; ResultsPanel / ScoreRow / ResultSteps (résultats d'une manche, l'apparence
+              (sur ListRow : rang, avatar ou pastille, le contexte entier sous le nom, le chiffre de fin d'un classement) ; ResultsPanel / ScoreRow / ResultSteps (résultats d'une manche, l'apparence
               des jeux de cartes partout : l'issue, les points, un court détail en étapes nommées, le calcul à la
               demande), HostNext (« Nouvelle manche » ou « L'hôte lance… »), Announce, RulesModal /
               RulesSection, Felt (le tapis de jeu)

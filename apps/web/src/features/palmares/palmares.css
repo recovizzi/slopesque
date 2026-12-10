@@ -1,5 +1,5 @@
 /* The Palmarès (Palmares.tsx, model.ts): filters, then one PlayerRow per player (rank, dot, the name and the
-   measure's context under it on one line, the measure in big at the end). */
+   measure's whole context under it, wrapped; the measure in big at the end). */
 .palmares-scroll {
   flex: 1; /* a ScrollArea: .palmares is its view */
 }
@@ -19,15 +19,8 @@
   font-size: var(--text-sm);
 }
 .pal-list {
-  /* bare Lists of PlayerRows, set closer than the ranking's: the context's line keeps its room */
+  /* bare Lists of PlayerRows, set closer than the ranking's (the context, a row's help, wraps under the name) */
   --list-gap: var(--space-1);
   --list-row-pad: var(--space-3);
-  --list-row-gap: var(--space-3);
-}
-.pal-context {
-  display: block; /* the row's help on one line, cut with « … » (whole in the row's tooltip) */
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--text-2xs);
+  --list-row-gap: var(--space-4);
 }

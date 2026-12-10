@@ -2,10 +2,10 @@
 // `variant` (the rows' form: `framed` by default, each row apart in its frame; `divided`, the rows in one framed block,
 // separated by lines; `bare`, the rows apart without frame nor background, tinted only when mine or chosen: a
 // ranking, a drawer's players), `className`. `ListRow` props: `media` (an avatar, a thumbnail, an icon, before),
-// `title` (one line, cut with « … »), `help` (small, under the title), `aside` (at the end: a badge, a button),
-// `selected` (the row chosen among the others, controlled by the parent: needs `onClick`), `current` (the row that is
-// current: `aria-current`), `onClick` (the row becomes a button), `disabled`, `tooltip` (the row's `title`: why it is
-// disabled), `className`.
+// `title` (one line, cut with « … »), `help` (small, under the title, wrapped on as many lines as it needs, never
+// cut), `aside` (at the end: a badge, a button), `selected` (the row chosen among the others, controlled by the
+// parent: needs `onClick`), `current` (the row that is current: `aria-current`), `onClick` (the row becomes a button),
+// `disabled`, `tooltip` (the row's `title`: why it is disabled), `className`.
 // CSS custom properties, set on the feature's own class of the List (they reach every row) or of a row: --list-gap
 // (between the rows apart, --space-3), --list-row-bg (--surface), --list-row-pad (--space-4 --space-5), --list-row-gap
 // (between media, text and aside, --space-5), --list-row-min-height (none), --list-row-radius (a row apart's,

@@ -75,7 +75,8 @@
 .kit-results {
   align-items: flex-start;
 }
-/* a bare List set closer by its custom properties, as the left drawer's players (chat/stage.css .people) */
+/* a bare List set closer by its custom properties, as the left drawer's players (chat/stage.css .people) and the
+   Palmarès (palmares/palmares.css .pal-list) */
 .kit-close {
   --list-gap: var(--space-1);
   --list-row-pad: var(--space-3);

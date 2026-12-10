@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 // List and ListRow: rows of media, text and aside.
+import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup as html } from 'react-dom/server';
@@ -50,5 +51,25 @@ describe('List and ListRow', () => {
         </List>,
       ),
     ).toContain('<ol class="list bare ranking">');
+  });
+  test('the help: small under the title, whole on as many lines as it needs; the title on one line, cut', () => {
+    const sheet = document.createElement('style');
+    sheet.textContent = readFileSync('src/design/composites/list.css', 'utf8');
+    document.head.append(sheet);
+    const help = '6 / 12 tours · 50 % · 1 perfect · moy. 79,2 · hier';
+    render(
+      <List variant="bare">
+        <ListRow title="Maximilien-Alexandre de la Tour" help={help} aside="6" />
+      </List>,
+    );
+    const title = getComputedStyle(document.querySelector('.list-row-text > b')!);
+    expect([title.whiteSpace, title.textOverflow, title.overflow]).toEqual(['nowrap', 'ellipsis', 'hidden']);
+    const small = document.querySelector('.list-row-text > small')!;
+    const look = getComputedStyle(small);
+    expect(look.whiteSpace).not.toBe('nowrap');
+    expect(look.textOverflow).not.toBe('ellipsis');
+    expect(look.overflow).not.toBe('hidden');
+    expect(small.textContent).toBe(help);
+    sheet.remove();
   });
 });

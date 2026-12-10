@@ -1,6 +1,6 @@
 // The Palmarès (openspec: leaderboard): every result kept with the room, by game, measure and period; asked to the
 // server when shown and after each round. The filters, then one PlayerRow per player (the measure in big at the end,
-// its context on one line under the name, whole in the row's tooltip); the counting is model.ts.
+// its whole context under the name, small, on as many lines as it needs); the counting is model.ts.
 import { useEffect, useState } from 'react';
 import { cardGameOf, type PalmaresEvent } from '@slopesque/shared';
 import { request } from '../../app/net';
@@ -40,8 +40,7 @@ export function Palmares() {
         name={r.name}
         hue={r.hue}
         departed={!present.has(r.id)}
-        help={<span className="pal-context">{context}</span>}
-        tooltip={context}
+        help={context}
         figure={cell.main}
       />
     );

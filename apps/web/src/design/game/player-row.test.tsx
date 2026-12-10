@@ -5,6 +5,7 @@ import { render, screen } from '@testing-library/react';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { describe, expect, test, vi } from 'vitest';
 import { PlayerRow } from '..';
+import { outlineHtml } from '../../testing/outline';
 
 describe('PlayerRow', () => {
   test('a ListRow: the avatar, the name with its marks, the help and the aside', () => {
@@ -30,6 +31,14 @@ describe('PlayerRow', () => {
       '<span class="list-row-aside"><span class="player-row-figure">7</span></span>',
     );
     expect(html(<PlayerRow name="Léa" hue={1} aside="12" />)).not.toContain('player-row-figure');
+  });
+  test("a ranking's context: the whole help under the name, a plain small, nothing cut nor repeated in a tooltip", () => {
+    const context = '6 / 12 tours · 50 % · 1 perfect · moy. 79,2 · hier';
+    render(<PlayerRow name="Hugo" hue={184} mark="dot" rank={2} help={context} figure="50 %" />);
+    const text = document.querySelector('.list-row-text')!;
+    expect(outlineHtml(text.querySelector('small')!.outerHTML)).toEqual([{ tag: 'small', children: [context] }]);
+    expect(text.querySelector('.list-row-text > b')?.textContent).toBe('Hugo');
+    expect(document.querySelector('.list-row-body')!.getAttribute('title')).toBeNull();
   });
   test('tint: my row tinted without « (toi) »; neither me nor tint: no tint', () => {
     const m = html(<PlayerRow name="Léa" hue={222} mark="dot" rank={1} tint className="rank-row" />);
