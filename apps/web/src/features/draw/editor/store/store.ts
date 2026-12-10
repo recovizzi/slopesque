@@ -29,6 +29,7 @@ import {
 } from '@slopesque/draw';
 import type { FrameThumbs } from '../anim/thumbs';
 import type { DrawBlobs, DrawRenderer } from '../engine/render-types';
+import { followWholeMotion, wholeAfter } from '../motion/whole';
 import { followed, startSelection } from './follow';
 import { funnel } from './funnel';
 import { enterLevel, goToStep, leaveLevel } from './level-moves';
@@ -65,6 +66,7 @@ export function createEditorStore(init: EditorInit): EditorStore {
     frameKeys: first ? { a: first, b: first } : null,
     scope: 'selection',
     lastEase: 'smooth',
+    wholeMotion: false,
     rest: 'dim',
     reapply: null,
     flash: null,
@@ -86,14 +88,18 @@ export function createEditorStore(init: EditorInit): EditorStore {
     apply(next, o = {}) {
       const s = get();
       const made = weighed(s, funnel(s, next, o), o);
+      const whole = wholeAfter(s, o);
       if (!made.ok) {
-        set({ notice: { kind: 'limit', refusal: made.refusal, adding: o.adding ?? null } });
+        set({ notice: { kind: 'limit', refusal: made.refusal, adding: o.adding ?? null }, ...whole });
         return false;
       }
       const history = push(s.history, made.doc, s.level, o.gesture ?? null);
-      if (history === s.history && !o.select) return true;
+      if (history === s.history && !o.select) {
+        if (whole.wholeMotion === false) set(whole);
+        return true;
+      }
       const selection = presentIn(levelDoc({ history, level: s.level }), o.select ?? s.selection);
-      set(followed(s, { history, selection, reapply: null, ...withBlobs(s.blobs, o.blobs) }));
+      set(followed(s, { history, selection, reapply: null, ...withBlobs(s.blobs, o.blobs), ...whole }));
       return true;
     },
     undo() {
@@ -105,7 +111,7 @@ export function createEditorStore(init: EditorInit): EditorStore {
     enterLevel: path => enterLevel(store, path),
     leaveLevel: () => leaveLevel(store),
     endGesture() {
-      set({ history: endGesture(get().history) });
+      set({ history: endGesture(get().history), wholeMotion: false });
     },
     setTool(tool) {
       if (tool !== get().tool) set({ tool, stroke: null }); // a stroke is chosen by the brush's « Traits » only
@@ -129,6 +135,7 @@ export function createEditorStore(init: EditorInit): EditorStore {
     set,
   }));
   if (init.thumbs) store.setState({ thumbs: init.thumbs(store) });
+  followWholeMotion(store);
   return store;
 }
 

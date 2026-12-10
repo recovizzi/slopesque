@@ -2,7 +2,8 @@
 // layers when its row is one of several chosen, else on its layer. Its name, then titled sections (MenuSection; one
 // with no entry is not shown) — « Édition »: Copier, Coller (layers/clipboard.ts; greyed without a copy), Dupliquer,
 // Renommer; « Animation »: the compositions' entries (levels/CompMenuItems.tsx: « Ouvrir la composition », « Figer en
-// images » / « Animer ce calque », « Animer ensemble »), « Faire évoluer » (motion/EvolveItem.tsx), in an animated
+// images » / « Animer ce calque », « Animer ensemble »), « Faire évoluer » (motion/EvolveItem.tsx), « Déplacer toute
+// l'évolution » (motion/WholeMotionItem.tsx), in an animated
 // project the frames' entries (anim/LayerFrameItems.tsx: « Visible sur les images 8 → 20 », « Mixer dans
 // l'animation »); « Lecture » (a composition: « En boucle | Une fois », one choice); « Calque »: « Mixer en un vecteur /
 // une image / une animation » (Ctrl+E), the « Combiner » row (union, soustraction, intersection, exclusion),
@@ -15,6 +16,7 @@ import { IconButton, Menu, MenuItem, MenuSection, ScrollArea, type IconName } fr
 import { LayerFrameItems } from '../anim/LayerFrameItems';
 import { CompMenuItems, CompPlayback } from '../levels/CompMenuItems';
 import { EvolveItem } from '../motion/EvolveItem';
+import { WholeMotionItem } from '../motion/WholeMotionItem';
 import { useLevelDoc, useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { duplicateChosen, lockRatio, removeChosen, startRenaming, stepChosen } from './actions';
 import { copyLayers, pasteCopied } from './clipboard';
@@ -74,6 +76,7 @@ export function LayerMenu({ row }: { row: Id }) {
           <MenuSection title="Animation">
             <CompMenuItems ids={m.ids} onDone={close} />
             <EvolveItem ids={m.ids} onDone={close} />
+            <WholeMotionItem ids={m.ids} onDone={close} />
             <LayerFrameItems ids={m.ids} onDone={close} />
           </MenuSection>
           <CompPlayback ids={m.ids} />

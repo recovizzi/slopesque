@@ -6,16 +6,20 @@
 // - a layer whose `motion` changed (an operation of the evolution, the strip reshaping it) is taken as it is, its
 //   reflection of the « Début » made again;
 // - otherwise its fields that do not evolve (mask, effects, strokes, cells, name, lock…) go to the layer, on every
-//   frame; its evolving fields go: on a STEP, to that step (scope Image or Sélection: a rotation gesture turning the
-//   passages around it, rotation.ts) or to every step (scope Toutes: position, scale and rotation as the whole motion,
-//   any other field taking the new value at each step); on ANOTHER frame, to the whole motion when only the position,
-//   the scale, a flip and the rotation changed — each step moved, scaled, flipped and turned the same, so the frame
-//   shows exactly what the gesture left and no frame jumps —, else the refusal `between`. Never a step added.
-// A shape edited with the Points tool on a step becomes a vector at every step.
+//   frame; its evolving fields go: with the scope Toutes (or « Déplacer toute l'évolution », which the editor passes
+//   as it), to the whole evolution, on a step as on any frame — each step moved, scaled, flipped and turned the same,
+//   so the frame shows exactly what the gesture left and no frame jumps, any other field taking the new value at each
+//   step —; else, on a STEP, to that step (a rotation gesture turning the passages around it, rotation.ts); on ANOTHER
+//   frame, to a step PUT there (frame-step.ts: the passage cut in two, or a new « Début » / « Fin »), holding the
+//   state the frame showed with what the edit changed; 8 steps already: the refusal `steps`.
+// A shape edited with the Points tool on a step becomes a vector at every step; a shape between two sorts of shape (a
+// vector there) given a step there becomes one too, the step holding the vector the frame showed.
 import { poseOf, sameJson, vectorPose, withMotion } from './pose.js';
 import { baseOf } from '../layers.js';
 import type { OpResult } from '../op-result.js';
-import type { DrawDocument, Layer, Motion, Path, Pose, Transform } from '../types.js';
+import { MAX_KEYS } from '../schema/motion.js';
+import type { DrawDocument, Layer, Motion, MotionKey, Path, Pose, Transform } from '../types.js';
+import { putStep, spanOverSteps, vectorSteps } from './frame-step.js';
 import { byMeasure, layerAt, measureOf, stepIndices, type MotionOptions } from './motion.js';
 import { mod360, turnStep } from './rotation.js';
 
@@ -52,30 +56,27 @@ const wrap180 = (x: number) => {
   return r > 180 ? r - 360 : r;
 };
 
-/** The pose's fields but its placement (its transform's lock aside). */
-const unplaced = (p: Pose) => ({ ...p, t: p.t.lockRatio });
+/** The transform `t` moved, scaled, flipped and turned as `a` went to `b` (turned by `turn`): `t` being `a`, exactly
+ *  `b`'s place and size. */
+function moveTransform(t: Transform, a: Transform, b: Transform, turn: number): Transform {
+  const along = (v: number, from: number, to: number, f: (v: number) => number) => (v === from ? to : f(v));
+  return {
+    ...t,
+    x: along(t.x, a.x, b.x, v => v + b.x - a.x),
+    y: along(t.y, a.y, b.y, v => v + b.y - a.y),
+    rotation: turn ? mod360(t.rotation + turn) : t.rotation,
+    scaleX: along(t.scaleX, a.scaleX, b.scaleX, v => (v * b.scaleX) / a.scaleX),
+    scaleY: along(t.scaleY, a.scaleY, b.scaleY, v => (v * b.scaleY) / a.scaleY),
+    flipX: t.flipX !== (a.flipX !== b.flipX),
+    flipY: t.flipY !== (a.flipY !== b.flipY),
+  };
+}
 
 /** Every step moved, scaled, flipped and turned as the transform went from `a` to `b` (turned by `turn`). */
 function placed(m: Motion, a: Transform, b: Transform, turn: number): Motion {
-  const [dx, dy] = [b.x - a.x, b.y - a.y];
-  const [fx, fy] = [b.scaleX / a.scaleX, b.scaleY / a.scaleY];
-  const [flipX, flipY] = [a.flipX !== b.flipX, a.flipY !== b.flipY];
-  if (!dx && !dy && fx === 1 && fy === 1 && !flipX && !flipY && !turn) return m;
-  const keys = m.keys.map(k => {
-    const t = k.pose.t;
-    const moved: Transform = {
-      ...t,
-      x: t.x + dx,
-      y: t.y + dy,
-      rotation: turn ? mod360(t.rotation + turn) : t.rotation,
-      scaleX: t.scaleX * fx,
-      scaleY: t.scaleY * fy,
-      flipX: t.flipX !== flipX,
-      flipY: t.flipY !== flipY,
-    };
-    return { ...k, pose: { ...k.pose, t: moved } };
-  });
-  return { keys };
+  const still = a.x === b.x && a.y === b.y && a.scaleX === b.scaleX && a.scaleY === b.scaleY;
+  if (still && a.flipX === b.flipX && a.flipY === b.flipY && !turn) return m;
+  return { keys: m.keys.map(k => ({ ...k, pose: { ...k.pose, t: moveTransform(k.pose.t, a, b, turn) } })) };
 }
 
 /** A vector step's paths after a change from `p` to `q` made on another step: each path's changed fields (paints,
@@ -115,10 +116,56 @@ function asDocKind(r: Layer, d: Layer): Layer {
   return { ...d, ...own };
 }
 
-/** One evolving layer edited on a frame: its new state, or null for the refusal `between`. */
-function settleLayer(view: DrawDocument, d: Layer, m: Layer, r: Layer, ctx: FrameEdit, o: MotionOptions): Layer | null {
+/** Does the edit from `p` to `q` change a vector's paths (a shape between two sorts, shown as a vector, edited)? */
+const pathsChanged = (p: Pose, q: Pose) => p.kind === 'vector' && q.kind === 'vector' && !sameJson(p.items, q.items);
+
+/** A step's pose `k` with what changed from `p` to `q`: its fields (`spreadAll`) and its placement, moved, scaled
+ *  and flipped as `p`'s went to `q`'s (its rotation kept: `turnStep` turns it). */
+function carried(k: Pose, p: Pose, q: Pose): Pose {
+  const lockRatio = p.t.lockRatio === q.t.lockRatio ? k.t.lockRatio : q.t.lockRatio;
+  return { ...spreadAll(k, p, q), t: { ...moveTransform(k.t, p.t, q.t, 0), lockRatio } };
+}
+
+const spreadOpacity = (k: Pose, p: Pose, q: Pose) => (p.opacity === q.opacity ? k.opacity : q.opacity);
+
+/** The whole evolution changed as the frame went from `P` to `Q`: every step moved, scaled, flipped and turned the
+ *  same, its other changed fields taken by every step (scope « Toutes », « Déplacer toute l'évolution »); on a frame
+ *  that is not a step, put back exactly where the gesture left it (a text anchored on its alignment moves with its
+ *  box's scale). */
+function wholeMotion(
+  view: DrawDocument,
+  base: Layer,
+  keys: readonly MotionKey[],
+  P: Pose,
+  Q: Pose,
+  turn: number,
+  at: number | null,
+  o: MotionOptions,
+): Layer {
+  const moved = placed({ keys: keys.slice() }, P.t, Q.t, turn);
+  const next = withMotion(base, { keys: moved.keys.map(k => ({ ...k, pose: spreadAll(k.pose, P, Q) })) });
+  if (at === null) return next;
+  const now = layerAt(view, next, at, o).t;
+  const [ex, ey] = [Q.t.x - now.x, Q.t.y - now.y];
+  if (Math.abs(ex) < 1e-9 && Math.abs(ey) < 1e-9) return next;
+  return withMotion(base, placed(next.motion!, now, { ...now, x: Q.t.x, y: Q.t.y }, 0));
+}
+
+/** A step's pose with the fields changed from `p` to `q` but the placement (another kind: its opacity). */
+const spreadAll = (k: Pose, p: Pose, q: Pose): Pose =>
+  k.kind === p.kind && p.kind === q.kind ? spreadPose(k, p, q) : { ...k, opacity: spreadOpacity(k, p, q) };
+
+/** One evolving layer edited on a frame: its new state, or `full` (a step to put, 8 already: the refusal `steps`). */
+function settleLayer(
+  view: DrawDocument,
+  d: Layer,
+  m: Layer,
+  r: Layer,
+  ctx: FrameEdit,
+  o: MotionOptions,
+): Layer | 'full' {
   const motion = d.motion!;
-  const step = ctx.index === null ? -1 : stepIndices(view, d).indexOf(ctx.index);
+  let step = ctx.index === null ? -1 : stepIndices(view, d).indexOf(ctx.index);
   const morphing = m.kind !== d.kind;
   const base = morphing && r.kind === m.kind ? asDocKind(r, d) : r;
   const kindChanged = r.kind !== m.kind;
@@ -126,39 +173,33 @@ function settleLayer(view: DrawDocument, d: Layer, m: Layer, r: Layer, ctx: Fram
   const Q = poseOf(r);
   const turn = ctx.turned ?? (Q.t.rotation !== P.t.rotation ? wrap180(Q.t.rotation - P.t.rotation) : 0);
   if (!kindChanged && !turn && sameJson(P, Q)) return withMotion(base, motion);
-  if (step < 0) {
-    if (kindChanged || !sameJson(unplaced(P), unplaced(Q))) return null;
-    const next = withMotion(base, placed(motion, P.t, Q.t, turn));
-    // a text anchored on its alignment moves with its box's scale: the frame put back where the gesture left it
-    const now = layerAt(view, next, ctx.index, o).t;
-    const [ex, ey] = [Q.t.x - now.x, Q.t.y - now.y];
-    if (Math.abs(ex) < 1e-9 && Math.abs(ey) < 1e-9) return next;
-    return withMotion(base, placed(next.motion!, now, { ...now, x: Q.t.x, y: Q.t.y }, 0));
-  }
+  const whole = ctx.scope === 'all' || ctx.index === null;
   let keys = motion.keys;
-  if (kindChanged) {
-    keys = keys.map(k => ({ ...k, pose: vectorPose(k.pose, d.id) }));
+  // a step shown as a vector (the Points tool; a shape between two sorts given a step, or its paths edited)
+  if (kindChanged || (morphing && (!whole || pathsChanged(P, Q)))) {
+    keys = vectorSteps(view, d, whole ? null : ctx.index);
     P = vectorPose(P, d.id);
   }
-  if (ctx.scope === 'all') {
-    const moved = placed({ keys }, P.t, Q.t, turn);
-    const spread = moved.keys.map(k =>
-      k.pose.kind === Q.kind && P.kind === Q.kind
-        ? { ...k, pose: spreadPose(k.pose, P as typeof k.pose, Q as typeof k.pose) }
-        : k,
-    );
-    return withMotion(base, { keys: spread });
+  if (whole) return wholeMotion(view, base, keys, P, Q, turn, step < 0 ? ctx.index : null, o);
+  if (step >= 0) {
+    const key = keys[step];
+    const pose = withModeOf(Q, key.pose);
+    const next = keys.slice();
+    next[step] = { ...key, pose: { ...pose, t: { ...pose.t, rotation: key.pose.t.rotation } } };
+    return withMotion(base, turnStep({ keys: next }, step, turn));
   }
-  const key = keys[step];
-  const pose = withModeOf(Q, key.pose);
-  keys = keys.slice();
-  keys[step] = { ...key, pose: { ...pose, t: { ...pose.t, rotation: key.pose.t.rotation } } };
-  return withMotion(base, turnStep({ keys }, step, turn));
+  const put = putStep(view, keys === motion.keys ? d : withMotion(d, { keys }), ctx.index!, o);
+  if (put === 'full') return put;
+  if (!put) return wholeMotion(view, base, keys, P, Q, turn, ctx.index, o);
+  step = put.step;
+  const next = put.motion.keys.slice();
+  next[step] = { ...next[step], pose: carried(next[step].pose, P, Q) };
+  return spanOverSteps(view, withMotion(base, turnStep({ keys: next }, step, turn)));
 }
 
 /** The result of an operation made on the frame view `frame` (`frameView(view, ctx.index)`) settled into the level
- *  `view` (see the head comment); refused (`between`) when an evolving field changed on a frame that is not a step
- *  other than by the placement. */
+ *  `view` (see the head comment); refused (`steps`) when a step would be put on an evolution that has 8 already
+ *  (several layers: one refusal refuses the whole edit). */
 export function settleFrameEdit(
   view: DrawDocument,
   frame: DrawDocument,
@@ -180,7 +221,7 @@ export function settleFrameEdit(
       layers.push(withMotion(m.kind !== d.kind && r.kind === m.kind ? asDocKind(r, d) : r, r.motion));
     else {
       const s = settleLayer(view, d, m, r, ctx, o);
-      if (!s) return { ok: false, refusal: { kind: 'between' } };
+      if (s === 'full') return { ok: false, refusal: { kind: 'steps', limit: MAX_KEYS } };
       layers.push(s);
     }
   }

@@ -1,7 +1,6 @@
-// An evolving layer edited through the store (add-draw-motion design.md § 6.2): the canvas' frame view, an edit on a
-// step going to that step (or to every step with the scope « Toutes »), on another frame moving the whole motion so
-// that no frame jumps, any other change there refused (`between`, its notice), a rotation gesture's turn reading the
-// passage's sense and turns again.
+// An evolving layer edited through the store (add-draw-motion design.md § 5.2, § 6.2): the canvas' frame view, an
+// edit on a step going to that step (or to every step with the scope « Toutes »), on another frame putting a step
+// there (8 steps: refused, its notice), a rotation gesture's turn reading the passage's sense and turns again.
 import { setTransform, translateLayers } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
 import { layerOf, storeOf } from '../test/docs';
@@ -32,29 +31,44 @@ describe('editing a frame of an evolution', () => {
     expect(layerOf(frameDoc(store.getState()), id).t.x).toBeCloseTo(160);
   });
 
-  test('on another frame, a move goes to the whole motion: the frame shows what the gesture left, no frame jumps', () => {
+  test('on another frame, a move puts a step there: the frame shows what the gesture left, Début and Fin stay', () => {
     const { store, id, frames } = ballon();
     at(store, frames[3]);
     const shown = layerOf(frameDoc(store.getState()), id);
     expect(store.getState().apply(translateLayers(frameDoc(store.getState()), [id], 0, 50))).toBe(true);
     const keys = layerOf(rootDoc(store.getState()), id).motion!.keys;
+    expect(keys.map(k => k.frame)).toEqual([frames[0], frames[3], frames[9]]);
     expect(keys.map(k => [k.pose.t.x, k.pose.t.y])).toEqual([
-      [100, 150],
-      [280, 150],
+      [100, 100],
+      [shown.t.x, 150],
+      [280, 100],
     ]);
     expect(layerOf(frameDoc(store.getState()), id).t).toMatchObject({ x: shown.t.x, y: shown.t.y + 50 });
     store.getState().undo();
+    expect(layerOf(rootDoc(store.getState()), id).motion!.keys).toHaveLength(2);
     expect(layerOf(frameDoc(store.getState()), id).t.y).toBe(100);
   });
 
-  test('on another frame, a change of colour is refused: its notice, nothing changes', () => {
+  test('on another frame, a change of colour puts a step with it; 8 steps: refused, its notice', () => {
     const { store, id, frames } = ballon();
-    at(store, frames[4]);
+    const green = () => {
+      const view = frameDoc(store.getState());
+      return { ...view, layers: view.layers.map(l => (l.id === id ? { ...l, fill: '#00ff00' } : l)) };
+    };
+    for (const i of [1, 2, 3, 4, 5, 6]) {
+      at(store, frames[i]);
+      expect(store.getState().apply(green())).toBe(true);
+    }
+    const fills = layerOf(rootDoc(store.getState()), id).motion!.keys.map(k =>
+      k.pose.kind === 'shape' ? k.pose.fill : null,
+    );
+    expect(fills.slice(1, 7)).toEqual(Array(6).fill('#00ff00'));
+    expect(fills[0]).not.toBe('#00ff00');
+    expect(fills[7]).toBe(fills[0]);
+    at(store, frames[7]);
     const before = rootDoc(store.getState());
-    const view = frameDoc(store.getState());
-    const green = { ...view, layers: view.layers.map(l => (l.id === id ? { ...l, fill: '#00ff00' } : l)) };
-    expect(store.getState().apply(green)).toBe(false);
-    expect(store.getState().notice?.refusal).toEqual({ kind: 'between' });
+    expect(store.getState().apply(green())).toBe(false);
+    expect(store.getState().notice?.refusal).toEqual({ kind: 'steps', limit: 8 });
     expect(rootDoc(store.getState())).toBe(before);
   });
 

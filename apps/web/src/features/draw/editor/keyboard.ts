@@ -1,11 +1,13 @@
 // The editor's keyboard (keys.ts says what a key does, commands.ts does it): one key pressed on the editor's root — the
 // host's Ctrl+S, the space that pans, the active tool's own keys, then the shortcuts — without React, so a test drives it
-// from a store and a fake engine. Escape goes in order: an open menu or popover takes it alone; else it deselects (taken:
-// the panel stays), else it leaves a composition (taken), else it goes on to the panel.
+// from a store and a fake engine. Escape goes in order: an open menu or popover takes it alone; else it ends
+// « Déplacer toute l'évolution » (taken), else it deselects (taken: the panel stays), else it leaves a composition
+// (taken), else it goes on to the panel.
 import { idle, runCommand } from './commands';
 import { commandFor, editorOwnsKey, entersControl, savesWork, spacePans } from './keys';
 import type { KeyLike } from './keymap';
 import { escapeLeaves, escapeOpen } from './levels/escape';
+import { endWholeMotion } from './motion/whole';
 import type { EditorStore } from './store/state';
 import type { PointerTool, ToolDef } from './tools/types';
 
@@ -44,6 +46,7 @@ export function handleEditorKey(e: EditorKeyEvent, store: EditorStore, host: Key
   const c = !entersControl(e) && commandFor(e, host.tools);
   if (!c || idle(c, store)) return;
   if (c.kind === 'deselect' && escapeOpen(host.root)) return;
+  if (c.kind === 'deselect' && endWholeMotion(store)) return void e.preventDefault();
   if (c.kind === 'deselect' && escapeLeaves(store, host.root)) return void e.preventDefault();
   if (c.kind === 'deselect') {
     const now = store.getState();

@@ -59,10 +59,14 @@ export function frameIndexOf(s: LevelState): number | null {
 export const frameDoc = (s: LevelState): DrawDocument =>
   frameView(levelDoc(s), frameIndexOf(s), { measure: currentMeasure() });
 
-/** Where an edit of the canvas is made: the open level's frame, the strip's scope, a rotation gesture's turn. */
-export const frameEditOf = (s: LevelState & Pick<EditorState, 'scope'>, turned: number | null = null): FrameEdit => ({
+/** Where an edit of the canvas is made: the open level's frame, the strip's scope (« Toutes » while « Déplacer toute
+ *  l'évolution » is on: motion/whole.ts), a rotation gesture's turn. */
+export const frameEditOf = (
+  s: LevelState & Pick<EditorState, 'scope' | 'wholeMotion'>,
+  turned: number | null = null,
+): FrameEdit => ({
   index: frameIndexOf(s),
-  scope: s.scope,
+  scope: s.wholeMotion ? 'all' : s.scope,
   turned,
 });
 

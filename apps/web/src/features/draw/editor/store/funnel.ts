@@ -2,8 +2,8 @@
 // here before it becomes a step. An operation is built on one of the three views (store/levels.ts) — `frame` (the
 // default: what the canvas shows and the tools read), `level` (the strip's actions on the timeline), `root` (what
 // changes the shared canvas' size: the format, « Animer » resizing) —; its result goes back the way it came: an edit
-// of the frame view settles into the level (`settleFrameEdit`: the evolving layers' steps, the whole motion, or the
-// refusal `between`), the layers it adds placed on the strip's scope when the operation asks it (`onScope`: a layer
+// of the frame view settles into the level (`settleFrameEdit`: the evolving layers' steps, a step put between two,
+// the whole motion, or the refusal `steps`), the layers it adds placed on the strip's scope when the operation asks it (`onScope`: a layer
 // drawn, pasted or imported is visible on the current frame, the selection or every frame — spec « Frise : portée des
 // actions »), the level is written at its path (`withinLevel`, which refuses past the profile's layers of the level
 // and of the whole project), then « Libre » grows over the whole tree (`growCanvas`) and the assets nothing references
@@ -40,7 +40,7 @@ export interface FunnelOptions {
   onScope?: boolean;
 }
 
-type FunnelState = LevelState & Pick<EditorState, 'scope' | 'profile' | 'frameKeys'>;
+type FunnelState = LevelState & Pick<EditorState, 'scope' | 'wholeMotion' | 'profile' | 'frameKeys'>;
 
 /** The whole document an operation's result makes, or its refusal (an unchanged result: the present itself). */
 export function funnel(s: FunnelState, next: DrawDocument | OpResult, o: FunnelOptions = {}): OpResult {

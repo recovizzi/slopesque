@@ -6,15 +6,14 @@ import type { DrawDocument } from './types.js';
  *  strokes of one ink layer (`inkStrokes`), or one of its animation limits — the frames (`count`: the frames there
  *  would be), the total length (`ms`: the length there would be), the side of an animated canvas — or no animation at
  *  all in the profile. `bytes` is the project's weight limit (`count`: what it would weigh). Of the evolutions and
- *  the compositions: `depth` (« 3 niveaux de composition au plus »), `steps` (« 8 étapes au plus »), `between` (a
- *  change of an evolving field on a frame that is not a step: « Image intermédiaire — modifiez le Début ou la Fin »),
- *  `comp` (no composition in the profile); `locked` and `spans` (a locked layer, layers of different spans: « Animer
+ *  the compositions: `depth` (« 3 niveaux de composition au plus »), `steps` (« 8 étapes au plus »: also a step an
+ *  edit between two would put on an evolution that has 8), `comp` (no composition in the profile); `locked` and `spans` (a locked layer, layers of different spans: « Animer
  *  ensemble » takes the same span, like « Mixer »); `stillLevel` (an animated layer pasted into a still level: « Un
  *  calque animé se colle dans une animation »). */
 export type Refusal =
   | { kind: 'layers' | 'allLayers' | 'inkStrokes'; limit: number; count: number }
   | { kind: 'depth' | 'steps'; limit: number }
-  | { kind: 'between' | 'comp' | 'locked' | 'spans' | 'stillLevel' }
+  | { kind: 'comp' | 'locked' | 'spans' | 'stillLevel' }
   | { kind: 'frames'; limit: number; count: number }
   | { kind: 'duration'; limit: number; ms: number }
   | { kind: 'side'; limit: number; width: number; height: number }

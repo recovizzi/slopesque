@@ -83,34 +83,6 @@
   stroke-linejoin: round;
 }
 
-/* the pastille « Image intermédiaire — modifiez le Début ou la Fin »: over the bottom of the free area */
-.draw-between-place {
-  position: absolute;
-  bottom: calc(var(--draw-row) + var(--space-4));
-  left: var(--draw-row);
-  right: var(--draw-layers-room);
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-}
-.draw-editor.is-narrow .draw-between-place {
-  right: var(--draw-edge);
-  bottom: calc(var(--draw-row) + var(--draw-bar) + var(--draw-edge) + var(--space-4));
-}
-.draw-between {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2) var(--space-3);
-  max-width: 100%;
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-6);
-  border-radius: var(--radius-xl);
-  font-size: var(--text-sm);
-  pointer-events: auto;
-  animation: draw-rise var(--duration) ease-out;
-}
-
 /* the ◆ of the steps on a span bar (anim/SpanBar.tsx), above its ends, and the line from the first to the last */
 .draw-steps-line {
   position: absolute;
@@ -147,8 +119,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .draw-banner,
-  .draw-between {
+  .draw-banner {
     animation: none;
   }
 }
