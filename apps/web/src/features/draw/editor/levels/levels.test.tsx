@@ -209,7 +209,7 @@ describe('mixing and freezing', () => {
     const ellipse = doc.layers.at(-1)!.id;
     act(() => store.getState().select([comp, ellipse]));
     openMenu('Ellipse');
-    fireEvent.click(item('Mixer en une animation'));
+    fireEvent.click(item('Mixer en une animation…'));
     await waitFor(() => ask());
     expect(ask().textContent).toContain('Mixer en une animation ?');
     expect(ask().textContent).toContain('Les compositions mixées ne pourront plus être rouvertes');

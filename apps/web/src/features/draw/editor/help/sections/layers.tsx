@@ -43,6 +43,8 @@ export const MIX_HELP: HelpSection = {
             leur place. Des formes, des vecteurs et de l’encre donnent <b>un vecteur</b> qui garde tous ses points et
             ses couleurs ; une image, un gommage, un flou ou des opacités différentes donnent <b>une image</b>. Les
             calques cachés restent à part.
+            {p.animation &&
+              ' Dès que l’un change dans le temps (un calque animé, une évolution, une composition), ils donnent un calque animé, figé image par image : une évolution y est gardée en entier, mais ne se modifie plus comme une évolution. À ne pas confondre avec « Mixer dans l’animation », qui dessine un seul calque dans les images du calque animé.'}
           </p>
           <MixExample />
         </>

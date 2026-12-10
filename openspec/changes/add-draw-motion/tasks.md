@@ -290,6 +290,6 @@ Décisions 22 à 26 et choix par défaut 30 à 34 de la proposal (tests pratique
 - [x] 15.9 [web] Le bandeau : « ‹ Précédent » / « Suivant › » quand une étape du milieu est entre l'image et le bout,
       l'appui long (2 s) et Maj + Entrée vers le bout, l'infobulle ; l'amorti dans « ▾ » pour toute l'évolution ;
       Aide ; tests ; e2e
-- [ ] 15.10 [web] « Mixer » et « Mixer dans l'animation » distincts (libellés, place, infobulles, Aide) ; mixer un
+- [x] 15.10 [web] « Mixer » et « Mixer dans l'animation » distincts (libellés, place, infobulles, Aide) ; mixer un
       calque qui évolue garde toute son évolution (cuite) ; « Mixer dans l'animation » d'un calque qui évolue sur toute
       sa plage ; tests d'abord ; e2e

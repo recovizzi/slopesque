@@ -1,7 +1,7 @@
 // L'Évolution (spec « Aide », design.md § 17): Faire évoluer, Début et Fin, the banner (Précédent / Suivant, the long
-// press), the six eases and their curves
-// (one for the whole evolution),
-// « Enchaîner », the sense and the turns, a step put by an edit between two, the text's modes, the scope « Toutes ». Only with a
+// press), the six eases and their curves (one for the whole evolution), « Enchaîner », the sense and the turns, a step
+// put by an edit between two, the text's modes, the scope « Toutes », an evolving layer mixed (« Mixer »: kept frame by
+// frame; « Mixer dans l'animation »: every frame of it). Only with a
 // profile that has evolutions.
 import { Note } from '../../../../../design';
 import { EasesExample, SpinExample, TrajectoryExample } from '../motion-figures';
@@ -71,6 +71,11 @@ export const EVOLUTION_HELP: HelpSection = {
         nombres changent, <b>Machine à écrire</b> quand les deux textes commencent pareil ou que l’un est vide,{' '}
         <b>Fondu</b> sinon ; <b>Brouillage</b> au choix. Deux formes trop différentes passent en fondu, le bandeau le
         dit.
+      </p>
+      <p>
+        <b>Mixer</b> (Ctrl+E) un calque qui évolue avec d’autres calques en fait un calque animé qui garde{' '}
+        <b>toute l’évolution</b>, figée image par image : elle ne se modifie plus comme une évolution.{' '}
+        <b>Mixer dans l’animation</b> le dessine, dans son état de chaque image, sur toutes les images de son évolution.
       </p>
       <Note>Supprimer, inverser ou faire un aller-retour sur des images emmène les étapes avec elles : 8 au plus.</Note>
     </>

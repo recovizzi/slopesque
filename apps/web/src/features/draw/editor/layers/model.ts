@@ -105,11 +105,23 @@ export const MIX_REASONS: Readonly<Record<MixReason, string>> = {
   empty: 'Rien de dessiné',
 };
 
-const MIX_LABELS: Partial<Record<ReturnType<typeof planMix>['kind'], string>> = {
-  vector: 'Mixer en un vecteur',
-  raster: 'Mixer en une image',
-  bake: 'Mixer en une animation',
+/** « Mixer » (Ctrl+E, the « Calque » section) by what it makes of the chosen layers — apart from « Mixer dans
+ *  l'animation » (the « Animation » section), which draws one layer into the animated layer's frames —, its tooltip
+ *  saying what it does (« … » when a confirmation follows). Refused: « Mixer les calques choisis », greyed. */
+const MIX_WORDS: Readonly<Record<ReturnType<typeof planMix>['kind'], { label: string; tip: string }>> = {
+  vector: { label: 'Mixer en un vecteur', tip: 'Fait un seul vecteur des calques choisis' },
+  boolean: { label: 'Mixer en un vecteur', tip: 'Fait un seul vecteur des calques choisis' },
+  raster: { label: 'Mixer en une image', tip: 'Fait une seule image des calques choisis' },
+  bake: {
+    label: 'Mixer en une animation…',
+    tip: 'Fait un seul calque animé des calques choisis, figé image par image',
+  },
+  refused: { label: 'Mixer les calques choisis', tip: '' },
 };
+
+/** The tooltip of a baked mix of an evolving layer: its evolution is kept, frozen. */
+const BAKE_EVOLUTION_TIP =
+  'Fait un seul calque animé des calques choisis : l’évolution y est gardée, figée image par image';
 
 /** An entry of the menu; `reason`: why it is disabled (null: it can be done). */
 interface MenuEntry {
@@ -122,8 +134,8 @@ export interface LayerMenuModel {
   ids: Id[];
   /** Its head: « 2 calques », or the layer's name. */
   head: string;
-  /** « Mixer en un vecteur » / « Mixer en une image » (null: the profile does not mix). */
-  mix: (MenuEntry & { label: string }) | null;
+  /** « Mixer en un vecteur » / « une image » / « une animation… » and its tooltip (null: the profile does not mix). */
+  mix: (MenuEntry & { label: string; tip: string }) | null;
   /** The « Combiner » row (null: the profile has no booleans). */
   combine: MenuEntry | null;
   pixelise: MenuEntry | null;
@@ -161,8 +173,10 @@ export function layerMenu(
     // what varies in time is seen on the level (`level`: the frame view `doc` shows an evolving layer still)
     const baked = planMix(level, ids, profile);
     const plan = baked.kind === 'bake' ? baked : planMix(doc, ids, profile);
-    const label = MIX_LABELS[plan.kind] ?? 'Mixer';
-    mixEntry = { label, ...entry(plan.kind === 'refused' ? plan.reason : null) };
+    const evolves = plan.kind === 'bake' && level.layers.some(l => plan.sources.includes(l.id) && l.motion);
+    const words = MIX_WORDS[plan.kind];
+    const reason = entry(plan.kind === 'refused' ? plan.reason : null).reason;
+    mixEntry = { label: words.label, tip: reason ?? (evolves ? BAKE_EVOLUTION_TIP : words.tip), reason };
   }
   let combine: MenuEntry | null = null;
   if (mix.booleans) {

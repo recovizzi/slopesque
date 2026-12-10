@@ -6,8 +6,9 @@
 // l'évolution » (motion/WholeMotionItem.tsx), « Supprimer l'étape » and « Retirer l'évolution »
 // (motion/MotionMenuItems.tsx), in an animated
 // project the frames' entries (anim/LayerFrameItems.tsx: « Visible sur les images 8 → 20 », « Mixer dans
-// l'animation »); « Lecture » (a composition: « En boucle | Une fois », one choice); « Calque »: « Mixer en un vecteur /
-// une image / une animation » (Ctrl+E), the « Combiner » row (union, soustraction, intersection, exclusion),
+// l'animation »: one layer drawn into the animated layer's frames); « Lecture » (a composition: « En boucle | Une
+// fois », one choice); « Calque »: « Mixer en un vecteur / une image / une animation… » (Ctrl+E: the chosen layers
+// made one, its tooltip saying so), the « Combiner » row (union, soustraction, intersection, exclusion),
 // « Pixelliser », « Bloquer / Débloquer les proportions » (a picture), Monter, Descendre, Supprimer — each entry as the
 // profile and the chosen layers allow (layers/model.ts: `layerMenu`), a disabled one saying why in its tooltip. The
 // same for every kind of layer and for several. It opens beside the panel (over it in a drawer), its first entry
@@ -89,7 +90,7 @@ export function LayerMenu({ row }: { row: Id }) {
                 icon="mix"
                 keys="Ctrl+E"
                 disabled={!!m.mix.reason}
-                tip={tip(m.mix.reason)}
+                tip={m.mix.tip}
                 onClick={go(() => mixLayers(store, m.ids))}
               >
                 {m.mix.label}
