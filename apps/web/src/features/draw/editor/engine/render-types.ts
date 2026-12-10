@@ -1,12 +1,11 @@
 // The off-screen side of the engine (openspec add-draw-app, design.md § 6; add-draw-motion § 8): `DrawRenderer` draws
-// pictures of a document — a still, a frame's pixels, some layers, a cell, parts of recipes — never from the
-// interactive canvas, with the options of each, and the blobs a document's pictures come from.
+// pictures of a document — a still, a frame's pixels, some layers, a group of a job the model asked (`RenderJob`: a
+// mix, a cell), parts of recipes as a bitmap — never from the interactive canvas, with the options of each, and the
+// blobs a document's pictures come from.
 import type {
   BlobId,
-  Cell,
   DrawDocument,
   FrameRecipe,
-  FramesLayer,
   Id,
   Layer,
   Matrix,
@@ -67,18 +66,6 @@ export interface DrawRenderer {
   layers(layers: readonly Layer[], blobs: DrawBlobs, box: Rect, o: LayersRenderOptions): Promise<RenderedPicture>;
   /** An animation's frame as pixels, the still's box at most `maxSide` px (the GIF's frames) — add-draw-app 4.10. */
   pixels(doc: DrawDocument, blobs: DrawBlobs, o: FramePixelsOptions): Promise<ImageData>;
-  /** A cell of an animated layer — its base, then its stamps — as a PNG at the layer's w × h (a flattening, the
-   *  picture a layer keeps when the animation becomes still) — add-draw-app 4.6. */
-  cell(doc: DrawDocument, blobs: DrawBlobs, layer: FramesLayer, cell: Cell): Promise<RenderedPicture>;
-  /** Parts of recipes, bottom first, without a background, in `box` (px of the picture's plane) at `scale` (picture
-   *  px per plane px): a baked mix's or a frozen composition's pictures (scale 1, `type` as a mix's) —
-   *  add-draw-motion § 8. */
-  parts(
-    parts: readonly RecipePart[],
-    blobs: DrawBlobs,
-    box: Rect,
-    o: { scale: number; type: LayersRenderOptions['type'] },
-  ): Promise<RenderedPicture>;
   /** A group of a job the model asked (a baked mix, a frozen composition, a composition mixed into cells, a cell
    *  alone): its recipe drawn in the job's box, one pixel per px of the recipe's plane (`view`: the level the recipe
    *  comes from), without a background; `type` as a mix's (a cell: PNG) — add-draw-app 4.6, add-draw-motion § 8. */
@@ -89,7 +76,8 @@ export interface DrawRenderer {
     blobs: DrawBlobs,
     o: { type: LayersRenderOptions['type'] },
   ): Promise<RenderedPicture>;
-  /** The same, as a bitmap to draw (the rest of the project around a composition, add-draw-motion § 11). */
+  /** Parts of recipes, bottom first, without a background, in `box` (px of the picture's plane) at `scale` (picture
+   *  px per plane px), as a bitmap to draw: the rest of the project around a composition (add-draw-motion § 11). */
   bitmap(parts: readonly RecipePart[], blobs: DrawBlobs, box: Rect, scale: number): Promise<ImageBitmap>;
   /** Its caches released — once the stills and pixels being rendered are done. */
   dispose(): void;

@@ -8,19 +8,18 @@
 // brought to `maxSide`, the background painted (a transparent one stays transparent); the layers that do not change
 // from frame to frame drawn once into a band kept for the next frames (bands.ts). `layers`: some layers alone in a
 // box of the board, without the background — a mix's picture (integer pixels, one per board pixel), a pixelised layer
-// (rendered straight: its transform given), a thumbnail. `parts`, `bitmap`: steps of recipes from several levels,
-// each through its matrix (a baked mix's frames, the rest of the project around a composition). `cell`: one cell
-// alone at its layer's size (a flattening, back to still). Disposed while a still or a frame's pixels are being rendered
-// (the editor closed as the host renders its project's preview), it keeps its caches until the last one is done.
+// (rendered straight: its transform given), a thumbnail. `job`: a group of a job the model asked — its recipe in the
+// job's box, one pixel per plane px (a baked mix's frames, a frozen composition's, a cell alone at its layer's size:
+// a flattening, back to still). `bitmap`: steps of recipes from several levels, each through its matrix (the rest of
+// the project around a composition). Disposed while a still or a frame's pixels are being rendered (the editor closed
+// as the host renders its project's preview), it keeps its caches until the last one is done.
 import type { TMat2D } from 'fabric';
 import {
   frameIndex,
   IDENTITY_MATRIX,
   levelRecipe,
   multiplyMatrix,
-  type Cell,
   type DrawDocument,
-  type FramesLayer,
   type Layer,
   type Rect,
   type RenderJob,
@@ -41,7 +40,7 @@ import type { DrawBlobs } from '../types';
 import { bandKey, bandsOf } from './bands';
 import { buildLayer, type BuildContext, type CompPictures } from './build';
 import { effectCaching } from './effects';
-import { cellObject, type CellCache } from './frames';
+import type { CellCache } from './frames';
 import type { ImageCache } from './images';
 import type { KitCaches } from './index';
 import { place } from './place';
@@ -130,23 +129,6 @@ export class FabricRenderer implements DrawRenderer {
     }
   }
 
-  cell(doc: DrawDocument, blobs: DrawBlobs, layer: FramesLayer, cell: Cell): Promise<RenderedPicture> {
-    const anim = { doc, frame: null, onion: false, cells: this.cells };
-    const ctx: BuildContext = { blobs, images: this.images, anim };
-    const alone = { ...layer, cells: { cell } }; // the cell as it was given, whatever the layer holds now
-    const make = (): Made => {
-      const b = cellObject(alone, 'cell', anim, ctx);
-      return { objs: [b.obj], pending: b.pending ? [b.pending] : [] };
-    };
-    const w = Math.max(1, Math.round(layer.w));
-    const h = Math.max(1, Math.round(layer.h));
-    return drawObjects(make, { width: w, height: h, background: '' }, [1, 0, 0, 1, w / 2, h / 2], async el => ({
-      blob: await encode(el, 'image/png'),
-      w,
-      h,
-    }));
-  }
-
   async layers(
     layers: readonly Layer[],
     blobs: DrawBlobs,
@@ -195,16 +177,6 @@ export class FabricRenderer implements DrawRenderer {
       );
     }
     return out;
-  }
-
-  async parts(
-    parts: readonly RecipePart[],
-    blobs: DrawBlobs,
-    box: Rect,
-    o: { scale: number; type: LayersRenderOptions['type'] },
-  ) {
-    const el = await this.partsCanvas(parts, blobs, box, o.scale);
-    return encodeAs(el, o.type, el.width, el.height);
   }
 
   async job(

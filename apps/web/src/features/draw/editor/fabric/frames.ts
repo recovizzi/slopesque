@@ -145,7 +145,7 @@ export class CellCache {
 }
 
 /** The cell of `frame` drawn as its layer's object (an empty box while it waits, or without a cell). */
-export function cellObject(l: FramesLayer, frame: Id | null, a: AnimContext, ctx: BuildContext): Built {
+function cellObject(l: FramesLayer, frame: Id | null, a: AnimContext, ctx: BuildContext): Built {
   const cell = frame ? l.cells[frame] : undefined;
   const got = cell ? a.cells.picture(l, cell, a.doc, ctx) : { picture: null };
   if ('pending' in got) return { obj: emptyBox(l.w, l.h), centre: { x: 0, y: 0 }, pending: got.pending };

@@ -37,9 +37,9 @@ calques, les blobs, les tampons, la matrice d'une composition ; `lens.ts` : la *
 vue comme un document, `levelView` / `writeLevel` / `withinLevel` : toute opération s'y applique telle quelle ;
 `rekey.ts` : de nouveaux `id` pour une composition copiée), `mix/` (Mixer, Combiner, Pixelliser ; ce qui varie dans le
 temps **cuit** en un calque animé, `bake.ts`, « Figer en images », `freeze.ts`, une composition aplatie dans les
-cellules, `comp-into-frames.ts` : en deux temps, le modèle dit quoi rendre — un `RenderJob`, une boîte et des groupes
-d'images de même rendu, chacun sa recette —, le web le rend, le modèle prend les images ; `weight.ts` estime leur poids
-d'avance),
+cellules, `comp-into-frames.ts` : en deux temps, le modèle dit quoi rendre — un `RenderJob` (`anim/render-job.ts`, la
+seule forme de « rendre ceci », celle des cellules aussi), une boîte et des groupes d'images de même rendu, chacun sa
+recette —, le web le rend, le modèle prend les images ; `weight.ts` estime leur poids d'avance),
 `history.ts` (instantanés du document entier à partage structurel, chacun avec son niveau, bornés en pas et en octets
 de blobs ; Annuler rend le niveau où aller), `geometry/` (matrices, boîtes, image contenue et « Libre », forme →
 chemin, Bézier, aimantation), `ops/` (les opérations : `(doc, cible…, valeurs) → doc`, le même objet quand rien ne
@@ -774,8 +774,8 @@ toutes les images, en un pas).
 
 **Le moteur** est derrière une interface : `DrawEngine` (`engine/types.ts`, la vue interactive : `mount`, `show(doc)`,
 `mode`, `select`, `preview`, `view`, `on(événements)`…) et `DrawRenderer` (`engine/render-types.ts`, les images hors
-écran : `still`, `layers`, `pixels`, `cell`, et `parts` / `bitmap` : des parties de recettes dans une boîte — une
-cuisson, le reste du projet). Un seul sens d'écriture : un geste finit dans Fabric → un événement en termes du document →
+écran : `still`, `layers`, `pixels`, `job` — un groupe d'un `RenderJob` du modèle dans sa boîte : une cuisson, une
+cellule seule — et `bitmap` : des parties de recettes dans une boîte, le reste du projet). Un seul sens d'écriture : un geste finit dans Fabric → un événement en termes du document →
 l'éditeur en fait une opération du modèle → un nouveau document → `show` → Fabric se réconcilie par id et révision de
 calque. Le moteur montre la vue de l'image du niveau ouvert (un calque qui évolue replacé d'image en image,
 reconstruit quand son genre change) ; un geste de rotation rapporte son angle cumulé (`transformed(changes, turned)`,
@@ -854,8 +854,9 @@ et les multiplexeurs WebP animé `webp-mux.ts` et APNG `apng-mux.ts`, octets en 
 images sources), `CellCache` (`fabric/frames.ts` : le LRU d'une quinzaine d'images composées, partagé par le moteur et
 le rendu), `useFrameThumb` (les miniatures de la frise), `upkeep.ts` (aplatir à 32 tampons, redevenir fixe : un seul
 travail que le modèle demande, `cellJob` — les cellules à rendre, prises par `applyCellJob` —, fait dans le pas qui le
-cause ; ces cellules sont encore dessinées une à une par `DrawRenderer.cell`, à côté du `RenderJob` — groupes et
-recettes — des cuissons : un seul chemin de rendu pour les deux reste à faire). Encoder : chaque image en WebP (ou en PNG) fixe puis le
+cause ; chaque cellule est un `RenderJob` à elle (`cellRender` : sa base et ses tampons à la taille de son calque, sans
+sa transformation, son opacité, son masque ni ses effets), rendu en PNG par `DrawRenderer.job` comme une cuisson : un
+seul chemin de rendu). Encoder : chaque image en WebP (ou en PNG) fixe puis le
 multiplexeur WebP animé (ou APNG, un téléchargement seulement) ; le GIF par gifenc dans `gif.worker.ts` (palette
 commune, transparence d'un bit), tramé par défaut (Floyd–Steinberg, `dither.ts`, l'interrupteur « Tramage »), avec une
 barre de progression ; tout part de `DrawRenderer.still({ frame })` / `pixels`. Aucun WASM ni worker `blob:` (la CSP de l'extension).
