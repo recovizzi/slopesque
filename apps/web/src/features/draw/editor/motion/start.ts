@@ -26,6 +26,7 @@ import {
   type OpResult,
   type PassagePatch,
 } from '@slopesque/draw';
+import { fitForAnimation } from '../anim/animate';
 import { goToFrame, selectedFrames } from '../anim/selection';
 import { currentMeasure } from '../fonts/measure';
 import { frameIndexOf, levelDoc } from '../store/levels';
@@ -66,13 +67,36 @@ export function evolve(store: EditorStore, ids: readonly Id[]): boolean {
 
 /** The answer of the window « Ajouter des images » asked without a strip's selection: the evolution over `count`
  *  frames from its « Début », the frames it adds of `ms` (null: closed); true when the evolution was made. */
-export function answerEvolveLength(store: EditorStore, answer: { count: number; ms: number } | null): boolean {
+export function answerEvolveLength(
+  store: EditorStore,
+  answer: { count: number; ms: number } | null,
+  resize = false,
+): boolean {
   const s = store.getState();
   const ask = s.ask?.kind === 'evolveLength' ? s.ask : null;
   if (ask) s.set({ ask: null });
   if (!ask || !answer) return false;
-  const r = evolveFor(levelDoc(s), ask.layers, ask.from, answer.count, answer.ms, s.lastEase, s.profile);
-  return started(store, ask.layers, r);
+  // `resize`: a still canvas past an animation's side brought to it first (the limit note's « Réduire à 800 px »),
+  // the evolution made in the same step.
+  const base = levelDoc(s);
+  const view = resize ? fitForAnimation(base, s.profile) : base;
+  const r = evolveFor(view, ask.layers, ask.from, answer.count, answer.ms, s.lastEase, s.profile);
+  const ok = started(store, ask.layers, r);
+  if (!r.ok && r.refusal.kind === 'side') {
+    const n = store.getState().notice;
+    if (n) store.getState().set({ notice: { ...n, retry: () => retryEvolveLength(store, ask, answer) } });
+  } else if (resize && ok) s.set({ notice: null });
+  return ok;
+}
+
+/** The limit note's « Réduire à 800 px » on a refused « Faire évoluer »: the same answer again, the canvas reduced. */
+function retryEvolveLength(
+  store: EditorStore,
+  ask: { kind: 'evolveLength'; layers: Id[]; from: Id | null },
+  answer: { count: number; ms: number },
+) {
+  store.getState().set({ ask });
+  answerEvolveLength(store, answer, true);
 }
 
 /** What an evolution covering `covers` frames from `start` does, its added frames of `ms`: the frames it covers

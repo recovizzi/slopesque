@@ -10,7 +10,7 @@ import { makeShape } from '@slopesque/draw';
 import { afterEach, expect, test } from 'vitest';
 import { LimitNote } from '../overlay/LimitNote';
 import { EditorContext } from '../store/context';
-import { levelDoc } from '../store/levels';
+import { levelDoc, rootDoc } from '../store/levels';
 import { blank, plus, storeOf } from '../test/docs';
 import { answerEvolveLength, evolve } from './start';
 
@@ -37,4 +37,23 @@ test('a still « Libre » drawing (1024 × 768): « Faire évoluer » 1 s gives 
   expect(view.timeline?.frames.length).toBe(10);
   expect(view.layers.map(l => l.kind)).toEqual(['shape']);
   expect(view.layers[0].motion?.keys.length).toBe(2);
+});
+
+test('« Réduire » reduces the canvas and makes the evolution in one undo step, the note gone', () => {
+  let d = blank();
+  const shape = makeShape(d, { shape: 'rect', w: 100, h: 50, strokeWidth: 2 }, { x: 300, y: 300 });
+  d = plus(d, shape);
+  const store = storeOf(d);
+  const before = rootDoc(store.getState());
+  act(() => {
+    evolve(store, [shape.id]);
+    answerEvolveLength(store, { count: 10, ms: 100 });
+  });
+  expect(store.getState().notice?.retry).toBeTypeOf('function');
+  act(() => store.getState().notice?.retry?.());
+  const s = store.getState();
+  expect(Math.max(rootDoc(s).canvas.width, rootDoc(s).canvas.height)).toBeLessThanOrEqual(800);
+  expect(s.notice).toBeNull();
+  act(() => s.undo());
+  expect(rootDoc(store.getState())).toEqual(before);
 });
