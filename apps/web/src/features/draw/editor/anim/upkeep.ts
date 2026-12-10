@@ -1,11 +1,11 @@
 // What the model asks the editor to render after a step (design.md § 9, add-draw-app 4.6), done here so that no
 // action has to think of it: one job (`cellJob`) — the cells of 32 stamps or more flattened, or an animation down to
-// one frame (from two or more) made still —, its cells rendered in order, their pictures taken by the model
-// (`applyCellJob`). The result replaces the present without a step of its own (`settle`, with the pictures' blobs):
+// one frame (from two or more) made still —, its cells rendered in order (each its own `RenderJob`, drawn by the
+// renderer's `job` like a mix's, as a PNG), their pictures taken by the model (`applyCellJob`). The result replaces the present without a step of its own (`settle`, with the pictures' blobs):
 // the undo of the step that caused it undoes it too. Only after a forward step (nothing to redo): an undo never
 // flattens again.
 import { useEffect } from 'react';
-import { applyCellJob, cellJob, layerById, type CellJob, type DrawDocument, type RenderedAsset } from '@slopesque/draw';
+import { applyCellJob, cellJob, type CellJob, type DrawDocument, type RenderedAsset } from '@slopesque/draw';
 import { pictureAsset } from '../assets';
 import { useEditorStore } from '../store/context';
 import type { EditorStore } from '../store/state';
@@ -18,9 +18,8 @@ async function run(store: EditorStore, doc: DrawDocument, job: CellJob) {
   const pictures: RenderedAsset[] = [];
   const blobs = new Map<string, Blob>();
   for (const t of job.cells) {
-    const layer = layerById(doc, t.layer);
-    if (layer?.kind !== 'frames') throw new Error('no animated layer'); // the job comes from `doc`: never
-    const made = await pictureAsset(await renderer.cell(doc, store.getState().blobs, layer, t.cell));
+    const picture = await renderer.job(doc, t.render, 0, store.getState().blobs, { type: 'image/png' });
+    const made = await pictureAsset(picture);
     for (const [id, blob] of made.blobs) blobs.set(id, blob);
     pictures.push(made.asset);
   }

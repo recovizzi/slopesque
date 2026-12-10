@@ -5,6 +5,7 @@ import type { Asset, DrawDocument, Id } from '../types.js';
 import { applyCellJob, cellJob } from './cell-job.js';
 import { FLATTEN_AT, stampFrames } from './cells.js';
 import { deleteFrames } from './frames.js';
+import { cellRender } from './render-job.js';
 import { animated, framesLayer, ids, withText } from './test-support.js';
 
 const png: Asset = { mime: 'image/png', w: 800, h: 800, bytes: 500 };
@@ -28,7 +29,10 @@ describe('what to render after a step', () => {
     const d = stamped(d0, a, FLATTEN_AT);
     const job = cellJob(d0, d)!;
     const f = framesLayer(d);
-    expect(job).toEqual({ kind: 'flatten', cells: [{ layer: f.id, frame: a, cell: f.cells[a] }] });
+    const render = cellRender(d, f, d.timeline!.frames[0], f.cells[a]);
+    expect(job).toEqual({ kind: 'flatten', cells: [{ layer: f.id, frame: a, cell: f.cells[a], render }] });
+    expect(job.cells[0].render.groups[0].recipe.steps[0]).toMatchObject({ kind: 'cell', base: { from: 'blank' } });
+    expect(job.cells[0].render.groups[0].recipe.steps[0]).toHaveProperty('stamps.length', FLATTEN_AT);
     const flat = applyCellJob(d, job, [{ id: blob('f'), meta: png }]);
     expect(framesLayer(flat).cells[a]).toEqual({ base: { from: 'flat', asset: blob('f') }, stamps: [] });
     expect(flat.assets[blob('f')]).toEqual(png);
@@ -41,7 +45,8 @@ describe('what to render after a step', () => {
     const one = deleteFrames(d1, [b]);
     const f = framesLayer(one);
     const job = cellJob(d1, one)!;
-    expect(job).toEqual({ kind: 'still', cells: [{ layer: f.id, frame: a, cell: f.cells[a] }] });
+    const render = cellRender(one, f, one.timeline!.frames[0], f.cells[a]);
+    expect(job).toEqual({ kind: 'still', cells: [{ layer: f.id, frame: a, cell: f.cells[a], render }] });
     const still = applyCellJob(one, job, [{ id: blob('d'), meta: png }]);
     expect(still.timeline).toBeNull();
     expect(still.layers[0]).toMatchObject({ kind: 'image', id: f.id, asset: blob('d') });

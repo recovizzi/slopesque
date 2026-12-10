@@ -374,7 +374,8 @@ Précisions du paquet (encre, gomme, mixage, SVG) :
   `OffscreenCanvas`), partagés par le moteur et le rendu ; `FrameThumbs` (`useFrameThumb(frameId)`, 48 px de haut,
   refaite quand la recette de l'image change, une à la fois) ; tout est fermé avec l'éditeur. L'aplatissement
   (32 tampons) et le retour au fixe (une seule image) sont faits seuls par `upkeep.ts` dans le pas qui les cause
-  (rien à refaire), par `DrawRenderer.cell`. La vignette d'un calque animé dans la liste : sa première image.
+  (rien à refaire) : chaque cellule rendue seule (un `RenderJob` du modèle, comme une cuisson) par `DrawRenderer.job`.
+  La vignette d'un calque animé dans la liste : sa première image.
 - **Encoder** : chaque image en WebP fixe (`convertToBlob`, 0,92), assemblées par le multiplexeur du paquet
   (`VP8X` + `ANIM` + un `ANMF` par image, sans mélange ni disposition, octet de bourrage) ; le GIF par **gifenc** dans
   un worker du paquet (palette commune sur une image sur huit, transparence d'un bit, `dispose: 2`), avec une barre

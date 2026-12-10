@@ -21,7 +21,8 @@
 //                         flattened into frames (comp-into-frames.ts): what to render, then the pictures taken
 //   svg/                  the SVG of a vector document, and why a document cannot be one; an SVG file read
 //   anim/                 the animation: timeline queries and frame actions, delays, spans, still ↔ animated, cells
-//                         and stamps, the cells to render after a step (cell-job.ts), frame recipes (recursive), a
+//                         and stamps, what the web renders (render-job.ts: a box and groups of recipes, for the mixes
+//                         and the cells alike), the cells to render after a step (cell-job.ts), frame recipes (recursive), a
 //                         composition's time, a layer's pose and its state at a frame (`layerAt`), import admission
 //                         and re-timing, the WebP and APNG muxers
 //
@@ -205,7 +206,7 @@ export { type MixReason, mixSources } from './mix/sources.js';
 export { type BooleanInput, type BooleanOp, centredVector, planMix, rasterBox } from './mix/plan.js';
 export { applyBoolean, applyPixelise, applyRasterMix, applyVectorMix, planPixelise } from './mix/apply.js';
 // mixing what varies in time, freezing a composition, a composition into frames
-export { applyBake, planBake, type RenderJob } from './mix/bake.js';
+export { applyBake, planBake } from './mix/bake.js';
 export { applyFreeze, planFreeze } from './mix/freeze.js';
 export { applyCompIntoFrames, planCompIntoFrames } from './mix/comp-into-frames.js';
 export { stepsBox } from './mix/box.js';
@@ -241,6 +242,7 @@ export { changeSpeed, setDelays } from './anim/delays.js';
 export { clearSpan, makeAnimated, setSpan } from './anim/still.js';
 export { applyCellJob, cellJob, type CellJob } from './anim/cell-job.js';
 export { type RenderedAsset } from './rendered.js';
+export { type RenderJob } from './anim/render-job.js';
 export { addedStamps, decomposeMatrix, FLATTEN_AT, mixIntoFrames, restampFrames, stampFrames } from './anim/cells.js';
 export { cellRecipe, frameRecipe, type FrameRecipe, levelRecipe, type RecipeStep } from './anim/recipe.js';
 export { compCoverage, compFrameAt } from './anim/comp-time.js';

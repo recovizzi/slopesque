@@ -124,9 +124,8 @@ describe('an SVG of more layers than the room (décision 40)', () => {
   const renderer = (layers = vi.fn(async (_layers: readonly unknown[]) => picture)): DrawRenderer => ({
     still: unused,
     pixels: unused,
-    cell: unused,
     layers,
-    parts: unused,
+    job: unused,
     bitmap: unused,
     dispose: () => {},
   });
