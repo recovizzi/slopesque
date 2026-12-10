@@ -3,7 +3,7 @@
 // none): its places } }; library-check.mjs fails on each one that is not a named exception of source-allowlist.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
-import { nativeDialogs, rawDrops, styleCasts } from './library-calls.mjs';
+import { nativeDialogs, rawDrops, rawLists, styleCasts } from './library-calls.mjs';
 import { classWords, cssRules, lineOf, stripTs } from './source-scan.mjs';
 /** The classes of a piece's content, set by its user (`<p className="modal-text">` in a Modal): restyled never, set freely. */
 const USER_SET = new Set(['modal-text', 'modal-list', 'danger-text']);
@@ -291,6 +291,7 @@ export function measures(src, files) {
       NATIVE_DIALOGS: nativeDialogs(sources),
       STYLE_CASTS: styleCasts(sources),
       RAW_DROP: rawDrops(sources),
+      RAW_LIST: rawLists(sheets),
       DUPLICATE_BLOCKS: duplicates(sheets),
     },
   };

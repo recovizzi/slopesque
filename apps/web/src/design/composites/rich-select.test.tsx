@@ -58,7 +58,8 @@ describe('RichSelect', () => {
     const on = option('Classique');
     expect(on.getAttribute('aria-selected')).toBe('true');
     expect(on.className).toBe('rich-select-option is-on');
-    expect(on.firstElementChild?.outerHTML).toBe('<b>Classique</b>'); // the node, directly inside the option
+    const node = on.firstElementChild; // the node, directly inside the option
+    expect([node?.tagName, node?.textContent, node?.attributes.length]).toEqual(['B', 'Classique', 0]);
     expect(on.querySelector('.rich-select-check')).not.toBeNull();
     expect(option('Néon, de Léa').getAttribute('aria-selected')).toBe('false');
     expect(document.activeElement).toBe(on);

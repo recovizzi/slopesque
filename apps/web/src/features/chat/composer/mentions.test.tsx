@@ -3,7 +3,7 @@
 // or Entrée writes « @name », and the message leaves with who it mentions — the member taken, over a namesake.
 // « @everyone » and « @activity » first, with their meaning; « @activity » only when the activity has participants.
 import type { CardsView, MemberView, Presence, RoomState } from '@slopesque/shared';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { caretAt, caretOf, chatField, valueOf } from './field.testing';
@@ -66,7 +66,7 @@ test('« @ » suggests the members but me; Tab writes the one chosen; the messag
   await user.keyboard('{ArrowDown}{Enter}');
   expect(valueOf(field)).toBe('salut @Zoé et @Hugo ');
   fireEvent.submit(field.closest('form')!);
-  await vi.waitFor(() => expect(sent).toHaveLength(1));
+  await waitFor(() => expect(sent).toHaveLength(1));
   expect(sent[0]).toEqual({
     ev: 'chat:send',
     body: {
@@ -106,7 +106,7 @@ test('« @activity »: the members present, or the players seated at a card tabl
   await user.type(field, 'ev{Tab}go');
   expect(valueOf(field)).toBe('@everyone go');
   fireEvent.submit(field.closest('form')!);
-  await vi.waitFor(() => expect(sent).toHaveLength(1));
+  await waitFor(() => expect(sent).toHaveLength(1));
   expect(sent[0]!.body).toEqual({ text: '@everyone go', replyTo: null, mentions: [{ special: 'everyone', at: 0 }] });
 });
 
@@ -128,6 +128,6 @@ test("a message without a member's name sends an empty list of mentions", async 
   render(<Field />);
   const field = chatField();
   await user.type(field, 'écris à lea@exemple.fr{Enter}');
-  await vi.waitFor(() => expect(sent).toHaveLength(1));
+  await waitFor(() => expect(sent).toHaveLength(1));
   expect(sent[0]!.body).toEqual({ text: 'écris à lea@exemple.fr', mentions: [], replyTo: null });
 });

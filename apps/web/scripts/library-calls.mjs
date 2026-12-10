@@ -1,6 +1,6 @@
 // The library's guardrails that read the calls and casts written in the sources (library-rules.mjs gathers them): each
 // gives { file: { detail: its places } } as library-check.mjs reads it.
-import { lineOf, stripTs } from './source-scan.mjs';
+import { cssRules, lineOf, stripTs } from './source-scan.mjs';
 
 const add = (found, key, at, detail = '') => ((found[key] ??= {})[detail] ??= []).push(at);
 
@@ -35,6 +35,18 @@ export function styleCasts(sources) {
     const code = stripTs(raw);
     for (const m of code.matchAll(/\bas\s+(?:React\.)?CSSProperties\b/g))
       add(found, f, `${f}:${lineOf(code, m.index)}: « ${m[0]} »`);
+  }
+  return found;
+}
+// ---- a list without its marks is a Stack (`as="ul"`) or a List of design/: no `list-style: none` in a feature's sheet
+// (the ?kit page's own sheets aside), the place of a list the library cannot draw named by an exception
+export function rawLists(sheets) {
+  const found = {};
+  for (const [f, text] of sheets) {
+    if (f.startsWith('design/') || f.startsWith('app/kit/')) continue;
+    for (const r of cssRules(text))
+      if (r.decls.some(([p, v]) => /^list-style(-type)?$/.test(p) && /^none\b/.test(v.trim())))
+        add(found, f, `${f}:${r.line}: « ${r.sel} » takes the marks off a list by hand`, r.sel);
   }
   return found;
 }

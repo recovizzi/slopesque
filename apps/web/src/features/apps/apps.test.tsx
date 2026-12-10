@@ -3,7 +3,7 @@
 // app's chunk loaded on its first opening), the confirmations (closing, the 6th), the apps' memory and red dot.
 import { act, cleanup, render, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { memoryKey } from '../../lib/app-memory';
 import { appSlot, useAppDot, useAppSlot } from './api';
 import { isRecord, isString } from './guards';
@@ -25,6 +25,9 @@ const Shell = () => (
   </>
 );
 
+// The first opening of an app loads its chunk, and under a loaded machine its transform alone can outlast a test's
+// time: the Sondage's is loaded before the cases, as the browser has it from the network, not inside one.
+beforeAll(() => import('../poll/PollApp'), 60_000);
 beforeEach(() => {
   localStorage.clear();
   useApps.setState({ ...NO_APPS, scope: '', dots: {}, ask: null, launcher: false });

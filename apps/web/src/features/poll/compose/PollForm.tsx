@@ -4,7 +4,7 @@
 import { Fragment, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { Poll } from '@slopesque/engines';
 import { useStore } from '../../../app/store';
-import { Button, Field, FileInput, Note, Segmented, TextInput, useSortable } from '../../../design';
+import { Button, Field, FileInput, Note, Segmented, Stack, TextInput, useSortable } from '../../../design';
 import { EmojiPicker } from '../../pickers/emoji/EmojiPicker';
 import { GifPicker } from '../../pickers/gifs/GifPicker';
 import { ChoiceRow, ChoiceStickers, type MediaKind, type MediaTarget } from './ChoiceRow';
@@ -81,7 +81,7 @@ export function PollForm({ draft, onDraft, note, onNote }: PollFormProps) {
         alert
       ) : (
         <Field as="div" label={draft.kind === 'gradient' ? 'Propositions' : 'Choix'}>
-          <ol className="poll-inputs" ref={attach}>
+          <Stack as="ol" gap={3} className="poll-inputs" ref={attach}>
             {draft.choices.map((c, i) => (
               <Fragment key={draft.keys[i]}>
                 <ChoiceRow
@@ -118,7 +118,7 @@ export function PollForm({ draft, onDraft, note, onNote }: PollFormProps) {
                 )}
               </Fragment>
             ))}
-          </ol>
+          </Stack>
           {live}
           {n < Poll.MAX_CHOICES && (
             <Button

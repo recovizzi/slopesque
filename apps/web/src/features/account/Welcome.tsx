@@ -16,7 +16,7 @@ export function Welcome({ code, onChange }: { code: string; onChange: (mode: 're
       </p>
       <CodeBox code={code} />
       <ServerField onPage />
-      <ul className="welcome-points">
+      <Stack as="ul" gap={3} className="welcome-points">
         <li>
           <Icon name="key" size={16} />
           <span>
@@ -33,7 +33,7 @@ export function Welcome({ code, onChange }: { code: string; onChange: (mode: 're
           <Icon name="reset" size={16} />
           <span>Tu pourras le changer à tout moment : Profil → Compte.</span>
         </li>
-      </ul>
+      </Stack>
       <Button
         size="big"
         onClick={() => {

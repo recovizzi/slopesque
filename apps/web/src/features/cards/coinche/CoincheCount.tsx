@@ -5,7 +5,18 @@
 // time left) or the game's winner. A deal no one bid: its note.
 import { Coinche as CO } from '@slopesque/engines';
 import { useClockSkew } from '../../../app/hooks';
-import { Badge, Button, cls, Countdown, HostNext, Note, ResultsPanel, ResultSteps, ScoreRow } from '../../../design';
+import {
+  Badge,
+  Button,
+  Countdown,
+  HostNext,
+  Note,
+  ResultsPanel,
+  ResultSteps,
+  ScoreRow,
+  Stack,
+  cls,
+} from '../../../design';
 import type { WhoOf } from '../model';
 import { SeatLabel, TableBadge } from '../SeatPill';
 import { TableResults } from '../TableResults';
@@ -155,7 +166,7 @@ function Next({ next, me, name, onNext }: { next: NextDeal; me: string; name: Na
             Continuer
           </Button>
         ))}
-      <ul className="co-ready">
+      <Stack as="ul" dir="row" wrap gap={2} justify="center" className="co-ready">
         {next.waiting.map(s => (
           <li key={s}>
             <Badge tone="custom" className={cls('co-ready-who', ready.has(s) && 'is-ready')}>
@@ -163,7 +174,7 @@ function Next({ next, me, name, onNext }: { next: NextDeal; me: string; name: Na
             </Badge>
           </li>
         ))}
-      </ul>
+      </Stack>
       <Note align="center">
         {next.waiting.length
           ? 'La donne suivante part quand tous ont cliqué « Continuer », ou'

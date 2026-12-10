@@ -102,15 +102,6 @@
   gap: var(--space-3);
   width: 100%;
 }
-.co-ready {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
-}
 .co-ready li {
   display: flex;
 }

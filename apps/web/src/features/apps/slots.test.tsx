@@ -2,7 +2,7 @@
 // The apps' memory slots (api.ts, appSlot): each one reads back, as the device keeps it, exactly what the app wrote
 // there (keys and JSON values as the panel has always stored them), and a value that does not fit the slot — another
 // version's, a broken one — is the slot's initial value, never rendered.
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { beforeEach, expect, test } from 'vitest';
 import { useStore } from '../../app/store';
 import { roomState } from '../../testing/room';
@@ -77,13 +77,13 @@ test('null kept for a nullable slot is a value (an edit over, nothing aside, no 
 
 test('a value written by a slot is stored under the same key, as JSON', () => {
   const { result } = renderHook(() => useAppSlot(POLL_SETTINGS));
-  result.current[1]({ seconds: 180, secret: false, min: null });
+  act(() => result.current[1]({ seconds: 180, secret: false, min: null }));
   expect(JSON.parse(localStorage.getItem(shared('poll', 'settings'))!)).toEqual({
     seconds: 180,
     secret: false,
     min: null,
   });
-  TAB.set('emoji');
+  act(() => TAB.set('emoji'));
   expect(localStorage.getItem(perRoom('stickers', 'tab'))).toBe('"emoji"');
 });
 

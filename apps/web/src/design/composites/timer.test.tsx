@@ -3,6 +3,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { Timer, useNow } from '..';
+import { outline } from '../../testing/outline';
 
 beforeEach(() => vi.useFakeTimers({ now: new Date('2026-11-27T12:00:00Z') }));
 afterEach(() => {
@@ -50,5 +51,27 @@ describe('Timer and useNow', () => {
     expect(vi.getTimerCount()).toBe(1);
     unmount();
     expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+test('Timer: a bar and its text, urgent in red', () => {
+  expect(
+    outline(
+      <Timer ratio={0.5} urgent>
+        3 s
+      </Timer>,
+    ),
+  ).toEqual({
+    tag: 'div',
+    classes: ['timer', 'urgent'],
+    children: [
+      {
+        tag: 'div',
+        classes: ['danger', 'lg', 'meter', 'timer-bar'],
+        attrs: { 'aria-hidden': 'true' },
+        children: [{ tag: 'span', classes: ['meter-fill'], attrs: { style: '--p:0.5' } }],
+      },
+      { tag: 'span', classes: ['timer-text'], children: ['3 s'] },
+    ],
   });
 });

@@ -47,7 +47,7 @@ describe('the swatches', () => {
     expect(shape(0).stroke?.paint).toBe(before.layers[0].kind === 'shape' && before.layers[0].stroke?.paint);
     expect(shape(1)).toBe(before.layers[1]);
     expect(steps(store)).toBe(1);
-    store.getState().undo();
+    act(() => store.getState().undo());
     expect(present()).toBe(before);
   });
 

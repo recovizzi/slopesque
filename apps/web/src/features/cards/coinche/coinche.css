@@ -189,14 +189,6 @@
   stroke: var(--co-trump-line);
   stroke-width: 2.2;
 }
-.co-values-rule {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
 .co-values-rule li {
   display: flex;
   flex-direction: column;

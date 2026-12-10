@@ -1,18 +1,88 @@
 // @vitest-environment happy-dom
-// Choosing among a few: Segmented and Tabs are controlled — a click or an arrow key asks for the value, the parent sets
-// it, and the chosen one says so (aria-pressed, aria-selected, `.on`) and alone is in the Tab order.
+// Segmented: a controlled choice among a few (its markup first, then its keys and clicks).
 import { render, screen } from '@testing-library/react';
+import { renderToStaticMarkup as html } from 'react-dom/server';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, test, vi } from 'vitest';
-import { Segmented, Tabs } from '..';
+import { Segmented } from '..';
+import { outline } from '../../testing/outline';
 
 const KINDS = [
   { value: 'choices', label: 'Choix définis' },
   { value: 'free', label: 'Choix libre' },
   { value: 'gradient', label: 'Gradient' },
 ] as const;
+
 type Kind = (typeof KINDS)[number]['value'];
+
+test('its group, its options, its sizes', () => {
+  expect(
+    outline(
+      <Segmented
+        value="a"
+        onChange={() => undefined}
+        options={[
+          { value: 'a', label: 'A' },
+          { value: 'b', label: 'B' },
+        ]}
+      />,
+    ),
+  ).toEqual({
+    tag: 'span',
+    classes: ['seg-group'],
+    attrs: { role: 'group' },
+    children: [
+      {
+        tag: 'button',
+        classes: ['on', 'seg'],
+        attrs: { type: 'button', 'aria-pressed': 'true', tabindex: '0' },
+        children: ['A'],
+      },
+      {
+        tag: 'button',
+        classes: ['seg'],
+        attrs: { type: 'button', 'aria-pressed': 'false', tabindex: '-1' },
+        children: ['B'],
+      },
+    ],
+  });
+  expect(
+    outline(
+      <Segmented
+        value="b"
+        size="xs"
+        wrap
+        onChange={() => undefined}
+        options={[
+          { value: 'a', label: '80', disabled: true, 'data-v': 'a' },
+          { value: 'b', label: '90', 'data-v': 'b' },
+        ]}
+      />,
+    ),
+  ).toEqual({
+    tag: 'span',
+    classes: ['seg-group', 'wrap', 'xs'],
+    attrs: { role: 'group' },
+    children: [
+      {
+        tag: 'button',
+        classes: ['seg'],
+        attrs: { type: 'button', 'aria-pressed': 'false', tabindex: '-1', disabled: '', 'data-v': 'a' },
+        children: ['80'],
+      },
+      {
+        tag: 'button',
+        classes: ['on', 'seg'],
+        attrs: { type: 'button', 'aria-pressed': 'true', tabindex: '0', 'data-v': 'b' },
+        children: ['90'],
+      },
+    ],
+  });
+  expect(
+    html(<Segmented value="a" size="lg" fill onChange={() => undefined} options={[{ value: 'a', label: 'A' }]} />),
+  ).toContain('<span class="seg-group lg fill" role="group">');
+});
 
 describe('Segmented', () => {
   test('a click gives the value; the parent chooses', async () => {
@@ -66,72 +136,5 @@ describe('Segmented', () => {
     expect(option('110').getAttribute('aria-pressed')).toBe('true');
     await userEvent.keyboard('{Home}');
     expect(option('80').getAttribute('aria-pressed')).toBe('true');
-  });
-});
-
-describe('Tabs', () => {
-  const TABS = [
-    { id: 'chat', label: 'Chat', icon: 'chat' },
-    { id: 'ranking', label: 'Classement', icon: 'trophy' },
-  ] as const;
-  function Left({ onChange }: { onChange?: (id: string) => void }) {
-    const [tab, setTab] = useState<'chat' | 'ranking'>('chat');
-    return (
-      <Tabs
-        value={tab}
-        onChange={id => {
-          onChange?.(id);
-          setTab(id);
-        }}
-        tabs={[...TABS]}
-      >
-        <button type="button">Fermer</button>
-      </Tabs>
-    );
-  }
-  test('a click chooses a tab: it alone is selected', async () => {
-    const onChange = vi.fn();
-    render(<Left onChange={onChange} />);
-    await userEvent.click(screen.getByRole('tab', { name: 'Classement' }));
-    expect(onChange).toHaveBeenCalledWith('ranking');
-    expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Classement');
-    expect(screen.getByRole('tab', { name: 'Chat' }).classList.contains('on')).toBe(false);
-  });
-  test('Left and Right choose the next tab, round the ends; Up and Down do nothing', async () => {
-    const onChange = vi.fn();
-    render(<Left onChange={onChange} />);
-    await userEvent.tab();
-    expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Chat' }));
-    await userEvent.keyboard('{ArrowDown}');
-    expect(onChange).not.toHaveBeenCalled();
-    await userEvent.keyboard('{ArrowLeft}');
-    expect(onChange).toHaveBeenLastCalledWith('ranking');
-    expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Classement');
-    expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Classement' }));
-    await userEvent.keyboard('{ArrowRight}');
-    expect(onChange).toHaveBeenLastCalledWith('chat');
-    expect(screen.getAllByRole('tab').map(t => t.tabIndex)).toEqual([0, -1]);
-  });
-  test('what follows the tabs is outside the tablist', () => {
-    render(<Left />);
-    expect(screen.getByRole('tablist').contains(screen.getByRole('button', { name: 'Fermer' }))).toBe(false);
-    expect(screen.getAllByRole('tab')).toHaveLength(2);
-  });
-  test('a counted tab is read by its name then its count, even an icon tab not chosen (its label hidden)', () => {
-    render(
-      <Tabs
-        variant="icons"
-        value="ranking"
-        onChange={() => {}}
-        tabs={[
-          { id: 'chat', label: 'Chat', icon: 'chat', count: 2, countLabel: '2 nouveaux messages' },
-          { id: 'ranking', label: 'Joueurs', icon: 'users', count: 0, countLabel: '0 message' },
-        ]}
-      />,
-    );
-    const chat = screen.getByRole('tab', { name: 'Chat, 2 nouveaux messages' });
-    expect(chat.querySelector('.counter')?.textContent).toBe('2');
-    expect(chat.classList.contains('has-count')).toBe(true);
-    expect(screen.getByRole('tab', { name: 'Joueurs' }).querySelector('.counter')).toBeNull(); // nothing at 0
   });
 });

@@ -6,19 +6,19 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-vi.mock('../../app/net', () => import('./test-kit').then(m => m.fakeNet));
+vi.mock('../../app/net', () => import('../../testing/net').then(m => m.fakeNet));
 
 const { useStore } = await import('../../app/store');
 const { resetApps, useApps } = await import('../apps/testing');
 
 const { ProposalsApp } = await import('./ProposalsApp');
 const { useProposals } = await import('./store');
-const { calls, card, handlers, rating, seat, serve, MIN, NOW } = await import('./test-kit');
+const { card, rating, seat, serve, MIN, NOW } = await import('./test-kit');
+const { answerTo, resetNet, sent } = await import('../../testing/net');
 
 beforeEach(() => {
   localStorage.clear();
-  calls.length = 0;
-  handlers.clear();
+  resetNet();
   resetApps('http://s|me');
   useApps.getState().launch('proposals');
   seat();
@@ -38,7 +38,7 @@ test('the list of the room: its head, its cards by date, the count', async () =>
   expect(screen.queryByText('Les amis du jeudi')).toBeNull(); // the room's name is not in the head
   expect(shown()).toEqual(['Idée 3', 'Idée 2']);
   expect(screen.getByText('3 propositions')).toBeTruthy(); // the room's, not the page's
-  expect(calls[0]).toEqual(['proposal:list', { sort: 'date', offset: null }]);
+  expect(sent[0]).toEqual({ ev: 'proposal:list', body: { sort: 'date', offset: null } });
   expect(screen.getByText('Une idée à proposer ?')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Nouvelle proposition' })).toBeTruthy();
 });
@@ -49,7 +49,7 @@ test('« Afficher les plus anciennes » adds the next page after the cards held,
   await screen.findByText('Idée 3');
   await userEvent.click(screen.getByRole('button', { name: 'Afficher les plus anciennes' }));
   await screen.findByText('Idée 1');
-  expect(calls.at(-1)).toEqual(['proposal:list', { sort: 'date', offset: 2 }]);
+  expect(sent.at(-1)).toEqual({ ev: 'proposal:list', body: { sort: 'date', offset: 2 } });
   expect(shown()).toEqual(['Idée 3', 'Idée 2', 'Idée 1']);
   expect(screen.getByText('C’est tout pour ce salon.')).toBeTruthy();
 });
@@ -63,7 +63,7 @@ test('« Par couronnes »: my rated first, then the intertitle, then the unrated
   await screen.findByText('Idée 3');
   await userEvent.click(screen.getByRole('button', { name: 'Par couronnes' }));
   await waitFor(() => expect(shown()).toEqual(['Idée 1', 'Idée 2']));
-  expect(calls.at(-1)).toEqual(['proposal:list', { sort: 'crowns', offset: null }]);
+  expect(sent.at(-1)).toEqual({ ev: 'proposal:list', body: { sort: 'crowns', offset: null } });
   await userEvent.click(screen.getByRole('button', { name: 'Afficher les plus anciennes' }));
   await screen.findByText('Idée 3');
   const order = [...document.querySelectorAll('.proposal-title, .proposal-section')].map(e => e.textContent);
@@ -91,7 +91,7 @@ test('a card hides the others’ average until I rated, and shows it after', asy
 });
 
 test('« Modifier » and « Supprimer » only for the author, within the 15 minutes', async () => {
-  handlers.set('proposal:list', () => ({
+  answerTo('proposal:list', () => ({
     ok: true,
     value: {
       items: [
@@ -119,20 +119,20 @@ test('« Modifier » and « Supprimer » only for the author, within the 15 minu
 
 test('rating sends my value at once and shows the others’ average the server then brings', async () => {
   serve([card(1)]);
-  handlers.set('proposal:rate', () => ({ ok: true, value: rating(10, 5) }));
+  answerTo('proposal:rate', () => ({ ok: true, value: rating(10, 5) }));
   render(<ProposalsApp />);
   await screen.findByText('Idée 1');
   const slider = screen.getByRole('slider', { name: 'Ton envie pour « Idée 1 »' });
   slider.focus();
   await userEvent.keyboard('{End}{Enter}');
   await screen.findByText('les autres : 6,4/10 · 4 avis');
-  expect(calls.find(c => c[0] === 'proposal:rate')).toEqual(['proposal:rate', { id: 1, value: 10 }]);
+  expect(sent.find(c => c.ev === 'proposal:rate')).toEqual({ ev: 'proposal:rate', body: { id: 1, value: 10 } });
   expect(screen.getByText('Toi : 10/10')).toBeTruthy();
 });
 
 test('a refused rating puts the old one back and says why', async () => {
   serve([card(1)]);
-  handlers.set('proposal:rate', () => ({ ok: false, error: 'Doucement : trop de réactions.' }));
+  answerTo('proposal:rate', () => ({ ok: false, error: 'Doucement : trop de réactions.' }));
   render(<ProposalsApp />);
   await screen.findByText('Idée 1');
   screen.getByRole('slider', { name: 'Ton envie pour « Idée 1 »' }).focus();

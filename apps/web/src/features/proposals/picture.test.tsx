@@ -9,7 +9,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-vi.mock('../../app/net', () => import('./test-kit').then(m => m.fakeNet));
+vi.mock('../../app/net', () => import('../../testing/net').then(m => m.fakeNet));
 
 const { useStore } = await import('../../app/store');
 const { emitProposal } = await import('../../app/proposal-live');
@@ -20,7 +20,8 @@ const { useViewer } = await import('../viewer/sources');
 const { REMOVED } = await import('../viewer/actions');
 const { downloadName } = await import('../viewer/model');
 const { readProposal } = await import('./reader');
-const { calls, card, handlers, seat, NOW } = await import('./test-kit');
+const { card, seat, NOW } = await import('./test-kit');
+const { answerTo, resetNet, sent } = await import('../../testing/net');
 
 const REF = '6f1e3c1a-1111-4222-8333-944455556666';
 const media = { kind: 'image', ref: REF, gif: null, size: 'm', align: 'center', caption: null } as const;
@@ -44,10 +45,9 @@ const proposal = (withPicture: boolean): ProposalView => {
 
 const fetched: string[] = [];
 beforeEach(() => {
-  calls.length = 0;
+  resetNet();
   fetched.length = 0;
-  handlers.clear();
-  handlers.set('proposal:get', () => ({ ok: true, value: proposal(true) }));
+  answerTo('proposal:get', () => ({ ok: true, value: proposal(true) }));
   vi.stubGlobal('fetch', (url: string) => {
     fetched.push(url);
     return Promise.resolve(new Response(new Blob(['png'], { type: 'image/png' })));
@@ -91,7 +91,7 @@ async function openPicture() {
 test('a click on an image of the reader opens it in the viewer: the author, the title, no reply bar', async () => {
   const viewer = await openPicture();
   expect(useViewer.getState().target).toMatchObject({ source: 'proposal', key: { id: 1, n: 0 }, leaving: false });
-  expect(calls.filter(([name]) => name === 'proposal:get')).toHaveLength(2); // the reader's, the viewer's
+  expect(sent.filter(({ ev }) => ev === 'proposal:get')).toHaveLength(2); // the reader's, the viewer's
   await within(viewer).findByRole('img', { name: 'Image de Max' });
   expect(document.querySelector('.viewer-info-text')?.textContent).toBe('Des tapis de table');
   expect(within(viewer).queryByRole('textbox')).toBeNull();
@@ -117,7 +117,7 @@ test('« Télécharger »: the server’s file, named after the author and the p
 
 test('an edit takes the picture off: the viewer closes with its Toast, the reader stays', async () => {
   await openPicture();
-  handlers.set('proposal:get', () => ({ ok: true, value: proposal(false) }));
+  answerTo('proposal:get', () => ({ ok: true, value: proposal(false) }));
   act(() => emitProposal({ type: 'edited', card: card(1, { author: 'max' }) }));
   await waitFor(() => expect(toasts()).toContain(REMOVED));
   expect(useViewer.getState().target?.leaving).toBe(true);
