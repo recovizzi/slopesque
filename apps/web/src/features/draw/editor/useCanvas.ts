@@ -4,13 +4,15 @@
 // (`show`: the open level on its current frame, store/levels.ts `frameDoc`), the chosen layers — while its events
 // become the store's: a gesture's transforms an operation on that frame view (with the gesture's turn, for an
 // evolving layer's rotation), a click a selection, the view's zoom; a gesture the funnel refused or left as it was is
-// shown again (the objects go back). After each step (an operation, an undo, a redo), the host's `onChange` with the
-// whole document and the undo steps it may keep.
+// shown again (the objects go back), and so is the frame when a font becomes ready (a text measured again). After
+// each step (an operation, an undo, a redo), the host's `onChange` with the whole document and the undo steps it may
+// keep.
 import { useEffect, useEffectEvent, type RefObject } from 'react';
 import { applyNodeEdit } from './engine/nodes';
 import { readTheme } from './engine/theme';
 import type { EngineKit } from './engine/types';
 import { setTransforms, snapperOf } from './snapping';
+import { onFontReady } from './fonts/load';
 import { useEditorStore } from './store/context';
 import { frameDoc, rootDoc } from './store/levels';
 import { blobsOf, keptPast } from './store/kept';
@@ -46,10 +48,10 @@ export function useCanvas(kit: EngineKit, parts: CanvasParts, onChange: DrawEdit
     const off = engine.on({
       transformed: (changes, turned) => {
         const s = store.getState();
-        const shown = frameDoc(s);
-        s.apply(setTransforms(shown, changes), { turned });
+        const view = frameDoc(s);
+        s.apply(setTransforms(view, changes), { turned });
         const now = store.getState();
-        if (frameDoc(now) === shown) engine.show(shown, now.blobs, now.frame); // refused, or nothing changed
+        if (frameDoc(now) === view) engine.show(view, now.blobs, now.frame); // refused, or nothing changed
       },
       selection: ids => store.getState().select(ids),
       view: v => store.getState().set({ zoom: v.zoom }),
@@ -75,21 +77,30 @@ export function useCanvas(kit: EngineKit, parts: CanvasParts, onChange: DrawEdit
     if (glass) attributes.observe(glass, { attributes: true, attributeFilter: ['data-glass'] });
 
     let s = store.getState();
-    engine.show(frameDoc(s), s.blobs, s.frame);
+    let shown = frameDoc(s);
+    engine.show(shown, s.blobs, s.frame);
     engine.select(s.selection);
     place();
     const unsubscribe = store.subscribe(next => {
       const prev = s;
       s = next;
-      const shown = frameDoc(next);
-      if (shown !== frameDoc(prev) || next.blobs !== prev.blobs || next.frame !== prev.frame)
-        engine.show(shown, next.blobs, next.frame);
+      const view = frameDoc(next);
+      if (view !== shown || next.blobs !== prev.blobs || next.frame !== prev.frame)
+        engine.show((shown = view), next.blobs, next.frame);
       if (next.selection !== prev.selection) engine.select(next.selection);
       if (next.node !== prev.node) engine.chooseNode(next.node);
+    });
+    // a font ready: a text's state between two steps measured again (fonts/measure.ts `currentMeasure`), shown when
+    // the frame view changed by it — not while a text is being written: then at the store's next change
+    const fonts = onFontReady(() => {
+      const now = store.getState();
+      const view = frameDoc(now);
+      if (view !== shown && !engine.editing()) engine.show((shown = view), now.blobs, now.frame);
     });
     store.getState().set({ engine });
     return () => {
       unsubscribe();
+      fonts();
       off();
       resized.disconnect();
       attributes.disconnect();

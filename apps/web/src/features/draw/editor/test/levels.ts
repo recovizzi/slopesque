@@ -1,5 +1,5 @@
-// Test helpers of the levels and the evolution: documents with compositions (compose, layers added inside one), and
-// an animation whose shape evolves.
+// Test helpers of the levels and the evolution: documents with compositions (compose, layers added inside one), an
+// animation whose shape evolves, a counting text, and a 2D context that measures far from the estimate.
 import {
   addLayer,
   compose,
@@ -7,6 +7,8 @@ import {
   framesOf,
   FULL_PROFILE,
   makeShape,
+  makeText,
+  type FontKey,
   startMotion,
   withinLevel,
   type DrawDocument,
@@ -69,4 +71,37 @@ export function evolving(n = 10): { doc: DrawDocument; id: Id; frames: Id[] } {
   const frames = framesOf(d).map(f => f.id);
   const r = done(startMotion(d, shape.id, frames[0], frames[n - 1], 'linear', FULL_PROFILE));
   return { doc: r.doc, id: shape.id, frames };
+}
+
+/** « Score : 0 » in `font`, left-aligned, counting to « Score : 1000 » over 20 frames (a « Compteur » keeps its anchor
+ *  by its measured width); its id. */
+export function countingText(font: FontKey): { doc: DrawDocument; id: Id } {
+  let doc = animatedDoc(20);
+  const t = makeText(
+    doc,
+    { text: 'Score : 0', font, size: 40, weight: 400, italic: false, align: 'left' },
+    { x: 200, y: 200 },
+  );
+  doc = plus(doc, t);
+  const frames = doc.timeline!.frames.map(f => f.id);
+  const r = done(startMotion(doc, t.id, frames[0], frames[19], 'linear', FULL_PROFILE));
+  const motion = r.doc.layers.find(l => l.id === t.id)!.motion!;
+  const end = motion.keys[1];
+  if (end.pose.kind !== 'text') throw new Error('a text');
+  const keys = [motion.keys[0], { ...end, pose: { ...end.pose, text: 'Score : 1000' } }];
+  return {
+    doc: { ...r.doc, layers: r.doc.layers.map(l => (l.id === t.id ? { ...l, motion: { ...motion, keys } } : l)) },
+    id: t.id,
+  };
+}
+
+/** An `OffscreenCanvas` whose 2D context gives each character 100 px at the measuring size: far from the estimate
+ *  (`vi.stubGlobal('OffscreenCanvas', wideCanvas())`). */
+export function wideCanvas() {
+  const ctx = { font: '', measureText: (s: string) => ({ width: s.length * 100 }) };
+  return class {
+    getContext() {
+      return ctx;
+    }
+  };
 }
