@@ -160,6 +160,12 @@ describe('PlayerRow', () => {
     );
     expect(html(<PlayerRow name="Léa" hue={1} aside="12" />)).not.toContain('player-row-figure');
   });
+  test('tint: my row tinted without « (toi) »; neither me nor tint: no tint', () => {
+    const m = html(<PlayerRow name="Léa" hue={222} mark="dot" rank={1} tint className="rank-row" />);
+    expect(m).toMatch(/^<li class="list-row player-row is-me rank-row">/);
+    expect(m).not.toContain('(toi)');
+    expect(html(<PlayerRow name="Tom" hue={12} tint={false} />)).toMatch(/^<li class="list-row player-row">/);
+  });
   test('a row to choose: a button, pressed when selected', () => {
     const pick = vi.fn();
     render(<PlayerRow name="Zoé" hue={140} selected onClick={pick} />);

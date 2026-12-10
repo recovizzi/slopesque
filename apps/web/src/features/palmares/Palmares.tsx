@@ -34,7 +34,7 @@ export function Palmares() {
     return (
       <PlayerRow
         key={r.id}
-        className={r.id === me ? 'is-me' : undefined}
+        tint={r.id === me}
         mark="dot"
         rank={i === null ? '–' : i + 1}
         name={r.name}

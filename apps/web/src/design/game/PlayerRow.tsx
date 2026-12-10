@@ -5,6 +5,7 @@
 //   name, hue, photo                   the player (Avatar; the hue gives --c)
 //   me, host, presence, spectator, departed, bot, crown   PlayerName's marks (`me` also tints the row: .is-me; `bot`:
 //              the robot's avatar; `crown` false: the host's crown not after the name)
+//   tint       my row tinted (.is-me) without « (toi) »: a ranking, where the tint alone says which row is mine
 //   mark       'avatar' (the default) or 'dot' (a ranking's coloured dot)
 //   rank       before the mark (1, 2…: .player-row-rank, right-aligned in tabular figures)
 //   help       under the name (ListRow's help)
@@ -26,6 +27,7 @@ export interface PlayerRowProps extends Pick<
   name: string;
   hue: number;
   photo?: string | null;
+  tint?: boolean;
   mark?: 'avatar' | 'dot';
   rank?: ReactNode;
   help?: ReactNode;
@@ -46,6 +48,7 @@ export function PlayerRow({
   mark = 'avatar',
   rank,
   me,
+  tint,
   host,
   presence,
   spectator,
@@ -62,7 +65,7 @@ export function PlayerRow({
   return (
     <ListRow
       {...row}
-      className={cls('player-row', me && 'is-me', className)}
+      className={cls('player-row', (me || tint) && 'is-me', className)}
       aside={
         figure !== undefined ? (
           <>

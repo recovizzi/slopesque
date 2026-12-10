@@ -63,7 +63,7 @@ export default function PlayerRowDemo() {
         <PlayerRow
           name="Léa"
           hue={222}
-          className="is-me"
+          tint
           mark="dot"
           rank={1}
           help="7 / 12 tours · 58 % · 2 perfects · aujourd'hui"
