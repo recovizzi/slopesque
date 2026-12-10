@@ -4,7 +4,7 @@ import { until } from '../wait.mjs';
 /** A card of my hand I can click (the first of `cards` that shows a point), and that point in its box — the fan turns
  *  the cards and each one covers most of the one before it: a fixed point of a card's box (its left edge) may fall on
  *  its neighbour or on the felt, and the click then waits in vain while the table waits for me. Null: none shows. */
-export const clickable = cards =>
+const clickable = cards =>
   cards.evaluateAll(els => {
     for (const [k, el] of els.entries()) {
       const r = el.getBoundingClientRect();
@@ -34,7 +34,7 @@ export async function clickCard(page, cards) {
 }
 
 /** The table as it is drawn now: a text that differs as soon as anything on it moved (a card, a seat, a button). */
-export const tableView = frame => frame.evaluate(() => document.querySelector('.cards-game')?.outerHTML ?? '');
+const tableView = frame => frame.evaluate(() => document.querySelector('.cards-game')?.outerHTML ?? '');
 
 /** Plays a table's rounds: `move(k)` once per round, at most `max` rounds, until `done()` holds (checked before each
  *  round); a `move` returning false gives up. After each move it waits for the table to change (`frame`, up to 3 s of

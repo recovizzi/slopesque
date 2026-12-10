@@ -39,7 +39,7 @@ const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
 const WEIGHT = /^\d{3}( \d{3})?$/;
 
 /** The effects an SVG holds. */
-export const SVG_EFFECTS: readonly EffectKind[] = ['shadow', 'blur', 'gradient'];
+const SVG_EFFECTS: readonly EffectKind[] = ['shadow', 'blur', 'gradient'];
 
 /** Why a document cannot be an SVG: an animation, a picture, a blurring zone, a composition, or an effect — the glass,
  *  the grain, or any other the SVG does not write (`effect`). */
@@ -63,7 +63,7 @@ export function svgBlockers(doc: DrawDocument): SvgBlocker[] {
 }
 
 /** The part of the canvas written: the whole canvas, « Libre » its content (the canvas when empty). */
-export function svgView(doc: DrawDocument, measure: TextMeasure = estimateText): Rect {
+function svgView(doc: DrawDocument, measure: TextMeasure = estimateText): Rect {
   const whole = { x: 0, y: 0, w: doc.canvas.width, h: doc.canvas.height };
   return FORMATS[doc.canvas.format].grows ? (contentBounds(doc, measure) ?? whole) : whole;
 }

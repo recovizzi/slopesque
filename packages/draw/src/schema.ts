@@ -102,7 +102,7 @@ const compFields = {
 export type CompLayer = z.infer<z.ZodObject<typeof compFields>> & { layers: Layer[] };
 export type Layer = LeafLayer | CompLayer;
 
-export const CompLayerSchema = z.strictObject({
+const CompLayerSchema = z.strictObject({
   ...compFields,
   get layers(): z.ZodArray<z.ZodType<Layer>> {
     return z.array(LayerSchema);

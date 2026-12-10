@@ -16,7 +16,7 @@ export const TEXT_MODES = ['auto', 'count', 'type', 'fade', 'scramble'] as const
 /** Whole turns added to a passage's rotation, at most. */
 export const MAX_TURNS = 20;
 /** Steps of an evolution: at least two (Début, Fin), at most eight. */
-export const MIN_KEYS = 2;
+const MIN_KEYS = 2;
 export const MAX_KEYS = 8;
 
 const poseBase = { t: TransformSchema, opacity: unit };

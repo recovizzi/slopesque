@@ -18,7 +18,7 @@ export type InkShape = Pick<InkStroke, 'pts' | 'size' | 'smoothing' | 'thinning'
 export type MaskShape = Pick<MaskStroke, 'pts' | 'size' | 'hardness'>;
 
 /** The length of a polyline (x, y pairs). */
-export function polylineLength(pts: readonly number[]): number {
+function polylineLength(pts: readonly number[]): number {
   let n = 0;
   for (let i = 2; i + 1 < pts.length; i += 2) n += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]) || 0;
   return n;
@@ -41,7 +41,7 @@ export function inkOptions(s: InkShape, last: boolean): StrokeOptions {
 }
 
 /** perfect-freehand's options for a mask stroke: round, even, no taper. */
-export const maskOptions = (s: Omit<MaskShape, 'pts'>, last: boolean): StrokeOptions => ({
+const maskOptions = (s: Omit<MaskShape, 'pts'>, last: boolean): StrokeOptions => ({
   size: s.size,
   thinning: 0,
   smoothing: 0.5,

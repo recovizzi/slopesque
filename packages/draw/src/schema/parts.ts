@@ -11,9 +11,9 @@ export const TEXT_MAX = 10_000;
 /** A text's weight, in hundreds. */
 export const WEIGHT_RANGE = { min: 100, max: 900 } as const;
 
-export const finite = z.number().finite();
+const finite = z.number().finite();
 export const positive = finite.positive();
-export const nonNegative = finite.nonnegative();
+const nonNegative = finite.nonnegative();
 export const unit = finite.min(0).max(1);
 
 /** A short random id, stable for the life of the element (`newId`). */

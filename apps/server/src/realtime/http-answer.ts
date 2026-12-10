@@ -4,7 +4,7 @@
 import type { z } from 'zod';
 import { UserError } from '../errors.js';
 
-export const INVALID_REQUEST = 'Demande invalide.';
+const INVALID_REQUEST = 'Demande invalide.';
 
 export async function answer<S extends z.ZodType, T>(
   schema: S,

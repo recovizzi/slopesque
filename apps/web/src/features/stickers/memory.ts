@@ -7,7 +7,7 @@ import { APP, type LibraryTab } from './open';
 const isTab = (v: unknown): v is LibraryTab => v === 'stickers' || v === 'emoji';
 
 /** The order of each tab, one of the orders of that tab. */
-export const isSorts = (v: unknown): v is Sorts =>
+const isSorts = (v: unknown): v is Sorts =>
   isRecord(v) && (['stickers', 'emoji'] as const).every(t => ORDERS[t].some(o => o === v[t]));
 
 export const TAB = appSlot<LibraryTab>(APP, 'tab', 'stickers', isTab);

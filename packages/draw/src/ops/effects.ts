@@ -10,7 +10,7 @@ import { paintColour } from '../palette.js';
 import { updateLayers } from '../layer-update.js';
 
 /** The order of a layer's effects. */
-export const EFFECT_ORDER: readonly EffectKind[] = ['glass', 'gradient', 'grain', 'blur', 'shadow'];
+const EFFECT_ORDER: readonly EffectKind[] = ['glass', 'gradient', 'grain', 'blur', 'shadow'];
 
 export type EffectOf<K extends EffectKind> = Extract<Effect, { kind: K }>;
 

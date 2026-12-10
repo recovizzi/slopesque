@@ -55,7 +55,7 @@ function mixScale(sa: number, fa: boolean, sb: number, fb: boolean, e: number): 
 }
 
 /** Two transforms mixed at e, the rotation along `travel`. */
-export function mixTransform(a: Transform, b: Transform, e: number, travel: number): Transform {
+function mixTransform(a: Transform, b: Transform, e: number, travel: number): Transform {
   const [scaleX, flipX] = mixScale(a.scaleX, a.flipX, b.scaleX, b.flipX, e);
   const [scaleY, flipY] = mixScale(a.scaleY, a.flipY, b.scaleY, b.flipY, e);
   return {

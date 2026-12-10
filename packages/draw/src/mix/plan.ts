@@ -62,7 +62,7 @@ export type MixPlan =
 const refused = (reason: MixReason): MixPlan => ({ kind: 'refused', reason });
 
 /** A path through a matrix: its points and handles, its stroke width by the larger axis scale. */
-export function transformPath(p: Path, m: Matrix, id: Id = p.id): Path {
+function transformPath(p: Path, m: Matrix, id: Id = p.id): Path {
   const k = maxScale(m);
   return {
     ...p,
@@ -74,7 +74,7 @@ export function transformPath(p: Path, m: Matrix, id: Id = p.id): Path {
 
 /** A layer's content as paths in its local plane (null: it needs pixels — an image, an animation, a zone, a text
  *  without its outline). */
-export function localPaths(l: Layer, textPaths?: TextOutline): Path[] | null {
+function localPaths(l: Layer, textPaths?: TextOutline): Path[] | null {
   switch (l.kind) {
     case 'vector':
       return l.items;
@@ -92,7 +92,7 @@ export function localPaths(l: Layer, textPaths?: TextOutline): Path[] | null {
 }
 
 /** A layer's paths on the canvas, each with a new id (null: it needs pixels). */
-export function canvasPaths(l: Layer, textPaths?: TextOutline): Path[] | null {
+function canvasPaths(l: Layer, textPaths?: TextOutline): Path[] | null {
   const m = layerMatrix(l.t);
   return localPaths(l, textPaths)?.map(p => transformPath(p, m, newId())) ?? null;
 }

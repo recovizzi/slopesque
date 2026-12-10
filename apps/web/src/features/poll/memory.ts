@@ -5,12 +5,12 @@ import { isArrayOf, isBoolean, isFiniteNumber, isRecord, isString, orNull } from
 import { FIRST_SETTINGS, type SendSettings } from './compose/send';
 import { emptyDraft, type Draft } from './model';
 
-export const APP = 'poll';
+const APP = 'poll';
 
 const KINDS: readonly unknown[] = ['choices', 'free', 'gradient'];
 
 /** A draft read back: its rows named by `keys` (one per choice), a picture or none for each row. */
-export function isDraft(v: unknown): v is Draft {
+function isDraft(v: unknown): v is Draft {
   return (
     isRecord(v) &&
     KINDS.includes(v.kind) &&
@@ -22,7 +22,7 @@ export function isDraft(v: unknown): v is Draft {
   );
 }
 
-export function isSendSettings(v: unknown): v is SendSettings {
+function isSendSettings(v: unknown): v is SendSettings {
   return (
     isRecord(v) && POLL_DURATIONS.some(d => d === v.seconds) && isBoolean(v.secret) && orNull(isFiniteNumber)(v.min)
   );

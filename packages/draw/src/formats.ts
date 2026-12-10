@@ -13,7 +13,7 @@ export interface FormatDef {
 }
 
 /** The card formats' resolution: the card shape's units × 8 (trump 424 × 616, back 480 × 672). */
-export const CARD_SCALE = 8;
+const CARD_SCALE = 8;
 
 const card = (key: 'trump' | 'back'): FormatDef => ({
   key,

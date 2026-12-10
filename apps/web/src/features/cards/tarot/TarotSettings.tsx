@@ -4,7 +4,7 @@ import { Checkbox, Note } from '../../../design';
 import { BotLevelField, DealModeField, type GameSettings, type GameSettingsProps } from '../settings/fields';
 
 /** What a robot does at each level, at the Tarot (and the Trou du cul). */
-export const TAROT_BOT_LEVELS = [
+const TAROT_BOT_LEVELS = [
   'Facile — des fautes, des enchères prudentes',
   'Moyen — les règles du jeu, un peu de hasard',
   'Fort — il calcule la fin de la donne',

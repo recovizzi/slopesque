@@ -120,7 +120,7 @@ export function splitCommand(text: string) {
 }
 
 /** The commands that serve here. */
-export const usable = (list: readonly Command[], ctx: CommandContext) => list.filter(c => !c.when?.(ctx));
+const usable = (list: readonly Command[], ctx: CommandContext) => list.filter(c => !c.when?.(ctx));
 
 /** The « / » list while the command's name is typed (`/act`): each command serving here whose code starts with it;
  *  else null. */

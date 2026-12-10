@@ -17,7 +17,7 @@ export interface PointerHost {
 }
 
 /** The canvas' cursor in a mode, Space held or not. */
-export const cursorOf = (m: EngineMode, held: boolean): string =>
+const cursorOf = (m: EngineMode, held: boolean): string =>
   held ? 'grab' : m.kind === 'pointer' ? m.cursor : m.kind === 'text' ? 'text' : 'default';
 
 /** Selecting, finding targets and the cursor of the canvas, in a mode, Space held or not (a text being written is
