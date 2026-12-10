@@ -6,7 +6,7 @@ import type { VoteResult } from '@slopesque/engines';
 import { describe, expect, test } from 'vitest';
 import { argSuggestions, commandSuggestions, contextOf, runCommand } from './index';
 import type { CommandContext } from './registry';
-import { message, roomState, vote as running } from '../../../testing/room';
+import { cardsView, diskView, message, roomState, vote as running } from '../../../testing/room';
 
 const NOW = 1_000_000_000,
   MIN = 60_000;
@@ -130,18 +130,19 @@ describe('the activity played, chosen again', () => {
 describe('contextOf', () => {
   test('the room as the commands read it, at the server time given', () => {
     const vote = (result?: VoteResult) => message({ kind: 'vote', data: { vote: running(result && { result }) } });
+    const settings = { ...cardsView().settings, ...base.played.seats };
     const room = (messages: MessageView[], activity: ActivityChoice): RoomState => ({
       ...roomState({}),
       host: 'h',
       members,
       activity,
       chat: { messages, more: false, start: 'begin', after: null },
-      cards: { playing: true, late: LATE, settings: base.played.seats } as RoomState['cards'],
-      disk: { rules: { mode: 'ray' }, pending: { mode: 'amphi' } } as RoomState['disk'],
+      cards: cardsView({ playing: true, late: LATE, settings }),
+      disk: diskView({ pending: { mode: 'amphi' } }),
     });
     const c = contextOf(room([vote('yes'), vote()], cardsChoice('tdc')), 'me', NOW);
     expect(c).toMatchObject({ host: false, hostId: 'h', now: NOW, voting: true, cards: { playing: true, late: LATE } });
-    expect(c.played).toEqual({ seats: base.played.seats, diskMode: 'amphi' });
+    expect(c.played).toEqual({ seats: settings, diskMode: 'amphi' });
     expect(contextOf(room([vote('no')], { activity: 'chat' }), 'h', NOW)).toMatchObject({ host: true, voting: false });
   });
 });

@@ -7,13 +7,13 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, expect, test } from 'vitest';
-import type { MessageOf, MessageView, RoomState } from '@slopesque/shared';
+import type { MessageOf, MessageView } from '@slopesque/shared';
 import { Header } from './Header';
 import { useUnreadChat } from './hooks';
 import { LeftDrawer, type LeftTab } from './LeftDrawer';
 import { useStore } from './store';
 import { chatSeen, unreadPlaces } from '../lib/unread';
-import { account, roomState } from '../testing/room';
+import { account, choice, roomState } from '../testing/room';
 
 afterEach(() => {
   useStore.setState({ room: null, account: null });
@@ -39,13 +39,13 @@ const mention = (id: number, from: string): MessageView => ({
   ...msg(id, from),
   data: { mentions: [{ id: 'me', at: 0, len: 4 }] },
 });
-const enter = (activity: RoomState['activity']['activity'], messages: MessageView[] = []) => {
+const enter = (activity: 'chat' | 'wheel' | 'disk', messages: MessageView[] = []) => {
   const room = roomState({
     room: { key: 'AAAA', name: 'AAAA', createdAt: 0 },
     me: 'me',
     host: 'me',
     members: [],
-    activity: { activity } as RoomState['activity'],
+    activity: choice(activity),
     chat: { messages, more: false, start: null, after: null },
   });
   act(() => useStore.setState({ account: account({ id: 'me', name: 'Léa', hue: 30 }), room: room }));

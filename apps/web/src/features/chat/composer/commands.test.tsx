@@ -3,12 +3,12 @@
 // « menu » comes first and, taken (Entrée or a click), opens the window of the activities at once, the field emptied,
 // nothing sent; a command written out leaves with Entrée although a suggestion shows; an unknown one is said to me;
 // one that doesn't serve here is not listed, and refused with its reason (openspec: update-chat-commands, decision 10).
-import type { CardsView, RoomState } from '@slopesque/shared';
+import type { RoomState } from '@slopesque/shared';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { chatField, valueOf } from './field.testing';
-import { account, member, roomState } from '../../../testing/room';
+import { account, cardsView, diskView, member, roomState } from '../../../testing/room';
 
 const sent: { ev: string; body: unknown }[] = [];
 vi.mock('../../../app/net', () => ({
@@ -45,13 +45,8 @@ beforeEach(() => {
     scope: '',
     chat: { messages: [], more: false, start: 'begin', after: null },
     activity: { activity: 'chat' },
-    cards: {
-      seats: [] as CardsView['seats'],
-      playing: false,
-      late: null,
-      settings: { tdc: 4, tarot: 4, holdem: 6, coinche: 4 },
-    } as CardsView,
-    disk: { rules: { mode: 'ray' }, pending: null } as RoomState['disk'],
+    cards: cardsView(),
+    disk: diskView(),
   };
   useStore.setState({
     account: account({ id: 'lea', name: 'Léa' }),
