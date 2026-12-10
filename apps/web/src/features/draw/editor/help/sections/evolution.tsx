@@ -55,10 +55,10 @@ export const EVOLUTION_HELP: HelpSection = {
         <b>Entre deux étapes</b>, déplacer, agrandir, tourner ou recolorer le calque <b>pose une étape</b> sur cette
         image, là où tu le laisses : les autres étapes ne bougent pas. Avant le Début ou après la Fin, l’étape posée
         devient le nouveau Début ou la nouvelle Fin. 8 étapes au plus. Plusieurs calques choisis : chacun a son étape.
-        Pour décaler <b>toute l’évolution</b> d’un geste, sans poser d’étape : « Déplacer toute l’évolution » dans le «
-        ⋯ » du calque (la barre d’options dit « Toute l’évolution » jusqu’à la fin du geste ; ✕ ou Échap l’annule). Ce
-        qui n’évolue pas (masque, effets, nom…) se modifie partout. Avec la portée <b>Toutes</b>, une modification va à
-        toute l’évolution, sur une étape comme entre deux.
+        Pour décaler <b>toute l’évolution</b> d’un geste, sans poser d’étape : l’entrée du « ⋯ » dite plus haut (la
+        barre d’options dit « Toute l’évolution » jusqu’à la fin du geste ; ✕ ou Échap l’annule). Ce qui n’évolue pas
+        (masque, effets, nom…) se modifie partout. Avec la portée <b>Toutes</b>, une modification va à toute
+        l’évolution, sur une étape comme entre deux.
       </p>
       <p>
         Un <b>texte</b> choisit seul son mode (« Texte : Automatique (Compteur) ▾ ») : <b>Compteur</b> quand seuls des
