@@ -440,7 +440,7 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             son point d'entrée chargé à la demande par import(), et au besoin son entretien `housekeep` (un petit
             morceau lancé au chargement des applications, ouverte ou non : housekeep.ts) et `foldChatBelow` (la
             largeur sous laquelle l'afficher replie le volet de gauche, tenu par App.tsx : fold.ts) —, bulles de
-            l'en-tête, lanceur, scène des applications, confirmations ; leur API : useAppMemory, useAppDot dans
+            l'en-tête, lanceur, scène des applications, confirmations ; leur API : appSlot / useAppSlot, useAppDot dans
             api.ts ; open.ts : openApp(id, demande?), le seul moyen d'ouvrir une application d'ailleurs, et
             useAppRequest(id, prendre) — la demande typée par l'application elle-même (`AppRequests` augmentée dans
             son module), gardée en mémoire jusqu'à ce qu'elle la prenne, oubliée à l'annulation ou à la fermeture ;
