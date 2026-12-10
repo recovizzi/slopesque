@@ -15,6 +15,7 @@ import {
   framesThatFit,
   motionCoverage,
   moveStep,
+  removeStep,
   setPassage,
   startMotion,
   stopMotion,
@@ -129,7 +130,7 @@ describe('the steps and their passages', () => {
     expect(moveStep(withEnd, id, 1, f[19])).toBe(withEnd);
   });
 
-  it('« Supprimer l’évolution » keeps the state of the frame', () => {
+  it('« Retirer l’évolution » keeps the state of the frame, and the layer’s span', () => {
     const { doc, f } = level(10, (d, ids) =>
       evolve(redRect(d), [{ frame: ids[0] }, { frame: ids[9], edit: p => ({ ...p, t: { ...p.t, x: 1000 } }) }]),
     );
@@ -149,6 +150,16 @@ describe('the steps and their passages', () => {
     expect(f).toHaveLength(10);
   });
 
+  it('« Retirer l’évolution » leaves the layer on every frame the evolution covered', () => {
+    const { doc, f } = rectLevel(10);
+    const spanned = { ...doc, layers: doc.layers.map(l => ({ ...l, span: { from: f[2], to: f[4] } })) };
+    const r = started(spanned, f[2], f[7]);
+    expect(top(r.doc).span).toEqual({ from: f[2], to: f[7] });
+    const next = stopMotion(r.doc, top(r.doc).id, 4);
+    expect(top(next).motion).toBeNull();
+    expect(top(next).span).toEqual({ from: f[2], to: f[7] });
+  });
+
   it('withMotion writes the steps and the reflection of the « Début », a shape made a vector by its steps', () => {
     const { doc, f } = level(3, d => redRect(d));
     const l = top(doc) as ShapeLayer;
@@ -164,5 +175,55 @@ describe('the steps and their passages', () => {
     expect(back).toMatchObject({ kind: 'shape', shape: l.shape, w: l.w, fill: l.fill, id: l.id });
     expect(reflectsStart(back)).toBe(true);
     expect(withMotion(l, null)).toBe(l);
+  });
+});
+
+describe('« Supprimer l’étape »', () => {
+  const three = () => {
+    const { doc, f } = level(10, d =>
+      evolve(redRect(d), [
+        { frame: ids0(d), ease: 'in', spin: 'ccw', turns: 2 },
+        { frame: nth(d, 4), ease: 'out', spin: 'cw', turns: 1, edit: p => ({ ...p, t: { ...p.t, x: 500 } }) },
+        { frame: nth(d, 9), edit: p => ({ ...p, t: { ...p.t, x: 900 } }) },
+      ]),
+    );
+    return { doc, f, id: top(doc).id };
+  };
+  const ids0 = (d: DrawDocument) => nth(d, 0);
+  const nth = (d: DrawDocument, i: number) => framesOf(d)[i].id;
+
+  it('removes a middle step: the passage before it reaches the next step, with its own options', () => {
+    const { doc, f, id } = three();
+    const next = removeStep(doc, id, 1);
+    expect(keysOf(next).map(k => k.frame)).toEqual([f[0], f[9]]);
+    expect(keysOf(next)[0]).toMatchObject({ ease: 'in', spin: 'ccw', turns: 2 });
+    expect(layerAt(next, top(next), 9).t.x).toBe(900);
+    expect(parseDocument(JSON.parse(JSON.stringify(next))).ok).toBe(true);
+  });
+
+  it('removes the « Fin »: the neighbour is the new « Fin »; the « Début »: the neighbour the new « Début »', () => {
+    const { doc, f, id } = three();
+    expect(keysOf(removeStep(doc, id, 2)).map(k => k.frame)).toEqual([f[0], f[4]]);
+    const noStart = removeStep(doc, id, 0);
+    expect(keysOf(noStart).map(k => k.frame)).toEqual([f[4], f[9]]);
+    expect(reflectsStart(top(noStart))).toBe(true);
+    expect(top(noStart).t.x).toBe(500);
+  });
+
+  it('keeps the layer’s span', () => {
+    const { doc, id } = three();
+    const span = top(doc).span;
+    expect(top(removeStep(doc, id, 2)).span).toEqual(span);
+    expect(top(removeStep(doc, id, 0)).span).toEqual(span);
+  });
+
+  it('keeps 2 steps at least; a locked layer, an unknown step, a layer without evolution: nothing', () => {
+    const { doc, id } = three();
+    const two = removeStep(doc, id, 1);
+    expect(removeStep(two, id, 0)).toBe(two);
+    expect(removeStep(doc, id, 5)).toBe(doc);
+    expect(removeStep(setLocked(doc, id, true), id, 1)).toEqual(setLocked(doc, id, true));
+    const plain = rectLevel().doc;
+    expect(removeStep(plain, top(plain).id, 0)).toBe(plain);
   });
 });

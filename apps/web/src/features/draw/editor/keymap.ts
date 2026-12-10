@@ -142,6 +142,12 @@ export const KEYMAP: readonly { title: string; rows: readonly KeyRow[] }[] = [
         binds: [mod('e', { kind: 'layers', command: 'mix' })],
         when: mixes,
       },
+      {
+        keys: 'Ctrl+G',
+        label: 'Animer ensemble les calques choisis (une composition)',
+        binds: [mod('g', { kind: 'layers', command: 'compose' })],
+        when: composes,
+      },
       { keys: 'F2', label: 'Renommer le calque', binds: [plain('F2', { kind: 'layers', command: 'rename' })] },
       {
         keys: 'Alt+↑ · Alt+↓',

@@ -263,6 +263,7 @@ export {
   motionCoverage,
   moveStep,
   type PassagePatch,
+  removeStep,
   setPassage,
   startMotion,
   stopMotion,

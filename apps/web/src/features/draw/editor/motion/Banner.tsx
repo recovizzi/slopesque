@@ -140,7 +140,7 @@ function BannerRow({ evo, compact }: { evo: EvolutionModel; compact: boolean }) 
         <IconButton
           icon="close"
           size="sm"
-          label="Supprimer l’évolution (garder l’état de cette image)"
+          label="Retirer l’évolution (garder l’état de cette image)"
           tip
           onClick={() => stopEvolution(store, evo.layer.id)}
         />

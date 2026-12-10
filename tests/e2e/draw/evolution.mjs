@@ -79,7 +79,7 @@ export async function evolution(p) {
     await until(async () => (await counter(app)) === '1 / 10'),
     `draw: « Début » takes the playhead to the first frame (${await counter(app)})`,
   );
-  await banner.getByRole('button', { name: /^Supprimer l’évolution/ }).click();
+  await banner.getByRole('button', { name: /^Retirer l’évolution/ }).click();
   check(await until(async () => (await banner.count()) === 0), 'draw: ✕ — the evolution gone, the banner too');
   await app.getByRole('button', { name: /^Annuler/ }).click();
   check(await until(async () => (await banner.count()) === 1), 'draw: Annuler brings the evolution back');
@@ -251,7 +251,7 @@ export async function evolveGroup(p) {
   await rows(app).nth(0).locator('.draw-layer-pick').click();
   await app
     .getByRole('toolbar', { name: /^Évolution de / })
-    .getByRole('button', { name: /^Supprimer l’évolution/ })
+    .getByRole('button', { name: /^Retirer l’évolution/ })
     .click();
   check(await until(async () => (await marks(app, 0)) === ''), 'draw: ✕ — the first one evolves no more');
   const name = (

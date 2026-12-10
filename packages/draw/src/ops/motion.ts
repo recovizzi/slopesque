@@ -2,9 +2,9 @@
 // document (levels/lens.ts): « Faire évoluer » (two steps, the « Début » and the « Fin », at the layer's state; a length
 // from the current frame, several layers, a still project: ops/evolve.ts), « Ajouter des images » (frames inserted
 // after the « Début » when the strip's selection covers fewer than 3), a passage's options (ease, direction,
-// turns, a text's mode), a step dragged along the strip (its state with it, strictly between its neighbours), and
-// « Supprimer l'évolution » (the layer keeps the state of a frame). A step's own edits go through the frame view
-// (anim/frame-edit.ts). A locked layer does not change.
+// turns, a text's mode), a step dragged along the strip (its state with it, strictly between its neighbours),
+// « Supprimer l'étape », and « Retirer l'évolution » (the layer keeps the state of a frame). A step's own edits go
+// through the frame view (anim/frame-edit.ts). A locked layer does not change.
 import { MAX_TURNS } from '../schema/motion.js';
 import { reshape } from '../anim/reshape.js';
 import { stillAt, stepIndices, type MotionOptions } from '../anim/motion.js';
@@ -146,8 +146,15 @@ export function moveStep(view: DrawDocument, id: Id, k: number, frame: Id): Draw
   });
 }
 
-/** « Supprimer l'évolution (garder l'état de cette image) »: the layer takes its state on frame `index`, without an
+/** « Retirer l'évolution (garder l'état de cette image) »: the layer takes its state on frame `index`, without an
  *  evolution. */
 export function stopMotion(view: DrawDocument, id: Id, index: number, o: MotionOptions = {}): DrawDocument {
   return updateLayer(view, id, l => (!l.motion || l.locked ? l : { ...stillAt(view, l, index, o), motion: null }));
+}
+
+/** « Supprimer l'étape »: step `k` removed, the passage before it reaching the next step with its own ease, direction
+ *  and turns; removing the « Début » or the « Fin » makes the neighbour the new one. An evolution keeps 2 steps at
+ *  least, and the layer's span stays: it is as visible as before. Locked, out of range or at 2 steps: nothing changes. */
+export function removeStep(view: DrawDocument, id: Id, k: number): DrawDocument {
+  return editMotion(view, id, m => (m.keys.length <= 2 || !m.keys[k] ? m : { keys: m.keys.filter((_, i) => i !== k) }));
 }

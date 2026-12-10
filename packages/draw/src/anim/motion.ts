@@ -149,7 +149,7 @@ export function stepIndices(view: DrawDocument, layer: Layer): readonly number[]
 }
 
 /** The layer as ONE still state on a frame: `layerAt`, a « Machine à écrire » text showing only what it reveals, a
- *  « Brouillage » the nearer step's text (anchored where it reads from). What « Supprimer l'évolution » keeps, and what a step computed there holds. */
+ *  « Brouillage » the nearer step's text (anchored where it reads from). What « Retirer l'évolution » keeps, and what a step computed there holds. */
 export function stillAt(view: DrawDocument, layer: Layer, index: number, o: MotionOptions = {}): Layer {
   const at = layerAt(view, layer, index, o);
   const d = drawnAt(view, layer, index, o);

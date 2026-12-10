@@ -90,7 +90,7 @@ describe('the banner', () => {
   test('✕: the evolution gone, the current frame’s state kept; Annuler brings it back', () => {
     const { store, id, frames } = ballon();
     on(store, frames[9]);
-    fireEvent.click(within(bar()).getByRole('button', { name: /^Supprimer l’évolution/ }));
+    fireEvent.click(within(bar()).getByRole('button', { name: /^Retirer l’évolution/ }));
     const l = levelDoc(store.getState()).layers.find(x => x.id === id)!;
     expect(l.motion).toBeNull();
     expect(l.t.x).toBe(280);
