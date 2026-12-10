@@ -87,7 +87,7 @@ Quand le calque choisi évolue, un **bandeau** de verre au-dessus de la planche 
 l'on est** (sur une étape : celui qui en part ; sur la dernière : celui qui y arrive) : l'**amorti** parmi six, chacun
 avec sa petite courbe — **Douce** (le défaut), **Régulière**, **Accélère**, **Ralentit**, **Rebond**, **D'un coup** —,
 « **Sens** : horaire | antihoraire », « **Tours** », et pour un texte « **Texte** » ; « **Enchaîner** » ajoute un
-passage après la Fin (exigence « Évolution : enchaîner ») ; le ✕ supprime l'évolution en gardant l'état de l'image
+passage après la Fin (exigence « Évolution : enchaîner ») ; le ✕ retire l'évolution (« Retirer l'évolution ») en gardant l'état de l'image
 courante (un Annuler la rend). Le dernier amorti choisi MUST être celui de la prochaine
 évolution. Sur une étape, la planche MUST porter un **liseré d'accent**, l'autre étape **en fantôme** à 30 %, la
 **trajectoire** du centre (un point par image, leur espacement montre l'amorti) et l'**arc** de la rotation. Dans la
@@ -232,30 +232,75 @@ du passage, avec une flèche à son bout (plus d'un tour : un cercle et « 1 tou
 - **THEN** le passage est « horaire », 1 tour, et la Fin à 90° de plus que le Début
 
 ### Requirement: Évolution : modifier entre deux étapes
-Déplacer, redimensionner et tourner un calque qui évolue SHALL s'appliquer à **tout le mouvement** sur une image qui
-n'est pas une étape (entre deux, avant le Début, après la Fin) : chaque étape décalée de la même position, son échelle
-multipliée du même facteur, tournée du même angle (sens et tours inchangés), pour que l'image courante montre
-**exactement** ce que le geste a laissé et qu'**aucune image ne saute**. Toute **autre** modification de ce qui évolue y
-MUST être refusée : l'état revient et une pastille dit « **Image intermédiaire — modifiez le Début ou la Fin** » avec
-deux boutons qui mènent à l'étape d'avant et à celle d'après. Il n'y a **jamais** d'étape ajoutée par une modification.
-Ce qui n'évolue pas (le masque, les effets, les traits, le nom…) se modifie à toute image. Sur une étape, une
-modification va à cette étape (portée Image ou Sélection) ; avec la portée **Toutes**, elle va à **toutes les étapes** :
-position, taille et rotation comme ci-dessus, toute autre propriété prend la nouvelle valeur à chaque étape.
+Un geste qui change ce qui évolue SHALL **poser une étape sur cette image** quand l'image n'est pas une étape du
+calque (déplacer, redimensionner, tourner, et toute autre propriété qui évolue : la couleur, l'opacité, le texte…),
+avec l'état que le geste a laissé ; les étapes déjà placées MUST rester inchangées. Entre deux
+étapes, le passage coupé devient deux passages, qui gardent son amorti et son sens, ses tours partagés selon l'angle
+parcouru, pour que l'image courante montre exactement ce que le geste a laissé. Avant le Début ou après la Fin, l'étape
+posée devient le nouveau **Début** ou la nouvelle **Fin** et l'évolution s'étend jusqu'à elle (la plage du calque
+aussi). Une évolution qui a déjà **8 étapes** MUST refuser le geste : l'état revient et le message dit « 8 étapes au
+plus ». Ce qui n'évolue pas (le masque, les effets, les traits, le nom…) se modifie à toute image. Sur une étape, une
+modification va à cette étape (portée Image ou Sélection). Avec la portée **Toutes**, sur une étape comme entre deux,
+elle va à **toute l'évolution** : chaque étape décalée de la même position, son échelle multipliée du même facteur,
+tournée du même angle (sens et tours inchangés), sans qu'aucune image ne saute ; toute autre propriété prend la
+nouvelle valeur à chaque étape. Avec **plusieurs calques choisis**, un geste agit ainsi sur l'évolution de **chacun**,
+comme sur un calque seul ; un calque choisi qui n'évolue pas bouge comme avant ; un seul pas d'annulation.
 
-#### Scenario: Décaler tout le mouvement
-- **WHEN** Léa, sur l'image 8 d'un ballon qui traverse de l'image 1 à 20, le déplace de 50 px vers le bas, l'agrandit
-  de moitié et le tourne de 20° vers la droite
-- **THEN** l'image 8 montre le ballon où elle l'a laissé ; le Début et la Fin sont 50 px plus bas, moitié plus grands,
-  tournés de 20° ; les images 7 et 9 suivent sans saut
+#### Scenario: Une étape posée entre deux
+- **WHEN** Léa, sur l'image 8 d'un ballon qui traverse de l'image 1 (Début) à 20 (Fin), le déplace de 50 px vers le
+  bas
+- **THEN** une étape apparaît sur l'image 8 (le bandeau dit « Début », « 2 », « Fin ») avec le ballon où elle l'a
+  laissé ; le Début et la Fin n'ont pas bougé ; un Annuler retire l'étape
 
 #### Scenario: Recolorer entre deux
 - **WHEN** Léa, sur l'image 8, change la couleur du ballon
-- **THEN** la couleur ne change pas et la pastille « Image intermédiaire — modifiez le Début ou la Fin » apparaît ; son
-  bouton « Fin » mène à l'image 20
+- **THEN** une étape est posée sur l'image 8 avec la nouvelle couleur ; le Début et la Fin gardent la leur
+
+#### Scenario: Après la Fin
+- **WHEN** le ballon est visible jusqu'à l'image 24 et Léa le déplace sur l'image 24
+- **THEN** l'image 24 devient la Fin, l'ancienne Fin (image 20) une étape du milieu
+
+#### Scenario: Huit étapes au plus
+- **WHEN** l'évolution du ballon a 8 étapes et Léa le déplace sur une image entre deux
+- **THEN** le ballon revient où il était et le message dit « 8 étapes au plus »
+
+#### Scenario: Deux calques choisis
+- **WHEN** Léa a fait évoluer un ballon et une étoile ensemble des images 1 à 20 et, les deux choisis, les déplace sur
+  l'image 8
+- **THEN** chacun a une étape posée sur l'image 8, là où le geste l'a laissé ; ni leurs Débuts ni leurs Fins ne
+  bougent ; un seul Annuler les rend
 
 #### Scenario: Recolorer toute l'évolution
 - **WHEN** Léa, sur la Fin avec la portée « Toutes », recolore le ballon en vert
 - **THEN** le Début et la Fin sont verts ; sa position, elle, garde son trajet
+
+### Requirement: Évolution : le menu du calque
+Le « ⋯ » d'un calque qui évolue (ou de plusieurs calques choisis dont au moins un évolue) SHALL offrir, dans sa section
+**Animation** : « **Déplacer toute l'évolution** », « **Supprimer l'étape** » et « **Retirer l'évolution** ».
+« Déplacer toute l'évolution » MUST valoir pour le **prochain geste** seulement : déplacer, agrandir ou tourner décale
+alors toutes les étapes ensemble (position décalée d'autant, échelle multipliée, rotation tournée), sans changer la forme
+du mouvement ni faire sauter une image ; la barre d'options le montre (« Toute l'évolution » et un ✕) ; il prend fin à
+la fin du geste, à Échap, au ✕, quand le choix des calques change ou qu'on change d'image. « Supprimer l'étape »
+MUST supprimer l'étape de l'image courante (le passage d'avant va jusqu'à l'étape suivante ; supprimer le Début ou la
+Fin fait de l'étape voisine le Début ou la Fin), un pas d'annulation ; grisée avec sa raison : « Aucune étape sur cette
+image », ou « Une évolution garde 2 étapes — Retirer l'évolution » ; le menu du ◆ la propose aussi.
+« Retirer l'évolution » MUST retirer l'évolution de chaque calque choisi qui évolue : il garde sur toutes les images
+que l'évolution couvrait l'**état de l'image courante**, un seul pas d'annulation ; le ✕ du bandeau fait la même chose.
+Un calque verrouillé grise ces entrées (« Calque verrouillé »).
+
+#### Scenario: Déplacer toute l'évolution
+- **WHEN** Léa ouvre le « ⋯ » du ballon, choisit « Déplacer toute l'évolution » puis, sur l'image 8, le déplace de 50 px
+  vers le bas
+- **THEN** le Début et la Fin sont 50 px plus bas, aucune étape n'est ajoutée ; la barre d'options ne dit plus « Toute
+  l'évolution » et le geste suivant pose une étape
+
+#### Scenario: Supprimer une étape
+- **WHEN** Léa, sur l'étape « 2 » de l'image 8, choisit « Supprimer l'étape »
+- **THEN** le ballon va de nouveau du Début à la Fin sans passer par l'image 8
+
+#### Scenario: Retirer l'évolution
+- **WHEN** Léa, sur l'image 8, choisit « Retirer l'évolution »
+- **THEN** le ballon n'évolue plus : il est sur les images 1 à 20 à la place qu'il avait sur l'image 8
 
 ### Requirement: Évolution : la frise change
 Les étapes SHALL suivre leur image comme les bornes d'une plage : supprimer l'image d'une étape la fait **glisser vers
@@ -583,7 +628,8 @@ replie (exigence « Calques : replier le panneau »). Un clic (ou un clic sur la
 planche) choisit un calque, dans la liste des calques, Ctrl + clic en ajoute ou en retire un, Maj + clic choisit tous les calques de la liste entre le dernier choisi et celui-là (Ctrl + Maj : ils s'ajoutent aux calques déjà choisis) ; sur la planche, Maj + clic en ajoute toujours un ; double-clic ou F2 renomme (sur une composition, double-clic l'ouvre).
 Le « ⋯ » d'un calque MUST ranger ses entrées en **sections titrées** (comme le « ⋯ » de la frise), après le nom du
 calque : **Édition** — Copier (Ctrl+C), Coller (Ctrl+V), Dupliquer (Ctrl+D), Renommer ; **Animation** — « Animer ce
-calque » (plusieurs : « Animer ensemble » ; une composition : « Ouvrir la composition »), « Faire évoluer », « Figer en
+calque » (plusieurs : « Animer ensemble » ; Ctrl+G ; une composition : « Ouvrir la composition »), « Faire évoluer »,
+« Déplacer toute l'évolution », « Supprimer l'étape », « Retirer l'évolution » (un calque qui évolue), « Figer en
 images » (une composition), et dans une animation « Visible sur … » (les images de la portée : « Visible sur les images
 8 → 20 ») et « Mixer dans l'animation » ; **Lecture** (une composition) — « En boucle | Une fois », un seul choix ;
 **Calque** — « Mixer » (plusieurs calques choisis, Ctrl+E), la rangée **Combiner** (vecteurs seulement),
@@ -649,7 +695,7 @@ oublié sans rien bloquer.
 ### Requirement: Raccourcis seulement avec le focus
 Les raccourcis de Dessin SHALL agir **seulement quand Dessin a le focus**, jamais pendant qu'on écrit dans un champ
 (le chat, le nom d'un calque, un texte en cours) : les outils V A P B E U T G I C K H Z ; X, D ; Espace + glisser ;
-Ctrl+0, Ctrl+1, Ctrl+' ; Ctrl+Z, Ctrl+Maj+Z, Ctrl+C, Ctrl+V, Ctrl+D, Suppr, Ctrl+E, F2 ; Échap (ferme un menu, quitte l'outil en cours,
+Ctrl+0, Ctrl+1, Ctrl+' ; Ctrl+Z, Ctrl+Maj+Z, Ctrl+C, Ctrl+V, Ctrl+D, Suppr, Ctrl+E, Ctrl+G, F2 ; Échap (ferme un menu, quitte l'outil en cours,
 désélectionne, puis, dans une composition, remonte d'un niveau) ; ? et F1 (l'aide) ; dans une animation, Entrée (lire),
 « , » et « . » (image d'avant, d'après).
 
@@ -665,7 +711,8 @@ façons de combiner, la gomme et son masque, la plage d'une animation, la trajec
 sens de la rotation, une composition et son fil d'Ariane), les couleurs, les calques (replier le panneau, copier et
 coller) et la grille, l'animation et sa **portée** (dans le « ⋯ » de la frise ; la présence d'un nouveau calque ;
 « Aussi sur » ; la frise au clavier), l'**Évolution** (Faire évoluer, Début et Fin, les six amortis, le sens et les
-tours, ce qu'on peut faire entre deux étapes, le texte, Enchaîner), la **Composition** (Animer ce calque, entrer, « ✓ Appliquer », En boucle
+tours, une étape posée en modifiant entre deux étapes, « Déplacer toute l'évolution », « Supprimer l'étape », « Retirer
+l'évolution », le texte, Enchaîner), la **Composition** (Animer ce calque, entrer, « ✓ Appliquer », En boucle
 / Une fois, trois niveaux, 10 calques par niveau et 40 en tout, **mixer des compositions : le résultat ne se rouvre
 plus comme composition**, Figer en images, Annuler qui emmène au bon niveau), l'interface sombre ou givrée, l'export,
 puis les raccourcis (la liste vient du registre des outils et des commandes de l'éditeur). Elle MUST ne montrer que les

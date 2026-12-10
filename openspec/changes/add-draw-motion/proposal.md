@@ -25,7 +25,8 @@ L'UX des nouveaux menus sera jugée en manipulant l'extension.
   la Fin (déplacer, tourner, agrandir, recolorer, bouger des points, changer le texte) ; les images entre deux sont
   **calculées** (rien n'est stocké), avec un **amorti** parmi six. La rotation a un **sens explicite** (horaire,
   antihoraire) et des **tours**. Le texte choisit seul son mode (Compteur, Machine à écrire, Fondu) ou Brouillage. Entre
-  deux étapes, déplacer, agrandir et tourner décalent **tout le mouvement**, sans saut.
+  deux étapes, un geste **pose une étape** sur l'image ; « Déplacer toute l'évolution » décale tout le mouvement, sans
+  saut ; « Supprimer l'étape », « Retirer l'évolution » depuis le menu du calque.
 - **Composition** : « Animer ce calque » met un calque (ou plusieurs : « Animer ensemble ») dans une **composition** —
   un calque `comp` qui contient ses calques et **sa frise**, vivant, modifiable. On y entre (le reste estompé, un fil
   d'Ariane), « **✓ Appliquer** » remonte ; elle joue **en boucle** ou **une fois** dans son parent, en cascade jusqu'à
@@ -73,7 +74,7 @@ sont validées, **sauf** :
 4. **Limites** : **40 calques au plus dans tout le projet** ; chaque composition a sa vie : **10 calques** au plus par
    niveau (le projet, chaque composition), **profondeur 3** (trois compositions imbriquées au plus sous le projet ; au
    dernier niveau, « Animer ce calque » est grisé avec sa raison). **Mixer réduit le compte** pour faire de la place.
-5. **Entre deux étapes d'une évolution** (sur une image intermédiaire) : **déplacer, redimensionner et tourner** sont
+5. *(Remplacée par les décisions 31 et 32 du 2026-12-10.)* **Entre deux étapes d'une évolution** (sur une image intermédiaire) : **déplacer, redimensionner et tourner** sont
    permis. Chacun s'applique à **tout le mouvement**, pour que l'image courante montre exactement ce que le geste a
    laissé, **sans saut** : position décalée d'autant, échelle multipliée d'autant, rotation tournée d'autant à chaque
    étape. Toute autre modification sur une image intermédiaire reste refusée avec la pastille « Image intermédiaire —
@@ -186,6 +187,43 @@ un groupe de calques.
     raison nomme le calque qui bloque (« Calque verrouillé : Ballon », « Évolue déjà : Ballon »). Une composition est un
     seul calque : elle évoluait déjà comme tel (sa position, sa taille, sa rotation, son opacité).
 
+**Test manuel (2026-12-10, l'utilisateur, 2)** — « lorsque j'attrape plusieurs éléments je déplace leur groupe au lieu
+de déplacer les images pour l'évolution » ; « lorsque je déplace un calque au milieu d'une évolution cela doit créer une
+nouvelle key afin que l'on ne change pas les keys déjà placées » ; dans les paramètres d'un calque, une action « pour
+cette fois sélectionner le calque au complet pour le déplacer sans affecter son évolution […] mais par défaut on doit
+bien prendre l'élément » ; « une option pour dés-animer un calque » ; « retirer une keyframe […] depuis les paramètres
+pour être clair » ; « Ctrl + G […] pour grouper/mixer des calques ». Les décisions 30 à 35 (2026-12-10,
+l'utilisateur) ; les points marqués « (question n) » suivent la recommandation envoyée à l'utilisateur, en attente de
+sa réponse.
+
+30. **Plusieurs calques choisis** : un geste sur la toile (déplacer, agrandir, tourner, les flèches) agit sur
+    l'évolution de **chacun** exactement comme sur un calque seul (son étape sur cette image, ou une étape créée :
+    décision 31) ; un calque choisi qui n'évolue pas bouge comme avant. Un seul pas d'annulation.
+31. **Modifier entre deux étapes crée une étape** (remplace la décision 5 et le choix 16) : sur une image qui n'est pas
+    une étape, un geste sur un calque qui évolue (déplacer, agrandir, tourner, et toute autre propriété qui évolue :
+    question 1) **pose une étape sur cette image**, avec l'état que le geste a laissé ; les étapes déjà placées ne
+    changent pas. Le passage coupé devient deux passages, qui gardent son amorti et son sens, ses tours partagés selon
+    l'angle parcouru (question 4). Avant le Début ou après la Fin, l'étape posée devient le nouveau Début ou la
+    nouvelle Fin, l'évolution s'étendant jusqu'à elle (question 2). À 8 étapes, le geste est refusé (« 8 étapes au
+    plus »). La portée « Toutes » garde son sens : le geste va à toute l'évolution, sur une étape comme entre deux
+    (question 3). La pastille « Image intermédiaire — modifiez le Début ou la Fin » disparaît (question 1).
+32. **« Déplacer toute l'évolution »** (menu du calque, section Animation, un calque qui évolue ou plusieurs) : pour le
+    **prochain geste** seulement, déplacer, agrandir ou tourner décale **toutes les étapes ensemble** (la règle de
+    l'ancienne décision 5 : position décalée d'autant, échelle multipliée, rotation tournée, sans saut), sans changer
+    la forme du mouvement. La barre d'options le montre (« Toute l'évolution » et un ✕) ; il prend fin à la fin du
+    geste, à Échap, au ✕, quand le choix des calques change ou qu'on change d'image. Par défaut, prendre un calque agit
+    sur son évolution (décisions 30, 31).
+33. **« Retirer l'évolution »** (menu du calque, section Animation) : le calque perd son évolution et garde, sur toutes
+    les images que l'évolution couvrait, l'**état de l'image courante** ; un seul pas d'annulation ; plusieurs calques
+    choisis : chacun. Le ✕ du bandeau fait la même chose (son infobulle le dit avec ces mots). Ne se confond pas avec
+    « Animer ce calque » (qui fait une composition).
+34. **« Supprimer l'étape »** (menu du calque, section Animation) : supprime l'étape de l'image courante ; le passage
+    d'avant va jusqu'à l'étape suivante. Grisé avec sa raison : « Aucune étape sur cette image », ou « Une évolution
+    garde 2 étapes — Retirer l'évolution » quand il n'en resterait qu'une. Le menu du ◆ la propose aussi.
+35. **Ctrl + G** (libre jusqu'ici) **groupe** les calques choisis : « Animer ensemble » (une composition), ou « Animer ce
+    calque » pour un seul (question 5) ; le raccourci est écrit dans l'entrée du menu et dans l'Aide. Ctrl + E reste
+    « Mixer les calques choisis ».
+
 ## Choix par défaut (validés le 2026-12-06, tests du tour 4)
 
 1. **« ✓ Appliquer »** (l'icône coche et le mot ; infobulle « Appliquer à Projet (Échap) », ou « Appliquer à
@@ -229,7 +267,8 @@ un groupe de calques.
     étapes, « ‹ Étape 2/5 › ».
 15. **La portée « Toutes » sur une étape** : position, taille et rotation décalent tout le mouvement (la règle de la
     décision 5) ; toute autre propriété prend la nouvelle valeur à toutes les étapes.
-16. **Hors des étapes** (avant le Début, après la Fin) : comme sur une image intermédiaire.
+16. **Hors des étapes** (avant le Début, après la Fin) : comme sur une image intermédiaire (remplacé par la décision 31 :
+    l'étape posée devient le Début ou la Fin).
 17. **« Ajouter des images »** : proposé quand une sélection de la frise couvre moins de 3 images (décision 28 des
     décisions de l'utilisateur) ; 1 s à **10 images par seconde** par défaut (15, 25 au choix), insérées après le
     Début ; « Garder ces images » passe outre.

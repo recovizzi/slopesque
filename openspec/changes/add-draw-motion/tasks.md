@@ -261,3 +261,24 @@ Décisions 22 à 26 et choix par défaut 30 à 34 de la proposal (tests pratique
       supprimés ; tests
 - [x] 14.4 [e2e] `evolveEach` choisit 25 images/s une fois (nombre d'images, durée des images ajoutées) ; plusieurs
       calques choisis au Ctrl+clic ; les étapes qui ouvraient « Faire évoluer » ouvrent « Ajouter des images »
+
+## 15. Retour du 2026-12-10 (2) : l'évolution au geste
+
+- [x] 15.1 [docs] Proposal (décisions 30 à 35 ; décision 5 et choix 16 remplacés), spec `draw-app` (« Évolution :
+      modifier entre deux étapes » réécrite, « Évolution : le menu du calque », le menu d'un calque, Ctrl+G, l'Aide)
+- [ ] 15.2 [draw] `settleFrameEdit` : un geste sur une image qui n'est pas une étape pose une étape (passage coupé :
+      amorti, sens, tours partagés) ; avant le Début, après la Fin : nouvelle étape au bout, plage étendue ; 8 étapes
+      au plus (refus `steps`) ; la portée « Toutes » et le mode « toute l'évolution » décalent tout le mouvement ; la
+      refusal `between` retirée ; tests ; design § 5.2, § 6.2
+- [ ] 15.3 [web] Plusieurs calques choisis : un geste agit sur l'évolution de chacun (un pas) ; « Déplacer toute
+      l'évolution » (menu du calque, un geste, la barre d'options « Toute l'évolution ✕ », Échap) ; la pastille
+      « Image intermédiaire » retirée ; tests
+- [ ] 15.4 [draw] `removeStep` (le passage d'avant jusqu'à l'étape suivante ; le Début ou la Fin retirés : la voisine
+      prend leur place ; 2 étapes au moins) ; tests
+- [ ] 15.5 [web] Menu du calque, section Animation : « Supprimer l'étape » (grisée avec sa raison ; aussi au menu du
+      ◆), « Retirer l'évolution » (chaque calque choisi, l'état de l'image courante, un pas ; le ✕ du bandeau la même) ;
+      Ctrl+G : « Animer ensemble » / « Animer ce calque » (le menu et l'Aide) ; tests
+- [ ] 15.6 [docs] Aide « L'évolution » (une étape posée entre deux, les trois entrées du menu), « Les raccourcis »
+      (Ctrl+G) ; design § 11
+- [ ] 15.7 [e2e] Étapes `draw/` : une étape posée entre deux ; deux calques choisis déplacés entre deux ; « Déplacer
+      toute l'évolution » ; « Supprimer l'étape » ; « Retirer l'évolution » ; Ctrl+G
