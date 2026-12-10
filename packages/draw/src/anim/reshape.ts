@@ -60,7 +60,7 @@ export function reshape(doc: DrawDocument, frames: Frame[], cellOf: CellOf = () 
     let n = l.kind === 'frames' ? reshapeCells(l, frames, cellOf) : l;
     const span = l.span && reshapeSpan(l.span, old, oldIds, next);
     if (span !== l.span) n = { ...n, span };
-    n = reshapeMotion(n, oldIds, old, next);
+    n = reshapeMotion(doc, n, oldIds, old, next);
     if (n !== l) changed = true;
     return n;
   });

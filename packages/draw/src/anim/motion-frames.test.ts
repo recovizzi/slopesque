@@ -71,14 +71,15 @@ describe('a step whose frame goes', () => {
     expect(keyFrames(keepFrames(doc, f.slice(0, 5)))).toEqual([f[1], f[4]]);
   });
 
-  it('two steps sliding onto one frame: the later keeps it, the evolution stops there; a still project keeps it', () => {
+  it('two steps sliding onto one frame: the evolution stops there, keeping what that frame showed; a still project keeps it', () => {
     const { doc, f } = crossing(3, 0, 2);
     const one = deleteFrames(doc, [f[0], f[2]]);
     const withoutAnim = { ...one, layers: one.layers.filter(l => l.kind !== 'frames') };
     const still = toStill(withoutAnim);
     expect(still.timeline).toBeNull();
     expect(moving(still)).toMatchObject({ motion: null });
-    expect(moving(still).t.x).toBe(900);
+    expect(moving(still).t.x).toBe(layerAt(doc, moving(doc), 1).t.x);
+    expect(moving(still).t.x).toBe(450);
   });
 });
 
