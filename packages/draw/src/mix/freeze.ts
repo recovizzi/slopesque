@@ -1,12 +1,15 @@
 // « Figer en images » (add-draw-motion design.md § 8, default choice 8; spec « Composition : mixer et figer »): a
 // composition becomes an animated layer to paint on frame by frame — the same mechanism as a baked mix, with one
 // input rendered in the composition's OWN plane: one picture per distinct inner picture it shows (inner frames that
-// draw the same share one), its cells keyed by the PARENT's frames. Only its inner frames are baked: it keeps its transform, opacity, mask, effects, span and
-// evolution, its local origin moved to the box's centre (`shiftOrigin`). In a still level it becomes an image of its
-// first frame. It never reopens as a composition.
+// draw the same share one), its cells keyed by the PARENT's frames. Only its inner frames are baked: it keeps its
+// transform, opacity, mask, effects, span and evolution, its local origin moved to the box's centre (`shiftOrigin`).
+// An evolution that turns or scales its plane gets a box centred on its origin instead: a moved origin would follow
+// it on the steps only, not between them. In a still level it becomes an image of its first frame. It never reopens
+// as a composition.
 import type { TextMeasure } from '../geometry/bounds.js';
 import { applyLinear, layerMatrix } from '../geometry/matrix.js';
 import { compFrameAt } from '../anim/comp-time.js';
+import { passageTravel } from '../anim/rotation.js';
 import { levelRecipe } from '../anim/recipe.js';
 import { pruneStamps } from '../anim/reshape.js';
 import type { RenderJob } from '../anim/render-job.js';
@@ -15,7 +18,18 @@ import { compView } from '../levels/lens.js';
 import { layerById, updateLayer } from '../layer-update.js';
 import type { EditorProfile } from '../profile.js';
 import { withPictures, type RenderedAsset } from '../rendered.js';
-import type { CompLayer, DrawDocument, Id, Layer, LayerBase, MaskStroke, Motion, Pt, Transform } from '../types.js';
+import type {
+  CompLayer,
+  DrawDocument,
+  Id,
+  Layer,
+  LayerBase,
+  MaskStroke,
+  Motion,
+  Pt,
+  Rect,
+  Transform,
+} from '../types.js';
 import { bakedCells, groupFrames, picturesFit } from './bake.js';
 import type { Refused } from './sources.js';
 import { pixelBox, stepsBox } from './box.js';
@@ -48,7 +62,25 @@ export function planFreeze(
     return { kind: 'freeze', comp: id, still: true, box: pixelBox(r), groups: [{ frames: [], recipe }] };
   }
   const job = groupFrames(view, (_, i) => levelRecipe(inner, compFrameAt(view, comp, i), o), o.measure);
-  return job ? { kind: 'freeze', comp: id, still: false, ...job } : { kind: 'refused', reason: 'empty' };
+  if (!job) return { kind: 'refused', reason: 'empty' };
+  const box = comp.motion && !planeKept(comp.motion) ? aroundOrigin(job.box, view.canvas) : job.box;
+  return { kind: 'freeze', comp: id, still: false, ...job, box };
+}
+
+/** Does the evolution keep its plane's rotation, scale and flips on every frame (only moving it)? */
+function planeKept(m: Motion): boolean {
+  const a = m.keys[0].pose.t;
+  return m.keys.every(({ pose: { t } }, k) => {
+    const same = t.rotation === a.rotation && t.scaleX === a.scaleX && t.scaleY === a.scaleY;
+    return same && t.flipX === a.flipX && t.flipY === a.flipY && passageTravel(m.keys, k) === 0;
+  });
+}
+
+/** The smallest box of whole pixels holding `box` and centred on the plane's origin (the canvas's centre). */
+function aroundOrigin(box: Rect, canvas: DrawDocument['canvas']): Rect {
+  const x = Math.floor(Math.min(box.x, canvas.width - box.x - box.w));
+  const y = Math.floor(Math.min(box.y, canvas.height - box.y - box.h));
+  return { x, y, w: canvas.width - 2 * x, h: canvas.height - 2 * y };
 }
 
 const shiftT = (t: Transform, d: Pt): Transform => {
