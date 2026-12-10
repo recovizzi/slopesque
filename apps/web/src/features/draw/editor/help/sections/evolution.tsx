@@ -31,8 +31,14 @@ export const EVOLUTION_HELP: HelpSection = {
         aussi sur la barre de plage du calque : on les glisse vers une autre image, un clic sur celle de l’image
         courante ouvre ses options. <b>Enchaîner</b> ajoute un passage après la Fin : on choisit sa longueur en images
         (celle du passage d’avant au départ) ou en secondes, à la fréquence de l’évolution, rappelée, la frise s’allonge
-        s’il le faut, la Fin devient « 2 » et la nouvelle Fin part du même état. ✕ supprime l’évolution, le calque garde
-        l’état de l’image courante.
+        s’il le faut, la Fin devient « 2 » et la nouvelle Fin part du même état.
+      </p>
+      <p>
+        Le « ⋯ » d’un calque qui évolue (et le menu d’un ◆) a, dans <b>Animation</b>, <b>Déplacer toute l’évolution</b>{' '}
+        (le geste suivant déplace, agrandit ou tourne toutes les étapes ensemble), <b>Supprimer l’étape</b> (celle de
+        l’image courante : le passage d’avant va jusqu’à l’étape suivante ; deux étapes au moins) et{' '}
+        <b>Retirer l’évolution</b> (le calque garde l’état de l’image courante sur toutes les images que l’évolution
+        couvrait, comme le ✕ du bandeau ; plusieurs calques choisis : tous, en un seul pas).
       </p>
       <p>
         L’<b>amorti</b> (« Douce ▾ ») règle l’allure du passage d’une étape à la suivante, chacun avec sa petite courbe

@@ -231,7 +231,10 @@ describe('the ◆ on the span bar', () => {
     fireEvent.click(mark(/^Étape Fin/));
     const menu = screen.getByRole('menu', { name: 'Étape Fin' });
     expect(within(menu).getByRole('menuitemradio', { name: 'Régulière' })).toBeTruthy();
-    expect(within(menu).getByRole('menuitem', { name: 'Supprimer l’évolution (garder cet état)' })).toBeTruthy();
+    expect(within(menu).getByRole('menuitem', { name: 'Retirer l’évolution' })).toBeTruthy();
+    expect(within(menu).getByRole('menuitem', { name: 'Supprimer l’étape' }).getAttribute('aria-disabled')).toBe(
+      'true',
+    );
   });
 
   test('« Déplacer une étape »: the Fin dragged from 10 to 7, one step; ← moves it a frame', () => {

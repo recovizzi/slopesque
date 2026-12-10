@@ -273,9 +273,9 @@ Décisions 22 à 26 et choix par défaut 30 à 34 de la proposal (tests pratique
 - [ ] 15.3 [web] Plusieurs calques choisis : un geste agit sur l'évolution de chacun (un pas) ; « Déplacer toute
       l'évolution » (menu du calque, un geste, la barre d'options « Toute l'évolution ✕ », Échap) ; la pastille
       « Image intermédiaire » retirée ; tests
-- [ ] 15.4 [draw] `removeStep` (le passage d'avant jusqu'à l'étape suivante ; le Début ou la Fin retirés : la voisine
+- [x] 15.4 [draw] `removeStep` (le passage d'avant jusqu'à l'étape suivante ; le Début ou la Fin retirés : la voisine
       prend leur place ; 2 étapes au moins) ; tests
-- [ ] 15.5 [web] Menu du calque, section Animation : « Supprimer l'étape » (grisée avec sa raison ; aussi au menu du
+- [x] 15.5 [web] Menu du calque, section Animation : « Supprimer l'étape » (grisée avec sa raison ; aussi au menu du
       ◆), « Retirer l'évolution » (chaque calque choisi, l'état de l'image courante, un pas ; le ✕ du bandeau la même) ;
       Ctrl+G : « Animer ensemble » / « Animer ce calque » (le menu et l'Aide) ; tests
 - [ ] 15.6 [docs] Aide « L'évolution » (une étape posée entre deux, les trois entrées du menu), « Les raccourcis »

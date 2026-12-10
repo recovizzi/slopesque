@@ -319,8 +319,12 @@ Machine à écrire, Fondu, **Brouillage**.
   (la fenêtre dit combien tiennent) ; « Garder ces images » passe outre.
 - `setPassage(view, id, k, { ease?, spin?, turns?, mode? })` : les options d'un passage (le bandeau, le menu d'un ◆).
 - `moveStep(view, id, k, frame)` : glisser un ◆ ; l'état suit ; borné strictement entre les étapes voisines.
-- `stopMotion(view, id, index)` : « Supprimer l'évolution (garder l'état de cette image) » : le calque prend
-  `layerAt(index)`, `motion: null`.
+- `removeStep(view, id, k)` : « Supprimer l'étape » : l'étape k disparaît, le passage d'avant va jusqu'à l'étape
+  suivante en gardant son amorti, son sens et ses tours (ceux du passage supprimé s'en vont) ; supprimer le Début ou la
+  Fin fait de la voisine le Début ou la Fin (le reflet du Début est réécrit par `withMotion`) ; la plage du calque ne
+  change pas (il reste visible comme avant, décision 27) ; 2 étapes au moins, calque verrouillé : rien.
+- `stopMotion(view, id, index)` : « Retirer l'évolution (garder l'état de cette image) » : le calque prend
+  `layerAt(index)`, `motion: null` ; sa plage reste (visible sur toutes les images que l'évolution couvrait).
 
 #### 6.2 Modifier une étape : la matérialisation (aucune opération réécrite)
 
@@ -500,13 +504,19 @@ lastEase: Ease;                                // the next evolution's ease
   (puis la dernière image) », Figer en images, Faire évoluer, puis les entrées de tout calque (Mixer, Dupliquer,
   Monter, Descendre, Renommer, Supprimer). En tête du menu d'un autre calque : « **Animer ce calque** » (plusieurs
   choisis : « Animer ensemble »), grisé avec sa raison au dernier niveau ; puis « **Faire évoluer** » (un calque ou un
-  groupe : décision 29).
+  groupe : décision 29) ; « **Supprimer l'étape** » et « **Retirer l'évolution** » quand un des calques choisis
+  évolue (`motion/MotionMenuItems.tsx`, `motion/menu.ts` : l'étape que chaque calque a sur l'image courante, l'état
+  de l'image courante, un seul pas pour tous les calques ; grisées avec leur raison : « Aucune étape sur cette
+  image », « Une évolution garde 2 étapes — Retirer l'évolution », « Calque verrouillé » ; le menu du ◆ les propose
+  aussi, le ✕ du bandeau fait « Retirer l'évolution »). Ctrl+G fait « Animer ensemble » / « Animer ce calque » (même
+  règle que l'entrée du menu, `levels/compose-entry.ts` ; sans effet quand elle est grisée ; le Ctrl+G du navigateur
+  est toujours empêché).
 - **L'évolution** (`editor/motion/`) : quand le calque choisi évolue, un **bandeau** de verre au-dessus de la planche,
   « ◆ Début | Fin ◆ · Douce ▾ · ✕ » (plus d'étapes : « Début », « 2 », « 3 »…, « Fin » ; au-delà de quatre,
   « ‹ Étape 2/5 › ») : Début et Fin amènent la tête de lecture sur l'étape et sont enfoncés quand on y est ; « ▾ »
   ouvre les options du **passage où l'on est** (sur une étape : celui qui en part, sur la dernière : celui qui y
   arrive) : l'**amorti** (six, chacun sa petite courbe dessinée, `EaseCurve`), « **Sens** : horaire | antihoraire »,
-  « **Tours** », et pour un texte « **Texte** : Automatique (Compteur) ▾ » ; le ✕ supprime l'évolution en gardant l'état
+  « **Tours** », et pour un texte « **Texte** : Automatique (Compteur) ▾ » ; le ✕ retire l'évolution en gardant l'état
   de l'image (infobulle). À 360 px et dans un panneau bas, le bandeau se centre et l'amorti n'y montre que sa courbe. Sur
   une étape : un liseré d'accent, l'**autre étape en fantôme** à 30 % (la pelure réutilisée), la **trajectoire** du
   centre (un point par image : l'espacement montre l'amorti) et l'**arc de rotation** (§ 5.1) — par `Preview.motion`,

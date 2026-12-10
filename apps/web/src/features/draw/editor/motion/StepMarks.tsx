@@ -1,16 +1,17 @@
 // The ◆ of an evolving layer's steps on its span bar (spec « Évolution : le bandeau et les étapes »; design.md § 11):
 // one at each step's frame, a full line between the first and the last. A click goes to the step; a click on the step
-// the playhead is on opens its options (the passage's ease, sense and turns, and « Supprimer l'évolution (garder cet
-// état) »); dragging moves it between its neighbours, its state with it (`moveStep`, one step for the drag), as ← / →
-// do frame by frame once it is focused. Not with a profile without evolutions.
+// the playhead is on opens its options (the passage's ease, sense and turns, « Supprimer l'étape », « Retirer
+// l'évolution »); dragging moves it between its neighbours, its state with it (`moveStep`, one step for the drag), as
+// ← / → do frame by frame once it is focused. Not with a profile without evolutions.
 import { stepIndices, type Layer } from '@slopesque/draw';
 import { useRef, useState, type RefObject } from 'react';
-import { cssVars, FloatingMenu, MenuItem, MenuSection, Pressable } from '../../../../design';
+import { cssVars, FloatingMenu, MenuSection, Pressable } from '../../../../design';
 import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
 import { frameIndexOf } from '../store/levels';
 import { stepWord } from './model';
 import { PassageItems } from './PassageMenu';
-import { dragStep, goToStep, stopEvolution } from './start';
+import { MotionMenuItems } from './MotionMenuItems';
+import { dragStep, goToStep } from './start';
 
 interface Held {
   k: number;
@@ -95,15 +96,7 @@ export function StepMarks({ layer, bar, n }: { layer: Layer; bar: RefObject<HTML
         >
           <PassageItems layer={layer.id} k={passage} passage={keys[passage]} onDone={() => setMenu(null)} />
           <MenuSection title="Évolution">
-            <MenuItem
-              icon="close"
-              onClick={() => {
-                setMenu(null);
-                stopEvolution(store, layer.id);
-              }}
-            >
-              Supprimer l’évolution (garder cet état)
-            </MenuItem>
+            <MotionMenuItems ids={[layer.id]} onDone={() => setMenu(null)} />
           </MenuSection>
         </FloatingMenu>
       )}
