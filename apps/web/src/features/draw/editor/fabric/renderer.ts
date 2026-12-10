@@ -15,6 +15,7 @@
 import type { TMat2D } from 'fabric';
 import {
   frameIndex,
+  IDENTITY_MATRIX,
   levelRecipe,
   multiplyMatrix,
   type Cell,
@@ -22,6 +23,7 @@ import {
   type FramesLayer,
   type Layer,
   type Rect,
+  type RenderJob,
 } from '@slopesque/draw';
 import type {
   DrawRenderer,
@@ -202,6 +204,19 @@ export class FabricRenderer implements DrawRenderer {
     o: { scale: number; type: LayersRenderOptions['type'] },
   ) {
     const el = await this.partsCanvas(parts, blobs, box, o.scale);
+    return encodeAs(el, o.type, el.width, el.height);
+  }
+
+  async job(
+    view: DrawDocument,
+    job: RenderJob,
+    group: number,
+    blobs: DrawBlobs,
+    o: { type: LayersRenderOptions['type'] },
+  ) {
+    const recipe = job.groups[group].recipe;
+    const part = { view, recipe, steps: recipe.steps, matrix: IDENTITY_MATRIX };
+    const el = await this.partsCanvas([part], blobs, job.box, 1);
     return encodeAs(el, o.type, el.width, el.height);
   }
 

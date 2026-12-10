@@ -14,7 +14,6 @@ import {
   applyFreeze,
   compView,
   estimateWeight,
-  IDENTITY_MATRIX,
   layerById,
   planBake,
   planCompIntoFrames,
@@ -74,9 +73,7 @@ async function run(store: EditorStore, make: (view: DrawDocument) => Bake | null
     const draw = (k: number) => {
       let p = drawn.get(k);
       if (!p) {
-        const recipe = job.groups[k].recipe;
-        const part = { view, recipe, steps: recipe.steps, matrix: IDENTITY_MATRIX };
-        p = renderer.parts([part], s.blobs, job.box, { scale: 1, type: 'auto' });
+        p = renderer.job(view, job, k, s.blobs, { type: 'auto' });
         drawn.set(k, p);
       }
       return p;

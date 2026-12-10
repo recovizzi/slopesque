@@ -1,11 +1,13 @@
 // Mixing what varies in time (add-draw-motion design.md § 8, decision 2; spec « Composition : mixer et figer »): when
 // a chosen layer varies in time at its level — a composition in an animated level, an evolving layer, an animated
 // layer —, « Mixer » BAKES the sources into ONE animated layer, frame by frame on the level's timeline. In two
-// times, like the flattening of a cell (anim/cells.ts): the model says what to render (`planBake`: the box, the
+// times, like the flattening of a cell (anim/cell-job.ts): the model says what to render (`planBake`: the box, the
 // groups of frames showing the same picture and the recipe of each — the sources' steps only), the web renders each
-// group's recipe in the box (one picture per group, `RenderJob`), the model takes them (`applyBake`). The result
-// never reopens as a composition; it frees places (the layer count goes down); an Undo gives the layers back.
+// group's recipe in the box (one picture per group, a `RenderJob`, anim/render-job.ts), the model takes them
+// (`applyBake`). The result never reopens as a composition; it frees places (the layer count goes down); an Undo
+// gives the layers back.
 import type { TextMeasure } from '../geometry/bounds.js';
+import type { RenderGroup, RenderJob } from '../anim/render-job.js';
 import { makeFrames } from '../layers.js';
 import { levelRecipe, type FrameRecipe, type RecipeStep } from '../anim/recipe.js';
 import { pruneStamps } from '../anim/reshape.js';
@@ -14,22 +16,9 @@ import { spanIndices } from '../anim/timeline.js';
 import { replaceLayers } from '../layer-update.js';
 import { objectRefs } from '../refs.js';
 import type { EditorProfile } from '../profile.js';
-import type { Cell, DrawDocument, FrameSpan, Id, Layer, Rect } from '../types.js';
+import type { Cell, DrawDocument, FrameSpan, Id, Layer } from '../types.js';
 import { pixelBox, stepsBox } from './box.js';
 import { mixSources, type Refused } from './sources.js';
-
-/** Frames of a level that show the same picture, and the recipe to render it (its first frame's). */
-export interface BakeGroup {
-  frames: Id[];
-  recipe: FrameRecipe;
-}
-
-/** What the web renders for a bake: each group's recipe drawn in `box` (integer pixels of the recipe's plane), one
- *  picture of `box.w` × `box.h` per group, in the groups' order. */
-export interface RenderJob {
-  box: Rect;
-  groups: BakeGroup[];
-}
 
 /** A baked mix: the sources (shown, bottom first), what to render, the result's span (the hull of the sources'
  *  spans; null: one of them is on every frame), its name and place (the top source's). */
@@ -65,7 +54,7 @@ export function groupFrames(
   measure?: TextMeasure,
 ): RenderJob | null {
   const keyOf = stepKeys();
-  const groups = new Map<string, BakeGroup>();
+  const groups = new Map<string, RenderGroup>();
   (view.timeline?.frames ?? []).forEach((f, i) => {
     const recipe = pick(levelRecipe(view, i, { measure }), i);
     if (!recipe?.steps.length) return;

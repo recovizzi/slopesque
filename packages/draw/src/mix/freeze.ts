@@ -9,13 +9,14 @@ import { applyLinear, layerMatrix } from '../geometry/matrix.js';
 import { compFrameAt } from '../anim/comp-time.js';
 import { levelRecipe } from '../anim/recipe.js';
 import { pruneStamps } from '../anim/reshape.js';
+import type { RenderJob } from '../anim/render-job.js';
 import { baseOf } from '../layers.js';
 import { compView } from '../levels/lens.js';
 import { layerById, updateLayer } from '../layer-update.js';
 import type { EditorProfile } from '../profile.js';
 import { withPictures, type RenderedAsset } from '../rendered.js';
 import type { CompLayer, DrawDocument, Id, Layer, LayerBase, MaskStroke, Motion, Pt, Transform } from '../types.js';
-import { bakedCells, groupFrames, picturesFit, type RenderJob } from './bake.js';
+import { bakedCells, groupFrames, picturesFit } from './bake.js';
 import type { Refused } from './sources.js';
 import { pixelBox, stepsBox } from './box.js';
 

@@ -12,6 +12,7 @@ import type {
   Matrix,
   RecipeStep,
   Rect,
+  RenderJob,
 } from '@slopesque/draw';
 
 /** The bytes of a document's assets, by id (images, frames sources, mixed or pixelised layers). */
@@ -77,6 +78,16 @@ export interface DrawRenderer {
     blobs: DrawBlobs,
     box: Rect,
     o: { scale: number; type: LayersRenderOptions['type'] },
+  ): Promise<RenderedPicture>;
+  /** A group of a job the model asked (a baked mix, a frozen composition, a composition mixed into cells, a cell
+   *  alone): its recipe drawn in the job's box, one pixel per px of the recipe's plane (`view`: the level the recipe
+   *  comes from), without a background; `type` as a mix's (a cell: PNG) — add-draw-app 4.6, add-draw-motion § 8. */
+  job(
+    view: DrawDocument,
+    job: RenderJob,
+    group: number,
+    blobs: DrawBlobs,
+    o: { type: LayersRenderOptions['type'] },
   ): Promise<RenderedPicture>;
   /** The same, as a bitmap to draw (the rest of the project around a composition, add-draw-motion § 11). */
   bitmap(parts: readonly RecipePart[], blobs: DrawBlobs, box: Rect, scale: number): Promise<ImageBitmap>;

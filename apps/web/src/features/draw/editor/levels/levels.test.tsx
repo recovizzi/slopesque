@@ -220,8 +220,10 @@ describe('mixing and freezing', () => {
     const made = rootDoc(store.getState()).layers.at(-1)!;
     expect(made.kind).toBe('frames');
     expect(store.getState().selection).toEqual([made.id]);
-    expect(fake.parts.length).toBeGreaterThan(0);
-    expect(fake.parts[0].parts[0].steps.map(s => s.layer.id).sort()).toEqual([comp, ellipse].sort());
+    expect(fake.jobs.length).toBeGreaterThan(0);
+    const first = fake.jobs[0];
+    expect(first.type).toBe('auto');
+    expect(first.job.groups[first.group].recipe.steps.map(s => s.layer.id).sort()).toEqual([comp, ellipse].sort());
   });
 
   test('« Figer en images »: « Annuler » changes nothing; « Figer » makes it an animated layer, the same id', async () => {

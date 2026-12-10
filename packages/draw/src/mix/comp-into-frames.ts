@@ -10,6 +10,7 @@ import { compFrameAt } from '../anim/comp-time.js';
 import { layerAt } from '../anim/motion.js';
 import { cellRecipe, levelRecipe, type RecipeStep } from '../anim/recipe.js';
 import { pruneStamps } from '../anim/reshape.js';
+import type { RenderGroup, RenderJob } from '../anim/render-job.js';
 import { frameIndex, framesOf, orderedFrames } from '../anim/timeline.js';
 import { transformAt } from '../geometry/matrix.js';
 import { compView } from '../levels/lens.js';
@@ -17,7 +18,7 @@ import { layerById, updateLayer } from '../layer-update.js';
 import { objectRefs } from '../refs.js';
 import { withPictures, type RenderedAsset } from '../rendered.js';
 import type { Cell, CompLayer, DrawDocument, FramesLayer, Id, StampMode } from '../types.js';
-import { bakedCells, cellKey, picturesFit, type BakeGroup, type RenderJob } from './bake.js';
+import { bakedCells, cellKey, picturesFit } from './bake.js';
 
 /** A composition to flatten into an animated layer's cells: what to render (in that layer's local plane, its box
  *  the layer's w × h centred on its origin) for the chosen frames. */
@@ -44,7 +45,7 @@ export function planCompIntoFrames(
   if (!target || target.locked) return null;
   const mode = index > view.layers.indexOf(target) ? 'over' : 'under';
   const ref = objectRefs();
-  const groups = new Map<string, BakeGroup>();
+  const groups = new Map<string, RenderGroup>();
   const inner = compView(view, comp);
   for (const f of sel) {
     const i = frameIndex(view, f);
