@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Vote } from '@slopesque/engines';
-import type { CardGameKey, MessageKindData, RoomState } from '@slopesque/shared';
+import { cardsChoice, type CardGameKey, type MessageKindData, type RoomState } from '@slopesque/shared';
 import { activityIcon, activityLabel, roomCall, roomTip } from './room-info';
 import { message, roomState, vote as running } from '../../testing/room';
 
@@ -39,13 +39,13 @@ describe('the room as the Salon bubble says it', () => {
     expect(activityLabel(room({}))).toBe('Chat');
     expect(activityLabel(room({ activity: { activity: 'disk', mode: 'amphi' } }))).toBe('Demi-disque · Amphithéâtre');
     expect(activityLabel(room({ activity: { activity: 'disk', mode: null } }))).toBe('Demi-disque');
-    const tarot = { activity: 'cards', cardGame: 'tarot', playerCount: null } as RoomState['activity'];
+    const tarot = cardsChoice('tarot');
     expect(activityLabel(room({ activity: tarot, game: 'tarot', players: 5 }))).toBe('Tarot à 5');
-    const coinche = { activity: 'cards', cardGame: 'coinche', playerCount: null } as RoomState['activity'];
+    const coinche = cardsChoice('coinche');
     expect(activityLabel(room({ activity: coinche, game: 'coinche' }))).toBe('Coinche');
   });
   test('my turn at the table', () => {
-    const cards = { activity: 'cards', cardGame: 'tdc', playerCount: null } as RoomState['activity'];
+    const cards = cardsChoice('tdc');
     expect(roomCall(room({ activity: cards, turn: 's2' }), false)).toBe('à toi de jouer');
     expect(roomCall(room({ activity: cards, turn: 's1' }), false)).toBeNull();
     expect(roomCall(room({ activity: cards, turn: null }), false)).toBeNull();

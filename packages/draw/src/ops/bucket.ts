@@ -57,13 +57,13 @@ function segmentDistance(a: Pt, b: Pt, p: Pt): number {
 }
 
 /** The point is inside the subpaths (as a fill paints them: open ones closed, by the rule). */
-export function insideSubpaths(subs: readonly Subpath[], rule: Path['rule'], p: Pt): boolean {
+function insideSubpaths(subs: readonly Subpath[], rule: Path['rule'], p: Pt): boolean {
   const w = subs.reduce((n, s) => n + (s.nodes.length > 2 ? winding(flatten(s), p) : 0), 0);
   return rule === 'evenodd' ? w % 2 !== 0 : w !== 0;
 }
 
 /** The point is within `reach` of the subpaths' lines. */
-export function nearSubpaths(subs: readonly Subpath[], p: Pt, reach: number): boolean {
+function nearSubpaths(subs: readonly Subpath[], p: Pt, reach: number): boolean {
   return subs.some(s => {
     const poly = flatten(s);
     for (let i = 1; i < poly.length; i++) if (segmentDistance(poly[i - 1], poly[i], p) <= reach) return true;

@@ -106,7 +106,7 @@ function dataView(m: Row, doc: RichDoc | null, reader: Reader, pictures?: Record
 
 /** The players a document concerns (openspec: update-wire-names, decision 4): its author first — none once his
  *  account is deleted —, then the participants frozen for its « @activity » (kept without him), each once. */
-export const docParticipants = (author: string | null, frozen: readonly string[] = []) => [
+const docParticipants = (author: string | null, frozen: readonly string[] = []) => [
   ...new Set(author ? [author, ...frozen] : frozen),
 ];
 

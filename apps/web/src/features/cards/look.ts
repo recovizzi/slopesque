@@ -25,7 +25,7 @@ export const useTableLook = (): CardsLook =>
   useStore(s => stable(s.device.classicCards ? CLASSIC : (s.room?.cards.look ?? CLASSIC)));
 
 /** A creation's pictures by card (the trumps'). */
-export const picturesOf = (d: RoomDeckView | null): Record<string, CardPicture> => d?.cards ?? {};
+const picturesOf = (d: RoomDeckView | null): Record<string, CardPicture> => d?.cards ?? {};
 
 /** The table's pictures of the trumps by number (« 0 » the Excuse … « 21 »), the same object while they don't change. */
 export function useTrumpArt(): Record<string, CardPicture> {

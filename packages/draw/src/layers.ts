@@ -58,7 +58,7 @@ function base(doc: DrawDocument, name: string, at: Placement, bare = false): Lay
 /** A stroke of the secondary colour (round joins and caps). */
 export const strokeOf = (paint: string, width: number): Stroke => ({ paint, width, join: 'round', cap: 'round' });
 
-export const SHAPE_DEFAULTS = { corner: 0, polygonSides: 6, starBranches: 5, inner: 0.45 } as const;
+const SHAPE_DEFAULTS = { corner: 0, polygonSides: 6, starBranches: 5, inner: 0.45 } as const;
 
 /** A shape: inside the primary (a line and an arrow have none), outline the secondary (`strokeWidth` 0: none);
  *  « Aucune » (null) in a colour leaves that part out. */

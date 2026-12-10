@@ -4,6 +4,7 @@
 import type { Vote } from '@slopesque/engines';
 import type {
   AccountView,
+  ActivityChoice,
   MemberView,
   MessageBase,
   MessageDataOf,
@@ -61,6 +62,63 @@ export function vote(over: Partial<Vote> = {}): Vote {
   return { kind: 'activity', by: 'hugo', label: 'x', voters: [], yesVoters: [], noVoters: [], deadline: 0, ...over };
 }
 
+/** The Demi-disque's slice of a room: in the lobby, its rules the ray's. */
+export function diskView(over: Partial<RoomState['disk']> = {}): RoomState['disk'] {
+  return {
+    rules: { topic: 'Chaud', left: 'Froid', right: 'Chaud', roundSeconds: 30, mode: 'ray' },
+    pending: null,
+    round: 0,
+    phase: 'lobby',
+    word: '',
+    mode: 'ray',
+    target: null,
+    host: null,
+    guesses: {},
+    results: {},
+    hostPoints: null,
+    deadline: null,
+    ...over,
+  };
+}
+
+/** The card table's slice of a room: nobody seated, no game running. */
+export function cardsView(over: Partial<RoomState['cards']> = {}): RoomState['cards'] {
+  return {
+    game: 'tdc',
+    playerCount: 4,
+    settings: {
+      tdc: 4,
+      tarot: 4,
+      holdem: 6,
+      coinche: 4,
+      bots: 'moyen',
+      coincheTarget: 1000,
+      dealMode: 'random',
+      holdemRules: { stack: 1000, every: 10 },
+      look: { trumps: null, back: null, bots: null },
+    },
+    seats: [],
+    waiting: [],
+    paid: {},
+    playing: false,
+    turnSince: 0,
+    late: null,
+    look: { trumps: null, back: null, bots: null },
+    tricksVisible: false,
+    next: null,
+    tdc: null,
+    tarot: null,
+    holdem: null,
+    coinche: null,
+    ...over,
+  };
+}
+
+/** An activity of the room (the Demi-disque in the mode it has): to stand for the one being played. */
+export function choice(activity: 'chat' | 'wheel' | 'disk'): ActivityChoice {
+  return activity === 'disk' ? { activity, mode: null } : { activity };
+}
+
 /** A room in the chat activity, its chat and members empty, the player `me` its host. */
 export function roomState(over: Partial<RoomState> = {}): RoomState {
   return {
@@ -75,49 +133,9 @@ export function roomState(over: Partial<RoomState> = {}): RoomState {
     activity: { activity: 'chat' },
     scope: '',
     notice: null,
-    disk: {
-      rules: { topic: 'Chaud', left: 'Froid', right: 'Chaud', roundSeconds: 30, mode: 'ray' },
-      pending: null,
-      round: 0,
-      phase: 'lobby',
-      word: '',
-      mode: 'ray',
-      target: null,
-      host: null,
-      guesses: {},
-      results: {},
-      hostPoints: null,
-      deadline: null,
-    },
+    disk: diskView(),
     wheel: { phase: 'writing', items: [], spin: null, needle: 0, round: 0 },
-    cards: {
-      game: 'tdc',
-      playerCount: 4,
-      settings: {
-        tdc: 4,
-        tarot: 4,
-        holdem: 6,
-        coinche: 4,
-        bots: 'moyen',
-        coincheTarget: 1000,
-        dealMode: 'random',
-        holdemRules: { stack: 1000, every: 10 },
-        look: { trumps: null, back: null, bots: null },
-      },
-      seats: [],
-      waiting: [],
-      paid: {},
-      playing: false,
-      turnSince: 0,
-      late: null,
-      look: { trumps: null, back: null, bots: null },
-      tricksVisible: false,
-      next: null,
-      tdc: null,
-      tarot: null,
-      holdem: null,
-      coinche: null,
-    },
+    cards: cardsView(),
     serverTime: 0,
     ...over,
   };

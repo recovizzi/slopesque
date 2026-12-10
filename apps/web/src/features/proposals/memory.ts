@@ -15,7 +15,7 @@ export interface Editing {
   original: RichDoc;
 }
 
-export const isEditing = (v: unknown): v is Editing =>
+const isEditing = (v: unknown): v is Editing =>
   isRecord(v) && isFiniteNumber(v.id) && isFiniteNumber(v.at) && isFiniteNumber(v.until) && isRichDoc(v.original);
 
 export const DRAFT = appSlot<Draft>(APP, 'draft', emptyDraft(), isDraft);

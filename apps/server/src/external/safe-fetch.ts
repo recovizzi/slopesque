@@ -9,8 +9,6 @@ import { Readable } from 'node:stream';
 import zlib from 'node:zlib';
 import { privateIp } from './private-ip.js';
 
-export { privateIp };
-
 /** What a fetch depends on from the network, replaceable by a test. */
 export interface FetchDeps {
   resolve: (host: string, options: object) => Promise<{ address: string; family: number }[]>;

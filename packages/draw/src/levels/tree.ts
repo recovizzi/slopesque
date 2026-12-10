@@ -31,7 +31,7 @@ export function compDepth(l: Layer): number {
 }
 
 /** The timelines of the document: the project's (when animated), then each composition's, depth first. */
-export function treeTimelines(doc: Pick<DrawDocument, 'layers' | 'timeline'>): Timeline[] {
+function treeTimelines(doc: Pick<DrawDocument, 'layers' | 'timeline'>): Timeline[] {
   const comps = treeLayers(doc.layers).flatMap(l => (l.kind === 'comp' ? [l.timeline] : []));
   return doc.timeline ? [doc.timeline, ...comps] : comps;
 }

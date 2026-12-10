@@ -18,7 +18,7 @@ import { layerById, updateLayer } from '../layer-update.js';
 import { NO_ANIMATION, type OpResult } from '../op-result.js';
 
 /** The frames a still project gets for an evolution: 1 s of 10 frames (of the profile's initial delay). */
-export const MOTION_FRAMES = 10;
+const MOTION_FRAMES = 10;
 /** An evolution covering fewer frames than this offers « Ajouter des images ». */
 export const MOTION_MIN_FRAMES = 3;
 /** « Ajouter des images »: 1 s, at 10 (the default), 15 or 25 frames per second: frames of 100, 70 or 40 ms. */

@@ -64,9 +64,7 @@ body.kit #app {
   align-items: center;
   gap: var(--space-2);
   width: 84px;
-  font:
-    var(--text-2xs) ui-monospace,
-    monospace;
+  font: var(--text-2xs) var(--font-mono);
   color: var(--muted);
 }
 .kit-swatch span {
@@ -82,9 +80,7 @@ body.kit #app {
   height: 40px;
   background: var(--surface);
   border: 1px solid var(--border);
-  font:
-    var(--text-2xs) ui-monospace,
-    monospace;
+  font: var(--text-2xs) var(--font-mono);
 }
 .kit-icons {
   display: grid;

@@ -17,6 +17,7 @@ import { mentionMarks } from '../../../lib/mentions';
 import { removedLabel } from '../model';
 import { viewChatPicture } from '../pictures/chat-source';
 import { useLinkMenu } from '../../pickers/LinkMenu';
+import { Line } from './Line';
 import { LinkPreview } from './LinkPreview';
 import { MediaBox } from './MediaBox';
 import { ReactBar, Reactions } from './Reactions';
@@ -124,17 +125,16 @@ export function Message(p: MessageProps) {
       onLink: links.ask,
     });
   return (
-    <li
+    <Line
       ref={li}
+      id={m.id}
       className={cls(
-        'msg',
         m.media && !m.media.removed && 'has-media',
         own?.className,
         m.reply && 'is-reply',
         p.reacting && 'is-reacting',
         mentionsMe(m, p.me) && 'is-mention',
       )}
-      data-msg={m.id}
     >
       {m.reply && (
         <ReplyRef q={m.reply} members={p.members} me={p.me} custom={p.custom} onJump={p.onJump} onHover={p.onQuote} />
@@ -171,6 +171,6 @@ export function Message(p: MessageProps) {
       />
       <Reactions reactions={m.reactions} members={p.members} me={p.me} custom={p.custom} onReact={p.onReact} />
       {p.time && <Timestamp at={m.at} className="msg-time" />}
-    </li>
+    </Line>
   );
 }

@@ -16,7 +16,7 @@ import type { DrawBlobs, DrawEditorHandle } from '../editor';
 import { asStorageError, type ProjectStore, type StorageError, type Work } from './storage';
 
 export const SAVE_DELAY_MS = 1000;
-export const PREVIEW_SIDE = 256;
+const PREVIEW_SIDE = 256;
 
 export type SaveState = { kind: 'saved' } | { kind: 'saving' } | { kind: 'failed'; message: string };
 
@@ -32,7 +32,7 @@ export interface SaveStatus {
 const SAVED: SaveState = { kind: 'saved' };
 const SAVING: SaveState = { kind: 'saving' };
 
-export function createSaveStatus(): SaveStatus {
+function createSaveStatus(): SaveStatus {
   let state = SAVED;
   const listeners = new Set<() => void>();
   return {
@@ -54,7 +54,7 @@ export function createSaveStatus(): SaveStatus {
 }
 
 /** The project's preview, its render started now (undefined: the editor can't render it, the old one kept). */
-export function previewOf(handle: DrawEditorHandle): Promise<Blob | undefined> {
+function previewOf(handle: DrawEditorHandle): Promise<Blob | undefined> {
   try {
     const first = handle.document().timeline?.frames[0]?.id ?? null;
     return handle

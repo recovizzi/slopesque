@@ -3,6 +3,7 @@
 // b & d), the bidding included; what the first level's team scores per deal over the other's. Not in the CI.
 // Measured on 2026-11-23 (200 deals): moyen over facile +13, fort over moyen +8 to +19, fort over facile +31.
 import { Coinche as C, CoincheAI as AI } from '../dist/index.js';
+import { duplicate } from './duplicate.mjs';
 
 const deals = Number(process.argv[2] ?? 300);
 function playDeal(g0, level) {
@@ -16,15 +17,16 @@ function playDeal(g0, level) {
   return g.result ? g.result.score : [0, 0];
 }
 function duel(x, y) {
-  let gain = 0;
-  for (let i = 0; i < deals; i++) {
-    const g0 = C.newGame(['a', 'b', 'c', 'd']);
-    g0.dealer = ['a', 'b', 'c', 'd'][i % 4];
-    C.dealHand(g0, false);
-    const one = playDeal(g0, s => (C.team(g0, s) === 0 ? x : y)),
-      two = playDeal(g0, s => (C.team(g0, s) === 1 ? x : y));
-    gain += one[0] - one[1] + (two[1] - two[0]);
-  }
+  const { gain } = duplicate(deals, {
+    deal: i => {
+      const g0 = C.newGame(['a', 'b', 'c', 'd']);
+      g0.dealer = ['a', 'b', 'c', 'd'][i % 4];
+      C.dealHand(g0, false);
+      return g0;
+    },
+    play: (g0, swapped) => playDeal(g0, s => ((C.team(g0, s) === 0) !== swapped ? x : y)),
+    margin: (one, two) => one[0] - one[1] + (two[1] - two[0]),
+  });
   return gain / (2 * deals);
 }
 for (const [x, y] of [

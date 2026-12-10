@@ -8,7 +8,7 @@ export type ColourRole = 'primary' | 'secondary';
 export const BLACK: Rgba = '#000000ff';
 export const WHITE: Rgba = '#ffffffff';
 /** What « Aucune » stands for where a colour is needed (a gradient's end). */
-export const CLEAR: Rgba = '#00000000';
+const CLEAR: Rgba = '#00000000';
 /** The recent colours kept with the project. */
 export const RECENT_COLOURS = 8;
 
