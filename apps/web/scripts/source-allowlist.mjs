@@ -228,7 +228,6 @@ export const RAW_LIST = {
     '.credit-list': "the view of the credit window's ScrollArea (`viewClassName`): the library draws that element",
   },
   'features/draw/app/draw-home.css': { '.dw-projects': `${GRID}: the projects' cards` },
-  'features/palmares/palmares.css': { '.pal-list': 'a column of rows laid out by the Palmarès, with its own gap' },
   'features/poll/answer.css': {
     '.poll-cards': 'a wrapping row whose row gap and column gap differ, which a Stack has one gap for',
   },
