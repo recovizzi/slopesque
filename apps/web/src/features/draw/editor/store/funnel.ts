@@ -22,7 +22,7 @@ import {
   type OpResult,
 } from '@slopesque/draw';
 import { scopeFrames } from '../anim/scope';
-import { measureText } from '../fonts/measure';
+import { currentMeasure } from '../fonts/measure';
 import { frameDoc, frameEditOf, rootDoc, type LevelState } from './levels';
 import type { EditorState } from './state';
 
@@ -61,7 +61,7 @@ function intoLevel(s: FunnelState, root: DrawDocument, result: DrawDocument, o: 
     s.level,
     view => {
       const settled =
-        !frame || frame === view ? result : settleFrameEdit(view, frame, result, edit, { measure: measureText });
+        !frame || frame === view ? result : settleFrameEdit(view, frame, result, edit, { measure: currentMeasure() });
       if (!o.onScope || ('ok' in settled && !settled.ok)) return settled;
       const doc = 'ok' in settled ? settled.doc : settled;
       return { ok: true, doc: onScope(view, doc, s) };
@@ -82,4 +82,4 @@ function onScope(view: DrawDocument, doc: DrawDocument, s: FunnelState): DrawDoc
 }
 
 /** « Libre » grows when its content goes past an edge (spec « Format Libre »), within the same step. */
-const grown = (doc: DrawDocument, profile: EditorProfile) => growCanvas(doc, profile, measureText);
+const grown = (doc: DrawDocument, profile: EditorProfile) => growCanvas(doc, profile, currentMeasure());

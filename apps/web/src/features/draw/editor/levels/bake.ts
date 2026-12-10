@@ -27,7 +27,7 @@ import {
 } from '@slopesque/draw';
 import { pictureAsset } from '../assets';
 import type { RenderedPicture } from '../engine/render-types';
-import { measureText } from '../fonts/measure';
+import { currentMeasure } from '../fonts/measure';
 import { commitAsync } from '../store/commit-async';
 import { levelDoc, rootDoc } from '../store/levels';
 import { askEditor } from '../store/ask';
@@ -109,7 +109,7 @@ async function run(store: EditorStore, make: (view: DrawDocument) => Bake | null
  *  or not confirmed. */
 export const bakeLayers = (store: EditorStore, ids: readonly Id[]) =>
   run(store, view => {
-    const plan = planBake(view, ids, store.getState().profile, { measure: measureText });
+    const plan = planBake(view, ids, store.getState().profile, { measure: currentMeasure() });
     if (plan.kind === 'refused') return null;
     const comps = plan.sources.some(id => layerById(view, id)?.kind === 'comp');
     return {
@@ -131,7 +131,7 @@ export const bakeLayers = (store: EditorStore, ids: readonly Id[]) =>
 export const freezeComp = (store: EditorStore, id: Id) =>
   run(store, view => {
     const comp = layerById(view, id);
-    const plan = planFreeze(view, id, store.getState().profile, { measure: measureText });
+    const plan = planFreeze(view, id, store.getState().profile, { measure: currentMeasure() });
     if (plan.kind === 'refused' || comp?.kind !== 'comp') return null;
     return {
       job: plan,

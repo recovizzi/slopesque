@@ -1,8 +1,8 @@
-// « Enchaîner une évolution » (spec « Évolution : enchaîner »): open while the store's `chainAsk` is set, it asks the
-// length of the new passage after the « Fin » — in frames (the passage before's by default) or, a click on its unit,
-// in seconds (LengthField.tsx) —, at the evolution's rate, recalled and not changed here (the « Fin » frame's delay,
-// the one the frames it adds take: 100 ms, « 10 images/s »), and says which frames that is, how many are added at the
-// end of the strip, or how many still fit; « Enchaîner » chains it (motion/chain.ts).
+// « Enchaîner une évolution » (spec « Évolution : enchaîner »): open while the store's `ask` is of kind `chain`, it
+// asks the length of the new passage after the « Fin » — in frames (the passage before's by default) or, a click on its
+// unit, in seconds (LengthField.tsx) —, at the evolution's rate, recalled and not changed here (the « Fin » frame's
+// delay, the one the frames it adds take: 100 ms, « 10 images/s »), and says which frames that is, how many are added
+// at the end of the strip, or how many still fit; « Enchaîner » chains it (motion/chain.ts).
 import { chainRoom, chainStart, frameRate } from '@slopesque/draw';
 import { Button, Modal, ModalButtons, Note, Stack } from '../../../../design';
 import { useLevelDoc, useEditor, useEditorStore } from '../store/context';

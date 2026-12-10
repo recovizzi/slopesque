@@ -24,7 +24,7 @@ import {
   type Rect,
 } from '@slopesque/draw';
 import { pictureAsset } from '../assets';
-import { measureText } from '../fonts/measure';
+import { currentMeasure } from '../fonts/measure';
 import { combine } from '../geometry/boolean';
 import { commitAsync } from '../store/commit-async';
 import type { EditorStore } from '../store/state';
@@ -65,10 +65,10 @@ export const mixLayers = (store: EditorStore, ids: readonly Id[], op?: BooleanOp
   once(store, async () => {
     const s = store.getState();
     // what varies in time is seen on the level (the frame view shows an evolving layer still): baked there
-    if (planMix(levelDoc(s), ids, s.profile, { op, measure: measureText }).kind === 'bake')
+    if (planMix(levelDoc(s), ids, s.profile, { op, measure: currentMeasure() }).kind === 'bake')
       return bakeLayers(store, ids);
     const doc = frameDoc(s);
-    const plan = planMix(doc, ids, s.profile, { op, measure: measureText });
+    const plan = planMix(doc, ids, s.profile, { op, measure: currentMeasure() });
     switch (plan.kind) {
       case 'refused':
         return false;
@@ -96,7 +96,7 @@ export const pixeliseLayer = (store: EditorStore, id: Id) =>
   once(store, async () => {
     const s = store.getState();
     const doc = frameDoc(s);
-    const plan = planPixelise(doc, id, s.profile, measureText);
+    const plan = planPixelise(doc, id, s.profile, currentMeasure());
     const layer = layerById(doc, id);
     if (plan.kind === 'refused' || !layer) return false;
     const made = await render(store, [{ ...layer, t: plan.t }], plan.box);

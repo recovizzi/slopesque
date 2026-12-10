@@ -3,15 +3,28 @@
 // Partie (the « Activité » list, the host's settings, what the others read) —, the /activity window and command and the
 // Salon bubble ask of each activity. Its folder exports its entry (`features/<activité>/activity.tsx`, typed
 // `ActivityDef<'<activité>'>`), and one line of app/activities.ts lists it: the shell names no activity but the chat,
-// the room's default (scripts/registry-boundaries.mjs). Its name is the protocol's (ACTIVITY_NAMES).
+// the room's default (scripts/registry-boundaries.mjs). Its name is the protocol's (ACTIVITY_NAMES). An entry reads no
+// other module's export when it is loaded (its stage reaches the registry through the chat: an import cycle).
 import type { ComponentType, ReactNode } from 'react';
-import type { ActivityChoice, RoomState } from '@slopesque/shared';
+import type { ActivityChoice, CardGameKey, MessageKindData, RoomState } from '@slopesque/shared';
 import type { IconName } from '../design';
 
 export type ActivityKey = ActivityChoice['activity'];
 
+/** What of the room's state the Salon bubble reads (a RoomState is one): the activity's label and its turn. */
+export interface RoomLike {
+  me: string;
+  activity: RoomState['activity'];
+  cards: Pick<RoomState['cards'], 'game' | 'playerCount' | 'seats'> &
+    Partial<Record<CardGameKey, { turn?: string | null } | null>>;
+  chat: { messages: readonly MessageKindData[] };
+}
+
 /** A setting as the players who aren't the host read it (Partie): its name, what it is (and does), the host's choice. */
 export type InfoRow = [label: string, help: string, value: ReactNode];
+
+/** What the tooltip's label reads of the room. */
+export type RoomTitle = Pick<RoomLike, 'activity' | 'cards'>;
 
 /** One of an activity's formats (the Demi-disque's modes, the card games), as the /activity window and command offer
  *  it. */
@@ -48,6 +61,10 @@ export interface ActivityDef<K extends ActivityKey> {
   /** It chosen without a format (the « Activité » list), in the room's format: the Demi-disque its mode, the cards the
    *  table's game. */
   alone: (room: RoomState) => ActivityChoice;
+  /** Its name in the Salon bubble's tooltip (« Tarot à 4 »), when it is not the choice's own (`choiceLabel`). */
+  label?: (room: RoomTitle) => string;
+  /** Whether it is my turn (the Salon bubble's dot « à toi de jouer »): none, never. */
+  myTurn?: (room: RoomLike) => boolean;
   /** Its stage (null: the chat, the room's default, which the shell shows itself: the page, or the left drawer). Kept
    *  mounted, hidden, while a personal app is shown. */
   Stage: ComponentType | null;

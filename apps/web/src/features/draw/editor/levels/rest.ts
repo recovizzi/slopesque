@@ -24,7 +24,7 @@ import {
   type Matrix,
 } from '@slopesque/draw';
 import type { RecipePart } from '../engine/render-types';
-import { measureText } from '../fonts/measure';
+import { currentMeasure } from '../fonts/measure';
 import { objectRef } from '../refs';
 
 /** The rest of the project: the parts under the open level (the project's first) and over it (the project's last). */
@@ -83,10 +83,10 @@ export function restParts(doc: DrawDocument, path: LevelPath, indices: readonly 
     const comp = compAt(doc, path.slice(0, j + 1));
     if (!parent || !comp) continue;
     const index = indices[j] ?? null;
-    const state = layerAt(parent, comp, index, { measure: measureText });
+    const state = layerAt(parent, comp, index, { measure: currentMeasure() });
     const m = state.kind === 'comp' ? compMatrix(state, parent.canvas) : IDENTITY_MATRIX;
     toOpen = multiplyMatrix(toOpen, invertMatrix(m));
-    const recipe = levelRecipe(parent, index, { measure: measureText });
+    const recipe = levelRecipe(parent, index, { measure: currentMeasure() });
     const at = parent.layers.findIndex(l => l.id === comp.id);
     const place = (id: Id) => parent.layers.findIndex(l => l.id === id);
     const below = recipe.steps.filter(s => place(s.layer.id) < at);

@@ -139,10 +139,13 @@ dite et non ouverte ; un nom inconnu MUST le dire. Les suggestions listent « me
 
 ### Requirement: API des applications
 Une application SHALL disposer de :
-- `useAppMemory(appId, key, initial)` : comme `useState`, une valeur (JSON) gardée sur l'appareil, partagée entre
-  les salons ou propre au salon selon sa déclaration, relue au rechargement du panneau, effacée à la fermeture de
-  l'application (à la main, ou après une semaine hors du premier plan) ; le brouillon et les réglages du Sondage
-  (durée, secret, minimum…) sont ainsi gardés tant que l'application reste ouverte ;
+- `appSlot(appId, key, initial, isValid)` : déclare une valeur (JSON) de la mémoire de l'application, gardée sur
+  l'appareil, partagée entre les salons ou propre au salon selon la déclaration de l'application, relue au
+  rechargement du panneau, effacée à la fermeture de l'application (à la main, ou après une semaine hors du premier
+  plan) ; une valeur relue que sa vérification `isValid` refuse (celle d'une ancienne version, une valeur abîmée)
+  vaut la valeur initiale ; `useAppSlot(slot)` la lit comme `useState` dans un composant, `slot.get()` / `slot.set(v)`
+  hors d'un composant ; le brouillon et les réglages du Sondage (durée, secret, minimum…) sont ainsi gardés tant que
+  l'application reste ouverte ;
 - `useAppDot(appId)` : une fonction qui pose (ou retire) le point rouge de sa bulle ; ignorée quand l'application est
   affichée ; le point MUST s'effacer quand elle s'affiche.
 

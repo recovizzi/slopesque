@@ -3,7 +3,7 @@
 // the panel only shows and sends intents; what the board shows to me is round-model.ts.
 import { useState } from 'react';
 import { Disk, hueColor } from '@slopesque/engines';
-import { useServerNow } from '../../app/hooks';
+import { useServerNow } from '../../app/clock';
 import { request } from '../../app/net';
 import { usePlayers } from '../../app/players';
 import { Dot, Note, StageHead, StageLayout, Timer } from '../../design';

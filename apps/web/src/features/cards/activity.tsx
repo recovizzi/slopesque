@@ -1,7 +1,7 @@
 // The card games' entry in the activities' registry (app/activity.ts, app/activities.ts): the card table's stage, its
 // formats — one per game of the protocol, its words from the game's entry (games.ts) —, its picture and words in the
 // /activity window and command, its settings in Partie, what the others read of them and the cards' look.
-import { CARD_GAMES, cardGameOf, cardsChoice } from '@slopesque/shared';
+import { CARD_GAMES, cardGameOf, cardsChoice, choiceLabel } from '@slopesque/shared';
 import type { ActivityDef, ActivityFormat } from '../../app/activity';
 import { useInRoom } from '../../app/session';
 import { DeckInfo } from '../decks/DeckChoices';
@@ -50,7 +50,7 @@ export const CARDS_ACTIVITY: ActivityDef<'cards'> = {
     formats: 'Choisis le nombre de joueurs, puis le jeu ; des robots complètent les places libres',
   },
   command: { code: 'cartes', names: ['cartes', 'carte', 'cards'] },
-  // read when asked, not at load: the games' entries reach back to the registry through the chat (an import cycle)
+  // read when asked, not at load: CARD_UI's modules reach back to the registry through the chat (an import cycle)
   get formats() {
     return (formats ??= CARD_GAMES.map(g => ({
       label: g.name,
@@ -61,6 +61,11 @@ export const CARDS_ACTIVITY: ActivityDef<'cards'> = {
     })));
   },
   alone: room => cardsChoice(room.cards.game),
+  label: room => choiceLabel(cardsChoice(room.cards.game, room.cards.playerCount)),
+  myTurn: room => {
+    const seat = room.cards.seats.find(s => s.player === room.me)?.id;
+    return !!seat && room.cards[room.cards.game]?.turn === seat;
+  },
   Stage: CardsStage,
   partie: {
     help: "Des jeux de cartes à plusieurs : le Trou du cul, le Tarot, le Texas Hold'em et la Coinche. Les manches donnent des points au classement.",

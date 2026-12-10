@@ -5,7 +5,7 @@
 // PreDeal's own button). Historical classes, kept as the e2e's marks: `.cg-head` (the band), `.cg-title` (the game),
 // `.cg-info` (the line).
 import type { ReactNode } from 'react';
-import { useClockSkew } from '../../app/hooks';
+import { useClockSkew } from '../../app/clock';
 import { Elapsed, IconButton, StageHead } from '../../design';
 import { LeaveTableButton } from './TablePieces';
 

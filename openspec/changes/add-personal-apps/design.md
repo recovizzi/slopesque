@@ -56,7 +56,7 @@ lanceur se pose par-dessus la scène, la scène floutée (`filter: blur` sur ce 
 
 ### 4. La mémoire des applications
 
-`useAppMemory(appId, key, initial)` renvoie `[valeur, changer]` comme `useState` ; la valeur (JSON) est gardée dans
+`appSlot(appId, key, initial, isValid)` déclare une valeur, que `useAppSlot(slot)` renvoie en `[valeur, changer]` comme `useState` (`slot.get()` / `slot.set(v)` hors d'un composant) ; une valeur relue que `isValid` refuse vaut la valeur initiale ; la valeur (JSON) est gardée dans
 `localStorage` sous `slp-app:<serveur>|<compte>|<application>|<salon ou *>|<clé>` : partagée entre les salons par
 défaut, propre au salon quand l'application déclare `memory: 'room'` (elle suit le changement de salon). Fermer une
 application efface toutes ses clés (tous salons). Les ouvertes et l'affichée : `slp-apps:<serveur>|<compte>`. Un cache

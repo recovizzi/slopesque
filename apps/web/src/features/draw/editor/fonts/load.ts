@@ -15,6 +15,7 @@ export type MakeFace = (family: string, source: string, descriptors: FontFaceDes
 export class FontLoader {
   private readonly loads = new Map<FontKey, Promise<void>>();
   private readonly settled = new Set<FontKey>();
+  private readonly listeners = new Set<() => void>();
 
   constructor(
     private readonly faces: () => FaceSet,
@@ -24,6 +25,18 @@ export class FontLoader {
   /** The font can be painted with: its files loaded (or given up on). */
   ready(key: FontKey): boolean {
     return this.settled.has(key);
+  }
+
+  /** The count of fonts ready: it changes exactly when one becomes ready, so when a measure of text may answer
+   *  otherwise (measure.ts `currentMeasure`). */
+  generation(): number {
+    return this.settled.size;
+  }
+
+  /** Calls `listener` each time a font becomes ready; the returned function stops it. */
+  onReady(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => void this.listeners.delete(listener);
   }
 
   /** Loads these fonts (each one once); resolves when all are ready, never rejects. */
@@ -48,6 +61,7 @@ export class FontLoader {
         console.warn(`The font ${font.label} did not load: its fallback paints instead`, e);
       } finally {
         this.settled.add(key);
+        for (const l of this.listeners) l();
       }
     })();
     this.loads.set(key, loading);
@@ -63,3 +77,5 @@ export const drawFonts = new FontLoader(
 
 export const loadFonts = (keys: Iterable<FontKey>) => drawFonts.load(keys);
 export const fontReady = (key: FontKey) => drawFonts.ready(key);
+export const fontsGeneration = () => drawFonts.generation();
+export const onFontReady = (listener: () => void) => drawFonts.onReady(listener);

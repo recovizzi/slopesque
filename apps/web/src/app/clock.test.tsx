@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
-// The server's time (hooks.ts): this device's clock corrected by the skew measured at the handshake, refreshed while on.
+// The server's time (clock.ts): this device's clock corrected by the skew measured at the handshake, refreshed while on.
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { useClockSkew, useServerNow } from './hooks';
+import { useClockSkew, useServerNow } from './clock';
 import { useStore } from './store';
 
 const T0 = new Date('2026-11-27T12:00:00Z').getTime();

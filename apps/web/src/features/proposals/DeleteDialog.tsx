@@ -2,7 +2,7 @@
 // the list's card or the reader's foot, and the deletion itself (`proposal:remove`). The server says if the 15 minutes
 // are over; the proposition goes from everyone's list by the room's event.
 import { useState } from 'react';
-import { useServerNow } from '../../app/hooks';
+import { useServerNow } from '../../app/clock';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { ConfirmDialog } from '../../design';

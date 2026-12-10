@@ -1,7 +1,8 @@
 // Check 16 of check-source.mjs: the activities' and the card games' registries (openspec refactor-web-registries). The
-// shell (app/, but its ?kit page, its lists of stylesheets and the activities' registry, app/activities.ts) names no
-// activity but the chat, the room's default, and no card game: it imports no activity's folder, and writes no key of
-// one in a string, as a property or as an object's key — it reads the registry. The common card table
+// shell (app/, but its ?kit page, its lists of stylesheets, the activities' registry, app/activities.ts, and the
+// contract, app/activity.ts, which declares the room's fields an entry reads) and the Salon bubble's reading of the
+// room (features/apps/room-info.ts) name no activity but the chat, the room's default, and no card game: it imports no
+// activity's folder, and writes no key of one in a string, as a property or as an object's key — it reads the registry. The common card table
 // (features/cards/, but each game's folder and the games' registry, games.ts) names no card game the same way. The
 // keys are the protocol's (packages/shared: ACTIVITY_NAMES, each game's entry of CARD_GAMES), read from its sources:
 // a new activity or game is guarded without a line here. Tests are left out (they build a game's states).
@@ -13,7 +14,8 @@ import { lineOf, stripTs } from './source-scan.mjs';
 /** The room's default activity: the shell shows its chat itself (the page, the left drawer). */
 const DEFAULT_ACTIVITY = 'chat';
 const isTest = f => /\.test\.tsx?$/.test(f);
-const SHELL_LISTS = ['app/styles.ts', 'app/dev-styles.ts', 'app/activities.ts'];
+const SHELL_LISTS = ['app/styles.ts', 'app/dev-styles.ts', 'app/activities.ts', 'app/activity.ts'];
+const ROOM_INFO = 'features/apps/room-info.ts';
 
 /** The zones and what each may not name. */
 function zones({ activities, games }) {
@@ -26,6 +28,13 @@ function zones({ activities, games }) {
       keys: [...named, ...games],
       folders: named.map(a => `features/${a}`),
       why: 'it reads the activities’ registry (app/activities.ts)',
+    },
+    {
+      zone: 'the Salon bubble (features/apps/room-info.ts)',
+      holds: f => f === ROOM_INFO,
+      keys: [...named, ...games],
+      folders: named.map(a => `features/${a}`),
+      why: 'it reads the activities’ registry (label, myTurn)',
     },
     {
       zone: 'the card table (features/cards/)',

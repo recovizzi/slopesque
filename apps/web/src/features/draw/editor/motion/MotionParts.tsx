@@ -4,7 +4,7 @@
 // step's ghost at 30 %, the trajectory, the rotation's arc, the board's border).
 import { useEffect } from 'react';
 import { showPreview } from '../engine/channels';
-import { measureText } from '../fonts/measure';
+import { currentMeasure } from '../fonts/measure';
 import { useEditor, useEditorStore } from '../store/context';
 import { frameIndexOf, levelDoc } from '../store/levels';
 import type { EditorStoreState } from '../store/state';
@@ -18,7 +18,7 @@ import { evolutionOf, stepPreview } from './model';
 function stepPreviewOf(s: EditorStoreState) {
   const view = levelDoc(s);
   const evo = s.playing ? null : evolutionOf(view, frameIndexOf(s), s.selection, s.profile);
-  const p = evo && stepPreview(view, evo, measureText);
+  const p = evo && stepPreview(view, evo, currentMeasure());
   return p ? { layers: [p.ghost], motion: p.motion } : null;
 }
 

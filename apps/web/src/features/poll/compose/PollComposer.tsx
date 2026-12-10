@@ -10,7 +10,7 @@
 import { useState, type Dispatch, type DragEvent, type SetStateAction } from 'react';
 import { Poll } from '@slopesque/engines';
 import { activeIds } from '@slopesque/shared';
-import { useServerNow } from '../../../app/hooks';
+import { useServerNow } from '../../../app/clock';
 import { request } from '../../../app/net';
 import { Button, Note, ScrollArea, StageActions, StageHead, StageLayout } from '../../../design';
 import { emptyDraft, onlineCount, type Draft } from '../model';

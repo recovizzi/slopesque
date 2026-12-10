@@ -81,7 +81,7 @@ export const accountCommands: Record<string, Command> = {
       const msgs = await db.delete(messages).where(eq(messages.authorId, a.id)).returning({ id: messages.id });
       const pal = await db
         .delete(palmares)
-        .where(sql`${palmares.data}->>'account' = ${a.id}`)
+        .where(sql`${palmares.data}->>'player' = ${a.id}`)
         .returning({ id: palmares.id });
       await db.delete(accounts).where(eq(accounts.id, a.id)); // his places, reactions, names follow (cascade); a room he hosted has no host
       for (const roomId of inRooms) await store.notify({ type: 'members-changed', roomId });

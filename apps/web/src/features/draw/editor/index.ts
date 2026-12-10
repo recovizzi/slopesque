@@ -6,7 +6,7 @@ export { DrawEditor } from './DrawEditor';
 export { placeRaster, placeSvg } from './import/place-file';
 export { addSvg } from './import/place-svg';
 export { createFabric } from './fabric';
-export { measureText } from './fonts/measure';
+export { currentMeasure } from './fonts/measure';
 export { ignoredLine, readSvg, type SvgDrawing } from './import/svg';
 // an animated picture arriving (the creation window): read, admitted or reduced, placed (add-draw-app 4.5)
 export { animatedSource, placeAnimation, readAnimation, type ReadAnimation } from './anim/animated';

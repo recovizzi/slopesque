@@ -10,7 +10,7 @@ import { FONT_KEYS, makeText, styleTexts, type FontKey, type TextLayer, type Tex
 import { IconButton, RichSelect, type RichOption } from '../../../../design';
 import { FONT_FAMILIES, FONTS, fontOf } from '../fonts/families';
 import { loadFonts } from '../fonts/load';
-import { measureText } from '../fonts/measure';
+import { currentMeasure } from '../fonts/measure';
 import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { OptionChoice, OptionSlider, type OptionsProps } from './option-parts';
 import { useToolOptions } from './options';
@@ -99,7 +99,7 @@ function TextOptionsBar({ compact }: OptionsProps): ReactNode {
   const change = (patch: Partial<TextOptions>, gesture?: string) => {
     set(patch);
     const s = store.getState();
-    const next = styleTexts(frameDoc(s), s.selection, styleOf(patch), measureText);
+    const next = styleTexts(frameDoc(s), s.selection, styleOf(patch), currentMeasure());
     if (next !== frameDoc(s)) s.apply(next, { gesture });
   };
   const all = !compact || more;

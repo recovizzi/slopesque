@@ -38,7 +38,7 @@ import { ink, points, text } from './draw/tools.mjs';
 await startServer();
 const key = createRoom('Dessin (e2e)');
 
-const { H, G: L, h, g: l } = await openPair(key, { label: 'decks: two players in the room' });
+const { H, G: L, h, g: l } = await openPair(key, { label: 'draw: two players in the room' });
 await firstProject({ l });
 const p = await reopen({ L, l });
 await narrowPanel({ L, p });
