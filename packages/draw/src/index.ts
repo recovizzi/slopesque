@@ -20,10 +20,10 @@
 //                         what varies in time baked (bake.ts), « Figer en images » (freeze.ts), a composition
 //                         flattened into frames (comp-into-frames.ts): what to render, then the pictures taken
 //   svg/                  the SVG of a vector document, and why a document cannot be one; an SVG file read
-//   anim/                 the animation: timeline queries and frame actions, delays, spans, still ↔ animated, cells
-//                         and stamps, what the web renders (render-job.ts: a box and groups of recipes, for the mixes
-//                         and the cells alike), the cells to render after a step (cell-job.ts), frame recipes (recursive), a
-//                         composition's time, a layer's pose and its state at a frame (`layerAt`), import admission
+//   anim/                 the animation: timeline queries and frame actions, delays, spans, still ↔ animated, cells and
+//                         stamps, what the web renders (render-job.ts: a box and groups of recipes, for the mixes and
+//                         the cells alike), the cells to render after a step (cell-job.ts), frame recipes (recursive),
+//                         a composition's time, a layer's pose and its state at a frame (`layerAt`), import admission
 //                         and re-timing, the WebP and APNG muxers
 //
 // Dependencies point down: the root (types, op-result.ts, layer-update.ts, rendered.ts) and geometry/ depend on nothing

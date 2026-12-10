@@ -1,12 +1,13 @@
 // A project open in the editor (openspec add-draw-app, « Enregistrement », design.md § 4): the reusable editor
 // (features/draw/editor) mounted with the full profile and the project's kept undo steps, one mounting per project
-// (`key`), the host's slots filled — the title (the project's name, a click renames it; its saving state, « Réessayer »)
-// and the « envoyer » round (export/: the export window) —, each step saved with its kept steps (useSaver), at once on
-// Ctrl+S (a Toast says it is, or why not). The glass's tone (dark, frost) and the layers panel folded are the
+// (`key`), the host's slots filled — the title (the project's name, a click renames it; its saving state, « Réessayer
+// ») and the « envoyer » round (export/: the export window) —, each step saved with its kept steps (useSaver), at once
+// on Ctrl+S (a Toast says it is, or why not). The glass's tone (dark, frost) and the layers panel folded are the
 // device's (Device.glass, Device.layersFolded): the editor's theme button and the panel's chevron write them, the next
 // opening reads them. Closing never asks: what changed is saved and the preview made, then the home is back. A save
 // that fails then keeps the editor open, the failure said in a Toast and under the name (« Réessayer »); closing again
-// leaves without those changes, said, unless a save succeeded in between. A save that fails as the editor goes, and a rename that fails, are said too.
+// leaves without those changes, said, unless a save succeeded in between. A save that fails as the editor goes, and a
+// rename that fails, are said too.
 import { useEffect, useRef, useState } from 'react';
 import { type BlobId, type DrawDocument, type Snapshot } from '@slopesque/draw';
 import { useStore } from '../../../app/store';
