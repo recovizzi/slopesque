@@ -434,7 +434,10 @@ donner **un seul calque animé**, cuit image par image sur la frise du niveau se
 aplatie par image rendue distincte : les images où rien ne change la partagent), exactement à sa place, ses plages
 couvertes (des plages différentes sont permises). Une confirmation MUST le dire avant : « Mixer en une animation ? Les
 compositions mixées ne pourront plus être rouvertes : leurs images seront figées. » avec le nombre d'images et le poids
-estimé ; au-delà de 40 Mo, refusé d'avance (« Ce projet dépasse 40 Mo. »), et revérifié une fois tout rendu. Le résultat
+estimé (avec un calque qui évolue : « L'évolution sera gardée, figée image par image : elle ne se modifiera plus comme
+une évolution. ») ; au-delà de 40 Mo, refusé d'avance (« Ce projet dépasse 40 Mo. »), et revérifié une fois tout rendu.
+L'entrée du menu dit « Mixer en une animation… » et son infobulle « Fait un seul calque animé des calques choisis :
+l'évolution y est gardée, figée image par image » (sans calque qui évolue : « …, figé image par image »). Le résultat
 **ne se rouvre plus comme composition** ; il libère des places (le compte des calques baisse) ; un Annuler rend les
 calques. « **Figer en images** » (le menu d'une composition) est le même mécanisme pour une composition seule : elle
 devient un calque animé qui garde sa transformation, son opacité, son masque, ses effets, sa plage et son évolution, pour
@@ -673,8 +676,10 @@ calque : **Édition** — Copier (Ctrl+C), Coller (Ctrl+V), Dupliquer (Ctrl+D), 
 calque » (plusieurs : « Animer ensemble » ; une composition : « Ouvrir la composition »), « Faire évoluer »,
 « Déplacer toute l'évolution », « Supprimer l'étape », « Retirer l'évolution » (un calque qui évolue), « Figer en
 images » (une composition), et dans une animation « Visible sur … » (les images de la portée : « Visible sur les images
-8 → 20 ») et « Mixer dans l'animation » ; **Lecture** (une composition) — « En boucle | Une fois », un seul choix ;
-**Calque** — « Mixer » (plusieurs calques choisis, Ctrl+E), la rangée **Combiner** (vecteurs seulement),
+8 → 20 ») et « Mixer dans l'animation (images 8 → 20) » ; **Lecture** (une composition) — « En boucle | Une fois »,
+un seul choix ; **Calque** — « Mixer » (plusieurs calques choisis, Ctrl+E : « Mixer en un vecteur », « Mixer en une
+image » ou « Mixer en une animation… » selon le résultat ; « Mixer les calques choisis », grisé, avec moins de deux
+calques), la rangée **Combiner** (vecteurs seulement),
 « Pixelliser », « Débloquer les proportions » / « Bloquer les proportions » (une image), Monter, Descendre, Supprimer
 (Suppr). Le même rangement vaut pour chaque genre de calque et pour plusieurs calques choisis ; une section sans entrée
 (un profil sans animation) ne se montre pas. Une entrée impossible MUST être grisée avec sa raison. Au **11e calque** d'un niveau (ou au **41e**
@@ -806,7 +811,11 @@ portée (exigence « Frise : portée des actions »).
 seul calque des calques choisis : leurs libellés, leurs infobulles et l'Aide le disent) MUST dessiner le calque dans
 les images de la portée, à sa place, sous ou sur le calque animé selon l'ordre des calques ; un calque qui **évolue**
 y est mixé sur **toutes les images de son évolution** (sa plage), quelle que soit la portée (à confirmer par
-l'utilisateur), son libellé disant lesquelles ; puis le calque est retiré de la liste (une place de libre) ; un calque qui évolue y pose son état
+l'utilisateur), son libellé disant lesquelles (« Mixer dans l'animation (images 3 → 8) », « (toutes les images) » ;
+avec un calque qui n'évolue pas, choisi aussi : « (image 5 ; évolutions entières) »), sans « Aussi sur » ensuite ;
+son infobulle dit ce qu'il fait (« Dessine le calque dans le calque animé, sur ces images, puis le retire de la liste » ;
+un calque qui évolue : « …, son état sur chaque image de son évolution, … ») ; puis le calque est retiré de la liste
+(une place de libre) ; un calque qui évolue y pose son état
 de chaque image, une composition y est aplatie avec son image ; Annuler le rend. Supprimer une image qui borne une plage
 MUST faire glisser la borne vers l'intérieur.
 

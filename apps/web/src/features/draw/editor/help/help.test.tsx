@@ -84,6 +84,16 @@ describe('the sections', () => {
     expect(t).not.toContain('L’évolution');
   });
 
+  test('« Mixer » and « Mixer dans l’animation » told apart: an evolution kept when mixed, mixed into all its frames', () => {
+    open(FULL_PROFILE);
+    const text = screen.getByRole('dialog', { name: 'Dessin — l’aide' }).textContent ?? '';
+    expect(text).toContain('une évolution y est gardée en entier, mais ne se modifie plus comme une évolution');
+    expect(text).toContain('À ne pas confondre avec « Mixer dans l’animation »');
+    expect(text).toContain('un calque qui évolue y est dessiné sur toutes les images de son évolution');
+    expect(text).toContain('Rien à voir avec Mixer (Ctrl+E, section Calque)');
+    expect(text).toContain('garde toute l’évolution, figée image par image');
+  });
+
   test('the theme button has its line in « Le principe »', () => {
     expect(open(BARE).getByText(/le choix reste sur cet appareil/)).toBeTruthy();
   });

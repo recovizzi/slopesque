@@ -446,7 +446,13 @@ applyFreeze(view, plan, pictures): DrawDocument;  // the comp becomes a `frames`
 - **Dans un niveau fixe**, une composition est une image (sa première) : le mixage d'aujourd'hui, en image.
 - **« Mixer dans l'animation »** : d'un calque qui évolue, un tampon de son état calculé dans chaque image visée (un
   tampon par état distinct, `motion: null`, aucun pixel) ; d'une composition, les cellules visées **aplaties** avec
-  son image (deux temps, comme l'aplatissement).
+  son image (deux temps, comme l'aplatissement). Les images visées : celles de la portée ; pour un calque qui évolue,
+  **toutes celles où il se montre** (sa plage), quelle que soit la portée (décision 38, à confirmer : une seule règle,
+  `mixFrames` et `EVOLUTION_WHOLE` dans `anim/layer-frames.ts` côté web ; « Aussi sur » n'est alors pas proposé).
+- **« Mixer » d'un calque qui évolue** (décision 38) : `planBake` sur la vue du niveau (jamais la vue de l'image, qui
+  montre le calque figé dans son état courant) ; chaque image rend l'état du calque sur cette image, le résultat est un
+  calque animé sans évolution. La confirmation le dit (« L'évolution sera gardée, figée image par image : elle ne se
+  modifiera plus comme une évolution. », `bakeText`).
 - Rejeté : refuser le mixage d'une composition (« Figez d'abord ») — l'utilisateur le veut pour dépasser les limites.
 
 ### 9. Les limites et le poids sur l'arbre

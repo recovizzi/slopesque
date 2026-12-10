@@ -1,8 +1,9 @@
 // The layers panel's words and choices: a row's detail, the count, a click on a row, the chosen layers moved one
 // step, and what a layer's « ⋯ » offers for the chosen layers and the profile.
-import { FULL_PROFILE, inkColour, makeImage, makeInk, type DrawDocument } from '@slopesque/draw';
+import { FULL_PROFILE, inkColour, makeImage, makeInk, makeShape, type DrawDocument } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
 import { plus, withRects } from '../test/docs';
+import { evolving } from '../test/levels';
 import { chooseLayer, layerCount, layerDetail, layerMenu, stepLayers } from './model';
 
 const order = (d: DrawDocument) => d.layers.map(l => l.name);
@@ -94,7 +95,11 @@ describe('the « ⋯ » of a layer', () => {
   test('on one layer: its name, Pixelliser, Renommer; Mixer and Combiner disabled, saying why', () => {
     const m = layerMenu(doc, [a], a, FULL_PROFILE);
     expect(m).toMatchObject({ ids: [a], head: 'Rectangle 1', rename: true, ratio: null, raise: true, lower: false });
-    expect(m.mix).toEqual({ label: 'Mixer', reason: '2 calques montrés au moins' });
+    expect(m.mix).toEqual({
+      label: 'Mixer les calques choisis',
+      tip: '2 calques montrés au moins',
+      reason: '2 calques montrés au moins',
+    });
     expect(m.combine).toEqual({ reason: '2 calques montrés au moins' });
     expect(m.pixelise).toEqual({ reason: null });
   });
@@ -102,7 +107,11 @@ describe('the « ⋯ » of a layer', () => {
   test('on a row among several chosen: the chosen ones, bottom first, « Mixer en un vecteur », Combiner', () => {
     const m = layerMenu(doc, [c, a], c, FULL_PROFILE);
     expect(m).toMatchObject({ ids: [a, c], head: '2 calques', rename: false, pixelise: null });
-    expect(m.mix).toEqual({ label: 'Mixer en un vecteur', reason: null });
+    expect(m.mix).toEqual({
+      label: 'Mixer en un vecteur',
+      tip: 'Fait un seul vecteur des calques choisis',
+      reason: null,
+    });
     expect(m.combine).toEqual({ reason: null });
   });
 
@@ -122,6 +131,17 @@ describe('the « ⋯ » of a layer', () => {
     const alone = layerMenu(withPic, [pic], pic, FULL_PROFILE);
     expect(alone.ratio).toEqual({ locked: true });
     expect(alone.pixelise).toBeNull();
+  });
+
+  test('an evolving layer and a text: « Mixer en une animation… », its tooltip saying the evolution is kept', () => {
+    const e = evolving(10);
+    const d = plus(e.doc, makeShape(e.doc, { shape: 'ellipse', w: 40, h: 40, strokeWidth: 0 }, { x: 300, y: 300 }));
+    const other = d.layers.at(-1)!.id;
+    expect(layerMenu(d, [e.id, other], e.id, FULL_PROFILE, d).mix).toEqual({
+      label: 'Mixer en une animation…',
+      tip: 'Fait un seul calque animé des calques choisis : l’évolution y est gardée, figée image par image',
+      reason: null,
+    });
   });
 
   test('a locked layer: Mixer says it', () => {

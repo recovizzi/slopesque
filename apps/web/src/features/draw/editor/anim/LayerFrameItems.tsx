@@ -1,12 +1,13 @@
-// The entries of a layer's « ⋯ » about the frames (anim/layer-frames.ts), in an animated project, both on the strip's
-// scope: « Visible sur les images 8 → 20 » (the layers' span set to the scope's frames, cleared for « Toutes »;
-// checked when it is already so) and « Mixer dans l'animation (8 → 20) », offered again on the others (« Aussi sur », anim/reapply.ts) — each one
-// step, the menu closed as it acts. Built on the level's view (an evolving layer mixed: each frame's state of it; a
-// composition: flattened after a confirmation, levels/bake.ts).
+// The entries of a layer's « ⋯ » about the frames (anim/layer-frames.ts), in an animated project: « Visible sur les
+// images 8 → 20 » (the layers' span set to the scope's frames, cleared for « Toutes »; checked when it is already so)
+// and « Mixer dans l'animation (images 8 → 20) » — on the scope's frames, offered again on the others (« Aussi sur »,
+// anim/reapply.ts); an evolving layer on every frame of its span, each frame's state of it (`mixFrames`) —, its
+// tooltip saying what it does, apart from « Mixer » (Ctrl+E, the « Calque » section). Each one step, the menu closed
+// as it acts. Built on the level's view (a composition: flattened after a confirmation, levels/bake.ts).
 import { addedStamps, type DrawDocument, type Id } from '@slopesque/draw';
 import { MenuItem } from '../../../../design';
 import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
-import { frameMenu, mixInto, spanOff, spanOn } from './layer-frames';
+import { followScope, frameMenu, mixInto, spanOff, spanOn } from './layer-frames';
 import { rememberReapply } from './reapply';
 import { scopeFrames } from './scope';
 import { levelDoc } from '../store/levels';
@@ -39,7 +40,7 @@ export function LayerFrameItems({ ids, onDone }: { ids: readonly Id[]; onDone: (
       d => mixInto(d, ids, frames),
       (from, to) => {
         const added = addedStamps(from, to)[0];
-        if (added) rememberReapply(store, { kind: 'stamp', ...added, frames });
+        if (added && followScope(from, ids)) rememberReapply(store, { kind: 'stamp', ...added, frames });
       },
     );
   };
@@ -51,7 +52,7 @@ export function LayerFrameItems({ ids, onDone }: { ids: readonly Id[]; onDone: (
       >
         {m.visible.label}
       </MenuItem>
-      <MenuItem icon="mix" disabled={!!m.mixReason} tip={m.mixReason ?? undefined} onClick={mix}>
+      <MenuItem icon="film" disabled={!!m.mixReason} tip={m.mixReason ?? m.mixTip} onClick={mix}>
         {m.mix}
       </MenuItem>
     </>

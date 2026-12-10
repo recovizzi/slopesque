@@ -1,9 +1,9 @@
-// The compositions' words: a bake's figures (« 24 images, ≈ 6,2 Mo »), a bar's notes (« coupée », « 3 images
+// The compositions' words: a bake's figures (« 24 images, ≈ 6,2 Mo ») and what its confirmation says, a bar's notes (« coupée », « 3 images
 // sautées »), a row's detail (« 12 images », how it plays left to its menu).
 import { describe, expect, test } from 'vitest';
 import { layerDetail } from '../layers/model';
 import { composed, smallRects } from '../test/levels';
-import { figuresText, weightText } from './bake';
+import { bakeText, figuresText, weightText } from './bake';
 import { compNote } from './CompRow';
 
 describe('words', () => {
@@ -12,6 +12,17 @@ describe('words', () => {
     expect(figuresText(1, 300)).toBe('1 image, ≈ 1 Ko');
     expect(weightText(380 * 1024)).toBe('≈ 0,4 Mo');
     expect(weightText(50 * 1024)).toBe('≈ 50 Ko');
+  });
+
+  test('« Mixer en une animation ? » says what is lost: a composition’s reopening, an evolution’s editing', () => {
+    expect(bakeText(false, 0)).toBe('Les calques mixés deviendront un seul calque animé, figé image par image.');
+    expect(bakeText(false, 1)).toBe(
+      'L’évolution sera gardée, figée image par image : elle ne se modifiera plus comme une évolution.',
+    );
+    expect(bakeText(true, 2)).toBe(
+      'Les compositions mixées ne pourront plus être rouvertes : leurs images seront figées. ' +
+        'Les évolutions seront gardées, figées image par image : elles ne se modifieront plus comme des évolutions.',
+    );
   });
 
   test('a bar’s note', () => {

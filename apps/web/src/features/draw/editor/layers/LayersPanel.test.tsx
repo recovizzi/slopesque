@@ -130,7 +130,7 @@ describe('the « ⋯ »', () => {
       [
         'Calque',
         [
-          'MixerCtrl+E',
+          'Mixer les calques choisisCtrl+E',
           'Unir',
           'Soustraire (le haut retire au bas)',
           'Intersection',

@@ -42,8 +42,10 @@ export const ANIMATION_HELP: HelpSection = {
       <p>
         Un autre calque est <b>visible sur</b> des images (son « ⋯ » : « Visible sur … », celles de la portée) : il
         reste un calque modifiable, une barre sous son nom montre sa plage, on la règle par ses poignées (glisser, ← →).
-        Ou bien <b>mixé dans l’animation</b> : il est dessiné dans les images de la portée, puis quitte la liste ;
-        Annuler le rend.
+        Ou bien <b>mixé dans l’animation</b> (« ⋯ », section Animation) : il est dessiné dans le calque animé, sur les
+        images de la portée, puis quitte la liste ; un calque qui évolue y est dessiné sur{' '}
+        <b>toutes les images de son évolution</b>, dans son état de chacune (le libellé dit lesquelles). Annuler le
+        rend. Rien à voir avec <b>Mixer</b> (Ctrl+E, section Calque), qui fait un seul calque des calques choisis.
       </p>
       {p.animation && (
         <Note>

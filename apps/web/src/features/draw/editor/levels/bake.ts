@@ -4,7 +4,8 @@
 // (`planBake`, `planFreeze`, `planCompIntoFrames`: a box and the groups of frames showing the same picture, each with
 // its recipe); the renderer draws a few groups first (`weightSamples`) to estimate the weight (`estimateWeight`):
 // past the profile's (« Ce projet dépasse 40 Mo. ») refused before the rest is drawn; else a confirmation says what
-// happens, the pictures and the weight (« 24 images, ≈ 6,2 Mo »). Confirmed: every group drawn (the samples kept),
+// happens (`bakeText`: a mixed composition no longer reopens, an evolution is kept frame by frame but no longer edited
+// as one), the pictures and the weight (« 24 images, ≈ 6,2 Mo »). Confirmed: every group drawn (the samples kept),
 // each picture an asset, the model applies them (`applyBake`, …), the weight checked again with the real pictures,
 // one step, the result chosen. The level changed meanwhile, or the confirmation refused: nothing changes. One at a
 // time per editor.
@@ -102,21 +103,37 @@ async function run(store: EditorStore, make: (view: DrawDocument) => Bake | null
   }
 }
 
+/** What « Mixer en une animation ? » says: the compositions no longer reopen, the evolutions (`evolving`: how many)
+ *  kept but no longer edited as evolutions; else one animated layer. */
+export function bakeText(comps: boolean, evolving: number): string {
+  const said = [
+    comps ? 'Les compositions mixées ne pourront plus être rouvertes : leurs images seront figées.' : '',
+    evolving === 1
+      ? 'L’évolution sera gardée, figée image par image : elle ne se modifiera plus comme une évolution.'
+      : '',
+    evolving > 1
+      ? 'Les évolutions seront gardées, figées image par image : elles ne se modifieront plus comme des évolutions.'
+      : '',
+  ].filter(Boolean);
+  return said.length ? said.join(' ') : 'Les calques mixés deviendront un seul calque animé, figé image par image.';
+}
+
 /** « Mixer » the layers `ids` of the open level when one of them varies in time; false: not such a mix, refused,
  *  or not confirmed. */
 export const bakeLayers = (store: EditorStore, ids: readonly Id[]) =>
   run(store, view => {
     const plan = planBake(view, ids, store.getState().profile, { measure: currentMeasure() });
     if (plan.kind === 'refused') return null;
-    const comps = plan.sources.some(id => layerById(view, id)?.kind === 'comp');
+    const sources = plan.sources.map(id => layerById(view, id));
     return {
       job: plan,
       view,
       words: {
         title: 'Mixer en une animation ?',
-        text: comps
-          ? 'Les compositions mixées ne pourront plus être rouvertes : leurs images seront figées.'
-          : 'Les calques mixés deviendront un seul calque animé, figé image par image.',
+        text: bakeText(
+          sources.some(l => l?.kind === 'comp'),
+          sources.filter(l => l?.motion).length,
+        ),
         confirm: 'Mixer',
       },
       apply: pictures => applyBake(view, plan, pictures),
