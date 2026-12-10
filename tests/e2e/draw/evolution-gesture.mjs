@@ -1,6 +1,6 @@
 // The gesture on an evolving layer (openspec add-draw-motion decisions 30-32, spec « Évolution : modifier entre deux
 // étapes », « le menu du calque »): moved on a frame between its Début and its Fin, a rectangle gets a step there (the
-// banner « ◆ Début | 2 | Fin ◆ »), one Annuler takes it back; two rectangles evolving together, both chosen, dragged
+// banner « ◆ Début | Fin ◆ »), one Annuler takes it back; two rectangles evolving together, both chosen, dragged
 // with the mouse between the steps: each gets its step there, their Débuts stay; « Déplacer toute l’évolution » from
 // the « ⋯ »: the options bar says « Toute l’évolution », the next drag moves the whole evolutions (no step), then the
 // mode is gone.
@@ -52,9 +52,7 @@ export async function evolutionGesture(p) {
   const steps = () =>
     banner.getByRole('group', { name: 'Étapes' }).evaluate(g => [...g.children].map(e => e.textContent).join(' | '));
   check(
-    await until(
-      async () => (await steps()) === '◆ Début | 2 | Fin ◆' && (await marks(app, 0)) === 'Début 1, 2 5, Fin 10',
-    ),
+    await until(async () => (await steps()) === '◆ Début | Fin ◆' && (await marks(app, 0)) === 'Début 1, 2 5, Fin 10'),
     `draw: moved on frame 5 — a step there, the banner « ${await steps()} », the marks « ${await marks(app, 0)} »`,
   );
   await shot(p.page, '79d-draw-step-between');

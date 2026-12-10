@@ -559,10 +559,10 @@ wholeMotion: boolean;                          // « Déplacer toute l'évolutio
   aussi, le ✕ du bandeau fait « Retirer l'évolution »).
 - **L'évolution** (`editor/motion/`) : quand le calque choisi évolue, un **bandeau** de verre au-dessus de la planche,
   « ◆ Début | Fin ◆ · Douce ▾ · ✕ » : Début et Fin amènent la tête de lecture sur l'étape et sont enfoncés quand on y
-  est. Plus de deux étapes (décision 36) : deux boutons autour du nom de l'étape où l'on est (« 2 » ; jusqu'à quatre
-  étapes, aucun nom sur le Début ou la Fin — le bouton du bout, enfoncé, la dit — ni entre deux ; au-delà, « Étape
-  2/5 », entre deux « Étapes 2–3/5 » ; entre deux étapes, rien d'enfoncé) — à gauche « ◆ Début » quand
-  l'étape d'avant est le Début (enfoncé sur lui), sinon « ‹ Précédent » ; à droite « Fin ◆ » ou « Suivant › » ; un
+  est. Plus de deux étapes (décision 36) : **deux boutons seuls** (le nom de l'étape entre eux — « 2 » jusqu'à quatre
+  étapes, « Étape 2/5 » au-delà, « Étapes 2–3/5 » entre deux — est une variante, `STEP_NAME_SHOWN` dans `motion/model.ts`,
+  fausse par défaut) — à gauche « ◆ Début » quand l'étape d'avant est le Début (enfoncé sur lui), sinon « ‹ Précédent » ;
+  à droite « Fin ◆ » ou « Suivant › » ; entre deux étapes, rien d'enfoncé ; un
   appui de plus de 2 s (`useLongPress` de `design/`) ou Maj + Entrée / Maj + Espace va au bout ; le libellé vient d'une
   fonction pure (`motion/model.ts`, `stepNav`). « ▾ » ouvre l'**amorti de toute l'évolution** (six, chacun sa petite
   courbe dessinée, `EaseCurve`), puis les options du **passage où l'on est** (sur une étape : celui qui en part, sur
