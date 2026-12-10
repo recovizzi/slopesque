@@ -1,6 +1,6 @@
 // The banner of an evolution with four steps (openspec add-draw-motion decisions 36, 37; spec « Évolution : le bandeau
 // et les étapes », « un amorti pour toute l'évolution »): a rectangle evolved then chained twice (steps on frames 1, 10,
-// 19, 28); « ‹ Précédent » and « Suivant › » around the step's name, « ◆ Début » / « Fin ◆ » next to the ends; Maj +
+// 19, 28); « ‹ Précédent » and « Suivant › » alone, no name between them, « ◆ Début » / « Fin ◆ » next to the ends; Maj +
 // Entrée on « Suivant › » to the Fin; the mouse held more than 2 s on « ‹ Précédent » to the Début; one ease chosen
 // for the whole evolution, the banner saying it on every step.
 import { check, shot, until } from '../lib.mjs';
@@ -35,12 +35,12 @@ export async function evolutionEase(p) {
   );
   await button('‹ Précédent').click();
   check(
-    await until(() => at(19, '‹ Précédent | 3 | Fin ◆')),
+    await until(() => at(19, '‹ Précédent | Fin ◆')),
     `draw: « ‹ Précédent » — the 3rd step, « ${await words()} » (${await counter(app)})`,
   );
   await button('‹ Précédent').click();
   check(
-    await until(() => at(10, '◆ Début | 2 | Suivant ›')),
+    await until(() => at(10, '◆ Début | Suivant ›')),
     `draw: « ‹ Précédent » again — the 2nd step, « ${await words()} » (${await counter(app)})`,
   );
   await shot(p.page, '84a-draw-step-nav');

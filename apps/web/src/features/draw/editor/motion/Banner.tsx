@@ -1,8 +1,8 @@
 // The evolution's banner (spec « Évolution : le bandeau et les étapes »; design.md § 11): above the board when the
 // chosen layer evolves, a glass bar « ◆ Début | Fin ◆ · Douce ▾ · ✕ » — the steps, each taking the playhead there and
-// pressed when it is there; more than two: two buttons around the step's name (`stepNav`: « ◆ Début » or
-// « ‹ Précédent », « 2 » or « Étape 2/5 », « Suivant › » or « Fin ◆ »; held 2 s or with Maj, Précédent and Suivant go to
-// the end) —; the evolution's ease and the passage's options (PassageMenu), a text's mode (TextModeMenu), the note
+// pressed when it is there; more than two: two buttons alone (`stepNav`: « ◆ Début » or « ‹ Précédent », « Suivant › »
+// or « Fin ◆ »; held 2 s or with Maj, Précédent and Suivant go to the end; the step's name between them, « 2 » or
+// « Étape 2/5 », is a variant: `STEP_NAME_SHOWN` in model.ts) —; the evolution's ease and the passage's options (PassageMenu), a text's mode (TextModeMenu), the note
 // « Formes trop différentes : fondu »,
 // « Enchaîner » (a new passage after the « Fin »: motion/chain.ts, greyed at 8 steps or locked), and ✕
 // (the evolution gone, the current frame's state kept; Annuler brings it back). Centred over the free area, its
