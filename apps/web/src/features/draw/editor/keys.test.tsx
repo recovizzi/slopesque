@@ -75,6 +75,7 @@ describe('what a key does', () => {
     expect(commandFor(key('d', { ctrlKey: true }), tools)).toEqual({ kind: 'duplicate' });
     expect(commandFor(key('0', { ctrlKey: true }), tools)).toEqual({ kind: 'fit' });
     expect(commandFor(key('1', { ctrlKey: true }), tools)).toEqual({ kind: 'actual' });
+    expect(commandFor(key('g', { ctrlKey: true }), tools)).toEqual({ kind: 'layers', command: 'compose' });
     expect(commandFor(key('Delete'), tools)).toEqual({ kind: 'delete' });
     expect(commandFor(key('Backspace'), tools)).toEqual({ kind: 'delete' });
     expect(commandFor(key('Escape'), tools)).toEqual({ kind: 'deselect' });

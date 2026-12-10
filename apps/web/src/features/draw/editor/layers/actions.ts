@@ -1,4 +1,4 @@
-// The layers' commands (the panel, its « ⋯ », the shortcuts Ctrl+E, F2, Alt+↑ / ↓), each the model's operation on the
+// The layers' commands (the panel, its « ⋯ », the shortcuts Ctrl+E, Ctrl+G, F2, Alt+↑ / ↓), each the model's operation on the
 // document through the store — one step of the history — or a change of the panel's state.
 import {
   duplicateLayers,
@@ -11,12 +11,14 @@ import {
   type Id,
 } from '@slopesque/draw';
 import type { EditorStore } from '../store/state';
+import { composeLayers } from '../levels/actions';
+import { composeEntry } from '../levels/compose-entry';
 import { mixLayers } from './mix';
 import { stepLayers } from './model';
-import { frameDoc } from '../store/levels';
+import { frameDoc, levelDoc } from '../store/levels';
 
 /** A layer command of the editor's shortcuts (keys.ts). */
-export type LayerCommand = 'mix' | 'rename' | 'raise' | 'lower';
+export type LayerCommand = 'mix' | 'compose' | 'rename' | 'raise' | 'lower';
 
 const doc = (store: EditorStore) => frameDoc(store.getState());
 
@@ -62,6 +64,11 @@ export function runLayerCommand(c: LayerCommand, store: EditorStore) {
   switch (c) {
     case 'mix':
       return void mixLayers(store, sel);
+    case 'compose': {
+      const s = store.getState();
+      const entry = composeEntry(levelDoc(s), sel, s.level, s.profile);
+      return entry && !entry.reason ? void composeLayers(store, sel) : undefined;
+    }
     case 'rename':
       return startRenaming(store, sel.at(-1) ?? sel[0]);
     case 'raise':

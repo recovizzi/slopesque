@@ -126,7 +126,7 @@ describe('the « ⋯ »', () => {
     const menu = screen.getByRole('menu', { name: 'Calque Rectangle 3' });
     expect(sections()).toEqual([
       ['Édition', EDITION],
-      ['Animation', ['Animer ce calque', 'Faire évoluer']], // a still project: it becomes animated (EvolveItem.tsx)
+      ['Animation', ['Animer ce calqueCtrl+G', 'Faire évoluer']], // a still project: it becomes animated (EvolveItem.tsx)
       [
         'Calque',
         [
@@ -151,7 +151,7 @@ describe('the « ⋯ »', () => {
     act(() => store.getState().select(ids(store).slice(1)));
     fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Actions du calque' }));
     expect(sections().map(([title]) => title)).toEqual(['Édition', 'Animation', 'Calque']);
-    expect(sections()[1][1]).toEqual(['Animer ensemble', 'Faire évoluer']);
+    expect(sections()[1][1]).toEqual(['Animer ensembleCtrl+G', 'Faire évoluer']);
     expect(screen.getByRole('menuitem', { name: 'Faire évoluer' }).getAttribute('aria-disabled')).not.toBe('true');
   });
 
@@ -172,7 +172,7 @@ describe('the « ⋯ »', () => {
     fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Actions du calque' }));
     expect(sections()).toEqual([
       ['Édition', EDITION],
-      ['Animation', ['Animer ce calque', 'Faire évoluer']],
+      ['Animation', ['Animer ce calqueCtrl+G', 'Faire évoluer']],
       ['Calque', ['MonterAlt+↑', 'DescendreAlt+↓', 'SupprimerSuppr']],
     ]);
   });
