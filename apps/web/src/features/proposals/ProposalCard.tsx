@@ -4,7 +4,7 @@
 // « Lire ». A click on the title or the text (Entrée, Espace) reads it.
 import { memo, useMemo } from 'react';
 import type { MemberView, ProposalCardView } from '@slopesque/shared';
-import { useServerNow } from '../../app/hooks';
+import { useServerNow } from '../../app/clock';
 import { Button, IconButton } from '../../design';
 import { DocCardView, useDocContext } from '../richtext';
 import { OFFLINE } from '../../lib/text';

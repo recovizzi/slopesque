@@ -589,7 +589,7 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
 - **Le temps** : une durée s'écrit par `lib/time.ts` (`formatDuration` : `'seconds'`, `'short'`, `'long'`, `'clock'`,
   et des options pour garder l'écriture de chaque écran), jamais par un formateur de la fonctionnalité ; l'heure du
   serveur (mon horloge corrigée du décalage mesuré à la connexion) par `useServerNow()` / `useClockSkew()`
-  (`app/hooks.ts`), jamais en lisant `clockSkew` dans le store.
+  (`app/clock.ts` : `useServerNow`, `useClockSkew`), jamais en lisant `clockSkew` dans le store.
 - **Erreurs** : l'erreur qu'une action faite hors du chat reçoit du serveur (réglages, compte, rôle d'hôte, coup refusé
   à une table de cartes) passe par `fail()` du store et s'affiche en `Toast` (le `Toaster` de `App`), où que l'on soit
   dans le panneau : opaque, 3 s au plus, la même erreur répétée en un seul `Toast` ; une commande du chat ou une action
@@ -633,7 +633,7 @@ et listé une fois dans `app/activities.ts` (`ACTIVITIES`, une ligne par activit
 scène (`Stage`, `null` pour le chat), son icône, son image et son aide dans la fenêtre des activités, ses noms pour
 `/activity`, ses formats (un choix complet chacun : les modes du Demi-disque, les jeux de cartes), son choix sans
 format (`alone`), et pour Partie son aide, son titre, les réglages de l'hôte (`Settings`) et les lignes lues par les
-autres (`rows`, `Info`). Un jeu de cartes est un `CardGameUi` (`features/cards/game.ts`, la moitié « interface » du
+autres (`rows`, `Info`), et pour la bulle du Salon son nom (`label`) et son tour (`myTurn`) quand ils lui sont propres : `features/apps/room-info.ts` ne nomme aucune activité (garde-fou 16). Un jeu de cartes est un `CardGameUi` (`features/cards/game.ts`, la moitié « interface » du
 `CardGame` du serveur), déclaré dans `features/cards/<jeu>/game.tsx` et listé dans `features/cards/games.ts`
 (`CARD_UI`, un type associé à la clé : `CARD_UI[k]` est le `CardGameUi<k>`) : sa table, tirée des props communes de la
 scène (`CardTableProps` : la vue de sa place, la table, la file, `act`…), ses règles, ses pas dans la file des vues

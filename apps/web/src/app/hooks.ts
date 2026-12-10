@@ -1,9 +1,9 @@
 // The shell's behaviours (App.tsx): the theme, the classes on <body> that the CSS lays the panel out with, Escape,
 // the chat opened on a vote that starts outside the Chat activity, the chat's unread count on the drawer's button, the
-// last message seen for the extension icon's badge; and the server's time, for every feature.
+// last message seen for the extension icon's badge.
 import { ACTIVITY_NAMES } from '@slopesque/shared';
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
-import { useNow, useMedia } from '../design';
+import { useMedia } from '../design';
 import { setPickerCustom, setPickerTheme } from '../features/pickers/emoji/picker';
 import { loadCodes } from '../lib/emoji';
 import { roomCall } from '../features/apps/room-info';
@@ -15,16 +15,6 @@ import { away, onAway } from '../lib/panel-shown';
 import { lastMessageId, NO_BADGE, unreadBadge, unreadTally } from '../lib/unread';
 import { useCustomEmoji } from './session';
 import { useStore } from './store';
-
-/** The server's time − this device's (ms), measured at the handshake: for a piece that keeps its own time (a
- *  `<Countdown skew>`, the wheel's needle drawn each frame). */
-export const useClockSkew = () => useStore(s => s.clockSkew);
-
-/** The server's time (this device's clock corrected by the skew), refreshed every `every` ms while `on`: the time
- *  left of a round, a poll, a vote is the server's deadline minus this. */
-export function useServerNow(every = 1000, on = true) {
-  return useNow(every, on) + useClockSkew();
-}
 
 /** The device's theme: the page's, and the emoji picker's (a web component, which reads its own class). « System »
  *  follows the system's light or dark mode as it changes. */

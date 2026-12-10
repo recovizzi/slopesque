@@ -4,7 +4,7 @@
 // « Modifier · encore N min » (the app opens on it).
 import type { ReactNode } from 'react';
 import { DOC_EDIT_WINDOW, docSummary, type MemberView, type MessageView } from '@slopesque/shared';
-import { useServerNow } from '../../../app/hooks';
+import { useServerNow } from '../../../app/clock';
 import { Button, cssVars, Icon, RichText } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { minutesLeft } from '../../../lib/moments';

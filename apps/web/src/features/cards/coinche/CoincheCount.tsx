@@ -4,7 +4,7 @@
 // each team's score part by part and the score sheet on demand; then the next deal (« Continuer », who is ready, the
 // time left) or the game's winner. A deal no one bid: its note.
 import { Coinche as CO } from '@slopesque/engines';
-import { useClockSkew } from '../../../app/hooks';
+import { useClockSkew } from '../../../app/clock';
 import {
   Badge,
   Button,

@@ -4,7 +4,7 @@
 import { ACTIVITY_NAMES } from '@slopesque/shared';
 import { useState } from 'react';
 import { Wheel as Rules } from '@slopesque/engines';
-import { useClockSkew } from '../../app/hooks';
+import { useClockSkew } from '../../app/clock';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { Button, Note, ScrollArea, Stack, StageActions, StageHead, StageLayout, StageWord } from '../../design';

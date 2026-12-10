@@ -14,6 +14,8 @@ describe('the activities’ and the card games’ registries', () => {
   it('accepts the registries, the chat in the shell, a game’s folder, the kit and the tests', () => {
     expect(
       check({
+        'app/activity.ts': 'cards: Pick<RoomState["cards"], "game">;',
+        'features/apps/room-info.ts': 'ACTIVITIES[room.activity.activity].myTurn?.(room);',
         'app/activities.ts': "import { CARDS_ACTIVITY } from '../features/cards/activity';\nconst A = { disk: D };",
         'app/Stage.tsx':
           "const act = useStore(s => s.room?.activity.activity ?? 'chat');\nimport { Chat } from '../features/chat/Chat';",
@@ -39,6 +41,13 @@ describe('the activities’ and the card games’ registries', () => {
     expect(p[2]).toMatch(/^app\/settings\/GameTab\.tsx:1: .* names « cards »/);
     expect(p[3]).toMatch(/^app\/settings\/GameTab\.tsx:2: .* names « disk »/);
     expect(p[4]).toMatch(/^app\/LeftDrawer\.tsx:1: .* names « tarot »/);
+  });
+  it('refuses an activity or a game named in the Salon bubble’s reading of the room', () => {
+    const p = check({
+      'features/apps/room-info.ts': "if (room.activity.activity === 'cards') return room.cards.seats;",
+    });
+    expect(p).toHaveLength(2);
+    expect(p[0]).toMatch(/^features\/apps\/room-info\.ts:1: the Salon bubble .* names « cards »/);
   });
   it('refuses a game’s folder or key in the card table', () => {
     const p = check({

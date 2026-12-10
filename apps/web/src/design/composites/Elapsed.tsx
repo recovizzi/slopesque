@@ -2,7 +2,7 @@
 // alone (the screen around it is not). Its look is the one of where it sits: no stylesheet. The text is lib/time.ts's
 // formatDuration, rounded down (a time spent).
 //   since     the moment (ms since 1970: the server's time when `skew` is given)
-//   skew      the server's time − this device's (app/hooks.ts: useClockSkew()), 0 by default
+//   skew      the server's time − this device's (app/clock.ts: useClockSkew()), 0 by default
 //   format    'clock' « 01:05 », « 1:02:05 » (default), or 'seconds', 'short', 'long'
 //   every     how often it is drawn again, in ms (1000)
 //   on        false: it stops counting (a game over)

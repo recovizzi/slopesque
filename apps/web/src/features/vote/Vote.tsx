@@ -3,7 +3,7 @@
 // fails is said under the chat (the store's note): the vote is in the chat.
 import { needed, type Vote } from '@slopesque/engines';
 import type { MemberView } from '@slopesque/shared';
-import { useClockSkew } from '../../app/hooks';
+import { useClockSkew } from '../../app/clock';
 import { request } from '../../app/net';
 import { Button, cls, Countdown, Icon, Meter, type MeterTone, Note, Panel, Who } from '../../design';
 import { say } from '../chat/actions';
