@@ -10,7 +10,6 @@ import {
   addFrame,
   layerAt,
   makeText,
-  updateTree,
   emptyDocument,
   frameRecipe,
   FULL_PROFILE,
@@ -72,7 +71,13 @@ function pass(d) {
 }
 
 /** The document with its evolving layers edited (new objects: their states computed again). */
-const editMoving = d => ({ ...d, layers: updateTree(d.layers, l => (l.motion ? { ...l } : l)) });
+// every layer of the tree, a composition's own first, copied when it evolves: what an edit of the evolving layers does
+const touchMoving = layers =>
+  layers.map(l => {
+    const n = l.kind === 'comp' ? { ...l, layers: touchMoving(l.layers) } : l;
+    return n.motion ? { ...n } : n;
+  });
+const editMoving = d => ({ ...d, layers: touchMoving(d.layers) });
 
 pass({ ...doc }); // warm the engine up
 const edited = [];
