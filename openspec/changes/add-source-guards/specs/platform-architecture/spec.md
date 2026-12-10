@@ -29,3 +29,15 @@ pose (une autre fonctionnalité, la coque), hors les modificateurs d'état `is-*
 #### Scenario: Une feuille re-style la classe d'une autre fonctionnalité
 - **WHEN** la feuille de `features/b/` style `.a-face`, classe que `features/a/` pose et style
 - **THEN** le lint échoue en nommant la feuille, la ligne et la fonctionnalité qui pose la classe
+
+### Requirement: Aucune règle de style pour une classe que personne ne pose
+Côté interface, chaque classe qu'une feuille de style (`apps/web/src/**/*.css`) sélectionne SHALL être écrite par une
+source de l'application (un mot d'une chaîne ou d'un gabarit d'un fichier `.ts`/`.tsx` hors test ; un préfixe de gabarit
+terminé par « - », comme `is-${x}`, écrit toutes les classes de ce préfixe). Une classe qu'une bibliothèque pose dans le
+DOM ou qu'un gabarit construit sans tiret SHALL être une exception nommée (`ORPHAN_CLASSES` de
+`apps/web/scripts/source-allowlist.mjs`) avec sa raison en une ligne. Le contrôle 19 de `check-source.mjs`
+(`orphan-classes.mjs`) le vérifie : un renommage de classe qui oublie un sélecteur fait échouer le lint.
+
+#### Scenario: Un renommage oublie un sélecteur
+- **WHEN** une feuille sélectionne `.disk-seat.col-band` alors que le code ne pose plus que `disk-col-band`
+- **THEN** `pnpm --filter @slopesque/web lint` échoue en nommant la feuille, la ligne et la classe `col-band`

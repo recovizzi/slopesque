@@ -39,6 +39,10 @@ const LISTS = {
     'a zone that scrolls by itself (overflow: auto | scroll): make it a ScrollArea of design/ (className: its place, viewClassName: its layout)',
     "{ file: { selector or 'style written': why } }",
   ],
+  ORPHAN_CLASSES: [
+    'a stylesheet selects a class no source of the app writes (a class renamed in the code, or a dead rule): select the class the code writes, or delete the rule',
+    '{ stylesheet: { class: why } }',
+  ],
   DUPLICATE_BLOCKS: [
     'a block of declarations repeated in another stylesheet: share it (a piece of design/, or one class)',
     '{ stylesheet: { selector: why } }',

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 // The chat's scrolling (openspec: chat-activity, Défilement et chargement du chat): at the bottom, a line that grows (a
-// reaction added to the last message) keeps the list at its bottom; scrolled up, nothing moves and the button back
+// reaction added to the last message) keeps the list at its bottom, and so does a list shrunk before the scroll event
+// of its last move to the bottom; scrolled up, nothing moves and the button back
 // down counts the new messages. happy-dom lays nothing out: the list's heights are given, and a line's growth is told
 // to the list's ResizeObserver, as a browser would.
 import type { MessageView, RoomState } from '@slopesque/shared';
@@ -139,4 +140,21 @@ test('scrolled up to read: a line that grows moves nothing, a new message is cou
   box.height = 1100;
   FakeResizeObserver.grew(added);
   expect(box.top).toBe(800);
+});
+
+test('kept at the bottom when the list shrinks again before the scroll event of its move there', () => {
+  seed([msg('un'), msg('deux'), msg('trois')]);
+  const { container } = render(<ListAlone custom={[]} />);
+  const list = container.querySelector<HTMLElement>('ul.chat')!;
+  const box = layout(list, 1000);
+  box.top = 700; // at the bottom
+  fireEvent.scroll(list);
+  box.client = 262; // a panel above the field: the list shorter, brought to its bottom
+  FakeResizeObserver.grew(list);
+  expect(box.top).toBe(738);
+  box.client = 196; // the panel grown before that move's scroll event: 66 px from the bottom, not the reader's doing
+  fireEvent.scroll(list);
+  expect(screen.queryByLabelText('Revenir en bas du chat')).toBeNull();
+  FakeResizeObserver.grew(list);
+  expect(box.top).toBe(804);
 });

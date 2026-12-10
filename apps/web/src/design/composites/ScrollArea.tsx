@@ -77,27 +77,40 @@ const PAGE = 0.9; // a page: the view, less a little to keep the reader's place
 const LINE = 16; // a wheel's line (deltaMode 1), in pixels
 
 /** The area's thumb, measured again when the area or one of its children resizes, when children come or go, when it
- *  scrolls, or when `measureOn` changes. */
+ *  scrolls, when an animation running inside it at one of those moments ends (a child sliding to its new place
+ *  stretches the content while it runs, and no observer sees a transform end), or when `measureOn` changes. */
 function useThumb(el: HTMLElement | null, o: Orientation, measureOn: unknown) {
   const [thumb, setThumb] = useState<Thumb | null>(null);
   useEffect(() => {
     if (!el) return;
+    let live = true;
     const measure = () => {
+      if (!live) return;
       const next = thumbOf(o, el);
       setThumb(t => (t?.len === next?.len && t?.at === next?.at ? t : next));
     };
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure); // told once at once
+    const awaited = new WeakSet<Animation>();
+    const check = () => {
+      measure();
+      for (const a of el.getAnimations?.({ subtree: true }) ?? [])
+        if (!awaited.has(a)) {
+          awaited.add(a);
+          a.finished.then(measure, measure); // cancelled: what it moved is back in place too
+        }
+    };
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check); // told once at once
     const watch = () => {
       ro?.disconnect();
       ro?.observe(el);
       for (const c of el.children) ro?.observe(c);
     };
     watch();
-    const mo = typeof MutationObserver === 'undefined' ? null : new MutationObserver(() => (watch(), measure()));
+    const mo = typeof MutationObserver === 'undefined' ? null : new MutationObserver(() => (watch(), check()));
     mo?.observe(el, { childList: true });
     el.addEventListener('scroll', measure, { passive: true });
-    measure();
+    check();
     return () => {
+      live = false;
       ro?.disconnect();
       mo?.disconnect();
       el.removeEventListener('scroll', measure);

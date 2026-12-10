@@ -2,8 +2,8 @@
 // ScrollArea (openspec: add-poll-app, update-scroll-area): the thumb drawn from the area's own measures (its length and
 // start as parts of the area; none while everything fits), the area's ref and attributes on the scrolling element, the
 // bar hidden from the reader; the thumb dragged (the scroll follows the pointer), a page on the track, grown near the
-// pointer and while dragged.
-import { fireEvent, render, screen } from '@testing-library/react';
+// pointer and while dragged; measured again when an animation inside it ends.
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { ScrollArea } from '..';
@@ -174,6 +174,30 @@ describe('ScrollArea', () => {
     } finally {
       height.mockRestore();
       view.mockRestore();
+    }
+  });
+
+  test('measured again when an animation running inside it ends (a child sliding to its place stretched it)', async () => {
+    let width = 85,
+      end = () => {};
+    const finished = new Promise<void>(r => (end = r));
+    const own = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'getAnimations');
+    Object.defineProperty(HTMLElement.prototype, 'getAnimations', { configurable: true, value: () => [{ finished }] });
+    const spies = [
+      vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(() => width),
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(40),
+    ];
+    try {
+      const r = render(<ScrollArea orientation="horizontal">slides</ScrollArea>);
+      const len = () => r.container.querySelector<HTMLElement>('.scroll-thumb')?.style.getPropertyValue('--len');
+      expect(len()).toBe(String(40 / 85));
+      width = 41; // the slide over: everything fits, and no observer is told
+      await act(async () => end());
+      expect(len()).toBeUndefined();
+    } finally {
+      spies.forEach(s => s.mockRestore());
+      if (own) Object.defineProperty(HTMLElement.prototype, 'getAnimations', own);
+      else Reflect.deleteProperty(HTMLElement.prototype, 'getAnimations');
     }
   });
 });
