@@ -460,7 +460,7 @@ applyFreeze(view, plan, pictures): DrawDocument;  // the comp becomes a `frames`
 - **« Mixer dans l'animation »** : d'un calque qui évolue, un tampon de son état calculé dans chaque image visée (un
   tampon par état distinct, `motion: null`, aucun pixel) ; d'une composition, les cellules visées **aplaties** avec
   son image (deux temps, comme l'aplatissement). Les images visées : celles de la portée ; pour un calque qui évolue,
-  **toutes celles où il se montre** (sa plage), quelle que soit la portée (décision 38, à confirmer : une seule règle,
+  **toutes celles où il se montre** (sa plage), quelle que soit la portée (décision 38, validée : une seule règle,
   `mixFrames` et `EVOLUTION_WHOLE` dans `anim/layer-frames.ts` côté web ; « Aussi sur » n'est alors pas proposé).
 - **« Mixer » d'un calque qui évolue** (décision 38) : `planBake` sur la vue du niveau (jamais la vue de l'image, qui
   montre le calque figé dans son état courant) ; chaque image rend l'état du calque sur cette image, le résultat est un

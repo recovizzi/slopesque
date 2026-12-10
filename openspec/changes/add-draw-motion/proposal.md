@@ -224,17 +224,23 @@ l'utilisateur) ; les points marqués « (question n) » ont été confirmés par
 35. *(Annulée.)* ~~Ctrl + G groupe les calques choisis~~ : l'utilisateur ne connaissait pas Ctrl + E ; « je valide le
     fait de conserver Ctrl+E comme Photoshop si c'est déjà en place et on annule cette demande ». Ctrl + E reste
     « Mixer les calques choisis » ; aucun Ctrl + G.
-36. **Les boutons du bandeau s'adaptent** : le bandeau montre **deux boutons**, de part et d'autre du nom de l'étape
-    où l'on est (« 2 », « Étape 2/5 » ; sur une image entre deux étapes, rien d'enfoncé). Celui de gauche dit
-    « **◆ Début** » quand l'étape d'avant est le Début (ou qu'on y est : enfoncé), sinon « **‹ Précédent** » et amène
-    à l'étape d'avant ; celui de droite « **Fin ◆** » ou « **Suivant ›** » de même. Avec deux étapes, rien ne change
-    (« ◆ Début | Fin ◆ »). **Un appui de plus de 2 secondes** sur « Précédent » ou « Suivant » amène directement au bout
-    (le Début ou la Fin) ; au clavier, **Maj + Entrée** (ou Maj + Espace) sur le bouton fait de même, et l'infobulle le
-    dit (« Étape d'avant — appui long ou Maj : le Début »). Remplace les étapes numérotées du bandeau (« Début », « 2 »,
-    « 3 », « Fin ») et « ‹ Étape 2/5 › » (choix par défaut 14) ; le ◆ de chaque étape reste sur la barre de plage de la
-    frise. La forme exacte (le nom au milieu) est à confirmer par l'utilisateur. « Il doit s'adapter pour être
-    Précédent ou Suivant quand on est sur une étape intermédiaire et qu'on n'atteint pas la keyframe du début ou de la
-    fin pour naviguer entre les keyframes, et cliquer plus de 2 secondes le bouton amène aux extrémités directement. »
+36. **Les boutons du bandeau s'adaptent** : avec plus de deux étapes, le bandeau montre **deux boutons**, ceux d'avant,
+    qui changent selon les étapes qui restent jusqu'au bout. Celui de gauche dit « **◆ Début** » quand l'étape d'avant
+    est le Début (ou qu'on y est : enfoncé), sinon « **‹ Précédent** » et amène à l'étape d'avant ; celui de droite
+    « **Fin ◆** » ou « **Suivant ›** » de même ; sur une image entre deux étapes, rien d'enfoncé. Avec deux étapes,
+    rien ne change (« ◆ Début | Fin ◆ »). **Un appui de plus de 2 secondes** sur « Précédent » ou « Suivant » amène
+    directement au bout (le Début ou la Fin) ; au clavier, **Maj + Entrée** (ou Maj + Espace) sur le bouton fait de
+    même, et l'infobulle le dit (« Étape d'avant — appui long ou Maj : le Début »). Remplace les étapes numérotées du
+    bandeau (« Début », « 2 », « 3 », « Fin ») et « ‹ Étape 2/5 › » (choix par défaut 14) ; le ◆ de chaque étape reste
+    sur la barre de plage de la frise. « Il doit s'adapter pour être Précédent ou Suivant quand on est sur une étape
+    intermédiaire et qu'on n'atteint pas la keyframe du début ou de la fin pour naviguer entre les keyframes, et cliquer
+    plus de 2 secondes le bouton amène aux extrémités directement. » Le nom de l'étape entre les deux boutons (« 2 »,
+    « Étape 2/5 ») a été proposé ; l'utilisateur (2026-12-10) : « il faut vérifier si on met l'étape entre
+    Début/Précédent et Fin/Suivant ça reste lisible, clair et ça tient dans la largeur, car je pense que juste les deux
+    boutons existants mais changeant entre les options en fonction du nombre d'étapes restantes jusqu'à la limite, et
+    avec l'appui long on va directement à l'extrême » : **les deux boutons seuls** par défaut ; le nom au milieu reste
+    une variante, montrée en captures (étroit et large, clair et sombre, 2, 3 et 5 étapes), à garder seulement si
+    l'utilisateur la choisit après les avoir vues.
 37. **Un amorti pour toute l'évolution** (question 4, remplace l'amorti par passage) : « la vitesse de réalisation de
     l'évolution reste basée sur la courbe sélectionnée et est partagée sur l'animation et non sur le passage entre deux
     keyframes car on souhaite faire simple pour commencer et avec deux calques on peut segmenter cela si on en a
@@ -250,7 +256,7 @@ l'utilisateur) ; les points marqués « (question n) » ont été confirmés par
     l'image courante ; il garde désormais **toute son évolution**, cuite image par image (le choix par défaut 7 : un
     calque animé cuit), sans la rendre modifiable comme une évolution (le résultat est un calque animé, plus un calque
     qui évolue). « Mixer dans l'animation » d'un calque qui évolue le mixe sur toutes les images de son évolution
-    (sa plage), quelle que soit la portée, son libellé disant lesquelles (à confirmer par l'utilisateur). « Il faudra bien […] faire la différence entre mixer dans l'animation et mixer deux calques dans le
+    (sa plage), quelle que soit la portée, son libellé disant lesquelles (validé par l'utilisateur le 2026-12-10). « Il faudra bien […] faire la différence entre mixer dans l'animation et mixer deux calques dans le
     doc car aujourd'hui dû à un bug […] seule l'image actuelle est ajoutée […] et non l'évolution propre complète. »
 
 ## Choix par défaut (validés le 2026-12-06, tests du tour 4)

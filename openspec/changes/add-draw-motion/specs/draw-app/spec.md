@@ -83,7 +83,7 @@ telle. Le mot « clé » n'est jamais employé pour une étape.
 ### Requirement: Évolution : le bandeau et les étapes
 Quand le calque choisi évolue, un **bandeau** de verre au-dessus de la planche SHALL montrer « ◆ Début | Fin ◆ · Douce ▾
 · ✕ » : Début et Fin amènent la tête de lecture sur l'étape et sont enfoncés quand on y est. Avec plus de deux
-étapes, le bandeau MUST montrer deux boutons de part et d'autre du nom de l'étape où l'on est (« 2 », « Étape 2/5 ») :
+étapes, le bandeau MUST montrer deux boutons, sans nom d'étape entre eux :
 celui de gauche dit « ◆ Début » quand l'étape d'avant est le Début, sinon « ‹ Précédent » et amène à l'étape d'avant ;
 celui de droite « Fin ◆ » ou « Suivant › » de même ; un **appui de plus de 2 secondes** sur « Précédent » ou
 « Suivant » (au clavier : **Maj + Entrée** ou Maj + Espace sur le bouton) MUST amener directement au Début ou à la Fin,
@@ -108,8 +108,8 @@ des valeurs permises (une opacité reste entre 0 et 100 %, une taille positive).
 
 #### Scenario: Précédent et Suivant
 - **WHEN** l'évolution du ballon a quatre étapes (images 1, 6, 12, 20) et Léa est sur l'image 6
-- **THEN** le bandeau dit « ◆ Début », « 2 », « Suivant › » ; « Suivant › » amène à l'image 12, où le bandeau dit
-  « ‹ Précédent », « 3 », « Fin ◆ »
+- **THEN** le bandeau dit « ◆ Début », « Suivant › » ; « Suivant › » amène à l'image 12, où le bandeau dit
+  « ‹ Précédent », « Fin ◆ »
 
 #### Scenario: Un appui long
 - **WHEN** Léa, sur l'image 6, garde « Suivant › » enfoncé plus de 2 secondes (ou y appuie sur Maj + Entrée)
@@ -810,8 +810,7 @@ portée (exigence « Frise : portée des actions »).
 « **Mixer dans l'animation** » (un calque et le calque animé ; à ne pas confondre avec « Mixer », Ctrl+E, qui fait un
 seul calque des calques choisis : leurs libellés, leurs infobulles et l'Aide le disent) MUST dessiner le calque dans
 les images de la portée, à sa place, sous ou sur le calque animé selon l'ordre des calques ; un calque qui **évolue**
-y est mixé sur **toutes les images de son évolution** (sa plage), quelle que soit la portée (à confirmer par
-l'utilisateur), son libellé disant lesquelles (« Mixer dans l'animation (images 3 → 8) », « (toutes les images) » ;
+y est mixé sur **toutes les images de son évolution** (sa plage), quelle que soit la portée, son libellé disant lesquelles (« Mixer dans l'animation (images 3 → 8) », « (toutes les images) » ;
 avec un calque qui n'évolue pas, choisi aussi : « (image 5 ; évolutions entières) »), sans « Aussi sur » ensuite ;
 son infobulle dit ce qu'il fait (« Dessine le calque dans le calque animé, sur ces images, puis le retire de la liste » ;
 un calque qui évolue : « …, son état sur chaque image de son évolution, … ») ; puis le calque est retiré de la liste
