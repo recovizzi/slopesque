@@ -1,31 +1,26 @@
 // « Faire évoluer » (spec « Évolution : faire évoluer un calque »): in the « ⋯ » of a layer (`EvolveItem`, after
-// « Animer ce calque ») and, when the strip is there, in Sélection's options bar (`EvolveButton`); one layer at a
-// time — greyed with its reason when several are chosen, the layer locked or already evolving. Only with a profile
-// whose animation has evolutions; a still project becomes animated by it (motion/start.ts).
-import type { DrawDocument, EditorProfile, Id } from '@slopesque/draw';
+// « Animer ce calque ») and, when the strip is there, in Sélection's options bar (`EvolveButton`); on the chosen layers,
+// one or several (a group: the same evolution for all) — greyed with its reason when one of them is locked or already
+// evolving, named when there are several. Only with a profile whose animation has evolutions; a still project becomes
+// animated by it (motion/start.ts).
+import { evolveBlock, type DrawDocument, type EditorProfile, type Id } from '@slopesque/draw';
 import { IconButton, MenuItem } from '../../../../design';
 import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { evolve } from './start';
 
-/** Whether « Faire évoluer » is offered for these layers (null: not by this profile), and why it can't be done. */
+/** Whether « Faire évoluer » is offered for these layers (null: not by this profile), and why it can't be done: for
+ *  several, the first that could not evolve alone, named (« Calque verrouillé : Ballon », « Évolue déjà : Ballon »). */
 export function evolveEntry(
   view: DrawDocument,
   ids: readonly Id[],
   profile: EditorProfile,
 ): { reason: string | null } | null {
   if (!profile.animation?.evolution || !ids.length) return null;
-  const one = ids.length === 1 ? view.layers.find(l => l.id === ids[0]) : undefined;
-  const reason =
-    ids.length > 1
-      ? 'Un calque à la fois'
-      : !one
-        ? 'Aucun calque'
-        : one.locked
-          ? 'Calque verrouillé'
-          : one.motion
-            ? 'Évolue déjà'
-            : null;
-  return { reason };
+  if (ids.some(id => !view.layers.some(l => l.id === id))) return { reason: 'Aucun calque' };
+  const block = evolveBlock(view, ids);
+  if (!block) return { reason: null };
+  const why = block.why === 'locked' ? 'Calque verrouillé' : 'Évolue déjà';
+  return { reason: ids.length > 1 ? `${why} : ${block.name}` : why };
 }
 
 export function EvolveItem({ ids, onDone }: { ids: readonly Id[]; onDone: () => void }) {
@@ -41,7 +36,7 @@ export function EvolveItem({ ids, onDone }: { ids: readonly Id[]; onDone: () => 
       tip={entry.reason ?? undefined}
       onClick={() => {
         onDone();
-        evolve(store, ids[0]);
+        evolve(store, ids);
       }}
     >
       Faire évoluer
@@ -49,22 +44,25 @@ export function EvolveItem({ ids, onDone }: { ids: readonly Id[]; onDone: () => 
   );
 }
 
-/** Sélection's options bar: « Faire évoluer » the chosen layer, when the strip is there and it does not evolve yet. */
-export function EvolveButton({ id }: { id: Id }) {
+/** Sélection's options bar: « Faire évoluer » the chosen layers, when the strip is there and one of them at least does
+ *  not evolve yet. */
+export function EvolveButton({ ids }: { ids: readonly Id[] }) {
   const store = useEditorStore();
   const doc = useFrameDoc();
   const profile = useEditor(s => s.profile);
-  const entry = doc.timeline ? evolveEntry(doc, [id], profile) : null;
-  const layer = doc.layers.find(l => l.id === id);
-  if (!entry || !layer || layer.motion) return null;
+  const entry = doc.timeline ? evolveEntry(doc, ids, profile) : null;
+  const chosen = doc.layers.filter(l => ids.includes(l.id));
+  if (!entry || !chosen.length || chosen.every(l => l.motion)) return null;
   return (
     <IconButton
       size="sm"
       icon="keyframe"
-      label={entry.reason ? `Faire évoluer : ${entry.reason.toLowerCase()}` : 'Faire évoluer'}
+      label={
+        entry.reason ? `Faire évoluer : ${entry.reason[0].toLowerCase()}${entry.reason.slice(1)}` : 'Faire évoluer'
+      }
       tip
       disabled={!!entry.reason}
-      onClick={() => evolve(store, id)}
+      onClick={() => evolve(store, ids)}
     />
   );
 }

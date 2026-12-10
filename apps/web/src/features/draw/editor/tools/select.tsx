@@ -28,7 +28,7 @@ function SelectOptions() {
           onClick={() => store.getState().apply(setLockRatio(doc, one.id, !one.t.lockRatio))}
         />
       )}
-      {one && <EvolveButton id={one.id} />}
+      <EvolveButton ids={chosen.map(l => l.id)} />
     </>
   );
 }

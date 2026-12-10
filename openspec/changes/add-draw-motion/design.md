@@ -296,19 +296,25 @@ Machine à écrire, Fondu, **Brouillage**.
 #### 6.1 Créer, régler, arrêter
 
 - `startMotion(view, id, from, to, ease, profile)` : refusé sans `animation.evolution` au profil, sur un calque
-  verrouillé, si `from` n'est pas avant `to` ; deux étapes à l'état actuel (`ease` : le dernier choisi, Douce sinon ;
-  horaire, 0 tour ; texte Automatique). **Le Début** : l'image courante, ou la première de la sélection de la frise ;
-  **la Fin** : la dernière de la sélection, sinon de la plage du calque (toute la frise sans plage) ; l'éditeur saute à
-  la Fin. Sans sélection de plusieurs images, quand l'image courante laisserait moins de 3 images jusqu'à la Fin (au
-  bout de la frise, juste après une autre évolution), les images existantes sont réutilisées : toute la plage du calque
-  si elle en compte 3 ou plus, sinon toute la frise (`motionBounds`, décision 28). Un projet fixe devient animé d'abord,
-  **sans calque animé** : 1 s, 10 images de 100 ms (Début la première, Fin la dernière ;
-  `makeAnimated(…, { layer: false })`).
-- `addMotionFrames(view, after, count, ms, profile)` : « Ajouter des images », proposé quand l'évolution couvrirait
-  encore **moins de 3 images** (une sélection de 2 images, une frise trop courte) : 1 s à 10 (défaut), 15 ou 25 images
-  par seconde (`ms` 100, 70, 40), insérées après le Début (les cellules des calques animés liées à celle du Début), la
-  Fin sur la dernière ; refusé au-delà des limites de la frise (la fenêtre dit combien tiennent) ; « Garder ces images »
-  passe outre.
+  verrouillé ou qui évolue déjà, si `from` n'est pas avant `to` ; deux étapes à l'état actuel (`ease` : le dernier
+  choisi, Douce sinon ; horaire, 0 tour ; texte Automatique) ; la plage du calque couvre Début → Fin.
+  `startMotions(view, ids, from, to, …)` : la même évolution pour chaque calque d'un groupe, un seul résultat (rien si
+  l'un ne peut pas ; `evolveBlock` nomme le premier qui bloque : verrouillé ou en évolution — décision 29).
+- `ops/evolve.ts` (décision 28) : **sur une sélection de plusieurs images** de la frise, le Début est la première, la
+  Fin la dernière (`startMotions`, sans fenêtre). **Sinon**, la fenêtre « Faire évoluer » demande chaque fois la durée :
+  `evolveStart(view, current, profile)` — le Début sur l'image courante (un projet fixe : la première, à la durée
+  initiale du profil), les images qui le suivent, la durée de son image —, `evolveRoom` — au plus
+  `1 + après + framesThatFit` images, le Début compté (un projet fixe : ce qu'une animation tient) —, puis `evolveFor(view, ids,
+  current, count, ease, profile)` : les images après le Début réutilisées, celles qui dépassent la fin de la frise
+  ajoutées à la fin (`appendFrames`, de la durée de l'image du Début, les cellules des calques animés tenant leur
+  dernière, comme `chainMotion`), un projet fixe animé de `count` images
+  (`makeAnimated(…, { frames: count, layer: false })`), puis `startMotions` du Début à l'image `Début + count − 1`. La fenêtre s'ouvre sur la dernière durée demandée
+  (`lastLength` du store ; 1 s la première fois), au taux de l'image du Début ; l'éditeur saute à la Fin, les calques
+  choisis.
+- `addMotionFrames(view, after, count, ms, profile)` : « Ajouter des images », proposé quand une sélection de la frise
+  couvre **moins de 3 images** : 1 s à 10 (défaut), 15 ou 25 images par seconde (`ms` 100, 70, 40), insérées après le
+  Début (les cellules des calques animés liées à celle du Début), la Fin sur la dernière ; refusé au-delà des limites de
+  la frise (la fenêtre dit combien tiennent) ; « Garder ces images » passe outre.
 - `setPassage(view, id, k, { ease?, spin?, turns?, mode? })` : les options d'un passage (le bandeau, le menu d'un ◆).
 - `moveStep(view, id, k, frame)` : glisser un ◆ ; l'état suit ; borné strictement entre les étapes voisines.
 - `stopMotion(view, id, index)` : « Supprimer l'évolution (garder l'état de cette image) » : le calque prend
@@ -491,8 +497,8 @@ lastEase: Ease;                                // the next evolution's ease
   (« Une fois »), « coupée », « 3 images sautées ». **Son menu** : Ouvrir la composition, « En boucle » / « Une fois
   (puis la dernière image) », Figer en images, Faire évoluer, puis les entrées de tout calque (Mixer, Dupliquer,
   Monter, Descendre, Renommer, Supprimer). En tête du menu d'un autre calque : « **Animer ce calque** » (plusieurs
-  choisis : « Animer ensemble »), grisé avec sa raison au dernier niveau ; puis « **Faire évoluer** » (un calque à la
-  fois).
+  choisis : « Animer ensemble »), grisé avec sa raison au dernier niveau ; puis « **Faire évoluer** » (un calque ou un
+  groupe : décision 29).
 - **L'évolution** (`editor/motion/`) : quand le calque choisi évolue, un **bandeau** de verre au-dessus de la planche,
   « ◆ Début | Fin ◆ · Douce ▾ · ✕ » (plus d'étapes : « Début », « 2 », « 3 »…, « Fin » ; au-delà de quatre,
   « ‹ Étape 2/5 › ») : Début et Fin amènent la tête de lecture sur l'étape et sont enfoncés quand on y est ; « ▾ »

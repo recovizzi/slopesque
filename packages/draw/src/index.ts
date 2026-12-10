@@ -260,7 +260,6 @@ export {
   framesThatFit,
   MOTION_FPS,
   MOTION_MIN_FRAMES,
-  motionBounds,
   motionCoverage,
   moveStep,
   type PassagePatch,
@@ -268,6 +267,7 @@ export {
   startMotion,
   stopMotion,
 } from './ops/motion.js';
+export { evolveBlock, evolveFor, evolveRoom, type EvolveStart, evolveStart, startMotions } from './ops/evolve.js';
 export { frameRate, framesIn, lengthFrames, type LengthUnit, switchLength } from './ops/length.js';
 export {
   type Admission,

@@ -8,13 +8,12 @@
 import { MAX_KEYS } from '../schema/motion.js';
 import { stepIndices } from '../anim/motion.js';
 import { withMotion } from '../anim/pose.js';
-import { reshape } from '../anim/reshape.js';
-import { coverSpan, framesOf, timelineRefusal } from '../anim/timeline.js';
-import { newId } from '../ids.js';
+import { coverSpan, framesOf } from '../anim/timeline.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Ease, Id } from '../types.js';
 import { layerById, updateLayer } from '../layer-update.js';
 import { NO_ANIMATION, type OpResult, type Refusal } from '../op-result.js';
+import { appendFrames } from './evolve.js';
 import { framesThatFit } from './motion.js';
 
 /** What « Enchaîner » on the layer would start from: its « Fin »'s frame index, the frames after it, the delay of
@@ -66,18 +65,9 @@ export function chainMotion(
   if (!start || !(n > 0) || layerById(view, id)?.locked) return none;
   const refusal = chainRefusal(view, id);
   if (refusal) return { ok: false, refusal };
-  let doc = view;
-  const missing = n - start.after;
-  if (missing > 0) {
-    const frames = framesOf(view);
-    const last = frames[frames.length - 1].id;
-    const added = Array.from({ length: missing }, () => ({ id: newId(), ms: start.ms }));
-    const all = [...frames, ...added];
-    const over = timelineRefusal(all, profile.animation);
-    if (over) return { ok: false, refusal: over };
-    const fresh = new Set(added.map(f => f.id));
-    doc = reshape(view, all, (l, f) => (fresh.has(f) ? l.cells[last] : undefined));
-  }
+  const added = appendFrames(view, n - start.after, start.ms, profile);
+  if (!added.ok) return added;
+  const doc = added.doc;
   const target = framesOf(doc)[start.end + n].id;
   const next = updateLayer(doc, id, l => {
     const keys = l.motion!.keys;

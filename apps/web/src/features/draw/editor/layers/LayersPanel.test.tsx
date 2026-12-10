@@ -133,13 +133,13 @@ describe('the « ⋯ »', () => {
     expect(within(menu).getByRole('menuitem', { name: /Mixer/ }).getAttribute('aria-disabled')).toBe('true');
   });
 
-  test('two chosen: the same sections, « Animer ensemble », « Faire évoluer » greyed', () => {
+  test('two chosen: the same sections, « Animer ensemble », « Faire évoluer » for both', () => {
     const { store } = mount();
     act(() => store.getState().select(ids(store).slice(1)));
     fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Actions du calque' }));
     expect(sections().map(([title]) => title)).toEqual(['Édition', 'Animation', 'Calque']);
     expect(sections()[1][1]).toEqual(['Animer ensemble', 'Faire évoluer']);
-    expect(screen.getByRole('menuitem', { name: 'Faire évoluer' }).getAttribute('aria-disabled')).toBe('true');
+    expect(screen.getByRole('menuitem', { name: 'Faire évoluer' }).getAttribute('aria-disabled')).not.toBe('true');
   });
 
   test('two chosen: « Mixer en un vecteur » mixes them, in one step', async () => {

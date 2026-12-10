@@ -1,25 +1,22 @@
 // The operations of an evolution (openspec add-draw-motion, design.md § 6.1, spec « Évolution »), on a level seen as a
-// document (levels/lens.ts): « Faire évoluer » (two steps, the « Début » and the « Fin », at the layer's state; a still
-// project becomes animated first, 1 s of 10 frames, without an animated layer), « Ajouter des images » (frames
-// inserted after the « Début » when the evolution would cover fewer than 3), a passage's options (ease, direction,
+// document (levels/lens.ts): « Faire évoluer » (two steps, the « Début » and the « Fin », at the layer's state; a length
+// from the current frame, several layers, a still project: ops/evolve.ts), « Ajouter des images » (frames inserted
+// after the « Début » when the strip's selection covers fewer than 3), a passage's options (ease, direction,
 // turns, a text's mode), a step dragged along the strip (its state with it, strictly between its neighbours), and
 // « Supprimer l'évolution » (the layer keeps the state of a frame). A step's own edits go through the frame view
 // (anim/frame-edit.ts). A locked layer does not change.
 import { MAX_TURNS } from '../schema/motion.js';
-import { makeAnimated } from '../anim/still.js';
 import { reshape } from '../anim/reshape.js';
 import { stillAt, stepIndices, type MotionOptions } from '../anim/motion.js';
 import { poseOf, withMotion } from '../anim/pose.js';
-import { coverSpan, frameIndex, framesOf, spanIndices, timelineRefusal, totalOf } from '../anim/timeline.js';
+import { coverSpan, frameIndex, framesOf, timelineRefusal, totalOf } from '../anim/timeline.js';
 import { newId } from '../ids.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Ease, Id, Layer, Motion, MotionKey, Spin, TextMode } from '../types.js';
 import { layerById, updateLayer } from '../layer-update.js';
 import { NO_ANIMATION, type OpResult } from '../op-result.js';
 
-/** The frames a still project gets for an evolution: 1 s of 10 frames (of the profile's initial delay). */
-const MOTION_FRAMES = 10;
-/** An evolution covering fewer frames than this offers « Ajouter des images ». */
+/** An evolution on the strip's selection covering fewer frames than this offers « Ajouter des images ». */
 export const MOTION_MIN_FRAMES = 3;
 /** « Ajouter des images »: 1 s, at 10 (the default), 15 or 25 frames per second: frames of 100, 70 or 40 ms. */
 export const MOTION_FPS = [
@@ -27,32 +24,6 @@ export const MOTION_FPS = [
   { fps: 15, ms: 70 },
   { fps: 25, ms: 40 },
 ] as const;
-
-/** Where « Faire évoluer » puts the steps (design.md § 6.1): the « Début » on the current frame, or the first of the
- *  strip's selection (of more than one frame); the « Fin » on the selection's last, else the last of the layer's span
- *  (the whole timeline without one). Without a selection, when the current frame leaves fewer than 3 frames up to the
- *  « Fin » (at the end of the timeline, where the editor stands after another evolution), the evolution reuses the
- *  existing frames: the layer's whole span when it has 3 frames or more, else the whole timeline. null: still, or no
- *  frame after the « Début » and too few frames to reuse (the editor offers more frames). */
-export function motionBounds(
-  view: DrawDocument,
-  id: Id,
-  current: Id,
-  selection: readonly Id[],
-): { from: Id; to: Id } | null {
-  const frames = framesOf(view);
-  const l = layerById(view, id);
-  if (!frames.length || !l) return null;
-  const sel = frames.filter(f => selection.includes(f.id));
-  if (sel.length > 1) return { from: sel[0].id, to: sel[sel.length - 1].id };
-  const span = spanIndices(view, l);
-  const whole = { from: 0, to: frames.length - 1 };
-  const own = span === 'all' || span === 'none' ? whole : span;
-  const covers = (r: { from: number; to: number }) => r.from >= 0 && r.to - r.from + 1 >= MOTION_MIN_FRAMES;
-  const here = { from: frameIndex(view, current), to: own.to };
-  const r = [here, own, whole].find(covers) ?? here;
-  return r.from >= 0 && r.to > r.from ? { from: frames[r.from].id, to: frames[r.to].id } : null;
-}
 
 /** How many frames the evolution from `from` to `to` covers (both included; 0: unknown frames). */
 export function motionCoverage(view: DrawDocument, from: Id, to: Id): number {
@@ -63,37 +34,26 @@ export function motionCoverage(view: DrawDocument, from: Id, to: Id): number {
 
 /** « Faire évoluer »: the layer gets two steps at its current state — the « Début » on `from`, the « Fin » (a copy) on
  *  `to` —, the passage eased by `ease` (the last one chosen; Douce otherwise), clockwise, no turn, a text in
- *  « Automatique »; the layer's span covers Début → Fin (visible all its evolution). A still project becomes animated first (1 s of 10 frames, no animated layer: the « Début » on the
- *  first, the « Fin » on the last; `from` and `to` are not read). Refused without evolutions in the profile, and as
- *  `makeAnimated` refuses; a locked or already evolving layer, or `from` not before `to`: nothing changes. `end`: the
- *  « Fin »'s frame, where the editor goes (null: nothing done). */
+ *  « Automatique »; the layer's span covers Début → Fin (visible all its evolution). Refused without evolutions in the
+ *  profile; a locked or already evolving layer, or `from` not before `to`: nothing changes. `end`: the « Fin »'s frame,
+ *  where the editor goes (null: nothing done). Several layers, a length, a still project: ops/evolve.ts. */
 export function startMotion(
   view: DrawDocument,
   id: Id,
-  from: Id | null,
-  to: Id | null,
+  from: Id,
+  to: Id,
   ease: Ease,
   profile: EditorProfile,
 ): OpResult<{ end: Id | null }> {
   if (!profile.animation?.evolution) return { ok: false, refusal: NO_ANIMATION };
   const l = layerById(view, id);
   const none = { ok: true, doc: view, end: null } as const;
-  if (!l || l.locked || l.motion) return none;
-  let doc = view;
-  let [a, b] = [from, to];
-  if (!doc.timeline) {
-    const r = makeAnimated(doc, profile, { frames: MOTION_FRAMES, layer: false });
-    if (!r.ok) return r;
-    doc = r.doc;
-    const frames = framesOf(doc);
-    [a, b] = [frames[0].id, frames[frames.length - 1].id];
-  }
-  if (a === null || b === null || !(frameIndex(doc, a) >= 0 && frameIndex(doc, a) < frameIndex(doc, b))) return none;
+  const [i, j] = [frameIndex(view, from), frameIndex(view, to)];
+  if (!l || l.locked || l.motion || !(i >= 0 && i < j)) return none;
   const pose = poseOf(l);
   const key = (frame: Id): MotionKey => ({ frame, pose, ease, spin: 'cw', turns: 0 });
-  const [i, j] = [frameIndex(doc, a), frameIndex(doc, b)];
-  const next = updateLayer(doc, id, x => coverSpan(doc, withMotion(x, { keys: [key(a), key(b)] }), i, j));
-  return { ok: true, doc: next, end: b };
+  const next = updateLayer(view, id, x => coverSpan(view, withMotion(x, { keys: [key(from), key(to)] }), i, j));
+  return { ok: true, doc: next, end: to };
 }
 
 /** How many frames of `ms` the level's timeline can still take (« la fenêtre dit combien tiennent »). */

@@ -1,7 +1,8 @@
 // The evolution's actions on the store (spec « Évolution : faire évoluer un calque », « le bandeau et les étapes »):
-// « Faire évoluer » on the strip's selection (the editor on the « Fin », the layer chosen), a still project animated
-// first, fewer than 3 frames asking « Ajouter des images » (added frames, or kept), the ease remembered, a step dragged
-// as one step, the evolution stopped keeping the current frame's state.
+// « Faire évoluer » on the strip's selection (the editor on the « Fin », the layer chosen), otherwise the window « Faire
+// évoluer » every time (a still project animated, the frames after the « Début » reused, the missing ones added at the
+// end), a selection of fewer than 3 frames asking « Ajouter des images » (added frames, or kept), the ease remembered,
+// a step dragged as one step, the evolution stopped keeping the current frame's state.
 import { framesOf, FULL_PROFILE, makeShape, translateLayers, type DrawDocument } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
 import { animatedDoc } from '../test/anim';
@@ -9,7 +10,16 @@ import { layerOf, plus, storeOf } from '../test/docs';
 import { evolving, smallRects } from '../test/levels';
 import { frameDoc, frameIndexOf, levelDoc, rootDoc } from '../store/levels';
 import type { EditorStore } from '../store/state';
-import { answerEvolve, dragStep, evolve, framesToAdd, goToStep, setPassageOf, stopEvolution } from './start';
+import {
+  answerEvolve,
+  answerEvolveLength,
+  dragStep,
+  evolve,
+  framesToAdd,
+  goToStep,
+  setPassageOf,
+  stopEvolution,
+} from './start';
 
 const frameIds = (doc: DrawDocument) => framesOf(doc).map(f => f.id);
 
@@ -29,7 +39,7 @@ describe('« Faire évoluer »', () => {
   test('on the strip’s selection 1 → 20: Début on the first, Fin on the last, the editor on the Fin', () => {
     const { store, id, frames } = withBallon(24);
     on(store, frames[0], frames[19]);
-    expect(evolve(store, id)).toBe(true);
+    expect(evolve(store, [id])).toBe(true);
     const s = store.getState();
     expect(layerOf(rootDoc(s), id).motion!.keys.map(k => k.frame)).toEqual([frames[0], frames[19]]);
     expect(s.frame).toBe(frames[19]);
@@ -37,59 +47,69 @@ describe('« Faire évoluer »', () => {
     expect(s.history.past.length).toBe(1);
   });
 
-  test('a still project becomes animated: 10 frames, the Début on the first, the Fin on the last', () => {
+  test('without a strip’s selection, the window « Faire évoluer » asks every time; nothing done before its answer', () => {
+    const { store, id, frames } = withBallon(10);
+    on(store, frames[3]);
+    expect(evolve(store, [id])).toBe(false);
+    expect(store.getState().ask).toEqual({ kind: 'evolveLength', layers: [id], from: frames[3] });
+    expect(answerEvolveLength(store, null)).toBe(false);
+    expect(store.getState().ask).toBeNull();
+    expect(store.getState().history.past).toHaveLength(0);
+    expect(store.getState().lastLength).toBeNull();
+  });
+
+  test('a still project: the length asked makes it animated, the Début on the first, the Fin on the last', () => {
     const still = smallRects(1);
     const store = storeOf(still);
     const id = still.layers[0].id;
-    expect(evolve(store, id)).toBe(true);
+    evolve(store, [id]);
+    expect(store.getState().ask).toEqual({ kind: 'evolveLength', layers: [id], from: null });
+    expect(answerEvolveLength(store, { count: 10, length: { value: 1, unit: 's' } })).toBe(true);
     const view = levelDoc(store.getState());
     expect(framesOf(view)).toHaveLength(10);
     expect(view.layers.some(l => l.kind === 'frames')).toBe(false);
     const keys = layerOf(view, id).motion!.keys;
     expect(keys.map(k => k.frame)).toEqual([framesOf(view)[0].id, framesOf(view)[9].id]);
     expect(frameIndexOf(store.getState())).toBe(9);
+    expect(store.getState().lastLength).toEqual({ value: 1, unit: 's' });
   });
 
-  test('three layers of a still project in turn: 10 frames once, then the others reuse them, nothing asked', () => {
+  test('three layers in turn, a length each: the frames after the Début reused, added only past the end', () => {
     const still = smallRects(3);
     const store = storeOf(still);
-    for (const l of still.layers) {
-      expect(evolve(store, l.id)).toBe(true);
-      expect(store.getState().ask).toBeNull();
-    }
+    const [a, b, c] = still.layers.map(l => l.id);
+    const each = (id: string, count: number) => {
+      expect(evolve(store, [id])).toBe(false);
+      expect(store.getState().ask?.kind).toBe('evolveLength');
+      expect(answerEvolveLength(store, { count, length: { value: count, unit: 'frames' } })).toBe(true);
+      return frameIds(levelDoc(store.getState()));
+    };
+    expect(each(a, 10)).toHaveLength(10);
+    expect(each(b, 5)).toHaveLength(14); // from the Fin, frame 10: 4 frames more
+    on(store, frameIds(levelDoc(store.getState()))[0]);
+    const all = each(c, 5); // from frame 1: none
+    expect(all).toHaveLength(14);
     const view = levelDoc(store.getState());
-    const all = frameIds(view);
-    expect(all).toHaveLength(10);
-    for (const l of view.layers) expect(l.motion!.keys.map(k => k.frame)).toEqual([all[0], all[9]]);
-    expect(frameIndexOf(store.getState())).toBe(9);
+    expect([a, b, c].map(id => layerOf(view, id).motion!.keys.map(k => all.indexOf(k.frame)))).toEqual([
+      [0, 9],
+      [9, 13],
+      [0, 4],
+    ]);
     expect(store.getState().history.past).toHaveLength(3);
-  });
-
-  test('on the last frame or the one before, without a selection: the whole timeline; from frame 8, 8 → 10', () => {
-    const { store, id, frames } = withBallon(10);
-    on(store, frames[8]);
-    expect(evolve(store, id)).toBe(true);
-    expect(layerOf(levelDoc(store.getState()), id).motion!.keys.map(k => k.frame)).toEqual([frames[0], frames[9]]);
-    const other = withBallon(10);
-    on(other.store, other.frames[7]);
-    expect(evolve(other.store, other.id)).toBe(true);
-    const keys = layerOf(levelDoc(other.store.getState()), other.id).motion!.keys.map(k => k.frame);
-    expect(keys).toEqual([other.frames[7], other.frames[9]]);
-    expect(frameIds(levelDoc(other.store.getState()))).toHaveLength(10);
   });
 
   test('fewer than 3 frames covered: « Ajouter des images » asked, nothing changed yet', () => {
     const { store, id, frames } = withBallon(2);
     on(store, frames[0], frames[1]);
-    expect(evolve(store, id)).toBe(false);
-    expect(store.getState().ask).toEqual({ kind: 'evolve', layer: id, from: frames[0], to: frames[1], covers: 2 });
+    expect(evolve(store, [id])).toBe(false);
+    expect(store.getState().ask).toEqual({ kind: 'evolve', layers: [id], from: frames[0], to: frames[1], covers: 2 });
     expect(store.getState().history.past).toHaveLength(0);
   });
 
   test('« Ajouter » 1 s at 10 per second: 9 frames after the Début, the Fin on the last, one step', () => {
     const { store, id, frames } = withBallon(2);
     on(store, frames[0], frames[1]);
-    evolve(store, id);
+    evolve(store, [id]);
     const view = levelDoc(store.getState());
     expect(framesToAdd(view, 10, 100, FULL_PROFILE)).toEqual({ wanted: 9, fit: 9 }); // 10 frames covered
     expect(framesToAdd(view, 2, 100, FULL_PROFILE)).toEqual({ wanted: 1, fit: 1 });
@@ -107,7 +127,7 @@ describe('« Faire évoluer »', () => {
   test('« Garder ces images »: the evolution on the two frames asked', () => {
     const { store, id, frames } = withBallon(2);
     on(store, frames[0], frames[1]);
-    evolve(store, id);
+    evolve(store, [id]);
     expect(answerEvolve(store, null)).toBe(true);
     expect(layerOf(levelDoc(store.getState()), id).motion!.keys.map(k => k.frame)).toEqual(frames);
   });

@@ -1,26 +1,27 @@
 // The evolution's actions on the store (openspec add-draw-motion, design.md § 6.1, § 11; spec « Évolution : faire
 // évoluer un calque », « le bandeau et les étapes »), each one step of the history built on the level's view: « Faire
-// évoluer » — the « Début » on the current frame (or the first of the strip's selection), the « Fin » on the
-// selection's last (else the layer's span's); without a selection, too near the end, the existing frames reused (the
-// layer's span, else the whole timeline: `motionBounds`); a still project animated first (1 s of 10 frames); fewer than
-// 3 frames covered: the window « Ajouter des images » asked first (the store's `ask` of kind `evolve`) —, then the
-// editor on the « Fin », the layer chosen; a passage's options (the ease remembered for the next evolution), a step
-// dragged, the evolution stopped keeping the current frame's state, the playhead to a step.
+// évoluer » on one layer or several — on the strip's selection of several frames, from its first to its last (fewer
+// than 3 frames: the window « Ajouter des images » asked first, the store's `ask` of kind `evolve`); otherwise the
+// window « Faire évoluer » asks its length every time (`evolveLength`), from the current frame, the frames after it
+// reused and the missing ones added at the end (a still project animated by it) —, then the editor on the « Fin », the
+// layers chosen; a passage's options (the ease remembered for the next evolution), a step dragged, the evolution
+// stopped keeping the current frame's state, the playhead to a step.
 import {
   addMotionFrames,
+  evolveFor,
   framesThatFit,
   frameIndex,
   framesOf,
-  motionBounds,
   motionCoverage,
   moveStep,
   setPassage,
-  startMotion,
+  startMotions,
   stopMotion,
   MOTION_MIN_FRAMES,
   type DrawDocument,
   type EditorProfile,
   type Id,
+  type LengthUnit,
   type OpResult,
   type PassagePatch,
 } from '@slopesque/draw';
@@ -33,28 +34,48 @@ import type { EditorStore } from '../store/state';
 /** Built on the level's view (its timeline, its layers as they are: never a frame's state). */
 const LEVEL = { on: 'level' } as const;
 
-/** The result applied, then the editor on the « Fin » (the frame and the strip's selection), the layer chosen. */
-function started(store: EditorStore, id: Id, r: OpResult<{ end: Id | null }>): boolean {
+/** The result applied, then the editor on the « Fin » (the frame and the strip's selection), the layers chosen. */
+function started(store: EditorStore, ids: readonly Id[], r: OpResult<{ end: Id | null }>): boolean {
   const s = store.getState();
-  if (!s.apply(r, { ...LEVEL, select: [id] }) || !r.ok || !r.end) return false;
+  if (!s.apply(r, { ...LEVEL, select: [...ids] }) || !r.ok || !r.end) return false;
   goToFrame(store, r.end);
   return true;
 }
 
-/** « Faire évoluer » on a layer of the open level (see the head comment); true when the evolution was made. */
-export function evolve(store: EditorStore, id: Id): boolean {
+/** « Faire évoluer » on layers of the open level (see the head comment); true when the evolution was made at once
+ *  (false: a window asks first, or nothing was done). */
+export function evolve(store: EditorStore, ids: readonly Id[]): boolean {
   const s = store.getState();
   const view = levelDoc(s);
-  if (!view.timeline) return started(store, id, startMotion(view, id, null, null, s.lastEase, s.profile));
-  const current = s.frame ?? framesOf(view)[0]?.id;
-  if (!current) return false;
-  const b = motionBounds(view, id, current, selectedFrames(view, s));
-  const covers = b ? motionCoverage(view, b.from, b.to) : 1;
-  if (!b || covers < MOTION_MIN_FRAMES) {
-    showAsk(store, { kind: 'evolve', layer: id, from: b?.from ?? current, to: b?.to ?? null, covers });
+  const layers = [...ids];
+  const sel = view.timeline ? selectedFrames(view, s) : [];
+  if (sel.length > 1) {
+    const [from, to] = [sel[0], sel[sel.length - 1]];
+    const covers = motionCoverage(view, from, to);
+    if (covers >= MOTION_MIN_FRAMES)
+      return started(store, ids, startMotions(view, ids, from, to, s.lastEase, s.profile));
+    showAsk(store, { kind: 'evolve', layers, from, to, covers });
     return false;
   }
-  return started(store, id, startMotion(view, id, b.from, b.to, s.lastEase, s.profile));
+  const from = view.timeline ? (s.frame ?? framesOf(view)[0]?.id ?? null) : null;
+  if (view.timeline && !from) return false;
+  showAsk(store, { kind: 'evolveLength', layers, from });
+  return false;
+}
+
+/** The answer of the window « Faire évoluer »: the evolution over `count` frames from its « Début », the length as
+ *  written remembered for the next window (null: cancelled); true when the evolution was made. */
+export function answerEvolveLength(
+  store: EditorStore,
+  answer: { count: number; length: { value: number; unit: LengthUnit } } | null,
+): boolean {
+  const s = store.getState();
+  const ask = s.ask?.kind === 'evolveLength' ? s.ask : null;
+  if (ask) s.set({ ask: null });
+  if (!ask || !answer) return false;
+  s.set({ lastLength: answer.length });
+  const r = evolveFor(levelDoc(s), ask.layers, ask.from, answer.count, s.lastEase, s.profile);
+  return started(store, ask.layers, r);
 }
 
 /** « Ajouter des images »'s frames: an evolution covering `covers` frames of `ms`, the « Début » counted (1 s at 10
@@ -65,19 +86,19 @@ export function framesToAdd(view: DrawDocument, covers: number, ms: number, prof
 }
 
 /** « Ajouter » of the window: the frames inserted after the « Début », the evolution from it to the last of them
- *  (one step); « Garder ces images »: the evolution as it was asked (when there is a frame after the « Début »). */
+ *  (one step); « Garder ces images »: the evolution on the frames of the selection. */
 export function answerEvolve(store: EditorStore, add: { count: number; ms: number } | null): boolean {
   const s = store.getState();
   const ask = s.ask?.kind === 'evolve' ? s.ask : null;
   if (ask) s.set({ ask: null });
   if (!ask) return false;
   const view = levelDoc(s);
-  const start = (doc: DrawDocument, to: Id) => startMotion(doc, ask.layer, ask.from, to, s.lastEase, s.profile);
-  if (!add) return !!ask.to && started(store, ask.layer, start(view, ask.to));
+  const start = (doc: DrawDocument, to: Id) => startMotions(doc, ask.layers, ask.from, to, s.lastEase, s.profile);
+  if (!add) return started(store, ask.layers, start(view, ask.to));
   const r = addMotionFrames(view, ask.from, add.count, add.ms, s.profile);
   if (!r.ok) return s.apply(r, LEVEL);
   const last = r.ids[r.ids.length - 1];
-  return !!last && started(store, ask.layer, start(r.doc, last));
+  return !!last && started(store, ask.layers, start(r.doc, last));
 }
 
 /** A passage's options (the banner's « ▾ », a ◆'s menu); a chosen ease becomes the next evolution's. */

@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 // « Faire évoluer » from a layer's « ⋯ » and Sélection's options bar (spec « Évolution : faire évoluer un calque »):
-// one layer at a time, greyed with its reason; the window « Ajouter des images » (« Trop peu d'images »: 1 s at 10 per
-// second, the evolution then covering 10 frames); the ◆ on the span bar (« Déplacer une étape »: a click goes there,
-// on the current one its options, a drag one step); « Mixer dans l'animation » of an evolving layer.
+// one layer or several (a group: the same evolution), greyed with its reason; the window « Faire évoluer » every time
+// without a strip's selection; on a selection of 2 frames, the window « Ajouter des images » (« Trop peu d'images »:
+// 1 s at 10 per second, the evolution then covering 10 frames); the ◆ on the span bar (« Déplacer une étape »: a click
+// goes there, on the current one its options, a drag one step); « Mixer dans l'animation » of an evolving layer.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { framesOf, FULL_PROFILE, setLocked, translateLayers, type EditorProfile } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
@@ -16,12 +17,19 @@ import { plus, storeOf, withRects } from '../test/docs';
 import { evolving } from '../test/levels';
 import { AddFramesWindow } from './AddFramesWindow';
 import { EvolveButton, EvolveItem, evolveEntry } from './EvolveItem';
+import { EvolveWindow } from './EvolveWindow';
 
 const NO_EVOLUTION: EditorProfile = { ...FULL_PROFILE, animation: { ...FULL_PROFILE.animation!, evolution: false } };
 const on = (store: EditorStore, a: string, b = a) => act(() => store.getState().set({ frame: b, frameKeys: { a, b } }));
 
-/** An animation of `n` frames, two rectangles; the store and the parts under test. */
-function mount(n: number, ids: (rects: string[]) => string[], profile = FULL_PROFILE) {
+/** An animation of `n` frames, two rectangles; the store and the parts under test (the options bar's button on
+ *  `button`'s layers, the first rectangle by default). */
+function mount(
+  n: number,
+  ids: (rects: string[]) => string[],
+  profile = FULL_PROFILE,
+  button = (r: string[]) => [r[0]],
+) {
   const doc = [0, 1].reduce(d => plus(d, withRects(1).layers[0]), animatedDoc(n));
   const rects = doc.layers.filter(l => l.kind === 'shape').map(l => l.id);
   const store = storeOf(doc, profile);
@@ -30,60 +38,104 @@ function mount(n: number, ids: (rects: string[]) => string[], profile = FULL_PRO
       <div role="menu" aria-label="Calque">
         <EvolveItem ids={ids(rects)} onDone={() => {}} />
       </div>
-      <EvolveButton id={rects[0]} />
+      <EvolveButton ids={button(rects)} />
+      <EvolveWindow />
       <AddFramesWindow />
     </EditorContext>,
   );
   return { store, rects, frames: framesOf(doc).map(f => f.id) };
 }
 
+const keyFrames = (store: EditorStore, id: string) =>
+  levelDoc(store.getState())
+    .layers.find(l => l.id === id)!
+    .motion!.keys.map(k => k.frame);
+/** The window « Faire évoluer » answered with `value` (its unit as it opened). */
+function answer(value?: string) {
+  const w = within(screen.getByRole('dialog', { name: 'Faire évoluer' }));
+  if (value !== undefined)
+    fireEvent.change(w.getByRole('textbox', { name: /^Durée de l’évolution/ }), { target: { value } });
+  fireEvent.click(w.getByRole('button', { name: 'Faire évoluer' }));
+}
+
 describe('« Faire évoluer »', () => {
-  test('one layer at a time; locked or already evolving: greyed with the reason; not without the profile', () => {
+  test('one layer or several; locked or already evolving: greyed with the reason, named for several; the profile', () => {
     const { doc, id } = evolving(4);
-    const other = doc.layers.find(l => l.id !== id)!.id;
-    expect(evolveEntry(doc, [id, other], FULL_PROFILE)?.reason).toBe('Un calque à la fois');
+    const other = doc.layers.find(l => l.id !== id)!;
+    const name = doc.layers.find(l => l.id === id)!.name;
+    expect(evolveEntry(doc, [other.id, id], FULL_PROFILE)?.reason).toBe(`Évolue déjà : ${name}`);
     expect(evolveEntry(doc, [id], FULL_PROFILE)?.reason).toBe('Évolue déjà');
-    const one = withRects(1);
-    const locked = setLocked(one, one.layers[0].id, true);
-    expect(evolveEntry(locked, [locked.layers[0].id], FULL_PROFILE)?.reason).toBe('Calque verrouillé');
+    const two = withRects(2);
+    expect(
+      evolveEntry(
+        two,
+        two.layers.map(l => l.id),
+        FULL_PROFILE,
+      )?.reason,
+    ).toBeNull();
+    const locked = setLocked(two, two.layers[1].id, true);
+    expect(evolveEntry(locked, [locked.layers[1].id], FULL_PROFILE)?.reason).toBe('Calque verrouillé');
+    expect(
+      evolveEntry(
+        locked,
+        locked.layers.map(l => l.id),
+        FULL_PROFILE,
+      )?.reason,
+    ).toBe(`Calque verrouillé : ${locked.layers[1].name}`);
     expect(evolveEntry(doc, [id], NO_EVOLUTION)).toBeNull();
   });
 
-  test('two layers chosen: the menu’s entry greyed, « Un calque à la fois »', () => {
-    mount(10, r => r);
-    expect(screen.getByRole('menuitem', { name: /Faire évoluer/ }).getAttribute('aria-disabled')).toBe('true');
+  test('two layers chosen: the window for both, the same Début and Fin, one step, both chosen on the Fin', () => {
+    const { store, rects, frames } = mount(10, r => r);
+    on(store, frames[2]);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Faire évoluer' }));
+    expect(screen.getByText('L’évolution part de l’image 3, pour les 2 calques choisis.')).toBeTruthy();
+    answer('0,5');
+    for (const id of rects) expect(keyFrames(store, id)).toEqual([frames[2], frames[6]]);
+    const s = store.getState();
+    expect(s.history.past).toHaveLength(1);
+    expect(s.selection).toEqual(rects);
+    expect(frameIndexOf(s)).toBe(6);
   });
 
-  test('from the menu on 1 → 10: the Début and the Fin, the editor on the Fin; the options bar’s button gone', () => {
+  test('from the menu on 1 → 10: the Début and the Fin, no window, the editor on the Fin; the button gone', () => {
     const { store, rects, frames } = mount(10, r => [r[0]]);
     on(store, frames[0], frames[9]);
     fireEvent.click(screen.getByRole('menuitem', { name: 'Faire évoluer' }));
-    const keys = levelDoc(store.getState()).layers.find(l => l.id === rects[0])!.motion!.keys;
-    expect(keys.map(k => k.frame)).toEqual([frames[0], frames[9]]);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(keyFrames(store, rects[0])).toEqual([frames[0], frames[9]]);
     expect(frameIndexOf(store.getState())).toBe(9);
     expect(screen.queryByRole('button', { name: 'Faire évoluer' })).toBeNull();
   });
 
-  test('the options bar’s button; none without evolutions in the profile', () => {
-    const { store, rects } = mount(10, r => [r[0]]);
+  test('the options bar’s button asks the length too; none without evolutions in the profile', () => {
+    const { store, rects, frames } = mount(10, r => [r[0]]);
     fireEvent.click(screen.getByRole('button', { name: 'Faire évoluer' }));
-    expect(levelDoc(store.getState()).layers.find(l => l.id === rects[0])!.motion).toBeTruthy();
+    answer();
+    expect(keyFrames(store, rects[0])).toEqual([frames[0], frames[9]]);
     cleanup();
     mount(10, r => [r[0]], NO_EVOLUTION);
     expect(screen.queryByRole('menuitem', { name: /Faire évoluer/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /Faire évoluer/ })).toBeNull();
   });
 
-  test('the options bar’s button on one layer, then the menu on the other: the same 10 frames, no window', () => {
-    const { store, rects, frames } = mount(10, r => [r[1]]);
+  test('the button on one layer, then the menu on the other from the Fin: the window again, its frames added', () => {
+    const { store, rects, frames } = mount(
+      10,
+      r => [r[1]],
+      FULL_PROFILE,
+      r => [r[0]],
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Faire évoluer' }));
+    answer();
     expect(frameIndexOf(store.getState())).toBe(9);
     fireEvent.click(screen.getByRole('menuitem', { name: 'Faire évoluer' }));
-    expect(screen.queryByRole('dialog', { name: 'Ajouter des images' })).toBeNull();
-    const view = levelDoc(store.getState());
-    expect(framesOf(view).map(f => f.id)).toEqual(frames);
-    for (const id of rects)
-      expect(view.layers.find(l => l.id === id)!.motion!.keys.map(k => k.frame)).toEqual([frames[0], frames[9]]);
+    expect(screen.getByText('L’évolution part de l’image 10.')).toBeTruthy();
+    answer('0,5');
+    const all = framesOf(levelDoc(store.getState())).map(f => f.id);
+    expect(all).toHaveLength(14);
+    expect(keyFrames(store, rects[0])).toEqual([frames[0], frames[9]]);
+    expect(keyFrames(store, rects[1])).toEqual([frames[9], all[13]]);
   });
 
   test('« Trop peu d’images »: on 4 → 5, the window offers 1 s at 10 per second; accepted, 10 frames covered', () => {

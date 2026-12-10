@@ -1,9 +1,9 @@
 // « Ajouter des images » (spec « Évolution : faire évoluer un calque », scenario « Trop peu d'images », « Image par
-// image »): « Faire évoluer » on fewer than 3 frames asks for frames first — a length (1 s by default; a click on its
-// unit says it in frames, the value converted: LengthField.tsx) at 10 (the default), 15 or 25 frames per second, the
-// « Début » counted, inserted after the « Début », the « Fin » on the last of them, within the strip's limits (the
-// window says how many still fit) — or « Garder ces images » (the evolution on the frames it had, when there is one
-// after the « Début »). One step either way (motion/start.ts); open while the store's `ask` is of kind `evolve`.
+// image »): « Faire évoluer » on a strip's selection of fewer than 3 frames asks for frames first — a length (1 s by
+// default; a click on its unit says it in frames, the value converted: LengthField.tsx) at 10 (the default), 15 or 25
+// frames per second, the « Début » counted, inserted after the « Début », the « Fin » on the last of them, within the
+// strip's limits (the window says how many still fit) — or « Garder ces images » (the evolution on the frames of the
+// selection). One step either way (motion/start.ts); open while the store's `ask` is of kind `evolve`.
 import { MOTION_FPS } from '@slopesque/draw';
 import { useState } from 'react';
 import { Button, Field, Modal, ModalButtons, Note, Segmented, Stack } from '../../../../design';
@@ -85,12 +85,7 @@ export function AddFramesWindow() {
         </Note>
       </Stack>
       <ModalButtons>
-        <Button
-          variant="ghost"
-          disabled={!ask.to}
-          title={ask.to ? undefined : 'Aucune image après le Début'}
-          onClick={() => answerEvolve(store, null)}
-        >
+        <Button variant="ghost" onClick={() => answerEvolve(store, null)}>
           Garder ces images
         </Button>
         <Button type="submit" disabled={!valid || fit === 0}>

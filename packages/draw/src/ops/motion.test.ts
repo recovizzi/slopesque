@@ -1,5 +1,5 @@
 // The operations of an evolution (add-draw-motion task 3.7; spec « Évolution : faire évoluer un calque », « le
-// bandeau et les étapes »): « Faire évoluer » (a still project animated), « Ajouter des images », a passage's options,
+// bandeau et les étapes »): « Faire évoluer », « Ajouter des images », a passage's options,
 // a step dragged, « Supprimer l'évolution », the reflection of the « Début ».
 import { describe, expect, it } from 'vitest';
 import { layerAt } from '../anim/motion.js';
@@ -8,13 +8,11 @@ import { poseOf, reflectsStart, vectorPose, withMotion } from '../anim/pose.js';
 import { framesOf } from '../anim/timeline.js';
 import { parseDocument } from '../document.js';
 import { FULL_PROFILE, type EditorProfile } from '../profile.js';
-import { plus } from '../test-support.js';
 import type { DrawDocument, Layer, ShapeLayer, TextLayer } from '../types.js';
 import { setLocked } from './layers.js';
 import {
   addMotionFrames,
   framesThatFit,
-  motionBounds,
   motionCoverage,
   moveStep,
   setPassage,
@@ -24,7 +22,7 @@ import {
 
 const rectLevel = (n = 20) => level(n, d => redRect(d));
 const keysOf = (doc: DrawDocument) => top(doc).motion!.keys;
-function started(doc: DrawDocument, from: string | null, to: string | null, profile: EditorProfile = FULL_PROFILE) {
+function started(doc: DrawDocument, from: string, to: string, profile: EditorProfile = FULL_PROFILE) {
   const r = startMotion(doc, top(doc).id, from, to, 'smooth', profile);
   if (!r.ok) throw new Error(r.refusal.kind);
   return r;
@@ -56,18 +54,6 @@ describe('« Faire évoluer »', () => {
     expect(top(started(spanned(null), f[3], f[7]).doc).span).toBeNull();
   });
 
-  it('a still project becomes animated first: 1 s of 10 frames, no animated layer, « Début » first, « Fin » last', () => {
-    const still: DrawDocument = { ...level(1).doc, timeline: null, layers: [] }; // 800 × 800: an animation's side
-    const doc = plus(still, redRect(still));
-    const r = started(doc, null, null);
-    const frames = framesOf(r.doc);
-    expect(frames).toHaveLength(10);
-    expect(frames.every(x => x.ms === 100)).toBe(true);
-    expect(r.doc.layers.map(l => l.kind)).toEqual(['shape']);
-    expect(keysOf(r.doc).map(k => k.frame)).toEqual([frames[0].id, frames[9].id]);
-    expect(r.end).toBe(frames[9].id);
-  });
-
   it('is refused without evolutions in the profile; a locked layer, a backward span, an evolving layer: nothing', () => {
     const { doc, f } = rectLevel();
     const off: EditorProfile = { ...FULL_PROFILE, animation: { ...FULL_PROFILE.animation!, evolution: false } };
@@ -80,56 +66,6 @@ describe('« Faire évoluer »', () => {
     expect(started(doc, f[6], f[5]).end).toBeNull();
     const once = started(doc, f[0], f[5]).doc;
     expect(started(once, f[0], f[9]).doc).toBe(once);
-  });
-
-  it('puts the « Début » on the current frame or the selection’s first, the « Fin » on its last or the span’s', () => {
-    const { doc, f } = rectLevel(10);
-    const id = top(doc).id;
-    expect(motionBounds(doc, id, f[2], [f[4], f[7], f[5]])).toEqual({ from: f[4], to: f[7] });
-    expect(motionBounds(doc, id, f[2], [f[2]])).toEqual({ from: f[2], to: f[9] });
-    const spanned = {
-      ...doc,
-      layers: doc.layers.map(l => (l.id === id ? { ...l, span: { from: f[1], to: f[6] } } : l)),
-    };
-    expect(motionBounds(spanned, id, f[2], [])).toEqual({ from: f[2], to: f[6] });
-    expect(motionBounds(doc, id, f[7], [])).toEqual({ from: f[7], to: f[9] });
-    expect(motionCoverage(doc, f[3], f[4])).toBe(2);
-  });
-
-  it('reuses the existing frames when the current frame leaves fewer than 3 up to the « Fin »: the span, else all', () => {
-    const { doc, f } = rectLevel(10);
-    const id = top(doc).id;
-    const spanned = (span: Layer['span']) => ({
-      ...doc,
-      layers: doc.layers.map(l => (l.id === id ? { ...l, span } : l)),
-    });
-    expect(motionBounds(doc, id, f[9], [])).toEqual({ from: f[0], to: f[9] });
-    expect(motionBounds(doc, id, f[8], [f[8]])).toEqual({ from: f[0], to: f[9] });
-    expect(motionBounds(spanned({ from: f[1], to: f[6] }), id, f[6], [])).toEqual({ from: f[1], to: f[6] });
-    expect(motionBounds(spanned({ from: f[0], to: f[0] }), id, f[9], [])).toEqual({ from: f[0], to: f[9] });
-    expect(motionBounds(spanned({ empty: true }), id, f[9], [])).toEqual({ from: f[0], to: f[9] });
-    // the strip's selection is the user's choice, even of two frames; a timeline of two frames has nothing to reuse
-    expect(motionBounds(doc, id, f[9], [f[3], f[4]])).toEqual({ from: f[3], to: f[4] });
-    const two = rectLevel(2);
-    expect(motionBounds(two.doc, top(two.doc).id, two.f[0], [])).toEqual({ from: two.f[0], to: two.f[1] });
-    expect(motionBounds(two.doc, top(two.doc).id, two.f[1], [])).toBeNull();
-  });
-
-  it('three layers made to evolve in turn: the still project gets its 10 frames once, the others reuse them', () => {
-    const still: DrawDocument = { ...level(1).doc, timeline: null, layers: [] };
-    const doc = [0, 1, 2].reduce(d => plus(d, redRect(d)), still);
-    const ids = doc.layers.map(l => l.id);
-    let d = doc;
-    let at: string | null = null;
-    for (const id of ids) {
-      const b = at ? motionBounds(d, id, at, [at]) : null;
-      const r = startMotion(d, id, b?.from ?? null, b?.to ?? null, 'smooth', FULL_PROFILE);
-      if (!r.ok || !r.end) throw new Error('not started');
-      [d, at] = [r.doc, r.end];
-    }
-    const frames = framesOf(d).map(x => x.id);
-    expect(frames).toHaveLength(10);
-    for (const l of d.layers) expect(l.motion!.keys.map(k => k.frame)).toEqual([frames[0], frames[9]]);
   });
 
   it('Trop peu d’images: on frames 4 → 5, « Ajouter des images » at 10 per second makes it cover 10 frames', () => {

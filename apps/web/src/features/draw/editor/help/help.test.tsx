@@ -70,6 +70,7 @@ describe('the sections', () => {
       expect(w.getByText(word, { selector: 'figcaption' })).toBeTruthy();
     expect(w.getByText(/Image intermédiaire — modifiez le Début ou la Fin/)).toBeTruthy();
     expect(w.getByText(/Sens horaire/)).toBeTruthy();
+    expect(w.getByText(/Plusieurs calques choisis évoluent ensemble/)).toBeTruthy();
     expect(w.getByText(/Texte : Automatique \(Compteur\)/)).toBeTruthy();
     expect(w.queryByText(/(?<!\p{L})clés?(?!\p{L})/u)).toBeNull(); // a step is never called a key
   });

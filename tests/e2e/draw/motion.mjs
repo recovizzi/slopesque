@@ -19,7 +19,7 @@ import {
   tool,
 } from './setup.mjs';
 
-/** A rectangle drawn on a Sticker page, then « Faire évoluer »; the editor on the Fin, the rectangle moved 100 px. */
+/** A rectangle drawn on a Sticker page, then « Faire évoluer » (1 s); the editor on the Fin, the rectangle moved 100 px. */
 export async function evolvedRectangle(p) {
   const app = await blank(p, 'Sticker');
   const c = await centre(boardArea(app));
@@ -31,6 +31,10 @@ export async function evolvedRectangle(p) {
   await tool(app, 'Sélection').click();
   await app.getByRole('button', { name: 'Actions du calque' }).first().click();
   await p.frame.getByRole('menuitem', { name: 'Faire évoluer' }).click();
+  await p.frame
+    .getByRole('dialog', { name: 'Faire évoluer' })
+    .getByRole('button', { name: 'Faire évoluer', exact: true })
+    .click();
   const banner = app.getByRole('toolbar', { name: /^Évolution de / });
   await until(async () => (await banner.count()) === 1);
   await app.locator('.draw-editor').focus();

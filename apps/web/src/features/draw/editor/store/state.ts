@@ -10,6 +10,7 @@ import type {
   Id,
   LayerCopy,
   LayerKind,
+  LengthUnit,
   LevelPath,
   OpResult,
   Refusal,
@@ -25,8 +26,8 @@ import type { FunnelOptions } from './funnel';
 import type { LevelMemory } from './levels';
 
 /** The window waiting for an answer: an imported animation past the limits, its reduction (anim/reduction.ts); a mix
- *  baked or a composition frozen, its confirmation (levels/bake.ts); « Faire évoluer » on fewer than 3 frames, the window
- *  « Ajouter des images » (motion/start.ts); « Enchaîner », the window « Enchaîner une évolution » on the layer
+ *  baked or a composition frozen, its confirmation (levels/bake.ts); « Faire évoluer », the window « Faire évoluer » (its
+ *  length; on a strip's selection of fewer than 3 frames, « Ajouter des images »: motion/start.ts); « Enchaîner », the window « Enchaîner une évolution » on the layer
  *  (motion/chain.ts). The reduction and the confirmation carry the `answer` that ends the wait (`askEditor`). One at a
  *  time, never replaced (store/ask.ts). */
 export type EditorAsk =
@@ -48,12 +49,17 @@ export type EditorAsk =
     }
   | {
       kind: 'evolve';
-      layer: Id;
+      layers: Id[];
       from: Id;
-      /** The « Fin » (null: no frame after the « Début »). */
-      to: Id | null;
+      to: Id;
       /** How many frames that covers. */
       covers: number;
+    }
+  | {
+      kind: 'evolveLength';
+      layers: Id[];
+      /** The « Début » (null: a still project, animated by the answer). */
+      from: Id | null;
     }
   | { kind: 'chain'; layer: Id };
 
@@ -128,6 +134,8 @@ export interface EditorState {
   scope: Scope;
   /** The next evolution's ease: the last one chosen (« Faire évoluer », add-draw-motion § 6.1). */
   lastEase: Ease;
+  /** The length the window « Faire évoluer » opens with: the last one asked (null: 1 s). */
+  lastLength: { value: number; unit: LengthUnit } | null;
   /** « Voir le reste » in a composition: the rest of the project dimmed or hidden (add-draw-motion § 11). */
   rest: 'dim' | 'hidden';
   /** « Aussi sur »: the last action of the scope, offered again on the frames it missed (anim/reapply.ts). */
@@ -192,6 +200,7 @@ export interface EditorActions {
         | 'frameKeys'
         | 'scope'
         | 'lastEase'
+        | 'lastLength'
         | 'rest'
         | 'flash'
         | 'playing'

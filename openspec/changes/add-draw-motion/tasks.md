@@ -237,9 +237,14 @@ Décisions 22 à 26 et choix par défaut 30 à 34 de la proposal (tests pratique
 
 ## 13. Retour du 2026-12-10 (test manuel)
 
-- [x] 13.1 [docs] Proposal (décision 28), spec `draw-app` (une nouvelle évolution réutilise les images existantes ;
-      scénario « Plusieurs calques, les mêmes images »), design § 6.1, aide « L'évolution »
-- [x] 13.2 [draw] `motionBounds` : sans sélection, trop près de la fin, toute la plage du calque, sinon toute la frise ;
-      tests
-- [x] 13.3 [web] [e2e] « Faire évoluer » sur trois calques l'un après l'autre (menu du calque, barre d'options de
-      Sélection) : les 10 images d'abord ajoutées, puis réutilisées ; étape `draw/evolution.mjs` (`evolveEach`)
+- [x] 13.1 [docs] Proposal (décisions 28 et 29), spec `draw-app` (« Faire évoluer » demande sa durée à chaque fois,
+      depuis l'image courante, les images existantes réutilisées, celles qui manquent ajoutées à la fin ; un groupe ;
+      scénarios « Plusieurs calques, une durée chacun », « Un groupe de calques »), design § 6.1, aide « L'évolution »
+- [x] 13.2 [draw] `ops/evolve.ts` : `evolveStart`, `evolveRoom`, `evolveFor`, `startMotions`, `evolveBlock`,
+      `appendFrames` (partagé avec `chainMotion`) ; `startMotion` sans le cas du projet fixe ; tests
+- [x] 13.3 [web] La fenêtre « Faire évoluer » (`EvolveWindow`, sa dernière durée gardée : `lastLength`) ; « Faire
+      évoluer » sur plusieurs calques choisis (menu du calque, barre d'options de Sélection), grisé en nommant le calque
+      qui bloque ; tests
+- [x] 13.4 [e2e] Étapes `draw/evolution.mjs` : trois calques l'un après l'autre, la fenêtre à chaque fois, des durées
+      différentes, la frise qui ne grandit que s'il le faut (`evolveEach`) ; un groupe de deux calques déplacé sur la
+      Fin (`evolveGroup`)

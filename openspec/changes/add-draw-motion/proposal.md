@@ -140,7 +140,7 @@ les choix par défaut des tours 3 et 4** (1 à 29 ci-dessous, qui deviennent des
 25. **La longueur en secondes ou en images** dans « Faire évoluer » (la fenêtre « Ajouter des images ») et
     « Enchaîner » : un clic sur l'**unité** passe de « s » à « images » et inversement, la valeur **convertie** (2 s à
     10 images/s = 20 images), pour régler image par image une évolution très courte ; à côté du champ, l'unité et le
-    **taux** (« 10 images/s »). « Faire évoluer » garde son choix de fréquence ; « Enchaîner » ne la change pas, il
+    **taux** (« 10 images/s »). « Ajouter des images » garde son choix de fréquence ; « Enchaîner » ne la change pas, il
     **rappelle** celle choisie au lancement de l'évolution du calque.
 26. **Le bandeau d'évolution prend la largeur de son contenu** (aucun retour à la ligne), sans se caler sur la place
     laissée par le panneau des calques, comme le menu des formes de l'outil de forme ; il garde sa place en haut ; à
@@ -155,14 +155,27 @@ les choix par défaut des tours 3 et 4** (1 à 29 ci-dessous, qui deviennent des
 
 **Test manuel (2026-12-10, l'utilisateur)** — plusieurs calques qu'on fait évoluer l'un après l'autre ajoutaient des
 images à chaque fois (l'éditeur, sur la Fin de l'évolution d'avant, prenait cette dernière image pour Début : moins de
-3 images, « Ajouter des images ») ; la frise grandissait sans fin.
+3 images, « Ajouter des images ») ; la frise grandissait sans fin. Une première correction réutilisait d'office les
+images existantes ; à l'essai, l'utilisateur veut choisir la durée de chaque évolution, comme « Enchaîner » le fait
+déjà (« en réaffichant bien le menu et en utilisant les images existantes comme je le souhaitais »), et faire évoluer
+un groupe de calques.
 
-28. **Une nouvelle évolution réutilise les images existantes** : les images sont ajoutées une fois (un projet fixe
-    animé, ou « Ajouter des images »), puis les évolutions suivantes les reprennent. Sans sélection de plusieurs images
-    sur la frise, quand l'image courante laisserait moins de 3 images jusqu'à la Fin, l'évolution couvre toute la plage
-    du calque (si elle compte 3 images ou plus), sinon toute la frise. Une sélection de la frise reste le choix de
-    l'utilisateur ; « Ajouter des images » n'est plus proposé que pour une sélection de 2 images ou une frise trop
-    courte.
+28. **« Faire évoluer » demande sa durée à chaque fois**, comme « Enchaîner » : sans sélection de plusieurs images sur
+    la frise, une fenêtre « Faire évoluer » s'ouvre à chaque évolution, la première comme les suivantes, sur un projet
+    fixe comme animé ; rien n'est appliqué d'office. L'évolution part de l'**image courante** (un projet fixe : la
+    première) et couvre la durée choisie, le Début compté ; les images qui suivent sont **réutilisées**, et seules
+    celles qui dépassent la fin de la frise sont **ajoutées** à la fin (de la durée de l'image du Début, comme
+    « Enchaîner » ajoute celles de la Fin). La fenêtre (« Durée de l'évolution », unité s / images, taux de l'image du
+    Début, limites de la frise) dit les images couvertes et combien sont ajoutées, ou qu'aucune ne tient ; elle s'ouvre
+    sur la dernière durée demandée (valeur et unité ; 1 s la première fois). Une **sélection de plusieurs images** sur
+    la frise reste un choix explicite : l'évolution la couvre sans fenêtre (moins de 3 images : « Ajouter des images »,
+    choix 17). « Enchaîner » ne change pas.
+29. **Faire évoluer un groupe** : avec plusieurs calques choisis, « Faire évoluer » est offert quand **chacun** pourrait
+    évoluer seul (ni verrouillé, ni en évolution) ; tous reçoivent la **même** évolution — le même Début (l'image
+    courante), la même durée (une seule fenêtre), la même Fin, les images ajoutées une fois, un seul pas d'annulation —,
+    puis restent choisis sur la Fin, où les déplacer, agrandir, tourner ou recolorer change la Fin de chacun. Grisé, la
+    raison nomme le calque qui bloque (« Calque verrouillé : Ballon », « Évolue déjà : Ballon »). Une composition est un
+    seul calque : elle évoluait déjà comme tel (sa position, sa taille, sa rotation, son opacité).
 
 ## Choix par défaut (validés le 2026-12-06, tests du tour 4)
 
@@ -199,7 +212,8 @@ images à chaque fois (l'éditeur, sur la Fin de l'évolution d'avant, prenait c
 10. **Échap** remonte d'un niveau quand il n'a rien d'autre à faire (aucun calque choisi, aucun geste en cours, aucun
     menu ouvert).
 11. **Double-clic** sur une composition (sur la toile ou sur sa ligne) l'ouvre.
-12. **« Faire évoluer »** agit sur un calque à la fois (grisé avec plusieurs calques choisis).
+12. **« Faire évoluer »** agit sur un calque à la fois (grisé avec plusieurs calques choisis) ; remplacé par la décision
+    29 des décisions de l'utilisateur (un groupe).
 13. **Le ✕ du bandeau** d'évolution supprime l'évolution en gardant l'état de l'image courante (infobulle le disant ;
     un Annuler la rend).
 14. **Plus de deux étapes** (après Aller-retour) : le bandeau dit « Début », « 2 », « 3 »…, « Fin » ; au-delà de quatre
@@ -207,7 +221,7 @@ images à chaque fois (l'éditeur, sur la Fin de l'évolution d'avant, prenait c
 15. **La portée « Toutes » sur une étape** : position, taille et rotation décalent tout le mouvement (la règle de la
     décision 5) ; toute autre propriété prend la nouvelle valeur à toutes les étapes.
 16. **Hors des étapes** (avant le Début, après la Fin) : comme sur une image intermédiaire.
-17. **« Ajouter des images »** : proposé quand l'évolution couvrirait encore moins de 3 images (décision 28 des
+17. **« Ajouter des images »** : proposé quand une sélection de la frise couvre moins de 3 images (décision 28 des
     décisions de l'utilisateur) ; 1 s à **10 images par seconde** par défaut (15, 25 au choix), insérées après le
     Début ; « Garder ces images » passe outre.
 18. **Les tours** : de 0 à 20.
@@ -280,11 +294,13 @@ Choix du tour 4 (revue du 2026-12-06) :
     sélection entière, comme avant. Le double-clic (ouvrir une composition, écrire un texte) et la gomme gardent l'ordre
     des calques.
 33. **La longueur** s'ouvre dans son unité d'avant : « Ajouter des images » en **secondes** (1 s), « Enchaîner » en
-    **images** (le passage d'avant) ; l'unité choisie n'est pas gardée d'une fenêtre à l'autre. Les images sont des
-    entiers ; les secondes s'écrivent avec deux décimales au plus (« 0,07 s ») ; une conversion se range dans les
-    limites (au moins 2 images pour une évolution, 1 image enchaînée, au plus ce que la frise tient). Le taux est la
-    fréquence choisie (10, 15 ou 25 images/s) ; pour « Enchaîner », celui de la durée de l'image de la Fin (100 ms :
-    10 images/s, 70 ms : 15, 40 ms : 25 ; une autre durée : son taux arrondi au dixième, « 12,5 images/s »).
+    **images** (le passage d'avant), « Faire évoluer » sur la dernière durée demandée (décision 28 des décisions de
+    l'utilisateur) ; l'unité choisie n'est pas gardée d'une fenêtre à l'autre. Les images sont des entiers ; les
+    secondes s'écrivent avec deux décimales au plus (« 0,07 s ») ; une conversion se range dans les limites (au moins 2
+    images pour une évolution, 1 image enchaînée, au plus ce que la frise tient). Le taux est la fréquence choisie (10,
+    15 ou 25 images/s) ; pour « Faire évoluer », celui de la durée de l'image du Début ; pour « Enchaîner », celui de la
+    durée de l'image de la Fin (100 ms : 10 images/s, 70 ms : 15, 40 ms : 25 ; une autre durée : son taux arrondi au
+    dixième, « 12,5 images/s »).
 34. **Le bandeau trop large pour la place libre** s'étend sur la place du panneau des calques (jusqu'au bord de
     l'éditeur), centré sur la place libre tant qu'il y tient ; encore trop large (un texte qui évolue, le chat ouvert à
     côté), il passe compact comme à 360 px (l'amorti par sa courbe, « Texte ▾ », « + ») ; plus large que l'éditeur même

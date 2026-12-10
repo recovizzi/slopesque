@@ -84,8 +84,8 @@ async function moving(p) {
   await until(async () => (await depth(app)) === 2);
   await rows(app).first().locator('.draw-layer-pick').click();
   await act(p, app, 0, 'Faire évoluer');
-  // the composition's strip has one frame: « Ajouter des images » asks for the evolution's
-  await asks(p).getByRole('button', { name: 'Ajouter', exact: true }).click();
+  // the window « Faire évoluer » asks the length: 1 s, the composition's one frame and 9 added
+  await asks(p).getByRole('button', { name: 'Faire évoluer', exact: true }).click();
   await app.getByRole('toolbar', { name: /^Évolution de / }).waitFor();
   await app.locator('.draw-editor').focus();
   for (let i = 0; i < 10; i++) await p.page.keyboard.press('Shift+ArrowRight');
@@ -119,7 +119,7 @@ async function limit(p) {
   // one of them moves, so the composition varies in time (what « Mixer en une animation » is for)
   await rows(app).first().locator('.draw-layer-pick').click();
   await act(p, app, 0, 'Faire évoluer');
-  await asks(p).getByRole('button', { name: 'Ajouter', exact: true }).click();
+  await asks(p).getByRole('button', { name: 'Faire évoluer', exact: true }).click();
   await app.locator('.draw-editor').focus();
   for (let i = 0; i < 6; i++) await p.page.keyboard.press('Shift+ArrowRight');
   await p.page.waitForTimeout(500);

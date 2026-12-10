@@ -13,13 +13,15 @@ export const EVOLUTION_HELP: HelpSection = {
     <>
       <p>
         <b>Faire évoluer</b> (le « ⋯ » d’un calque, ou le bouton de la barre de Sélection) donne au calque deux{' '}
-        <b>étapes</b> : le <b>Début</b>, l’image courante (ou la première de la sélection de la frise), et la <b>Fin</b>
-        , la dernière de la sélection, où l’éditeur saute. Sur la Fin, déplace, agrandis, tourne, recolore : les images
-        entre les deux sont <b>calculées</b>. Un dessin fixe devient d’abord une animation d’une seconde, dix images.
-        Sans sélection, près de la fin de la frise (juste après une autre évolution), l’évolution reprend les images qui
-        existent : toute la plage du calque, sinon toute la frise. Si l’évolution couvrirait encore moins de 3 images, «
-        Ajouter des images » en propose (10, 15 ou 25 par seconde). Un clic sur l’unité de la durée (« s ») la dit en
-        images, la valeur convertie, pour régler une évolution courte image par image. Un seul calque à la fois.
+        <b>étapes</b> : le <b>Début</b> et la <b>Fin</b>, où l’éditeur saute. Une fenêtre demande chaque fois la{' '}
+        <b>durée</b> : l’évolution part de l’image courante, reprend les images qui suivent et n’en ajoute à la fin de
+        la frise que s’il en manque ; un dessin fixe devient une animation de cette durée. Elle s’ouvre sur la dernière
+        durée choisie ; un clic sur son unité (« s ») la dit en images, la valeur convertie, pour régler une évolution
+        courte image par image. Avec une sélection de la frise, l’évolution va de sa première image à sa dernière, sans
+        fenêtre (moins de 3 images : « Ajouter des images » en propose, 10, 15 ou 25 par seconde). Sur la Fin, déplace,
+        agrandis, tourne, recolore : les images entre les deux sont <b>calculées</b>. Plusieurs calques choisis évoluent
+        ensemble, s’ils le peuvent chacun : même Début, même Fin, et sur la Fin, ce que tu leur fais change la Fin de
+        chacun.
       </p>
       <TrajectoryExample />
       <p>

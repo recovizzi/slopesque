@@ -14,24 +14,32 @@ le respecte pas est refusé à l'ouverture, signalé et gardé, comme aujourd'hu
 - **THEN** elle joue exactement comme avant, et les trois derniers pas gardés s'annulent
 
 ### Requirement: Évolution : faire évoluer un calque
-« **Faire évoluer** » SHALL donner au calque choisi deux **étapes**, dans un projet animé (ou fixe : il devient animé),
-depuis le menu d'un calque ou un bouton de la barre d'options de Sélection quand la frise est là : le **Début** (l'image
-courante, ou la première de la sélection de la frise) avec son état actuel, et la **Fin** (la dernière image de la
-sélection, sinon de la plage du calque) avec une **copie** de cet état ; l'éditeur MUST sauter à la Fin. Sans
-sélection de plusieurs images, quand l'image courante laisserait moins de 3 images jusqu'à la Fin (elle est au bout de
-la frise, comme juste après une autre évolution), l'évolution MUST **réutiliser les images existantes** : toute la
-plage du calque quand elle en compte 3 ou plus, sinon toute la frise, de sa première image à sa dernière. Le calque
-MUST devenir **visible sur toute la durée de l'évolution** : sa plage s'étend pour couvrir du Début à la Fin (une plage
-vide devient Début → Fin ; un calque sur toutes les images ne change pas) ; on peut la réduire ensuite. Les images
-entre deux MUST être **calculées** à chaque image (rien n'est stocké). Un projet fixe devient animé d'abord : 1 s, 10
-images de 100 ms, le Début sur la première, la Fin sur la dernière, sans calque animé ajouté. Quand l'évolution
-couvrirait encore **moins de 3 images** (une sélection de 2 images, une frise trop courte), une fenêtre « **Ajouter
-des images** » MUST proposer 1 s à 10 (défaut), 15 ou 25 images par seconde, insérées après le Début, dans les
-limites de la frise, ou « Garder ces images ». Sa longueur MUST se dire en **secondes ou en images** : un clic sur l'unité du champ passe de « s » à « images » et inversement, la
-valeur convertie au taux choisi (2 s à 10 images/s = 20 images ; les images entières, les secondes à deux décimales au
-plus, rangées dans les limites) ; à côté du champ, l'unité et le taux (« 10 images/s »). « Faire évoluer »
-agit sur **un** calque à la fois (grisé, avec sa raison, quand plusieurs sont choisis ou le calque verrouillé). Le mot
-« clé » n'est jamais employé pour une étape.
+« **Faire évoluer** » SHALL donner aux calques choisis — un seul, ou un **groupe** de plusieurs — deux **étapes**, dans
+un projet animé (ou fixe : il devient animé), depuis le menu d'un calque ou un bouton de la barre d'options de
+Sélection quand la frise est là : le **Début** avec leur état actuel et la **Fin** avec une **copie** de cet état ;
+l'éditeur MUST sauter à la Fin, les calques choisis. Sur une **sélection de plusieurs images** de la frise, le Début
+est sa première image et la Fin sa dernière, sans fenêtre. Sinon, une fenêtre « **Faire évoluer** » MUST demander
+**chaque fois** la **durée** de l'évolution (rien n'est appliqué d'office, aucune durée reprise sans la proposer) :
+le Début est l'**image courante** (un projet fixe : la première), la durée compte le Début, et la Fin est l'image où
+elle se termine ; les images qui suivent le Début sont **réutilisées**, et seules celles qui manquent au-delà de la
+fin de la frise MUST être **ajoutées** à la fin, de la durée de l'image du Début, dans les limites de la frise (la
+fenêtre dit lesquelles et combien sont ajoutées, ou qu'aucune ne tient), comme « Enchaîner ». Un projet fixe devient
+une animation de la durée choisie, sans calque animé ajouté. La fenêtre s'ouvre sur la dernière durée demandée (sa
+valeur et son unité ; 1 s la première fois), au taux de l'image du Début (un projet fixe : 10 images/s) ; « Annuler »
+ne change rien. Les calques MUST devenir **visibles sur toute la durée de l'évolution** : la plage de chacun s'étend
+pour couvrir du Début à la Fin (une plage vide devient Début → Fin ; un calque sur toutes les images ne change pas) ;
+on peut la réduire ensuite. Les images entre deux MUST être **calculées** à chaque image (rien n'est stocké). Quand
+une sélection de la frise couvre **moins de 3 images**, une fenêtre « **Ajouter des images** » MUST proposer 1 s à 10
+(défaut), 15 ou 25 images par seconde, insérées après le Début, dans les limites de la frise, ou « Garder ces
+images ». Dans les deux fenêtres, la longueur MUST se dire en **secondes ou en images** : un clic sur l'unité du champ
+passe de « s » à « images » et inversement, la valeur convertie au taux (2 s à 10 images/s = 20 images ; les images
+entières, les secondes à deux décimales au plus, rangées dans les limites) ; à côté du champ, l'unité et le taux
+(« 10 images/s »). Un **groupe** évolue quand **chacun** de ses calques le pourrait seul : il reçoit la **même**
+évolution (même Début, même Fin, une seule fenêtre, les images ajoutées une fois, un seul pas d'annulation) ; sur la
+Fin, déplacer, agrandir, tourner ou recolorer les calques choisis change la Fin de chacun. « Faire évoluer » MUST être
+grisé, avec sa raison, quand un calque choisi est verrouillé ou évolue déjà ; pour un groupe, la raison nomme ce calque
+(« Calque verrouillé : Ballon », « Évolue déjà : Ballon »). Une composition est un seul calque : elle évolue comme
+telle. Le mot « clé » n'est jamais employé pour une étape.
 
 #### Scenario: Un ballon qui traverse
 - **WHEN** Léa choisit les images 1 → 20, choisit le calque « Ballon », « Faire évoluer », puis, sur la Fin, le déplace
@@ -40,15 +48,24 @@ agit sur **un** calque à la fois (grisé, avec sa raison, quand plusieurs sont 
   chemin, de plus en plus grand et bleu
 
 #### Scenario: Trop peu d'images
-- **WHEN** Léa fait évoluer un calque sur les images 4 → 5
+- **WHEN** Léa choisit les images 4 → 5 sur la frise et fait évoluer un calque
 - **THEN** la fenêtre « Ajouter des images » propose 1 s à 10 images par seconde ; acceptée, l'évolution couvre 10
   images
 
-#### Scenario: Plusieurs calques, les mêmes images
-- **WHEN** Léa, sur un dessin fixe de trois calques, fait évoluer le premier (le dessin devient une animation de 10
-  images, l'éditeur sur la Fin), puis le deuxième et le troisième sans choisir d'images sur la frise
-- **THEN** la frise garde ses 10 images : chaque calque évolue de l'image 1 à l'image 10, et « Ajouter des images »
-  n'est jamais proposé
+#### Scenario: Plusieurs calques, une durée chacun
+- **WHEN** Léa, sur un dessin fixe de trois calques, fait évoluer le premier (la fenêtre « Faire évoluer » propose 1 s ;
+  acceptée, le dessin devient une animation de 10 images, l'éditeur sur la Fin), puis le deuxième depuis la Fin avec
+  0,5 s, puis revient à l'image 1 et fait évoluer le troisième avec 0,5 s
+- **THEN** la fenêtre s'ouvre à chaque fois ; le deuxième évolue des images 10 à 14 (4 images ajoutées à la fin de la
+  frise), le troisième des images 1 à 5 sans image ajoutée ; la frise compte 14 images
+
+#### Scenario: Un groupe de calques
+- **WHEN** Léa choisit les calques « Soleil » et « Nuage », sur l'image 3 d'une frise de 10 images, « Faire évoluer »,
+  0,5 s, puis, sur la Fin, les déplace à droite
+- **THEN** les deux évoluent des images 3 à 7 et vont ensemble vers la droite ; un seul Annuler
+  retire les deux évolutions
+- **WHEN** l'un des deux évolue déjà
+- **THEN** « Faire évoluer » est grisé : « Évolue déjà : Nuage »
 
 #### Scenario: Un calque visible seulement sur une image
 - **WHEN** le calque « Étoile » n'est visible que sur l'image 1 d'une frise de 10 images, et Léa le fait évoluer de
