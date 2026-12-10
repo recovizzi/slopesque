@@ -12,7 +12,7 @@
 // the same calls in any order give the same states.
 import type { TextMeasure } from '../geometry/bounds.js';
 import { estimateText } from '../geometry/bounds.js';
-import { anchoredTransform } from '../geometry/text.js';
+import { anchoredTransform, revealedTransform } from '../geometry/text.js';
 import type { DrawDocument, Layer, Pose, TextLayer, TextMode, Timeline } from '../types.js';
 import { frameStarts } from './timeline.js';
 import { evolutionEase, passageEase } from './ease.js';
@@ -163,11 +163,11 @@ export function stillAt(view: DrawDocument, layer: Layer, index: number, o: Moti
   return { ...shown, t: anchoredTransform(at, measure(at), measure(shown)) };
 }
 
-/** A « Machine à écrire » text as one still state: only its first `graphemes`, anchored where its alignment reads
- *  from (the whole text's box → the shown text's). The one rule of `stillAt` and of the stamps a mix leaves. */
+/** A « Machine à écrire » text as one still state: only its first `graphemes`, its typed graphemes where the whole
+ *  text's layout draws them (`revealedTransform`). The one rule of `stillAt` and of the stamps a mix leaves. */
 export function revealedText(l: TextLayer, graphemes: number, measure: TextMeasure = estimateText): TextLayer {
   const shown: TextLayer = { ...l, text: firstGraphemes(l.text, graphemes) };
-  return { ...shown, t: anchoredTransform(l, measure(l), measure(shown)) };
+  return { ...shown, t: revealedTransform(l, shown, measure) };
 }
 
 /** A « Brouillage » text's still state on a frame: the nearer step's text (never characters drawn by chance); null:
