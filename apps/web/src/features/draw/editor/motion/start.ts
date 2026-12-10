@@ -35,11 +35,13 @@ import type { EditorStore } from '../store/state';
 /** Built on the level's view (its timeline, its layers as they are: never a frame's state). */
 const LEVEL = { on: 'level' } as const;
 
-/** The result applied, then the editor on the « Fin » (the frame and the strip's selection), the layers chosen. */
+/** The result applied, then the editor on the « Fin » (the frame and the strip's selection), the layers chosen, with
+ *  Sélection (a drag moves the « Fin », whatever tool drew the layer). */
 function started(store: EditorStore, ids: readonly Id[], r: OpResult<{ end: Id | null }>): boolean {
   const s = store.getState();
   if (!s.apply(r, { ...LEVEL, select: [...ids] }) || !r.ok || !r.end) return false;
   goToFrame(store, r.end);
+  store.getState().setTool('select');
   return true;
 }
 
