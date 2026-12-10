@@ -1,9 +1,11 @@
 // Sélection (V): the engine's own mode — choose (a click, Maj + click, a frame), move, turn (Maj: by 15°), resize (a
 // locked ratio: by the corners) —; the gesture's end becomes one operation (DrawEditor). Its options: the chosen
-// layer's name, its ratio's lock, « Faire évoluer » when the strip is there (motion/EvolveItem.tsx).
+// layer's name, its ratio's lock, « Faire évoluer » when the strip is there (motion/EvolveItem.tsx), « Toute
+// l'évolution ✕ » while « Déplacer toute l'évolution » is on (motion/WholeMotionItem.tsx).
 import { setLockRatio } from '@slopesque/draw';
 import { IconButton } from '../../../../design';
 import { EvolveButton } from '../motion/EvolveItem';
+import { WholeMotionChip } from '../motion/WholeMotionItem';
 import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { defineTool } from './types';
 
@@ -29,6 +31,7 @@ function SelectOptions() {
         />
       )}
       <EvolveButton ids={chosen.map(l => l.id)} />
+      <WholeMotionChip />
     </>
   );
 }

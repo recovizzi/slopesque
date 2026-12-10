@@ -270,7 +270,7 @@ Décisions 22 à 26 et choix par défaut 30 à 34 de la proposal (tests pratique
       amorti, sens, tours partagés) ; avant le Début, après la Fin : nouvelle étape au bout, plage étendue ; 8 étapes
       au plus (refus `steps`) ; la portée « Toutes » et le mode « toute l'évolution » décalent tout le mouvement ; la
       refusal `between` retirée ; tests ; design § 5.2, § 6.2
-- [ ] 15.3 [web] Plusieurs calques choisis : un geste agit sur l'évolution de chacun (un pas) ; « Déplacer toute
+- [x] 15.3 [web] Plusieurs calques choisis : un geste agit sur l'évolution de chacun (un pas) ; « Déplacer toute
       l'évolution » (menu du calque, un geste, la barre d'options « Toute l'évolution ✕ », Échap) ; la pastille
       « Image intermédiaire » retirée ; tests
 - [ ] 15.4 [draw] `removeStep` (le passage d'avant jusqu'à l'étape suivante ; le Début ou la Fin retirés : la voisine

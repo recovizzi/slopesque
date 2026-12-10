@@ -69,6 +69,7 @@ describe('the sections', () => {
     for (const word of ['Douce', 'Régulière', 'Accélère', 'Ralentit', 'Rebond', 'D’un coup'])
       expect(w.getByText(word, { selector: 'figcaption' })).toBeTruthy();
     expect(w.getByText(/pose une étape/)).toBeTruthy();
+    expect(w.getByText(/Déplacer toute l’évolution/)).toBeTruthy();
     expect(w.getByText(/Sens horaire/)).toBeTruthy();
     expect(w.getByText(/Plusieurs calques choisis évoluent ensemble/)).toBeTruthy();
     expect(w.getByText(/Texte : Automatique \(Compteur\)/)).toBeTruthy();

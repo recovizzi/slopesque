@@ -40,7 +40,7 @@ export interface FunnelOptions {
   onScope?: boolean;
 }
 
-type FunnelState = LevelState & Pick<EditorState, 'scope' | 'profile' | 'frameKeys'>;
+type FunnelState = LevelState & Pick<EditorState, 'scope' | 'wholeMotion' | 'profile' | 'frameKeys'>;
 
 /** The whole document an operation's result makes, or its refusal (an unchanged result: the present itself). */
 export function funnel(s: FunnelState, next: DrawDocument | OpResult, o: FunnelOptions = {}): OpResult {

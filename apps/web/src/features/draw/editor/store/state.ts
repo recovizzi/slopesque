@@ -134,6 +134,9 @@ export interface EditorState {
   scope: Scope;
   /** The next evolution's ease: the last one chosen (« Faire évoluer », add-draw-motion § 6.1). */
   lastEase: Ease;
+  /** « Déplacer toute l'évolution »: the next gesture goes to the chosen layers' whole evolutions (the scope
+   *  « Toutes » for it), then the mode ends (motion/whole.ts). */
+  wholeMotion: boolean;
   /** « Voir le reste » in a composition: the rest of the project dimmed or hidden (add-draw-motion § 11). */
   rest: 'dim' | 'hidden';
   /** « Aussi sur »: the last action of the scope, offered again on the frames it missed (anim/reapply.ts). */
@@ -198,6 +201,7 @@ export interface EditorActions {
         | 'frameKeys'
         | 'scope'
         | 'lastEase'
+        | 'wholeMotion'
         | 'rest'
         | 'flash'
         | 'playing'

@@ -491,6 +491,7 @@ scope: 'frame' | 'selection' | 'all';          // the strip's scope (§ 12), 'se
 reapply: Reapply | null;                       // « Aussi sur » (§ 12)
 rest: 'dim' | 'hidden';                        // « Voir le reste » (choix par défaut 9)
 lastEase: Ease;                                // the next evolution's ease
+wholeMotion: boolean;                          // « Déplacer toute l'évolution » on, for the next gesture
 ```
 
 - `useDoc()` rend la **vue du niveau** ouvert (mémoïsée) ; `useFrameDoc()` sa vue de l'image courante (§ 6.2) : ce
@@ -498,6 +499,12 @@ lastEase: Ease;                                // the next evolution's ease
   Toute lecture de `history.present` dans l'éditeur passe par ces trois-là. `apply(next, o)` reçoit un résultat bâti
   sur la vue de l'image (ou du niveau), le passe par `settleFrameEdit` puis `withinLevel`, et pousse **un** pas avec le
   niveau ; un refus (`OpResult`) s'affiche comme aujourd'hui.
+- **« Déplacer toute l'évolution »** (`motion/whole.ts`, l'entrée du « ⋯ » d'un calque qui évolue — ou de plusieurs
+  choisis dont l'un évolue —, section Animation, grisée « Calque verrouillé ») : prend Sélection, choisit les calques
+  et met `wholeMotion` ; tant qu'il est là, `frameEditOf` donne la portée **Toutes** au réglage de l'image (§ 5.2,
+  § 6.2) et la barre d'options de Sélection dit « Toute l'évolution » avec un ✕. Il prend fin avec le **geste** (un
+  `apply` hors d'un geste de plusieurs pas ; les flèches : au relâché de la touche, `endGesture`), à **Échap** (avant
+  ses autres rôles), au ✕, et quand le choix des calques, l'image, le niveau ou l'outil changent.
 - **Entrer** (`levels/enter.ts`) : « Ouvrir la composition », double-clic sur elle (toile ou ligne), « Animer ce
   calque » (qui crée puis entre) ; l'image courante de la composition est celle qu'elle montre à l'image courante du
   parent ; aucun calque choisi. **Sortir** : « ✓ Appliquer », Échap (quand il n'a rien d'autre à faire), un maillon du
