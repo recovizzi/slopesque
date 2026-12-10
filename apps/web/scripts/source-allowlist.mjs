@@ -5,7 +5,12 @@
 // name each exception (a selector, a class, an export…) with its reason.
 
 /** innerHTML / insertAdjacentHTML / dangerouslySetInnerHTML: HTML built as text. */
-export const HTML = {};
+export const HTML = {
+  'testing/outline.ts': [
+    1,
+    'a test helper that reads markup written by hand as the DOM reads it, to compare it with what React renders',
+  ],
+};
 
 /** Colour literals in .ts/.tsx: [how many the file may keep, why]. Canvas colours live in fx/palette.ts. */
 export const COLOURS_TS = {
@@ -69,6 +74,8 @@ export const CROSS_IMPORTS = {
 
 /** document.createElement, createRoot( or new DOMParser outside React's views: { 'file' or 'dir/': why }. */
 export const DOM_BUILD = {
+  'testing/outline.ts':
+    'the test helper that reads markup written by hand: a detached element it is parsed into, never rendered',
   'main.tsx': "the app's root (createRoot): the panel, the install page, the ?kit page",
   'fx/':
     'the effects (fireworks, tomato, hammer…): canvases and pieces drawn over the panel for a moment, outside React',
@@ -193,6 +200,46 @@ export const RAW_DROP = {
     'a file dropped on the composer is refused (the drop is swallowed so the browser does not open it): nothing is read',
 };
 
+/** A list whose marks are taken off by hand (`list-style: none`) instead of a Stack or a List: { stylesheet: { selector: why } }. */
+const GRID = 'a grid of items (columns of its own), which a Stack, a column or a row, does not draw';
+export const RAW_LIST = {
+  'app/settings.css': {
+    '.ro-settings': 'one framed block of rows with its own border and background, not a column of items',
+  },
+  'features/activity-picker/activity-picker.css': {
+    '.act-grid': `${GRID}: the activities' tiles`,
+    '.act-formats': `${GRID}: the games' cards and their numbers of players, two columns`,
+  },
+  'features/apps/launcher.css': { '.launcher-grid': `${GRID}: the apps' tiles` },
+  'features/browser/browser.css': {
+    '.browser-suggest': 'a dropdown under the address field, placed and framed by its own rules (no gap, no column)',
+  },
+  'features/cards/cards.css': {
+    '.cg-seats': 'a wrapping row whose row gap and column gap differ, which a Stack has one gap for',
+  },
+  'features/cards/holdem/controls.css': {
+    '.hd-ranks': 'a block list of numbered rows (a counter), not a flex column',
+  },
+  'features/chat/chat.css': {
+    '.chat':
+      "the view of the chat's ScrollArea (`viewClassName`): the library draws that element, the class lays it out",
+  },
+  'features/credit/credit.css': {
+    '.credit-list': "the view of the credit window's ScrollArea (`viewClassName`): the library draws that element",
+  },
+  'features/draw/app/draw-home.css': { '.dw-projects': `${GRID}: the projects' cards` },
+  'features/palmares/palmares.css': { '.pal-list': 'a column of rows laid out by the Palmarès, with its own gap' },
+  'features/poll/answer.css': {
+    '.poll-cards': 'a wrapping row whose row gap and column gap differ, which a Stack has one gap for',
+  },
+  'features/richtext/view/doc.css': {
+    '.rt-tasks': "a document's task list: its items keep their block layout and indent",
+  },
+  'features/sound/sound.css': {
+    '.snd-src-list': 'a block list of rows, no gap: a flex column would change how its rows stack',
+  },
+};
+
 /** A zone that scrolls by itself (overflow: auto | scroll) instead of a ScrollArea: { file: { selector: why } }. */
 export const RAW_SCROLL = {
   'app/kit/kit.css': {
@@ -206,7 +253,10 @@ export const RAW_SCROLL = {
 
 /** A block of 4 declarations or more repeated in another stylesheet: { stylesheet: { selector: why } }. */
 const COVER = 'a picture that covers its frame (the same four declarations, on its own element)';
+const CENTRED_COLUMN = "a centred column with a one-step gap (a Stack's layout) on an element a Stack cannot be";
 export const DUPLICATE_BLOCKS = {
+  'features/cards/faces.css': { '.cg-trick-card': `${CENTRED_COLUMN}: a card of a trick and its small caption` },
+  'features/credit/credit.css': { '.credit': `${CENTRED_COLUMN}: the chat's line, an li the chat registry draws` },
   'design/primitives/avatar.css': { '.avatar img': `${COVER}: an avatar's photo` },
   'features/poll/answer.css': { '.bar-pic .choice-img': `${COVER}: a choice's picture in the results` },
   'fx/fx.css': { '.fx-avatar img': `${COVER}: an effect's flying avatar, built outside React` },

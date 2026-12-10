@@ -78,7 +78,10 @@ export async function startServer({ robotDelay: delay = 60 } = {}) {
   s.once('exit', code => {
     exit = code ?? 'signal';
   });
-  if (!(await until(async () => exit !== null || (await fetch(`${SERVER}/api/health`)).ok, 15000)) || exit !== null) {
+  // the wait ends as soon as the health check answers; the limit is generous because a loaded machine (other suites,
+  // the host's pauses) has taken 10 to 12 s to start the server
+  const started = await until(async () => exit !== null || (await fetch(`${SERVER}/api/health`)).ok, 60000);
+  if (!started || exit !== null) {
     if (server === s) server = null;
     s.kill();
     throw new Error(exit !== null ? `the server stopped at start (${exit})` : 'the server did not start');

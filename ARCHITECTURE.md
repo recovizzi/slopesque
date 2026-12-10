@@ -506,7 +506,7 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   mais qu'une pièce utilisée rend, `<Counter` dans `IconButton`, compte comme utilisée), ni `confirm(`, ni `alert(`, ni `prompt(` (`NATIVE_DIALOGS`), `as CSSProperties` seulement dans
   `design/` (`STYLE_CASTS`), aucun bloc de 4 déclarations ou plus répété d'une feuille à l'autre
   (`DUPLICATE_BLOCKS`), aucune zone qui défile seule — `overflow: auto | scroll` hors de la `ScrollArea`
-  (`RAW_SCROLL`, `scripts/raw-scrolls.mjs`), aucun fichier déposé lu à la main — `dataTransfer.files` : `useFileDrop` (`RAW_DROP`), l'option « réduire les animations » lue par `lib/motion.ts` seul, aucun import d'un fichier de `design/` hors de `design/index.ts` (le kit seul
+  (`RAW_SCROLL`, `scripts/raw-scrolls.mjs`), aucun fichier déposé lu à la main — `dataTransfer.files` : `useFileDrop` (`RAW_DROP`), aucune liste dont une feuille ôte les puces à la main — `list-style: none` : `Stack as="ul"` ou `List` (`RAW_LIST`), l'option « réduire les animations » lue par `lib/motion.ts` seul, aucun import d'un fichier de `design/` hors de `design/index.ts` (le kit seul
   lit le dedans), les exports de `design/index.ts` rangés par couche puis par chemin. Les scripts lisent le source par
   `scripts/source-scan.mjs` et ont chacun leur test (`scripts/*.test.mjs`). Chaque écart fait échouer `pnpm check`, sauf une exception nommée.
 - **Ajouter une exception justifiée** : dans `scripts/source-allowlist.mjs`, sous la liste qui la signale, l'écart
@@ -575,9 +575,12 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   `// @vitest-environment happy-dom` ; les autres restent sans DOM (`renderToStaticMarkup`). `src/test-setup.ts`
   (`setupFiles`) déclare l'environnement de test à React (`IS_REACT_ACT_ENVIRONMENT`), démonte ce qu'un test a rendu
   (`afterEach(cleanup)` : un test n'écrit pas le sien) et tait le seul message attendu de happy-dom, la page d'un
-  iframe qu'il ne charge pas. Un salon, un compte ou un membre de test se construit entier (`src/testing/room.ts` :
+  iframe qu'il ne charge pas ; un `console.error` que le test n'a pas déclaré (`expectConsoleError(/message/)`,
+  `src/testing/console.ts`) le fait échouer, tel un « not wrapped in act » : l'action d'un test hors du rendu
+  (`focus()`, `dispatchEvent`, un `setState` de store) se fait dans `act`, et un test async attend ce qu'il a lancé.
+  Les rappels d'un `MutationObserver` s'exécutent déjà dans `act` (le setup). Un salon, un compte ou un membre de test se construit entier (`src/testing/room.ts` :
   `roomState()`, `account()`, `member()`, jamais `{…} as RoomState`, que ESLint refuse), le faux réseau d'un test de
-  composant est `src/testing/net.ts`. Un moteur de dessin sans canvas : `fakeKit` (`features/draw/editor/test/`).
+  composant est `src/testing/net.ts`. Ce que rend un composant se compare par `outline()` / `outlineAll()` (`src/testing/outline.ts` : l'élément, ses classes en ensemble, ses attributs, ses enfants lus dans le DOM, pas une chaîne HTML) ; les tests de `design/` sont un fichier par pièce (`button.test.tsx` à côté de `Button.tsx`), jamais un fichier par vague. Un moteur de dessin sans canvas : `fakeKit` (`features/draw/editor/test/`).
   Ces dépendances sont de développement : rien dans l'extension.
 - **Le temps** : une durée s'écrit par `lib/time.ts` (`formatDuration` : `'seconds'`, `'short'`, `'long'`, `'clock'`,
   et des options pour garder l'écriture de chaque écran), jamais par un formateur de la fonctionnalité ; l'heure du

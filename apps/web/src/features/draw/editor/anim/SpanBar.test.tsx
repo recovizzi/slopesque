@@ -2,7 +2,7 @@
 // A layer's span bar: its two handles dragged (one step for the drag, undone as one) or moved by ← / →, never a
 // discontinuous span; a span with no frame left flagged; no bar for the animated layer or in a still document.
 import { spanIndices } from '@slopesque/draw';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import { EditorContext, useLevelDoc } from '../store/context';
 import { animated } from '../test/anim';
@@ -57,9 +57,9 @@ describe('the span handles', () => {
     fireEvent.pointerMove(g, { clientX: 20, pointerId: 1 });
     fireEvent.pointerUp(g, { pointerId: 1 });
     expect(span()).toEqual({ from: 2, to: 4 });
-    store.getState().undo();
+    act(() => store.getState().undo());
     expect(span()).toEqual({ from: 0, to: 4 });
-    store.getState().undo();
+    act(() => store.getState().undo());
     expect(span()).toBe('all');
   });
 
@@ -90,7 +90,7 @@ describe('the span handles', () => {
     fireEvent.keyDown(handle('Dernière'), { key: 'ArrowRight' });
     fireEvent.keyDown(handle('Dernière'), { key: 'ArrowRight' });
     expect(span()).toEqual({ from: 1, to: 3 });
-    store.getState().undo();
+    act(() => store.getState().undo());
     expect(span()).toEqual({ from: 1, to: 2 });
     fireEvent.keyDown(handle('Première'), { key: 'a' }); // another key: nothing
     expect(span()).toEqual({ from: 1, to: 2 });

@@ -2,7 +2,6 @@
 /* a vote: a Panel — what is proposed, the time left, yes / no in green and red, the count; over: its result */
 .vote {
   --chat-line-margin: var(--space-2) 0;
-  list-style: none;
 }
 .vote-panel {
   --panel-gap: var(--space-3);

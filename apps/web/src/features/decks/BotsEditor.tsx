@@ -7,7 +7,7 @@
 import { BotNames } from '@slopesque/engines';
 import { useState } from 'react';
 import type { DeckView } from '@slopesque/shared';
-import { Button, Felt, Note, ScrollArea, SortHandle, TextInput, cls, moveItem, useSortable } from '../../design';
+import { Button, Felt, Note, ScrollArea, SortHandle, Stack, TextInput, cls, moveItem, useSortable } from '../../design';
 import { BotPill } from './BotPills';
 import { EditorHead } from './EditorHead';
 import { change } from './store';
@@ -80,7 +80,7 @@ export function BotsEditor({ design, full, name: first, onBack, onDelete }: Prop
       </Note>
       <Felt className="dk-bots-felt">
         <ScrollArea className="dk-bots-scroll">
-          <ol className="dk-bots-list" ref={attach}>
+          <Stack as="ol" className="dk-bots-list" ref={attach}>
             {names.map((n, i) => {
               const problem = problems[i],
                 id = `dk-bot-${keys[i]}`;
@@ -118,7 +118,7 @@ export function BotsEditor({ design, full, name: first, onBack, onDelete }: Prop
                 </li>
               );
             })}
-          </ol>
+          </Stack>
           {live}
         </ScrollArea>
       </Felt>

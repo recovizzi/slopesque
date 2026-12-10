@@ -34,8 +34,8 @@ const GONE = 'Cette création n’existe plus.';
 @Injectable()
 export class DecksService {
   /** What runs when creations are deleted (their ids): the rooms that show one go back to Classique. */
-  private readonly gone = new Listeners<[ids: string[]]>();
-  private readonly changed = new Listeners<[id: string]>();
+  private readonly gone = new Listeners<[ids: string[]]>('decks gone');
+  private readonly changed = new Listeners<[id: string]>('deck changed');
 
   constructor(
     @Inject(DB) private readonly db: Db,

@@ -4,7 +4,7 @@
 // room's counts and what greys an output, the emoji's name checked, each send calling its pipe (upload, chat:send-image,
 // emoji:add, sticker:add), the SVG only for a vector work, a failed return path said while the others stay.
 import type { EmojiView, StickerView } from '@slopesque/shared';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { ReturnPath } from '../../../apps/open';
 import type { DrawEditorHandle, DrawInfo } from '../../editor';
@@ -213,6 +213,7 @@ test('a full library greys its output, with the reason; without a room nothing g
   open();
   expect(button('Envoyer dans le chat', 'Envoyer').hasAttribute('disabled')).toBe(true);
   expect(within(card('Envoyer dans le chat')).getByText(/Pas de salon/)).toBeTruthy();
+  await act(async () => {}); // the renders the window started end here, not after the test
 });
 
 test('the return path: first, in colour, delivers a WebP at the chat size; the window closes', async () => {
@@ -260,9 +261,10 @@ test('downloads: PNG at the work’s size, WebP, SVG for a vector work', async (
   click.mockRestore();
 });
 
-test('a work with a picture: SVG greyed, with the reason', () => {
+test('a work with a picture: SVG greyed, with the reason', async () => {
   open({ info: info({ vectorOnly: false, svgBlockers: ['Une image ne passe pas en SVG'] }) });
   const svg = within(card('Télécharger')).getByRole('button', { name: 'SVG' });
   expect(svg.hasAttribute('disabled')).toBe(true);
   expect(within(card('Télécharger')).getByText('SVG : Une image ne passe pas en SVG')).toBeTruthy();
+  await act(async () => {}); // the renders the window started end here, not after the test
 });

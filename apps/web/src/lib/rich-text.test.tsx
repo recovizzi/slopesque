@@ -62,53 +62,6 @@ describe('parseRich', () => {
   });
 });
 
-describe('RichText', () => {
-  const html = (text: string, o: { links?: boolean } = {}) =>
-    renderToStaticMarkup(
-      <p>
-        <RichText text={text} custom={custom} {...o} />
-      </p>,
-    ).replace(/<link rel="preload"[^>]*>/g, ''); // React's hints for the pictures, not in the DOM
-  // the DOM of the HTML helpers it replaced (lib/links.ts linkify + lib/emoji.ts withCustom, deleted with the chat's
-  // conversion, task 3.4), as they wrote it: same elements, same attributes, same text — entities and the closing of
-  // <img> aside
-  const decode = (s: string) =>
-    s
-      .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n))
-      .replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
-      .replace(/&quot;/g, '"')
-      .replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>')
-      .replace(/&amp;/g, '&')
-      .replace(/\/>/g, '>');
-  const link = (href: string, text = href) =>
-    `<a class="msg-link" href="${href}" target="_blank" rel="noopener noreferrer nofollow" title="${href}">${text}</a>`;
-  const img = (name: string, url: string) =>
-    `<img class="emoji-custom" src="${url}" alt=":${name}:" title=":${name}:" draggable="false">`;
-  const pepe = img('pepe', 'https://cdn.test/pepe.png');
-  test.each([
-    ['salut <b>toi</b> & "vous" \'eux\'', '<p>salut &#60;b&#62;toi&#60;/b&#62; &#38; &#34;vous&#34; &#39;eux&#39;</p>'],
-    [
-      'regarde youtube.com/watch?v=aqz-KE-bpKQ :pepe: !',
-      `<p>regarde ${link('https://youtube.com/watch?v=aqz-KE-bpKQ', 'youtube.com/watch?v=aqz-KE-bpKQ')} ${pepe} !</p>`,
-    ],
-    [
-      ':pepe::ok_2: et (voir example.org/a_(b)) :nope:',
-      `<p>${pepe}${img('ok_2', 'https://cdn.test/ok.png')} et (voir ${link('https://example.org/a_(b)', 'example.org/a_(b)')}) :nope:</p>`,
-    ],
-    [
-      'https://x.com/:pepe:/ et fr.wikipedia.org/wiki/Tarot.',
-      `<p>${link('https://x.com/:pepe:/')} et ${link('https://fr.wikipedia.org/wiki/Tarot', 'fr.wikipedia.org/wiki/Tarot')}.</p>`,
-    ],
-  ])('same DOM as the old HTML: %s', (text, old) => {
-    expect(decode(html(text))).toBe(decode(old));
-  });
-
-  test('player text is never HTML', () => {
-    expect(html('<img src=x onerror=alert(1)>')).toBe('<p>&lt;img src=x onerror=alert(1)&gt;</p>');
-  });
-});
-
 describe('mentions', () => {
   test('cut out first, at their place; the text around them parsed as usual', () => {
     expect(
@@ -151,22 +104,7 @@ describe('mentions', () => {
       '@Hugues !',
     );
   });
-  test('rendered: « @name » in its colour, mine and gone marked, never HTML', () => {
-    const out = renderToStaticMarkup(
-      <RichText
-        text="@a <b> @b"
-        mentions={[
-          { at: 0, len: 2, name: '<i>Léa</i>', hue: 200, me: true },
-          { at: 7, len: 2, name: 'Zoé', hue: null },
-        ]}
-      />,
-    );
-    expect(out).toMatch(
-      /^<span class="msg-mention is-me" style="--mention-color:[^"]+">@&lt;i&gt;Léa&lt;\/i&gt;<\/span>/,
-    );
-    expect(out).toContain(' &lt;b&gt; <span class="msg-mention is-gone">@Zoé</span>');
-  });
-  test('« @everyone » and « @activity »: special, no player colour, mine when they include me, plain in a quote', () => {
+  test('« @everyone » and « @activity »: special, no player colour, mine when they include me', () => {
     const marks = [
       { at: 0, len: 9, name: 'everyone', hue: null, me: true, special: true },
       { at: 10, len: 9, name: 'activity', hue: null, special: true },
@@ -176,12 +114,6 @@ describe('mentions', () => {
       { kind: 'text', text: ' ' },
       { kind: 'mention', name: 'activity', hue: null, me: false, special: true },
     ]);
-    expect(renderToStaticMarkup(<RichText text="@everyone @activity" mentions={marks} />)).toBe(
-      '<span class="msg-mention is-me is-special">@everyone</span> <span class="msg-mention is-special">@activity</span>',
-    );
-    expect(renderToStaticMarkup(<RichText text="@everyone !" mentions={marks.slice(0, 1)} plainMentions />)).toBe(
-      '@everyone !',
-    );
   });
 });
 

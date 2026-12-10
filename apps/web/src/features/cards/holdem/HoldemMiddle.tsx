@@ -2,7 +2,7 @@
 // cards come from and the board (its empty places printed on the felt; at the showdown the winning cards brought
 // forward). The pot and the deck keep `data-pot` and `data-deck`: the flights go from and to them.
 import { Holdem as H } from '@slopesque/engines';
-import { cls, cssVars } from '../../../design';
+import { Stack, cls, cssVars } from '../../../design';
 import { CardBack } from '../faces';
 import { TableCard } from '../TablePieces';
 import { Chips } from './Chips';
@@ -19,7 +19,7 @@ export function Pot({ g, pay, name }: { g: G; pay: boolean; name: (seat: string)
     const aw = g.result.awards;
     return (
       <div className="hd-pot" data-pot="">
-        <ul className="hd-awards">
+        <Stack as="ul" gap={1} className="hd-awards">
           {aw.map(a => (
             <li key={a.side}>
               <b>{fmt(a.amount)}</b>
@@ -35,7 +35,7 @@ export function Pot({ g, pay, name }: { g: G; pay: boolean; name: (seat: string)
               {a.hand && ` · ${a.hand}`}
             </li>
           ))}
-        </ul>
+        </Stack>
       </div>
     );
   }

@@ -26,7 +26,7 @@ export interface Device {
 }
 
 /** The server proposed at the first launch: the release's (VITE_SERVER_URL, the repository's variable PUBLIC_URL), else a local one. */
-export const DEFAULT_SERVER = (import.meta.env.VITE_SERVER_URL as string | undefined) || 'http://localhost:23100';
+export const DEFAULT_SERVER = import.meta.env.VITE_SERVER_URL || 'http://localhost:23100';
 const DEFAULTS: Device = {
   code: '',
   server: DEFAULT_SERVER,

@@ -3,7 +3,7 @@
 // champ »): the same as a dropped file (the upload panel, its refusals named by format); a text pasted stays a text;
 // while editing a message, refused by the note of a dropped one.
 import type { MessageView } from '@slopesque/shared';
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { chatField, valueOf } from './field.testing';
 import { account, member, roomState } from '../../../testing/room';
@@ -61,14 +61,14 @@ const shot = () => new File([new Uint8Array(PNG)], 'image.png', { type: 'image/p
 test('an image pasted: the upload panel, as for a dropped file', async () => {
   render(<Chat />);
   paste([shot()]);
-  await vi.waitFor(() => expect(panel()?.textContent).toContain('image.png'));
+  await waitFor(() => expect(panel()?.textContent).toContain('image.png'));
   expect(valueOf(field())).toBe('');
 });
 
 test('an SVG pasted: refused, its format named', async () => {
   render(<Chat />);
   paste([new File(['<svg xmlns="http://www.w3.org/2000/svg"/>'], 'logo.svg', { type: 'image/svg+xml' })]);
-  await vi.waitFor(() =>
+  await waitFor(() =>
     expect(panel()?.textContent).toContain(
       'Format non pris en charge (SVG) : envoie une image JPEG, PNG, WebP, GIF, AVIF ou HEIC.',
     ),

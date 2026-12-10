@@ -27,7 +27,9 @@ class FakeResizeObserver implements ResizeObserver {
     this.watched.clear();
   }
   static grew(el: Element) {
-    for (const ro of FakeResizeObserver.all) if (ro.watched.has(el)) ro.cb([], ro);
+    act(() => {
+      for (const ro of FakeResizeObserver.all) if (ro.watched.has(el)) ro.cb([], ro);
+    });
   }
   static watches = (el: Element) => FakeResizeObserver.all.some(ro => ro.watched.has(el));
 }

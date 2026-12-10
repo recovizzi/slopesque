@@ -113,7 +113,11 @@ export function fakeRenderer() {
   const cells: Cell[] = [];
   const parts: { parts: readonly RecipePart[]; box: Rect }[] = [];
   const renderer: DrawRenderer = {
-    still: doc => (stills.push(doc), Promise.resolve(new Blob([], { type: 'image/png' }))),
+    // a strip thumbnail (a still of one frame) is never made: it would reach the strip after the test's `act`
+    still: (doc, _blobs, o) => {
+      stills.push(doc);
+      return o.frame ? new Promise<Blob>(() => {}) : Promise.resolve(new Blob([], { type: 'image/png' }));
+    },
     layers: (layers, _blobs, box) => {
       rendered.push({ layers, box });
       const blob = new Blob([JSON.stringify({ box, ids: layers.map(l => l.id) })], { type: 'image/png' });

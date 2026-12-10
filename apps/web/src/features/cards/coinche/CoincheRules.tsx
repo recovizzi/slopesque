@@ -19,14 +19,14 @@ const Row = ({ ids, trump = null }: { ids: string; trump?: Trump | null }) => (
 /** A suit's cards in order, each with its points under this contract (`t`: the trump, or another suit for a plain
  *  one). */
 const Values = ({ ranks, s, t }: { ranks: number[]; s: CO.CCard['s']; t: Trump }) => (
-  <ol className="co-values-rule">
+  <Stack as="ol" dir="row" wrap gap={3} className="co-values-rule">
     {ranks.map(r => (
       <li key={r}>
         <CoincheCard card={{ id: `${s}${r}`, r, s }} trump={t} className="small" />
         <b>{CO.points({ id: '', r, s }, t)}</b>
       </li>
     ))}
-  </ol>
+  </Stack>
 );
 /** A line of the rules' lists: the badge, what it means. */
 const Line = ({ what, why, kind, coinche }: { what: string; why: string; kind?: string; coinche?: boolean }) => (

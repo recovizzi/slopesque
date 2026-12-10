@@ -5,7 +5,7 @@
 // other; a refusal keeps the edit and says why under the chat; a picture's message: its picture taken off (« Remettre »
 // until sent), never replaced; a file dropped meanwhile refused.
 import type { MessageView } from '@slopesque/shared';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { chatField, valueOf } from './field.testing';
@@ -70,12 +70,12 @@ test('the pencil: the bar shows the message, the field its text; Entrée replace
   expect(editBar()!.querySelector('.reply-quote')!.textContent).toBe('on jou ?');
   await user.clear(field());
   await user.type(field(), 'on joue @Hugo ?{Enter}');
-  await vi.waitFor(() => expect(sent).toHaveLength(1));
+  await waitFor(() => expect(sent).toHaveLength(1));
   expect(sent[0]).toEqual({
     ev: 'chat:edit',
     body: { id: 1, text: 'on joue @Hugo ?', mentions: [{ id: 'hugo', at: 8 }], removeMedia: false },
   });
-  await vi.waitFor(() => expect(editBar()).toBeNull());
+  await waitFor(() => expect(editBar()).toBeNull());
   expect(valueOf(field())).toBe('à plus'); // the draft, untouched meanwhile
   expect(screen.getByLabelText('Fichier, sticker, GIF, emoji')).not.toBeNull();
 });
@@ -121,7 +121,7 @@ test('the bar follows the message as it is now; a refusal keeps the edit and say
   expect(editBar()!.querySelector('.reply-quote')!.textContent).toBe('on joue ?');
   answerWith({ ok: false, error: 'Ce message ne peut plus être modifié.' });
   await user.type(field(), '!{Enter}');
-  await vi.waitFor(() => expect(useStore.getState().note).toBe('Ce message ne peut plus être modifié.'));
+  await waitFor(() => expect(useStore.getState().note).toBe('Ce message ne peut plus être modifié.'));
   expect(editBar()).not.toBeNull();
   expect(valueOf(field())).toBe('on jou ?!');
 });
@@ -134,7 +134,7 @@ test('an empty text is not sent; « / » is text while editing', async () => {
   await user.keyboard('{Enter}');
   expect(useStore.getState().note).toBe('Le message ne peut pas être vide.');
   await user.type(field(), '/hote{Enter}');
-  await vi.waitFor(() => expect(sent).toHaveLength(1));
+  await waitFor(() => expect(sent).toHaveLength(1));
   expect(sent[0]).toEqual({ ev: 'chat:edit', body: { id: 1, text: '/hote', mentions: [], removeMedia: false } });
 });
 
@@ -184,9 +184,9 @@ test('a picture alone: editable, taken off (put back by the arrow in the same co
   expect(editBar()!.querySelector('.edit-thumb.is-removed')).toBeNull();
   click(screen.getByRole('button', { name: "Retirer l'image" }));
   await user.keyboard('{Enter}'); // the field focused: an empty text, the picture taken off
-  await vi.waitFor(() => expect(sent).toHaveLength(1));
+  await waitFor(() => expect(sent).toHaveLength(1));
   expect(sent[0]).toEqual({ ev: 'chat:edit', body: { id, text: '', mentions: [], removeMedia: true } });
-  await vi.waitFor(() => expect(editBar()).toBeNull());
+  await waitFor(() => expect(editBar()).toBeNull());
 });
 
 test('a picture’s text added, the picture kept: no removal (false); a sticker and a GIF are named so', async () => {
@@ -196,15 +196,16 @@ test('a picture’s text added, the picture kept: no removal (false); a sticker 
   click(barOf(id).querySelector('[aria-label="Modifier"]')!);
   expect(screen.getByRole('button', { name: 'Retirer le sticker' })).not.toBeNull();
   await user.type(field(), 'bravo{Enter}');
-  await vi.waitFor(() => expect(sent).toHaveLength(1));
+  await waitFor(() => expect(sent).toHaveLength(1));
   expect(sent[0]).toEqual({ ev: 'chat:edit', body: { id, text: 'bravo', mentions: [], removeMedia: false } });
+  await waitFor(() => expect(editBar()).toBeNull()); // the reply came back: the edit is over
   cleanup();
   render(<Chat />);
   const room = useStore.getState().room!;
   const messages = room.chat.messages.map(m =>
     m.id === id ? { ...m, media: { ...m.media!, kind: 'gif' as const } } : m,
   );
-  act(() => useStore.setState({ room: { ...room, chat: { ...room.chat, messages } } }));
+  await act(async () => useStore.setState({ room: { ...room, chat: { ...room.chat, messages } } }));
   click(barOf(id).querySelector('[aria-label="Modifier"]')!);
   expect(screen.getByRole('button', { name: 'Retirer le GIF' })).not.toBeNull();
 });

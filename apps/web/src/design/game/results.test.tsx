@@ -8,26 +8,35 @@ import { renderToStaticMarkup as html } from 'react-dom/server';
 import { describe, expect, test, vi } from 'vitest';
 import { Announce, Badge, HostNext, ResultsPanel, ResultSteps, RulesModal, RulesSection, ScoreRow } from '..';
 import { pointsText } from './ResultsPanel';
+import { outline } from '../../testing/outline';
 
 describe('results', () => {
   test('a panel: its title, its note, its rows in a list, then its footer', () => {
     expect(
-      html(
+      outline(
         <ResultsPanel title="Manche 3" note="Garde faite de 12" footer={<b>suite</b>} className="cg-results">
           <li>x</li>
         </ResultsPanel>,
       ),
-    ).toBe(
-      '<div class="results-panel cg-results"><h3 class="results-panel-title">Manche 3</h3>' +
-        '<p class="note align-center">Garde faite de 12</p><ol class="results-panel-list"><li>x</li></ol><b>suite</b></div>',
-    );
-    expect(html(<ResultsPanel title="Tous passent" />)).toBe(
-      '<div class="results-panel"><h3 class="results-panel-title">Tous passent</h3></div>',
-    );
+    ).toEqual({
+      tag: 'div',
+      classes: ['cg-results', 'results-panel'],
+      children: [
+        { tag: 'h3', classes: ['results-panel-title'], children: ['Manche 3'] },
+        { tag: 'p', classes: ['align-center', 'note'], children: ['Garde faite de 12'] },
+        { tag: 'ol', classes: ['results-panel-list'], children: [{ tag: 'li', children: ['x'] }] },
+        { tag: 'b', children: ['suite'] },
+      ],
+    });
+    expect(outline(<ResultsPanel title="Tous passent" />)).toEqual({
+      tag: 'div',
+      classes: ['results-panel'],
+      children: [{ tag: 'h3', classes: ['results-panel-title'], children: ['Tous passent'] }],
+    });
   });
   test('a row: the place, the dot, the player and his line, a badge, a column, the points', () => {
     expect(
-      html(
+      outline(
         <ScoreRow
           rank={1}
           color="red"
@@ -38,12 +47,23 @@ describe('results', () => {
           points={12}
         />,
       ),
-    ).toBe(
-      '<li class="score-row" style="--c:red"><span class="score-row-rank">1</span>' +
-        '<span class="dot" style="--c:red"></span><span class="score-row-who">Léa' +
-        '<small class="score-row-detail">à 3 %</small></span><span class="tag">Preneur</span>' +
-        '<span class="score-row-extra">81 pts</span><span class="score-row-points pts">+12</span></li>',
-    );
+    ).toEqual({
+      tag: 'li',
+      classes: ['score-row'],
+      attrs: { style: '--c:red' },
+      children: [
+        { tag: 'span', classes: ['score-row-rank'], children: ['1'] },
+        { tag: 'span', classes: ['dot'], attrs: { style: '--c:red' } },
+        {
+          tag: 'span',
+          classes: ['score-row-who'],
+          children: ['Léa', { tag: 'small', classes: ['score-row-detail'], children: ['à 3 %'] }],
+        },
+        { tag: 'span', classes: ['tag'], children: ['Preneur'] },
+        { tag: 'span', classes: ['score-row-extra'], children: ['81 pts'] },
+        { tag: 'span', classes: ['pts', 'score-row-points'], children: ['+12'] },
+      ],
+    });
   });
   test("the points: signed, negative in red, a robot's « — » says why", () => {
     expect([pointsText(0), pointsText(25), pointsText(-40), pointsText('42 %'), pointsText(null)]).toEqual([
@@ -66,7 +86,7 @@ describe('results', () => {
 describe('the results in three steps', () => {
   test('the outcome under the title, toned; the breakdown after the rows; the details closed, then the footer', () => {
     expect(
-      html(
+      outline(
         <ResultsPanel
           title="Léa gagne sa Garde"
           outcome="Contrat rempli de 12 points"
@@ -78,12 +98,25 @@ describe('the results in three steps', () => {
           <li>x</li>
         </ResultsPanel>,
       ),
-    ).toBe(
-      '<div class="results-panel"><h3 class="results-panel-title">Léa gagne sa Garde</h3>' +
-        '<p class="results-panel-outcome is-ok">Contrat rempli de 12 points</p><ol class="results-panel-list"><li>x</li></ol>' +
-        '<b>étapes</b><details class="results-panel-details"><summary class="results-panel-summary">Le détail du calcul' +
-        '</summary><i>calcul</i></details><u>suite</u></div>',
-    );
+    ).toEqual({
+      tag: 'div',
+      classes: ['results-panel'],
+      children: [
+        { tag: 'h3', classes: ['results-panel-title'], children: ['Léa gagne sa Garde'] },
+        { tag: 'p', classes: ['is-ok', 'results-panel-outcome'], children: ['Contrat rempli de 12 points'] },
+        { tag: 'ol', classes: ['results-panel-list'], children: [{ tag: 'li', children: ['x'] }] },
+        { tag: 'b', children: ['étapes'] },
+        {
+          tag: 'details',
+          classes: ['results-panel-details'],
+          children: [
+            { tag: 'summary', classes: ['results-panel-summary'], children: ['Le détail du calcul'] },
+            { tag: 'i', children: ['calcul'] },
+          ],
+        },
+        { tag: 'u', children: ['suite'] },
+      ],
+    });
     expect(html(<ResultsPanel title="t" outcome="Chute de 2 points" tone="danger" />)).toContain(
       '<p class="results-panel-outcome is-danger">Chute de 2 points</p>',
     );
@@ -93,7 +126,7 @@ describe('the results in three steps', () => {
   });
   test('the steps: a label and a value each, a total apart', () => {
     expect(
-      html(
+      outline(
         <ResultSteps
           steps={[
             { label: 'À faire', value: '41 points' },
@@ -101,10 +134,28 @@ describe('the results in three steps', () => {
           ]}
         />,
       ),
-    ).toBe(
-      '<dl class="result-steps"><div class="result-step"><dt>À faire</dt><dd>41 points</dd></div>' +
-        '<div class="result-step is-total"><dt>Valeur</dt><dd>+94</dd></div></dl>',
-    );
+    ).toEqual({
+      tag: 'dl',
+      classes: ['result-steps'],
+      children: [
+        {
+          tag: 'div',
+          classes: ['result-step'],
+          children: [
+            { tag: 'dt', children: ['À faire'] },
+            { tag: 'dd', children: ['41 points'] },
+          ],
+        },
+        {
+          tag: 'div',
+          classes: ['is-total', 'result-step'],
+          children: [
+            { tag: 'dt', children: ['Valeur'] },
+            { tag: 'dd', children: ['+94'] },
+          ],
+        },
+      ],
+    });
   });
   test('the details: reached from the keyboard, a native disclosure (Enter or a click opens it, again closes it)', async () => {
     render(<ResultsPanel title="t" details={<p>Prime du contrat</p>} />);
@@ -122,12 +173,19 @@ describe('the results in three steps', () => {
 
 describe('what comes next', () => {
   test("the others: the line saying the host starts it (or nothing); the host's button", () => {
-    expect(html(<HostNext host={false} />)).toBe('<p class="note">L&#x27;hôte lance la manche suivante.</p>');
+    expect(outline(<HostNext host={false} />)).toEqual({
+      tag: 'p',
+      classes: ['note'],
+      children: ["L'hôte lance la manche suivante."],
+    });
     expect(html(<HostNext host={false} waiting={null} />)).toBe('');
-    expect(html(<HostNext host label="Donne suivante" size="big" action="cards-deal" />)).toBe(
-      '<button class="btn big" type="button" data-action="cards-deal">Donne suivante</button>',
-    );
-    expect(html(<HostNext host>{<i>two buttons</i>}</HostNext>)).toBe('<i>two buttons</i>');
+    expect(outline(<HostNext host label="Donne suivante" size="big" action="cards-deal" />)).toEqual({
+      tag: 'button',
+      classes: ['big', 'btn'],
+      attrs: { type: 'button', 'data-action': 'cards-deal' },
+      children: ['Donne suivante'],
+    });
+    expect(outline(<HostNext host>{<i>two buttons</i>}</HostNext>)).toEqual({ tag: 'i', children: ['two buttons'] });
   });
   test('the host clicks', async () => {
     const next = vi.fn();
@@ -139,26 +197,42 @@ describe('what comes next', () => {
 
 test('an announcement: its small line, its text, its pill; still: no animation', () => {
   expect(
-    html(
+    outline(
       <Announce kicker="Fin des enchères" highlight="Garde" className="take">
         Léa prend
       </Announce>,
     ),
-  ).toBe(
-    '<div class="announce-box take"><small>Fin des enchères</small>Léa prend<span class="ann-bid">Garde</span></div>',
-  );
-  expect(html(<Announce still>Tapis</Announce>)).toBe('<div class="announce-box is-still">Tapis</div>');
+  ).toEqual({
+    tag: 'div',
+    classes: ['announce-box', 'take'],
+    children: [
+      { tag: 'small', children: ['Fin des enchères'] },
+      'Léa prend',
+      { tag: 'span', classes: ['ann-bid'], children: ['Garde'] },
+    ],
+  });
+  expect(outline(<Announce still>Tapis</Announce>)).toEqual({
+    tag: 'div',
+    classes: ['announce-box', 'is-still'],
+    children: ['Tapis'],
+  });
 });
 
 describe('rules', () => {
   test('a section: its title, its text', () =>
     expect(
-      html(
+      outline(
         <RulesSection title="But">
           <p>Gagner.</p>
         </RulesSection>,
       ),
-    ).toBe('<section><h3>But</h3><p>Gagner.</p></section>'));
+    ).toEqual({
+      tag: 'section',
+      children: [
+        { tag: 'h3', children: ['But'] },
+        { tag: 'p', children: ['Gagner.'] },
+      ],
+    }));
   test('the window: large, its ✕, closed by Escape, the focus back on « Règles du jeu »', async () => {
     function Game() {
       const [open, setOpen] = useState(false);

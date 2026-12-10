@@ -183,8 +183,3 @@
   min-width: 0;
   font-size: var(--text-lg);
 }
-.disk-chips {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}

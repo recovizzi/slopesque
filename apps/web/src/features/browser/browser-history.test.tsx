@@ -3,7 +3,7 @@
 // tracking, only the addresses the app opens are stacked): greyed at the ends (aria-disabled, still focusable), back
 // and forward reopen the entry in a frame made again, a new address drops the entries after; Alt+← / Alt+→ out of the
 // address field; the stack kept for the next mount, forgotten when the app closes.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { account, roomState } from '../../testing/room';
@@ -82,7 +82,7 @@ test('Alt+← / Alt+→ out of the address field; in it, the field keeps them', 
   await go('b.example');
   fireEvent.keyDown(field(), { key: 'ArrowLeft', altKey: true });
   expect(frame()?.getAttribute('src')).toBe(B);
-  back().focus();
+  act(() => back().focus());
   const prevented = !fireEvent.keyDown(back(), { key: 'ArrowLeft', altKey: true });
   expect([prevented, frame()?.getAttribute('src')]).toEqual([true, A]);
   expect(!fireEvent.keyDown(back(), { key: 'ArrowLeft', altKey: true })).toBe(true); // at the end: still not the tab's

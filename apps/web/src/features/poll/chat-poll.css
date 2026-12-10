@@ -5,7 +5,6 @@
   --poll-ok: var(--ok-text);
   --poll-missed: var(--danger);
   --chat-line-margin: var(--space-2) 0;
-  list-style: none;
 }
 .chat-poll-panel {
   --panel-gap: var(--space-3);
@@ -32,12 +31,6 @@
 .chat-poll-q small {
   color: var(--muted);
   font-weight: 400;
-}
-.chat-poll-pills,
-.chat-poll-who {
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }
 .chat-poll-left {
   flex: none;

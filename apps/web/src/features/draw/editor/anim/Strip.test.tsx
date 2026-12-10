@@ -232,7 +232,7 @@ describe('« Aussi sur »', () => {
     fireEvent.click(within(strip).getByRole('button', { name: 'toutes' }));
     expect(doc().timeline?.frames.every(x => x.ms === 300)).toBe(true);
     expect(within(strip).queryByRole('group', { name: 'Aussi sur' })).toBeNull();
-    store.getState().undo(); // the last reapply only
+    act(() => store.getState().undo()); // the last reapply only
     expect(doc().timeline?.frames.map(x => x.ms)).toEqual([100, 300, 300, 300, 100, 100]);
   });
 
@@ -240,7 +240,7 @@ describe('« Aussi sur »', () => {
     const { cell, strip, store } = mount(6, { narrow: true });
     press(cell(2));
     press(cell(4), true);
-    store.getState().set({ scope: 'frame' });
+    act(() => store.getState().set({ scope: 'frame' }));
     fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur les images' }));
     fireEvent.click(screen.getByRole('menuitem', { name: /Durée/ }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Appliquer' }));
@@ -262,7 +262,7 @@ describe('the keyboard', () => {
     expect(cell(1).tabIndex).toBe(0);
     expect(cell(2).tabIndex).toBe(-1);
     press(cell(5));
-    cell(5).focus();
+    act(() => cell(5).focus());
     const key = (k: string, shiftKey = false) => fireEvent.keyDown(document.activeElement!, { key: k, shiftKey });
     for (let i = 0; i < 3; i++) expect(key('ArrowRight')).toBe(false); // prevented: the layers do not move
     expect(store.getState().frame).toBe(f[7]);

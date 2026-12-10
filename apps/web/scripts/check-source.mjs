@@ -20,7 +20,8 @@
 //      root class of the library styled outside design/, no class styled only by another feature, layout values
 //      through tokens, every export of design/index.ts in the ?kit page, in a test and used by the app, no confirm( /
 //      alert( / prompt(, `as CSSProperties` only in design/, no block of declarations repeated in two stylesheets, no
-//      zone that scrolls by itself outside the ScrollArea (scripts/raw-scrolls.mjs).
+//      zone that scrolls by itself outside the ScrollArea (scripts/raw-scrolls.mjs), no list whose marks a stylesheet takes off by
+//      hand (a Stack as ul, or a List).
 //  11. the drawing editor's boundaries (scripts/draw-boundaries.mjs): features/draw/editor/ imports only design/, lib/,
 //      the packages, React, its allowed libraries and itself; fabric only in editor/fabric/, paper.js in editor/geometry/.
 //  12. the document editor's boundary (scripts/richtext-boundaries.mjs): features/richtext/editor/ imports none of its

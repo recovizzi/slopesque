@@ -50,13 +50,9 @@
   min-height: 0;
 }
 .dk-bots-list {
-  list-style: none;
   max-width: var(--dk-bots-list-w);
   margin: 0 auto;
   padding: var(--space-6) var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
 }
 .dk-bots-row {
   display: flex;

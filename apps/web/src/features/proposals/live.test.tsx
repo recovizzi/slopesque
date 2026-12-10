@@ -5,7 +5,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-vi.mock('../../app/net', () => import('./test-kit').then(m => m.fakeNet));
+vi.mock('../../app/net', () => import('../../testing/net').then(m => m.fakeNet));
 
 const { useStore } = await import('../../app/store');
 const { resetApps, useApps } = await import('../apps/testing');
@@ -15,12 +15,12 @@ const { closeReader } = await import('../richtext/reader/store');
 const { openProposal } = await import('./open');
 const { ProposalsApp } = await import('./ProposalsApp');
 const { useProposals } = await import('./store');
-const { calls, card, handlers, rating, seat, serve, MIN, NOW } = await import('./test-kit');
+const { card, rating, seat, serve, MIN, NOW } = await import('./test-kit');
+const { answerTo, resetNet, sent } = await import('../../testing/net');
 
 beforeEach(() => {
   localStorage.clear();
-  calls.length = 0;
-  handlers.clear();
+  resetNet();
   resetApps('http://s|me');
   useApps.getState().launch('proposals');
   seat();
@@ -70,7 +70,7 @@ test('the reader: « Lire » opens the whole proposition; it follows its rating 
   await screen.findByText('Idée 1');
   await userEvent.click(screen.getByRole('button', { name: 'Lire : Idée 1' }));
   const reader = await screen.findByRole('dialog', { name: 'Proposition de Max : Idée 1' });
-  expect(calls.at(-1)).toEqual(['proposal:get', { id: 1 }]);
+  expect(sent.at(-1)).toEqual({ ev: 'proposal:get', body: { id: 1 } });
   expect(within(reader).getByText('Proposition')).toBeTruthy();
   expect(within(reader).getByText('Ton envie ?')).toBeTruthy();
   expect(within(reader).queryByRole('button', { name: /Modifier/ })).toBeNull(); // not mine
@@ -98,7 +98,7 @@ test('the chat’s line opens the app on the proposition, in the reader (one req
 
 test('« Supprimer » asks first, says what goes, then deletes', async () => {
   serve([card(1, { author: 'lea', at: NOW - 4 * MIN, rating: rating(9, 3) })]);
-  handlers.set('proposal:remove', () => ({ ok: true, value: null }));
+  answerTo('proposal:remove', () => ({ ok: true, value: null }));
   render(<ProposalsApp />);
   await screen.findByText('Idée 1');
   await userEvent.click(screen.getByRole('button', { name: 'Supprimer' }));
@@ -107,6 +107,6 @@ test('« Supprimer » asks first, says what goes, then deletes', async () => {
     '« Idée 1 » disparaît pour tout le monde, avec ses 3 avis. Possible encore 11 min.',
   );
   await userEvent.click(within(ask).getByRole('button', { name: 'Supprimer' }));
-  await waitFor(() => expect(calls.at(-1)).toEqual(['proposal:remove', { id: 1 }]));
+  await waitFor(() => expect(sent.at(-1)).toEqual({ ev: 'proposal:remove', body: { id: 1 } }));
   expect(useStore.getState().toasts.map(t => t.message)).toContain('Proposition supprimée.');
 });
