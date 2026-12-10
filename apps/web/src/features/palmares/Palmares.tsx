@@ -56,7 +56,7 @@ export function Palmares() {
           </List>
           {unranked.length > 0 && (
             <>
-              <Note className="pal-sep">
+              <Note>
                 Moins de {sort.key === 'takeRate' ? '3 prises' : `${Pal.MIN_PLAYED} ${Pal.GAMES[f.game].unit}`} : pas
                 encore classés sur ce taux
               </Note>
@@ -71,7 +71,7 @@ export function Palmares() {
           Personne n'a encore joué {f.game === 'all' ? '' : `au ${Pal.GAMES[f.game].name} `}sur cette période.
         </Note>
       )}
-      <Note className="pal-foot">
+      <Note>
         {Pal.GAMES[f.game].name} : on compte les {Pal.GAMES[f.game].win}. Le palmarès garde tout, même après une
         réinitialisation des scores, et les joueurs partis.
       </Note>
