@@ -30,7 +30,14 @@ import type { LevelMemory } from './levels';
  *  (motion/chain.ts). The reduction and the confirmation carry the `answer` that ends the wait (`askEditor`). One at a
  *  time, never replaced (store/ask.ts). */
 export type EditorAsk =
-  | { kind: 'reduction'; info: AnimInfo; admission: Refused; answer(a: ReductionAnswer): void }
+  | {
+      kind: 'reduction';
+      /** This window among the reductions asked (its React key: a queued one is a new window). */
+      id: number;
+      info: AnimInfo;
+      admission: Refused;
+      answer(a: ReductionAnswer): void;
+    }
   | {
       kind: 'bake';
       title: string;

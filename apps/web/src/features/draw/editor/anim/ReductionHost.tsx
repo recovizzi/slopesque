@@ -4,5 +4,5 @@ import { ReduceWindow } from './ReduceWindow';
 
 export function ReductionHost() {
   const ask = useEditor(s => (s.ask?.kind === 'reduction' ? s.ask : null));
-  return ask ? <ReduceWindow key={ask.info.delays.length} admission={ask.admission} onAnswer={ask.answer} /> : null;
+  return ask ? <ReduceWindow key={ask.id} admission={ask.admission} onAnswer={ask.answer} /> : null;
 }

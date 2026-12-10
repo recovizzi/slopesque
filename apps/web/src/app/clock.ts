@@ -1,6 +1,5 @@
 // The server's time as of now, outside a render (a command, a key press): this device's clock corrected by the skew
-// measured at the connection (store.clockSkew). In a render, `useClockSkew()` and
-// `useServerNow()` follow it.
+// measured at the connection (store.clockSkew). In a render, `useClockSkew()` and `useServerNow()` follow it.
 import { useNow } from '../design';
 import { useStore } from './store';
 

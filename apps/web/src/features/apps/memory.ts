@@ -1,6 +1,6 @@
-// The apps' memory as the views read it (api.ts, appSlot / useAppSlot): a cache over the device's storage (lib/app-memory.ts),
-// read once per key, with its listeners — two components of an app read the same value, and an app closed forgets
-// everything at once (store.ts).
+// The apps' memory as the views read it (api.ts, appSlot / useAppSlot): a cache over the device's storage
+// (lib/app-memory.ts), read once per key, with its listeners — two components of an app read the same value, and an app
+// closed forgets everything at once (store.ts).
 import { clearMemory, memoryPrefix, readMemory, writeMemory } from '../../lib/app-memory';
 
 /** No value kept under a key: the hook's initial value stands. */

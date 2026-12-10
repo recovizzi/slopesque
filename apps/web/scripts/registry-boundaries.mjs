@@ -1,10 +1,11 @@
 // Check 16 of check-source.mjs: the activities' and the card games' registries (openspec refactor-web-registries). The
-// shell (app/, but its ?kit page, its lists of stylesheets, the activities' registry, app/activities.ts) and the Salon bubble's reading of the
-// room (features/apps/room-info.ts) name no activity but the chat, the room's default, and no card game: it imports no
-// activity's folder, and writes no key of one in a string, as a property or as an object's key — it reads the registry. The common card table
-// (features/cards/, but each game's folder and the games' registry, games.ts) names no card game the same way. The
-// keys are the protocol's (packages/shared: ACTIVITY_NAMES, each game's entry of CARD_GAMES), read from its sources:
-// a new activity or game is guarded without a line here. Tests are left out (they build a game's states).
+// shell (app/, but its ?kit page, its lists of stylesheets, the activities' registry, app/activities.ts) and the Salon
+// bubble's reading of the room (features/apps/room-info.ts) name no activity but the chat, the room's default, and no
+// card game: they import no activity's folder, and write no key of one in a string, as a property or as an object's key
+// — they read the registry. The common card table (features/cards/, but each game's folder and the games' registry,
+// games.ts) names no card game the same way. The keys are the protocol's (packages/shared: ACTIVITY_NAMES, each game's
+// entry of CARD_GAMES), read from its sources: a new activity or game is guarded without a line here. Tests are left
+// out (they build a game's states).
 import fs from 'node:fs';
 import path from 'node:path';
 import { importsOf } from './draw-boundaries.mjs';

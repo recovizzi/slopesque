@@ -629,26 +629,29 @@ ajoutée à `app/styles.ts` ; une activité : voir plus bas ; pour une applicati
 dans `apps/registry.ts`, ses mémoires dans son `memory.ts`.
 
 **Les registres de l'interface** (openspec `refactor-web-registries`) : comme le serveur trouve ses activités et ses
-jeux par `@RoomActivity()` et `@TableGame()`, l'interface les lit dans deux registres, et la coque ne les nomme pas.
-Une activité est un `ActivityDef` (`app/activity.ts`), déclaré dans son dossier (`features/<activité>/activity.tsx`)
-et listé une fois dans `app/activities.ts` (`ACTIVITIES`, une ligne par activité, dans l'ordre de la fenêtre) : sa
-scène (`Stage`, `null` pour le chat), son icône, son image et son aide dans la fenêtre des activités, ses noms pour
-`/activity`, ses formats (un choix complet chacun : les modes du Demi-disque, les jeux de cartes), son choix sans
-format (`alone`), et pour Partie son aide, son titre, les réglages de l'hôte (`Settings`) et les lignes lues par les
-autres (`rows`, `Info`), et pour la bulle du Salon son nom (`label`) et son tour (`myTurn`) quand ils lui sont propres : `features/apps/room-info.ts` ne nomme aucune activité (garde-fou 16). Un jeu de cartes est un `CardGameUi` (`features/cards/game.ts`, la moitié « interface » du
-`CardGame` du serveur), déclaré dans `features/cards/<jeu>/game.tsx` et listé dans `features/cards/games.ts`
-(`CARD_UI`, un type associé à la clé : `CARD_UI[k]` est le `CardGameUi<k>`) : sa table, tirée des props communes de la
-scène (`CardTableProps` : la vue de sa place, la table, la file, `act`…), ses règles, ses pas dans la file des vues
-(`GameSteps` : son état de file, ses vols, ses pauses et ses annonces ; son propre état de file déclaré par
-`declare module '../game' { interface CardGameQueues { <jeu>: … } }`, comme `CardGameViews`), ses mots (aide, ligne
-de la fenêtre, noms pour `/activity`, « la manche » ou « la donne », note sur les joueurs) et ses réglages
-(`GameSettings` ou `null`). `useCardsQueue.tsx`, `CardsStage.tsx`, `PreDeal.tsx` et `CardsSettings.tsx` ne
-connaissent que le contrat. Le contrôle 16 de `check-source.mjs` (`scripts/registry-boundaries.mjs`) le tient : la
-coque (`app/`, hors `kit/`, `styles.ts`, `dev-styles.ts` et le registre) ne nomme aucune activité que le chat — celle
-par défaut du salon, qu'elle montre elle-même — ni aucun jeu, et n'importe le dossier d'aucune ; la table commune
-(`features/cards/`, hors le dossier de chaque jeu et `games.ts`) ne nomme aucun jeu ; les clés sont lues dans le
-protocole. **« Bientôt »** : une activité ou un format marqué `soon` reste dans la fenêtre, la liste de Partie et
-`/activity`, marqué « Bientôt » (« (bientôt) »), mais ne se choisit pas (la commande répond qu'elle arrive bientôt).
+jeux par `@RoomActivity()` et `@TableGame()`, l'interface les lit dans deux registres, et la coque ne les nomme pas. Une
+activité est un `ActivityDef` (`app/activity.ts`), déclaré dans son dossier (`features/<activité>/activity.tsx`) et
+listé une fois dans `app/activities.ts` (`ACTIVITIES`, une ligne par activité, dans l'ordre de la fenêtre) : sa scène
+(`Stage`, `null` pour le chat), son icône, son image et son aide dans la fenêtre des activités, ses noms pour
+`/activity`, ses formats (un choix complet chacun : les modes du Demi-disque, les jeux de cartes), son choix sans format
+(`alone`), et pour Partie son aide, son titre, les réglages de l'hôte (`Settings`) et les lignes lues par les autres
+(`rows`, `Info`), et pour la bulle du Salon son nom (`label`) et son tour (`myTurn`) quand ils lui sont propres :
+`features/apps/room-info.ts` ne nomme aucune activité (garde-fou 16). Un jeu de cartes est un `CardGameUi`
+(`features/cards/game.ts`, la moitié « interface » du `CardGame` du serveur), déclaré dans
+`features/cards/<jeu>/game.tsx` et listé dans `features/cards/games.ts` (`CARD_UI`, un type associé à la clé :
+`CARD_UI[k]` est le `CardGameUi<k>`) : sa table, tirée des props communes de la scène (`CardTableProps` : la vue de sa
+place, la table, la file, `act`…), ses règles, ses pas dans la file des vues (`GameSteps` : son état de file, ses vols,
+ses pauses et ses annonces ; son propre état de file déclaré par `declare module '../game' { interface CardGameQueues {
+<jeu>: … } }`, comme `CardGameViews`), ses mots (aide, ligne de la fenêtre, noms pour `/activity`, « la manche » ou « la
+donne », note sur les joueurs) et ses réglages (`GameSettings` ou `null`). `useCardsQueue.tsx`, `CardsStage.tsx`,
+`PreDeal.tsx` et `CardsSettings.tsx` ne connaissent que le contrat. Le contrôle 16 de `check-source.mjs`
+(`scripts/registry-boundaries.mjs`) le tient : la coque (`app/`, hors `kit/`, `styles.ts`, `dev-styles.ts` et le
+registre) ne nomme aucune activité que le chat — celle par défaut du salon, qu'elle montre elle-même — ni aucun jeu, et
+n'importe le dossier d'aucune ; la lecture du salon par la bulle du Salon (`features/apps/room-info.ts`) ne nomme aucune
+activité ni aucun jeu ; la table commune (`features/cards/`, hors le dossier de chaque jeu et `games.ts`) ne nomme aucun
+jeu ; les clés sont lues dans le protocole. **« Bientôt »** : une activité ou un format marqué `soon` reste dans la
+fenêtre, la liste de Partie et `/activity`, marqué « Bientôt » (« (bientôt) »), mais ne se choisit pas (la commande
+répond qu'elle arrive bientôt).
 
 **Ajouter une activité (interface)** : son dossier `features/<activité>/` (sa scène, ses réglages, sa feuille dans
 `app/styles.ts`) et son `activity.tsx` (`ActivityDef<'<clé>'>`) ; une ligne dans `ACTIVITIES` (`app/activities.ts`).

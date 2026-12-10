@@ -126,10 +126,17 @@ describe('an animation pasted in the editor', () => {
     const first = importAnimation(store, gif(), one);
     const second = importAnimation(store, gif(), two);
     const still = { name: 'Image fixe (la première)' };
+    const resize = { name: 'Réduire la taille' },
+      alternate = { name: 'Garder une image sur deux' };
     await waitFor(() => expect(screen.getByRole('button', still)).toBeTruthy());
+    fireEvent.click(screen.getByRole('checkbox', resize));
+    fireEvent.click(screen.getByRole('checkbox', alternate));
     await act(async () => fireEvent.click(screen.getByRole('button', still)));
     expect(await first).toBe('still');
     await waitFor(() => expect(screen.getByRole('button', still)).toBeTruthy());
+    // the second window is a new one: its choices are the defaults, not the first one's
+    expect((screen.getByRole('checkbox', resize) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole('checkbox', alternate) as HTMLInputElement).checked).toBe(false);
     await act(async () => fireEvent.click(screen.getByRole('button', still)));
     expect(await second).toBe('still');
     expect(store.getState().ask).toBeNull();
