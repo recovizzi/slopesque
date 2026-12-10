@@ -559,10 +559,18 @@ wholeMotion: boolean;                          // « Déplacer toute l'évolutio
   aussi, le ✕ du bandeau fait « Retirer l'évolution »).
 - **L'évolution** (`editor/motion/`) : quand le calque choisi évolue, un **bandeau** de verre au-dessus de la planche,
   « ◆ Début | Fin ◆ · Douce ▾ · ✕ » : Début et Fin amènent la tête de lecture sur l'étape et sont enfoncés quand on y
-  est. Plus de deux étapes (décision 36) : **deux boutons seuls** (le nom de l'étape entre eux — « 2 » jusqu'à quatre
-  étapes, « Étape 2/5 » au-delà, « Étapes 2–3/5 » entre deux — est une variante, `STEP_NAME_SHOWN` dans `motion/model.ts`,
-  fausse par défaut) — à gauche « ◆ Début » quand l'étape d'avant est le Début (enfoncé sur lui), sinon « ‹ Précédent » ;
-  à droite « Fin ◆ » ou « Suivant › » ; entre deux étapes, rien d'enfoncé ; un
+  est. Plus de deux étapes (décision 36) : **deux boutons**, et entre eux le **nom de l'étape** (« 2 » jusqu'à quatre
+  étapes, rien sur un bout, « Étape 2/5 » au-delà, « Étapes 2–3/5 » entre deux) **seulement quand le bandeau a la
+  place de le tenir sur une ligne** ; rien n'y passe jamais à la ligne. Le bandeau renonce dans cet ordre : d'abord au
+  nom, puis à ses mots (compact, comme à 360 px et dans un panneau bas, où le nom n'est jamais). La règle est une mesure
+  (`motion/oneRow.ts`) et non une requête de conteneur : la largeur du bandeau dépend de son contenu (cinq étapes,
+  le mode d'un texte, « Formes trop différentes : fondu »), qu'une largeur fixe de conteneur ne peut pas garantir ; le
+  nom reste dans le bandeau plein, hors du flux et invisible quand il n'a pas la place (`motion.css`), si bien que les
+  deux largeurs — avec et sans lui — se lisent sur le bandeau tel qu'il est, et les observateurs posent `data-name`
+  avant qu'il soit peint, sans rendu ; le compact est rendu aussitôt (`flushSync`). Le nom est aussi la description du
+  groupe « Étapes » (`aria-description`), lu par un lecteur d'écran même caché. À gauche « ◆ Début » quand l'étape
+  d'avant est le Début (enfoncé sur lui), sinon « ‹ Précédent » ; à droite « Fin ◆ » ou « Suivant › » ; entre deux
+  étapes, rien d'enfoncé ; un
   appui de plus de 2 s (`useLongPress` de `design/`) ou Maj + Entrée / Maj + Espace va au bout ; le libellé vient d'une
   fonction pure (`motion/model.ts`, `stepNav`). « ▾ » ouvre l'**amorti de toute l'évolution** (six, chacun sa petite
   courbe dessinée, `EaseCurve`), puis les options du **passage où l'on est** (sur une étape : celui qui en part, sur

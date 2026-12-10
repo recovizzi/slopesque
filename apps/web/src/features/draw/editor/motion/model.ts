@@ -54,9 +54,6 @@ export const TEXT_ORDER: readonly TextMode[] = ['auto', 'count', 'type', 'fade',
 export const GHOST_OPACITY = 0.3;
 /** The banner names the step the playhead is on by its rank (« 2 ») up to this many steps; beyond, « Étape 2/5 ». */
 export const STEPS_SHOWN = 4;
-/** THE switch of the banner's variant (decision 36): `false`, the two buttons alone (« ◆ Début | Suivant › »); `true`,
- *  the step's name between them (« ◆ Début | 2 | Suivant › »). `stepNav` takes it as a parameter defaulting to this. */
-export const STEP_NAME_SHOWN = false;
 
 /** A step's word: « Début », « Fin », or its rank between them. */
 export const stepWord = (k: number, n: number) => (k === 0 ? 'Début' : k === n - 1 ? 'Fin' : `${k + 1}`);
@@ -73,8 +70,8 @@ export interface StepNavButton {
   pressed: boolean;
 }
 
-/** The banner's way through more than two steps: the button before, the name of where the playhead is (null: none, or
- *  the variant without names), the button after. */
+/** The banner's way through more than two steps: the button before, the name of where the playhead is (null: none —
+ *  the banner shows it only when its row has room for it: oneRow.ts), the button after. */
 export interface StepNav {
   before: StepNavButton;
   name: string | null;
@@ -93,15 +90,15 @@ function stepName(n: number, step: number, k: number): string | null {
   return step > 0 && step < n - 1 ? `${step + 1}` : null;
 }
 
-/** The banner's two buttons, with the step's name between them when `named` (decision 36), the one place of their words: on the left
+/** The banner's two buttons and the step's name between them (decision 36), the one place of their words: on the left
  *  « ◆ Début » when the step before is the « Début » (pressed on it), else « ‹ Précédent » to the step before; on the
  *  right « Fin ◆ » or « Suivant › » the same. Between two steps, they go to those two, nothing pressed. */
-export function stepNav(n: number, step: number, k: number, named = STEP_NAME_SHOWN): StepNav {
+export function stepNav(n: number, step: number, k: number): StepNav {
   const last = n - 1;
   const [prev, next] = step >= 0 ? [step - 1, step + 1] : [k, k + 1];
   return {
     before: prev <= 0 ? { ...START, pressed: step === 0 } : { ...BACK, to: prev, pressed: false },
-    name: named ? stepName(n, step, k) : null,
+    name: stepName(n, step, k),
     after:
       next >= last
         ? { to: last, word: 'Fin ◆', short: 'Fin ◆', tip: null, end: true, pressed: step === last }

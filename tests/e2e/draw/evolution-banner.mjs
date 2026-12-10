@@ -1,7 +1,9 @@
 // Dessin, an evolution's banner: its length in seconds or images (« Ajouter des images », « Enchaîner »: the unit
 // switched, the value converted, the rate beside it), the banner on one row, wider than the free area, inside the
-// editor at 360 px; Échap on the banner's menu closes the menu only.
+// editor at 360 px; the step's name between Précédent and Suivant only when the row has room for it (shown in a wide
+// panel, never at 360 px); Échap on the banner's menu closes the menu only.
 import { check, quiet, shot, until } from '../lib.mjs';
+import { stepWords } from './motion.mjs';
 import { scopeChoice } from './scope-choice.mjs';
 import { animatedProject, boardArea, boxWithin, centre, dragBox, openApp, rows, toHome, tool } from './setup.mjs';
 
@@ -116,9 +118,33 @@ async function textBanner(p) {
   return { app, banner };
 }
 
+/** On the middle step (« ‹ Précédent » from the Fin): « ◆ Début | 2 | Fin ◆ » when the row has room for the name, in a
+ *  full row (`data-name`) on one row; « ◆ Début | Fin ◆ » when it has not (compact at 360 px). */
+async function stepName(p, banner, label, { row, named }) {
+  await banner.getByRole('button', { name: '‹ Précédent' }).click();
+  const words = { true: '◆ Début | 2 | Fin ◆', false: '◆ Début | Fin ◆' };
+  const seen = async () => {
+    const w = await stepWords(banner);
+    return named === undefined ? Object.values(words).includes(w) : w === words[named];
+  };
+  await until(seen);
+  await p.page.waitForTimeout(300);
+  const said = await stepWords(banner);
+  const box = await banner.boundingBox();
+  const full = await banner.getAttribute('data-full');
+  const fits = await banner.getAttribute('data-name');
+  const shown = said === words.true;
+  check(
+    (await seen()) && (!row || box.height < 52) && (!shown || (full === 'true' && fits === 'fits')),
+    `draw${label}: on the middle step « ${said} »${named === undefined ? '' : named ? ', its name shown' : ', no name'}` +
+      ` (${Math.round(box.width)}×${Math.round(box.height)}, ${full === 'true' ? 'full' : 'compact'})`,
+  );
+}
+
 /** the banner on one row (`row`), its content's width (`wide`: wider than the free area, its words in full),
- *  inside the editor; Échap on its menu closes the menu only, a second one deselects, the panel open. */
-export async function bannerRow(p, label = '', { row = true, wide = false } = {}) {
+ *  inside the editor; on the middle step, the step's name shown only in a full row on one row (`named`: shown, or
+ *  not; undefined: as it fits); Échap on its menu closes the menu only, a second one deselects, the panel open. */
+export async function bannerRow(p, label = '', { row = true, wide = false, named } = {}) {
   const { app, banner } = await textBanner(p);
   const box = await banner.boundingBox();
   const editor = await app.locator('.draw-editor').boundingBox();
@@ -135,6 +161,7 @@ export async function bannerRow(p, label = '', { row = true, wide = false } = {}
       `draw${label}: …wider than the free area (over the layers’ room), its words in full`,
     );
   await shot(p.page, `81f-draw-banner-row${label.replace(/\W+/g, '-')}`);
+  await stepName(p, banner, label, { row, named });
   await banner.getByRole('button', { name: /^Amorti : / }).click();
   const menu = p.frame.getByRole('menu', { name: 'Passage' });
   await menu.waitFor();
@@ -157,11 +184,11 @@ export async function bannerRow(p, label = '', { row = true, wide = false } = {}
 export async function bannerPanels(P) {
   const w = await P.open({ w: 1200, h: 620 });
   await openApp(w.frame);
-  await bannerRow(w, ' in a 1200 px panel', { wide: true });
+  await bannerRow(w, ' in a 1200 px panel', { wide: true, named: true });
   await w.page.close();
   const q = await P.open({ w: 360, h: 620 });
   await openApp(q.frame);
   await scopeChoice(q, ' at 360 px');
-  await bannerRow(q, ' at 360 px', { row: false });
+  await bannerRow(q, ' at 360 px', { row: false, named: false });
   await q.page.close();
 }

@@ -1,10 +1,10 @@
 // The banner of an evolution with four steps (openspec add-draw-motion decisions 36, 37; spec « Évolution : le bandeau
 // et les étapes », « un amorti pour toute l'évolution »): a rectangle evolved then chained twice (steps on frames 1, 10,
-// 19, 28); « ‹ Précédent » and « Suivant › » alone, no name between them, « ◆ Début » / « Fin ◆ » next to the ends; Maj +
-// Entrée on « Suivant › » to the Fin; the mouse held more than 2 s on « ‹ Précédent » to the Début; one ease chosen
+// 19, 28); « ‹ Précédent » and « Suivant › », the step's name between them in this wide panel (« 2 », « 3 »; none on
+// an end), « ◆ Début » / « Fin ◆ » next to the ends; Maj + Entrée on « Suivant › » to the Fin; the mouse held more than 2 s on « ‹ Précédent » to the Début; one ease chosen
 // for the whole evolution, the banner saying it on every step.
 import { check, shot, until } from '../lib.mjs';
-import { evolvedRectangle } from './motion.mjs';
+import { evolvedRectangle, stepWords } from './motion.mjs';
 import { counter, toHome } from './setup.mjs';
 
 /** « Enchaîner » with the length it proposes (the passage before's, 9 frames). */
@@ -22,7 +22,7 @@ export async function evolutionEase(p) {
   await until(async () => (await counter(app)) === '19 / 19');
   await chainOnce(p, banner);
   const group = banner.getByRole('group', { name: 'Étapes' });
-  const words = () => group.evaluate(g => [...g.children].map(e => e.textContent).join(' | '));
+  const words = () => stepWords(banner);
   const at = async (frame, text) => (await counter(app)) === `${frame} / 28` && (await words()) === text;
   check(
     await until(() => at(28, '‹ Précédent | Fin ◆')),
@@ -35,12 +35,12 @@ export async function evolutionEase(p) {
   );
   await button('‹ Précédent').click();
   check(
-    await until(() => at(19, '‹ Précédent | Fin ◆')),
+    await until(() => at(19, '‹ Précédent | 3 | Fin ◆')),
     `draw: « ‹ Précédent » — the 3rd step, « ${await words()} » (${await counter(app)})`,
   );
   await button('‹ Précédent').click();
   check(
-    await until(() => at(10, '◆ Début | Suivant ›')),
+    await until(() => at(10, '◆ Début | 2 | Suivant ›')),
     `draw: « ‹ Précédent » again — the 2nd step, « ${await words()} » (${await counter(app)})`,
   );
   await shot(p.page, '84a-draw-step-nav');

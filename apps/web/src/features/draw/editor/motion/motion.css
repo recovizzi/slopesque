@@ -1,6 +1,7 @@
 /* The evolution in the editor (features/draw/editor/motion, add-draw-motion § 11): the banner above the board, its
    content's width on one row, centred over the free area (between the tools and the layers, under the title's row)
-   while it fits there, else over the layers' room too, compact in a narrow or low panel; the menus of its passage and
+   while it fits there, else over the layers' room too, without the step's name when it lacks room for it, compact in
+   a narrow or low panel; the menus of its passage and
    of a text's mode, an ease's small curve; the pastille of an edit refused between two steps, over the bottom of the
    board; the ◆ of the steps on a layer's span bar and the line between them. */
 
@@ -45,8 +46,15 @@
   gap: var(--space-1);
   font-variant-numeric: tabular-nums;
 }
+/* the step's name between Précédent and Suivant: shown only while the row has room for it (`data-name`, set by
+   oneRow.ts); else out of the flow, unseen, still measured */
 .draw-banner-step {
   padding-inline: var(--space-1);
+}
+.draw-banner:not([data-name='fits']) .draw-banner-step {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
 }
 .draw-banner-note {
   display: inline-flex;

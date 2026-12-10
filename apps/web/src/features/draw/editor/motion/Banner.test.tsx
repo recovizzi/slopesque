@@ -179,7 +179,7 @@ describe('a text’s mode', () => {
 });
 
 describe('an edit between two steps', () => {
-  test('a colour changed on frame 5 puts a step there: « ◆ Début | Fin ◆ »; no notice', () => {
+  test('a colour changed on frame 5 puts a step there: « ◆ Début | 2 | Fin ◆ »; no notice', () => {
     const { store, id, frames } = ballon();
     on(store, frames[4]);
     const view = frameDoc(store.getState());
@@ -187,7 +187,7 @@ describe('an edit between two steps', () => {
       store.getState().apply({ ...view, layers: view.layers.map(l => (l.id === id ? { ...l, fill: '#00ff00' } : l)) });
     });
     const steps = within(bar()).getByRole('group', { name: 'Étapes' });
-    expect([...steps.children].map(b => b.textContent)).toEqual(['◆ Début', 'Fin ◆']);
+    expect([...steps.children].map(b => b.textContent)).toEqual(['◆ Début', '2', 'Fin ◆']);
     expect(
       within(steps)
         .getAllByRole('button')
