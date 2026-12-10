@@ -8,7 +8,7 @@ import { render } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import { useStore } from './store';
 import { editElsewhere } from '../features/chat/messages/lines';
-import { MessageList } from '../features/chat/messages/MessageList';
+import { ListAlone } from '../features/chat/messages/list.testing';
 import { fullQuoteParts, quoteParts } from '../features/chat/model';
 import { account, member, message, roomState, vote } from '../testing/room';
 import './chat-lines';
@@ -51,7 +51,7 @@ test('each kind in the chat’s line, with the classes of its kind', () => {
       chat: { messages: LINES, more: false, start: 'begin', after: null },
     }),
   });
-  const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
+  const { container } = render(<ListAlone custom={[]} />);
   const line = (id: number) => container.querySelector<HTMLElement>(`ul > li[data-msg="${id}"]`)!;
   expect(line(1).className).toBe('msg');
   expect(line(1).querySelector('.msg-body')).not.toBeNull();

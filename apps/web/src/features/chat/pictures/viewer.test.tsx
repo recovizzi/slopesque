@@ -20,7 +20,7 @@ vi.mock('../../../lib/emoji', async orig => ({
 }));
 
 const { useStore } = await import('../../../app/store');
-const { MessageList } = await import('../messages/MessageList');
+const { ListAlone } = await import('../messages/list.testing');
 const { ImageViewer } = await import('../../viewer/ImageViewer');
 const { useViewer } = await import('../../viewer/sources');
 const { REMOVED } = await import('../../viewer/actions');
@@ -106,7 +106,7 @@ const openMenu = async () => {
 const view = () =>
   render(
     <>
-      <MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />
+      <ListAlone custom={[]} />
       <ImageViewer />
     </>,
   );

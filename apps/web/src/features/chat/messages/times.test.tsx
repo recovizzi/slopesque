@@ -7,7 +7,7 @@ import type { MemberView, MessageView, RoomState } from '@slopesque/shared';
 import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useStore } from '../../../app/store';
-import { MessageList } from './MessageList';
+import { ListAlone } from './list.testing';
 import { account, roomState } from '../../../testing/room';
 
 const at = (d: number, h = 0, m = 0, s = 0) => new Date(2026, 10, d, h, m, s).getTime();
@@ -78,7 +78,7 @@ test('each period once, the times under each group, the boundaries', () => {
     msg(null, at(28, 14, 42), 'Léa passe à Sondage.'),
     msg('hugo', at(28, 14, 43), 'après la ligne du salon'),
   ]);
-  const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
+  const { container } = render(<ListAlone custom={[]} />);
   expect(lines(container)).toEqual([
     'Début de la conversation',
     '— Le mois dernier',
@@ -108,7 +108,7 @@ test('each period once, the times under each group, the boundaries', () => {
 test('at midnight the labels follow, the list open; a new message starts « Aujourd’hui »', () => {
   seed([msg('lea', at(28, 23, 58), 'tard')]);
   vi.setSystemTime(at(28, 23, 58, 30));
-  const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
+  const { container } = render(<ListAlone custom={[]} />);
   expect(lines(container)).toEqual(['Début de la conversation', "— Aujourd'hui", 'tard @23:58']);
   act(() => void vi.advanceTimersByTime(3 * 60_000)); // 00:01:30
   expect(lines(container)).toEqual(['Début de la conversation', '— Hier', 'tard @23:58']);

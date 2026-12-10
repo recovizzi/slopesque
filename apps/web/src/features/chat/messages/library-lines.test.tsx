@@ -8,7 +8,7 @@ import { render } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import { useStore } from '../../../app/store';
 import { BIG_EMOJI_MAX, type CustomEmoji } from '../../../lib/emoji';
-import { MessageList } from './MessageList';
+import { ListAlone } from './list.testing';
 import { account, member, roomState } from '../../../testing/room';
 
 let id = 0;
@@ -27,7 +27,7 @@ const msg = (from: string | null, text: string, data: TextMessageData | null = n
   editedAt: null,
 });
 const CUSTOM: CustomEmoji[] = ['pfiou', 'ouf'].map(name => ({ name, url: `/media/${name}`, by: 'lea' }));
-const list = () => render(<MessageList custom={CUSTOM} onReply={() => {}} onEdit={() => {}} />);
+const list = () => render(<ListAlone custom={CUSTOM} />);
 
 function seed(messages: MessageView[]) {
   const room = roomState({

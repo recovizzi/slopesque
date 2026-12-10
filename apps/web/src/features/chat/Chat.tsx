@@ -13,7 +13,6 @@ import { Composer } from './composer/Composer';
 import { ChatComposerProvider, useChatComposer } from './composer/context';
 import { ChatPanels } from './composer/Panels';
 import { EDITING_PICTURE_NOTE, useAttachments } from './composer/useAttachments';
-import { editElsewhere } from './messages/lines';
 import { MessageList } from './messages/MessageList';
 import { onChatReply } from './insert';
 
@@ -56,11 +55,7 @@ function ChatBox({ stage }: { stage: boolean }) {
         else void files.choose(f);
       }}
     >
-      <MessageList
-        custom={custom}
-        onReply={composer.reply}
-        onEdit={m => (editElsewhere(m) ?? composer.startEdit)(m)} // a document: in its app
-      />
+      <MessageList custom={custom} />
       <ChatPanels files={files} floor={stage} />
       {note && (
         // the note is the top of the stage's bottom band while it shows (the Toasts stand above it)

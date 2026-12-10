@@ -8,7 +8,7 @@ import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useStore } from '../../../app/store';
 import { clockTime, fullDateTime } from '../../../lib/moments';
-import { MessageList } from './MessageList';
+import { ListAlone } from './list.testing';
 import { account, member, roomState } from '../../../testing/room';
 
 const NOW = new Date(2026, 10, 28, 14, 35).getTime();
@@ -85,7 +85,7 @@ test('the pencil, right of « Répondre », on my messages I may still edit only
       },
     }),
   ]);
-  const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
+  const { container } = render(<ListAlone custom={[]} />);
   const bar = container.querySelector('[data-msg="1"] .react-bar')!;
   expect([...bar.children].slice(-2).map(b => b.getAttribute('aria-label'))).toEqual(['Répondre', 'Modifier']);
   expect(pencilOf(container, 1)!.getAttribute('title')).toBe('Modifier');
@@ -98,10 +98,10 @@ test('the pencil, right of « Répondre », on my messages I may still edit only
 
 test('the pencil goes when the 5 minutes are past, live; a click asks to edit that message', () => {
   seed([msg(1, 'lea', 'bientôt', EDIT_WINDOW - 2000), msg(2, 'lea', 'plus tard', EDIT_WINDOW - 60_000)]);
-  const onEdit = vi.fn();
-  const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={onEdit} />);
+  const seen = vi.fn();
+  const { container } = render(<ListAlone seen={seen} />);
   act(() => pencilOf(container, 1)!.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-  expect(onEdit).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }));
+  expect(seen).toHaveBeenLastCalledWith(expect.objectContaining({ edit: expect.objectContaining({ id: 1 }) }));
   act(() => vi.advanceTimersByTime(1000));
   expect(pencilOf(container, 1)).not.toBeNull(); // 4 min 59 s
   act(() => vi.advanceTimersByTime(1000));
@@ -111,17 +111,26 @@ test('the pencil goes when the 5 minutes are past, live; a click asks to edit th
   expect(pencilOf(container, 2)).toBeNull();
 });
 
+test('« Répondre » asks the chat’s field to answer that message', () => {
+  seed([msg(1, 'hugo', 'on joue ?', 1000)]);
+  const seen = vi.fn();
+  const { container } = render(<ListAlone seen={seen} />);
+  const reply = container.querySelector('[data-msg="1"] .react-bar [aria-label="Répondre"]')!;
+  act(() => reply.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+  expect(seen).toHaveBeenLastCalledWith(expect.objectContaining({ replyTo: expect.objectContaining({ id: 1 }) }));
+});
+
 test('my clock behind the server’s: the skew counts', () => {
   seed([msg(1, 'lea', 'bientôt', EDIT_WINDOW - 30_000)]);
   useStore.setState({ clockSkew: 31_000 }); // the server is 31 s ahead: the message is 5 min 1 s old
-  const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
+  const { container } = render(<ListAlone custom={[]} />);
   expect(pencilOf(container, 1)).toBeNull();
 });
 
 test('an edited message ends with « (modifié à HH:MM) », small and grey, its full date in the tooltip', () => {
   const at = NOW - 60_000;
   seed([msg(1, 'hugo', 'on joue ?', 120_000, { editedAt: at }), msg(2, 'hugo', 'jamais modifié', 0)]);
-  const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
+  const { container } = render(<ListAlone custom={[]} />);
   const edited = container.querySelector('[data-msg="1"] .msg-body .msg-edited')!;
   // the time's full date is in a hidden span after it (read by screen readers)
   expect(edited.textContent).toBe(`(modifié à ${clockTime(at)}${fullDateTime(at)})`);
@@ -166,7 +175,7 @@ test('a picture taken off with no text left: « Image retirée », grey, its mar
       editedAt: at,
     }),
   ]);
-  const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
+  const { container } = render(<ListAlone custom={[]} />);
   const line = (id: number) => container.querySelector(`[data-msg="${id}"] .msg-removed`);
   expect(line(1)!.textContent).toBe(`Image retirée (modifié à ${clockTime(at)}${fullDateTime(at)})`);
   expect(line(2)!.querySelector('i')!.textContent).toBe('Sticker retiré');
