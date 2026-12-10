@@ -1,13 +1,14 @@
 // An evolution clipped to a range of its level's frames (add-draw-motion design.md § 7, « Animer ce calque »): the
 // composition's timeline is a copy of its span's frames only, so a step outside it is replaced by a step at the
-// range's bound, at the state computed there (`layerAt`); its passage keeps its direction, its whole turns re-read
-// from the travel left; the evolution keeps its one ease (decision 37), over the range's part. Down to one step (or none), the layer simply takes that state: it no longer
-// evolves on those frames.
+// range's bound, holding what that frame shows (`poseAt`: a « Machine à écrire » text its typed graphemes, a shape
+// between two sorts the nearer step's sort); its passage keeps its direction, its whole turns re-read from the travel
+// left; the evolution keeps its one ease (decision 37), over the range's part. Down to one step (or none), the layer
+// simply takes that state: it no longer evolves on those frames. The layer reflects its new « Début » (`withMotion`).
 import { MAX_TURNS } from '../schema/motion.js';
 import type { DrawDocument, Layer, MotionKey } from '../types.js';
 import { withEase } from './ease.js';
-import { layerAt } from './motion.js';
-import { poseOf, posed } from './pose.js';
+import { poseAt } from './motion.js';
+import { withMotion } from './pose.js';
 import { mod360, travel } from './rotation.js';
 import { frameIndex, framesOf, frameStarts } from './timeline.js';
 
@@ -37,7 +38,7 @@ export function clipMotion(view: DrawDocument, l: Layer, from: number, to: numbe
   /** A new step at `index`, on the passage that starts at `opts` (its options). */
   const stepAt = (index: number, opts: MotionKey): MotionKey => {
     const mode = opts.pose.kind === 'text' ? opts.pose.mode : 'auto';
-    return { ...opts, frame: frames[index].id, pose: poseOf(layerAt(view, l, index), mode) };
+    return { ...opts, frame: frames[index].id, pose: poseAt(view, l, index, mode) };
   };
   const out: MotionKey[] = [];
   /** Each new step and the original passage it was cut from. */
@@ -57,11 +58,11 @@ export function clipMotion(view: DrawDocument, l: Layer, from: number, to: numbe
     cut.set(k, [keys[after - 1], keys[after]]);
     out.push(k);
   }
-  if (out.length < 2) return out.length ? { ...posed(l, out[0].pose), motion: null } : { ...l, motion: null };
+  if (out.length < 2) return withMotion(out.length ? withMotion(l, { keys: out }) : l, null);
   const steps = out.map((k, i) => {
     const q = out[i + 1];
     const passage = q && (cut.get(k) ?? cut.get(q));
     return passage ? { ...k, turns: partTurns(view, passage[0], passage[1], k, q) } : k;
   });
-  return { ...posed(l, steps[0].pose), motion: { keys: withEase(steps, keys[0].ease) } };
+  return withMotion(l, { keys: withEase(steps, keys[0].ease) });
 }
