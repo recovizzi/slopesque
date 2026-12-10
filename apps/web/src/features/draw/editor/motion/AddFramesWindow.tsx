@@ -3,7 +3,7 @@
 // unit says it in frames, the value converted: LengthField.tsx) at 10 (the default), 15 or 25 frames per second, the
 // « Début » counted, inserted after the « Début », the « Fin » on the last of them, within the strip's limits (the
 // window says how many still fit) — or « Garder ces images » (the evolution on the frames it had, when there is one
-// after the « Début »). One step either way (motion/start.ts); open while the store's `evolveAsk` is set.
+// after the « Début »). One step either way (motion/start.ts); open while the store's `ask` is of kind `evolve`.
 import { MOTION_FPS } from '@slopesque/draw';
 import { useState } from 'react';
 import { Button, Field, Modal, ModalButtons, Note, Segmented, Stack } from '../../../../design';

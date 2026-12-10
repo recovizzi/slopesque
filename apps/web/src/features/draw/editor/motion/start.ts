@@ -2,9 +2,9 @@
 // évoluer un calque », « le bandeau et les étapes »), each one step of the history built on the level's view: « Faire
 // évoluer » — the « Début » on the current frame (or the first of the strip's selection), the « Fin » on the
 // selection's last (else the layer's span's); a still project animated first (1 s of 10 frames); fewer than 3 frames
-// covered: the window « Ajouter des images » asked first (`evolveAsk`) —, then the editor on the « Fin », the layer
-// chosen; a passage's options (the ease remembered for the next evolution), a step dragged, the evolution stopped
-// keeping the current frame's state, the playhead to a step.
+// covered: the window « Ajouter des images » asked first (the store's `ask` of kind `evolve`) —, then the editor on the
+// « Fin », the layer chosen; a passage's options (the ease remembered for the next evolution), a step dragged, the
+// evolution stopped keeping the current frame's state, the playhead to a step.
 import {
   addMotionFrames,
   framesThatFit,

@@ -1,6 +1,7 @@
 // The confirmation of a bake (levels/bake.ts; spec « Composition : mixer et figer »): « Mixer en une animation ? »,
 // « Figer en images ? »…, what happens, the frames and the estimated weight (« 24 images, ≈ 6,2 Mo »), « Annuler »
-// (the focus on it: the safe choice) then the action — a window on the glass, open while the store's `bake` waits.
+// (the focus on it: the safe choice) then the action — a window on the glass, open while the store's `ask` of kind
+// `bake` waits.
 import { Button, Modal, ModalButtons, Stack } from '../../../../design';
 import { useEditor } from '../store/context';
 import type { EditorAsk } from '../store/state';

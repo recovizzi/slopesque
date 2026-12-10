@@ -1,7 +1,7 @@
-// « Enchaîner » (openspec add-draw-motion, spec « Évolution : enchaîner »; proposal choice 29): the banner's button asks
-// the window « Enchaîner une évolution » (`chainAsk`), whose answer — a number of frames after the « Fin » — is the
-// model's `chainMotion` on the level's view, one step; then the editor goes to the new « Fin », the layer chosen. The
-// passage takes the last ease chosen.
+// « Enchaîner » (openspec add-draw-motion, spec « Évolution : enchaîner »; proposal choice 29): the banner's button
+// asks the window « Enchaîner une évolution » (the store's `ask` of kind `chain`), whose answer — a number of frames
+// after the « Fin » — is the model's `chainMotion` on the level's view, one step; then the editor goes to the new
+// « Fin », the layer chosen. The passage takes the last ease chosen.
 import { chainMotion, chainRefusal, type Id } from '@slopesque/draw';
 import { refusalReason } from '../overlay/refusals';
 import { goToFrame } from '../anim/selection';
