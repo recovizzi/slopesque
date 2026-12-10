@@ -68,7 +68,7 @@ describe('the sections', () => {
     expect(t.indexOf('L’évolution')).toBe(t.indexOf('L’animation') + 1);
     for (const word of ['Douce', 'Régulière', 'Accélère', 'Ralentit', 'Rebond', 'D’un coup'])
       expect(w.getByText(word, { selector: 'figcaption' })).toBeTruthy();
-    expect(w.getByText(/Image intermédiaire — modifiez le Début ou la Fin/)).toBeTruthy();
+    expect(w.getByText(/pose une étape/)).toBeTruthy();
     expect(w.getByText(/Sens horaire/)).toBeTruthy();
     expect(w.getByText(/Plusieurs calques choisis évoluent ensemble/)).toBeTruthy();
     expect(w.getByText(/Texte : Automatique \(Compteur\)/)).toBeTruthy();

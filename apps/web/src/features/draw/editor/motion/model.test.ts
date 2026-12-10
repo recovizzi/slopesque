@@ -7,7 +7,6 @@ import { describe, expect, test } from 'vitest';
 import { currentMeasure } from '../fonts/measure';
 import { layerOf } from '../test/docs';
 import { evolving } from '../test/levels';
-import { stepsAround } from './BetweenChip';
 import { easePath } from './EaseCurve';
 import { evolutionOf, GHOST_OPACITY, middleFrames, stepPreview, textWords, turnWords } from './model';
 
@@ -98,14 +97,6 @@ describe('the way on a step', () => {
   test('none between two steps', () => {
     const { doc, id } = ballon();
     expect(stepPreview(doc, evolutionOf(doc, 4, [id], FULL_PROFILE)!, currentMeasure())).toBeNull();
-  });
-});
-
-describe('the steps around a frame (the pastille)', () => {
-  test('between two: the one before and the one after; none without the evolving layer chosen', () => {
-    const { doc, id } = ballon();
-    expect(stepsAround(doc, [id], 4)).toEqual({ layer: id, n: 2, before: 0, after: 1 });
-    expect(stepsAround(doc, [], 4)).toBeNull();
   });
 });
 

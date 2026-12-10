@@ -1,13 +1,14 @@
 // Editing a frame of an evolution (add-draw-motion task 3.8; spec « Évolution : modifier entre deux étapes »): the
-// frame view, then the result settled — on a step, to that step or to every step; elsewhere, the whole motion moved,
-// scaled, flipped and turned so that NO FRAME JUMPS, any other change refused; what does not evolve on every frame.
+// frame view, then the result settled — on a step, to that step; with the scope « Toutes », on any frame, the whole
+// motion moved, scaled, flipped and turned so that NO FRAME JUMPS; what does not evolve on every frame. A step put on
+// another frame: frame-step.test.ts.
 import { describe, expect, it } from 'vitest';
 import { duplicateLayers, renameLayer, setOpacity, setTransform } from '../ops/layers.js';
 import { recolour } from '../ops/paint.js';
 import { moveNode } from '../ops/paths.js';
 import { setPassage } from '../ops/motion.js';
 import { FULL_PROFILE } from '../profile.js';
-import type { DrawDocument, Layer, ShapeLayer, Transform } from '../types.js';
+import type { DrawDocument, ShapeLayer, Transform } from '../types.js';
 import { frameView, settleFrameEdit, type StripScope } from './frame-edit.js';
 import { evolve, hexagon, level, redRect, scoreText, top, vectorOf } from './motion-test-support.js';
 import { layerAt, passageAt, stepIndices } from './motion.js';
@@ -70,7 +71,7 @@ describe('the frame view', () => {
   });
 });
 
-describe('on a frame that is not a step', () => {
+describe('with « Toutes », on a frame that is not a step', () => {
   it('Décaler tout le mouvement: moved, bigger, turned on frame 8; the steps follow; frames 7 and 9 without a jump', () => {
     const { doc } = balloon();
     const before = shown(doc, 7);
@@ -81,7 +82,7 @@ describe('on a frame that is not a step', () => {
       scaleY: before.t.scaleY * 1.5,
       rotation: before.t.rotation + 20,
     };
-    const next = settled(doc, 7, v => setTransform(v, id(v), after), 'frame', 20);
+    const next = settled(doc, 7, v => setTransform(v, id(v), after), 'all', 20);
     close(shown(next, 7).t, { ...after, rotation: (after.rotation + 360) % 360 });
     const [a, b] = keys(next);
     expect(a.pose.t).toMatchObject({ x: 100, y: 150, scaleX: 1.5, rotation: 20 });
@@ -103,7 +104,7 @@ describe('on a frame that is not a step', () => {
   it('a flip on the way flips every step; the frame shows what the gesture left', () => {
     const { doc } = balloon();
     const t = { ...shown(doc, 5).t, flipX: true };
-    const next = settled(doc, 5, v => setTransform(v, id(v), t));
+    const next = settled(doc, 5, v => setTransform(v, id(v), t), 'all');
     close(shown(next, 5).t, t);
     expect(keys(next).map(k => k.pose.t.flipX)).toEqual([true, true]);
   });
@@ -112,20 +113,17 @@ describe('on a frame that is not a step', () => {
     const { doc, f } = level(10, (d, ids) =>
       evolve(redRect(d), [{ frame: ids[3] }, { frame: ids[6], edit: p => ({ ...p, t: { ...p.t, x: 400 } }) }]),
     );
-    const next = settled(doc, 8, v => setTransform(v, id(v), { x: 450 }));
+    const next = settled(doc, 8, v => setTransform(v, id(v), { x: 450 }), 'all');
     expect(keys(next).map(k => k.pose.t.x)).toEqual([150, 450]);
     expect(f).toHaveLength(10);
   });
 
-  it('Recolorer entre deux: refused (`between`); the banner’s « Fin » leads to frame 20', () => {
+  it('Recolorer entre deux with « Toutes »: every step green, no step added, the way kept', () => {
     const { doc } = balloon();
-    expect(edit(doc, 7, v => recolour(v, [id(v)], 'primary', '#00ff00ff'))).toEqual({
-      ok: false,
-      refusal: { kind: 'between' },
-    });
-    expect(edit(doc, 7, v => setOpacity(v, id(v), 0.3)).ok).toBe(false);
-    const p = passageAt(doc, top(doc), 7)!;
-    expect(stepIndices(doc, top(doc))[p.k + 1]).toBe(19);
+    const next = settled(doc, 7, v => recolour(v, [id(v)], 'primary', '#00ff00ff'), 'all');
+    expect(keys(next).map(k => (k.pose.kind === 'shape' ? k.pose.fill : null))).toEqual(['#00ff00ff', '#00ff00ff']);
+    expect(keys(next).map(k => k.pose.t.x)).toEqual([100, 700]);
+    expect(stepIndices(next, top(next))).toEqual([0, 19]);
   });
 
   it('what does not evolve changes on every frame (a name, a mask)', () => {
@@ -147,7 +145,7 @@ describe('on a frame that is not a step', () => {
       ]),
     );
     const t = { ...shown(doc, 10).t, scaleX: 2, scaleY: 2 };
-    const next = settled(doc, 10, v => setTransform(v, id(v), t));
+    const next = settled(doc, 10, v => setTransform(v, id(v), t), 'all');
     close(shown(next, 10).t, t);
   });
 
@@ -207,7 +205,6 @@ describe('on a step', () => {
     expect(a).not.toEqual(b);
     expect(b).toEqual({ x: -80, y: -40 });
     expect(reflectsStart(top(next))).toBe(true);
-    expect(edit(doc, 7, v => moveNode(v, id(v), { item: id(v), sub: 0, node: 0 }, { x: -80, y: -40 })).ok).toBe(false);
   });
 
   it('Tirer un point with « Toutes »: a vector’s path recoloured at every step, each step its own points', () => {
@@ -250,16 +247,5 @@ describe('on a step', () => {
     expect(keys(next)[0].ease).toBe('out');
     expect(top(next).t).toEqual(top(doc).t);
     expect(reflectsStart(top(next))).toBe(true);
-  });
-
-  it('a shape between two sorts (a vector on the way) moved there keeps its kind', () => {
-    const { doc } = level(3, (d, f) =>
-      evolve(redRect(d), [{ frame: f[0] }, { frame: f[2], edit: p => ({ ...p, shape: 'star', sides: 5 }) }]),
-    );
-    expect(top(frameView(doc, 1)).kind).toBe('vector');
-    const next = settled(doc, 1, v => setTransform(v, id(v), { x: 0 }));
-    const l: Layer = top(next);
-    expect(l.kind).toBe('shape');
-    expect(keys(next).map(k => k.pose.t.x)).toEqual([0, 0]);
   });
 });

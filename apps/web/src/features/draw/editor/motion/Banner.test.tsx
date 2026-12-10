@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
-// The banner (spec « Évolution : le bandeau et les étapes », « le texte », « le sens de la rotation ») and the pastille
-// of an edit refused between two steps (« modifier entre deux étapes »): the steps pressed where the playhead is and
-// taking it there, the passage's ease (« Ralentit » remembered), its sense and turns, a text's mode, ✕ keeping the
-// current frame's state; the pastille's buttons to the steps around, gone on another frame.
+// The banner (spec « Évolution : le bandeau et les étapes », « le texte », « le sens de la rotation », « modifier entre
+// deux étapes »): the steps pressed where the playhead is and taking it there, the passage's ease (« Ralentit »
+// remembered), its sense and turns, a text's mode, ✕ keeping the current frame's state; a step put by an edit between
+// two shown at once.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import {
   FULL_PROFILE,
@@ -20,12 +20,11 @@ import { animatedDoc } from '../test/anim';
 import { plus, storeOf } from '../test/docs';
 import { evolving } from '../test/levels';
 import { Banner } from './Banner';
-import { BetweenChip } from './BetweenChip';
 
 const on = (store: EditorStore, frame: string) =>
   act(() => store.getState().set({ frame, frameKeys: { a: frame, b: frame } }));
 
-/** The ballon evolving from frame 1 to 10, chosen, the editor on the Fin; the banner (and the pastille) shown. */
+/** The ballon evolving from frame 1 to 10, chosen, the editor on the Fin; the banner shown. */
 function ballon(profile: EditorProfile = FULL_PROFILE, compact = false) {
   const e = evolving(10);
   const store = storeOf(e.doc, profile);
@@ -35,7 +34,6 @@ function ballon(profile: EditorProfile = FULL_PROFILE, compact = false) {
   render(
     <EditorContext value={store}>
       <Banner compact={compact} />
-      <BetweenChip />
     </EditorContext>,
   );
   return { ...e, store };
@@ -173,19 +171,19 @@ describe('a text’s mode', () => {
   });
 });
 
-describe('the pastille between two steps', () => {
-  test('a colour changed on frame 8 is refused; « Fin ◆ » goes to the Fin; another frame takes it away', () => {
+describe('an edit between two steps', () => {
+  test('a colour changed on frame 5 puts a step there: « Début », « 2 » pressed, « Fin »; no notice', () => {
     const { store, id, frames } = ballon();
     on(store, frames[4]);
     const view = frameDoc(store.getState());
     act(() => {
       store.getState().apply({ ...view, layers: view.layers.map(l => (l.id === id ? { ...l, fill: '#00ff00' } : l)) });
     });
-    const chip = screen.getByRole('status');
-    expect(chip.textContent).toContain('Image intermédiaire — modifiez le Début ou la Fin');
-    expect(within(chip).getByRole('button', { name: '◆ Début' })).toBeTruthy();
-    fireEvent.click(within(chip).getByRole('button', { name: 'Fin ◆' }));
-    expect(store.getState().frame).toBe(frames[9]);
-    expect(screen.queryByText(/Image intermédiaire/)).toBeNull();
+    const steps = within(bar()).getByRole('group', { name: 'Étapes' });
+    const buttons = within(steps).getAllByRole('button');
+    expect(buttons.map(b => b.textContent)).toEqual(['◆ Début', '2', 'Fin ◆']);
+    expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
+    expect(store.getState().notice).toBeNull();
+    expect(keyOf(store, id, 1).frame).toBe(frames[4]);
   });
 });

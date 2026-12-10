@@ -242,17 +242,37 @@ horaires : + 720 (antihoraires : − 720) ; une étape sur 0 et l'autre sur 360 
   début du passage, du trajet de ce passage (plus d'un tour : un cercle et « 1 tour + 90° »), une **flèche** à son
   bout ; dans les options de l'étape, « **Sens** : horaire | antihoraire » et « **Tours** » (0 à 20).
 
-#### 5.2 Le mouvement entier (décision 5)
+#### 5.2 Une étape posée par un geste, le mouvement entier (décisions 31, 32)
 
-Sur une image qui n'est **pas une étape** (entre deux, avant le Début, après la Fin), la pose calculée `P` devient `P'`
-après un geste ; seuls la position, l'échelle (et un retournement) et la rotation sont permis, appliqués à **chaque**
-étape : `x += P'.x − P.x`, `y += P'.y − P.y` ; `scaleX ×= P'.scaleX / P.scaleX` (de même `scaleY`) ; un retournement du
-geste retourne chaque étape ; `rotation += δ` (l'angle cumulé du geste ; trajets, sens et tours inchangés). L'image
-courante montre **exactement** ce que le geste a laissé, aucune image ne saute : la position est linéaire, l'échelle
-interpolée en logarithme (un même facteur partout se retrouve tel quel à toute image), la rotation un décalage
-commun. Toute autre modification d'un champ évolutif y est **refusée** (le refus `between`, la pastille « Image
-intermédiaire — modifiez le Début ou la Fin », deux boutons qui mènent à l'étape d'avant et à celle d'après) ; le
-moteur remontre l'état. **Jamais de clé automatique.**
+Sur une image qui n'est **pas une étape** (entre deux, avant le Début, après la Fin), un geste qui change un champ
+évolutif **pose une étape sur cette image** (`anim/frame-step.ts`, `putStep`), qui tient l'état que l'image montrait
+(l'état figé, `poseAt`, celui d'« Aller-retour ») ; le geste la modifie ensuite comme une étape (§ 6.2). Les étapes déjà
+placées ne changent pas.
+
+- **Entre deux étapes**, le passage coupé (trajet `T`, progression amortie `e` sur l'image) devient deux passages : le
+  même amorti ; l'angle de l'étape posée `a + T·e` (ramené dans [0, 360[) ; les trajets `T·e` et `T − T·e`, dont le
+  sens et les tours sont relus (§ 5.1) — les tours partagés selon l'angle parcouru (2 tours + 90° coupés au milieu :
+  1 tour + 45° de chaque côté). L'image courante montre exactement ce que le geste a laissé ; avec « Régulière », une
+  étape posée sans rien changer laisse **toutes** les images où elles étaient (position linéaire, échelle en
+  logarithme, rotation par le trajet), avec un autre amorti elles bougent autant que l'amorti joué sur chaque moitié.
+  Un texte garde le mode du passage coupé.
+- **Avant le Début** : l'étape devient le nouveau Début (le passage vers l'ancien : son amorti et son sens, 0 tour) ;
+  **après la Fin** : la nouvelle Fin (le passage de l'ancienne Fin : l'amorti et le sens du passage d'avant, 0 tour) ;
+  la plage du calque couvre l'évolution (`coverSpan`).
+- **8 étapes** déjà : le refus `steps` (« 8 étapes au plus »), le moteur remontre l'état ; plusieurs calques : un refus
+  refuse tout le geste.
+- **Une forme entre deux sortes** (un vecteur sur ces images) : l'étape posée est ce vecteur, et toutes les étapes
+  deviennent des vecteurs (la règle de l'outil Points, § 5.3) ; les deux étapes autour sont prises point pour point
+  telles que le passage les appariait (`vectorSteps`), si bien que les images autour ne bougent pas plus que l'amorti.
+
+Le **mouvement entier** — la portée **Toutes**, sur une étape comme entre deux, et « **Déplacer toute l'évolution** »
+pour un geste (menu du calque : l'éditeur passe alors la portée Toutes) — change chaque étape du même geste :
+`x += P'.x − P.x`, `y += P'.y − P.y` ; `scaleX ×= P'.scaleX / P.scaleX` (de même `scaleY`) ; un retournement du geste
+retourne chaque étape ; `rotation += δ` (l'angle cumulé du geste ; trajets, sens et tours inchangés) ; toute autre
+propriété changée prend la nouvelle valeur à chaque étape. Sur une image qui n'est pas une étape, elle montre
+**exactement** ce que le geste a laissé, aucune image ne saute : la position est linéaire, l'échelle interpolée en
+logarithme (un même facteur partout se retrouve tel quel à toute image), la rotation un décalage commun (un texte
+ancré sur son alignement est remis où le geste l'a laissé).
 
 #### 5.3 Les vecteurs et les formes : appariement (`anim/match.ts`)
 
@@ -335,9 +355,11 @@ travaillent dessus comme aujourd'hui (le calque qu'ils voient est celui que Fabr
 - sinon, ses **champs non évolutifs** changés (masque, effets, traits, cellules, nom, verrou…) vont au calque, à toute
   image ; ses **champs évolutifs** changés vont : sur une **étape**, à cette étape (portée Image ou Sélection) ou à
   **toutes** (portée Toutes : position, échelle et rotation comme le mouvement entier, toute autre propriété prend la
-  nouvelle valeur à chaque étape — choix par défaut 15) ; sur une **autre image**, au mouvement entier si seuls
-  position, échelle, retournement et rotation ont changé (§ 5.2), sinon le refus `between`. `ctx` : l'image, la
-  portée, l'angle cumulé du geste (`turned`, § 5.1).
+  nouvelle valeur à chaque étape — choix par défaut 15 ; sur une autre image aussi : § 5.2) ; sur une **autre
+  image**, à une **étape posée** sur cette image (§ 5.2 ; 8 étapes déjà : le refus `steps`). `ctx` : l'image, la
+  portée (« Déplacer toute l'évolution » : Toutes), l'angle cumulé du geste (`turned`, § 5.1). Avec **plusieurs
+  calques choisis**, chacun est réglé ainsi, indépendamment : un geste sur leur groupe pose ou modifie l'étape de
+  chacun, un seul pas d'annulation.
 
 Rejeté : une version « à étape » de chaque opération ; un mode d'édition d'étape séparé (le piège du « quelle étape je
 modifie ? »).
@@ -436,7 +458,7 @@ applyFreeze(view, plan, pictures): DrawDocument;  // the comp becomes a `frames`
 | 40 Mpx décodés | l'admission d'un import d'animation, inchangée, où qu'il entre | la fenêtre de réduction |
 
 Mixer **réduit** le compte (plusieurs calques, compositions comprises, deviennent un). Le message des limites propose
-« Mixer… » comme aujourd'hui. `Refusal` gagne `allLayers`, `depth`, `steps`, `between` et `comp` (un profil sans
+« Mixer… » comme aujourd'hui. `Refusal` gagne `allLayers`, `depth`, `steps` et `comp` (un profil sans
 composition).
 
 ### 10. Une seule histoire, des pas qui savent leur niveau
@@ -475,7 +497,7 @@ lastEase: Ease;                                // the next evolution's ease
   que les outils, la liste des calques et le moteur lisent ; `useRootDoc()` le document entier (le fil, l'export).
   Toute lecture de `history.present` dans l'éditeur passe par ces trois-là. `apply(next, o)` reçoit un résultat bâti
   sur la vue de l'image (ou du niveau), le passe par `settleFrameEdit` puis `withinLevel`, et pousse **un** pas avec le
-  niveau ; un refus (`OpResult`) s'affiche comme aujourd'hui (`between` : la pastille).
+  niveau ; un refus (`OpResult`) s'affiche comme aujourd'hui.
 - **Entrer** (`levels/enter.ts`) : « Ouvrir la composition », double-clic sur elle (toile ou ligne), « Animer ce
   calque » (qui crée puis entre) ; l'image courante de la composition est celle qu'elle montre à l'image courante du
   parent ; aucun calque choisi. **Sortir** : « ✓ Appliquer », Échap (quand il n'a rien d'autre à faire), un maillon du
@@ -510,8 +532,8 @@ lastEase: Ease;                                // the next evolution's ease
   de l'image (infobulle). À 360 px et dans un panneau bas, le bandeau se centre et l'amorti n'y montre que sa courbe. Sur
   une étape : un liseré d'accent, l'**autre étape en fantôme** à 30 % (la pelure réutilisée), la **trajectoire** du
   centre (un point par image : l'espacement montre l'amorti) et l'**arc de rotation** (§ 5.1) — par `Preview.motion`,
-  ses couleurs lues dans les jetons. Sur une autre image, rien de cela ; une modification refusée ouvre la pastille
-  « Image intermédiaire — modifiez le Début ou la Fin » et ses deux boutons. « Faire évoluer » est aussi un bouton de la
+  ses couleurs lues dans les jetons. Sur une autre image, rien de cela ; une modification y pose une étape (§ 5.2),
+  que le bandeau montre aussitôt. « Faire évoluer » est aussi un bouton de la
   barre d'options de Sélection quand la frise est là. « Ajouter des images » : une petite fenêtre (durée, « 10 / 15 /
   25 images par seconde », « Ajouter », « Garder ces images »).
 - **Les ◆** sur la barre de plage d'un calque qui évolue : un clic va à l'étape, un clic sur l'étape où l'on est ouvre
