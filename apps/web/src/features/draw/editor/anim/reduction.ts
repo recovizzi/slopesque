@@ -60,6 +60,8 @@ export async function admit(
   return { w: figures.w, h: figures.h, kept };
 }
 
+let asked = 0;
+
 /** The editor's window asked (its store's `ask`), its answer awaited. */
 export const askInEditor = (store: EditorStore, info: AnimInfo) => (admission: Refused) =>
-  askEditor<ReductionAnswer>(store, answer => ({ kind: 'reduction', info, admission, answer }));
+  askEditor<ReductionAnswer>(store, answer => ({ kind: 'reduction', id: ++asked, info, admission, answer }));
