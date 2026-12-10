@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import type { Vote } from '@slopesque/engines';
 import type { CardGameKey, MessageKindData, RoomState } from '@slopesque/shared';
-import { activityIcon, activityLabel, roomCall, roomTip, type RoomLike } from './room-info';
-import { vote as running } from '../../testing/room';
+import { activityIcon, activityLabel, roomCall, roomTip } from './room-info';
+import { message, roomState, vote as running } from '../../testing/room';
 
 const vote = (v: Partial<Vote>): MessageKindData => ({ kind: 'vote', data: { vote: running(v) } });
 
@@ -12,13 +12,15 @@ function room(o: {
   players?: number;
   turn?: string | null;
   messages?: MessageKindData[];
-}): RoomLike {
+}): RoomState {
   const game = o.game ?? 'tdc';
-  return {
-    me: 'lea',
+  const base = roomState();
+  const messages = (o.messages ?? []).map((m, i) => message({ ...m, id: i + 1 }));
+  return roomState({
     activity: o.activity ?? { activity: 'chat' },
-    chat: { messages: o.messages ?? [] },
+    chat: { ...base.chat, messages },
     cards: {
+      ...base.cards,
       game,
       playerCount: o.players ?? 4,
       seats: [
@@ -27,7 +29,7 @@ function room(o: {
       ],
       [game]: o.turn === undefined ? null : { turn: o.turn },
     },
-  };
+  });
 }
 
 describe('the room as the Salon bubble says it', () => {
