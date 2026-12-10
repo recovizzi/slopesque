@@ -6,9 +6,7 @@
   line-height: 1;
 }
 .sg-code {
-  font:
-    var(--text-md) ui-monospace,
-    monospace;
+  font: var(--text-md) var(--font-mono);
   color: var(--muted);
 }
 .emoji-suggest li.on .sg-code {

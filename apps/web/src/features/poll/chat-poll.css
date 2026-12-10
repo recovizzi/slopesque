@@ -34,9 +34,7 @@
 }
 .chat-poll-left {
   flex: none;
-  font:
-    700 var(--text-sm) ui-monospace,
-    monospace;
+  font: 700 var(--text-sm) var(--font-mono);
   color: var(--muted);
 }
 .chat-poll-body {
