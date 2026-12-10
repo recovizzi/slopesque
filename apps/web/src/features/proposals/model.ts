@@ -3,7 +3,7 @@
 import { DOC_EDIT_WINDOW, type MemberView, type ProposalCardView, type ProposalRating } from '@slopesque/shared';
 import { OFFLINE } from '../../lib/text';
 import { daysBetween, fullDateTime } from '../../lib/moments';
-import { minutesLeft as minutesUntil } from '../../lib/moments';
+import { minutesLeft } from '../../lib/moments';
 
 /** The app's id in the registry. */
 export const APP = 'proposals';
@@ -45,11 +45,11 @@ export function ago(at: number, now: number) {
 }
 
 /** Whole minutes left to edit or delete a proposition published at `at` (the server's clock): 0 once over. */
-export const minutesLeft = (at: number, now: number) => minutesUntil(at + DOC_EDIT_WINDOW, now);
+export const editMinutesLeft = (at: number, now: number) => minutesLeft(at + DOC_EDIT_WINDOW, now);
 
 /** The minutes left on a card for me: only its author sees any (the server decides; this is only what to show). */
 export const ownLeft = (c: Pick<ProposalCardView, 'author' | 'at'>, me: string, now: number) =>
-  c.author !== null && c.author === me ? minutesLeft(c.at, now) : 0;
+  c.author !== null && c.author === me ? editMinutesLeft(c.at, now) : 0;
 
 /** A rating as the French write it (« 6,4 »). */
 export const fmt10 = (v: number) => (Math.round(v * 10) / 10).toLocaleString('fr-FR');

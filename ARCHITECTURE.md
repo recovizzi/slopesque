@@ -397,7 +397,9 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             chat/ (messages/ — Line.tsx, la ligne d'un message, de ses cartes et des lignes système ; lines.ts, le
             registre des sortes de ligne (`registerChatLine`) : chaque fonctionnalité déclare la sienne, le chat n'en
             nomme aucune —, composer/ — l'état du champ partagé par ses pièces (la réponse, la modification, la
-            fenêtre d'une commande) : `ChatComposerProvider` / `useChatComposer`, context.tsx —,
+            fenêtre d'une commande) : `ChatComposerProvider` / `useChatComposer`, context.tsx, lu par le champ, la liste des
+            messages (`MessageList` : « Répondre », le crayon) et les fenêtres ; `list.testing.tsx` monte la liste dans
+            son fournisseur pour les tests —,
             commands/ : chaque commande déclarée une fois, registry.ts ; son contexte lu dans le salon, context.ts ; docs/ : la carte d'un document et la source
             `chat` du lecteur ; pictures/ : la source `chat` de la visionneuse, sa barre de réponse ; video/ : le lecteur
             YouTube, gardé hors du message)
@@ -661,7 +663,7 @@ Ni `Stage.tsx`, ni le tiroir de gauche, ni Partie (`GameTab.tsx`, `GameInfo.tsx`
 salon (`room`) : ses classes sur le `<li class="msg">` du chat et son contenu, null s'il lui manque ce qu'elle montre (une
 ligne du salon à la place) —, ou `body` — un message de joueur dont la bulle montre son contenu à la place du texte (la
 carte d'un document), avec sa classe —, et au besoin `quote` (le mot d'une citation : « Texte riche ») et `edit` (modifié
-ailleurs que dans le champ). Une ligne dans `app/chat-lines.ts`, qui charge les sortes avec l'application. Ses styles
+ailleurs que dans le champ ; la réponse, elle, passe par le contexte du champ, `onChatReply`). Une ligne dans `app/chat-lines.ts`, qui charge les sortes avec l'application. Ses styles
 dans sa feuille, sur ses propres classes. Une sorte que rien ne déclare est un message de joueur, ou une ligne du salon.
 
 **Ajouter un jeu de cartes (interface)** :

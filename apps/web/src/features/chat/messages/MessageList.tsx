@@ -12,9 +12,10 @@ import { markLines, PERIOD_LABELS } from './line-times';
 import { DEFAULT_REACTIONS, THUMBS_UP, type CustomEmoji } from '../../../lib/emoji';
 import { react } from '../actions';
 import { EmojiPicker } from '../../pickers/emoji/EmojiPicker';
+import { useChatComposer } from '../composer/context';
 import { inScope, unreadCount, unreadTitle } from '../model';
 import { Line } from './Line';
-import { isPlayerLine, ownLine, type LineContext } from './lines';
+import { editElsewhere, isPlayerLine, ownLine, type LineContext } from './lines';
 import { Message } from './Message';
 import { QuotePop } from './Reply';
 import { useChatScroll } from './useChatScroll';
@@ -24,14 +25,10 @@ import { startChatVideo, useChatVideo } from '../video/store';
 
 const NONE: never[] = [];
 
-interface MessageListProps {
-  custom: CustomEmoji[];
-  onReply: (m: MessageView) => void;
-  /** The pencil of my message clicked: the field edits it. */
-  onEdit: (m: MessageView) => void;
-}
-
-export function MessageList({ custom, onReply, onEdit }: MessageListProps) {
+/** Answering a message and the pencil of mine go to the chat's field (`useChatComposer`), the pencil of a kind that
+ *  edits elsewhere (a document) to that kind. */
+export function MessageList({ custom }: { custom: CustomEmoji[] }) {
+  const composer = useChatComposer();
   // the room's parts the lines show (not the whole room: a game's moves don't draw the chat again)
   const messages = useStore(s => s.room!.chat.messages),
     scope = useStore(s => s.room!.scope),
@@ -98,9 +95,9 @@ export function MessageList({ custom, onReply, onEdit }: MessageListProps) {
         onStop={() => useChatVideo.getState().close()}
         onReact={e => void react(m.id, e)}
         onMore={anchor => setReacting({ id: m.id, anchor })}
-        onReply={() => onReply(m)}
+        onReply={() => composer.reply(m)}
         editable={editable.has(m.id)}
-        onEdit={() => onEdit(m)}
+        onEdit={() => (editElsewhere(m) ?? composer.startEdit)(m)}
         onJump={jump}
         onQuote={setQuote}
       />

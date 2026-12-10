@@ -10,7 +10,7 @@ import { useStore } from '../../app/store';
 import { resetApps, useApps } from '../apps/testing';
 import { useAppRequest } from '../apps/open';
 import { proposalDataOf } from '../../lib/message-data';
-import { MessageList } from '../chat/messages/MessageList';
+import { ListAlone } from '../chat/messages/list.testing';
 import { account, roomState } from '../../testing/room';
 import './chat-line';
 
@@ -61,7 +61,7 @@ afterEach(() => {
 
 test('the line: the author’s name, the sentence, the mention marked as mine for the one it names', () => {
   seed('max', line(DATA));
-  render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
+  render(<ListAlone custom={[]} />);
   const li = document.querySelector<HTMLElement>('li.msg.sys[data-msg="41"]')!;
   expect(li.textContent).toBe('Léa a publié une proposition : « Des tapis » dans laquelle vous êtes cité @Max');
   expect(li.querySelector('b')!.textContent).toBe('Léa');
@@ -70,7 +70,7 @@ test('the line: the author’s name, the sentence, the mention marked as mine fo
   expect(mention.classList.contains('is-me')).toBe(true);
   cleanup();
   seed('lea', line(DATA));
-  render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
+  render(<ListAlone custom={[]} />);
   expect(document.querySelector('.msg-mention')!.classList.contains('is-me')).toBe(false);
 });
 
@@ -79,14 +79,14 @@ test('without a mention: only the sentence', () => {
     'max',
     line({ proposal: { id: 7, title: 'Des tapis' }, mentions: [] }, 'a publié une proposition : « Des tapis »'),
   );
-  render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
+  render(<ListAlone custom={[]} />);
   expect(document.querySelector('li[data-msg="41"]')!.textContent).toBe('Léa a publié une proposition : « Des tapis »');
   expect(document.querySelector('.msg-mention')).toBeNull();
 });
 
 test('a click opens Propositions on it: the app shown, the request `open` with its id', async () => {
   seed('max', line(DATA));
-  render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
+  render(<ListAlone custom={[]} />);
   const taken: unknown[] = [];
   function Taker() {
     useAppRequest('proposals', r => taken.push(r));
@@ -101,7 +101,7 @@ test('a click opens Propositions on it: the app shown, the request `open` with i
 
 test('the keyboard opens it too', async () => {
   seed('max', line(DATA));
-  render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
+  render(<ListAlone custom={[]} />);
   screen.getByRole<HTMLButtonElement>('button', { name: /Léa a publié/ }).focus();
   await userEvent.keyboard('{Enter}');
   expect(useApps.getState().active).toBe('proposals');
@@ -115,6 +115,6 @@ test('its data is read safely: a line without it stays a line of the room, not a
     mentions: [],
   });
   seed('max', line(null, 'a publié une proposition : « X »'));
-  render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
+  render(<ListAlone custom={[]} />);
   expect(screen.queryByRole('button', { name: /publié/ })).toBeNull();
 });

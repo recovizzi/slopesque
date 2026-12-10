@@ -7,7 +7,7 @@ import { DOC_EDIT_WINDOW, type MessageOf, type MessageView, type RichDoc, type R
 import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useStore } from '../../../app/store';
-import { MessageList } from '../messages/MessageList';
+import { ListAlone } from '../messages/list.testing';
 import { DocReaderHost } from '../../richtext/reader/DocReader';
 import { closeReader, useDocReader } from '../../richtext/reader/store';
 import { account, member, roomState } from '../../../testing/room';
@@ -70,10 +70,9 @@ function seed(me: string, messages: MessageView[]) {
   useStore.setState({ account: account({ id: me, name: me }), room: roomState(room), clockSkew: 0 });
 }
 const list = () => (
-  <>
-    <MessageList custom={[]} onEdit={() => undefined} onReply={() => undefined} />
+  <ListAlone>
     <DocReaderHost />
-  </>
+  </ListAlone>
 );
 
 beforeEach(() => {

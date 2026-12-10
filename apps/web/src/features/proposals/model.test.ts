@@ -2,7 +2,7 @@
 // author's alone), the words beside the crowns before and after my rating, the author's name.
 import type { ProposalRating } from '@slopesque/shared';
 import { expect, test } from 'vitest';
-import { ago, authorName, countLabel, fmt10, minutesLeft, ownLeft, ratingNote } from './model';
+import { ago, authorName, countLabel, fmt10, editMinutesLeft, ownLeft, ratingNote } from './model';
 import { member } from '../../testing/room';
 
 const MIN = 60_000;
@@ -24,9 +24,9 @@ test('the time since, as the French write it', () => {
 });
 
 test('the minutes left to edit: 15 from the publication, rounded up, 0 once over', () => {
-  expect(minutesLeft(NOW - 4 * MIN, NOW)).toBe(11);
-  expect(minutesLeft(NOW - 14 * MIN - 30_000, NOW)).toBe(1);
-  expect(minutesLeft(NOW - 15 * MIN, NOW)).toBe(0);
+  expect(editMinutesLeft(NOW - 4 * MIN, NOW)).toBe(11);
+  expect(editMinutesLeft(NOW - 14 * MIN - 30_000, NOW)).toBe(1);
+  expect(editMinutesLeft(NOW - 15 * MIN, NOW)).toBe(0);
 });
 
 test('only the author has minutes left', () => {

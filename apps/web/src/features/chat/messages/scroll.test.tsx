@@ -7,7 +7,7 @@ import type { MessageView, RoomState } from '@slopesque/shared';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useStore } from '../../../app/store';
-import { MessageList } from './MessageList';
+import { ListAlone } from './list.testing';
 import { account, member, roomState } from '../../../testing/room';
 
 /** A ResizeObserver that a test fires for one element, as a browser does when it changes size. */
@@ -98,7 +98,7 @@ afterEach(() => {
 
 test('at the bottom, the last message grown by a reaction: still at the bottom', () => {
   seed([msg('un'), msg('deux'), msg('trois')]);
-  const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
+  const { container } = render(<ListAlone custom={[]} />);
   const list = container.querySelector<HTMLElement>('ul.chat')!;
   const box = layout(list, 1000);
   box.top = 700; // at the bottom
@@ -116,7 +116,7 @@ test('at the bottom, the last message grown by a reaction: still at the bottom',
 
 test('scrolled up to read: a line that grows moves nothing, a new message is counted, then followed', async () => {
   seed([msg('un'), msg('deux'), msg('trois')]);
-  const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
+  const { container } = render(<ListAlone custom={[]} />);
   const list = container.querySelector<HTMLElement>('ul.chat')!;
   const box = layout(list, 1000);
   box.top = 400;

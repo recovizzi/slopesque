@@ -14,7 +14,7 @@ describe('the activities’ and the card games’ registries', () => {
   it('accepts the registries, the chat in the shell, a game’s folder, the kit and the tests', () => {
     expect(
       check({
-        'app/activity.ts': 'cards: Pick<RoomState["cards"], "game">;',
+        'app/activity.ts': 'myTurn?: (room: RoomState) => boolean;',
         'features/apps/room-info.ts': 'ACTIVITIES[room.activity.activity].myTurn?.(room);',
         'app/activities.ts': "import { CARDS_ACTIVITY } from '../features/cards/activity';\nconst A = { disk: D };",
         'app/Stage.tsx':
@@ -34,13 +34,15 @@ describe('the activities’ and the card games’ registries', () => {
       'app/Stage.tsx': "import { DiskStage } from '../features/disk/DiskStage';\nif (act === 'wheel') x();",
       'app/settings/GameTab.tsx': 'const game = room.cards.game;\nconst T = { disk: 1 };',
       'app/LeftDrawer.tsx': 'const t = "tarot";',
+      'app/activity.ts': 'cards: Pick<RoomState["cards"], "game">;',
     });
-    expect(p).toHaveLength(5);
+    expect(p).toHaveLength(6);
     expect(p[0]).toMatch(/^app\/Stage\.tsx:1: the shell \(app\/\) imports features\/disk\/DiskStage/);
     expect(p[1]).toMatch(/^app\/Stage\.tsx:2: .* names « wheel »/);
     expect(p[2]).toMatch(/^app\/settings\/GameTab\.tsx:1: .* names « cards »/);
     expect(p[3]).toMatch(/^app\/settings\/GameTab\.tsx:2: .* names « disk »/);
     expect(p[4]).toMatch(/^app\/LeftDrawer\.tsx:1: .* names « tarot »/);
+    expect(p[5]).toMatch(/^app\/activity\.ts:1: .* names « cards »/); // the contract is in the shell zone
   });
   it('refuses an activity or a game named in the Salon bubble’s reading of the room', () => {
     const p = check({
