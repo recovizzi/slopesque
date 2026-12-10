@@ -114,7 +114,7 @@
   stroke: var(--hc);
   stroke-width: 0.8;
 }
-.disk-seat.col-band {
+.disk-seat.disk-col-band {
   fill: color-mix(in srgb, var(--hc) 14%, var(--disk-fill));
 }
 .disk-seat.is-player,
@@ -133,8 +133,8 @@
   stroke-width: 1;
   stroke-dasharray: 1.6 0.8;
 }
-.disk-seat.col-band.is-player,
-.disk-seat.col-band.is-mine {
+.disk-seat.disk-col-band.is-player,
+.disk-seat.disk-col-band.is-mine {
   stroke: var(--hc);
   stroke-width: 1.2;
 }
