@@ -92,7 +92,7 @@ Et les recommandations validées telles quelles :
 8. **Le temps d'une composition** : « En boucle » ou « Une fois (puis la dernière image) » seulement ; son début par sa
    **plage** ; sa vitesse se règle **dedans** (Durée…, Une image sur deux) ; pas de vitesse ni de décalage à part ;
    « Caler la frise principale » plus tard (question 4).
-9. **Évolution** : Début et Fin seulement dans l'interface (Aller-retour ajoute le retour seul) ; **six amortis** :
+9. **Évolution** (l'amorti : décision 37) : Début et Fin seulement dans l'interface (Aller-retour ajoute le retour seul) ; **six amortis** :
    Douce, Régulière, Accélère, Ralentit, Rebond, D'un coup (question 5).
 10. **Texte** : mode choisi seul (Compteur, Machine à écrire, Fondu) et « Brouillage » en option (question 6).
 11. **Frise** : la portée « Image | Sélection | Toutes » **toujours visible** (à 360 px en tête du « ⋯ »), la pastille
@@ -192,9 +192,9 @@ de déplacer les images pour l'évolution » ; « lorsque je déplace un calque 
 nouvelle key afin que l'on ne change pas les keys déjà placées » ; dans les paramètres d'un calque, une action « pour
 cette fois sélectionner le calque au complet pour le déplacer sans affecter son évolution […] mais par défaut on doit
 bien prendre l'élément » ; « une option pour dés-animer un calque » ; « retirer une keyframe […] depuis les paramètres
-pour être clair » ; « Ctrl + G […] pour grouper/mixer des calques ». Les décisions 30 à 35 (2026-12-10,
-l'utilisateur) ; les points marqués « (question n) » suivent la recommandation envoyée à l'utilisateur, en attente de
-sa réponse.
+pour être clair » ; « Ctrl + G […] pour grouper/mixer des calques ». Les décisions 30 à 38 (2026-12-10,
+l'utilisateur) ; les points marqués « (question n) » ont été confirmés par l'utilisateur, sauf la question 4
+(décision 37) et la question 5 (décision 35, annulée).
 
 30. **Plusieurs calques choisis** : un geste sur la toile (déplacer, agrandir, tourner, les flèches) agit sur
     l'évolution de **chacun** exactement comme sur un calque seul (son étape sur cette image, ou une étape créée :
@@ -202,8 +202,9 @@ sa réponse.
 31. **Modifier entre deux étapes crée une étape** (remplace la décision 5 et le choix 16) : sur une image qui n'est pas
     une étape, un geste sur un calque qui évolue (déplacer, agrandir, tourner, et toute autre propriété qui évolue :
     question 1) **pose une étape sur cette image**, avec l'état que le geste a laissé ; les étapes déjà placées ne
-    changent pas. Le passage coupé devient deux passages, qui gardent son amorti et son sens, ses tours partagés selon
-    l'angle parcouru (question 4). Avant le Début ou après la Fin, l'étape posée devient le nouveau Début ou la
+    changent pas. Le passage coupé devient deux passages, qui gardent son sens, ses tours partagés selon l'angle
+    parcouru ; l'amorti reste celui de toute l'évolution (décision 37). Avant le Début ou après la Fin, l'étape posée
+    devient le nouveau Début ou la
     nouvelle Fin, l'évolution s'étendant jusqu'à elle (question 2). À 8 étapes, le geste est refusé (« 8 étapes au
     plus »). La portée « Toutes » garde son sens : le geste va à toute l'évolution, sur une étape comme entre deux
     (question 3). La pastille « Image intermédiaire — modifiez le Début ou la Fin » disparaît (question 1).
@@ -220,9 +221,37 @@ sa réponse.
 34. **« Supprimer l'étape »** (menu du calque, section Animation) : supprime l'étape de l'image courante ; le passage
     d'avant va jusqu'à l'étape suivante. Grisé avec sa raison : « Aucune étape sur cette image », ou « Une évolution
     garde 2 étapes — Retirer l'évolution » quand il n'en resterait qu'une. Le menu du ◆ la propose aussi.
-35. **Ctrl + G** (libre jusqu'ici) **groupe** les calques choisis : « Animer ensemble » (une composition), ou « Animer ce
-    calque » pour un seul (question 5) ; le raccourci est écrit dans l'entrée du menu et dans l'Aide. Ctrl + E reste
-    « Mixer les calques choisis ».
+35. *(Annulée.)* ~~Ctrl + G groupe les calques choisis~~ : l'utilisateur ne connaissait pas Ctrl + E ; « je valide le
+    fait de conserver Ctrl+E comme Photoshop si c'est déjà en place et on annule cette demande ». Ctrl + E reste
+    « Mixer les calques choisis » ; aucun Ctrl + G.
+36. **Les boutons du bandeau s'adaptent** : le bandeau montre **deux boutons**, de part et d'autre du nom de l'étape
+    où l'on est (« 2 », « Étape 2/5 » ; sur une image entre deux étapes, rien d'enfoncé). Celui de gauche dit
+    « **◆ Début** » quand l'étape d'avant est le Début (ou qu'on y est : enfoncé), sinon « **‹ Précédent** » et amène
+    à l'étape d'avant ; celui de droite « **Fin ◆** » ou « **Suivant ›** » de même. Avec deux étapes, rien ne change
+    (« ◆ Début | Fin ◆ »). **Un appui de plus de 2 secondes** sur « Précédent » ou « Suivant » amène directement au bout
+    (le Début ou la Fin) ; au clavier, **Maj + Entrée** (ou Maj + Espace) sur le bouton fait de même, et l'infobulle le
+    dit (« Étape d'avant — appui long ou Maj : le Début »). Remplace les étapes numérotées du bandeau (« Début », « 2 »,
+    « 3 », « Fin ») et « ‹ Étape 2/5 › » (choix par défaut 14) ; le ◆ de chaque étape reste sur la barre de plage de la
+    frise. La forme exacte (le nom au milieu) est à confirmer par l'utilisateur. « Il doit s'adapter pour être
+    Précédent ou Suivant quand on est sur une étape intermédiaire et qu'on n'atteint pas la keyframe du début ou de la
+    fin pour naviguer entre les keyframes, et cliquer plus de 2 secondes le bouton amène aux extrémités directement. »
+37. **Un amorti pour toute l'évolution** (question 4, remplace l'amorti par passage) : « la vitesse de réalisation de
+    l'évolution reste basée sur la courbe sélectionnée et est partagée sur l'animation et non sur le passage entre deux
+    keyframes car on souhaite faire simple pour commencer et avec deux calques on peut segmenter cela si on en a
+    besoin ». L'amorti choisi (bandeau « Douce ▾ », menu du ◆) vaut **du Début à la Fin** : l'avancée de l'évolution
+    sur une image est l'amorti appliqué au temps écoulé depuis le Début (rapporté à la durée jusqu'à la Fin) ; chaque
+    étape a l'avancée de son image, et une image entre deux étapes prend l'état entre elles selon son avancée. Avec
+    deux étapes, rien ne change. Poser une étape sur l'état qu'une image montre ne change aucune autre image. Le
+    **sens** et les **tours** de la rotation restent ceux de chaque passage (on peut tourner dans un sens puis dans
+    l'autre). Un dessin enregistré dont les passages ont des amortis différents se lit avec l'amorti du **premier
+    passage** (celui qui part du Début) ; aucun dessin n'est perdu.
+38. **« Mixer » et « Mixer dans l'animation »** se distinguent clairement : libellés, place dans le menu, infobulles et
+    Aide disent ce que fait chacun. **Correction** : mixer un calque qui évolue avec un autre calque ne gardait que
+    l'image courante ; il garde désormais **toute son évolution**, cuite image par image (le choix par défaut 7 : un
+    calque animé cuit), sans la rendre modifiable comme une évolution (le résultat est un calque animé, plus un calque
+    qui évolue). « Mixer dans l'animation » d'un calque qui évolue le mixe sur toutes les images de son évolution
+    (sa plage), quelle que soit la portée, son libellé disant lesquelles (à confirmer par l'utilisateur). « Il faudra bien […] faire la différence entre mixer dans l'animation et mixer deux calques dans le
+    doc car aujourd'hui dû à un bug […] seule l'image actuelle est ajoutée […] et non l'évolution propre complète. »
 
 ## Choix par défaut (validés le 2026-12-06, tests du tour 4)
 
@@ -263,7 +292,7 @@ sa réponse.
     29 des décisions de l'utilisateur (un groupe).
 13. **Le ✕ du bandeau** d'évolution supprime l'évolution en gardant l'état de l'image courante (infobulle le disant ;
     un Annuler la rend).
-14. **Plus de deux étapes** (après Aller-retour) : le bandeau dit « Début », « 2 », « 3 »…, « Fin » ; au-delà de quatre
+14. **Plus de deux étapes** (après Aller-retour ; complété par la décision 36) : le bandeau dit « Début », « 2 », « 3 »…, « Fin » ; au-delà de quatre
     étapes, « ‹ Étape 2/5 › ».
 15. **La portée « Toutes » sur une étape** : position, taille et rotation décalent tout le mouvement (la règle de la
     décision 5) ; toute autre propriété prend la nouvelle valeur à toutes les étapes.

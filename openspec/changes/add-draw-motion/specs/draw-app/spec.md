@@ -82,11 +82,16 @@ telle. Le mot « clé » n'est jamais employé pour une étape.
 
 ### Requirement: Évolution : le bandeau et les étapes
 Quand le calque choisi évolue, un **bandeau** de verre au-dessus de la planche SHALL montrer « ◆ Début | Fin ◆ · Douce ▾
-· ✕ » : Début et Fin amènent la tête de lecture sur l'étape et sont enfoncés quand on y est (plus de deux étapes :
-« Début », « 2 », « 3 »…, « Fin » ; au-delà de quatre, « ‹ Étape 2/5 › ») ; « ▾ » ouvre les options du **passage où
-l'on est** (sur une étape : celui qui en part ; sur la dernière : celui qui y arrive) : l'**amorti** parmi six, chacun
-avec sa petite courbe — **Douce** (le défaut), **Régulière**, **Accélère**, **Ralentit**, **Rebond**, **D'un coup** —,
-« **Sens** : horaire | antihoraire », « **Tours** », et pour un texte « **Texte** » ; « **Enchaîner** » ajoute un
+· ✕ » : Début et Fin amènent la tête de lecture sur l'étape et sont enfoncés quand on y est. Avec plus de deux
+étapes, le bandeau MUST montrer deux boutons de part et d'autre du nom de l'étape où l'on est (« 2 », « Étape 2/5 ») :
+celui de gauche dit « ◆ Début » quand l'étape d'avant est le Début, sinon « ‹ Précédent » et amène à l'étape d'avant ;
+celui de droite « Fin ◆ » ou « Suivant › » de même ; un **appui de plus de 2 secondes** sur « Précédent » ou
+« Suivant » (au clavier : **Maj + Entrée** ou Maj + Espace sur le bouton) MUST amener directement au Début ou à la Fin,
+et son infobulle le dit (« Étape d'avant — appui long ou Maj : le Début »). « ▾ » ouvre l'**amorti** de toute
+l'évolution parmi six, chacun avec sa petite courbe — **Douce** (le défaut), **Régulière**, **Accélère**, **Ralentit**,
+**Rebond**, **D'un coup** — (exigence « Évolution : un amorti pour toute l'évolution »), et les options du **passage où
+l'on est** (sur une étape : celui qui en part ; sur la dernière : celui qui y arrive) : « **Sens** : horaire |
+antihoraire », « **Tours** », et pour un texte « **Texte** » ; « **Enchaîner** » ajoute un
 passage après la Fin (exigence « Évolution : enchaîner ») ; le ✕ retire l'évolution (« Retirer l'évolution ») en gardant l'état de l'image
 courante (un Annuler la rend). Le dernier amorti choisi MUST être celui de la prochaine
 évolution. Sur une étape, la planche MUST porter un **liseré d'accent**, l'autre étape **en fantôme** à 30 %, la
@@ -100,6 +105,15 @@ place), l'amorti n'y montre que sa courbe, le mode d'un texte « Texte ▾ », �
 panneau. « D'un coup »
 MUST garder l'état de départ jusqu'à l'image de l'étape suivante ; « Rebond » dépasse d'environ 10 % sans jamais sortir
 des valeurs permises (une opacité reste entre 0 et 100 %, une taille positive).
+
+#### Scenario: Précédent et Suivant
+- **WHEN** l'évolution du ballon a quatre étapes (images 1, 6, 12, 20) et Léa est sur l'image 6
+- **THEN** le bandeau dit « ◆ Début », « 2 », « Suivant › » ; « Suivant › » amène à l'image 12, où le bandeau dit
+  « ‹ Précédent », « 3 », « Fin ◆ »
+
+#### Scenario: Un appui long
+- **WHEN** Léa, sur l'image 6, garde « Suivant › » enfoncé plus de 2 secondes (ou y appuie sur Maj + Entrée)
+- **THEN** la tête de lecture va à l'image 20, la Fin
 
 #### Scenario: Changer d'amorti
 - **WHEN** Léa, sur la Fin du ballon, ouvre « Douce ▾ » et choisit « Ralentit »
@@ -122,8 +136,8 @@ d'avant) ou, d'un clic sur l'unité, en secondes (la valeur convertie), et dit c
 **taux** de l'évolution, rappelé et non modifiable : celui de la durée de l'image de la Fin (100 ms : « 10 images/s »). Le passage prend les images qui **suivent la Fin**, puis **ajoute à la fin de la
 frise** celles qui manquent (de la durée de l'image de la Fin ; les calques animés y tiennent leur dernière image), dans
 les limites de la frise. Une **nouvelle étape**, copie de l'état de la Fin, MUST être posée sur la dernière de ces
-images : l'ancienne Fin devient une étape du milieu, rien ne saute ; le passage prend le dernier amorti choisi, sens
-horaire, aucun tour ; la plage du calque MUST couvrir le nouveau passage (elle s'étend comme pour « Faire évoluer ») ; l'éditeur va sur la nouvelle
+images : l'ancienne Fin devient une étape du milieu, rien ne saute ; le passage, sens horaire, aucun tour, suit
+l'amorti de l'évolution, qui court désormais jusqu'à la nouvelle Fin ; la plage du calque MUST couvrir le nouveau passage (elle s'étend comme pour « Faire évoluer ») ; l'éditeur va sur la nouvelle
 Fin, le calque choisi. Un seul pas d'annulation. « Enchaîner » est grisé avec sa raison à **8 étapes** (« 8 étapes au
 plus ») et sur un calque verrouillé.
 
@@ -139,8 +153,8 @@ plus ») et sur un calque verrouillé.
 
 ### Requirement: Évolution : ce qui évolue
 Entre deux étapes, l'état SHALL se calculer **au temps** (la progression en millisecondes depuis l'étape d'avant :
-ajouter des images entre deux les interpole seules ; Durée… et Une image sur deux gardent la vitesse), avec l'amorti du
-passage ; avant le Début, l'état du Début ; après la Fin, celui de la Fin ; sur une étape, son état **exact**. Pour
+ajouter des images entre deux les interpole seules ; Durée… et Une image sur deux gardent la vitesse), selon l'amorti
+de toute l'évolution (exigence « Évolution : un amorti pour toute l'évolution ») ; avant le Début, l'état du Début ; après la Fin, celui de la Fin ; sur une étape, son état **exact**. Pour
 tout calque : la **position** (en ligne droite), la **rotation** (son sens et ses tours), l'**échelle** (régulière : en
 logarithme, jamais par zéro ; un retournement différent fait un « retourné de carte ») et l'**opacité** ; une **forme**
 aussi sa taille, ses coins, le creux de l'étoile, son fond et son contour (couleur, épaisseur) ; un **vecteur** ses
@@ -158,6 +172,26 @@ composition (ils sont ceux du calque, à toute image).
 #### Scenario: Une forme qui apparaît
 - **WHEN** un cercle évolue d'un fond « Aucune » à un fond bleu
 - **THEN** son fond apparaît en fondu ; au Début il n'a pas de fond du tout
+
+### Requirement: Évolution : un amorti pour toute l'évolution
+Une évolution SHALL avoir **un seul amorti**, du Début à la Fin, partagé par toutes ses étapes : l'**avancée** d'une
+image est l'amorti appliqué au temps écoulé depuis le Début, rapporté à la durée du Début à la Fin ; chaque étape a
+l'avancée de son image ; une image entre deux étapes MUST prendre l'état entre elles selon son avancée (à mi-chemin des
+avancées des deux étapes : à mi-chemin de leurs états). Avec deux étapes, c'est l'amorti d'avant. Poser une étape sur
+l'état qu'une image montre MUST ne changer aucune autre image. « D'un coup » garde l'état de chaque étape jusqu'à
+l'image de la suivante ; « Rebond » dépasse la Fin d'environ 10 % sans sortir des valeurs permises. Le **sens** et les
+**tours** de la rotation restent propres à chaque passage. Un dessin enregistré dont les passages ont des amortis
+différents MUST s'ouvrir avec l'amorti du **premier passage** (celui qui part du Début), sans rien perdre d'autre ;
+choisir un amorti le donne à toute l'évolution.
+
+#### Scenario: Une étape au milieu, une seule courbe
+- **WHEN** le ballon va de l'image 1 à 21 en « Douce » et Léa pose une étape sur l'image 11 sans rien changer d'autre
+- **THEN** aucune image ne change ; le ballon accélère depuis le Début et ralentit jusqu'à la Fin, sans s'arrêter à
+  l'image 11
+
+#### Scenario: Un ancien dessin
+- **WHEN** Léa ouvre un dessin dont l'évolution allait en « Ralentit » puis en « Rebond »
+- **THEN** son bandeau dit « Ralentit » pour toute l'évolution ; ses étapes, son sens et ses tours sont gardés
 
 ### Requirement: Évolution : le texte
 Un texte qui évolue SHALL choisir seul son mode d'après ses deux textes (« **Texte : Automatique (Compteur) ▾** »,
@@ -235,8 +269,9 @@ du passage, avec une flèche à son bout (plus d'un tour : un cercle et « 1 tou
 Un geste qui change ce qui évolue SHALL **poser une étape sur cette image** quand l'image n'est pas une étape du
 calque (déplacer, redimensionner, tourner, et toute autre propriété qui évolue : la couleur, l'opacité, le texte…),
 avec l'état que le geste a laissé ; les étapes déjà placées MUST rester inchangées. Entre deux
-étapes, le passage coupé devient deux passages, qui gardent son amorti et son sens, ses tours partagés selon l'angle
-parcouru, pour que l'image courante montre exactement ce que le geste a laissé. Avant le Début ou après la Fin, l'étape
+étapes, le passage coupé devient deux passages, qui gardent son sens, ses tours partagés selon l'angle parcouru ;
+l'amorti, lui, est celui de toute l'évolution (exigence « Évolution : un amorti pour toute l'évolution ») ; l'image
+courante montre exactement ce que le geste a laissé. Avant le Début ou après la Fin, l'étape
 posée devient le nouveau **Début** ou la nouvelle **Fin** et l'évolution s'étend jusqu'à elle (la plage du calque
 aussi). Une évolution qui a déjà **8 étapes** MUST refuser le geste : l'état revient et le message dit « 8 étapes au
 plus ». Ce qui n'évolue pas (le masque, les effets, les traits, le nom…) se modifie à toute image. Sur une étape, une
@@ -404,7 +439,14 @@ estimé ; au-delà de 40 Mo, refusé d'avance (« Ce projet dépasse 40 Mo. »),
 calques. « **Figer en images** » (le menu d'une composition) est le même mécanisme pour une composition seule : elle
 devient un calque animé qui garde sa transformation, son opacité, son masque, ses effets, sa plage et son évolution, pour
 peindre dessus image par image. « Mixer dans l'animation » d'un calque qui évolue pose dans chaque image visée son état
-de cette image ; d'une composition, il aplatit les cellules visées avec son image.
+de cette image ; d'une composition, il aplatit les cellules visées avec son image. Mixer un calque qui évolue avec un
+autre calque MUST garder **toute son évolution**, cuite image par image (jamais l'image courante seule) ; le résultat est
+un calque animé, qui n'évolue plus.
+
+#### Scenario: Mixer un calque qui évolue
+- **WHEN** Léa choisit un ballon qui traverse de l'image 1 à 20 et un texte, « Mixer » (Ctrl+E), et confirme
+- **THEN** un calque animé les remplace, où le ballon traverse toujours de l'image 1 à 20 ; il n'a plus de bandeau
+  d'évolution
 
 #### Scenario: Mixer deux compositions
 - **WHEN** Léa choisit deux compositions et un texte, « Mixer », et confirme
@@ -628,7 +670,7 @@ replie (exigence « Calques : replier le panneau »). Un clic (ou un clic sur la
 planche) choisit un calque, dans la liste des calques, Ctrl + clic en ajoute ou en retire un, Maj + clic choisit tous les calques de la liste entre le dernier choisi et celui-là (Ctrl + Maj : ils s'ajoutent aux calques déjà choisis) ; sur la planche, Maj + clic en ajoute toujours un ; double-clic ou F2 renomme (sur une composition, double-clic l'ouvre).
 Le « ⋯ » d'un calque MUST ranger ses entrées en **sections titrées** (comme le « ⋯ » de la frise), après le nom du
 calque : **Édition** — Copier (Ctrl+C), Coller (Ctrl+V), Dupliquer (Ctrl+D), Renommer ; **Animation** — « Animer ce
-calque » (plusieurs : « Animer ensemble » ; Ctrl+G ; une composition : « Ouvrir la composition »), « Faire évoluer »,
+calque » (plusieurs : « Animer ensemble » ; une composition : « Ouvrir la composition »), « Faire évoluer »,
 « Déplacer toute l'évolution », « Supprimer l'étape », « Retirer l'évolution » (un calque qui évolue), « Figer en
 images » (une composition), et dans une animation « Visible sur … » (les images de la portée : « Visible sur les images
 8 → 20 ») et « Mixer dans l'animation » ; **Lecture** (une composition) — « En boucle | Une fois », un seul choix ;
@@ -695,7 +737,7 @@ oublié sans rien bloquer.
 ### Requirement: Raccourcis seulement avec le focus
 Les raccourcis de Dessin SHALL agir **seulement quand Dessin a le focus**, jamais pendant qu'on écrit dans un champ
 (le chat, le nom d'un calque, un texte en cours) : les outils V A P B E U T G I C K H Z ; X, D ; Espace + glisser ;
-Ctrl+0, Ctrl+1, Ctrl+' ; Ctrl+Z, Ctrl+Maj+Z, Ctrl+C, Ctrl+V, Ctrl+D, Suppr, Ctrl+E, Ctrl+G, F2 ; Échap (ferme un menu, quitte l'outil en cours,
+Ctrl+0, Ctrl+1, Ctrl+' ; Ctrl+Z, Ctrl+Maj+Z, Ctrl+C, Ctrl+V, Ctrl+D, Suppr, Ctrl+E, F2 ; Échap (ferme un menu, quitte l'outil en cours,
 désélectionne, puis, dans une composition, remonte d'un niveau) ; ? et F1 (l'aide) ; dans une animation, Entrée (lire),
 « , » et « . » (image d'avant, d'après).
 
@@ -760,8 +802,11 @@ sous son nom (glisser, ou ← → au clavier ; un pas par geste) et, dans son me
 lui donne les images de la **portée** (« Visible sur l'image 5 », « Visible sur les images 8 → 20 », « Visible sur
 toutes les images » ; cochée quand c'est déjà sa plage) ; il reste un calque modifiable. Un calque nouveau naît sur la
 portée (exigence « Frise : portée des actions »).
-« **Mixer dans l'animation** » MUST dessiner le calque dans les images de la portée, à sa place, sous ou sur le calque
-animé selon l'ordre des calques, puis le retirer de la liste (une place de libre) ; un calque qui évolue y pose son état
+« **Mixer dans l'animation** » (un calque et le calque animé ; à ne pas confondre avec « Mixer », Ctrl+E, qui fait un
+seul calque des calques choisis : leurs libellés, leurs infobulles et l'Aide le disent) MUST dessiner le calque dans
+les images de la portée, à sa place, sous ou sur le calque animé selon l'ordre des calques ; un calque qui **évolue**
+y est mixé sur **toutes les images de son évolution** (sa plage), quelle que soit la portée (à confirmer par
+l'utilisateur), son libellé disant lesquelles ; puis le calque est retiré de la liste (une place de libre) ; un calque qui évolue y pose son état
 de chaque image, une composition y est aplatie avec son image ; Annuler le rend. Supprimer une image qui borne une plage
 MUST faire glisser la borne vers l'intérieur.
 

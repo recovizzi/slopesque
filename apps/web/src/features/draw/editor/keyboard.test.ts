@@ -6,7 +6,6 @@ import { describe, expect, test, vi } from 'vitest';
 import { handleEditorKey, type EditorKeyEvent, type KeyHost } from './keyboard';
 import { toolsFor } from './tools/registry';
 import { storeOf, withRects } from './test/docs';
-import { smallRects } from './test/levels';
 
 const press = (key: string, mods: Partial<EditorKeyEvent> = {}): EditorKeyEvent & { prevented: boolean } => {
   const e = {
@@ -55,35 +54,6 @@ describe('the editor’s keyboard', () => {
     expect(session.key).toHaveBeenCalled();
     expect(e.prevented).toBe(true);
     expect(store.getState().history.present.doc.layers).toHaveLength(2);
-  });
-
-  test('Ctrl+G animates the chosen layers together: a composition opened; the browser’s own is prevented', () => {
-    const doc = smallRects(3);
-    const store = storeOf(doc);
-    store.getState().select(doc.layers.slice(0, 2).map(l => l.id));
-    const e = press('g', { ctrlKey: true });
-    handleEditorKey(e, store, host());
-    expect(e.prevented).toBe(true);
-    const s = store.getState();
-    expect(s.level).toHaveLength(1);
-    expect(s.history.present.doc.layers.filter(l => l.kind === 'comp')).toHaveLength(1);
-  });
-
-  test('Ctrl+G with nothing chosen, or a composition alone, does nothing (the key is still prevented)', () => {
-    const doc = smallRects(2);
-    const store = storeOf(doc);
-    const e = press('g', { ctrlKey: true });
-    handleEditorKey(e, store, host());
-    expect(e.prevented).toBe(true);
-    expect(store.getState().level).toHaveLength(0);
-    store.getState().select([doc.layers[0].id]);
-    handleEditorKey(press('g', { ctrlKey: true }), store, host());
-    expect(store.getState().level).toHaveLength(1); // « Animer ce calque »
-    store.getState().leaveLevel();
-    const comp = store.getState().history.present.doc.layers.find(l => l.kind === 'comp')!;
-    store.getState().select([comp.id]);
-    handleEditorKey(press('g', { ctrlKey: true }), store, host());
-    expect(store.getState().history.present.doc.layers.filter(l => l.kind === 'comp')).toHaveLength(1);
   });
 
   test('a shortcut runs its command and prevents the key', () => {

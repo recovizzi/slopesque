@@ -265,7 +265,9 @@ Décisions 22 à 26 et choix par défaut 30 à 34 de la proposal (tests pratique
 ## 15. Retour du 2026-12-10 (2) : l'évolution au geste
 
 - [x] 15.1 [docs] Proposal (décisions 30 à 35 ; décision 5 et choix 16 remplacés), spec `draw-app` (« Évolution :
-      modifier entre deux étapes » réécrite, « Évolution : le menu du calque », le menu d'un calque, Ctrl+G, l'Aide)
+      modifier entre deux étapes » réécrite, « Évolution : le menu du calque », le menu d'un calque, l'Aide) ; décisions
+      35 (Ctrl+G annulé) à 38, exigences « Évolution : un amorti pour toute l'évolution », le bandeau (Précédent,
+      Suivant, l'appui long), « Composition : mixer et figer », « Animation : plages et mixage dans les images »
 - [x] 15.2 [draw] `settleFrameEdit` : un geste sur une image qui n'est pas une étape pose une étape (passage coupé :
       amorti, sens, tours partagés) ; avant le Début, après la Fin : nouvelle étape au bout, plage étendue ; 8 étapes
       au plus (refus `steps`) ; la portée « Toutes » et le mode « toute l'évolution » décalent tout le mouvement ; la
@@ -277,8 +279,17 @@ Décisions 22 à 26 et choix par défaut 30 à 34 de la proposal (tests pratique
       prend leur place ; 2 étapes au moins) ; tests
 - [x] 15.5 [web] Menu du calque, section Animation : « Supprimer l'étape » (grisée avec sa raison ; aussi au menu du
       ◆), « Retirer l'évolution » (chaque calque choisi, l'état de l'image courante, un pas ; le ✕ du bandeau la même) ;
-      Ctrl+G : « Animer ensemble » / « Animer ce calque » (le menu et l'Aide) ; tests
+      tests
 - [ ] 15.6 [docs] Aide « L'évolution » (une étape posée entre deux, les trois entrées du menu), « Les raccourcis »
-      (Ctrl+G) ; design § 11
+      ; design § 11
 - [ ] 15.7 [e2e] Étapes `draw/` : une étape posée entre deux ; deux calques choisis déplacés entre deux ; « Déplacer
-      toute l'évolution » ; « Supprimer l'étape » ; « Retirer l'évolution » ; Ctrl+G
+      toute l'évolution » ; « Supprimer l'étape » ; « Retirer l'évolution »
+- [ ] 15.8 [draw] Un amorti pour toute l'évolution : l'avancée de chaque image (l'amorti sur le temps du Début à la
+      Fin), l'état entre deux étapes selon leurs avancées ; « D'un coup », « Rebond » ; `setPassage` donne l'amorti à
+      toute l'évolution ; un dessin enregistré lu avec l'amorti du premier passage ; tests ; design § 5, § 6
+- [ ] 15.9 [web] Le bandeau : « ‹ Précédent » / « Suivant › » quand une étape du milieu est entre l'image et le bout,
+      l'appui long (2 s) et Maj + Entrée vers le bout, l'infobulle ; l'amorti dans « ▾ » pour toute l'évolution ;
+      Aide ; tests ; e2e
+- [ ] 15.10 [web] « Mixer » et « Mixer dans l'animation » distincts (libellés, place, infobulles, Aide) ; mixer un
+      calque qui évolue garde toute son évolution (cuite) ; « Mixer dans l'animation » d'un calque qui évolue sur toute
+      sa plage ; tests d'abord ; e2e

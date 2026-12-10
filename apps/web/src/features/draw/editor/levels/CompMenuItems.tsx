@@ -5,13 +5,13 @@
 // à 800 px »), each closing the menu as it acts; and its « Lecture » section (`CompPlayback`, a composition alone):
 // « En boucle | Une fois », one choice (the tip of « Une fois »: « puis la dernière image »), the menu left open.
 // Nothing without compositions in the profile.
-import { planFreeze, type Id, type Playback } from '@slopesque/draw';
+import { composeRefusal, planFreeze, type Id, type Playback } from '@slopesque/draw';
 import { MenuItem, MenuSection, Segmented } from '../../../../design';
 import { currentMeasure } from '../fonts/measure';
 import { MIX_REASONS } from '../layers/model';
+import { refusalReason } from '../overlay/refusals';
 import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
 import { composeLayers, openComp, playCompAs } from './actions';
-import { composeEntry } from './compose-entry';
 import { freezeComp } from './bake';
 
 export function CompMenuItems({ ids, onDone }: { ids: readonly Id[]; onDone: () => void }) {
@@ -39,15 +39,10 @@ export function CompMenuItems({ ids, onDone }: { ids: readonly Id[]; onDone: () 
       </>
     );
   }
-  const why = composeEntry(doc, ids, level, profile)?.reason ?? null;
+  const refusal = composeRefusal(doc, ids, level, profile);
+  const why = refusal && refusal.kind !== 'side' ? refusalReason(refusal) : null;
   return (
-    <MenuItem
-      icon="layers"
-      keys="Ctrl+G"
-      disabled={!!why}
-      tip={why ?? undefined}
-      onClick={go(() => composeLayers(store, ids))}
-    >
+    <MenuItem icon="layers" disabled={!!why} tip={why ?? undefined} onClick={go(() => composeLayers(store, ids))}>
       {ids.length > 1 ? 'Animer ensemble' : 'Animer ce calque'}
     </MenuItem>
   );

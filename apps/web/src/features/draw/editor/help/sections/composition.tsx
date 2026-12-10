@@ -11,11 +11,10 @@ export const COMPOSITION_HELP: HelpSection = {
   body: p => (
     <>
       <p>
-        « ⋯ » d’un calque → <b>Animer ce calque</b> (plusieurs calques choisis : <b>Animer ensemble</b> ; Ctrl+G) : il
-        part dans une <b>composition</b>, une petite animation à part, avec sa frise et ses calques, qui joue dans le
-        projet. L’éditeur l’ouvre aussitôt : le reste du projet est <b>estompé</b> (« Voir le reste », dans « ⋯ Plus
-        d’outils », le cache ou le remontre), un liseré entoure la planche, et en haut le <b>fil d’Ariane</b> dit où
-        l’on est.
+        « ⋯ » d’un calque → <b>Animer ce calque</b> (plusieurs calques choisis : <b>Animer ensemble</b>) : il part dans
+        une <b>composition</b>, une petite animation à part, avec sa frise et ses calques, qui joue dans le projet.
+        L’éditeur l’ouvre aussitôt : le reste du projet est <b>estompé</b> (« Voir le reste », dans « ⋯ Plus d’outils »,
+        le cache ou le remontre), un liseré entoure la planche, et en haut le <b>fil d’Ariane</b> dit où l’on est.
       </p>
       <LevelsExample />
       <p>

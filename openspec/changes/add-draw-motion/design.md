@@ -537,9 +537,7 @@ wholeMotion: boolean;                          // « Déplacer toute l'évolutio
   évolue (`motion/MotionMenuItems.tsx`, `motion/menu.ts` : l'étape que chaque calque a sur l'image courante, l'état
   de l'image courante, un seul pas pour tous les calques ; grisées avec leur raison : « Aucune étape sur cette
   image », « Une évolution garde 2 étapes — Retirer l'évolution », « Calque verrouillé » ; le menu du ◆ les propose
-  aussi, le ✕ du bandeau fait « Retirer l'évolution »). Ctrl+G fait « Animer ensemble » / « Animer ce calque » (même
-  règle que l'entrée du menu, `levels/compose-entry.ts` ; sans effet quand elle est grisée ; le Ctrl+G du navigateur
-  est toujours empêché).
+  aussi, le ✕ du bandeau fait « Retirer l'évolution »).
 - **L'évolution** (`editor/motion/`) : quand le calque choisi évolue, un **bandeau** de verre au-dessus de la planche,
   « ◆ Début | Fin ◆ · Douce ▾ · ✕ » (plus d'étapes : « Début », « 2 », « 3 »…, « Fin » ; au-delà de quatre,
   « ‹ Étape 2/5 › ») : Début et Fin amènent la tête de lecture sur l'étape et sont enfoncés quand on y est ; « ▾ »

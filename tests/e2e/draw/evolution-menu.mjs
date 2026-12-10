@@ -1,7 +1,7 @@
-// Dessin, the layer menu's evolution entries (openspec add-draw-motion, « Évolution : le menu du calque ») and Ctrl+G:
+// Dessin, the layer menu's evolution entries (openspec add-draw-motion, « Évolution : le menu du calque »):
 // on a three-step evolution (« Enchaîner »), « Supprimer l'étape » greyed on a frame without a step, on the Fin it takes
 // the steps to two; « Retirer l'évolution » from the menu leaves the layer without banner at the state of the current
-// frame, one Annuler brings it back; Ctrl+G on two chosen layers makes a composition (« Animer ensemble » shows it).
+// frame, one Annuler brings it back.
 import { check, until } from '../lib.mjs';
 import { rectangle } from './layers-panel.mjs';
 import { blank, counter, rows, strip, toHome } from './setup.mjs';
@@ -76,34 +76,5 @@ export async function evolutionMenu(p) {
     await until(async () => (await banner.count()) === 1 && (await marks(app, 0)) === 2),
     'draw: one Annuler brings the evolution back',
   );
-  await toHome(p);
-}
-
-/** Ctrl+G on two chosen layers: a composition, opened; its menu entry shows the key. */
-export async function groupKey(p) {
-  const app = await blank(p, 'Sticker');
-  for (const dx of [-150, 150]) await rectangle(p, app, dx);
-  await rows(app).nth(0).locator('.draw-layer-pick').click();
-  await rows(app)
-    .nth(1)
-    .locator('.draw-layer-pick')
-    .click({ modifiers: ['Control'] });
-  await open(app, 1);
-  const item = entry(p, /^Animer ensemble/);
-  check(
-    (await item.innerText()).includes('Ctrl+G'),
-    `draw: « Animer ensemble » shows Ctrl+G (${(await item.innerText()).replace(/\s+/g, ' ')})`,
-  );
-  await p.page.keyboard.press('Escape');
-  await app.locator('.draw-editor').focus();
-  await p.page.keyboard.press('Control+g');
-  const trail = app.getByRole('navigation', { name: 'Niveaux' });
-  const reduce = app.getByRole('button', { name: 'Réduire à 800 px' });
-  if (await until(async () => (await reduce.count()) === 1, 1500)) await reduce.click();
-  check(
-    await until(async () => (await trail.count()) === 1),
-    'draw: Ctrl+G on two chosen layers makes a composition and opens it',
-  );
-  check((await rows(app).count()) === 2, `draw: the composition holds the 2 rectangles (${await rows(app).count()})`);
   await toHome(p);
 }
