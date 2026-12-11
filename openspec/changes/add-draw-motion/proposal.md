@@ -288,6 +288,22 @@ l'utilisateur) ; les points marqués « (question n) » ont été confirmés par
     plein compte le mode : trop large avec lui, le bandeau passe compact et le mode va dans « ▾ ». La règle de la
     décision 36 vaut pour tout contenu (cinq étapes, « Formes trop différentes : fondu »…) : **rien ne passe jamais à
     la ligne**, à aucune largeur. Le menu « ▾ » ne dépasse jamais la hauteur de l'éditeur : ses sections défilent.
+42. **Une forme qui change de sorte entre deux étapes reste « vecteur à chaque étape »** (2026-12-11, l'utilisateur) :
+    rien ne change ; la règle de design.md § 5.3 (toutes les étapes deviennent des vecteurs) est confirmée.
+43. **« Inverser » échange Accélère et Ralentit** (2026-12-11, l'utilisateur) ; « Rebond » et « D'un coup » sont gardés
+    tels quels (leurs courbes ne sont pas symétriques : le retournement n'est pas exact pour eux). L'évolution ne
+    joue donc « exactement à l'envers » qu'avec les autres amortis.
+44. **« Animer ce calque » d'un calque dont la plage coupe l'évolution** (2026-12-11, l'utilisateur) : avec un amorti
+    non linéaire (Douce, le défaut), les images du milieu peuvent bouger légèrement (un seul amorti pour toute
+    l'évolution, décision 37) ; exact aux bornes et avec « Régulière ».
+45. **Texte « Machine à écrire » centré ou aligné à droite** (2026-12-11, l'utilisateur) : à la première image après
+    le Début, le texte commun peut sauter, la frappe étant mise en page comme le texte entier (design.md § 5.4) ;
+    accepté, dit dans l'Aide.
+46. **« Fondu » et « Brouillage » tenus en une seule étape** (une étape posée en plein passage, « Retirer
+    l'évolution », la borne d'une composition) (2026-12-11, l'utilisateur) : l'image prend le texte le plus visible,
+    opaque ; inévitable, dit dans l'Aide.
+47. **Un groupe de calques qui évoluent ensemble n'a pas de bandeau** (2026-12-11, l'utilisateur) : chaque ligne de
+    calque garde son ◆ ; voulu, inscrit dans la spec (exigence « Évolution : le bandeau et les étapes »).
 
 ## Choix par défaut (validés le 2026-12-06, tests du tour 4)
 

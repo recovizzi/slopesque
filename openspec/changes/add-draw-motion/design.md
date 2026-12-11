@@ -429,7 +429,10 @@ au-delà de 8 étapes, l'action est refusée (`steps`, « 8 étapes au plus »).
   frise** : une copie des images de cette plage (toute la frise sans plage ; mêmes durées, **nouveaux `id`**) ; dans un
   niveau fixe, une image de 100 ms. Les calques dedans sont **recalés** sur les nouveaux `id` (cellules, étapes ; leur
   plage devient `null`, celle de la composition la remplace ; une étape hors de la plage est remplacée par une étape à
-  la borne, à l'état calculé là). Rien ne bouge à l'écran (testé au pixel).
+  la borne, à l'état calculé là). Rien ne bouge à l'écran (testé au pixel), sauf pour un calque dont la plage coupe
+  l'évolution avec un amorti non linéaire (Douce, le défaut) : « un amorti sur la partie gardée » (un seul amorti pour
+  toute l'évolution, décision 37) fait bouger légèrement les images du milieu ; c'est exact aux bornes et avec
+  « Régulière » (décision 44).
 - `rekeyLevel` : une copie indépendante d'une composition (**Dupliquer**) : nouveaux `id` de calques et d'images dans
   tout son sous-arbre, cellules, plages et étapes recalées ; les tampons restent partagés (gardés une fois).
 - `setPlayback(view, id, 'loop' | 'once')`.

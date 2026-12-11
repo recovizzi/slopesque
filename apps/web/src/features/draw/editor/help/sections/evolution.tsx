@@ -74,11 +74,21 @@ export const EVOLUTION_HELP: HelpSection = {
         bandeau, section « Texte ». Deux formes trop différentes passent en fondu, le bandeau le dit.
       </p>
       <p>
+        Un texte <b>centré</b> ou <b>aligné à droite</b> en « Machine à écrire » peut sauter d’un coup à la première
+        image après le Début : la frappe est placée comme le texte entier. Un « Fondu » ou un « Brouillage » tenu par
+        une seule étape (étape posée en plein passage, « Retirer l’évolution ») montre le texte le plus visible, opaque.
+      </p>
+      <p>
         <b>Mixer</b> (Ctrl+E) un calque qui évolue avec d’autres calques en fait un calque animé qui garde{' '}
         <b>toute l’évolution</b>, figée image par image : elle ne se modifie plus comme une évolution.{' '}
         <b>Mixer dans l’animation</b> le dessine, dans son état de chaque image, sur toutes les images de son évolution.
       </p>
       <Note>Supprimer, inverser ou faire un aller-retour sur des images emmène les étapes avec elles : 8 au plus.</Note>
+      <Note>
+        « Inverser » échange <b>Accélère</b> et <b>Ralentit</b> ; <b>Rebond</b> et <b>D’un coup</b> restent tels quels,
+        donc l’évolution n’est pas exactement jouée à l’envers avec eux. « Animer ce calque » sur une plage qui coupe
+        l’évolution, avec « Douce », peut faire bouger légèrement les images du milieu ; « Régulière » reste exacte.
+      </Note>
     </>
   ),
 };

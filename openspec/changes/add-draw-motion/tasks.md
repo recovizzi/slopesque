@@ -301,6 +301,8 @@ Décisions 22 à 26 et choix par défaut 30 à 34 de la proposal (tests pratique
       compacte, une section « Texte » du menu du passage (cochée, au clavier), l'infobulle ; le bandeau plein compte le
       mode ; le menu borné à la hauteur de l'éditeur ; tests d'abord ; Aide ; e2e à 360 px sur une ligne ; captures
       avant / après (`.ai-docs/arch-004/work/captures/draw-evo/text-banner/`)
+- [x] 15.13 Décisions 42 à 47 (2026-12-11) : dites dans la spec, design.md § 7 et l'Aide (Inverser, Animer ce calque,
+      texte centré, Fondu tenu en une étape) ; aucun code
 
 ## Décision 40 — les projets dont le Début ne suit plus le calque (2026-12-11)
 
