@@ -246,6 +246,7 @@ export { type RenderJob } from './anim/render-job.js';
 export { addedStamps, decomposeMatrix, FLATTEN_AT, mixIntoFrames, restampFrames, stampFrames } from './anim/cells.js';
 export { cellRecipe, frameRecipe, type FrameRecipe, levelRecipe, type RecipeStep } from './anim/recipe.js';
 export { compCoverage, compFrameAt } from './anim/comp-time.js';
+export { shownBounds } from './anim/shown-bounds.js';
 export { drawnOfShown, layerAt, passageAt, stepIndices, trajectory } from './anim/motion.js';
 export { poseOf, withMotion } from './anim/pose.js';
 // the evolution: eases, colours in OKLab, rotation, paths and texts on their way, the frame view

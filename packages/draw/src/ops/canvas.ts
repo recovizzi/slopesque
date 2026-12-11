@@ -3,7 +3,8 @@
 // canvas is the document's, shared by every level: a change of its size shifts the whole tree (every level's plane is
 // the canvas), so these work on the root document, never through a level's view (levels/lens.ts).
 import { formatSize, fitSide, FORMATS, type Size } from '../formats.js';
-import { estimateText, contentBounds, type TextMeasure } from '../geometry/bounds.js';
+import { shownBounds } from '../anim/shown-bounds.js';
+import { estimateText, type TextMeasure } from '../geometry/bounds.js';
 import { growFree } from '../geometry/fit.js';
 import { applyLinear, layerMatrix } from '../geometry/matrix.js';
 import { treeLayers, updateTree } from '../levels/tree.js';
@@ -62,15 +63,15 @@ export function setFormat(doc: DrawDocument, format: FormatKey, profile: EditorP
   return resized(doc, { ...c, format, width: s.width, height: s.height }, dx, dy);
 }
 
-/** « Libre » grown to hold its content (up to the side allowed), the layers shifted when it grew to the left or the
- *  top; other formats, or content that fits: the same document. */
+/** « Libre » grown to hold its content on every frame (up to the side allowed), the layers shifted when it grew to the
+ *  left or the top; other formats, or content that fits: the same document. */
 export function growCanvas(
   doc: DrawDocument,
   profile: EditorProfile,
   measure: TextMeasure = estimateText,
 ): DrawDocument {
   if (!FORMATS[doc.canvas.format].grows) return doc;
-  const content = contentBounds(doc, measure);
+  const content = shownBounds(doc, measure);
   const g = content && growFree(doc.canvas, content, sideOf(doc, profile));
   if (!g) return doc;
   return resized(doc, { ...doc.canvas, width: g.width, height: g.height }, g.dx, g.dy);
