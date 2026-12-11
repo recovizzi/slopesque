@@ -295,3 +295,11 @@ Décisions 22 à 26 et choix par défaut 30 à 34 de la proposal (tests pratique
 - [x] 15.10 [web] « Mixer » et « Mixer dans l'animation » distincts (libellés, place, infobulles, Aide) ; mixer un
       calque qui évolue garde toute son évolution (cuite) ; « Mixer dans l'animation » d'un calque qui évolue sur toute
       sa plage ; tests d'abord ; e2e
+
+## Décision 40 — les projets dont le Début ne suit plus le calque (2026-12-11)
+
+- [x] 40.1 [draw] `anim/repair.ts` `repairDocument` (l'étape « Début » prend l'état du calque, à chaque niveau),
+      appelée par `parseDocument` (qui rend aussi `read`) ; `restoreHistory(present, pas, read)` ; tests sur des
+      documents et des pas gardés de la version précédente (`fixtures/reflect-*.json`)
+- [x] 40.2 [web] `opened` passe `read` à `restoreHistory` ; test : les projets réparés s'ouvrent et se réenregistrent
+- [x] 40.3 [docs] Proposal (décision 40), spec `draw-app` (« Document v2 et anciens projets »), design § 2

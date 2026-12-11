@@ -1,7 +1,8 @@
-// Opening and creating documents. `parseDocument` migrates a stored document (upgrade.ts: v1 → v2), then validates
-// it — its schema, then what the schema cannot say, over the layer tree: frame ids unique in the whole document,
-// layer ids in the whole tree, spans, cells and evolution steps on the frames of their level, steps in order and of
-// their layer's kind, stamps and assets that exist — and never throws: a refused document does not open, it is
+// Opening and creating documents. `parseDocument` migrates a stored document (upgrade.ts: v1 → v2), checks its
+// schema, repairs an evolving layer saved without reflecting its first step (anim/repair.ts), then validates what the
+// schema cannot say, over the layer tree: frame ids unique in the whole document, layer ids in the whole tree, spans,
+// cells and evolution steps on the frames of their level, steps in order and of their layer's kind, the layer
+// reflecting the first, stamps and assets that exist — and never throws: a refused document does not open, it is
 // reported and kept. `emptyDocument` is the creation window's result.
 import { fitSide, formatSize, type Size } from './formats.js';
 import { newId } from './ids.js';
@@ -11,12 +12,15 @@ import type { EditorProfile } from './profile.js';
 import { DocumentSchema } from './schema.js';
 import { DOCUMENT_VERSION } from './schema/parts.js';
 import { reflectsStart } from './anim/pose.js';
+import { repairDocument } from './anim/repair.js';
 import { GRID_STEP } from './geometry/snap.js';
 import { layerBlobs, treeFrameIds } from './levels/tree.js';
 import type { DrawDocument, FormatKey, Id, Layer, Rgba, Timeline } from './types.js';
 import { upgradeDocument } from './upgrade.js';
 
-export type ParseResult = { ok: true; doc: DrawDocument } | { ok: false; issues: string[] };
+/** `doc`: the document to work on; `read`: the document as stored, before its repair (the same object when it needed
+ *  none) — the kept undo steps are differences from it (kept-history.ts `restoreHistory`). */
+export type ParseResult = { ok: true; doc: DrawDocument; read: DrawDocument } | { ok: false; issues: string[] };
 
 /** A level's frames: id → index (none: a still level). */
 type LevelFrames = ReadonlyMap<Id, number> | null;
@@ -80,14 +84,15 @@ function references(doc: DrawDocument): string[] {
   return issues;
 }
 
-/** A stored document, migrated to the current version (`upgradeDocument`: a v1 document is read as v2), then
- *  validated; never throws. The document it gives is always of the current version. */
+/** A stored document, migrated to the current version (`upgradeDocument`: a v1 document is read as v2), repaired
+ *  (`repairDocument`), then validated; never throws. The document it gives is always of the current version. */
 export function parseDocument(json: unknown): ParseResult {
   const r = DocumentSchema.safeParse(upgradeDocument(json));
   if (!r.success)
     return { ok: false, issues: r.error.issues.map(i => `${i.path.join('.') || '(root)'}: ${i.message}`) };
-  const issues = references(r.data);
-  return issues.length ? { ok: false, issues } : { ok: true, doc: r.data };
+  const doc = repairDocument(r.data);
+  const issues = references(doc);
+  return issues.length ? { ok: false, issues } : { ok: true, doc, read: r.data };
 }
 
 export interface NewDocument {

@@ -261,6 +261,20 @@ l'utilisateur) ; les points marqués « (question n) » ont été confirmés par
     qui évolue). « Mixer dans l'animation » d'un calque qui évolue le mixe sur toutes les images de son évolution
     (sa plage), quelle que soit la portée, son libellé disant lesquelles (validé par l'utilisateur le 2026-12-10). « Il faudra bien […] faire la différence entre mixer dans l'animation et mixer deux calques dans le
     doc car aujourd'hui dû à un bug […] seule l'image actuelle est ajoutée […] et non l'évolution propre complète. »
+40. **Les projets dont le Début ne suit plus le calque s'ouvrent de nouveau** (2026-12-11, l'utilisateur) : un projet
+    enregistré par une version précédente après une modification sur l'image du Début (le calque changé, son étape
+    « Début » restée l'ancienne) ou après le collage d'un calque qui évolue là où rien d'autre n'évoluait (le calque
+    gardant l'état de l'image copiée) était refusé à l'ouverture (« Ce projet ne s'ouvre pas. ») ; il est **réparé à la
+    lecture, sans perte**. Règle : l'étape « Début » prend l'état du calque — ce que montraient l'image du Début et
+    celles d'avant —, comme une modification faite sur cette étape aujourd'hui (son image, son amorti, le mode du texte
+    gardés ; une rotation lue par le plus court chemin, le passage suivant gardant sa Fin ; des étapes vecteurs si le
+    calque est devenu un vecteur avec l'outil Points) ; le calque et les autres étapes ne changent pas, les images entre
+    le Début et l'étape suivante sont recalculées. Les deux causes ne se distinguent pas dans le document (l'état
+    collé peut être exactement celui qu'une modification du Début aurait laissé) : une seule règle, qui ne perd jamais
+    une modification de l'utilisateur. Cela vaut à chaque niveau (compositions comprises) et pour les pas gardés
+    (Annuler retrouve des états réparés de même) ; le projet réparé s'enregistre à la modification suivante (la base ne
+    change pas de format). Ce qui ne se répare pas reste refusé : des étapes hors de la frise de leur niveau ou dans le
+    désordre, de deux genres, ou d'un genre que le calque ne peut pas prendre.
 
 ## Choix par défaut (validés le 2026-12-06, tests du tour 4)
 

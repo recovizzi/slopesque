@@ -141,8 +141,13 @@ describe('parseDocument over the tree', () => {
       motion: { keys: [{ ...keys[0], pose: { kind: 'ink' as const, t: ink.t, opacity: 1 } }, keys[1]] },
     };
     expect(issues(at(wrong)).join()).toMatch(/of another kind \(shape\)/);
-    expect(issues(at({ ...l, t: { ...l.t, x: 1 } })).join()).toMatch(/does not reflect its first step/);
-    expect(issues(at({ ...l, opacity: 0.5 })).join()).toMatch(/does not reflect/);
+    // a layer saved without reflecting its first step is repaired as it is read (decision 40): its Début takes it
+    const moved = parseDocument(json(at({ ...l, t: { ...l.t, x: 1 } })));
+    expect(moved.ok && moved.doc.layers.at(-1)!.motion!.keys[0].pose.t.x).toBe(1);
+    accepted(at({ ...l, opacity: 0.5 }));
+    // unless it cannot be: its steps of two kinds
+    const mixed = { keys: [keys[0], { ...keys[1], pose: { kind: 'ink' as const, t: l.t, opacity: 1 } }] };
+    expect(issues(at({ ...l, t: { ...l.t, x: 1 }, motion: mixed })).join()).toMatch(/does not reflect its first step/);
     accepted(at(evolving(rect(doc), b, c)));
   });
 

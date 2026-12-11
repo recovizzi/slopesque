@@ -100,9 +100,10 @@ export function opened(
 ): OpenedProject {
   const r = parseDocument(doc);
   if (!r.ok) return { ok: false, meta, issues: r.issues };
-  // the steps read back from the document as it was stored (their differences are from it), then its unreferenced
-  // assets dropped (a project kept before they were)
-  const past = restoreHistory(r.doc, steps);
+  // the steps read back from the document as it was stored (their differences are from it; an evolution saved without
+  // reflecting its first step is repaired in each, as in the document), then its unreferenced assets dropped (a
+  // project kept before they were); what was repaired is written at the next save
+  const past = restoreHistory(r.doc, steps, r.read);
   return { ok: true, meta, doc: pruneAssets(r.doc), past, blobs };
 }
 

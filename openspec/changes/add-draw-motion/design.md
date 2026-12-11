@@ -119,6 +119,22 @@ export const DocumentSchema = z.strictObject({ v: z.literal(2), /* canvas, layer
   chaque image est la même avant et après (aux `motion: null` près) ; leurs pas gardés s'annulent.
 - Rejeté : un schéma v1 gardé à côté (une migration d'une ligne suffit) ; réécrire la base à l'ouverture (une
   écriture inutile pour un projet qu'on ne modifie pas).
+- **Le reflet réparé à la lecture** (décision 40, `anim/repair.ts` `repairDocument`) : après le schéma, avant les
+  renvois, `parseDocument` répare un calque qui évolue sans refléter son Début (invariant 4 ; des projets enregistrés
+  par une version précédente : une modification sur l'image du Début écrite sur le calque seul, un calque qui évolue
+  collé là où rien d'autre n'évoluait). L'étape « Début » prend `poseOf(calque)` (le mode du texte de l'étape gardé) ;
+  une rotation passe par `turnStep` avec le plus court écart (le passage suivant garde sa Fin), l'angle exact du calque
+  écrit ensuite ; un vecteur aux étapes de forme (l'outil Points) a ses étapes en vecteurs (`vectorPose`). C'est ce
+  qu'écrit `settleFrameEdit` pour la même modification sur l'étape (prouvé sur les documents de la version
+  précédente : `fixtures/reflect-*.json`). Le calque ne change pas : les images jusqu'au Début restent ce qu'elles
+  montraient. À chaque niveau ; partage de structure (un document sain est rendu tel quel). Irréparable, laissé tel
+  quel puis refusé : étapes hors de la frise ou dans le désordre, de deux genres, d'un genre étranger au calque.
+  `parseDocument` rend aussi `read`, le document tel qu'enregistré : `restoreHistory(present, pas, read)` applique
+  chaque différence au document enregistré dont elle vient, puis répare le document obtenu ; un pas voisin d'un
+  document réparé est réencodé (nouvelle clé) pour la sauvegarde suivante. Rien n'est réécrit à l'ouverture : le
+  projet réparé s'enregistre à la modification suivante. Rejeté : refaire le reflet depuis l'étape (`withMotion`),
+  qui perdrait la modification de l'utilisateur ; deviner la cause (un état collé peut égaler exactement ce qu'une
+  modification du Début aurait laissé).
 
 ### 3. La lentille de niveau
 
