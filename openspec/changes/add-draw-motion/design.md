@@ -597,7 +597,14 @@ wholeMotion: boolean;                          // « Déplacer toute l'évolutio
   courbe dessinée, `EaseCurve`), puis les options du **passage où l'on est** (sur une étape : celui qui en part, sur
   la dernière : celui qui y arrive) : « **Sens** : horaire | antihoraire », « **Tours** », et pour un texte
   « **Texte** : Automatique (Compteur) ▾ » ; le ✕ retire l'évolution en gardant l'état
-  de l'image (infobulle). À 360 px et dans un panneau bas, le bandeau se centre et l'amorti n'y montre que sa courbe. Sur
+  de l'image (infobulle). À 360 px et dans un panneau bas, le bandeau se centre et l'amorti n'y montre que sa courbe.
+  Compact, le mode d'un texte n'est plus sur la ligne (décision 41) : `Banner.tsx` donne le mode à `PassageMenu`, dont
+  le menu le montre en dernière section « Texte » (`TextItems`, les mêmes entrées que « Texte ▾ » en grand), coché,
+  joignable aux flèches ; l'infobulle du « ▾ » compact dit « Amorti : Douce · Texte : Fondu ». Le bandeau plein
+  le porte sur sa ligne, et sa mesure (`oneRow.ts`) le compte : trop large avec lui, il passe compact. Ainsi le bandeau
+  compact le plus large (trois étapes, sur celle du milieu : « ◆ Début | Fin ◆ », la courbe, « + », ✕, environ
+  275 px) tient dans la place qu'un panneau de 360 px, le plus étroit, lui laisse (300 px) : `flex-wrap` n'y sert
+  jamais. Le menu « ▾ » est borné à la hauteur de l'éditeur sous le bandeau (`100cqh`, `ScrollArea`). Sur
   une étape : un liseré d'accent, l'**autre étape en fantôme** à 30 % (la pelure réutilisée), la **trajectoire** du
   centre (un point par image : l'espacement montre l'amorti) et l'**arc de rotation** (§ 5.1) — par `Preview.motion`,
   ses couleurs lues dans les jetons. Sur une autre image, rien de cela ; une modification y pose une étape (§ 5.2),

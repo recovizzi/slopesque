@@ -70,8 +70,8 @@ export const EVOLUTION_HELP: HelpSection = {
       <p>
         Un <b>texte</b> choisit seul son mode (« Texte : Automatique (Compteur) ▾ ») : <b>Compteur</b> quand seuls des
         nombres changent, <b>Machine à écrire</b> quand les deux textes commencent pareil ou que l’un est vide,{' '}
-        <b>Fondu</b> sinon ; <b>Brouillage</b> au choix. Deux formes trop différentes passent en fondu, le bandeau le
-        dit.
+        <b>Fondu</b> sinon ; <b>Brouillage</b> au choix. Dans un panneau étroit, ce choix est dans le menu « ▾ » du
+        bandeau, section « Texte ». Deux formes trop différentes passent en fondu, le bandeau le dit.
       </p>
       <p>
         <b>Mixer</b> (Ctrl+E) un calque qui évolue avec d’autres calques en fait un calque animé qui garde{' '}

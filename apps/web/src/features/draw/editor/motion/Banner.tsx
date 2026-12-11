@@ -7,8 +7,9 @@
 // « Formes trop différentes : fondu », « Enchaîner » (a new passage after the « Fin »: motion/chain.ts, greyed at 8
 // steps or locked), and ✕ (the evolution gone, the current frame's state kept; Annuler brings it back). Centred over
 // the free area, its content's width on one row, never wrapped: the step's name goes first when its words do not fit,
-// then it goes compact as in a narrow or low panel (oneRow.ts: the ease by its curve only, the note in a tip). Hidden
-// while playing, and by a profile without evolutions.
+// then it goes compact as in a narrow or low panel (oneRow.ts: the ease by its curve only, a text's mode in the
+// passage's « ▾ » menu — decision 41 —, the note in a tip). Hidden while playing, and by a profile without
+// evolutions.
 import type { Id } from '@slopesque/draw';
 import { useRef } from 'react';
 import { Button, Glass, Icon, IconButton, Segmented, useLongPress } from '../../../../design';
@@ -153,8 +154,16 @@ function BannerRow({ evo, compact }: { evo: EvolutionModel; compact: boolean }) 
         data-key={key}
       >
         <Steps evo={evo} compact={tight} />
-        <PassageMenu layer={evo.layer.id} k={evo.k} passage={evo.key} ease={evo.ease} locked={locked} compact={tight} />
-        {evo.text && <TextModeMenu layer={evo.layer.id} k={evo.k} text={evo.text} locked={locked} compact={tight} />}
+        <PassageMenu
+          layer={evo.layer.id}
+          k={evo.k}
+          passage={evo.key}
+          ease={evo.ease}
+          text={tight ? evo.text : null}
+          locked={locked}
+          compact={tight}
+        />
+        {evo.text && !tight && <TextModeMenu layer={evo.layer.id} k={evo.k} text={evo.text} locked={locked} />}
         {evo.faded && (
           <span className="draw-banner-note" role="note" aria-label={FADED} data-tip={tight ? FADED : undefined}>
             {tight ? <Icon name="info" /> : FADED}

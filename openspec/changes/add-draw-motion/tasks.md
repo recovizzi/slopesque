@@ -297,6 +297,10 @@ Décisions 22 à 26 et choix par défaut 30 à 34 de la proposal (tests pratique
       sa plage ; tests d'abord ; e2e
 - [x] 15.11 [web] Coller un calque qui évolue : sa plage couvre la portée et toute son évolution (décision 39,
       `onScope` de l'entonnoir) ; test d'abord
+- [x] 15.12 [web] Le mode d'un texte dans le « ▾ » du bandeau compact (décision 41) : aucun « Texte ▾ » sur la ligne
+      compacte, une section « Texte » du menu du passage (cochée, au clavier), l'infobulle ; le bandeau plein compte le
+      mode ; le menu borné à la hauteur de l'éditeur ; tests d'abord ; Aide ; e2e à 360 px sur une ligne ; captures
+      avant / après (`.ai-docs/arch-004/work/captures/draw-evo/text-banner/`)
 
 ## Décision 40 — les projets dont le Début ne suit plus le calque (2026-12-11)
 
