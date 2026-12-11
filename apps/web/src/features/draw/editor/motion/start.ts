@@ -151,6 +151,7 @@ export function answerEvolve(store: EditorStore, add: { count: number; ms: numbe
 /** A passage's options (the banner's « ▾ », a ◆'s menu); a chosen ease becomes the next evolution's. */
 export function setPassageOf(store: EditorStore, id: Id, k: number, patch: PassagePatch) {
   const s = store.getState();
+  if (levelDoc(s).layers.find(l => l.id === id)?.locked) return;
   s.apply(setPassage(levelDoc(s), id, k, patch), LEVEL);
   if (patch.ease) store.getState().set({ lastEase: patch.ease });
 }

@@ -5,6 +5,7 @@ import type { Id } from '@slopesque/draw';
 import { useState } from 'react';
 import { Button, Icon, Menu, MenuItem, MenuSection, Popover } from '../../../../design';
 import { useEditorStore } from '../store/context';
+import { LOCKED } from './menu';
 import { TEXT_ORDER, TEXT_WORDS, textWords, type TextChoice } from './model';
 import { setPassageOf } from './start';
 
@@ -12,11 +13,13 @@ export function TextModeMenu({
   layer,
   k,
   text,
+  locked,
   compact,
 }: {
   layer: Id;
   k: number;
   text: TextChoice;
+  locked: boolean;
   compact: boolean;
 }) {
   const store = useEditorStore();
@@ -35,7 +38,8 @@ export function TextModeMenu({
           aria-haspopup="menu"
           aria-expanded={open}
           aria-label={said}
-          data-tip={compact ? said : undefined}
+          disabled={locked}
+          data-tip={locked ? LOCKED : compact ? said : undefined}
           onClick={() => setOpen(!open)}
         >
           {compact ? 'Texte' : said}
