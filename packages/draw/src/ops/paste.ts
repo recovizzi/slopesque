@@ -4,10 +4,12 @@
 // (a composition: its whole subtree, `rekeyLayer`), the same name and place, on top of the list. In the level they
 // came from their frames are the same; in another level, an evolution's steps, an animated layer's cells and a span
 // follow their frame's rank (an evolution whose steps would no longer be distinct keeps the copied frame's state); in
-// a still level, an evolution keeps the copied frame's state and an animated layer is refused (`stillLevel`). The
+// a still level, an evolution keeps the copied frame's state and an animated layer is refused (`stillLevel`). An
+// evolution kept is reflected again: the copy reflects its first step, whatever frame it was copied on. The
 // limits refuse as for any addition: the level's layers, the compositions' depth (the project's 40: `withinLevel`).
 // The copy carries the stamps and the assets' records its layers use, so a paste still holds after its layers were
 // deleted. Where the copies are visible is the editor's to say (its scope: store/funnel.ts).
+import { withMotion } from '../anim/pose.js';
 import { compDepth, layerBlobs, usedStamps } from '../levels/tree.js';
 import type { LevelPath } from '../levels/lens.js';
 import { remapFrames, rekeyLayer } from '../levels/rekey.js';
@@ -54,13 +56,14 @@ function stepsHold(view: DrawDocument, l: Layer): boolean {
 
 /** One copied layer brought into `view`: its frame references followed (`remapFrames` leaves a span bound or a step
  *  the map does not name as it was), then what does not hold there let go — a span past the level's frames (every
- *  frame), an evolution whose steps are no longer distinct (the copied frame's state, materialised). */
+ *  frame), an evolution whose steps are no longer distinct (the copied frame's state, materialised); an evolution
+ *  kept reflects its first step again (`withMotion`). */
 function broughtIn(view: DrawDocument, l: Layer, map: ReadonlyMap<Id, Id>): Layer {
   const own = new Set(view.timeline?.frames.map(f => f.id));
   let n = remapFrames(l, map);
   if (n.span && 'from' in n.span && !(own.has(n.span.from) && own.has(n.span.to))) n = { ...n, span: null };
   if (n.motion && !stepsHold(view, n)) n = { ...n, motion: null };
-  return n;
+  return n.motion ? withMotion(n, n.motion) : n;
 }
 
 /** Copies of `copy`'s layers on top of `view`'s list (the level at `level`), chosen by the editor (`ids`, in the

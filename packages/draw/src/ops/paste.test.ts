@@ -4,6 +4,7 @@
 import { describe, expect, test } from 'vitest';
 import { animated, ids } from '../anim/test-support.js';
 import { frameView } from '../anim/frame-edit.js';
+import { poseOf } from '../anim/pose.js';
 import { parseDocument } from '../document.js';
 import { comp, evolving, nested } from '../levels/test-support.js';
 import { levelView, writeLevel } from '../levels/lens.js';
@@ -68,6 +69,23 @@ describe('pasteLayers', () => {
     expect(moving.motion?.keys.map(k => k.frame)).toEqual([g[0], g[2]]);
     expect(frames.kind === 'frames' && Object.keys(frames.cells).sort()).toEqual([...g].sort()); // 4 of the 6 cells
     valid(writeLevel(withL, path, r.doc));
+  });
+
+  test('copied on a frame between its steps: the pasted evolution reflects its first step, here or in another level', () => {
+    const { doc, path } = nested(1, 6);
+    const f = ids(doc);
+    const l = evolving(rect(doc), f[0], f[3], { x: 500 });
+    const project = { ...doc, layers: [...doc.layers, l] };
+    const copy = layerCopy(frameView(project, 2), [l.id])!;
+    expect(copy.layers[0].t.x).not.toBeCloseTo(l.t.x);
+    const alone = removeLayers(project, [l.id]);
+    const here = ok(pasteLayers(alone, copy, [], FULL_PROFILE)).doc;
+    expect(poseOf(here.layers.at(-1)!)).toEqual(l.motion!.keys[0].pose);
+    valid(here);
+    const inner = ok(pasteLayers(levelView(project, path)!, copy, path, FULL_PROFILE)).doc;
+    expect(inner.layers.at(-1)!.motion).not.toBeNull();
+    expect(poseOf(inner.layers.at(-1)!)).toEqual(l.motion!.keys[0].pose);
+    valid(writeLevel(project, path, inner));
   });
 
   test('another level too short for the steps: the copied frame’s state, without the evolution', () => {
