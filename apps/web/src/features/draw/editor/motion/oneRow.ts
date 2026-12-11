@@ -1,8 +1,8 @@
-// The banner on one row (spec « Évolution : le bandeau et les étapes », decisions 26, 36): its content's width, never
+// The banner on one row (spec « Évolution : le bandeau et les étapes », decisions 26, 36, 41): its content's width, never
 // wrapped. It gives up, in this order, what does not fit in its place (a text's mode beside the steps, five steps, a
 // panel shared with the chat): first its optional item, the step's name between Précédent and Suivant
 // (`[data-optional]`, shown only while the row has `data-name="fits"`: motion.css), then its words — it goes compact
-// as in a narrow panel (the ease by its curve, « Texte ▾ », « + »), and back when there is room.
+// as in a narrow panel (the ease by its curve, a text's mode in its « ▾ » menu, « + »), and back when there is room.
 // The name is in the full row whether shown or not (out of the flow when hidden), so both widths are read from the row
 // as it is: the observers set `data-name` on the row before it is painted, without a render, and render the compact
 // row at once. The full width is measured while the row is full (the sum of its items, gaps and padding: its width on

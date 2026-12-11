@@ -1,7 +1,7 @@
 /* The evolution in the editor (features/draw/editor/motion, add-draw-motion § 11): the banner above the board, its
    content's width on one row, centred over the free area (between the tools and the layers, under the title's row)
    while it fits there, else over the layers' room too, without the step's name when it lacks room for it, compact in
-   a narrow or low panel; the menus of its passage and
+   a narrow or low panel (a text's mode then in the passage's menu); the menus of its passage and
    of a text's mode, an ease's small curve; the pastille of an edit refused between two steps, over the bottom of the
    board; the ◆ of the steps on a layer's span bar and the line between them. */
 
@@ -22,7 +22,8 @@
 .draw-banner {
   flex: none;
   display: flex;
-  flex-wrap: wrap; /* only wider than the whole editor: never seen (compact at 360 px), but never out of it */
+  flex-wrap: wrap; /* only wider than the whole editor: never seen (compact, a text's mode in its « ▾ » menu, it
+    fits the narrowest panel, 360 px), but never out of it */
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
@@ -65,9 +66,18 @@
   color: var(--muted);
 }
 
-/* its menus (in titled sections: MenuSection): a row of « Tours : − 0 + », the number of turns, an ease's curve */
+/* its menus (in titled sections: MenuSection); the passage's never taller than the editor below the banner (its
+   container, editor.css: a low panel; compact, it holds a text's mode too): its sections then scroll (ScrollArea);
+   a row of « Tours : − 0 + », the number of turns, an ease's curve */
 .draw-banner-menu {
   min-width: 220px;
+}
+.draw-passage-menu {
+  max-height: calc(100cqh - var(--draw-row) - var(--draw-bar) - var(--space-2) - var(--draw-edge));
+}
+.draw-passage-menu-items {
+  display: flex;
+  flex-direction: column;
 }
 .draw-menu-row {
   display: flex;

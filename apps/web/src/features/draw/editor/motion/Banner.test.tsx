@@ -1,23 +1,15 @@
 // @vitest-environment happy-dom
-// The banner (spec « Évolution : le bandeau et les étapes », « le texte », « le sens de la rotation », « modifier entre
-// deux étapes »): the steps pressed where the playhead is and taking it there, the passage's ease (« Ralentit »
-// remembered), its sense and turns, a text's mode, ✕ keeping the current frame's state; a step put by an edit between
-// two shown at once.
+// The banner (spec « Évolution : le bandeau et les étapes », « le sens de la rotation », « modifier entre deux
+// étapes »): the steps pressed where the playhead is and taking it there, the passage's ease (« Ralentit »
+// remembered), its sense and turns, ✕ keeping the current frame's state; a step put by an edit between two shown at
+// once. A text's mode: text-mode.test.tsx.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import {
-  FULL_PROFILE,
-  makeText,
-  startMotion,
-  translateLayers,
-  type DrawDocument,
-  type EditorProfile,
-} from '@slopesque/draw';
+import { FULL_PROFILE, translateLayers, type EditorProfile } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
 import { EditorContext } from '../store/context';
 import { frameDoc, levelDoc } from '../store/levels';
 import type { EditorStore } from '../store/state';
-import { animatedDoc } from '../test/anim';
-import { plus, storeOf } from '../test/docs';
+import { storeOf } from '../test/docs';
 import { evolving } from '../test/levels';
 import { Banner } from './Banner';
 
@@ -135,46 +127,6 @@ describe('the banner', () => {
     cleanup();
     ballon({ ...FULL_PROFILE, animation: { ...FULL_PROFILE.animation!, evolution: false } });
     expect(screen.queryByRole('toolbar', { name: /^Évolution de / })).toBeNull();
-  });
-});
-
-/** « Score : 0 » evolving into « Score : 100 » over 20 frames. */
-function score(): { doc: DrawDocument; id: string } {
-  let doc = animatedDoc(20);
-  const t = makeText(
-    doc,
-    { text: 'Score : 0', font: 'inter', size: 40, weight: 400, italic: false, align: 'left' },
-    { x: 200, y: 200 },
-  );
-  doc = plus(doc, t);
-  const frames = doc.timeline!.frames.map(f => f.id);
-  const r = startMotion(doc, t.id, frames[0], frames[19], 'linear', FULL_PROFILE);
-  if (!r.ok) throw new Error('refused');
-  const motion = r.doc.layers.find(l => l.id === t.id)!.motion!;
-  const end = motion.keys[1];
-  if (end.pose.kind !== 'text') throw new Error('a text');
-  const keys = [motion.keys[0], { ...end, pose: { ...end.pose, text: 'Score : 100' } }];
-  return {
-    doc: { ...r.doc, layers: r.doc.layers.map(l => (l.id === t.id ? { ...l, motion: { ...motion, keys } } : l)) },
-    id: t.id,
-  };
-}
-
-describe('a text’s mode', () => {
-  test('« Texte : Automatique (Compteur) »; Machine à écrire chosen, one step', () => {
-    const { doc, id } = score();
-    const store = storeOf(doc);
-    store.getState().select([id]);
-    render(
-      <EditorContext value={store}>
-        <Banner compact={false} />
-      </EditorContext>,
-    );
-    fireEvent.click(within(bar()).getByRole('button', { name: 'Texte : Automatique (Compteur)' }));
-    expect(screen.getByRole('menuitemradio', { name: 'Compteur' }).hasAttribute('disabled')).toBe(false);
-    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Machine à écrire' }));
-    expect(keyOf(store, id).pose).toMatchObject({ mode: 'type' });
-    expect(within(bar()).getByRole('button', { name: 'Texte : Machine à écrire' })).toBeTruthy();
   });
 });
 

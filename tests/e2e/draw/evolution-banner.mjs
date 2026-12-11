@@ -1,7 +1,8 @@
 // Dessin, an evolution's banner: its length in seconds or images (« Ajouter des images », « Enchaîner »: the unit
 // switched, the value converted, the rate beside it), the banner on one row, wider than the free area, inside the
 // editor at 360 px; the step's name between Précédent and Suivant only when the row has room for it (shown in a wide
-// panel, never at 360 px); Échap on the banner's menu closes the menu only.
+// panel, never at 360 px); a text's mode on the row in a wide panel, in the « ▾ » menu at 360 px (chosen there with the
+// keyboard); Échap on the banner's menu closes the menu only.
 import { check, quiet, shot, until } from '../lib.mjs';
 import { stepWords } from './motion.mjs';
 import { scopeChoice } from './scope-choice.mjs';
@@ -141,20 +142,64 @@ async function stepName(p, banner, label, { row, named }) {
   );
 }
 
+/** The text's mode: on the row (« Texte : … ▾ ») in a full banner, else the ticked entry of the section « Texte » of
+ *  its « ▾ » menu (closed again by Échap). */
+async function textMode(p, banner) {
+  const inline = banner.getByRole('button', { name: /^Texte : / });
+  if (await inline.count()) return { inline: true, mode: (await inline.innerText()).trim() };
+  await banner.getByRole('button', { name: /^Amorti : / }).click();
+  const menu = p.frame.getByRole('menu', { name: 'Passage' });
+  await menu.waitFor();
+  const ticked = menu.getByRole('group', { name: 'Texte' }).getByRole('menuitemradio', { checked: true });
+  const mode = (await ticked.count()) === 1 ? `Texte : ${(await ticked.innerText()).trim()}` : '';
+  await p.page.keyboard.press('Escape');
+  await until(async () => (await menu.count()) === 0);
+  return { inline: false, mode };
+}
+
+/** Compact: the mode chosen in the « ▾ » menu with the keyboard (Tab into it, Fin to its last entry, Entrée): one
+ *  step, the menu closed, the « ▾ »'s tooltip saying it. */
+async function modeByKeys(p, banner, label) {
+  const ease = banner.getByRole('button', { name: /^Amorti : / });
+  await ease.click();
+  const menu = p.frame.getByRole('menu', { name: 'Passage' });
+  await menu.waitFor();
+  await p.page.keyboard.press('Tab');
+  await p.page.keyboard.press('End');
+  const last = await p.frame.evaluate(() => document.activeElement?.textContent?.trim());
+  await p.page.keyboard.press('Enter');
+  const tip = async () => (await ease.getAttribute('data-tip')) ?? '';
+  check(
+    last === 'Brouillage' &&
+      (await until(async () => (await menu.count()) === 0 && (await tip()).endsWith('Texte : Brouillage'), 3000)),
+    `draw${label}: the text’s mode chosen in « ▾ » with the keyboard (« ${last} »), the menu closed (« ${await tip()} »)`,
+  );
+}
+
 /** the banner on one row (`row`), its content's width (`wide`: wider than the free area, its words in full),
- *  inside the editor; on the middle step, the step's name shown only in a full row on one row (`named`: shown, or
- *  not; undefined: as it fits); Échap on its menu closes the menu only, a second one deselects, the panel open. */
-export async function bannerRow(p, label = '', { row = true, wide = false, named } = {}) {
+ *  inside the editor, a text's mode on the row while it is full, else in its « ▾ » menu (`modeOn`: `'row'` or
+ *  `'menu'` expected; undefined: as it fits; `'menu'`: chosen there with the keyboard); on the middle step, the step's name shown only in a full row on one row (`named`: shown,
+ *  or not; undefined: as it fits); Échap on its menu closes the menu only, a second one deselects, the panel open. */
+export async function bannerRow(p, label = '', { row = true, wide = false, named, modeOn } = {}) {
   const { app, banner } = await textBanner(p);
   const box = await banner.boundingBox();
   const editor = await app.locator('.draw-editor').boundingBox();
   const free = await boardArea(app).boundingBox();
-  const mode = (await banner.getByRole('button', { name: /^Texte : / }).innerText()).trim();
+  const { inline, mode } = await textMode(p, banner);
   check(
     (!row || box.height < 52) && boxWithin(box, editor),
     `draw${label}: the banner of a text with three steps ${row ? 'on one row, ' : ''}inside the editor ` +
       `(${Math.round(box.width)}×${Math.round(box.height)}, the free area ${Math.round(free.width)} px wide, « ${mode} »)`,
   );
+  const full = (await banner.getAttribute('data-full')) === 'true';
+  check(
+    inline === full &&
+      (modeOn === undefined || inline === (modeOn === 'row')) &&
+      mode.startsWith('Texte : Automatique'),
+    `draw${label}: …its text’s mode ${inline ? 'on the row' : 'in its « ▾ » menu, ticked, none on the row'}, ` +
+      `the banner ${full ? 'full' : 'compact'}`,
+  );
+  if (modeOn === 'menu') await modeByKeys(p, banner, label);
   if (wide)
     check(
       box.width > free.width && mode.startsWith('Texte : '),
@@ -184,11 +229,11 @@ export async function bannerRow(p, label = '', { row = true, wide = false, named
 export async function bannerPanels(P) {
   const w = await P.open({ w: 1200, h: 620 });
   await openApp(w.frame);
-  await bannerRow(w, ' in a 1200 px panel', { wide: true, named: true });
+  await bannerRow(w, ' in a 1200 px panel', { wide: true, named: true, modeOn: 'row' });
   await w.page.close();
   const q = await P.open({ w: 360, h: 620 });
   await openApp(q.frame);
   await scopeChoice(q, ' at 360 px');
-  await bannerRow(q, ' at 360 px', { row: false, named: false });
+  await bannerRow(q, ' at 360 px', { named: false, modeOn: 'menu' });
   await q.page.close();
 }

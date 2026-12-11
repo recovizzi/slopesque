@@ -295,3 +295,7 @@ Décisions 22 à 26 et choix par défaut 30 à 34 de la proposal (tests pratique
 - [x] 15.10 [web] « Mixer » et « Mixer dans l'animation » distincts (libellés, place, infobulles, Aide) ; mixer un
       calque qui évolue garde toute son évolution (cuite) ; « Mixer dans l'animation » d'un calque qui évolue sur toute
       sa plage ; tests d'abord ; e2e
+- [x] 15.11 [web] Le mode d'un texte dans le « ▾ » du bandeau compact (décision 41) : aucun « Texte ▾ » sur la ligne
+      compacte, une section « Texte » du menu du passage (cochée, au clavier), l'infobulle ; le bandeau plein compte le
+      mode ; le menu borné à la hauteur de l'éditeur ; tests d'abord ; Aide ; e2e à 360 px sur une ligne ; captures
+      avant / après (`.ai-docs/arch-004/work/captures/draw-evo/text-banner/`)

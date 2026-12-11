@@ -261,6 +261,15 @@ l'utilisateur) ; les points marqués « (question n) » ont été confirmés par
     qui évolue). « Mixer dans l'animation » d'un calque qui évolue le mixe sur toutes les images de son évolution
     (sa plage), quelle que soit la portée, son libellé disant lesquelles (validé par l'utilisateur le 2026-12-10). « Il faudra bien […] faire la différence entre mixer dans l'animation et mixer deux calques dans le
     doc car aujourd'hui dû à un bug […] seule l'image actuelle est ajoutée […] et non l'évolution propre complète. »
+41. **Le mode d'un texte dans le « ▾ » du bandeau compact** (2026-12-11, l'utilisateur) : dans un panneau étroit
+    (360 px), le bandeau de l'évolution d'un texte passait sur deux lignes à cause de son réglage « Texte ▾ ». Dans le
+    bandeau **compact** (panneau étroit ou bas, ou bandeau plein trop large pour sa place), « Texte ▾ » quitte la ligne
+    et devient une section « **Texte** » du menu « ▾ » du passage (après l'amorti et la rotation), le mode choisi coché,
+    joignable au clavier (↑ ↓) ; l'infobulle du « ▾ » compact le dit (« Amorti : Douce · Texte :
+    Fondu »). En grand, « Texte : Automatique (Compteur) ▾ » reste sur la ligne comme avant. La largeur du bandeau
+    plein compte le mode : trop large avec lui, le bandeau passe compact et le mode va dans « ▾ ». La règle de la
+    décision 36 vaut pour tout contenu (cinq étapes, « Formes trop différentes : fondu »…) : **rien ne passe jamais à
+    la ligne**, à aucune largeur. Le menu « ▾ » ne dépasse jamais la hauteur de l'éditeur : ses sections défilent.
 
 ## Choix par défaut (validés le 2026-12-06, tests du tour 4)
 
@@ -388,8 +397,8 @@ Choix du tour 4 (revue du 2026-12-06) :
     10 images/s, 70 ms : 15, 40 ms : 25 ; une autre durée : son taux arrondi au dixième, « 12,5 images/s »).
 34. **Le bandeau trop large pour la place libre** s'étend sur la place du panneau des calques (jusqu'au bord de
     l'éditeur), centré sur la place libre tant qu'il y tient ; encore trop large (un texte qui évolue, le chat ouvert à
-    côté), il passe compact comme à 360 px (l'amorti par sa courbe, « Texte ▾ », « + ») ; plus large que l'éditeur même
-    compact, il passe à la ligne plutôt que de sortir. Le « ⋯ » d'un calque ne dépasse jamais la hauteur de
+    côté), il passe compact comme à 360 px (l'amorti par sa courbe, le mode d'un texte dans « ▾ » : décision 41,
+    « + ») ; compact, il tient dans le plus étroit des panneaux (360 px) : il ne passe jamais à la ligne. Le « ⋯ » d'un calque ne dépasse jamais la hauteur de
     l'éditeur : ses sections défilent sous son nom. Les menus flottants (le « ⋯ » de la frise, le menu d'une étape
     ◆) prennent aussi la largeur de leur contenu, bornée.
 

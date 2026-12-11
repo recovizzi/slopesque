@@ -3,14 +3,27 @@
 // small curve (`EaseCurve`), for the whole evolution from its « Début » to its « Fin »; « Rotation de ce passage »:
 // the sense « horaire | antihoraire » (one choice, a Segmented in the menu) and « Tours » (0 to 20) of the passage
 // where the playhead is. Each choice is one step (motion/start.ts); a chosen ease becomes the next evolution's.
-// Compact (a narrow or low panel), its button shows the curve only.
+// Compact (a narrow or low panel, or a row too wide for its place), its button shows the curve only, and a text's mode
+// — then not on the row — is the menu's last section, « Texte » (TextModeMenu's `TextItems`; decision 41), its value
+// in the button's tooltip. Never taller than the editor below the banner (a low panel): its sections scroll.
 import { MAX_TURNS, type Ease, type Id, type MotionKey, type Spin } from '@slopesque/draw';
 import { useState } from 'react';
-import { Button, Icon, IconButton, Menu, MenuItem, MenuSection, Popover, Segmented } from '../../../../design';
+import {
+  Button,
+  Icon,
+  IconButton,
+  Menu,
+  MenuItem,
+  MenuSection,
+  Popover,
+  ScrollArea,
+  Segmented,
+} from '../../../../design';
 import { useEditorStore } from '../store/context';
 import { EaseCurve } from './EaseCurve';
-import { EASE_ORDER, EASE_WORDS } from './model';
+import { EASE_ORDER, EASE_WORDS, textWords, type TextChoice } from './model';
 import { setPassageOf } from './start';
+import { TextItems } from './TextModeMenu';
 
 const SPINS: { value: Spin; label: string }[] = [
   { value: 'cw', label: 'horaire' },
@@ -85,9 +98,18 @@ export function PassageItems({ layer, k, passage, ease, onDone }: PassageProps &
   );
 }
 
-export function PassageMenu({ layer, k, passage, ease, compact }: PassageProps & { compact: boolean }) {
+/** `text`: a text's mode, a section of this menu (given only when the row is compact). */
+export function PassageMenu({
+  layer,
+  k,
+  passage,
+  ease,
+  text,
+  compact,
+}: PassageProps & { text: TextChoice | null; compact: boolean }) {
   const [open, setOpen] = useState(false);
   const word = EASE_WORDS[ease];
+  const tip = `Amorti : ${word}${text ? ` · Texte : ${textWords(text)}` : ''}`;
   return (
     <Popover
       open={open}
@@ -101,7 +123,7 @@ export function PassageMenu({ layer, k, passage, ease, compact }: PassageProps &
           aria-haspopup="menu"
           aria-expanded={open}
           aria-label={`Amorti : ${word}`}
-          data-tip={compact ? `Amorti : ${word}` : undefined}
+          data-tip={compact ? tip : undefined}
           onClick={() => setOpen(!open)}
         >
           <EaseCurve ease={ease} />
@@ -110,8 +132,11 @@ export function PassageMenu({ layer, k, passage, ease, compact }: PassageProps &
         </Button>
       }
     >
-      <Menu side="bottom" label="Passage" className="draw-banner-menu">
-        <PassageItems layer={layer} k={k} passage={passage} ease={ease} onDone={() => setOpen(false)} />
+      <Menu side="bottom" label="Passage" className="draw-banner-menu draw-passage-menu">
+        <ScrollArea viewClassName="draw-passage-menu-items">
+          <PassageItems layer={layer} k={k} passage={passage} ease={ease} onDone={() => setOpen(false)} />
+          {text && <TextItems layer={layer} k={k} text={text} onDone={() => setOpen(false)} />}
+        </ScrollArea>
       </Menu>
     </Popover>
   );

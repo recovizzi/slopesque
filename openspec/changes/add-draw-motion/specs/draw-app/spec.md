@@ -102,8 +102,11 @@ ouvre ses options, glisser la déplace (entre ses voisines, son état avec elle)
 calculées. Le bandeau MUST prendre la **largeur de son contenu**, sur une ligne : centré sur la place libre tant
 qu'il y tient, il s'étend sinon sur la place du panneau des calques, jusqu'au bord de l'éditeur, toujours en haut ; si
 ses mots n'y tiennent pas encore sur une ligne, il passe **compact**. Compact (à 360 px, dans un panneau bas, ou faute de
-place), l'amorti n'y montre que sa courbe, le mode d'un texte « Texte ▾ », « Enchaîner » son « + », et il reste dans le
-panneau. « D'un coup »
+place), l'amorti n'y montre que sa courbe, « Enchaîner » son « + », et le mode d'un texte MUST quitter la ligne pour une
+section « **Texte** » du menu « ▾ » (le mode choisi coché, joignable au clavier ; l'infobulle du « ▾ » le dit) ; la
+largeur du bandeau plein compte ce mode. Le bandeau MUST rester sur **une ligne** à toute largeur, quel que soit son
+contenu (cinq étapes, le mode d'un texte, « Formes trop différentes : fondu »), et dans le panneau. Le menu « ▾ » ne
+dépasse jamais la hauteur de l'éditeur : ses sections défilent. « D'un coup »
 MUST garder l'état de départ jusqu'à l'image de l'étape suivante ; « Rebond » dépasse d'environ 10 % sans jamais sortir
 des valeurs permises (une opacité reste entre 0 et 100 %, une taille positive).
 
@@ -126,6 +129,13 @@ des valeurs permises (une opacité reste entre 0 et 100 %, une taille positive).
   bandeau
 - **THEN** le bandeau reste sur une ligne, en haut, plus large que la place libre, sans sortir de l'éditeur ; si même
   le bord de l'éditeur ne lui laisse pas assez de place (le chat ouvert à côté), il passe compact, toujours sur une ligne
+
+#### Scenario: Le mode d'un texte à 360 px
+- **WHEN** Léa, dans un panneau de 360 px, choisit un texte qui évolue (trois étapes, sur celle du milieu)
+- **THEN** le bandeau compact tient sur une ligne, sans « Texte ▾ » ; son « ▾ » ouvre l'amorti, la rotation et une
+  section « Texte » où « Automatique (Compteur) » est coché ; elle y choisit « Machine à écrire » au clavier (↓ puis
+  Entrée) : un pas, et le menu se ferme
+- **AND** dans un panneau de 1000 px, le même bandeau dit « Texte : Machine à écrire ▾ » sur sa ligne
 
 #### Scenario: Déplacer une étape
 - **WHEN** Léa glisse le ◆ de la Fin de l'image 20 à l'image 15
@@ -197,7 +207,7 @@ choisir un amorti le donne à toute l'évolution.
 
 ### Requirement: Évolution : le texte
 Un texte qui évolue SHALL choisir seul son mode d'après ses deux textes (« **Texte : Automatique (Compteur) ▾** »,
-modifiable) : **Compteur** quand seuls des nombres changent (« Score : 0 » → « Score : 100 » ; les décimales et le
+modifiable ; dans le bandeau compact, la section « Texte » de son « ▾ ») : **Compteur** quand seuls des nombres changent (« Score : 0 » → « Score : 100 » ; les décimales et le
 séparateur de la Fin ; le texte **ancré sur son alignement**, il ne tremble pas) ; **Machine à écrire** quand les deux
 textes ont un début commun ou que l'un est vide (efface puis écrit, **par graphème** : un émoji entier ; la mise en page
 est celle du texte complet, les lettres à venir transparentes : **aucun mot ne saute de ligne**) ; **Fondu** sinon (les
