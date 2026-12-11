@@ -105,7 +105,9 @@ ses mots n'y tiennent pas encore sur une ligne, il passe **compact**. Compact (�
 place), l'amorti n'y montre que sa courbe, le mode d'un texte « Texte ▾ », « Enchaîner » son « + », et il reste dans le
 panneau. « D'un coup »
 MUST garder l'état de départ jusqu'à l'image de l'étape suivante ; « Rebond » dépasse d'environ 10 % sans jamais sortir
-des valeurs permises (une opacité reste entre 0 et 100 %, une taille positive).
+des valeurs permises (une opacité reste entre 0 et 100 %, une taille positive). Le bandeau MUST se rapporter à **un
+seul** calque choisi : un groupe de calques qui évoluent ensemble n'a **pas de bandeau**, chaque ligne de calque gardant
+son ◆.
 
 #### Scenario: Précédent et Suivant
 - **WHEN** l'évolution du ballon a quatre étapes (images 1, 6, 12, 20) et Léa est sur l'image 6
@@ -342,8 +344,9 @@ Un calque verrouillé grise ces entrées (« Calque verrouillé »).
 ### Requirement: Évolution : la frise change
 Les étapes SHALL suivre leur image comme les bornes d'une plage : supprimer l'image d'une étape la fait **glisser vers
 l'intérieur** de l'évolution, son état gardé ; une évolution réduite à une seule étape s'arrête (le calque garde cet
-état). **Inverser** des images qui contiennent l'évolution la fait jouer **exactement à l'envers** (le sens de la
-rotation retourné, Accélère et Ralentit échangés). **Aller-retour** sur une sélection qui contient une étape ajoute
+état). **Inverser** des images qui contiennent l'évolution la fait jouer **à l'envers** (le sens de la
+rotation retourné, Accélère et Ralentit échangés ; « Rebond » et « D'un coup » sont gardés tels quels, leurs courbes
+n'étant pas symétriques : pour eux, le retournement n'est pas exact). **Aller-retour** sur une sélection qui contient une étape ajoute
 l'étape du retour : les images ajoutées montrent les mêmes états que leurs originales ; au-delà de 8 étapes, il est
 refusé (« 8 étapes au plus »). Dupliquer ou ajouter des images entre deux étapes les interpole ; après la Fin, elles
 tiennent la Fin.
