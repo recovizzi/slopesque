@@ -1,15 +1,17 @@
 // The steps of an evolution when the frame list changes (openspec add-draw-motion, design.md § 6.3; every action of
 // the strip goes through `reshape`). A step whose frame goes SLIDES INWARD (the rule of a span's bounds), onto the
 // nearest frame left on its neighbour's side — the first after it for the « Début » and a middle step, the last
-// before it for the « Fin » — without reaching its neighbour's frame; none: it goes, with its state. An evolution down
-// to one step stops (the layer keeps that state). Two consecutive steps whose order flips (Inverser) are put in order
+// before it for the « Fin » — without reaching the old frame of its nearest neighbour that stays (a neighbour gone too
+// does not stop it); none: it goes, with its state. An evolution down to one step stops: the layer keeps the state
+// its frame showed (`stillAt`; a step slid there, or two met there, give way to it). Two consecutive steps whose order flips (Inverser) are put in order
 // again and their passage keeps its options, its direction TURNED OVER; an evolution whose « Début » comes after its
 // « Fin » now has its one ease MIRRORED (Accélère ↔ Ralentit): the whole evolution reversed plays exactly backwards;
 // two steps that became neighbours without having been keep the first one's options. Frames inserted between two steps are interpolated by themselves (the progress is by the time), held
 // after the « Fin ». « Aller-retour »: motion-boomerang.ts.
-import type { Id, Layer, MotionKey, Spin } from '../types.js';
+import type { DrawDocument, Id, Layer, MotionKey, Spin } from '../types.js';
 import { evolutionEase, mirrorEase, withEase } from './ease.js';
-import { posed, withMotion } from './pose.js';
+import { stillAt } from './motion.js';
+import { withMotion } from './pose.js';
 
 export const turnOver = (s: Spin): Spin => (s === 'cw' ? 'ccw' : 'cw');
 
@@ -22,29 +24,28 @@ export function withOptions(key: MotionKey, from: MotionKey, back: boolean): Mot
   return { ...key, spin, turns: from.turns, pose };
 }
 
-/** A step's frame on the new list: kept, or slid inward between its old neighbours (exclusive); null: none left. */
+/** A step's frame on the new list: kept, or slid inward from it — towards the end (`step` 1) or the start (−1) — short
+ *  of the old index `bound` (exclusive); null: none left. */
 function slid(
-  k: number,
-  keys: readonly MotionKey[],
+  frame: Id,
+  step: 1 | -1,
+  bound: number,
   oldIds: readonly Id[],
   old: ReadonlyMap<Id, number>,
   next: ReadonlyMap<Id, number>,
 ): Id | null {
-  const frame = keys[k].frame;
   if (next.has(frame)) return frame;
   const i = old.get(frame);
   if (i === undefined) return null;
-  const last = k === keys.length - 1 && k > 0;
-  const bound = last ? old.get(keys[k - 1].frame) : old.get(keys[k + 1]?.frame ?? '');
-  const step = last ? -1 : 1;
-  const end = bound ?? (last ? -1 : oldIds.length);
-  for (let j = i + step; j !== end && j >= 0 && j < oldIds.length; j += step) if (next.has(oldIds[j])) return oldIds[j];
+  for (let j = i + step; j !== bound && j >= 0 && j < oldIds.length; j += step)
+    if (next.has(oldIds[j])) return oldIds[j];
   return null;
 }
 
-/** A layer's evolution on a new frame list (`old`, `next`: frame id → index; `oldIds`: the old order); the same layer
- *  when nothing changes. */
+/** A layer's evolution on a new frame list (`old`, `next`: frame id → index; `oldIds`: the old order of `view`, the
+ *  level before the change); the same layer when nothing changes. */
 export function reshapeMotion(
+  view: DrawDocument,
   l: Layer,
   oldIds: readonly Id[],
   old: ReadonlyMap<Id, number>,
@@ -53,10 +54,16 @@ export function reshapeMotion(
   const motion = l.motion;
   if (!motion) return l;
   const keys = motion.keys;
-  // slide the steps whose frame went; when two land on one frame, the later step keeps it
+  // slide the steps whose frame went, in their order: the « Fin » back towards the last step that stays, the others
+  // forward towards the next step; when two land on one frame, the later step keeps it
   const placed: { key: MotionKey; was: number }[] = [];
   keys.forEach((key, was) => {
-    const frame = slid(was, keys, oldIds, old, next);
+    const fin = was === keys.length - 1 && was > 0;
+    const stays = placed.at(-1);
+    const bound = fin
+      ? ((stays ? old.get(keys[stays.was].frame) : undefined) ?? -1)
+      : (old.get(keys[was + 1]?.frame ?? '') ?? oldIds.length);
+    const frame = slid(key.frame, fin ? -1 : 1, bound, oldIds, old, next);
     if (frame === null) return;
     const k = frame === key.frame ? key : { ...key, frame };
     const same = placed.findIndex(p => p.key.frame === frame);
@@ -64,8 +71,8 @@ export function reshapeMotion(
     placed.push({ key: k, was });
   });
   if (placed.length < 2) {
-    const kept = placed[0]?.key.pose;
-    return { ...(kept ? posed(l, kept) : l), motion: null };
+    const at = placed[0] && old.get(placed[0].key.frame);
+    return { ...(at === undefined ? l : stillAt(view, l, at)), motion: null };
   }
   placed.sort((a, b) => next.get(a.key.frame)! - next.get(b.key.frame)!);
   // each new passage's options: its own, or those of the passage it plays backwards
