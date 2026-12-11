@@ -255,6 +255,7 @@ export { pathsFade } from './anim/match.js';
 export { countApplies, graphemes, resolveTextMode, type TextPhase } from './anim/text-motion.js';
 export { type Drawn, type Reveal } from './anim/interpolate.js';
 export { type FrameEdit, frameView, settleFrameEdit } from './anim/frame-edit.js';
+export { spanOverSteps } from './anim/frame-step.js';
 export {
   addMotionFrames,
   framesThatFit,

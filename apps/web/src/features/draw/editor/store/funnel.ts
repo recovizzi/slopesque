@@ -15,6 +15,8 @@ import {
   pruneAssets,
   setSpan,
   settleFrameEdit,
+  spanOverSteps,
+  updateLayer,
   withinLevel,
   type DrawDocument,
   type EditorProfile,
@@ -76,8 +78,11 @@ function onScope(view: DrawDocument, doc: DrawDocument, s: FunnelState): DrawDoc
   const added: Id[] = doc.layers.flatMap(l => (known.has(l.id) ? [] : [l.id]));
   const frames = s.scope === 'all' ? null : scopeFrames(doc, s.scope, s.frame, s.frameKeys);
   if (!added.length || frames?.length === 0) return doc;
-  return added.reduce((d, id) => (frames ? setSpan(d, id, frames) : clearSpan(d, id)), doc);
+  return added.reduce((d, id) => (frames ? withSteps(setSpan(d, id, frames), id) : clearSpan(d, id)), doc);
 }
+
+/** The layer's span stretched over its evolution's steps: an evolving layer stays visible all along it, whatever the scope. */
+const withSteps = (doc: DrawDocument, id: Id): DrawDocument => updateLayer(doc, id, l => spanOverSteps(doc, l));
 
 /** « Libre » grows when its content goes past an edge (spec « Format Libre »), within the same step. */
 const grown = (doc: DrawDocument, profile: EditorProfile) => growCanvas(doc, profile, currentMeasure());

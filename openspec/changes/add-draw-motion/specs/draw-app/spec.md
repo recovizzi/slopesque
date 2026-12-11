@@ -482,7 +482,8 @@ frise. Elle MUST commander le pinceau et la gomme sur un calque animé, « Mixer
 Dupliquer, Garder seulement, Inverser, Aller-retour, Une image sur deux, et la modification d'un calque qui évolue (une
 étape, ou toutes). Elle MUST aussi donner la **présence d'un nouveau calque** : un calque dessiné (formes, plume, texte,
 le calque d'encre d'un trait, zone floue), collé ou importé (une image, un SVG) est visible sur l'image courante, la
-sélection ou toutes les images ; un calque dupliqué garde la présence de l'original, et une animation importée,
+sélection ou toutes les images (un calque collé qui **évolue** est visible sur la portée **et** sur toute son évolution :
+sa plage est la portée étendue jusqu'à ses étapes) ; un calque dupliqué garde la présence de l'original, et une animation importée,
 « Animer », une composition créée ou un mixage gardent leur propre temps. Le pinceau ne trace jamais dans un calque
 d'encre invisible sur l'image courante (un nouveau calque est fait, sur la portée). Une propriété d'un calque fixe n'a
 pas de portée. La portée MUST revenir à **Sélection** à chaque ouverture du projet ; chaque composition a la sienne.
@@ -559,7 +560,8 @@ repliée) qui ouvre le tiroir : rien n'y change.
 **Ctrl+C** (ou « Copier » dans le menu d'un calque) SHALL copier les calques choisis du niveau ouvert, tels que l'image
 courante les montre, et **Ctrl+V** (ou « Coller ») MUST en coller des **copies** : de nouveaux identifiants (une
 composition : tout son contenu), le même nom, **à la même place** sur la toile, en haut de la liste, choisies, en **un
-seul pas** d'annulation ; leur présence suit la **portée** (exigence « Frise : portée des actions »). Cela MUST marcher
+seul pas** d'annulation ; leur présence suit la **portée** (exigence « Frise : portée des actions »), un calque qui évolue restant visible sur
+toute son évolution. Cela MUST marcher
 dans une composition et **d'un niveau à l'autre** : les images d'une évolution ou d'un calque animé suivent leur rang
 dans le niveau d'arrivée ; dans un niveau fixe, une évolution garde l'état de l'image copiée et un calque animé est
 refusé (« Un calque animé se colle dans une animation ») ; les limites (10 par niveau, 40 en tout, trois niveaux de
@@ -574,6 +576,10 @@ champ restent ceux du champ.
 - **WHEN** Léa choisit le calque « Étoile » sur l'image 3, appuie sur Ctrl+C, choisit les images 10 → 14 et appuie sur
   Ctrl+V
 - **THEN** une seconde « Étoile », à la même place, se voit sur les images 10 à 14 ; un Annuler la retire
+
+#### Scenario: Coller un calque qui évolue sur une seule image
+- **WHEN** Léa copie un calque qui évolue de l'image 1 à l'image 10, choisit la portée « Image » sur l'image 5 et colle
+- **THEN** la copie est visible sur les images 1 à 10 : son évolution se voit en entier
 
 #### Scenario: Une image copiée ailleurs ensuite
 - **WHEN** Léa copie un calque, puis copie une image dans une autre application et appuie sur Ctrl+V dans Dessin

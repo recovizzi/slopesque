@@ -20,4 +20,17 @@ describe('paste of an evolving layer', () => {
     expect(pasted.id).not.toBe(e.id);
     expect(spanIndices(view, pasted)).toEqual({ from: 0, to: 9 });
   });
+
+  test('scope Toutes: no span', () => {
+    const e = evolving(10);
+    const store = storeOf(e.doc);
+    store.getState().set({ frame: e.frames[4], frameKeys: { a: e.frames[4], b: e.frames[4] }, scope: 'all' });
+    store.getState().select([e.id]);
+    keepCopy(store);
+    expect(pasteCopied(store)).toBe(true);
+    const pasted = levelDoc(store.getState())
+      .layers.filter(l => l.motion)
+      .at(-1)!;
+    expect(pasted.span).toBeNull();
+  });
 });
