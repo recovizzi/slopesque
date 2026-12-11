@@ -18,7 +18,13 @@
 // tree like any JSON: the lists of objects with an id inside a composition (its layers, its timeline's frames) are
 // matched by id as the document's are. A step of v1 is read at the project's level, its document migrated
 // (`upgradeDocument`: the layers it brings back have no `motion`) before it is checked.
+//
+// A document repaired as it is read (anim/repair.ts: an evolving layer saved without reflecting its first step) is
+// read back as stored: each delta applies to the stored document it was made from, and the step's document is then
+// repaired as the present is; a step next to a repaired document is encoded again (a new key) for the next save, its
+// delta from the repaired one.
 import { applyDelta, BAD, delta, type Delta } from './delta.js';
+import { repairDocument } from './anim/repair.js';
 import { parseDocument } from './document.js';
 import type { Snapshot } from './history.js';
 import { newId } from './ids.js';
@@ -117,28 +123,38 @@ function readStep(x: unknown): (Omit<KeptStep, 'v'> & { v: 1 | 2 }) | null {
 }
 
 /** The past (older first) stored steps give back from `present` (`steps`: the newest first), each at its level;
- *  what can't be read is left out, never thrown. */
-export function restoreHistory(present: DrawDocument, steps: readonly unknown[]): Snapshot[] {
+ *  what can't be read is left out, never thrown. `read`: the present as stored, when it was repaired as it was read
+ *  (parseDocument's `read`): the steps' differences are from it. */
+export function restoreHistory(
+  present: DrawDocument,
+  steps: readonly unknown[],
+  read: DrawDocument = present,
+): Snapshot[] {
   const past: Snapshot[] = [];
   let newer = present;
+  let newerRead = read;
   for (const raw of steps) {
     const step = readStep(raw);
-    const applied = step ? applyDelta(newer, step.delta) : BAD;
+    const applied = step ? applyDelta(newerRead, step.delta) : BAD;
     // a v1 step's document is a v1 document (`v` itself never differs between two steps: it is the present's)
-    const doc = step && applied !== BAD ? (step.v === 1 ? v1(applied) : applied) : BAD;
-    if (!step || !isDocument(doc)) break;
-    // checked by the model: the next save neither encodes nor writes it again; a v1 step is encoded again in v2 (its
-    // delta brings back layers without `motion`): the next save writes it once, in v2
+    const stored = step && applied !== BAD ? (step.v === 1 ? v1(applied) : applied) : BAD;
+    if (!step || !isDocument(stored)) break;
+    const doc = repairDocument(stored);
+    // checked by the model: the next save neither encodes nor writes it again; a v1 step (its delta brings back
+    // layers without `motion`), or one next to a repaired document, is encoded again in v2: the next save writes it
+    // once
     const { key, level } = step;
+    const asStored = step.v === 2 && doc === stored && newer === newerRead;
     remember(
       newer,
       doc,
-      step.v === 2
+      asStored
         ? { key, v: 2, level, delta: step.delta }
         : { key: newId(), v: 2, level, delta: delta(newer, doc) ?? NOTHING },
     );
     past.push({ doc, level: step.level });
     newer = doc;
+    newerRead = stored;
   }
   return past.reverse();
 }

@@ -297,3 +297,11 @@ Décisions 22 à 26 et choix par défaut 30 à 34 de la proposal (tests pratique
       sa plage ; tests d'abord ; e2e
 - [x] 15.11 [web] Coller un calque qui évolue : sa plage couvre la portée et toute son évolution (décision 39,
       `onScope` de l'entonnoir) ; test d'abord
+
+## Décision 40 — les projets dont le Début ne suit plus le calque (2026-12-11)
+
+- [x] 40.1 [draw] `anim/repair.ts` `repairDocument` (l'étape « Début » prend l'état du calque, à chaque niveau),
+      appelée par `parseDocument` (qui rend aussi `read`) ; `restoreHistory(present, pas, read)` ; tests sur des
+      documents et des pas gardés de la version précédente (`fixtures/reflect-*.json`)
+- [x] 40.2 [web] `opened` passe `read` à `restoreHistory` ; test : les projets réparés s'ouvrent et se réenregistrent
+- [x] 40.3 [docs] Proposal (décision 40), spec `draw-app` (« Document v2 et anciens projets »), design § 2

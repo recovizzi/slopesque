@@ -7,11 +7,21 @@ MUST s'ouvrir **migré**, sans perte : il se montre et se joue **à l'identique*
 s'annulent, et il s'enregistre en version 2 à la sauvegarde suivante ; la base de l'appareil ne change pas. Les
 identifiants d'image MUST être uniques dans tout le document (toutes les frises), ceux des calques dans tout l'arbre ;
 la plage, les étapes et les cellules d'un calque désignent des images de la frise de **son** niveau ; un document qui ne
-le respecte pas est refusé à l'ouverture, signalé et gardé, comme aujourd'hui.
+le respecte pas est refusé à l'ouverture, signalé et gardé, comme aujourd'hui. Un calque qui évolue MUST refléter son
+étape « Début » ; un projet enregistré sans ce reflet (décision 40) MUST s'ouvrir **réparé** : l'étape « Début » prend
+l'état du calque, comme une modification faite sur cette étape, le calque et les autres étapes inchangés, à chaque
+niveau et dans chaque pas gardé ; seule une évolution irréparable (étapes hors de la frise, dans le désordre, de deux
+genres ou d'un genre que le calque ne peut pas prendre) reste refusée.
 
 #### Scenario: Un ancien projet
 - **WHEN** Léa ouvre une animation enregistrée avant cette version, puis annule trois fois
 - **THEN** elle joue exactement comme avant, et les trois derniers pas gardés s'annulent
+
+#### Scenario: Un projet dont le Début ne suit plus le calque
+- **WHEN** Léa ouvre un projet enregistré par une version précédente après avoir déplacé un calque sur l'image du Début
+  de son évolution (son étape « Début » restée l'ancienne)
+- **THEN** il s'ouvre ; l'image du Début montre le calque là où elle l'avait mis, l'évolution part de là jusqu'à la
+  Fin, et Annuler retrouve ses états d'avant, eux aussi réparés
 
 ### Requirement: Évolution : faire évoluer un calque
 « **Faire évoluer** » SHALL donner aux calques choisis — un seul, ou un **groupe** de plusieurs — deux **étapes**, dans
