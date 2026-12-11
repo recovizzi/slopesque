@@ -16,8 +16,11 @@ export function frameSignature(doc: DrawDocument, frame: Id): readonly unknown[]
   const r = frameRecipe(doc, frame);
   if (!r) return null;
   const parts: unknown[] = [doc.canvas];
-  for (const s of r.steps)
-    parts.push(s.layer, s.kind === 'cell' ? s.base : null, ...(s.kind === 'cell' ? s.stamps.map(x => x.element) : []));
+  for (const s of r.steps) {
+    // a composition shows the inner frame the parent's clock picks: its recipe (memoised, stable while it holds)
+    parts.push(s.layer, s.kind === 'cell' ? s.base : null, s.kind === 'comp' ? s.inner : null);
+    if (s.kind === 'cell') parts.push(...s.stamps.map(x => x.element));
+  }
   return parts;
 }
 
