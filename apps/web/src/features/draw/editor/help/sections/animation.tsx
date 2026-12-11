@@ -27,11 +27,12 @@ export const ANIMATION_HELP: HelpSection = {
         <b>Une seule règle</b> : tout ce qui touche au calque animé agit sur la <b>portée</b>, choisie en tête du « ⋯ »
         de la frise (« Appliquer à ») : <b>Image</b> (l’image courante), <b>Sélection</b> (les images choisies : c’est
         le choix de départ) ou <b>Toutes</b> ; un petit badge la rappelle quand ce n’est pas Sélection. Un{' '}
-        <b>nouveau calque</b> (dessiné, collé, importé) est visible sur la portée. Le pinceau et la gomme dessinent sur
-        ses images ; « ⋯ » les ajoute (une image vide après la courante), les duplique (la copie part de leur contenu :
-        on dessine la suite par-dessus), règle leur durée ou leur vitesse, puis, sous <b>Ordre</b>, les inverse, fait un
-        aller-retour, en garde une sur deux ; il garde seulement ces images ou les supprime (une image reste toujours).
-        La <b>pelure d’oignon</b> montre l’image d’avant en transparence.
+        <b>nouveau calque</b> (dessiné, collé, importé) est visible sur la portée ; un calque collé qui évolue se voit
+        aussi sur toute son évolution. Le pinceau et la gomme dessinent sur ses images ; « ⋯ » les ajoute (une image
+        vide après la courante), les duplique (la copie part de leur contenu : on dessine la suite par-dessus), règle
+        leur durée ou leur vitesse, puis, sous <b>Ordre</b>, les inverse, fait un aller-retour, en garde une sur deux ;
+        il garde seulement ces images ou les supprime (une image reste toujours). La <b>pelure d’oignon</b> montre
+        l’image d’avant en transparence.
       </p>
       <p>
         <b>Aussi sur</b> : après un trait, un « Mixer dans l’animation » ou une durée posés sur moins d’images que la

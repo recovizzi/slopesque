@@ -261,6 +261,10 @@ l'utilisateur) ; les points marqués « (question n) » ont été confirmés par
     qui évolue). « Mixer dans l'animation » d'un calque qui évolue le mixe sur toutes les images de son évolution
     (sa plage), quelle que soit la portée, son libellé disant lesquelles (validé par l'utilisateur le 2026-12-10). « Il faudra bien […] faire la différence entre mixer dans l'animation et mixer deux calques dans le
     doc car aujourd'hui dû à un bug […] seule l'image actuelle est ajoutée […] et non l'évolution propre complète. »
+39. **« Copier, coller » : un calque collé qui évolue est visible sur la portée et sur toute son évolution**
+    (2026-12-11, l'utilisateur). Quelle que soit la portée (« Image », une petite « Sélection »), la plage d'un calque
+    collé qui évolue est l'union des images de la portée et de la plage de ses étapes (de la première à la dernière) ;
+    avec « Toutes », aucune plage ; un calque collé qui n'évolue pas garde la portée seule.
 
 ## Choix par défaut (validés le 2026-12-06, tests du tour 4)
 

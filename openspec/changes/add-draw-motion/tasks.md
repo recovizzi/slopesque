@@ -295,3 +295,5 @@ Décisions 22 à 26 et choix par défaut 30 à 34 de la proposal (tests pratique
 - [x] 15.10 [web] « Mixer » et « Mixer dans l'animation » distincts (libellés, place, infobulles, Aide) ; mixer un
       calque qui évolue garde toute son évolution (cuite) ; « Mixer dans l'animation » d'un calque qui évolue sur toute
       sa plage ; tests d'abord ; e2e
+- [x] 15.11 [web] Coller un calque qui évolue : sa plage couvre la portée et toute son évolution (décision 39,
+      `onScope` de l'entonnoir) ; test d'abord
