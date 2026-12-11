@@ -2,11 +2,12 @@
 // document (levels/lens.ts): « Faire évoluer » (two steps, the « Début » and the « Fin », at the layer's state; a length
 // from the current frame, several layers, a still project: ops/evolve.ts), « Ajouter des images » (frames inserted
 // after the « Début » when the strip's selection covers fewer than 3), a passage's options (direction, turns, a
-// text's mode; the ease, the whole evolution's), a step dragged along the strip (its state with it, strictly between its neighbours),
+// text's mode; the ease, the whole evolution's), a step dragged along the strip (its state with it, strictly between its neighbours; the span over the steps),
 // « Supprimer l'étape », and « Retirer l'évolution » (the layer keeps the state of a frame). A step's own edits go
 // through the frame view (anim/frame-edit.ts). A locked layer does not change.
 import { MAX_TURNS } from '../schema/motion.js';
 import { evolutionEase, withEase } from '../anim/ease.js';
+import { spanOverSteps } from '../anim/frame-step.js';
 import { reshape } from '../anim/reshape.js';
 import { stillAt, stepIndices, type MotionOptions } from '../anim/motion.js';
 import { poseOf, withMotion } from '../anim/pose.js';
@@ -127,10 +128,11 @@ export function setPassage(view: DrawDocument, id: Id, k: number, patch: Passage
   });
 }
 
-/** A step dragged to `frame` (a ◆ on the span bar), its state with it, kept strictly between its neighbours. */
+/** A step dragged to `frame` (a ◆ on the span bar), its state with it, kept strictly between its neighbours; the
+ *  layer's span stretched over the steps (an end dragged outward lengthens the evolution, as every other way does). */
 export function moveStep(view: DrawDocument, id: Id, k: number, frame: Id): DrawDocument {
   const frames = framesOf(view);
-  return editMotion(view, id, (m, l) => {
+  const moved = editMotion(view, id, (m, l) => {
     const at = stepIndices(view, l);
     const to = frameIndex(view, frame);
     if (!m.keys[k] || to < 0 || at.some(i => i < 0)) return m;
@@ -142,6 +144,7 @@ export function moveStep(view: DrawDocument, id: Id, k: number, frame: Id): Draw
     keys[k] = { ...m.keys[k], frame: frames[i].id };
     return { keys };
   });
+  return moved === view ? view : updateLayer(moved, id, l => spanOverSteps(moved, l));
 }
 
 /** « Retirer l'évolution (garder l'état de cette image) »: the layer takes its state on frame `index`, without an
