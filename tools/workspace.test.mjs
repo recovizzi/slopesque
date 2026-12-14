@@ -15,6 +15,7 @@ describe('workspace manifests', () => {
       'apps/extension',
       'apps/server',
       'apps/web',
+      'packages/book',
       'packages/draw',
       'packages/engines',
       'packages/shared',

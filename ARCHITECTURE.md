@@ -10,6 +10,8 @@ packages/shared    le protocole (intentions zod, événements, vues), constantes
 packages/engines   les règles pures et testées (Demi-disque, Sondage, Roulette, cartes, robots…) : aucun I/O
 packages/draw      le modèle pur du dessin (document v2 zod, opérations, niveaux, historique, géométrie, couleurs,
                    profil d'éditeur) : sans DOM ni I/O, pour l'éditeur de Dessin et un jour le serveur
+packages/book      le modèle pur de « Ma Petite Histoire » (livre, page = un document du Dessin à 300 dpi, sons,
+                   manifeste, invariants et réparation, formats et géométrie, nom de l'adresse publiée) : sans DOM
 apps/server        NestJS : salons en mémoire + Postgres, une activité = un module
 apps/web           React : une fonctionnalité = un dossier, sur une bibliothèque de composants
 apps/extension     MV3 : le panneau qui affiche apps/web
@@ -19,12 +21,13 @@ tests/e2e          Playwright : deux navigateurs avec la vraie extension contre 
 Une règle de jeu vit dans `packages/engines` (pure, testée) ; le serveur l'applique et diffuse ; l'interface
 l'affiche. Le protocole ne bouge qu'avec `packages/shared`, des deux côtés à la fois.
 
-**Sens des dépendances** : `engines` ← `shared` ← `draw` ← `apps/*`. `packages/engines` ne dépend d'aucun paquet du
+**Sens des dépendances** : `engines` ← `shared` ← `draw` ← `book` ← `apps/*`. `packages/engines` ne dépend d'aucun paquet du
 dépôt ; `packages/shared` dépend de `packages/engines` (des types pour les vues, et quelques valeurs : `KEY_ALPHABET`, `Holdem.STACKS` / `EVERY`, `Coinche.TARGETS` / `VALUES` / `CAPOT` / `TRUMPS`, `Bots.LEVELS`, `BotNames.COUNT` / `problems`, `Proposals.RATING_MAX`, les catalogues du Sondage, de la Roulette et du Tarot) ;
 `shared` expose aussi `@slopesque/shared/syntax` (la syntaxe du texte : `EMOJI_NAME`, `mapDocInlines`…, hors de l'export racine) ;
 `packages/draw` dépend de `packages/shared` (les formes des cartes, `CARD_SHAPES`, pour les formats Atout et Dos),
 de zod et de perfect-freehand ; les applications (`apps/*`) dépendent de `packages/shared`, de `packages/engines` et,
-pour le web, de `packages/draw`. Jamais dans l'autre sens.
+pour le web, de `packages/draw` ; `packages/book` dépend de `packages/draw` (le document d'une page : tout passe par son
+`draw-seam.ts`) et de zod, jamais du DOM. Jamais dans l'autre sens.
 
 **Le modèle du dessin** (`packages/draw/src`, add-draw-app, add-draw-motion) : un fichier par sujet — `schema.ts` /
 `schema/` / `types.ts` (le document v2 : notre JSON fait foi, Fabric n'en est qu'une vue ; chaque calque porte son

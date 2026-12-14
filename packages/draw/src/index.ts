@@ -40,7 +40,7 @@
 // operations named in the plural); positions are canvas pixels, except node positions (the layer's local plane). An
 // operation a limit can refuse returns an `OpResult` ({ ok: true, doc } or { ok: false, refusal }) instead, worded by
 // the editor; limits always come from the `EditorProfile` given. Nothing here throws on a person's input.
-export { FONT_KEYS, MAX_TURNS, TEXT_MAX } from './schema.js';
+export { DocumentSchema, FONT_KEYS, MAX_TURNS, TEXT_MAX } from './schema.js';
 export {
   type Asset,
   type BlobId,
