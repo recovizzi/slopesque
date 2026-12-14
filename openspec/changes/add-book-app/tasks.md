@@ -190,7 +190,7 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
 - [ ] 6.1 [web] Pipeline d'export : les cibles par page (écran 2048 ou 3072 en HD, WebP 0,90 ; EPUB 1600 / 2048 ;
       PDF écran ~200 dpi ; impression 1:1 ; couverture ; miniature), cache par empreinte (mémoire et `render-cache/`), tranche et
       gardes rendues — Sonnet (revue Opus) · T-150, T-154, T-156
-- [ ] 6.2 [book] `bookPage` (modes `inline` et `files`, échappement testé), hash de construction déterministe (manifeste sans son
+- [x] 6.2 [book] `bookPage` (modes `inline` et `files`, échappement testé), hash de construction déterministe (manifeste sans son
       bloc `build`, date hors du hash ; deux exports identiques testés), en-tête
       et Open Graph — Sonnet · T-170, T-174, D-11
 - [ ] 6.3 [web] HTML unique (`?raw` du lecteur IIFE, `data:`, `Blob` par morceaux, `save-file.ts`, taille et alerte
@@ -215,22 +215,22 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
 
 ## 7. M7 — Publication et recette
 
-- [ ] 7.1 [shared] Environnement `BOOKS_PUBLIC_URL`, `S3_BUCKET_BOOKS`, `BOOKS_TTL_DAYS`, `BOOKS_MAX_MB`,
+- [x] 7.1 [shared] Environnement `BOOKS_PUBLIC_URL`, `S3_BUCKET_BOOKS`, `BOOKS_TTL_DAYS`, `BOOKS_MAX_MB`,
       `BOOKS_PER_ACCOUNT` (refus au démarrage) ; `.env.example` ; protocole `book:*`, `hello.books` ; limites — Sonnet ·
       T-188, T-184, T-196
-- [ ] 7.2 [server] Tables `books` (nom unique) et `book_files`, migration ; compartiment des livres dans
+- [x] 7.2 [server] Tables `books` (nom unique) et `book_files`, migration ; compartiment des livres dans
       `StorageService` et son usage — Sonnet · T-185
-- [ ] 7.3 [server] `book:check-name`, tickets (droits, quotas, place, nom), envoi du manifeste et des fichiers (zod,
+- [x] 7.3 [server] `book:check-name`, tickets (droits, quotas, place, nom), envoi du manifeste et des fichiers (zod,
       octets, empreintes), `commit` atomique (nom pris, `og.jpg`), `book:list`, `book:extend`, `book:unpublish` — **Opus**
       · T-184, T-185, T-193, T-195…T-195c, TS-PUB-*
-- [ ] 7.4 [server] Service par `Host` : middleware d'aiguillage, chemins du domaine des livres, page assemblée avec le
+- [x] 7.4 [server] Service par `Host` : middleware d'aiguillage, chemins du domaine des livres, page assemblée avec le
       lecteur du serveur (`Dockerfile`), 404 « Ce livre n'est plus en ligne », en-têtes, aucun cookie, versions du
       manifeste — **Opus** · T-187, T-191, T-192, T-199, D-11, TS-PUB-*
-- [ ] 7.5 [server] Rétention (étape `books`, orphelins), console `books:list|show|delete|stats`, santé `services.books`,
+- [x] 7.5 [server] Rétention (étape `books`, orphelins), console `books:list|show|delete|stats`, santé `services.books`,
       `services:check`, `pnpm doctor` — Sonnet · T-186, T-189
-- [ ] 7.6 [server] Tests `books.test.ts`, `books-serve.test.ts`, `books-retention.test.ts` (T-197), dont les balises
+- [x] 7.6 [server] Tests `books.test.ts`, `books-serve.test.ts`, `books-retention.test.ts` (T-197), dont les balises
       Open Graph et `og.jpg` de la page servie — Sonnet · TS-PUB-*
-- [ ] 7.7 [infra] Bloc Caddy des livres, `pnpm deploy:prod --books` (`--check`, `--dry-run`), test sur faux docker ;
+- [x] 7.7 [infra] Bloc Caddy des livres, `pnpm deploy:prod --books` (`--check`, `--dry-run`), test sur faux docker ;
       `ADMIN.md`, `RELEASE.md` ; actions de Rémi dans `MANQUES.md` — Sonnet · T-194
 - [ ] 7.8 [web] `publish/` : sortie « Publier en ligne » (champ du nom et sa vérification, raisons d'indisponibilité,
       progression, annulation, reprise), « Mes livres en ligne », Prolonger, Retirer, états sur l'accueil et l'entretien
