@@ -1,8 +1,8 @@
 // Ma Petite Histoire over one store of books (openspec add-book-app): the home, or the book open in the studio (kept in
-// the app's memory); the home's windows — a new book, the Paramètres, renaming, deleting —; the `.mph` imported, the
+// the app's memory); the home's windows — a new book, the Paramètres, renaming, a copy at another format, deleting —; the `.mph` imported, the
 // project downloaded (its backup dated), every book saved at once, the automatic backup when a changed book is
 // closed. The store's failures are said in a Toast.
-import { copyTitle, type BookWithPages } from '@slopesque/book';
+import { copyTitle, reshapeTo, type BookShape, type BookWithPages } from '@slopesque/book';
 import { useRef, useState } from 'react';
 import { useStore } from '../../app/store';
 import { useNow } from '../../design';
@@ -13,6 +13,7 @@ import { DeleteDialog, RenameDialog } from './home/dialogs';
 import { Home, isMph } from './home/Home';
 import { stateOf } from './home/model';
 import { NewBook } from './home/NewBook';
+import { ReshapeDialog } from './home/ReshapeDialog';
 import { SettingsDialog } from './home/SettingsDialog';
 import { useBookList } from './home/useBookList';
 import { OPEN_BOOK, useLater } from './memory';
@@ -20,7 +21,7 @@ import { saveSettings, useBookSettings } from './settings';
 import { asStorageError, MPH_ERRORS, type BookStore } from './storage';
 import { Studio } from './studio/Studio';
 
-type Dialog = { kind: 'new' | 'settings' } | { kind: 'rename' | 'delete'; id: string } | null;
+type Dialog = { kind: 'new' | 'settings' } | { kind: 'rename' | 'delete' | 'reshape'; id: string } | null;
 
 const fail = (e: unknown) => useStore.getState().fail(asStorageError(e).message);
 const said = (message: string) => useStore.getState().toast(message, 'ok');
@@ -37,6 +38,23 @@ export function Library({ scope, store }: { scope: string; store: BookStore }) {
   const target = dialog && 'id' in dialog ? list.books.find(b => b.id === dialog.id) : undefined;
 
   const run = (work: () => Promise<unknown>) => void work().catch(fail).finally(list.refresh);
+  const copyOf = (title: string) =>
+    copyTitle(
+      title,
+      list.books.map(b => b.title),
+    );
+
+  /** A copy at another format: its pages made again by the model, marked « à vérifier ». */
+  const reshape = (id: string, title: string, shape: BookShape) => {
+    setBusy(true);
+    void store
+      .duplicate(id, { title: copyOf(title), reshape: reshapeTo(shape) })
+      .then(m => (setDialog(null), said(`« ${m.title} » est prêt : ses pages sont à vérifier.`)), fail)
+      .finally(() => {
+        setBusy(false);
+        list.refresh();
+      });
+  };
 
   const create = (b: BookWithPages) => {
     setBusy(true);
@@ -61,16 +79,8 @@ export function Library({ scope, store }: { scope: string; store: BookStore }) {
     const book = list.books.find(b => b.id === id);
     if (!book) return;
     if (a === 'open') setOpen(id);
-    else if (a === 'rename' || a === 'delete') setDialog({ kind: a, id });
-    else if (a === 'duplicate')
-      run(() =>
-        store.duplicate(id, {
-          title: copyTitle(
-            book.title,
-            list.books.map(b => b.title),
-          ),
-        }),
-      );
+    else if (a === 'rename' || a === 'delete' || a === 'reshape') setDialog({ kind: a, id });
+    else if (a === 'duplicate') run(() => store.duplicate(id, { title: copyOf(book.title) }));
     else if (a === 'save' && link.current) {
       const anchor = link.current;
       run(() => saveProject(store, id, anchor));
@@ -133,6 +143,15 @@ export function Library({ scope, store }: { scope: string; store: BookStore }) {
         <RenameDialog
           title={target.title}
           onRename={title => (setDialog(null), run(() => store.rename(target.id, title)))}
+          onCancel={() => setDialog(null)}
+        />
+      )}
+      {dialog?.kind === 'reshape' && target && (
+        <ReshapeDialog
+          title={target.title}
+          shape={target.shape}
+          busy={busy}
+          onReshape={shape => reshape(target.id, target.title, shape)}
           onCancel={() => setDialog(null)}
         />
       )}
