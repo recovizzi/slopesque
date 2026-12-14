@@ -33,8 +33,25 @@ export interface Reshape {
   page(page: Page, book: Book): Page;
 }
 
+/** A picture of the render cache: what was rendered (a page's id, `spine`, `endpaper`), for which target, its key
+ *  (the content and the spec: @slopesque/book render/fingerprint.ts) and its type. */
+export interface RenderRef {
+  what: string;
+  target: string;
+  key: string;
+  type: string;
+}
+
+/** The books' render cache (`render-cache/` in a book's folder): derived, never exported nor copied. */
+export interface RenderShelf {
+  read(id: string, r: RenderRef): Promise<Blob | null>;
+  /** Kept only where the book is open here with its lock: false when it was not. */
+  write(id: string, r: RenderRef, blob: Blob): Promise<boolean>;
+}
+
 export interface BookStore {
   readonly kind: StoreKind;
+  readonly renders: RenderShelf;
   /** Every book's summary, from the index alone (made from the books' files the first time), the last edited first. */
   list(): Promise<ProjectMeta[]>;
   /** The index set right against the books' folders (one listing, no file read but those of a book it misses). */

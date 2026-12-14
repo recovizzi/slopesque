@@ -4,7 +4,8 @@
 // closes the panel and opens it again (the books, the book left open, kept on the device); works in the studio (pages,
 // a text page written, a background, a cover, a version; normal and low panels) and its holes (other sizes, extreme
 // titles, Échap, the same book in two panels); and every screen in light and dark, at 360, 780 and 1280 px, and in a
-// low panel; turns the automatic backup on. The steps are in book/.
+// low panel; turns the automatic backup on; sees the welcome animation and the preview of a drawn book, the 3D engine's
+// scenes in its test mode. The steps are in book/.
 import { player, startServer } from './lib.mjs';
 import { createRoom, enter, finish } from './room.mjs';
 import { firstBooks } from './book/home.mjs';
@@ -14,6 +15,7 @@ import { kept, sizes } from './book/sizes.mjs';
 import { studio } from './book/studio.mjs';
 import { edges } from './book/edges.mjs';
 import { autoBackup, manifest } from './book/backups.mjs';
+import { preview } from './book/preview.mjs';
 
 await startServer();
 const key = createRoom('Ma Petite Histoire (e2e)');
@@ -29,5 +31,6 @@ await studio(L);
 await edges(L);
 await sizes(L);
 await autoBackup(L);
+await preview(L);
 
 await finish(L);

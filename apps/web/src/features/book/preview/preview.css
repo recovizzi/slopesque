@@ -1,0 +1,124 @@
+/* « Voir le livre » (openspec add-book-app, features/book/preview): the open book over the whole pane — the engine's
+   canvas, or its pages side by side without WebGL —, its title and « Fermer » at the top, its glass bar and « Éditer
+   cette page » at the bottom, faded after 3 s without the mouse (not while the focus is in them); the home's welcome
+   animation, the same canvas over the home. Its own colours and geometry named at the top. */
+.mph-preview,
+.mph-welcome {
+  --mph-preview-bg: #10131c; /* behind the book while its first picture comes (the engine paints its background) */
+  --mph-preview-page: #fffdf8; /* a page not drawn yet, in the pages side by side */
+  --mph-preview-fade: 400ms;
+  --mph-preview-edge: var(--space-4); /* the controls' distance to the pane's edges */
+}
+.mph-preview {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background: var(--mph-preview-bg);
+}
+.mph-preview[hidden] {
+  display: none;
+}
+.mph-preview-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.mph-preview-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  touch-action: none;
+}
+.mph-preview-head {
+  position: absolute;
+  top: var(--mph-preview-edge);
+  right: var(--mph-preview-edge);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.mph-preview-foot {
+  position: absolute;
+  right: var(--mph-preview-edge);
+  bottom: var(--mph-preview-edge);
+  left: var(--mph-preview-edge);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+.mph-preview-foot > * {
+  max-width: 100%;
+  pointer-events: auto;
+}
+.mph-preview-loading {
+  width: min(240px, 60%);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+}
+.mph-preview-where {
+  min-width: 7.5em;
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+.mph-preview-head,
+.mph-preview-foot {
+  transition: opacity var(--mph-preview-fade) ease;
+}
+.mph-preview-body[data-idle] .mph-preview-head:not(:focus-within),
+.mph-preview-body[data-idle] .mph-preview-foot:not(:focus-within) {
+  opacity: 0;
+}
+.mph-preview-flat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--mph-preview-edge) * 4) var(--mph-preview-edge);
+  outline: none;
+}
+.mph-preview-flat-page {
+  max-width: 50%;
+  max-height: 100%;
+  object-fit: contain;
+  box-shadow: var(--shadow);
+}
+.mph-preview-flat-page:only-child {
+  max-width: 100%;
+}
+.mph-preview-flat-page.is-blank {
+  align-self: stretch;
+  flex: 1;
+  max-width: 40%;
+  background: var(--mph-preview-page);
+}
+.mph-preview-note {
+  position: absolute;
+  top: calc(var(--mph-preview-edge) * 4);
+  left: 50%;
+  translate: -50% 0;
+}
+
+/* ——— the welcome animation: the engine's own book arriving, over the home ——— */
+.mph-welcome {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background: var(--mph-preview-bg);
+  cursor: pointer;
+  transition: opacity var(--mph-preview-fade) ease;
+}
+.mph-welcome[data-leaving] {
+  opacity: 0;
+  pointer-events: none;
+}
+.mph-welcome[data-reduced] {
+  --mph-preview-fade: 300ms;
+}

@@ -11,7 +11,8 @@ packages/engines   les règles pures et testées (Demi-disque, Sondage, Roulette
 packages/draw      le modèle pur du dessin (document v3 zod, opérations, niveaux, historique, géométrie, couleurs,
                    profil d'éditeur) : sans DOM ni I/O, pour l'éditeur de Dessin et un jour le serveur
 packages/book      le modèle pur de « Ma Petite Histoire » (livre, page = un document du Dessin à 300 dpi, sons,
-                   manifeste, invariants et réparation, formats et géométrie, nom de l'adresse publiée) : sans DOM
+                   manifeste, invariants et réparation, formats et géométrie, nom de l'adresse publiée, cibles de
+                   rendu, tranche et pages de garde, empreintes des images rendues) : sans DOM
 apps/server        NestJS : salons en mémoire + Postgres, une activité = un module
 apps/web           React : une fonctionnalité = un dossier, sur une bibliothèque de composants
 apps/extension     MV3 : le panneau qui affiche apps/web
@@ -906,7 +907,8 @@ chargée à la demande par le registre des applications (`features/apps/registry
 
 - **Le stockage** (`storage/`, entrée `storage/index.ts`) : un arbre de fichiers par portée (serveur et compte),
   `book/<portée>/projects/<id>/` — `book.json` (le squelette), `pages/<id>.json`, `assets/<sha256>.<ext>`,
-  `thumbs/`, `versions/<id>/` — sur OPFS (`opfs-tree.ts`), sinon IndexedDB (`idb-tree.ts`), sinon la mémoire seule
+  `thumbs/`, `versions/<id>/`, `render-cache/` (les images rendues, `<page|spine|endpaper>.<cible>.<empreinte>.<ext>`,
+  écrites sous le verrou seulement, jamais dans le `.mph`, `render-cache.ts`) — sur OPFS (`opfs-tree.ts`), sinon IndexedDB (`idb-tree.ts`), sinon la mémoire seule
   (`memory-tree.ts`, dit à l'accueil) ; `openBooks` choisit. Un index IndexedDB (`index-db.ts`, `book-index.ts` :
   `slp-book:<portée>`) tient les `ProjectMeta` : l'accueil ne lit aucun livre, l'index se refait depuis les fichiers
   s'il manque. `TreeBooks` (`books.ts`, contrat `BookStore` de `store.ts`) : créer, ouvrir (verrou `navigator.locks`
@@ -935,6 +937,28 @@ chargée à la demande par le registre des applications (`features/apps/registry
   `EditorPane.tsx` (un éditeur à la fois, une `key` par page), `actions.ts` (ce que l'atelier change d'une page : par la
   poignée de l'éditeur quand elle est ouverte, dans son contenu sinon), `cover/` (tranche, gardes). « Voir le livre »
   et « Terminer » sont des crochets de `Studio` (`onPreview`, `onFinish`), bloqués avec leur raison tant qu'absents.
+- **Le rendu des pages** (`render/`, entrée `render/index.ts`, pour l'aperçu, les miniatures et chaque export) :
+  `BookRenders` (`renders.ts`) donne l'image d'une page, de la tranche ou des pages de garde pour une cible
+  (`packages/book` `render/targets.ts` : écran 2048 ou 3072 en WebP 0,90, EPUB 1600/2048, PDF écran ~200 dpi,
+  impression à 300 dpi avec le fond perdu, miniature 256 ; `render/extras.ts` : la tranche et les pages de garde sont
+  de petits dessins), depuis le cache — mémoire (`memory.ts`), puis `render-cache/` du livre — par l'empreinte du
+  dessin et de la cible (`render/fingerprint.ts`), sinon rendue hors écran par le moteur du Dessin
+  (`raster.ts` : `createFabric()`, `still({ box })`, jamais un éditeur monté ; une couche riche au repos = son image),
+  une à la fois par ordre d'urgence (`queue.ts` : la planche vue d'abord). Une page éditée (`edited`) est rendue de
+  nouveau 500 ms après son dernier changement, en petit puis en grand, et les écouteurs prévenus ; `bookPictures`
+  sert un export page par page.
+- **L'aperçu et l'animation d'accueil** (`preview/`, seuls hôtes du moteur 3D, `@slopesque/book-reader` importé à la
+  demande : `reader.ts`) : `BookPreview` (« Voir le livre », sur tout le volet ; ses props : le livre, ses images
+  `BookRenders`, ouvert ou non, la page, `onEdit`, `onClose`, `extra` pour le son) garde son moteur chargé et en pause
+  entre deux ouvertures, en refait un quand la forme du livre change (`Stage.tsx`, une toile par moteur) ; les textures
+  viennent du pipeline (`source.ts` : la miniature d'abord, puis l'image), une page modifiée remplace sa texture ;
+  sans WebGL 2, les pages côte à côte (`FlatSpread.tsx`). Échap le ferme avant le panneau, Ctrl+Entrée et Tab sur le
+  livre aussi (`keys.ts`, `hooks.ts` : attrapés en premier et marqués traités). `Welcome.tsx` : l'animation d'accueil,
+  le livre de démonstration du moteur, une fois par vie du panneau, au-dessus de l'accueil déjà monté. Le mode test du
+  moteur (`window.__MPH_TEST__`) : la version de développement seulement, demandé par `slp-book-test` dans
+  `localStorage`. En développement, la carte d'un livre offre « Voir le livre » (`StoredPreview.tsx`) et « Nouveau
+  livre ▾ » un « Livre d'exemple » (un livre dessiné, `@slopesque/book/fixtures`) ; le labo (`?book-lab`) ouvre un
+  `.mph` et ce livre dessiné par le même pipeline.
 - **Les frontières** (`scripts/book-boundaries.mjs`, contrôle 20 de `check-source`) : `features/book/` n'importe ni
   Fabric, ni paper.js, ni Tiptap ; le moteur de lecture (`@slopesque/book-reader`) seulement depuis `preview/`,
   `export/` et `lab/` ; fflate seulement dans `storage/` et `export/` ; `page/` n'importe ni l'aperçu, ni l'export,

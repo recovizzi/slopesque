@@ -1,7 +1,8 @@
 // Ma Petite Histoire over one store of books (openspec add-book-app): the home, or the book open in the studio (kept in
 // the app's memory); the home's windows — a new book, the Paramètres, renaming, a copy at another format, deleting —; the `.mph` imported, the
 // project downloaded (its backup dated), every book saved at once, the automatic backup when a changed book is
-// closed. The store's failures are said in a Toast.
+// closed. The store's failures are said in a Toast. The welcome animation plays over the home, once in the panel's life.
+// The development build adds « Voir le livre » on a card and « Livre d'exemple » (a drawn book) to try the preview.
 import { copyTitle, reshapeTo, type BookShape, type BookWithPages } from '@slopesque/book';
 import { lazy, Suspense, useRef, useState } from 'react';
 import { useStore } from '../../app/store';
@@ -17,6 +18,7 @@ import { ReshapeDialog } from './home/ReshapeDialog';
 import { SettingsDialog } from './home/SettingsDialog';
 import { useBookList } from './home/useBookList';
 import { OPEN_BOOK, useLater } from './memory';
+import { StoredPreview, Welcome, welcomeDue } from './preview';
 import { saveSettings, useBookSettings } from './settings';
 import { asStorageError, MPH_ERRORS, type BookStore } from './storage';
 
@@ -34,6 +36,8 @@ export function Library({ scope, store }: { scope: string; store: BookStore }) {
   const [open, setOpen] = useAppSlot(OPEN_BOOK);
   const [later, putOff] = useLater();
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [welcome, setWelcome] = useState(() => welcomeDue(settings.splash));
+  const [looking, setLooking] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const now = useNow(60_000);
   const link = useRef<HTMLAnchorElement>(null);
@@ -81,12 +85,19 @@ export function Library({ scope, store }: { scope: string; store: BookStore }) {
     const book = list.books.find(b => b.id === id);
     if (!book) return;
     if (a === 'open') setOpen(id);
+    else if (a === 'preview') setLooking(id);
     else if (a === 'rename' || a === 'delete' || a === 'reshape') setDialog({ kind: a, id });
     else if (a === 'duplicate') run(() => store.duplicate(id, { title: copyOf(book.title) }));
     else if (a === 'save' && link.current) {
       const anchor = link.current;
       run(() => saveProject(store, id, anchor));
     }
+  };
+
+  const sample = async () => {
+    const { drawnBook } = await import('@slopesque/book/fixtures');
+    await store.create(drawnBook());
+    said('Le livre d’exemple est arrivé.');
   };
 
   const saveEvery = async () => {
@@ -125,8 +136,19 @@ export function Library({ scope, store }: { scope: string; store: BookStore }) {
           onImport={importMph}
           onSettings={() => setDialog({ kind: 'settings' })}
           onAction={act}
+          onSample={__RELEASE__ ? undefined : () => run(sample)}
         />
       )}
+      {looking && (
+        <StoredPreview
+          key={looking}
+          store={store}
+          id={looking}
+          onClose={() => setLooking(null)}
+          onFail={() => (setLooking(null), useStore.getState().fail('Ce livre ne s’ouvre pas.'))}
+        />
+      )}
+      {welcome && <Welcome onDone={() => setWelcome(false)} />}
       <a ref={link} className="mph-download" hidden aria-hidden="true" tabIndex={-1} />
       {dialog?.kind === 'new' && (
         <NewBook author={settings.author.name} busy={busy} onCreate={create} onCancel={() => setDialog(null)} />

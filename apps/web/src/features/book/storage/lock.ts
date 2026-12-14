@@ -2,7 +2,18 @@
 // lock per book for the whole origin of the extension (`navigator.locks`, shared by its panels in every window), held
 // while the book is open. The second panel to open it gets no lock: it shows the book read only. Without the API
 // (a test, an old browser) every book is writable.
+import type { Book } from '@slopesque/book';
 import { StorageError } from './store';
+
+/** A book open here: its skeleton, its weight, its lock (null: read only), its assets' files once listed, the assets
+ *  put since it opened (a sweep never takes them: their page may not be saved yet). */
+export interface Held {
+  book: Book;
+  bytes: number;
+  release: (() => void) | null;
+  assets: Map<string, string> | null;
+  fresh: Set<string>;
+}
 
 export interface BookLocks {
   /** The lock `name` taken: the function that gives it back (done once it is free again); null when another holder

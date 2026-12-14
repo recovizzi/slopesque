@@ -13,7 +13,7 @@ import {
 } from '@slopesque/book-reader/lab';
 import { Button, Field, FileInput, Note, ScrollArea, Select, Stack, Switch } from '../../../design';
 import { DEMO_BACKGROUNDS } from '@slopesque/book-reader/demo';
-import { openBookFile } from './book-file';
+import { drawnLabBook, openBookFile, type Opened } from './book-file';
 import type { PresetPane } from './pane';
 import { SCENARIOS, type Scenario } from './scenarios';
 
@@ -89,6 +89,11 @@ export function LabSide(p: Props) {
       .then(() => setMessage({ tone: 'ok', text: `${what} copié.` }))
       .catch(() => setMessage({ tone: 'alert', text: 'Copie refusée par le navigateur.' }));
 
+  const opened = (r: Opened) => {
+    if (r.ok) p.onBook(r.book);
+    setMessage(r.ok ? { tone: 'ok', text: `« ${r.book.title} » ouvert.` } : { tone: 'alert', text: r.why });
+  };
+
   return (
     <aside className="book-lab-side">
       <ScrollArea className="book-lab-scroll" viewClassName="book-lab-side-view">
@@ -145,18 +150,15 @@ export function LabSide(p: Props) {
             <Button size="sm" variant="ghost" icon="upload" onClick={() => file.current?.click()}>
               Ouvrir un livre…
             </Button>
-            <FileInput
-              ref={file}
-              accept=".html,.json,.mph"
-              onFiles={([f]) =>
-                void openBookFile(f!).then(r => {
-                  if (r.ok) p.onBook(r.book);
-                  setMessage(
-                    r.ok ? { tone: 'ok', text: `« ${r.book.title} » ouvert.` } : { tone: 'alert', text: r.why },
-                  );
-                })
-              }
-            />
+            <FileInput ref={file} accept=".html,.json,.mph" onFiles={([f]) => void openBookFile(f!).then(opened)} />
+            <Button
+              size="sm"
+              variant="ghost"
+              icon="spreads"
+              onClick={() => void drawnLabBook(p.choice.shape).then(opened)}
+            >
+              Livre dessiné
+            </Button>
           </Stack>
           <Stack gap={2}>
             <h2 className="book-lab-heading">Scénarios</h2>
