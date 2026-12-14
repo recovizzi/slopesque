@@ -9,6 +9,8 @@ export type Flags = Record<string, string | true>;
 export interface Ctx {
   args: string[];
   str: (k: string) => string | undefined;
+  /** Whether a flag is given (`--expiring`). */
+  has: (k: string) => boolean;
   confirm: (question: string) => Promise<boolean>;
   app: INestApplicationContext;
   db: Db;

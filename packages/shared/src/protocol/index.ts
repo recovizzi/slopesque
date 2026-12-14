@@ -1,5 +1,6 @@
 // The whole protocol, flat: what `@slopesque/shared` exposes. Values are listed by name (the domains' own intent
 // objects and `gifRef` stay internal: the runtime exports are pinned by protocol.test.ts); types are re-exported whole.
+export type * from './books.js';
 export type * from './cards/card.js';
 export type * from './cards/coinche.js';
 export type * from './cards/holdem.js';
@@ -20,6 +21,7 @@ export type * from './room.js';
 export type * from './unread.js';
 export type * from './wheel.js';
 
+export { BOOK_ERRORS, BOOK_UPLOAD, bookQuotaError, bookWeightError } from './books.js';
 export { COINCHE_TARGETS } from './cards/coinche.js';
 export { HOLDEM_EVERY, HOLDEM_STACKS } from './cards/holdem.js';
 export { CARD_DIRECTIONS, CARD_GAMES, CARD_GAME_NAMES, CARD_PLAYERS } from './cards/table.js';

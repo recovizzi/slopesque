@@ -112,9 +112,11 @@ describe('caddy.sh check', () => {
     { has: ['inspect', '.Mounts'], out: `${dir}/sites|/etc/caddy/sites\n` },
     { has: ['network', 'inspect'], out: `${onNetwork} \n` },
   ];
-  /** @param {string} upstream @param {string} onNetwork */
-  function check(upstream, onNetwork) {
-    const site = `example.test {\n  reverse_proxy ${upstream}\n}\n`;
+  /** @param {string} upstream @param {string} onNetwork @param {string} [books] a second block's upstream */
+  function check(upstream, onNetwork, books) {
+    const site =
+      `example.test {\n  reverse_proxy ${upstream}\n}\n` +
+      (books ? `# the books\nlivres.example.test {\n  @write not method GET HEAD\n  reverse_proxy ${books}\n}\n` : '');
     const dir = mkdtempSync(join(scratch, 'caddy-'));
     mkdirSync(join(dir, 'sites'));
     writeFileSync(join(dir, 'sites', 'slopesque.caddyfile'), site);
@@ -132,5 +134,15 @@ describe('caddy.sh check', () => {
     const { status, out } = check('slopesque-server:23100', 'caddy');
     assert.match(out, /✖ slopesque\.caddyfile : example\.test → slopesque-server:23100/);
     assert.equal(status, 1, out);
+  });
+
+  it("checks each block of the site: Slopesque's and the published books'", () => {
+    const ok = check('slopesque-server:23100', 'caddy slopesque-server', 'slopesque-server:23100');
+    assert.match(ok.out, /✓ slopesque\.caddyfile : example\.test → slopesque-server:23100/);
+    assert.match(ok.out, /✓ slopesque\.caddyfile : livres\.example\.test → slopesque-server:23100/);
+    assert.equal(ok.status, 0, ok.out);
+    const bad = check('slopesque-server:23100', 'caddy slopesque-server', '127.0.0.1:23180');
+    assert.match(bad.out, /✖ slopesque\.caddyfile : livres\.example\.test → 127\.0\.0\.1:23180/);
+    assert.equal(bad.status, 1, bad.out);
   });
 });

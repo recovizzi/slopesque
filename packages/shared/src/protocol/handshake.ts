@@ -2,6 +2,7 @@
 // connection. Also the version comparison the server uses against the extension's version.
 import { z } from 'zod';
 import { accountCode } from './common.js';
+import type { BookHosting } from './books.js';
 import type { AccountView } from './room.js';
 
 /** Sent in Socket.IO's `auth` (never in the address). */
@@ -45,6 +46,8 @@ export interface Hello {
   serverTime: number;
   insecure: boolean;
   server: ServerVersions;
+  /** Ma Petite Histoire's publication (add-book-app): null when this server publishes no books. */
+  books: BookHosting | null;
 }
 /** What the server says of the versions, in `hello` and with a refusal for the extension's version (`outdated`,
  *  `protocol`): its own, its protocol's, the oldest extension it accepts, the latest release to download. */

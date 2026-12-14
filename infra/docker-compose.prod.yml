@@ -1,6 +1,7 @@
 # Production (and `pnpm stack:up` on a local Docker): the server, Postgres, Redis and RustFS on one machine, with ONE
-# public port (the server's: API, WebSocket, pictures, its own page). The data services stay on the internal
-# network. Secrets come from infra/.env (git-ignored; `pnpm stack:up` writes one with random values if missing).
+# public port (the server's: API, WebSocket, pictures, its own page, and the published books by their own host). The
+# data services stay on the internal network. Secrets come from infra/.env (git-ignored; `pnpm stack:up` writes one
+# with random values if missing).
 # No backup (openspec: data-retention): a lost volume is lost.
 name: slopesque
 services:

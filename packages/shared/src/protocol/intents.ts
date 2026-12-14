@@ -1,6 +1,7 @@
 // The intent registry (client -> server): every domain's zod schemas gathered under their `domain:verb` names, the
 // types derived from them, and what each intent answers. The domains own their schemas; nothing is defined here twice.
 import type { z } from 'zod';
+import { booksIntents, type BooksResults } from './books.js';
 import { cardsIntents, type CardsResults } from './cards/table.js';
 import { coincheIntents, type CoincheResults } from './cards/coinche.js';
 import { holdemIntents, type HoldemResults } from './cards/holdem.js';
@@ -31,6 +32,7 @@ export const intents = {
   ...coincheIntents,
   ...effectsIntents,
   ...decksIntents,
+  ...booksIntents,
 } as const;
 export type IntentName = keyof typeof intents;
 export type Intent<N extends IntentName> = z.infer<(typeof intents)[N]>;
@@ -58,7 +60,8 @@ export interface IntentResults
     HoldemResults,
     CoincheResults,
     EffectsResults,
-    DecksResults {}
+    DecksResults,
+    BooksResults {}
 
 // Compile-time proof that the registry and the answers list the same intents (an error names the missing one).
 type Missing<A extends string, B extends string> = Exclude<A, B>;

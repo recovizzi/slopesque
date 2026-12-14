@@ -9,6 +9,8 @@
 //   name-fold.ts, slug.ts, publish-name.ts   file slugs and the name of the published address
 //   project.ts               the index's summary of a book, its publication state, the reminders, a book's copy
 //   mph.ts                   the files of a book's project (`.mph` and the device's folder), read into a new book
+//   manifest-rules.ts        a manifest's files and coherence (checked by the server before it publishes)
+//   page/                    the page of a book (`bookPage`: a single file, an archive, the server) and its build hash
 export { PX_PER_MM, mm, px } from './units.js';
 export { newUlid, UlidSchema, ulidTime, type Ulid } from './ids.js';
 export * from './schema/common.js';
@@ -88,3 +90,13 @@ export {
   type MphRead,
   type MphRefusal,
 } from './mph.js';
+export {
+  manifestFiles,
+  manifestIssues,
+  mapManifestFiles,
+  type ManifestFile,
+  type ManifestFileKind,
+} from './manifest-rules.js';
+export { BOOK_PAGE_IDS, bookPage, type BookPageInput, type BookPageLinks } from './page/book-page.js';
+export { bookBuildHash, canonicalJson, sha256Hex } from './page/build-hash.js';
+export { escapeHtml } from './page/escape.js';

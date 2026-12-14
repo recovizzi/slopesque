@@ -15,14 +15,14 @@ import { youtubeMessage } from './youtube-player.js';
 
 /** The domains of the intents (2.2): a singular noun, or an activity's or a game's catalogue key. */
 export const DOMAINS = (
-  'account activity cards chat coinche credit deck disk doc effect emoji gif holdem host kick media palmares photo ' +
+  'account activity book cards chat coinche credit deck disk doc effect emoji gif holdem host kick media palmares photo ' +
   'poll profile proposal room score sticker table tarot vote wheel'
 ).split(' ');
 /** The verbs (2.3): a closed list, one meaning each (written with its meaning in design.md). */
 export const VERBS = (
   'act add announce answer ask bid call cast check choose continue create deal discard duplicate edit end export ' +
-  'get give guess join leave list pass play post rate react remove rename renew reset search send set spin start ' +
-  'swap'
+  'extend get give guess join leave list pass play post rate react remove rename renew reset search send set spin ' +
+  'start swap unpublish'
 ).split(' ');
 /** The words of three letters or fewer a field's name may hold: the abbreviations allowed (2.5: id, url, src, w, h,
  *  x, y, min, max) and short whole words. Any other short word reads as an abbreviation (`q`, `pts`, `seq`, `pic`) or
@@ -36,7 +36,7 @@ const SHORT_WORDS = new Set(
 /** Longer abbreviations and pronouns refused by name (2.5). */
 const ABBREVIATIONS = new Set(['secs', 'pics', 'thumb', 'thumbs', 'msg', 'img', 'imgs', 'num', 'info', 'yours', 'cfg']);
 /** The last words of a number that are plural yet no list (2.8: a unit). */
-const UNITS = new Set(['bytes', 'seconds', 'points', 'ms']);
+const UNITS = new Set(['bytes', 'seconds', 'days', 'points', 'ms']);
 /** Frozen names (decision 6), kept whatever the rules: the card games' catalogue key `tdc` (a key, known to the
  *  players). */
 const FROZEN_NAMES = new Set(['tdc']);

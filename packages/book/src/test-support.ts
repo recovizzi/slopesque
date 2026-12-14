@@ -1,7 +1,7 @@
 // Test helpers (excluded from the build).
 import { addLayer, FULL_PROFILE, makeImage } from '@slopesque/draw';
 import { newUlid, type Ulid } from './ids.js';
-import { squareBook } from './fixtures.js';
+import { FIXTURE_PRESET, squareBook } from './fixtures.js';
 import type { Book } from './schema/book.js';
 import type { BookManifest } from './schema/manifest.js';
 import type { Page } from './schema/page.js';
@@ -27,74 +27,7 @@ export const sound = (kind: Sound['kind'], id: Ulid = newUlid()): Sound => ({
   volume: 0.8,
 });
 
-export const PRESET: RenderPreset = {
-  presetVersion: 1,
-  camera: {
-    fovDeg: 28,
-    tiltLandscapeDeg: 14,
-    tiltPortraitDeg: 8,
-    fill: 0.86,
-    zoomMax: 3,
-    zoomMs: 120,
-    reframeMs: 300,
-    portraitPanMs: 600,
-    portraitPullback: 0.92,
-  },
-  book: {
-    overhangCm: 0.35,
-    boardThicknessCm: 0.3,
-    boardRadiusCm: 0.25,
-    sheetThicknessCm: 0.012,
-    minBlockCm: 0.25,
-    hingeCm: 0.4,
-    spineGapCm: 0.1,
-    blockSettleMs: 150,
-  },
-  materials: {
-    cover: { roughness: 0.45, clearcoat: 1, clearcoatRoughness: 0.12, grain: 0.25 },
-    paper: { roughness: 0.92, backDarken: 0.03 },
-    edges: { roughness: 0.85 },
-    gutterShadow: 0.18,
-    turnShadow: 0.35,
-    curlShadow: 0.22,
-  },
-  curl: {
-    radiusRatio: 0.12,
-    liftRatio: 0.18,
-    segments: [48, 12],
-    autoFlipMs: 900,
-    spring: { stiffness: 170, damping: 26 },
-    completeThreshold: 0.5,
-    flickVelocity: 0.6,
-    hoverPeelRatio: 0.06,
-    maxConcurrent: 3,
-    autoGrab: 'edge',
-    hoverZone: 0.12,
-    hoverMs: 200,
-    landing: 0.1,
-  },
-  lights: { envIntensity: 0.9, key: { intensity: 1.6, azimuthDeg: -35, elevationDeg: 55 }, rim: 0.35 },
-  post: {
-    bloom: { intensity: 0.35, threshold: 0.85, radius: 0.6 },
-    vignette: 0.25,
-    grain: 0.03,
-    toneMapping: 'AgX',
-    exposure: 1,
-    ao: false,
-  },
-  intro: {
-    durationMs: 3000,
-    turns: 1,
-    tiltStartDeg: 35,
-    landingBounce: 0.04,
-    startOffsetScreens: 1.6,
-    skipMs: 300,
-    fadeMs: 400,
-  },
-  rotation: { maxTiltDeg: 25, inertiaHalfLifeMs: 250, faceSnapDeg: 30 },
-  backgrounds: { halos: 3, haloStrength: 0.08, stars: [150, 300], flakes: [120, 250], idleFps: 30 },
-  quality: { default: 'high', mobileDefault: 'medium', panelDefault: 'medium', frameBudgetMs: 20 },
-};
+export const PRESET: RenderPreset = FIXTURE_PRESET;
 
 export const manifest = (): BookManifest => ({
   manifestVersion: 1,

@@ -1,6 +1,7 @@
 #!/bin/sh
 # On the machine, as the deploy account: the reverse proxy (Caddy, in a container) seen and Slopesque's site added.
-#   sh caddy.sh check  <dir>                 what Caddy serves: its container, its network, each site and its upstream —
+#   sh caddy.sh check  <dir>                 what Caddy serves: its container, its network, each site's blocks (Slopesque,
+#                                            the published books) and their upstream —
 #                                            a container's name on its network, or not (an address, a missing container:
 #                                            the check fails)
 #   sh caddy.sh network <dir> <env-file>     PROXY_NETWORK added to <env-file> when Caddy is on a Docker network (before
@@ -32,12 +33,18 @@ if [ "$cmd" = check ]; then
   bad=0
   for f in "$dir"/*; do
     [ -f "$f" ] || continue
-    site=$(grep -vE '^\s*#' "$f" | grep -E '\{\s*$' | grep -vE '^\s' | head -1 | sed 's/\s*{\s*$//')
-    for up in $(grep -vE '^\s*#' "$f" | sed -n 's/^\s*reverse_proxy\s\+\(.*\)$/\1/p' | sed 's/{//' ); do
+    # each block of the file (Slopesque's, the published books' if any): its address and its upstream
+    pairs=$(grep -vE '^[[:space:]]*#' "$f" | awk '
+      /^[^[:space:]].*\{[[:space:]]*$/ { site = $0; sub(/[[:space:]]*\{[[:space:]]*$/, "", site) }
+      /^[[:space:]]+reverse_proxy[[:space:]]/ { up = $2; sub(/\{/, "", up); print (site == "" ? "?" : site) " " up }')
+    while read -r site up; do
+      [ -n "$up" ] || continue
       host=${up#*://}; host=${host%%:*}
-      if printf '%s' "$names" | grep -q " $host "; then echo "  ✓ $(basename "$f") : ${site:-?} → $up (conteneur $host sur $net)";
-      else echo "  ✖ $(basename "$f") : ${site:-?} → $up (pas un conteneur nommé sur ${net:-le réseau de Caddy})"; bad=1; fi
-    done
+      if printf '%s' "$names" | grep -q " $host "; then echo "  ✓ $(basename "$f") : $site → $up (conteneur $host sur $net)";
+      else echo "  ✖ $(basename "$f") : $site → $up (pas un conteneur nommé sur ${net:-le réseau de Caddy})"; bad=1; fi
+    done <<EOF
+$pairs
+EOF
   done
   exit $bad # a site that joins no container fails the check
 fi

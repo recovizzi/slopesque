@@ -39,15 +39,19 @@ entre guillemets : `pnpm prod:admin rooms:create --name "Le salon du jeudi"`.
 | `accounts:find [--name …] [--room XXXX-XXXX] [--seen-after AAAA-MM-JJ]` | Retrouve des comptes (uuid, pseudos, salons, dates) ; jamais de code |
 | `accounts:show <uuid>` | Le détail d'un compte |
 | `accounts:reset-code <uuid>` | Donne au compte un nouveau code, affiché une seule fois ; l'ancien ne marche plus |
-| `accounts:delete <uuid>` ou `accounts:delete --code XXXX-XXXX-XXXX-XXXX` | Efface un joueur et tout ce qui le concerne : compte, places dans les salons, messages, palmarès |
+| `accounts:delete <uuid>` ou `accounts:delete --code XXXX-XXXX-XXXX-XXXX` | Efface un joueur et tout ce qui le concerne : compte, places dans les salons, messages, palmarès, livres publiés |
 | `credit:reset <clé> [--account <uuid>]` | Remet à zéro le crédit social d'un joueur, ou de tout le salon |
 | `messages:delete <id>` | Retire un message (modération) : « Message retiré par un admin » |
 | `media:delete <id>` | Retire une image, un sticker ou un emoji, partout où il sert |
 | `decks <nom>` | Les créations de Paquets de cartes (jeux d'atouts, dos, noms de robots) des comptes de ce pseudo : id, nom, images, poids (un jeu de noms : ses noms) |
 | `decks:delete <id>` | Supprime une création (modération) : ses images effacées, les salons qui la montraient reprennent le Classique à la donne suivante |
+| `books:list [--account <uuid>] [--expiring]` | Les livres publiés en ligne (Ma Petite Histoire) : nom, titre, auteur, poids, fin, adresse ; `--expiring` : ceux qui finissent dans les 7 jours |
+| `books:show <nom\|id>` | Un livre, par le nom de son adresse ou son identifiant interne : adresse, auteur, dates, fichiers |
+| `books:delete <nom\|id>` | Retire un livre tout de suite (sur demande, après un abus) : il n'est plus en ligne, son nom est libre, ses fichiers effacés |
+| `books:stats` | Les livres en ligne, leur place, ceux qui finissent dans les 7 jours, les réglages |
 | `media:stats` | La place prise par usage, les images du chat qui expirent dans les 24 h |
-| `purge:run` | La purge planifiée tout de suite (messages et propositions de plus de 30 jours, images expirées) |
-| `services:check` | L'état de Postgres, Redis, RustFS, des clés externes, et la place (alerte dès 90 %) |
+| `purge:run` | La purge planifiée tout de suite (messages et propositions de plus de 30 jours, images expirées, livres publiés arrivés à leur fin et fichiers de livres sans livre) |
+| `services:check` | L'état de Postgres, Redis, RustFS, des clés externes, des livres publiés, et la place (alerte dès 90 %) |
 
 ## Les cas courants
 
@@ -77,6 +81,18 @@ pnpm prod:admin media:stats
 pnpm prod:admin purge:run           # ce qui a expiré, tout de suite
 pnpm prod:admin media:delete <id>   # une image précise
 ```
+
+**Un livre publié pose problème** (on te le signale : contenu illicite, hameçonnage). Son adresse donne son nom :
+`<domaine des livres>/<nom>/`.
+
+```sh
+pnpm prod:admin books:show <nom>          # son auteur, ses dates
+pnpm prod:admin books:delete <nom>        # retiré tout de suite : « Ce livre n'est plus en ligne »
+pnpm prod:admin accounts:delete <uuid>    # si besoin, son auteur (et tous ses livres)
+```
+
+Un livre publié reste en ligne 30 jours (`BOOKS_TTL_DAYS`), puis la purge horaire l'efface, fichiers compris. Les livres
+comptent dans la place du serveur : à 98 %, une nouvelle publication est refusée, les livres en ligne se lisent toujours.
 
 **Vérifier que tout va bien** : `pnpm prod:admin services:check`, ou `curl https://<ton domaine>/api/health`.
 

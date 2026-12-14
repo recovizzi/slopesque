@@ -59,7 +59,7 @@ export const accountCommands: Record<string, Command> = {
   ),
   'accounts:delete': command(
     '<uuid> | --code XXXX-XXXX-XXXX-XXXX [--yes]',
-    'efface un joueur et tout ce qui le concerne : compte, places dans les salons, messages, palmarès (définitif)',
+    'efface un joueur et tout ce qui le concerne : compte, places dans les salons, messages, palmarès, livres publiés (définitif)',
     async ({ args, str, confirm, db, store, accts, log }) => {
       const code = str('code');
       const a = code ? await accts.byCode(code) : await accountById(db, args[0]);

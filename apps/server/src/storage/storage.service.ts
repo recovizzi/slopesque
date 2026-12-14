@@ -1,6 +1,7 @@
-// RustFS through its S3 API: pictures (external-services). Not required: without it, sending a picture answers
-// « Images indisponibles pour le moment » and the rest works. The two buckets are made at the server's start if missing
-// (Upkeep), or at the first check that finds them so.
+// RustFS through its S3 API: pictures and published books (external-services). Not required: without it, sending a
+// picture answers « Images indisponibles pour le moment », publishing a book « Publication indisponible pour le
+// moment », and the rest works. The buckets are made at the server's start if missing (Upkeep), or at the first check
+// that finds them so.
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { CreateBucketCommand, HeadBucketCommand, S3Client } from '@aws-sdk/client-s3';
 import { sql } from 'drizzle-orm';
@@ -39,7 +40,7 @@ export class StorageService {
   }
 
   get buckets() {
-    return { durable: this.env.S3_BUCKET_DURABLE, chat: this.env.S3_BUCKET_CHAT };
+    return { durable: this.env.S3_BUCKET_DURABLE, chat: this.env.S3_BUCKET_CHAT, books: this.env.S3_BUCKET_BOOKS };
   }
 
   /** At the server's start (Upkeep): RustFS checked, its buckets made when missing; whether it is configured (its room
@@ -93,12 +94,15 @@ export class StorageService {
     return this.reachable ? 'ok' : 'down';
   }
 
-  /** Room taken by Postgres and the stored pictures, against STORAGE_QUOTA_GB (data-retention, Place disponible). */
+  /** Room taken by Postgres, the stored pictures and the published books, against STORAGE_QUOTA_GB (data-retention,
+   *  Place disponible; media-storage, Compartiment des livres publiés). */
   async usage(): Promise<Usage> {
-    const [row] = await this.db.execute<{ db: string; files: string | null }>(
-      sql`select pg_database_size(current_database())::text as db, (select sum(bytes + coalesce(full_bytes, 0))::text from media) as files`,
+    const [row] = await this.db.execute<{ db: string; files: string | null; books: string | null }>(
+      sql`select pg_database_size(current_database())::text as db,
+        (select sum(bytes + coalesce(full_bytes, 0))::text from media) as files,
+        (select sum(bytes)::text from books) as books`,
     );
-    const usedBytes = Number(row?.db ?? 0) + Number(row?.files ?? 0),
+    const usedBytes = Number(row?.db ?? 0) + Number(row?.files ?? 0) + Number(row?.books ?? 0),
       quotaBytes = this.env.STORAGE_QUOTA_GB * 1024 ** 3;
     const ratio = usedBytes / quotaBytes;
     return {

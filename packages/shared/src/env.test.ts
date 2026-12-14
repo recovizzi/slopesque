@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RELEASES_URL } from './constants.js';
-import { parseEnv } from './env.js';
+import { booksHost, parseEnv } from './env.js';
 
 const base = { CODE_HMAC_SECRET: 'dev-only-code-hmac-secret', DATABASE_URL: 'postgres://u:dev-only-p@h/db' };
 
@@ -52,5 +52,53 @@ describe('parseEnv', () => {
     const { problems } = parseEnv({ CODE_HMAC_SECRET: 'short', DATABASE_URL: 'mysql://x' });
     expect(problems.some(p => p.startsWith('CODE_HMAC_SECRET'))).toBe(true);
     expect(problems.some(p => p.startsWith('DATABASE_URL'))).toBe(true);
+  });
+  describe('the published books (add-book-app)', () => {
+    const books = (BOOKS_PUBLIC_URL: string, more: Record<string, string> = {}) =>
+      parseEnv({ ...base, PUBLIC_URL: 'http://localhost:23100', BOOKS_PUBLIC_URL, ...more });
+    it('turns publishing off without BOOKS_PUBLIC_URL, with the defaults of the rest', () => {
+      const { env } = parseEnv(base);
+      expect(env?.BOOKS_PUBLIC_URL).toBeNull();
+      expect(env && booksHost(env)).toBeNull();
+      expect(env).toMatchObject({
+        S3_BUCKET_BOOKS: 'slopesque-books',
+        BOOKS_TTL_DAYS: 30,
+        BOOKS_MAX_MB: 60,
+        BOOKS_PER_ACCOUNT: 5,
+        BOOKS_READER_DIR: null,
+        BOOKS_UPLOAD_KEEP_MS: 3_600_000,
+      });
+    });
+    it('takes another host of the same machine in development', () => {
+      const { env, problems } = books('http://127.0.0.1:23100');
+      expect(problems).toEqual([]);
+      expect(env && booksHost(env)).toBe('127.0.0.1:23100');
+      expect(booksHost({ BOOKS_PUBLIC_URL: 'https://Books.Test' })).toBe('books.test');
+    });
+    it('refuses a path, the API’s host, and http in production without ALLOW_INSECURE', () => {
+      expect(books('http://127.0.0.1:23100/livres').problems.join()).toMatch(/une origine seule, sans chemin/);
+      expect(books('http://localhost:23101').problems).toContain(
+        'BOOKS_PUBLIC_URL doit être un autre domaine que PUBLIC_URL',
+      );
+      expect(books('ftp://books.test').problems.join()).toMatch(/^BOOKS_PUBLIC_URL/);
+      expect(books('pas une adresse').problems.join()).toMatch(/^BOOKS_PUBLIC_URL/);
+      const prod = {
+        NODE_ENV: 'production',
+        CODE_HMAC_SECRET: 'x'.repeat(40),
+        DATABASE_URL: 'postgres://u:strong@h/db',
+        PUBLIC_URL: 'https://slopesque.test',
+        ALLOWED_ORIGINS: 'chrome-extension://abc',
+      };
+      expect(parseEnv({ ...prod, BOOKS_PUBLIC_URL: 'http://books.test' }).problems.join()).toMatch(
+        /BOOKS_PUBLIC_URL : https obligatoire/,
+      );
+      expect(parseEnv({ ...prod, BOOKS_PUBLIC_URL: 'http://books.test', ALLOW_INSECURE: 'true' }).problems).toEqual([]);
+      expect(parseEnv({ ...prod, BOOKS_PUBLIC_URL: 'https://books.test' }).problems).toEqual([]);
+      expect(parseEnv({ ...prod, BOOKS_PUBLIC_URL: 'https://slopesque.test' }).env).toBeNull();
+    });
+    it('reads the limits as whole positive numbers', () => {
+      expect(books('http://127.0.0.1:1', { BOOKS_MAX_MB: '0' }).problems.join()).toMatch(/^BOOKS_MAX_MB/);
+      expect(books('http://127.0.0.1:1', { BOOKS_TTL_DAYS: '14' }).env?.BOOKS_TTL_DAYS).toBe(14);
+    });
   });
 });

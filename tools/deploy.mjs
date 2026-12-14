@@ -1,8 +1,8 @@
 // @ts-check
-// `pnpm deploy:prod [--check] [--init] [--image local|X.Y.Z]` (`pnpm deploy` is pnpm's own command): the production
+// `pnpm deploy:prod [--check] [--init] [--books] [--image local|X.Y.Z] [--dry-run]` (`pnpm deploy` is pnpm's own command): the production
 // stack on the project's machine (openspec: repo-and-secrets, Déploiement), run by you, from your machine, in a terminal.
 // The machine is named only in your .env (git-ignored) and your ~/.ssh/config: DEPLOY_SSH_HOST (an SSH alias),
-// DEPLOY_USER (the deploy account), DEPLOY_DIR, PROD_PUBLIC_URL, DEPLOY_CADDY_DIR. Never in the repository.
+// DEPLOY_USER (the deploy account), DEPLOY_DIR, PROD_PUBLIC_URL, PROD_BOOKS_URL, DEPLOY_CADDY_DIR. Never in the repository.
 // How it reaches the deploy account: directly with your key if it is authorized (as the CI), else through
 // `sudo -iu <deploy account>` from your own account (your sudo password, once). A private temporary folder on the
 // machine carries the files (secrets read through redirections: never in a command line), removed at the end.
@@ -10,16 +10,21 @@
 //                 the machine's PUBLIC_URL, the containers;
 //   --init        once: the machine's infra/.env (random secrets, PROD_PUBLIC_URL in https, TRUST_PROXY, the port on
 //                 127.0.0.1, the GIF keys) and, after the server started, Slopesque's site in Caddy (infra/caddy.sh);
+//   --books       Ma Petite Histoire's published books (add-book-app): BOOKS_PUBLIC_URL (PROD_BOOKS_URL, https) in the
+//                 machine's infra/.env, the server restarted with it, and Slopesque's site in Caddy written again with the
+//                 books' block (infra/Caddyfile.template); with --init on a new machine, both at once;
 //   --image X.Y.Z that version's image pulled from GHCR (what the Release workflow deploys); by default the latest
 //                 version whose release built the server's image (the tags of this clone, tools/published.mjs); the
 //                 image's name from the `origin` remote, as the workflow names it;
-//   --image local the server's image built here and sent.
+//   --image local the server's image built here and sent;
+//   --dry-run     what would run on the machine (and the Caddy site), printed: nothing sent, nothing built.
 // `pnpm prod:admin <commande>`: an admin command in the server's container (see ADMIN.md).
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { caddySite, httpsHost } from './caddy-site.mjs';
 import { readEnv, ROOT } from './env.mjs';
 import { githubRepo, latestServerTag, serverImage } from './published.mjs';
 
@@ -84,7 +89,8 @@ const argv = process.argv.slice(2);
 /** @param {string} n */
 const flag = n => argv.includes(`--${n}`);
 const check = flag('check'),
-  init = flag('init');
+  init = flag('init'),
+  books = flag('books') && !check;
 /** @param {string[]} a */
 const git = (...a) => spawnSync('git', a, { cwd: ROOT, encoding: 'utf8' }).stdout?.trim() ?? '';
 const image = check ? '' : argv.includes('--image') ? argv[argv.indexOf('--image') + 1] : latestServer();
@@ -110,10 +116,25 @@ for (const f of ['docker-compose.prod.yml', 'docker-compose.proxy.yml', 'deploy.
   put(f, readFileSync(join(ROOT, 'infra', f), 'utf8'));
 let tag = '';
 if (!check) {
+  const url = get('PROD_PUBLIC_URL');
+  if ((init || books) && !httpsHost(url))
+    fail('PROD_PUBLIC_URL (https://ton-domaine, sans chemin) manque dans ton .env');
+  const booksUrl = get('PROD_BOOKS_URL');
+  if (books && !httpsHost(booksUrl))
+    fail('PROD_BOOKS_URL (https://domaine-des-livres, sans chemin) manque dans ton .env');
+  if (books) put('books.env', `BOOKS_PUBLIC_URL=${booksUrl}\n`);
+  if (init || books) {
+    const template = readFileSync(join(ROOT, 'infra/Caddyfile.template'), 'utf8');
+    try {
+      put(
+        'site.caddyfile',
+        caddySite(template, { domain: new URL(url).host, booksDomain: books ? new URL(booksUrl).host : null }),
+      );
+    } catch (e) {
+      fail(/** @type {Error} */ (e).message);
+    }
+  }
   if (init) {
-    const url = get('PROD_PUBLIC_URL');
-    if (!/^https:\/\/[a-z0-9.-]+$/i.test(url))
-      fail('PROD_PUBLIC_URL (https://ton-domaine, sans chemin) manque dans ton .env');
     /** @param {number} n */
     const secret = n => randomBytes(n).toString('base64url'),
       chrome = readFileSync(join(ROOT, 'apps/extension/extension-id.txt'), 'utf8').trim();
@@ -134,10 +155,6 @@ KLIPY_API_KEY=${get('KLIPY_API_KEY')}
 GIPHY_API_KEY=${get('GIPHY_API_KEY')}
 KLIPY_API_KEY_WITH_AD=${get('KLIPY_API_KEY_WITH_AD')}
 `,
-    );
-    put(
-      'site.caddyfile',
-      readFileSync(join(ROOT, 'infra/Caddyfile.template'), 'utf8').replaceAll('{{DOMAIN}}', new URL(url).host),
     );
   }
   if (image === 'local' && dry) tag = 'slopesque-server:local-<commit>';
@@ -175,7 +192,7 @@ if (check)
   lines.push(
     'bad=0',
     `as_ 'sh ${infra}/caddy.sh check ${caddyDir}' || bad=1`,
-    `as_ 'u=$(grep -E "^PUBLIC_URL=" ${infra}/.env 2>/dev/null | cut -d= -f2-); echo "PUBLIC_URL de la machine : \${u:-(pas encore de infra/.env)}"; echo "conteneurs :"; docker ps --format "  {{.Names}}  ({{.Image}})"'`,
+    `as_ 'u=$(grep -E "^PUBLIC_URL=" ${infra}/.env 2>/dev/null | cut -d= -f2-); echo "PUBLIC_URL de la machine : \${u:-(pas encore de infra/.env)}"; b=$(grep -E "^BOOKS_PUBLIC_URL=" ${infra}/.env 2>/dev/null | cut -d= -f2-); echo "BOOKS_PUBLIC_URL de la machine : \${b:-(aucune : publication des livres désactivée)}"; echo "conteneurs :"; docker ps --format "  {{.Names}}  ({{.Image}})"'`,
     'exit $bad',
   );
 else {
@@ -189,14 +206,18 @@ else {
       'echo "→ chargement de l\'image sur la machine"',
       `as_ 'gunzip | docker load > /dev/null' < "$D/image.tar.gz"`,
     );
+  if (books)
+    lines.push(
+      `as_ 'cd ${infra} && test -f .env || { echo "infra/.env absent : lance --init en premier"; exit 1; }; umask 077 && { grep -v "^BOOKS_PUBLIC_URL=" .env; cat; } > .env.new && mv .env.new .env && echo "BOOKS_PUBLIC_URL dans infra/.env"' < "$D/books.env"`,
+    );
   lines.push(`as_ 'sh ${infra}/deploy.sh ${tag}${image === 'local' ? '' : ' pull'}'`);
-  if (init) lines.push(`as_ 'sh ${infra}/caddy.sh install ${caddyDir} ${infra}/.env' < "$D/site.caddyfile"`);
+  if (init || books) lines.push(`as_ 'sh ${infra}/caddy.sh install ${caddyDir} ${infra}/.env' < "$D/site.caddyfile"`);
 }
 put('run.sh', `${lines.join('\n')}\n`, 0o700);
 
 if (dry) {
   console.log(
-    `\n--- run.sh (sur la machine)\n${readFileSync(join(bundle, 'run.sh'), 'utf8')}--- fichiers : ${spawnSync('ls', [bundle], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean).join(', ')}`,
+    `\n--- run.sh (sur la machine)\n${readFileSync(join(bundle, 'run.sh'), 'utf8')}${init || books ? `--- site.caddyfile\n${readFileSync(join(bundle, 'site.caddyfile'), 'utf8')}` : ''}--- fichiers : ${spawnSync('ls', [bundle], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean).join(', ')}`,
   );
   rmSync(bundle, { recursive: true, force: true });
   process.exit(0);
@@ -216,7 +237,9 @@ try {
       'docker-compose.proxy.yml',
       'deploy.sh',
       'caddy.sh',
-      ...(init && !check ? ['machine.env', 'site.caddyfile'] : []),
+      ...(init && !check ? ['machine.env'] : []),
+      ...((init || books) && !check ? ['site.caddyfile'] : []),
+      ...(books ? ['books.env'] : []),
       ...(image === 'local' && !check ? ['image.tar.gz'] : []),
     ].map(f => join(bundle, f)),
     `${host}:${remoteDir}/`,

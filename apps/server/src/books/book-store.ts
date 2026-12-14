@@ -1,0 +1,181 @@
+// The published books' rows (T-185, T-195c): a book online is a row whose end is still to come; its name is unique
+// among the rows, and a name is taken at the commit — in one transaction that first deletes an expired row still
+// holding it (a name is free at the very hour its book ends, not at the next hourly pass), then switches the book to
+// its new version (the readers see the old one whole until then, the new one whole after).
+import { Inject, Injectable } from '@nestjs/common';
+import { and, asc, count, eq, gt, lte, ne, or } from 'drizzle-orm';
+import { DB, type Db } from '../db/db.module.js';
+import { accounts, bookFiles, books, roomMembers, type BookFileKind } from '../db/schema.js';
+
+export type BookRow = typeof books.$inferSelect;
+export interface BookFileRow {
+  kind: BookFileKind;
+  sha256: string;
+  bytes: number;
+}
+/** A version to put online: the book, its owner, its name and what its manifest says, its files. */
+export interface BookVersion {
+  bookId: string;
+  ownerId: string;
+  name: string;
+  title: string;
+  lang: string;
+  buildHash: string;
+  pages: number;
+  files: BookFileRow[];
+}
+/** A commit: the book online (and the files of its previous version, to delete after the switch), or why not. */
+export type Committed = { row: BookRow; previous: BookFileRow[] } | 'taken' | 'quota' | 'owner';
+
+const UNIQUE = '23505';
+const isUnique = (e: unknown) =>
+  [(e as { code?: string }).code, (e as { cause?: { code?: string } }).cause?.code].includes(UNIQUE);
+const online = (now: Date) => gt(books.expiresAt, now);
+
+@Injectable()
+export class BookStore {
+  constructor(@Inject(DB) private readonly db: Db) {}
+
+  /** The book online under this name. */
+  async online(name: string): Promise<BookRow | undefined> {
+    const [row] = await this.db
+      .select()
+      .from(books)
+      .where(and(eq(books.name, name), online(new Date())));
+    return row;
+  }
+
+  async byId(id: string): Promise<BookRow | undefined> {
+    const [row] = await this.db.select().from(books).where(eq(books.id, id));
+    return row;
+  }
+
+  /** A book by its name or its internal id (the console), online or not yet purged. */
+  async find(nameOrId: string): Promise<(BookRow & { owner: string | null }) | undefined> {
+    const uuid = /^[0-9a-f-]{36}$/i.test(nameOrId);
+    const [row] = await this.db
+      .select({ book: books, owner: accounts.name })
+      .from(books)
+      .leftJoin(accounts, eq(accounts.id, books.ownerId))
+      .where(uuid ? or(eq(books.id, nameOrId), eq(books.name, nameOrId)) : eq(books.name, nameOrId));
+    return row && { ...row.book, owner: row.owner };
+  }
+
+  /** My books online, the soonest to end first. */
+  mine(ownerId: string): Promise<BookRow[]> {
+    return this.db
+      .select()
+      .from(books)
+      .where(and(eq(books.ownerId, ownerId), online(new Date())))
+      .orderBy(asc(books.expiresAt));
+  }
+
+  /** My books online, this one aside (a republication is not one book more). */
+  async countMine(ownerId: string, except: string | null): Promise<number> {
+    const [r] = await this.db
+      .select({ n: count() })
+      .from(books)
+      .where(and(eq(books.ownerId, ownerId), online(new Date()), except ? ne(books.id, except) : undefined));
+    return r?.n ?? 0;
+  }
+
+  /** May this account publish (F-145f): a member of a room at least. */
+  async isMember(accountId: string): Promise<boolean> {
+    const [r] = await this.db.select({ n: count() }).from(roomMembers).where(eq(roomMembers.accountId, accountId));
+    return (r?.n ?? 0) > 0;
+  }
+
+  /** Is this name held by a book online other than `bookId`? */
+  async taken(name: string, bookId: string | null): Promise<boolean> {
+    const row = await this.online(name);
+    return !!row && row.id !== bookId;
+  }
+
+  files(bookId: string): Promise<BookFileRow[]> {
+    return this.db
+      .select({ kind: bookFiles.kind, sha256: bookFiles.sha256, bytes: bookFiles.bytes })
+      .from(bookFiles)
+      .where(eq(bookFiles.bookId, bookId));
+  }
+
+  async hasFile(bookId: string, kind: BookFileKind, sha256: string): Promise<boolean> {
+    const [r] = await this.db
+      .select({ n: count() })
+      .from(bookFiles)
+      .where(and(eq(bookFiles.bookId, bookId), eq(bookFiles.kind, kind), eq(bookFiles.sha256, sha256)));
+    return (r?.n ?? 0) > 0;
+  }
+
+  /** Puts a version online until `expiresAt`, its name taken; the account's quota checked again. */
+  async commit(v: BookVersion, expiresAt: Date, bookLimit: number): Promise<Committed> {
+    const now = new Date();
+    try {
+      return await this.db.transaction(async tx => {
+        const [mine] = await tx
+          .select({ n: count() })
+          .from(books)
+          .where(and(eq(books.ownerId, v.ownerId), online(now), ne(books.id, v.bookId)));
+        if ((mine?.n ?? 0) >= bookLimit) return 'quota';
+        const [old] = await tx.select().from(books).where(eq(books.id, v.bookId)).for('update');
+        if (old && old.ownerId !== v.ownerId) return 'owner';
+        // an ended book still holding the name lets it go now (its files go at the sweep)
+        await tx.delete(books).where(and(eq(books.name, v.name), lte(books.expiresAt, now), ne(books.id, v.bookId)));
+        const previous = old ? await tx.select().from(bookFiles).where(eq(bookFiles.bookId, v.bookId)) : [];
+        const values = {
+          name: v.name,
+          title: v.title,
+          lang: v.lang,
+          buildHash: v.buildHash,
+          bytes: v.files.reduce((n, f) => n + f.bytes, 0),
+          files: v.files.length,
+          pages: v.pages,
+          publishedAt: now,
+          expiresAt,
+        };
+        const [row] = old
+          ? await tx.update(books).set(values).where(eq(books.id, v.bookId)).returning()
+          : await tx
+              .insert(books)
+              .values({ id: v.bookId, ownerId: v.ownerId, ...values })
+              .returning();
+        await tx.delete(bookFiles).where(eq(bookFiles.bookId, v.bookId));
+        await tx.insert(bookFiles).values(v.files.map(f => ({ bookId: v.bookId, ...f })));
+        return { row: row!, previous: previous.map(({ kind, sha256, bytes }) => ({ kind, sha256, bytes })) };
+      });
+    } catch (e) {
+      if (isUnique(e)) return 'taken';
+      throw e;
+    }
+  }
+
+  /** « Prolonger » : my book online, its end moved (null: not mine, or no longer online). */
+  async extend(ownerId: string, bookId: string, expiresAt: Date): Promise<BookRow | undefined> {
+    const [row] = await this.db
+      .update(books)
+      .set({ expiresAt })
+      .where(and(eq(books.id, bookId), eq(books.ownerId, ownerId), online(new Date())))
+      .returning();
+    return row;
+  }
+
+  /** Deletes a book's row (and its files' rows): the row deleted, if any. `ownerId`: only if it is his. */
+  async remove(bookId: string, ownerId?: string): Promise<BookRow | undefined> {
+    const [row] = await this.db
+      .delete(books)
+      .where(and(eq(books.id, bookId), ownerId ? eq(books.ownerId, ownerId) : undefined))
+      .returning();
+    return row;
+  }
+
+  /** The books ended: their rows deleted. */
+  expired(): Promise<BookRow[]> {
+    return this.db.delete(books).where(lte(books.expiresAt, new Date())).returning();
+  }
+
+  /** Every file a book online (or ended, not yet purged) references: what the sweep keeps. */
+  referenced(): Promise<(BookFileRow & { bookId: string })[]> {
+    return this.db
+      .select({ bookId: bookFiles.bookId, kind: bookFiles.kind, sha256: bookFiles.sha256, bytes: bookFiles.bytes })
+      .from(bookFiles);
+  }
+}

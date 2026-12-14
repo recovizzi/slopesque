@@ -59,6 +59,9 @@ export const LIMITS = {
   unread: { count: 10, perMs: MINUTE }, // the icon's badge (POST /api/unread), per account: each browser asks once a minute
   unreadIp: { count: 60, perMs: MINUTE }, // … per IP, whatever the code (friends behind one address)
   downloads: { count: 30, perMs: MINUTE }, // GET /media/:id/download, per IP (a PNG or a GIF is converted on the way)
+  bookNames: { count: 30, perMs: MINUTE }, // book:check-name, per account (add-book-app)
+  bookPublish: { count: 10, perMs: HOUR }, // book:get-ticket, per account: a publication is a rare act
+  bookViews: { count: 120, perMs: MINUTE }, // a published book's page and manifest, per IP (its files are not counted)
   gifFrames: 60, // a download as GIF: an animation of this many pictures at most (≈ 50–80 ms each to convert)
   maxUploadBytes: 50 * 1024 * 1024, // not a limit on pixels (any size is compressed, the panel reduces first): a guard
   chatPage: 50, // a join (or a scroll to the top) loads 50 messages

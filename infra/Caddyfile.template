@@ -8,3 +8,16 @@
 	}
 	reverse_proxy {{UPSTREAM}}
 }
+# books:begin — kept by `pnpm deploy:prod --books` only ({{BOOKS_DOMAIN}}: PROD_BOOKS_URL's host, from your .env)
+# Ma Petite Histoire's published books: the same server, which tells them by their host. Read only: any other method
+# than GET and HEAD stops here, and no request carries a body.
+{{BOOKS_DOMAIN}} {
+	encode zstd gzip
+	@write not method GET HEAD
+	respond @write 405
+	request_body {
+		max_size 1KB
+	}
+	reverse_proxy {{UPSTREAM}}
+}
+# books:end

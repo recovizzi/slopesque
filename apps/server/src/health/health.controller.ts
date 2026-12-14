@@ -7,6 +7,7 @@ import { DB, type Db } from '../db/db.module.js';
 import { CacheService } from '../cache/cache.service.js';
 import { configuredGifKeys } from './gif-keys.js';
 import { StorageService } from '../storage/storage.service.js';
+import { BooksStatus } from '../books/books-status.js';
 
 @Controller('api/health')
 export class HealthController {
@@ -15,6 +16,7 @@ export class HealthController {
     @Inject(DB) private readonly db: Db,
     private readonly cache: CacheService,
     private readonly storage: StorageService,
+    private readonly books: BooksStatus,
   ) {}
 
   @Get()
@@ -31,7 +33,13 @@ export class HealthController {
       status: postgres === 'ok' ? 'ok' : 'down',
       protocol: PROTOCOL_VERSION,
       insecure: isInsecureUrl(this.env.PUBLIC_URL),
-      services: { postgres, redis: this.cache.state, storage: await this.storage.check(), gifs },
+      services: {
+        postgres,
+        redis: this.cache.state,
+        storage: await this.storage.check(),
+        gifs,
+        books: await this.books.state(),
+      },
       storage: usage,
       backups: 'none',
     };

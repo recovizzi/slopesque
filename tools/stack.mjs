@@ -3,12 +3,16 @@
 // Docker, built from the sources. infra/.env (git-ignored) is written once with random secrets if missing.
 import { randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { existsSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './env.mjs';
 
 const envFile = join(ROOT, 'infra/.env'),
   cmd = process.argv[2] ?? 'up';
+// the published books on a second origin of the same server (add-book-app): 127.0.0.1 next to localhost, no DNS
+const BOOKS_LINES = `# Ma Petite Histoire's published books: a second origin of the same server, no DNS nor Caddy
+BOOKS_PUBLIC_URL=http://127.0.0.1:23180
+`;
 if (!existsSync(envFile)) {
   /** @param {number} n */
   const secret = n => randomBytes(n).toString('base64url');
@@ -17,7 +21,7 @@ if (!existsSync(envFile)) {
     `# Production stack on this machine (git-ignored). Written by \`pnpm stack:up\` with random secrets.
 PUBLIC_PORT=23180
 PUBLIC_URL=http://localhost:23180
-# without a domain (http to a public address): ALLOW_INSECURE=true, and the panel says « Connexion non chiffrée »
+${BOOKS_LINES}# without a domain (http to a public address): ALLOW_INSECURE=true, and the panel says « Connexion non chiffrée »
 ALLOW_INSECURE=false
 # on this machine only: any extension, the published one and « Slopesque (dev) » (Chrome ids it by its folder)
 ALLOWED_ORIGINS=chrome-extension://*,moz-extension://*
@@ -33,6 +37,9 @@ KLIPY_API_KEY_WITH_AD=
     { mode: 0o600 },
   );
   console.log('infra/.env écrit (secrets tirés au hasard).');
+} else if (!/^BOOKS_PUBLIC_URL=/m.test(readFileSync(envFile, 'utf8'))) {
+  appendFileSync(envFile, `\n${BOOKS_LINES}`);
+  console.log('infra/.env : BOOKS_PUBLIC_URL ajouté (les livres publiés sur http://127.0.0.1:23180).');
 }
 /** @param {string[]} a */
 const compose = (...a) =>

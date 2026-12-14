@@ -52,7 +52,7 @@ if (!env.S3_ENDPOINT) warn('RustFS', 'non configuré : images indisponibles');
 else if (await port(env.S3_ENDPOINT)) ok('RustFS', 'joignable');
 else warn('RustFS', 'injoignable : images indisponibles');
 
-/** @typedef {{ protocol?: number, storage?: any }} Health */
+/** @typedef {{ protocol?: number, storage?: any, services?: { books?: string } }} Health */
 /** @type {Health | null} */
 let health = /** @type {Health | null} */ (null);
 try {
@@ -73,6 +73,11 @@ if (health) {
   }
 } else warn('Serveur', `ne répond pas sur le port ${env.PORT} (lance \`pnpm dev\`)`);
 
+// the books' domain is never written here: configured or not (add-book-app)
+if (!env.BOOKS_PUBLIC_URL) warn('Livres publiés', 'non configuré : publication désactivée');
+else if (health?.services?.books === 'down')
+  warn('Livres publiés', 'configuré, indisponible : stockage injoignable ou lecteur absent (packages/book-reader)');
+else ok('Livres publiés', 'configuré');
 if (env.KLIPY_API_KEY || env.GIPHY_API_KEY)
   ok('GIF', [env.KLIPY_API_KEY && 'KLIPY', env.GIPHY_API_KEY && 'GIPHY'].filter(Boolean).join(' + '));
 else warn('GIF', 'aucune clé : la fenêtre GIF le dit (voir MANQUES.md)');
