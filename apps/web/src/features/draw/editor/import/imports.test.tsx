@@ -14,8 +14,8 @@ import { IMPORT_ERRORS, importFiles } from './imports';
 import type { DrawRenderer } from '../engine/render-types';
 
 const compress = vi.hoisted(() => vi.fn());
-vi.mock('./picture', async original => ({
-  ...(await original<typeof import('./picture')>()),
+vi.mock('../../../../lib/keep-picture', async original => ({
+  ...(await original<typeof import('../../../../lib/keep-picture')>()),
   // no canvas here: the picture kept as it is, 640 × 480
   compressPicture: compress.mockImplementation(async (blob: Blob) => ({
     id: 'b'.repeat(64),

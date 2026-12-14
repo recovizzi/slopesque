@@ -18,7 +18,7 @@ import {
   type OpResult,
   type TextMeasure,
 } from '@slopesque/draw';
-import type { KeptPicture } from './picture';
+import type { KeptPicture } from '../../../../lib/keep-picture';
 import { addDrawing } from './place';
 import type { SvgDrawing, SvgImage, SvgText } from './svg';
 

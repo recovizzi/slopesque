@@ -6,7 +6,7 @@ import type { DrawDocument, EditorProfile, Id, OpResult } from '@slopesque/draw'
 import type { DrawRenderer } from '../engine/render-types';
 import { currentMeasure } from '../fonts/measure';
 import type { DrawBlobs } from '../types';
-import { compressPicture, keptSide } from './picture';
+import { compressPicture, keptSide } from '../../../../lib/keep-picture';
 import { addPicture } from './place';
 import { addSvg } from './place-svg';
 import type { SvgDrawing } from './svg';

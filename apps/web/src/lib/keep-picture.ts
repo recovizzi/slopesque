@@ -1,9 +1,9 @@
-// A picture kept in a work (openspec add-draw-app, « Projets sur l'appareil »): pre-compressed on the device — WebP
+// A picture kept in a work (openspec add-draw-app, « Projets sur l'appareil » ; add-book-app): pre-compressed on the device — WebP
 // 0.90 (PNG where the browser can't write WebP), upright (its EXIF orientation applied), its first picture, its side
 // ≤ the profile's (2048) and ≤ twice the canvas's longest side, never enlarged —, its id the SHA-256 of its bytes. The
-// editor's imports (paste, drop) and its host's creation window keep pictures this way.
+// editor's imports (paste, drop), its host's creation window and the book keep pictures this way.
 import type { Asset, BlobId, Size } from '@slopesque/draw';
-import { blobId } from '../../../../lib/blob-id';
+import { blobId } from './blob-id';
 
 const PICTURE_QUALITY = 0.9;
 

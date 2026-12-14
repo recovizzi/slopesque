@@ -14,7 +14,7 @@ import {
   type OpResult,
   type Path,
 } from '@slopesque/draw';
-import type { KeptPicture } from './picture';
+import type { KeptPicture } from '../../../../lib/keep-picture';
 import type { SvgDrawing } from './svg';
 
 const sizeOf = (doc: DrawDocument) => ({ width: doc.canvas.width, height: doc.canvas.height });

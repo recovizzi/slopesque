@@ -5,8 +5,8 @@ import { describe, expect, test, vi } from 'vitest';
 import { withRects } from '../test/docs';
 import { placeRaster } from './place-file';
 
-vi.mock('./picture', async original => ({
-  ...(await original<typeof import('./picture')>()),
+vi.mock('../../../../lib/keep-picture', async original => ({
+  ...(await original<typeof import('../../../../lib/keep-picture')>()),
   // no canvas here: the picture kept as it is, 640 × 480
   compressPicture: async (blob: Blob) => ({
     id: 'c'.repeat(64),

@@ -3,7 +3,7 @@
 // and ≤ twice the canvas's). One the browser can't draw is left out and counted, as are those past the layers' limit
 // (one layer each); the same picture twice is kept once. Nothing is fetched: the bytes are the file's own.
 import type { BlobId, Size } from '@slopesque/draw';
-import { compressPicture, keptSide, type KeptPicture } from './picture';
+import { compressPicture, keptSide, type KeptPicture } from '../../../../lib/keep-picture';
 import type { SvgImage } from './svg';
 
 export interface KeptImages {

@@ -1,7 +1,7 @@
 // A picture at Dessin's door (openspec add-draw-app, « Partir d'une image », « Importer, coller, déposer »): a file
 // chosen, pasted or dropped, or the image a request brings (the viewer's pencil, Texte riche). Its format read from its
-// bytes (lib/image-file.ts); a photo, a GIF and a WebP are taken, kept pre-compressed (the editor's
-// import/picture.ts) — an animated one kept as its file when it stays animated (create.ts) —; an SVG is read as a
+// bytes (lib/image-file.ts); a photo, a GIF and a WebP are taken, kept pre-compressed
+// (lib/keep-picture.ts) — an animated one kept as its file when it stays animated (create.ts) —; an SVG is read as a
 // drawing — vectors, never an image (the editor's import/svg.ts) —, its preview drawn from what was read.
 import { IMAGE_ERRORS, unsupportedFormat } from '@slopesque/shared';
 import { emptyDocument, toSvg, type Size } from '@slopesque/draw';
