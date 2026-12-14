@@ -4,11 +4,12 @@
 // A script opens a document (`window.drawLab.open(json)`: read and migrated like a stored project) and
 // drives the editor as a person would, its handle renders the exports (`handle()`), and `kit()` is the Fabric kit
 // the open editor draws with (its renderer, the memory of its compositions' pictures). `?theme=light|dark` sets the
-// page's theme.
+// page's theme; `&host`, the editor mounted as a host would mount it, on a page (host-lab.tsx).
 import { useEffect, useRef, useState } from 'react';
 import { emptyDocument, FULL_PROFILE, parseDocument, type DrawDocument } from '@slopesque/draw';
 import { HoverTip, type GlassTone } from '../../../design';
-import { createFabric, DrawEditor, type DrawEditorHandle, type EngineKit } from '../editor';
+import { createFabric, DrawEditor, type DrawEditorHandle, type DrawEditorProps, type EngineKit } from '../editor';
+import { HOST_PROFILE, hostPage, hostProps } from './host-lab';
 
 export interface DrawLab {
   /** Opens a document (its JSON); resolves once the editor shows it. */
@@ -32,9 +33,9 @@ interface Opened {
   kit: EngineKit;
 }
 
-function Lab() {
+function Lab({ host }: { host: Partial<DrawEditorProps> | null }) {
   const [open, setOpen] = useState<Opened>(() => ({
-    doc: emptyDocument({ format: 'wide', background: null, animated: false }, FULL_PROFILE),
+    doc: host ? hostPage() : emptyDocument({ format: 'wide', background: null, animated: false }, FULL_PROFILE),
     glass: 'dark',
     n: 0,
     kit: createFabric(),
@@ -75,7 +76,7 @@ function Lab() {
       <DrawEditor
         key={open.n}
         kit={open.kit}
-        profile={FULL_PROFILE}
+        profile={host ? HOST_PROFILE : FULL_PROFILE}
         document={open.doc}
         blobs={new Map()}
         handle={handle}
@@ -83,6 +84,7 @@ function Lab() {
         onClose={() => {}}
         glass={open.glass}
         onGlassChange={glass => setOpen(was => ({ ...was, glass }))}
+        {...host}
       />
       <HoverTip />
     </main>
@@ -93,5 +95,5 @@ function Lab() {
 export function drawLab(params: URLSearchParams) {
   const theme = params.get('theme');
   if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
-  return <Lab />;
+  return <Lab host={params.has('host') ? hostProps() : null} />;
 }
