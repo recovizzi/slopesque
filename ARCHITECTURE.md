@@ -11,8 +11,9 @@ packages/engines   les règles pures et testées (Demi-disque, Sondage, Roulette
 packages/draw      le modèle pur du dessin (document v3 zod, opérations, niveaux, historique, géométrie, couleurs,
                    profil d'éditeur) : sans DOM ni I/O, pour l'éditeur de Dessin et un jour le serveur
 packages/book      le modèle pur de « Ma Petite Histoire » (livre, page = un document du Dessin à 300 dpi, sons,
-                   manifeste, invariants et réparation, formats et géométrie, nom de l'adresse publiée, cibles de
-                   rendu, tranche et pages de garde, empreintes des images rendues) : sans DOM
+                   manifeste, invariants et réparation, formats et géométrie, nom de l'adresse publiée, la page
+                   d'un livre, cibles de rendu, tranche et pages de garde, empreintes des images rendues, l'EPUB,
+                   l'écrivain PDF) : sans DOM
 apps/server        NestJS : salons en mémoire + Postgres, une activité = un module
 apps/web           React : une fonctionnalité = un dossier, sur une bibliothèque de composants
 apps/extension     MV3 : le panneau qui affiche apps/web
@@ -972,11 +973,21 @@ chargée à la demande par le registre des applications (`features/apps/registry
   `vite.config.ts` ; la CSP de l'extension permet `'wasm-unsafe-eval'`, `apps/extension/AMO-REVIEW.md`) ; la source
   du lecteur de l'en-tête (`useBookSound` : un seul son de livre à la fois, en pause quand le panneau s'en va ou
   qu'une autre application passe devant).
+- **Les téléchargements** (`export/`, entrée `export/index.ts`, chargé à la demande) : tout se fabrique dans le panneau
+  à partir de ce qu'écrit `packages/book` — l'EPUB (`packages/book/src/epub/` : le modèle des pages, leur côté, leur
+  cadre et la taille de leur image, leurs mots cachés et leurs sons, puis XHTML, `nav.xhtml`, `package.opf` ;
+  `export/epub.ts` le zippe par fflate au fil des pages rendues, `mimetype` d'abord, non compressé), le PDF
+  (`packages/book/src/pdf/`, entrée `@slopesque/book/pdf` : l'écrivain en flux, une page écrite puis lâchée avant la
+  suivante, boîtes `MediaBox ⊇ BleedBox ⊇ TrimBox`, JPEG passés tels quels, profil sRGB écrit d'après la norme ;
+  `export/pdf.ts` l'importe à la demande). Un fichier est fait de morceaux de `Blob` (`export/parts.ts`), avec sa
+  progression et un arrêt (`AbortSignal`) qui ne laisse rien. Les pages rendues viennent de la chaîne de rendu.
+  EPUBCheck (`scripts/epubcheck.mjs`, version et empreinte figées) valide les EPUB des fixtures dans les tests du
+  web ; sans Java, un `pnpm check` local le saute et le dit, la CI jamais.
 - **Les frontières** (`scripts/book-boundaries.mjs`, contrôle 20 de `check-source`) : `features/book/` n'importe ni
   Fabric, ni paper.js, ni Tiptap ; le moteur de lecture (`@slopesque/book-reader`) seulement depuis `preview/`,
   `export/` et `lab/` ; l'encodeur MP3 (son worker, son `.wasm`) seulement dans `sound/` ; fflate seulement dans `storage/` et `export/` ; `page/` n'importe ni l'aperçu, ni l'export,
   ni la publication, ni le stockage ; `storage/`, `export/`, `publish/` s'importent par leur `index.ts` ; hors du
-  dossier, seulement ses fichiers de premier niveau.
+  dossier, seulement ses fichiers de premier niveau ; l'écrivain PDF seulement depuis `export/`, par un `import()`.
 
 ## Vérifier
 

@@ -22,6 +22,8 @@
 //   cover/                   the spine and the endpapers: their text, colours and small drawings
 //   render/                  what a book is rendered to: each target's box and encoding, the spine's and the endpapers'
 //                            drawings, the render cache's fingerprints, the pages' words
+//   epub/                    the book as an EPUB 3 in fixed layout: its pages, its XHTML and package document
+//   pdf/                     the streaming PDF writer (`@slopesque/book/pdf`, its own entry: loaded on demand)
 export { PX_PER_MM, mm, px } from './units.js';
 export { newUlid, UlidSchema, ulidTime, type Ulid } from './ids.js';
 export * from './schema/common.js';
@@ -89,6 +91,7 @@ export {
 } from './publish-name.js';
 export {
   asRichDoc,
+  drawingText,
   PAGE_FORMAT,
   richLayers,
   richTextOf,
@@ -243,3 +246,4 @@ export {
 } from './render/extras.js';
 export { drawingHash, RENDER_VERSION, renderKey } from './render/fingerprint.js';
 export { pagesText, type PageText } from './render/text.js';
+export * from './epub/index.js';

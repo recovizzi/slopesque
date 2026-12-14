@@ -12,6 +12,7 @@ import {
   makeImage,
   makeText,
   parseDocument,
+  plainOfRich,
   referencedBlobs,
   restoreHistory,
   RichDocSchema,
@@ -21,7 +22,7 @@ import {
   type Layer,
   type RichDoc,
   type RichLayer,
-  type RichNode,
+  type RunStyle,
   type TextFont,
 } from '@slopesque/draw';
 import { bookDoc, type BookDoc } from '@slopesque/shared';
@@ -138,27 +139,37 @@ export function coverImage(doc: DrawDocument, image: { id: string; asset: Asset 
   return { ...doc, layers: [...doc.layers, placed], assets: { ...doc.assets, [image.id]: image.asset } };
 }
 
-/** The words a page's drawing shows, layer by layer (bottom first), hidden layers left out: its text layers' and its
- *  rich layers' (each paragraph a line). */
-export function drawingText(doc: DrawDocument): string[] {
-  const out: string[] = [];
-  for (const l of doc.layers) {
-    if (l.hidden) continue;
-    if (l.kind === 'text') out.push(l.text.trim());
-    else if (l.kind === 'rich') out.push(richText(l.doc.content).trim());
-  }
-  return out.filter(t => t.length > 0);
+/** What a rich text's plain lines are read with (only their words are kept). */
+const ANY_STYLE: RunStyle = { font: 'inter', size: 12, colour: '#000000', bold: false, italic: false };
+
+/** A layer's words: a text's, a rich text's lines (null: no words). */
+function wordsOf(layer: Layer): string | null {
+  const words =
+    layer.kind === 'text'
+      ? layer.text
+      : layer.kind === 'rich'
+        ? plainOfRich(layer.doc, ANY_STYLE)
+            .lines.map(l => l.text)
+            .join('\n')
+        : '';
+  const trimmed = words.trim();
+  return trimmed ? trimmed : null;
 }
 
-const BLOCKS = new Set(['paragraph', 'heading', 'listItem', 'blockquote']);
-
-function richText(nodes: readonly RichNode[]): string {
-  let s = '';
-  for (const n of nodes) {
-    if (typeof n.text === 'string') s += n.text;
-    if (n.type === 'hardBreak') s += '\n';
-    if (n.content) s += richText(n.content);
-    if (BLOCKS.has(n.type) && !s.endsWith('\n')) s += '\n';
-  }
-  return s;
+/** The words a page shows, for search and screen readers (spec F-183): the text of its text and rich text layers, the
+ *  main text (`first`) first, then the others from the top of the page down, left to right on a level; a hidden
+ *  layer's (or a hidden composition's) are not shown. One text a line, empty when the page has none. */
+export function drawingText(doc: DrawDocument, first: string | null): string {
+  const found: { id: string; words: string; x: number; y: number }[] = [];
+  const walk = (layers: readonly Layer[], x: number, y: number) => {
+    for (const l of layers) {
+      if (l.hidden) continue;
+      if (l.kind === 'comp') walk(l.layers, x + l.t.x, y + l.t.y);
+      const words = wordsOf(l);
+      if (words !== null) found.push({ id: l.id, words, x: x + l.t.x, y: y + l.t.y });
+    }
+  };
+  walk(doc.layers, 0, 0);
+  found.sort((a, b) => Number(b.id === first) - Number(a.id === first) || a.y - b.y || a.x - b.x);
+  return found.map(f => f.words).join('\n');
 }

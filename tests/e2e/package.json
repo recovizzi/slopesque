@@ -13,6 +13,7 @@
     "bench:book": "node bench/book-raster.mjs && node bench/book-page.mjs && node bench/book-webgl.mjs && node bench/book-tiptap.mjs"
   },
   "devDependencies": {
+    "@slopesque/book": "workspace:*",
     "@slopesque/draw": "workspace:*",
     "@slopesque/engines": "workspace:*",
     "@slopesque/shared": "workspace:*",

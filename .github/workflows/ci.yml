@@ -1,5 +1,7 @@
 # Every pull request and every push to main: types, lint, tests, the server against real services, a secret scan.
-# No secret is used here, so pull requests from forks run the same checks (repo-and-secrets).
+# No secret is used here, so pull requests from forks run the same checks (repo-and-secrets). The books' EPUBs are
+# validated by EPUBCheck (pinned, on the runner's Java) within `pnpm check`; the e2e job also has Firefox, where the
+# `book` suite opens the downloaded book offline.
 name: CI
 
 on:
@@ -47,6 +49,11 @@ jobs:
         run: pnpm install --frozen-lockfile
       - &build
         run: pnpm build
+      - name: EPUBCheck, the pinned release (its checksum checked), on the runner's Java
+        run: |
+          java -version
+          node apps/web/scripts/epubcheck.mjs install
+      # the web's tests run it on the fixture books' EPUBs (features/book/export/epubcheck.test.ts; CI: never skipped)
       - run: pnpm check
       - name: The server starts and every service answers
         run: |
@@ -68,7 +75,8 @@ jobs:
       - *node
       - *install
       - *build
-      - run: pnpm --filter @slopesque/e2e exec playwright install --with-deps chromium
+      # Firefox: the `book` suite opens the downloaded book there too, offline (T-175)
+      - run: pnpm --filter @slopesque/e2e exec playwright install --with-deps chromium firefox
       - run: pnpm --filter @slopesque/e2e e2e
         # the Propositions suite runs its SQL in the Postgres container: here, the job's service, not the dev one
         env: { E2E_PG_CONTAINER: '${{ job.services.postgres.id }}' }
