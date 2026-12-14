@@ -1,0 +1,29 @@
+/* Ma Petite Histoire, the studio's versions (openspec add-book-app, « Enregistrement et versions »): the menu's latest
+   versions (a name, then when, muted), the window's rows (a small cover as it was — a Thumb, an empty frame while it
+   comes —, three actions). */
+.mph-versions-list {
+  --list-gap: var(--space-2);
+  --list-row-pad: var(--space-2) var(--space-3);
+  --list-row-gap: var(--space-3);
+  --list-row-aside-gap: var(--space-1);
+}
+.mph-version-blank {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.mph-version-actions {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+.mph-version-item {
+  display: inline-flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-1);
+  min-width: 0;
+}
+.mph-version-when {
+  color: var(--muted);
+  font-weight: 600;
+}
