@@ -77,23 +77,23 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
 
 - [ ] 2.1 [shared] `rich-doc-book.ts` (`BookDoc`), `docText` et `syntax.ts` étendus au dialecte ; marque `font` du chat
       (clés fournies) validée par le serveur ; tests — Sonnet · T-158b, T-161b, TS-RIC-*
-- [ ] 2.2 [draw] Document v3 : `pin`, format `fixed`, genre `rich` ; montée v1/v2 → v3 (projets et historiques gardés) sur
+- [x] 2.2 [draw] Document v3 : `pin`, format `fixed`, genre `rich` ; montée v1/v2 → v3 (projets et historiques gardés) sur
       les fixtures de Dessin ; tests — **Opus** · T-158, R-21, TS-DES-*
-- [ ] 2.3 [draw] `ops/rich.ts` (`editRich`, `toRich`, `toPlain`, `resizeRich`, `setRichPicture`), `reframe`, `coverBox`,
+- [x] 2.3 [draw] `ops/rich.ts` (`editRich`, `toRich`, `toPlain`, `resizeRich`, `setRichPicture`), `reframe`, `coverBox`,
       profil `nudge` et `rich` (`null` dans `FULL_PROFILE`), collage figé sans animation, 10 calques ; tests — Sonnet ·
       T-158, F-044, F-083, F-085c
-- [ ] 2.4 [draw] Seize polices (`FONT_KEYS`, chargeur, mesure, SVG ; licences OFL) et polices du livre (`FontRef`) ;
+- [x] 2.4 [draw] Seize polices (`FONT_KEYS`, chargeur, mesure, SVG ; licences OFL) et polices du livre (`FontRef`) ;
       tests des trois hôtes — Sonnet · T-160, T-161, R-25
-- [ ] 2.5 [web] `DrawEditor` : props `marks`, `layerMenu`, `onSelection`, `onClose` facultatif, titre à menu ; poignée
+- [x] 2.5 [web] `DrawEditor` : props `marks`, `layerMenu`, `onSelection`, `onClose` facultatif, titre à menu ; poignée
       `selection()`, `apply(op)` ; `still({ box })` ; `createFabric()` exporté, `kit` gardé — **Opus** · T-158, TS-DES-*
-- [ ] 2.6 [web] `DrawEditor` : greffon `rich` (niveau « Texte » comme une composition, tout l'habillage remplacé) et prop
+- [x] 2.6 [web] `DrawEditor` : greffon `rich` (niveau « Texte » comme une composition, tout l'habillage remplacé) et prop
       `history` (boutons et `Ctrl+Z` contextuels, une séance = un pas) — **Opus** · T-158c, F-071b, F-071e, TS-RIC-*
 - [ ] 2.7 [web] Texte riche : `DocEditorProfile` (`dialect`, `parts` dont `history: false`), `DocBox` (outils dans un
       conteneur de l'hôte, poignée `undo`/`redo`/`can`), `convert.ts` par dialecte, styles du livre (`TextStyleKit`) —
       **Opus** · T-158b, T-158c, F-072, F-072b
 - [ ] 2.8 [web] `BookDocView` et `fitScale` dans l'entrée légère ; menu « Police » de l'application Texte riche et rendu
       dans `DocView` (Propositions inchangé) — Sonnet · T-157, T-161b
-- [ ] 2.9 [web] `lib/keep-picture.ts` (le pipeline d'image du Dessin sorti de l'éditeur) ; `audioContext()` exporté à
+- [x] 2.9 [web] `lib/keep-picture.ts` (le pipeline d'image du Dessin sorti de l'éditeur) ; `audioContext()` exporté à
       côté de `soundOutput()` — Sonnet · T-131, F-178c
 - [ ] 2.10 [e2e] Non-régression : suites `draw` (dont `v1Project`, `small`, `narrow`, exports), `proposals`, `run`
       (`richtext-*`), tests serveur `richtext*` et `proposals*`, preuve visuelle **css** des DOM de `draw`, `proposals`,
