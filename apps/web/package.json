@@ -12,6 +12,7 @@
     "gen:shortcodes": "node scripts/shortcodes.mjs"
   },
   "dependencies": {
+    "@slopesque/book": "workspace:*",
     "@slopesque/draw": "workspace:*",
     "@slopesque/engines": "workspace:*",
     "@slopesque/shared": "workspace:*",
@@ -26,6 +27,7 @@
     "dompurify": "^3.5.1",
     "emoji-picker-element": "1.29.1",
     "fabric": "7.4.0",
+    "fflate": "^0.8.3",
     "gifenc": "1.0.3",
     "paper": "0.17.0",
     "qrcode-generator": "^2.0.4",

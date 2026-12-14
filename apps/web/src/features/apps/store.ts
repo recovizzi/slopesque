@@ -66,7 +66,11 @@ export const useApps = create<AppsStore>((set, get) => {
       if (scope === get().scope) return;
       set({ ...restore(scope ? loadOpenApps(scope) : null, openable), scope, dots: {}, ask: null, launcher: false });
       get().sweep();
-      if (scope) void runHousekeeping(APPS.map(a => a.id));
+      if (scope)
+        void runHousekeeping(
+          APPS.map(a => a.id),
+          { scope, dot: (id, on) => get().dot(id, on) },
+        );
     },
     launch: id => {
       if (!openable(id)) return;

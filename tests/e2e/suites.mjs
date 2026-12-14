@@ -3,7 +3,7 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 
-export const SUITES = ['run', 'polls', 'proposals', 'cards', 'holdem', 'coinche', 'decks', 'draw'];
+export const SUITES = ['run', 'polls', 'proposals', 'cards', 'holdem', 'coinche', 'decks', 'draw', 'book'];
 
 const E2E = import.meta.dirname;
 

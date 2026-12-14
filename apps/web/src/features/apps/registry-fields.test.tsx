@@ -6,10 +6,11 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { AppId } from './catalog';
+import type { HousekeepContext } from './registry';
 
 const sweep = vi.fn(() => Promise.resolve());
 // the housekeeping each app has, set by the tests; Mon ESN (« Bientôt », never opened) has one
-const housekeeping: Partial<Record<AppId, () => Promise<void>>> = {};
+const housekeeping: Partial<Record<AppId, (ctx: HousekeepContext) => Promise<void>>> = {};
 vi.mock('./catalog', async original => {
   const c = await original<typeof import('./catalog')>();
   // the Sondage asks for room under 900 px
@@ -59,14 +60,25 @@ describe('housekeeping', () => {
     };
     housekeeping.decks = done;
     const apps = ['poll', 'web', 'text', 'decks'] as const; // the Sondage has none
-    await runHousekeeping(apps);
-    await runHousekeeping(apps);
+    const all = { scope: 'http://s|me', dot: () => {} };
+    await runHousekeeping(apps, all);
+    await runHousekeeping(apps, all);
     expect(done).toHaveBeenCalledTimes(2);
     expect(warn.mock.calls.map(c => c[0]).sort()).toEqual([
       'The housekeeping of the app text failed',
       'The housekeeping of the app web failed',
     ]);
     warn.mockRestore();
+  });
+
+  test('given the scope and its own app’s dot', async () => {
+    const dot = vi.fn();
+    housekeeping.poll = ctx => {
+      ctx.dot(ctx.scope === 'http://s|me');
+      return Promise.resolve();
+    };
+    await runHousekeeping(['poll', 'web'], { scope: 'http://s|me', dot });
+    expect(dot.mock.calls).toEqual([['poll', true]]);
   });
 });
 

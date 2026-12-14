@@ -1,7 +1,8 @@
 // Check 12 of check-source.mjs: the document editor's boundary (openspec add-proposals-app, design decision 1) and the
 // Texte riche's public entries.
 //  - The editor (features/richtext/editor/) is a component its hosts mount with their profile: it never imports a host
-//    — the Texte riche app (features/richtext/app/), the Propositions app (features/proposals/) —, everything a host
+//    — the Texte riche app (features/richtext/app/), the Propositions app (features/proposals/), Ma Petite Histoire
+//    (features/book/) —, everything a host
 //    decides comes through its props (profile, draft store, action, banner). Lighter than the drawing editor's: it
 //    uses the shared pickers; what it may import outside features/richtext/ is listed here (EDITOR_MAY), nothing else.
 //    It does not read the shell (app/): the room — members, emoji, stickers, the connection, the upload, the toast — is
@@ -15,7 +16,7 @@ import { importsOf } from './draw-boundaries.mjs';
 const RICHTEXT = 'features/richtext';
 const EDITOR = `${RICHTEXT}/editor/`;
 /** The hosts the editor never imports. */
-const HOSTS = [`${RICHTEXT}/app`, 'features/proposals'];
+const HOSTS = [`${RICHTEXT}/app`, 'features/proposals', 'features/book'];
 /** What the editor imports outside features/richtext/ (a folder, or a file without its extension), besides design/ and
  *  lib/: the shared pickers, the apps' open API, the requests of Dessin and Stickers (« Modifier dans Dessin »,
  *  « Ajouter aux stickers »). */

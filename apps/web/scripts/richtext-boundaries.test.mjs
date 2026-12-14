@@ -23,20 +23,24 @@ describe("the document editor's boundary", () => {
       }),
     ).toEqual([]);
   });
-  it('refuses its hosts: the Texte riche app and the Propositions app', () => {
+  it('refuses its hosts: the Texte riche app, the Propositions app and Ma Petite Histoire', () => {
     const p = check({
       'features/richtext/editor/DocEditor.tsx': [
         "import { draftMemory } from '../app/open';",
         "import type { X } from '../../proposals/model';",
         "export { y } from '../../proposals';",
+        "import { BOOK_TEXT_PROFILE } from '../../book/page/profile';",
       ].join('\n'),
       'features/richtext/editor/sub/x.test.tsx': "const m = await import('../../app/RichTextApp');",
     });
-    expect(p).toHaveLength(4);
+    expect(p).toHaveLength(5);
     expect(p[0]).toMatch(/^features\/richtext\/editor\/DocEditor\.tsx:1: .*features\/richtext\/app\/open/);
     expect(p[1]).toMatch(/DocEditor\.tsx:2: .*features\/proposals\/model/);
     expect(p[2]).toMatch(/DocEditor\.tsx:3: .*imports features\/proposals:/);
-    expect(p[3]).toMatch(/x\.test\.tsx:1: .*features\/richtext\/app\/RichTextApp/);
+    expect(p[3]).toMatch(
+      /DocEditor\.tsx:4: .*features\/book\/page\/profile.*never imports a host \(features\/book\/\)/,
+    );
+    expect(p[4]).toMatch(/x\.test\.tsx:1: .*features\/richtext\/app\/RichTextApp/);
   });
   it('refuses the shell: the room comes through its room prop', () => {
     const p = check({

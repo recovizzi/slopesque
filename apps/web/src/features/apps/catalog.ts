@@ -103,6 +103,17 @@ const DEFS = [
     lost: 'Ton brouillon de proposition sera perdu ; les propositions publiées restent au salon.',
     layout: 'fill',
   },
+  {
+    id: 'book',
+    name: 'Ma Petite Histoire',
+    icon: 'book',
+    hue: 258,
+    status: 'soon',
+    memory: 'device',
+    lost: 'Rien n’est perdu : tes livres restent sur cet appareil.',
+    layout: 'fill',
+    foldChatBelow: 1400,
+  },
   { id: 'esn', name: 'Mon ESN', icon: 'building', hue: 178, status: 'soon', memory: 'room', lost: LOST },
   { id: 'lyrics', name: 'Paroles', icon: 'music', hue: 280, status: 'soon', memory: 'room', lost: LOST },
 ] as const satisfies readonly AppInfo[];

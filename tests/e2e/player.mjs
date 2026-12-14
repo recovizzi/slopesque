@@ -36,8 +36,12 @@ const tempDir = prefix => {
 };
 
 /** A browser with the extension (a copy allowed on the test page), as a new player. `tracking`: the Navigateur's
- *  optional permission (webNavigation) already given (the browser's prompt can't be clicked headless). */
-export async function player(scheme = 'light', { presetServer = true, allSites = false, tracking = false } = {}) {
+ *  optional permission (webNavigation) already given (the browser's prompt can't be clicked headless); `downloads`:
+ *  Ma Petite Histoire's (its automatic backups), the same way. */
+export async function player(
+  scheme = 'light',
+  { presetServer = true, allSites = false, tracking = false, downloads = false } = {},
+) {
   const ext = tempDir('slp-ext-');
   fs.cpSync(path.join(ROOT, 'apps/extension/dist/extension'), ext, { recursive: true });
   const mf = JSON.parse(fs.readFileSync(path.join(ext, 'manifest.json'), 'utf8'));
@@ -47,7 +51,7 @@ export async function player(scheme = 'light', { presetServer = true, allSites =
     JSON.stringify({
       ...mf,
       host_permissions: allSites ? ['<all_urls>'] : ['https://example.org/*'],
-      permissions: tracking ? [...mf.permissions, 'webNavigation'] : mf.permissions,
+      permissions: [...mf.permissions, ...(tracking ? ['webNavigation'] : []), ...(downloads ? ['downloads'] : [])],
     }),
   );
   const profile = tempDir('slp-profile-');

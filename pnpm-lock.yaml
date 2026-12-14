@@ -164,6 +164,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@slopesque/book':
+        specifier: workspace:*
+        version: link:../../packages/book
       '@slopesque/draw':
         specifier: workspace:*
         version: link:../../packages/draw
@@ -206,6 +209,9 @@ importers:
       fabric:
         specifier: 7.4.0
         version: 7.4.0
+      fflate:
+        specifier: ^0.8.3
+        version: 0.8.3
       gifenc:
         specifier: 1.0.3
         version: 1.0.3

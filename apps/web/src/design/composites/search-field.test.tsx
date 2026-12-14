@@ -63,3 +63,14 @@ test('`/` is left alone while typing in another field; Ctrl+F always takes the f
   fireEvent.keyDown(document.activeElement!, { key: 'f', ctrlKey: true });
   expect(document.activeElement).toBe(field());
 });
+
+test('several shortcuts: each takes the focus, the first one shown', async () => {
+  render(<Search shortcut={['/', 'Ctrl+F']} />);
+  expect(screen.getByText('/').tagName).toBe('KBD');
+  screen.getByRole('button', { name: 'avant' }).focus();
+  await userEvent.keyboard('/');
+  expect(document.activeElement).toBe(field());
+  await userEvent.click(screen.getByRole('textbox', { name: 'autre' }));
+  fireEvent.keyDown(document.activeElement!, { key: 'F', ctrlKey: true });
+  expect(document.activeElement).toBe(field());
+});

@@ -44,6 +44,7 @@ describe("the features' public surfaces", () => {
         'features/richtext/editor/index.ts': '',
         'features/draw/editor/index.ts': '',
         'features/draw/app/storage/index.ts': '',
+        'features/book/home/Home.tsx': '',
         'features/b/inner/b.css': '',
         'features/a/A.tsx': [
           "import '../b/inner/b.css';",
@@ -52,6 +53,7 @@ describe("the features' public surfaces", () => {
           "import { e } from '../richtext/editor';",
           "import { d } from '../draw/editor';",
           "import { s } from '../draw/app/storage';",
+          "import { h } from '../book/home/Home';",
         ].join('\n'),
       }),
     ).toEqual([]);

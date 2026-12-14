@@ -1,0 +1,80 @@
+// Check 20 of check-source.mjs: Ma Petite Histoire's boundaries (openspec add-book-app, design « Frontières »), on the
+// model of draw-boundaries.mjs. The app (features/book/) is one feature; what is heavy or fragile stays in one folder:
+//  1. three.js is never imported by the web app: only @slopesque/book-reader holds it;
+//  2. @slopesque/book-reader only from features/book/preview/ (the 3D preview, a dynamic import), features/book/export/
+//     (the standalone reader as text) and features/book/lab/ (?book-lab);
+//  3. the DOM rasterising library only from features/book/raster/;
+//  4. features/book/page/ (the editors' host) imports none of preview/, export/, publish/, storage/;
+//  5. storage/, export/, publish/ are imported through their entry (`index.ts`) only, from outside them — but the
+//     housekeeping (features/book/housekeep.ts, a chunk of its own the apps' registry loads), which reads the index's
+//     database alone (storage/index-db.ts);
+//  6. fflate only in features/book/storage/ (the `.mph`) and features/book/export/ (zips, EPUB);
+//  7. the audio encoder (its worker, its .wasm) only in features/book/sound/;
+//  8. outside features/book/, only its top-level files are imported (BookApp.tsx, the registry's entry; the
+//     housekeeping) — and its lab, by the development entry (main.tsx). Stylesheets (app/styles.ts) are left out.
+// The tests may reach inside (rules 2, 4, 5, 8: they mock what the app loads); never for the libraries (1, 3, 6, 7).
+import { importsOf } from './draw-boundaries.mjs';
+
+const BOOK = 'features/book';
+const READER = '@slopesque/book-reader';
+const READER_MAY = ['preview', 'export', 'lab'].map(d => `${BOOK}/${d}`);
+/** The libraries that turn DOM into a picture (the rich layers' raster). */
+const RASTER_LIBS = ['html-to-image', 'modern-screenshot', 'dom-to-image', 'dom-to-image-more', 'html2canvas'];
+/** The audio encoders (MP3), their worker and their wasm. */
+const ENCODER_LIBS = ['wasm-media-encoders', 'lamejs', '@breezystack/lamejs'];
+const ENTRIES = ['storage', 'export', 'publish'].map(d => `${BOOK}/${d}`);
+/** What the housekeeping may read of storage/ (no model, no store: its chunk stays small). */
+const HOUSEKEEP = { file: `${BOOK}/housekeep.ts`, may: `${BOOK}/storage/index-db` };
+const PAGE = `${BOOK}/page`;
+const PAGE_NEVER = ['preview', 'export', 'publish', 'storage'].map(d => `${BOOK}/${d}`);
+const DEV_ENTRY = { file: 'main.tsx', may: `${BOOK}/lab` };
+
+const within = (target, root) => target === root || target.startsWith(`${root}/`);
+const isTest = f => /\.test\.tsx?$/.test(f);
+/** A bare import's package: `three/addons/x` → three, `@slopesque/book-reader/iife` → @slopesque/book-reader. */
+const packageOf = spec =>
+  spec
+    .split('/')
+    .slice(0, spec.startsWith('@') ? 2 : 1)
+    .join('/');
+const isEncoder = spec =>
+  ENCODER_LIBS.includes(packageOf(spec)) || /\.wasm(\?|$)/.test(spec) || /encode\.worker/.test(spec);
+
+/** The problems of `files` (paths relative to src/), `read(file)` giving a file's text. */
+export function bookBoundaryProblems(files, read) {
+  const out = [];
+  for (const f of files) {
+    if (!/\.tsx?$/.test(f)) continue;
+    const test = isTest(f),
+      inBook = within(f, BOOK);
+    for (const { spec, line, target } of importsOf(f, read(f))) {
+      const where = `${f}:${line}`;
+      const pkg = target ? null : packageOf(spec);
+      if (pkg === 'three') out.push(`${where}: imports ${spec}: three.js is @slopesque/book-reader's alone`);
+      if (pkg === READER && !test && !READER_MAY.some(d => within(f, d)))
+        out.push(`${where}: imports ${spec}: only ${READER_MAY.join('/, ')}/ may (the engine loads on demand)`);
+      if (pkg && RASTER_LIBS.includes(pkg) && !within(f, `${BOOK}/raster`))
+        out.push(`${where}: imports ${spec}: the DOM's raster is ${BOOK}/raster/'s alone`);
+      if (pkg === 'fflate' && inBook && !ENTRIES.slice(0, 2).some(d => within(f, d)))
+        out.push(`${where}: imports fflate: only ${BOOK}/storage/ and ${BOOK}/export/ may`);
+      if (isEncoder(spec) && (inBook || pkg) && !within(f, `${BOOK}/sound`))
+        out.push(`${where}: imports ${spec}: the audio encoder is ${BOOK}/sound/'s alone`);
+      if (!target || target.endsWith('.css') || test) continue;
+      if (within(f, PAGE)) {
+        const never = PAGE_NEVER.find(d => within(target, d));
+        if (never) out.push(`${where}: imports ${target}: the editors' host (${PAGE}/) never imports ${never}/`);
+      }
+      const entry = ENTRIES.find(e => within(target, e) && !within(f, e));
+      const light = f === HOUSEKEEP.file && target === HOUSEKEEP.may;
+      if (entry && target !== entry && target !== `${entry}/index` && !light)
+        out.push(`${where}: imports ${target}: from outside ${entry}/, import its entry (${entry}) only`);
+      if (!inBook && within(target, BOOK)) {
+        const top = target.slice(BOOK.length + 1);
+        const dev = f === DEV_ENTRY.file && within(target, DEV_ENTRY.may);
+        if (top.includes('/') && !dev)
+          out.push(`${where}: imports ${target}: outside ${BOOK}/, only its top-level files (${BOOK}/<file>)`);
+      }
+    }
+  }
+  return out;
+}

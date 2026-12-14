@@ -38,13 +38,13 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
 - [x] 1.4 [book] Formats et géométrie : trois formats, profils de marges, couverture (débord, rabats, charnière),
       largeur de tranche ; `publish-name.ts` (pliage, forme, 4–60, `RESERVED_BOOK_NAMES`) avec sa table de cas — Sonnet ·
       F-041, F-042b, F-068, T-195b, TS-PUB-*
-- [ ] 1.5 [web] `BookStore` : interface, `OpfsBooks` (arborescence T-134, `createWritable`, `book.json` en dernier,
+- [x] 1.5 [web] `BookStore` : interface, `OpfsBooks` (arborescence T-134, `createWritable`, `book.json` en dernier,
       blobs par SHA-256), `IdbBooks`, `MemoryBooks` ; même jeu de tests (`fake-indexeddb`, OPFS simulé) — **Opus** ·
       T-134, T-135, T-138, TS-STO-*
-- [ ] 1.6 [web] Index IndexedDB `slp-book:<portée>` (reconstruction depuis les `book.json`), verrou par livre
+- [x] 1.6 [web] Index IndexedDB `slp-book:<portée>` (reconstruction depuis les `book.json`), verrou par livre
       (`navigator.locks`, lecture seule « Ce livre est ouvert ailleurs »), nettoyage des orphelins, poids — **Opus** ·
       T-132, T-137, F-019, TS-STO-*
-- [ ] 1.7 [web] `.mph` : export (zip `fflate`, sans versions), import validé (nouvel id, publication remise à zéro),
+- [x] 1.7 [web] `.mph` : export (zip `fflate`, sans versions), import validé (nouvel id, publication remise à zéro),
       aller-retour identique — Sonnet · F-144b, TS-STO-*
 - [ ] 1.8 [extension] Manifeste : `unlimitedStorage`, `downloads` facultative ; `persist()` sous Firefox dans
       `background.js` ; essais OPFS rejoués sur Firefox ≥ 148 — Sonnet · T-136, R-23
@@ -56,20 +56,20 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
       recherche (Effacer, Échap, raccourci ; recherche sans casse ni accents dans `lib/`) — `?kit`, tests — Sonnet ·
       F-009b
 - [x] 1.12 [web] `design/` : icônes du livre (`icons-book.tsx`) et `QrCode` — `?kit`, tests — Sonnet · F-059, F-145i
-- [ ] 1.13 [web] Catalogue et registre : `book`, « Bientôt », mémoire `device`, `layout: 'fill'`, `foldChatBelow: 1400`,
+- [x] 1.13 [web] Catalogue et registre : `book`, « Bientôt », mémoire `device`, `layout: 'fill'`, `foldChatBelow: 1400`,
       `lost`, entretien (point rouge) ; `BookApp.tsx` au premier niveau ; teinte 258 — Sonnet · F-005…F-005c,
       TS-APP-*
-- [ ] 1.14 [web] Réglages par portée (`slp-book-settings:<portée>`) et fenêtre Paramètres (Auteur, Stockage, Général) —
+- [x] 1.14 [web] Réglages par portée (`slp-book-settings:<portée>`) et fenêtre Paramètres (Auteur, Stockage, Général) —
       Sonnet · F-020…F-024, TS-ACC-*
-- [ ] 1.15 [web] Accueil : cartes, recherche, filtres, tri, état vide, menu d'une carte, dépôt d'un `.mph`, pied du
+- [x] 1.15 [web] Accueil : cartes, recherche, filtres, tri, état vide, menu d'une carte, dépôt d'un `.mph`, pied du
       poids, renommer, dupliquer, supprimer définitivement — Sonnet · F-010…F-019, TS-ACC-*
-- [ ] 1.16 [web] Nouveau livre (formats, titre, auteur, pages paires, marges, langue, note au-delà de 48 pages, slug) —
+- [x] 1.16 [web] Nouveau livre (formats, titre, auteur, pages paires, marges, langue, note au-delà de 48 pages, slug) —
       Sonnet · F-040…F-045, TS-NEW-*
-- [ ] 1.17 [web] Sauvegarde `.mph` à la main et automatique (`chrome.downloads`, permission au premier usage), rappel
+- [x] 1.17 [web] Sauvegarde `.mph` à la main et automatique (`chrome.downloads`, permission au premier usage), rappel
       après 30 jours ; repli mémoire dit clairement — Sonnet · F-127, T-135, TS-STO-*
-- [ ] 1.18 [web] `scripts/book-boundaries.mjs` et son test ; `richtext-boundaries` (`HOSTS`) et `feature-imports`
+- [x] 1.18 [web] `scripts/book-boundaries.mjs` et son test ; `richtext-boundaries` (`HOSTS`) et `feature-imports`
       (`GOVERNED`) étendus — Sonnet · §6.2, TS-FRT-*
-- [ ] 1.19 [e2e] Suite `book` créée (`tests/e2e/book.mjs`, `book/`, dans `suites.mjs`) : ouvrir en développement, créer,
+- [x] 1.19 [e2e] Suite `book` créée (`tests/e2e/book.mjs`, `book/`, dans `suites.mjs`) : ouvrir en développement, créer,
       chercher, Paramètres, `.mph` aller-retour, 360 px et panneau bas ; **porte M1** — Sonnet · TS-APP-*, TS-ACC-*,
       TS-NEW-*, TS-STO-*
 

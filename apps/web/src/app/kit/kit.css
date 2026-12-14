@@ -249,6 +249,6 @@ body.kit #app {
 .kit-frame.low {
   height: 420px;
 }
-.kit-frame .note {
+.kit-frame-body {
   margin: var(--space-6);
 }

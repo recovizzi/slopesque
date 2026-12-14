@@ -6,7 +6,7 @@ import { newUlid, type Ulid } from './ids.js';
 import { slugFromTitle } from './slug.js';
 import { BOOK_VERSION, type Book } from './schema/book.js';
 import type { Language } from './schema/common.js';
-import type { BookShape, MarginProfile } from './schema/format.js';
+import type { BookFormat, BookShape, MarginProfile } from './schema/format.js';
 import { PAGE_VERSION, type Page, type PageRef, type PageRole } from './schema/page.js';
 import { DEFAULT_PRESENTATION } from './schema/presentation.js';
 import { EMPTY_SOUND_PLAN } from './schema/sound.js';
@@ -38,6 +38,22 @@ export interface BookWithPages {
 const pageName = (role: PageRole, n: number): string =>
   role === 'cover-front' ? 'Couverture' : role === 'cover-back' ? 'Quatrième de couverture' : `Page ${n}`;
 
+/** A blank page of this format (white), for this place of the book; `now`: ISO 8601. */
+export function blankPage(format: BookFormat, ref: Pick<PageRef, 'id' | 'name' | 'role'>, now: string): Page {
+  return {
+    schemaVersion: PAGE_VERSION,
+    id: ref.id,
+    name: ref.name,
+    role: ref.role,
+    draw: blankDrawing(pageSurfacePx(format, COVER_GEOMETRY, ref.role), '#ffffffff'),
+    mainText: null,
+    important: [],
+    history: null,
+    updatedAt: now,
+    contentHash: EMPTY_HASH,
+  };
+}
+
 /** A blank book: the front cover, `interiorPages` blank pages, the back cover. */
 export function createBook(o: NewBook): BookWithPages {
   const now = (o.now ?? new Date()).toISOString();
@@ -49,18 +65,7 @@ export function createBook(o: NewBook): BookWithPages {
     ...Array.from<PageRole>({ length: interior }).fill('interior'),
     'cover-back',
   ];
-  const pages: Page[] = roles.map((role, i) => ({
-    schemaVersion: PAGE_VERSION,
-    id: newId(),
-    name: pageName(role, i),
-    role,
-    draw: blankDrawing(pageSurfacePx(format, COVER_GEOMETRY, role), '#ffffffff'),
-    mainText: null,
-    important: [],
-    history: null,
-    updatedAt: now,
-    contentHash: EMPTY_HASH,
-  }));
+  const pages: Page[] = roles.map((role, i) => blankPage(format, { id: newId(), name: pageName(role, i), role }, now));
   const refs: PageRef[] = pages.map(p => ({
     id: p.id,
     name: p.name,
