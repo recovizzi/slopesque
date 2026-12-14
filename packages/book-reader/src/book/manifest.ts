@@ -4,6 +4,7 @@
 // themselves. Order of `textures.pages`: the front cover's surface, the interior pages 1…2n, the back cover's.
 // `endpapers`: none (plain paper), one (both), or the front one then the back one.
 import type { BookManifest, TextureRef } from '@slopesque/book';
+import type { ManifestSound } from '@slopesque/book/sound';
 import type { Level, TextureKey } from '../textures/lod.js';
 import { lowSize, type BookSource, type EngineBook, type Picture } from './source.js';
 
@@ -70,6 +71,24 @@ async function fetchBlob(url: string): Promise<Blob> {
   return r.blob();
 }
 
+/** A sound's bytes: in the file itself (`data:`) or next to the manifest. */
+export async function soundBytes(src: string, base: string | null): Promise<ArrayBuffer> {
+  if (textureMode(src) === 'inline') return dataUriBlob(src).arrayBuffer();
+  const r = await fetch(base ? new URL(src, base).href : src);
+  if (!r.ok) throw new ManifestError(`Son introuvable : ${src}`);
+  return r.arrayBuffer();
+}
+
+/** The manifest's sounds as far as the reader uses them; a part it can't read leaves the book silent. */
+function soundOf(v: unknown): ManifestSound | null {
+  if (!isObject(v) || !Array.isArray(v.sounds) || !Array.isArray(v.cues)) return null;
+  const numbers = ['crossfadeMs', 'duckRatio', 'effectQueueMax', 'defaultVolume'] as const;
+  if (numbers.some(k => typeof v[k] !== 'number') || typeof v.pageTurnSound !== 'boolean') return null;
+  const sounds = v.sounds.every(s => isObject(s) && typeof s.id === 'string' && typeof s.src === 'string');
+  const cues = v.cues.every(c => isObject(c) && typeof c.pageIndex === 'number');
+  return sounds && cues ? (v as ManifestSound) : null;
+}
+
 /** Older manifests brought up to the current version (none yet: the range starts at 1). */
 function upgrade(raw: Record<string, unknown>): Record<string, unknown> {
   return raw;
@@ -113,5 +132,6 @@ export function readManifest(raw: unknown, base: string | null, load?: (url: str
     presentation: m.presentation,
     preset: m.preset,
     source: manifestSource(m, base, load),
+    sound: soundOf(m.sound),
   };
 }

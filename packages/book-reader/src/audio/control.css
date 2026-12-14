@@ -1,0 +1,68 @@
+/* The reader's sound control (audio/control.ts): the speaker among the controls, blinking softly until the sound has
+   started; its vertical gauge unrolled above it. Its colours are the reader's (--mph-*), with fallbacks for a host
+   that mounts it elsewhere. */
+.mph-sound {
+  position: relative;
+  display: inline-flex;
+}
+.mph-sound-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.mph-sound[data-state='waiting'] .mph-sound-icon {
+  animation: mph-sound-blink 1.6s ease-in-out infinite;
+}
+.mph-sound[data-state='on'] .mph-sound-icon {
+  background: var(--mph-sound-on, rgba(124, 108, 255, 0.85));
+}
+.mph-sound[data-state='muted'] .mph-sound-icon {
+  color: var(--mph-sound-muted, #ff8a80);
+}
+@keyframes mph-sound-blink {
+  50% {
+    background: rgba(255, 255, 255, 0.28);
+  }
+}
+.mph-gauge {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 6px;
+  border-radius: 999px;
+  background: var(--mph-glass, rgba(20, 22, 30, 0.7));
+  backdrop-filter: blur(10px);
+}
+.mph-gauge[hidden] {
+  display: none;
+}
+.mph-gauge::after {
+  /* the bridge the pointer crosses between the speaker and the gauge */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 8px;
+}
+.mph-gauge-input {
+  display: block;
+  width: 24px;
+  height: 110px;
+  margin: 0;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  accent-color: var(--mph-ink, #f6f2ea);
+  cursor: pointer;
+}
+.mph-gauge-input:focus-visible {
+  outline: 2px solid var(--mph-focus, #ffd27a);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mph-sound[data-state='waiting'] .mph-sound-icon {
+    animation: none;
+    background: rgba(255, 255, 255, 0.2);
+  }
+}
