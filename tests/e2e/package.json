@@ -9,15 +9,19 @@
     "e2e": "node all.mjs",
     "kit": "node kit.mjs",
     "visual": "node visual/visual.mjs",
-    "bench": "node bench/motion.mjs"
+    "bench": "node bench/motion.mjs",
+    "bench:book": "node bench/book-raster.mjs && node bench/book-page.mjs && node bench/book-webgl.mjs && node bench/book-tiptap.mjs"
   },
   "devDependencies": {
     "@slopesque/draw": "workspace:*",
     "@slopesque/engines": "workspace:*",
     "@slopesque/shared": "workspace:*",
+    "@zumer/snapdom": "3.10.1",
+    "modern-screenshot": "4.7.0",
     "pixelmatch": "^8.0.0",
     "playwright": "1.49.1",
     "pngjs": "^7.0.0",
-    "socket.io-client": "^4.8.4"
+    "socket.io-client": "^4.8.4",
+    "three": "0.170.0"
   }
 }
