@@ -21,7 +21,7 @@ import {
 } from 'fabric';
 import { estimateText, type Id, type Pt, type TextLayer } from '@slopesque/draw';
 import type { EngineEvents, EngineMode, EnginePointer, EngineTheme, Written } from '../engine/types';
-import { FONT_FAMILIES } from '../fonts/families';
+import { fontStack } from '../fonts/families';
 import { fontReady, loadFonts } from '../fonts/load';
 import type { Built } from './build';
 import { place } from './place';
@@ -30,7 +30,7 @@ import type { LayerScene } from './scene';
 const looks = (l: TextLayer) => ({
   left: 0,
   top: 0,
-  fontFamily: FONT_FAMILIES[l.font],
+  fontFamily: fontStack(l.font),
   fontSize: l.size,
   fontWeight: l.weight,
   fontStyle: l.italic ? ('italic' as const) : ('normal' as const),
@@ -51,7 +51,7 @@ export function buildText(l: TextLayer, styles?: TextStyle): Built {
     obj: new Rect({ left: 0, top: 0, width: w, height: h, fill: null, stroke: null, strokeWidth: 0 }),
     centre: { x: 0, y: 0 },
     // Fabric's measures of the family, if any were taken with the fallback, are wrong now
-    pending: loadFonts([l.font]).then(() => cache.clearFontCache(FONT_FAMILIES[l.font])),
+    pending: loadFonts([l.font]).then(() => cache.clearFontCache(fontStack(l.font))),
   };
 }
 
