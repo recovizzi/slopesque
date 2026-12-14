@@ -61,7 +61,7 @@ describe('a page’s background', () => {
     expect(layer.pin).toBe('bottom');
     expect(layer.id).not.toBe(source.draw.layers[0].id);
     expect(copied.draw.assets['c'.repeat(64)]).toEqual(source.draw.assets['c'.repeat(64)]);
-    const bare = { ...two, draw: { ...two.draw, layers: [] } };
+    const bare = { ...one, draw: { ...one.draw, layers: [] } };
     expect(backgroundOf(copyBackground(bare, copied)).layer).toBeNull();
   });
 });
