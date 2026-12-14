@@ -60,10 +60,13 @@ await playUntil(
   async () => {
     // my turns: my strongest card if it can be played, else I pass
     if (!(await until(async () => (await frame.locator('.cards-game.my-turn').count()) === 1, 8000))) return false;
+    const play = frame.locator('[data-action="cards-play"]:not([disabled])'),
+      pass = frame.locator('[data-action="cards-pass"]:not([disabled])');
     await frame.locator('.cg-hand .in-hand').last().click();
-    if (await frame.locator('[data-action="cards-play"]:not([disabled])').count())
-      await frame.locator('[data-action="cards-play"]').click();
-    else await frame.locator('[data-action="cards-pass"]').click();
+    // the choice reaches the buttons a render later; leading the pile, « Passer » stays disabled
+    await until(async () => (await play.count()) + (await pass.count()) > 0, 3000);
+    if (await play.count()) await play.click();
+    else if (await pass.count()) await pass.click();
   },
   6,
 );
