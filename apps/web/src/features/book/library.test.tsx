@@ -35,6 +35,8 @@ beforeEach(() => {
   useStore.setState({ toasts: [] });
 });
 
+/** The studio's first opening loads its chunk (the editors). */
+const OPENING = 8000;
 const show = () => render(<Library scope={scope} store={store} />);
 const toasts = () => useStore.getState().toasts.map(t => t.message);
 
@@ -48,7 +50,7 @@ async function makeBook(title: string) {
   const dialog = screen.getByRole('dialog', { name: 'Nouveau livre' });
   await userEvent.type(within(dialog).getByRole('textbox', { name: 'Titre' }), title);
   await userEvent.click(within(dialog).getByRole('button', { name: 'Créer' }));
-  await screen.findByRole('button', { name: 'Retour' });
+  await screen.findByRole('button', { name: 'Retour' }, { timeout: OPENING });
   await userEvent.click(screen.getByRole('button', { name: 'Retour' }));
   await screen.findByText(title, { selector: '.mph-book-title' });
 }
@@ -67,7 +69,9 @@ describe('Ma Petite Histoire', () => {
     await userEvent.type(within(dialog).getByRole('textbox', { name: /^Titre/ }), 'Pipo, le p’tit nuage !');
     await userEvent.click(within(dialog).getByRole('button', { name: /^Portrait/ }));
     await userEvent.click(within(dialog).getByRole('button', { name: 'Créer' }));
-    expect(await screen.findByText('Pipo, le p’tit nuage !', { selector: '.mph-studio-title' })).toBeTruthy();
+    expect(
+      await screen.findByText('Pipo, le p’tit nuage !', { selector: '.mph-studio-title' }, { timeout: OPENING }),
+    ).toBeTruthy();
     expect((await screen.findByTitle('Toutes les pages')).textContent).toBe('Page 1 / 12');
     const [meta] = await store.list();
     expect(meta).toMatchObject({ shape: 'portrait', pageCount: 14, author: 'gente personne' });

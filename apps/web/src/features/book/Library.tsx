@@ -3,9 +3,9 @@
 // project downloaded (its backup dated), every book saved at once, the automatic backup when a changed book is
 // closed. The store's failures are said in a Toast.
 import { copyTitle, reshapeTo, type BookShape, type BookWithPages } from '@slopesque/book';
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { useStore } from '../../app/store';
-import { useNow } from '../../design';
+import { LoadingState, useNow } from '../../design';
 import { useAppSlot } from '../apps/api';
 import { askAutoBackup, autoBackup, saveAll, saveProject } from './backup';
 import type { CardAction } from './home/BookCard';
@@ -19,7 +19,9 @@ import { useBookList } from './home/useBookList';
 import { OPEN_BOOK, useLater } from './memory';
 import { saveSettings, useBookSettings } from './settings';
 import { asStorageError, MPH_ERRORS, type BookStore } from './storage';
-import { Studio } from './studio/Studio';
+
+/** The studio, loaded when a book opens (the drawing and writing editors come with it). */
+const Studio = lazy(() => import('./studio/Studio').then(m => ({ default: m.Studio })));
 
 type Dialog = { kind: 'new' | 'settings' } | { kind: 'rename' | 'delete' | 'reshape'; id: string } | null;
 
@@ -107,7 +109,9 @@ export function Library({ scope, store }: { scope: string; store: BookStore }) {
   return (
     <>
       {open ? (
-        <Studio key={open} store={store} id={open} onBack={() => close(open)} />
+        <Suspense fallback={<LoadingState className="mph-studio-wait">Ouverture…</LoadingState>}>
+          <Studio key={open} store={store} id={open} onBack={() => close(open)} />
+        </Suspense>
       ) : (
         <Home
           books={list.books}
