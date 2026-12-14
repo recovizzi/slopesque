@@ -1,13 +1,15 @@
 // The editor's state (openspec: add-richtext-app, design decisions 2 and 5; add-proposals-app, decision 1;
 // add-book-app): Tiptap on the host's draft (its DraftStore) — read once when it opens, kept a moment after each
 // change, at once on flush(), clear() and when the editor goes —, the title beside it, the draft as its dialect keeps
-// it (codec.ts: the chat's as the server will take it, for the counter, the preview and the sending; a book's page). A picture pasted or dropped is uploaded with the profile's usage (media.ts); a
-// table pasted is cut to the limits (table-paste.ts); the suggestions are React's (useSuggest).
+// it (codec.ts: the chat's as the server will take it, for the counter, the preview and the sending; a book's page),
+// the bundled fonts it is written in loaded. A picture pasted or dropped is uploaded with the profile's usage
+// (media.ts); a table pasted is cut to the limits (table-paste.ts); the suggestions are React's (useSuggest).
 import { Fragment, Slice } from '@tiptap/pm/model';
 import { useEditor } from '@tiptap/react';
 import { RICH_DOC_LIMITS } from '@slopesque/shared';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { uploadingIn, type PmNode } from '../convert';
+import { useFonts } from '../fonts';
 import { CODECS, type DialectDraft } from './codec';
 import { editorExtensions } from './extensions';
 import { addImages } from './media';
@@ -36,6 +38,7 @@ export function useDocEditor<K extends DocDialect>(
   const [start] = useState(() => kept.get());
   const [title, setTitleState] = useState(() => codec.title(start));
   const [state, setState] = useState<{ draft: D; uploading: boolean }>({ draft: start, uploading: false });
+  useFonts(codec.fonts(state.draft));
   const timer = useRef(0),
     pending = useRef<D | null>(null);
 

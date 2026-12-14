@@ -3,8 +3,8 @@
    the same when it is written (DocBox) and when its picture is made (BookDocView). Its sizes and spaces are in its own
    text's measure (em), from the book's look set on the box: --book-pt (a point in the box's px), --book-size (the
    text's size, points), --book-font, --book-color, --book-leading, the headings' factors --book-h1 and --book-h2, and
-   the fitting's --book-scale on the document; its colours are the book's, never the theme's. A picture's bar keeps
-   its size under the page's zoom (--rt-box-zoom). */
+   the fitting's --book-scale on the document; its colours are the book's, never the theme's. A picture's bar, out of
+   the text's flow and of the box's clipping, keeps its size under the page's zoom (--rt-box-zoom). */
 .rt-box {
   --rt-box-zoom: 1;
   position: relative;
@@ -84,7 +84,7 @@
   min-height: 0;
 }
 .rt-box .rt-media-bar {
-  position: absolute;
+  position: fixed; /* at its place under the picture, out of the box's clipping (the page's zoom is its frame) */
   z-index: var(--z-raised);
   scale: calc(1 / var(--rt-box-zoom));
   transform-origin: top left;

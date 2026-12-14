@@ -13,6 +13,7 @@ import { createPortal } from 'react-dom';
 import { cls } from '../../../design';
 import { SuggestionList } from '../../pickers/Suggestions';
 import { fitScale } from '../fit';
+import { useFonts } from '../fonts';
 import { FOLD_BELOW, useShort } from '../useShort';
 import { boxStyle, type BookLook, type BoxAlign, type BoxGeometry } from '../view/book-look';
 import type { DialectDraft } from './codec';
@@ -84,6 +85,7 @@ function DocBoxBody<K extends DocDialect>(p: DocBoxProps<K>) {
   const d = useDocEditor(p.draft, p.profile, suggest.bridge, () => setLinking(true));
   const [short, side] = useShort(FOLD_BELOW);
   const { editor } = d;
+  useFonts(p.look.font.kind === 'builtin' ? [p.look.font.key] : []);
 
   useImperativeHandle(p.handle, () => ({
     undo: () => void editor.commands.undo(),

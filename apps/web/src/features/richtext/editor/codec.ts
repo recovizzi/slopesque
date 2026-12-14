@@ -1,5 +1,6 @@
 // How the editor reads and writes its host's draft, by the document's dialect (profile.ts): the chat's (a title above
 // the text: convert.ts) or a book's page (no title: convert-book.ts). useDocEditor takes the one its profile names.
+import { bookDocFonts, docFonts, type FontKey } from '@slopesque/shared';
 import { fromEditor, toEditor, type PmNode } from '../convert';
 import { bookFromEditor, bookToEditor } from '../convert-book';
 import type { BookDraft, Draft } from '../model';
@@ -19,6 +20,8 @@ export interface DocCodec<D> {
   title(draft: D): string;
   /** The draft as it leaves: its title trimmed. */
   final(draft: D): D;
+  /** The bundled fonts its text is written in (loaded while it is shown). */
+  fonts(draft: D): FontKey[];
 }
 
 export const CODECS: { [K in DocDialect]: DocCodec<DialectDraft[K]> } = {
@@ -31,11 +34,13 @@ export const CODECS: { [K in DocDialect]: DocCodec<DialectDraft[K]> } = {
     to: toEditor,
     title: d => d.doc.title,
     final: d => ({ ...d, doc: { ...d.doc, title: d.doc.title.trim() } }),
+    fonts: d => docFonts(d.doc),
   },
   book: {
     from: json => bookFromEditor(json),
     to: d => bookToEditor(d),
     title: () => '',
     final: d => d,
+    fonts: d => bookDocFonts(d.doc).flatMap(f => (f.kind === 'builtin' ? [f.key] : [])),
   },
 };

@@ -12,9 +12,10 @@ import { createRef } from 'react';
 import { emptyBookDoc, type BookDoc } from '@slopesque/shared';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
+const loaded = vi.hoisted(() => new Set<string>());
 vi.mock('../fonts', async orig => ({
   ...(await orig<typeof import('../fonts')>()),
-  useFonts: () => {},
+  useFonts: (keys: readonly string[]) => keys.forEach(k => loaded.add(k)),
   loadBundledFonts: () => Promise.resolve(),
 }));
 
@@ -182,6 +183,24 @@ describe('DocBox', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  test("the fonts it shows loaded: the look's and the text's bundled ones", () => {
+    loaded.clear();
+    const doc = page('Il était');
+    doc.content.push({
+      type: 'paragraph',
+      attrs: { align: null, leading: null },
+      content: [
+        {
+          type: 'text',
+          text: 'Manuscrit',
+          marks: [{ type: 'textStyle', attrs: { color: null, font: { kind: 'builtin', key: 'caveat' }, size: null } }],
+        },
+      ],
+    });
+    mount(doc);
+    expect([...loaded].sort()).toEqual(['caveat', 'lora']);
   });
 
   test('its fitting: the scale said once, set on the document', () => {
