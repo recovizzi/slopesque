@@ -1,9 +1,10 @@
-// Reading a document of an older version (openspec add-draw-motion, design.md § 2): a v1 document becomes a v2 one —
-// `v: 2`, and `motion: null` on each layer and each stamp's element that has none —, nothing else changes. Pure,
-// idempotent (a v2 document, or anything else, is given back as it is) and with structural sharing, memoised by
-// object: a v1 layer read twice gives the same v2 layer, a layer that already has its `motion` is kept as it is (an
-// undo step kept in v1 applied to a v2 document brings v1 layers among v2 ones: kept-history.ts). It reads JSON, never
-// throws, and checks nothing: `parseDocument` validates what it gives.
+// Reading a document of an older version (openspec add-draw-motion, design.md § 2; add-book-app, design.md § 3): a v1
+// or v2 document becomes a v3 one — `v: 3`, `motion: null` (v1) and `pin: null` (v1, v2) on each layer that has
+// none, in the whole tree (a composition's layers) and on each stamp's element —, nothing else changes. Pure,
+// idempotent (a v3 document, or anything else, is given back as it is) and with structural sharing, memoised by
+// object: an old layer read twice gives the same new layer, a layer that already has its fields is kept as it is (an
+// undo step kept in an older version applied to a newer document brings old layers among new ones: kept-history.ts,
+// `upgradeLayers`). It reads JSON, never throws, and checks nothing: `parseDocument` validates what it gives.
 import { DOCUMENT_VERSION } from './schema/parts.js';
 
 type Obj = Record<string, unknown>;
@@ -21,11 +22,20 @@ function memo(x: Obj, f: (x: Obj) => unknown): unknown {
   return out;
 }
 
-const upgradeLayer = (x: unknown): unknown =>
-  isObj(x) && !Object.hasOwn(x, 'motion') ? memo(x, l => ({ ...l, motion: null })) : x;
+/** The fields a layer of an older version lacks, with their neutral value. */
+const ADDED = { motion: null, pin: null } as const;
+
+/** A layer with the fields it lacks, a composition's layers too (the same layer when it lacks none). */
+function upgradeLayer(x: unknown): unknown {
+  if (!isObj(x)) return x;
+  const layers = x.kind === 'comp' ? upgradeList(x.layers) : x.layers;
+  const lacks = Object.keys(ADDED).some(k => !Object.hasOwn(x, k));
+  if (!lacks && layers === x.layers) return x;
+  return memo(x, l => ({ ...ADDED, ...l, ...(layers === l.layers ? {} : { layers }) }));
+}
 
 /** A list of layers, the same list when none changes. */
-function upgradeLayers(list: unknown): unknown {
+function upgradeList(list: unknown): unknown {
   if (!Array.isArray(list)) return list;
   const out = list.map(upgradeLayer);
   return out.some((l, i) => l !== list[i]) ? out : list;
@@ -43,13 +53,19 @@ function upgradeStamps(stamps: unknown): unknown {
   return changed ? out : stamps;
 }
 
-/** A stored document in the current version (see the head comment); what is not a v1 document is given back. */
+/** A document's layers and stamps' elements with the fields they lack (the same object when none lacks one). */
+function withFields(d: Obj): Obj {
+  const layers = upgradeList(d.layers);
+  const stamps = upgradeStamps(d.stamps);
+  return layers === d.layers && stamps === d.stamps ? d : { ...d, layers, stamps };
+}
+
+/** The document's layers and stamps' elements with the fields they lack, whatever its `v` says (the same object when
+ *  none lacks one): what an older undo step brings back into a newer document (kept-history.ts). */
+export const upgradeLayers = (json: unknown): unknown => (isObj(json) ? withFields(json) : json);
+
+/** A stored document in the current version (see the head comment); what is not a v1 or v2 document is given back. */
 export function upgradeDocument(json: unknown): unknown {
-  if (!isObj(json) || json.v !== 1) return json;
-  return memo(json, d => ({
-    ...d,
-    v: DOCUMENT_VERSION,
-    layers: upgradeLayers(d.layers),
-    stamps: upgradeStamps(d.stamps),
-  }));
+  if (!isObj(json) || (json.v !== 1 && json.v !== 2)) return json;
+  return memo(json, d => ({ ...withFields(d), v: DOCUMENT_VERSION }));
 }

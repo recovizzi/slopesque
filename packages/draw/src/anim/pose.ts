@@ -41,6 +41,8 @@ export function poseOf(l: Layer, mode: TextMode = 'auto'): Pose {
       return { kind: 'ink', t, opacity };
     case 'image':
       return { kind: 'image', t, opacity };
+    case 'rich':
+      return { kind: 'rich', t, opacity };
     case 'frames':
       return { kind: 'frames', t, opacity };
     case 'comp':

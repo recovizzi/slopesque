@@ -17,7 +17,9 @@
 // v2 (add-draw-motion design.md § 2, § 10): a step keeps its level (where it was done). The deltas walk the layer
 // tree like any JSON: the lists of objects with an id inside a composition (its layers, its timeline's frames) are
 // matched by id as the document's are. A step of v1 is read at the project's level, its document migrated
-// (`upgradeDocument`: the layers it brings back have no `motion`) before it is checked.
+// (`upgradeDocument`: the layers it brings back have no `motion`) before it is checked. A step kept while the
+// documents were v2 (add-book-app design.md § 3) brings back layers without their `pin`: they get it
+// (`upgradeLayers`), and the step is encoded again (a new key) for the next save.
 //
 // A document repaired as it is read (anim/repair.ts: an evolving layer saved without reflecting its first step) is
 // read back as stored: each delta applies to the stored document it was made from, and the step's document is then
@@ -31,7 +33,7 @@ import { newId } from './ids.js';
 import { PROJECT_LEVEL, sameLevel, type LevelPath } from './levels/lens.js';
 import { referencedBlobs } from './levels/tree.js';
 import type { BlobId, DrawDocument } from './types.js';
-import { upgradeDocument } from './upgrade.js';
+import { upgradeDocument, upgradeLayers } from './upgrade.js';
 
 /** A step as a host stores it (one record each): its key, the format, the level where it was done, the delta from
  *  the newer document to its own. Steps of v1 (`{ key, v: 1, delta }`, no level) are still read, and encoded again
@@ -136,15 +138,16 @@ export function restoreHistory(
   for (const raw of steps) {
     const step = readStep(raw);
     const applied = step ? applyDelta(newerRead, step.delta) : BAD;
-    // a v1 step's document is a v1 document (`v` itself never differs between two steps: it is the present's)
-    const stored = step && applied !== BAD ? (step.v === 1 ? v1(applied) : applied) : BAD;
+    // a v1 step's document is a v1 document (`v` itself never differs between two steps: it is the present's); a step
+    // kept in v2 may bring back layers without their `pin`
+    const stored = step && applied !== BAD ? (step.v === 1 ? v1(applied) : upgradeLayers(applied)) : BAD;
     if (!step || !isDocument(stored)) break;
     const doc = repairDocument(stored);
     // checked by the model: the next save neither encodes nor writes it again; a v1 step (its delta brings back
-    // layers without `motion`), or one next to a repaired document, is encoded again in v2: the next save writes it
-    // once
+    // layers without `motion`), one that brought back layers without `pin`, or one next to a repaired document, is
+    // encoded again: the next save writes it once
     const { key, level } = step;
-    const asStored = step.v === 2 && doc === stored && newer === newerRead;
+    const asStored = step.v === 2 && doc === stored && stored === applied && newer === newerRead;
     remember(
       newer,
       doc,

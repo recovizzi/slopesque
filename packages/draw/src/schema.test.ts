@@ -25,10 +25,11 @@ describe('schema v2', () => {
     expect(MAX_TURNS).toBe(20);
   });
 
-  it('writes `motion: null` on every new layer and a new document is v2', () => {
+  it('writes `motion: null` and `pin: null` on every new layer and a new document is v3', () => {
     const d = emptyDocument({ format: 'square', background: null, animated: true }, FULL_PROFILE);
-    expect(d.v).toBe(2);
+    expect(d.v).toBe(3);
     expect(d.layers[0].motion).toBeNull();
+    expect(d.layers[0].pin).toBeNull();
     expect(makeInk(d, { x: 1, y: 1 }).motion).toBeNull();
     expect(makeComp(d, { layers: [], timeline: { frames: [{ id: 'f', ms: 100 }] }, playback: 'loop' })).toMatchObject({
       kind: 'comp',

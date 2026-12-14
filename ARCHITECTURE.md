@@ -8,7 +8,7 @@ Où ranger quoi, et pourquoi. Décisions et contexte : `openspec/changes/refacto
 ```
 packages/shared    le protocole (intentions zod, événements, vues), constantes, schéma de l'environnement
 packages/engines   les règles pures et testées (Demi-disque, Sondage, Roulette, cartes, robots…) : aucun I/O
-packages/draw      le modèle pur du dessin (document v2 zod, opérations, niveaux, historique, géométrie, couleurs,
+packages/draw      le modèle pur du dessin (document v3 zod, opérations, niveaux, historique, géométrie, couleurs,
                    profil d'éditeur) : sans DOM ni I/O, pour l'éditeur de Dessin et un jour le serveur
 packages/book      le modèle pur de « Ma Petite Histoire » (livre, page = un document du Dessin à 300 dpi, sons,
                    manifeste, invariants et réparation, formats et géométrie, nom de l'adresse publiée) : sans DOM
@@ -29,10 +29,11 @@ de zod et de perfect-freehand ; les applications (`apps/*`) dépendent de `packa
 pour le web, de `packages/draw` ; `packages/book` dépend de `packages/draw` (le document d'une page : tout passe par son
 `draw-seam.ts`) et de zod, jamais du DOM. Jamais dans l'autre sens.
 
-**Le modèle du dessin** (`packages/draw/src`, add-draw-app, add-draw-motion) : un fichier par sujet — `schema.ts` /
-`schema/` / `types.ts` (le document v2 : notre JSON fait foi, Fabric n'en est qu'une vue ; chaque calque porte son
-évolution `motion`, une composition `comp` contient ses calques et sa frise), `upgrade.ts` (`upgradeDocument` : un
-document v1 lu en v2), `document.ts` (`parseDocument`, qui migre puis valide sur tout l'arbre et ne lève jamais,
+**Le modèle du dessin** (`packages/draw/src`, add-draw-app, add-draw-motion, add-book-app) : un fichier par sujet —
+`schema.ts` / `schema/` / `types.ts` (le document v3 : notre JSON fait foi, Fabric n'en est qu'une vue ; chaque calque
+porte son évolution `motion` et son épingle `pin` (le fond d'un niveau), une composition `comp` contient ses calques et
+sa frise, un calque `rich` le texte riche d'un hôte, montré par son image ; `rich-text.ts` seul nomme le dialecte
+« livre » de ce texte), `upgrade.ts` (`upgradeDocument` : un document v1 ou v2 lu en v3), `document.ts` (`parseDocument`, qui migre puis valide sur tout l'arbre et ne lève jamais,
 `emptyDocument`), `formats.ts`, `profile.ts` (`EditorProfile`, `FULL_PROFILE` : les limites viennent toujours du
 profil), `palette.ts` / `colour.ts` (les deux couleurs, nuancier, fonds : des données hors de la règle des couleurs du
 web), `layers.ts` (un nouveau calque par genre), `levels/` (`tree.ts` : ce qui parcourt l'arbre — le compte des 40

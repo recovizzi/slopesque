@@ -1,10 +1,11 @@
-// The drawing document v2 (openspec add-draw-motion, design.md § 1; v1: add-draw-app, design.md § 2): our JSON is
+// The drawing document v3 (openspec add-book-app, design.md § 3: a layer's `pin`, the `fixed` format, the `rich` kind;
+// v2: add-draw-motion, design.md § 1; v1: add-draw-app, design.md § 2): our JSON is
 // the truth, the engine (Fabric) only a view of it. Coordinates are canvas pixels; a layer's content is in its own
 // local plane, centred on its origin, and its transform `t` places that origin on its level's plane (translate,
 // rotate around it, scale, flip). A composition (`comp`) CONTAINS its layers and its timeline: a level like the
 // project, its plane the canvas (its layers in canvas pixels), placed in its parent by its `t` around the canvas'
 // centre (levels/tree.ts, `compMatrix`). Every layer carries its evolution (`motion`). Heavy bytes live apart,
-// addressed by their content (`BlobId`). A field always written is required (nullable), never optional. A v1
+// addressed by their content (`BlobId`). A field always written is required (nullable), never optional. A v1 or v2
 // document is read through `upgradeDocument` (upgrade.ts) before this schema.
 import { z } from 'zod';
 import {
@@ -21,6 +22,7 @@ import {
   NAME_MAX,
   PaletteSchema,
   PathSchema,
+  PinSchema,
   positive,
   RectSchema,
   RgbaSchema,
@@ -32,11 +34,13 @@ import {
   ViewSchema,
 } from './schema/parts.js';
 import { MotionSchema } from './schema/motion.js';
+import { RichDocSchema, VALIGNS } from './schema/rich.js';
 
 export * from './schema/parts.js';
 export * from './schema/motion.js';
+export * from './schema/rich.js';
 
-export const LAYER_KINDS = ['vector', 'shape', 'text', 'ink', 'image', 'frames', 'zone', 'comp'] as const;
+export const LAYER_KINDS = ['vector', 'shape', 'text', 'ink', 'image', 'frames', 'zone', 'rich', 'comp'] as const;
 /** How a composition plays in its parent: « En boucle », or « Une fois (puis la dernière image) ». */
 export const PLAYBACKS = ['loop', 'once'] as const;
 
@@ -53,6 +57,8 @@ const base = {
   span: FrameSpanSchema.nullable(),
   /** Its evolution (null: none); always written. */
   motion: MotionSchema.nullable(),
+  /** Pinned at the bottom of its level (`bottom`: its background, always first; null: free). */
+  pin: PinSchema.nullable(),
 };
 
 /** The layers without content of their own: every kind but the composition. */
@@ -87,6 +93,22 @@ export const LeafLayerSchema = z.discriminatedUnion('kind', [
     h: positive,
     mode: z.enum(['blur', 'pixelate']),
     amount: positive,
+  }),
+  z.strictObject({
+    ...base,
+    kind: z.literal('rich'),
+    /** Its box (local px, centred on its origin): the text wraps in it. */
+    w: positive,
+    h: positive,
+    /** Its text, of the rich text's « livre » dialect (schema/rich.ts). */
+    doc: RichDocSchema,
+    valign: z.enum(VALIGNS),
+    /** Its fitting: on, every size of the text scaled by `scale` (≤ 1) for it to hold in the box. */
+    fit: z.strictObject({ on: z.boolean(), scale: z.number().finite().positive().max(1) }),
+    /** Its picture at rest, made by its host (a blob of the document; null: none yet), and the key of what it was
+     *  made from (its host's: the text, the box, the fonts, the renderer's version). */
+    picture: BlobIdSchema.nullable(),
+    pictureKey: z.string().min(1).max(256).nullable(),
   }),
 ]);
 

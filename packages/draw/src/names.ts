@@ -12,6 +12,7 @@ export const LAYER_NAMES: Readonly<Record<LayerKind, string>> = {
   image: 'Image',
   frames: 'Animation',
   zone: 'Zone floue',
+  rich: 'Texte riche',
   comp: 'Composition',
 };
 
@@ -36,6 +37,7 @@ export const FORMAT_NAMES: Readonly<Record<FormatKey, string>> = {
   emoji: 'Emoji',
   trump: 'Atout',
   back: 'Dos de carte',
+  fixed: 'Format fixe',
 };
 
 export const BACKGROUND_NAMES: Readonly<Record<BackgroundKey, string>> = {

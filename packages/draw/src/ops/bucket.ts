@@ -116,6 +116,7 @@ function layerTarget(l: Layer, at: Pt, canvas: CanvasSize): BucketTarget | null 
     }
     case 'image':
     case 'frames':
+    case 'rich':
       return inBox(l, p) ? { kind: 'none' } : null;
     case 'comp':
       return inBox(l, p, canvas) ? { kind: 'none' } : null;

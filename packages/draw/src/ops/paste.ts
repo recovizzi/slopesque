@@ -8,22 +8,30 @@
 // evolution kept is reflected again: the copy reflects its first step, whatever frame it was copied on. The
 // limits refuse as for any addition: the level's layers, the compositions' depth (the project's 40: `withinLevel`).
 // The copy carries the stamps and the assets' records its layers use, so a paste still holds after its layers were
-// deleted. Where the copies are visible is the editor's to say (its scope: store/funnel.ts).
+// deleted. Where the copies are visible is the editor's to say (its scope: store/funnel.ts). A copy is never pinned.
+// A profile without animation (a book's page, spec draw-app « Coller dans un profil sans animation ») takes only still
+// layers: an evolution is frozen at its first step, and an animated layer or a composition comes as a picture of its
+// first frame — `stillCopyPlan` says what to render (in the copy's own level), the editor renders it, `stillCopy`
+// puts the pictures in.
 import { withMotion } from '../anim/pose.js';
+import { layerBounds, estimateText, type TextMeasure } from '../geometry/bounds.js';
+import { makeImage } from '../layers.js';
 import { compDepth, layerBlobs, usedStamps } from '../levels/tree.js';
 import type { LevelPath } from '../levels/lens.js';
 import { remapFrames, rekeyLayer } from '../levels/rekey.js';
 import type { EditorProfile } from '../profile.js';
-import type { Asset, BlobId, DrawDocument, Id, Layer, Stamp } from '../types.js';
+import type { RenderedAsset } from '../rendered.js';
+import type { Asset, BlobId, CanvasSpec, DrawDocument, Id, Layer, Rect, Stamp } from '../types.js';
 import { layersRefusal, type OpResult } from '../op-result.js';
 
 /** Layers copied from a level: bottom first, the level's frames in their order (none: a still level), the stamps
- *  their cells use and the records of the assets they reference. */
+ *  their cells use, the records of the assets they reference, and the canvas they were on (a composition's plane). */
 export interface LayerCopy {
   layers: readonly Layer[];
   frames: readonly Id[];
   stamps: Readonly<Record<Id, Stamp>>;
   assets: Readonly<Record<BlobId, Asset>>;
+  canvas: Pick<CanvasSpec, 'width' | 'height'>;
 }
 
 /** The copy of the layers `ids` of `view` (a level on its current frame), bottom first; null when none is there. */
@@ -35,7 +43,77 @@ export function layerCopy(view: DrawDocument, ids: readonly Id[]): LayerCopy | n
   );
   const blobs = [...layers.flatMap(layerBlobs), ...Object.values(stamps).flatMap(s => layerBlobs(s.element))];
   const assets = Object.fromEntries(blobs.flatMap(b => (view.assets[b] ? [[b, view.assets[b]]] : [])));
-  return { layers, frames: view.timeline?.frames.map(f => f.id) ?? [], stamps, assets };
+  const canvas = { width: view.canvas.width, height: view.canvas.height };
+  return { layers, frames: view.timeline?.frames.map(f => f.id) ?? [], stamps, assets, canvas };
+}
+
+/** A layer of the copy rendered on its level's first frame: what, in which box (whole pixels), from which level. */
+export interface StillPicture {
+  id: Id;
+  box: Rect;
+  /** The copy's level as a document (its frames, stamps, assets, canvas): what the layer's frame is read in. */
+  view: DrawDocument;
+  frame: Id | null;
+}
+
+/** The copy's level, as a document of its layers. */
+function copyLevel(copy: LayerCopy, like: DrawDocument): DrawDocument {
+  const frames = copy.frames.map(id => ({ id, ms: 100 }));
+  return {
+    ...like,
+    canvas: { ...like.canvas, ...copy.canvas },
+    layers: [...copy.layers],
+    timeline: frames.length ? { frames } : null,
+    stamps: { ...copy.stamps },
+    assets: { ...copy.assets },
+  };
+}
+
+/** What a profile without animation renders of a copy before it pastes it: each animated layer and composition, on
+ *  its level's first frame, in its box there (`like`: the document pasted into, for the parts a copy does not hold). */
+export function stillCopyPlan(
+  copy: LayerCopy,
+  like: DrawDocument,
+  measure: TextMeasure = estimateText,
+): StillPicture[] {
+  const view = copyLevel(copy, like);
+  return copy.layers.flatMap(l => {
+    if (l.kind !== 'frames' && l.kind !== 'comp') return [];
+    const b = layerBounds(l, measure, copy.canvas);
+    if (!b || b.w <= 0 || b.h <= 0) return [];
+    const x = Math.floor(b.x);
+    const y = Math.floor(b.y);
+    const box = { x, y, w: Math.max(1, Math.ceil(b.x + b.w) - x), h: Math.max(1, Math.ceil(b.y + b.h) - y) };
+    return [{ id: l.id, box, view, frame: copy.frames[0] ?? null }];
+  });
+}
+
+/** A layer at its first step, without its evolution nor its span (a profile without animation). */
+const frozen = (l: Layer): Layer => ({ ...(l.motion ? withMotion(l, l.motion) : l), motion: null, span: null });
+
+/** The copy made still: an evolution frozen at its first step, a span let go, each animated layer and composition
+ *  replaced by its picture (`pictures`, by layer id: an image laid exactly on its box, its name kept; one without a
+ *  picture left out); no frame, no stamp. */
+export function stillCopy(copy: LayerCopy, pictures: ReadonlyMap<Id, { asset: RenderedAsset; box: Rect }>): LayerCopy {
+  const assets: Record<BlobId, Asset> = { ...copy.assets };
+  const layers = copy.layers.flatMap((l): Layer[] => {
+    if (l.kind === 'frames' || l.kind === 'comp') {
+      const p = pictures.get(l.id);
+      if (!p) return [];
+      const { box, asset } = p;
+      assets[asset.id] = asset.meta;
+      const at = {
+        x: box.x + box.w / 2,
+        y: box.y + box.h / 2,
+        scaleX: box.w / asset.meta.w,
+        scaleY: box.h / asset.meta.h,
+      };
+      const image = makeImage({ layers: [] }, { asset: asset.id, w: asset.meta.w, h: asset.meta.h }, at);
+      return [{ ...image, id: l.id, name: l.name, hidden: l.hidden, opacity: 1 }];
+    }
+    return [frozen(l)];
+  });
+  return { layers, frames: [], stamps: {}, assets, canvas: copy.canvas };
 }
 
 /** The frames of the copy's level → the frames of `view` (the same ids when they are its own; else by rank, those
@@ -66,15 +144,18 @@ function broughtIn(view: DrawDocument, l: Layer, map: ReadonlyMap<Id, Id>): Laye
   return n.motion ? withMotion(n, n.motion) : n;
 }
 
-/** Copies of `copy`'s layers on top of `view`'s list (the level at `level`), chosen by the editor (`ids`, in the
- *  copy's order). Refused past the level's layers, past the compositions' depth, and for an animated layer into a
- *  still level. */
+/** Copies of the copy's layers on top of `view`'s list (the level at `level`), chosen by the editor (`ids`, in the
+ *  copy's order); a profile without animation freezes their evolutions. Refused past the level's layers, past the
+ *  compositions' depth, and for an animated layer into a still level. */
 export function pasteLayers(
   view: DrawDocument,
-  copy: LayerCopy,
+  given: LayerCopy,
   level: LevelPath,
   profile: EditorProfile,
 ): OpResult<{ ids: Id[] }> {
+  const copy = profile.animation
+    ? given
+    : { ...given, layers: given.layers.map(l => (l.kind === 'frames' || l.kind === 'comp' ? l : frozen(l))) };
   if (!copy.layers.length) return { ok: true, doc: view, ids: [] };
   const count = view.layers.length + copy.layers.length;
   if (count > profile.limits.layers)
@@ -85,7 +166,7 @@ export function pasteLayers(
   if (!view.timeline && copy.layers.some(l => l.kind === 'frames'))
     return { ok: false, refusal: { kind: 'stillLevel' } };
   const map = frameMap(view, copy.frames);
-  const copies = copy.layers.map(l => rekeyLayer(broughtIn(view, l, map)));
+  const copies = copy.layers.map(l => ({ ...rekeyLayer(broughtIn(view, l, map)), pin: null }));
   const doc: DrawDocument = {
     ...view,
     layers: [...view.layers, ...copies],

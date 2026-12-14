@@ -1,6 +1,6 @@
-// Everything the book reads of `@slopesque/draw`, in one place: the page's drawing document and what the book's
-// rules ask of it. The drawing document is to carry the book's fields (a layer's `pin`, the `rich` kind, the `fixed`
-// format): this file is the only one that changes with them, and a field the document does not have reads as absent.
+// Everything the book reads of `@slopesque/draw`, in one place: the page's drawing document (v3: a layer's `pin`, the
+// `rich` kind, the `fixed` format) and what the book's rules ask of it. Whether a rich layer's picture is still the
+// picture of its text (`pictureKey`) is its host's to say (the key is made by the web), not checked here.
 import {
   DocumentSchema,
   emptyDocument,
@@ -16,20 +16,21 @@ import { LayerIdSchema } from './schema/common.js';
 export { DocumentSchema as DrawDocumentSchema };
 export type { DrawDocument, Layer };
 
-/** The format a page's drawing has: its size is given by the book, not chosen. */
-export const PAGE_FORMAT: FormatKey = 'free';
+/** The format a page's drawing has (« Fixe »): its size is given by the book, never chosen nor capped. */
+export const PAGE_FORMAT: FormatKey = 'fixed';
 
 /** A blank page drawing of this size (pixels), the background colour `#RRGGBBAA` (null: none). */
 export function blankDrawing(size: { w: number; h: number }, background: string | null): DrawDocument {
-  const doc = emptyDocument({ format: PAGE_FORMAT, background: null, animated: false }, FULL_PROFILE);
-  return { ...doc, canvas: { format: PAGE_FORMAT, width: size.w, height: size.h, background } };
+  const given = { width: size.w, height: size.h };
+  const doc = emptyDocument({ format: PAGE_FORMAT, background: null, animated: false, size: given }, FULL_PROFILE);
+  return { ...doc, canvas: { ...doc.canvas, background } };
 }
 
-/** A layer's kind, as a plain string: the kinds the document has not got yet are still asked about. */
-export const kindOf = (layer: Layer): string => layer.kind;
+/** A layer's kind. */
+export const kindOf = (layer: Layer): Layer['kind'] => layer.kind;
 
 /** The layers that are pinned to the bottom (the page's background picture). */
-export const pinnedBottom = (layer: Layer): boolean => 'pin' in layer && layer.pin === 'bottom';
+export const pinnedBottom = (layer: Layer): boolean => layer.pin === 'bottom';
 
 /** A layer that moves in time: a frames layer, a composition, or one with an evolution. */
 export const isAnimated = (layer: Layer): boolean =>
