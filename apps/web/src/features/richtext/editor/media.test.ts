@@ -11,8 +11,8 @@ import type { GifRef, StickerView, UploadResult } from '@slopesque/shared';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 let answer: (r: UploadResult) => void = () => {};
-const usages: string[] = [];
-const upload = (usage: string) => (usages.push(usage), new Promise<UploadResult>(res => (answer = res)));
+const usages: (string | null)[] = [];
+const upload = (usage: string | null) => (usages.push(usage), new Promise<UploadResult>(res => (answer = res)));
 vi.mock('../../../lib/image-file', () => ({
   readPicture: (file: File) =>
     Promise.resolve({ file, url: 'blob:local', w: 640, h: 400, preview: true, animated: false, error: '' }),

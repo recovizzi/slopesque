@@ -9,7 +9,10 @@ import { ReactNodeViewRenderer } from '@tiptap/react';
 import { EmojiView } from './EmojiView';
 import { MediaView } from './MediaView';
 
-export const DocNode = Node.create({ name: 'doc', topNode: true, content: '(block | media | rtTable)+' });
+/** The document: its blocks, media and (when the editor has them) tables. */
+export const docNode = (tables: boolean) =>
+  Node.create({ name: 'doc', topNode: true, content: tables ? '(block | media | rtTable)+' : '(block | media)+' });
+export const DocNode = docNode(true);
 
 const data = (name: string, read: (v: string) => unknown = v => v, write: (v: unknown) => string = String) => ({
   default: null,

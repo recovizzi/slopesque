@@ -1,57 +1,43 @@
-// The editor's tools (openspec: add-richtext-app, « Barre d'outils »): a vertical bar at the
-// left of the page, each button's name and shortcut in the library's tooltip, the marks at the caret pressed
-// (`aria-pressed`). The style (Texte, Titre 1, Titre 2), the alignment (its icon the caret's: its line's, or its
-// cells' in a table), the lists and the blocks behind a button that opens its menu
-// to the right; « Tableau » (TablePick); « Insérer »: an image, a GIF, a sticker, an emoji, a mention. A short panel (under 420 px high) puts
-// the blocks and the history behind « ⋯ ».
+// The editor's tools (openspec: add-richtext-app, « Barre d'outils »; add-book-app, « Éditeur réutilisable par
+// profil »): a vertical bar at the left of the page, each button's name and shortcut in the library's tooltip, the marks
+// at the caret pressed (`aria-pressed`). The style (Texte, Titre 1, Titre 2), « Police » (when the profile offers it:
+// FontTools.tsx), in a book its size and line spacing, the alignment (its icon the caret's: its line's, or its cells'
+// in a table; tool-menus.tsx), the marks, in a book the colour and the highlight (ColourTool.tsx), the lists and the
+// blocks behind a button that opens its menu to the right; « Tableau » (TablePick); « Insérer »: an image, a GIF, a
+// sticker, an emoji, a mention — each one when the profile has it. A short panel (under 420 px high) puts the blocks,
+// a book's size and spacing and the history behind « ⋯ »; a profile without the history (a book's: its host's buttons
+// drive it) shows Annuler / Rétablir nowhere.
 import { useEditorState, type Editor } from '@tiptap/react';
-import { useRef, type ReactNode } from 'react';
-import { FileInput, IconButton, MenuButton, MenuItem, Toolbar, type IconName } from '../../../design';
+import { useRef } from 'react';
+import { FileInput, IconButton, MenuItem, Toolbar, type IconName } from '../../../design';
 import { RICH_DOC_LIMITS, TOO_MANY_TABLES } from '@slopesque/shared';
-import { ALIGN_KEYS, alignAt, setAlign } from './align';
+import { alignAt } from './align';
+import { ColourTool } from './ColourTool';
+import { FontMenu, LeadingMenu, SizeMenu, StyleSections } from './FontTools';
 import { addImages, startMention } from './media';
+import { useWriting } from './parts';
+import { usePicks } from './picks';
 import { tableCount } from './table-ops';
 import { TablePick } from './TablePick';
-import { usePicks } from './picks';
-import { ALIGNS } from '../model';
+import { AlignMenu, blockItems, ListsMenu, ParagraphMenu, ToolMenu, type PlaceChoice } from './tool-menus';
+
+/** What a host adds to a book's bar (DocBox): the book's own fonts, its palette, the text's place in its box. */
+export interface ToolsExtras {
+  bookFonts?: readonly string[];
+  palette?: readonly string[];
+  place?: PlaceChoice;
+}
 
 interface Props {
   editor: Editor;
   short: boolean;
   onLink: () => void;
+  extras?: ToolsExtras;
 }
 
-function ToolMenu({
-  icon,
-  label,
-  children,
-}: {
-  icon: IconName;
-  label: string;
-  children: (close: () => void) => ReactNode;
-}) {
-  return (
-    <MenuButton
-      label={label}
-      side="right"
-      trigger={(open, toggle) => (
-        <IconButton
-          icon={icon}
-          label={label}
-          size="sm"
-          tip
-          aria-haspopup="menu"
-          aria-expanded={open}
-          onClick={toggle}
-        />
-      )}
-    >
-      {children}
-    </MenuButton>
-  );
-}
-
-export function Tools({ editor, short, onLink }: Props) {
+export function Tools({ editor, short, onLink, extras = {} }: Props) {
+  const { parts, dialect } = useWriting();
+  const styles = parts.styles && dialect === 'book';
   const s = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -82,19 +68,6 @@ export function Tools({ editor, short, onLink }: Props) {
   const mark = (icon: IconName, label: string, on: boolean, act: () => void) => (
     <IconButton icon={icon} label={label} size="sm" tip pressed={on} onClick={act} />
   );
-  const blocks = (close: () => void) => (
-    <>
-      <MenuItem icon="quote" keys="> " checked={s.quote} onClick={() => (close(), run().toggleBlockquote().run())}>
-        Citation
-      </MenuItem>
-      <MenuItem icon="codeBlock" keys="```" checked={s.pre} onClick={() => (close(), run().toggleCodeBlock().run())}>
-        Bloc de code
-      </MenuItem>
-      <MenuItem icon="separator" keys="---" onClick={() => (close(), run().setHorizontalRule().run())}>
-        Séparateur
-      </MenuItem>
-    </>
-  );
   const history = (
     <>
       <IconButton
@@ -117,98 +90,33 @@ export function Tools({ editor, short, onLink }: Props) {
   );
   return (
     <Toolbar label="Mise en forme" orientation="vertical" className="rt-tools">
-      <ToolMenu icon="heading" label="Style du paragraphe">
-        {close => (
-          <>
-            <MenuItem
-              icon="richText"
-              keys="Ctrl+Alt+0"
-              checked={!s.h1 && !s.h2}
-              onClick={() => (close(), run().setParagraph().run())}
-            >
-              Texte
-            </MenuItem>
-            <MenuItem
-              icon="heading"
-              keys="# "
-              checked={s.h1}
-              onClick={() => (close(), run().setHeading({ level: 1 }).run())}
-            >
-              Titre 1
-            </MenuItem>
-            <MenuItem
-              icon="heading"
-              keys="## "
-              checked={s.h2}
-              onClick={() => (close(), run().setHeading({ level: 2 }).run())}
-            >
-              Titre 2
-            </MenuItem>
-          </>
-        )}
-      </ToolMenu>
-      <ToolMenu icon={ALIGNS.find(o => o.value === s.align)?.icon ?? 'alignLeft'} label="Alignement">
-        {close =>
-          ALIGNS.map(o => (
-            <MenuItem
-              key={o.value}
-              icon={o.icon}
-              keys={ALIGN_KEYS[o.value]}
-              checked={s.align === o.value}
-              onClick={() => (close(), setAlign(editor, o.value))}
-            >
-              {o.label}
-            </MenuItem>
-          ))
-        }
-      </ToolMenu>
+      <ParagraphMenu editor={editor} h1={s.h1} h2={s.h2} />
+      {parts.fonts && <FontMenu editor={editor} bookFonts={extras.bookFonts} />}
+      {styles && !short && <SizeMenu editor={editor} />}
+      {styles && !short && <LeadingMenu editor={editor} />}
+      <AlignMenu editor={editor} align={s.align} justify={styles} place={extras.place} />
       {mark('bold', 'Gras · Ctrl+B', s.bold, () => run().toggleBold().run())}
       {mark('italic', 'Italique · Ctrl+I', s.italic, () => run().toggleItalic().run())}
       {mark('underline', 'Souligné · Ctrl+U', s.underline, () => run().toggleUnderline().run())}
       {mark('strike', 'Barré · Ctrl+Maj+S', s.strike, () => run().toggleStrike().run())}
-      {mark('code', 'Code · Ctrl+E', s.code, () => run().toggleCode().run())}
-      {mark('link', 'Lien · Ctrl+K', s.link, onLink)}
-      <ToolMenu icon="listBullet" label="Listes">
-        {close => (
-          <>
-            <MenuItem
-              icon="listBullet"
-              keys="- "
-              checked={s.bullet}
-              onClick={() => (close(), run().toggleBulletList().run())}
-            >
-              Liste à puces
-            </MenuItem>
-            <MenuItem
-              icon="listOrdered"
-              keys="1. "
-              checked={s.ordered}
-              onClick={() => (close(), run().toggleOrderedList().run())}
-            >
-              Liste numérotée
-            </MenuItem>
-            <MenuItem
-              icon="checklist"
-              keys="[] "
-              checked={s.tasks}
-              onClick={() => (close(), run().toggleTaskList().run())}
-            >
-              Cases à cocher
-            </MenuItem>
-          </>
-        )}
-      </ToolMenu>
+      {parts.code && mark('code', 'Code · Ctrl+E', s.code, () => run().toggleCode().run())}
+      {parts.links && mark('link', 'Lien · Ctrl+K', s.link, onLink)}
+      {styles && <ColourTool editor={editor} kind="color" palette={extras.palette ?? []} />}
+      {styles && <ColourTool editor={editor} kind="highlight" palette={extras.palette ?? []} />}
+      <ListsMenu editor={editor} s={s} tasks={parts.tasks} />
       {!short && (
         <ToolMenu icon="quote" label="Blocs">
-          {blocks}
+          {close => blockItems(editor, s, parts.code, close)}
         </ToolMenu>
       )}
-      <TablePick
-        reason={
-          s.inTable ? 'Pas de tableau dans un tableau.' : s.tables >= RICH_DOC_LIMITS.tables ? TOO_MANY_TABLES : null
-        }
-        onCreate={(cols, rows, header) => run().insertTable({ cols, rows, withHeaderRow: header }).run()}
-      />
+      {parts.tables && (
+        <TablePick
+          reason={
+            s.inTable ? 'Pas de tableau dans un tableau.' : s.tables >= RICH_DOC_LIMITS.tables ? TOO_MANY_TABLES : null
+          }
+          onCreate={(cols, rows, header) => run().insertTable({ cols, rows, withHeaderRow: header }).run()}
+        />
+      )}
       <span ref={insert} className="rt-tools-insert">
         <ToolMenu icon="plus" label="Insérer">
           {close => {
@@ -221,18 +129,26 @@ export function Tools({ editor, short, onLink }: Props) {
                 <MenuItem icon="image" onClick={() => (close(), file.current?.click())}>
                   Image
                 </MenuItem>
-                <MenuItem icon="gif" onClick={pick('gif')}>
-                  GIF
-                </MenuItem>
-                <MenuItem icon="sticker" onClick={pick('sticker')}>
-                  Sticker
-                </MenuItem>
-                <MenuItem icon="smile" keys=":" onClick={pick('emoji')}>
-                  Emoji
-                </MenuItem>
-                <MenuItem icon="at" keys="@" onClick={() => (close(), startMention(editor))}>
-                  Mentionner
-                </MenuItem>
+                {parts.gifs && (
+                  <MenuItem icon="gif" onClick={pick('gif')}>
+                    GIF
+                  </MenuItem>
+                )}
+                {parts.stickers && (
+                  <MenuItem icon="sticker" onClick={pick('sticker')}>
+                    Sticker
+                  </MenuItem>
+                )}
+                {parts.emoji && (
+                  <MenuItem icon="smile" keys=":" onClick={pick('emoji')}>
+                    Emoji
+                  </MenuItem>
+                )}
+                {parts.mentions && (
+                  <MenuItem icon="at" keys="@" onClick={() => (close(), startMention(editor))}>
+                    Mentionner
+                  </MenuItem>
+                )}
               </>
             );
           }}
@@ -242,18 +158,28 @@ export function Tools({ editor, short, onLink }: Props) {
         <ToolMenu icon="more" label="Plus d’outils">
           {close => (
             <>
-              {blocks(close)}
-              <MenuItem icon="undo" keys="Ctrl+Z" disabled={!s.undo} onClick={() => (close(), run().undo().run())}>
-                Annuler
-              </MenuItem>
-              <MenuItem icon="redo" keys="Ctrl+Maj+Z" disabled={!s.redo} onClick={() => (close(), run().redo().run())}>
-                Rétablir
-              </MenuItem>
+              {blockItems(editor, s, parts.code, close)}
+              {styles && <StyleSections editor={editor} close={close} />}
+              {parts.history && (
+                <>
+                  <MenuItem icon="undo" keys="Ctrl+Z" disabled={!s.undo} onClick={() => (close(), run().undo().run())}>
+                    Annuler
+                  </MenuItem>
+                  <MenuItem
+                    icon="redo"
+                    keys="Ctrl+Maj+Z"
+                    disabled={!s.redo}
+                    onClick={() => (close(), run().redo().run())}
+                  >
+                    Rétablir
+                  </MenuItem>
+                </>
+              )}
             </>
           )}
         </ToolMenu>
       ) : (
-        history
+        parts.history && history
       )}
       <FileInput ref={file} accept="image/*" multiple onFiles={f => void addImages(editor, f)} />
     </Toolbar>

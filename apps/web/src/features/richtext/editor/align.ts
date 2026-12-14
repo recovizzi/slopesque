@@ -1,12 +1,13 @@
 // Alignments in the editor (openspec: add-richtext-app, « Mise en forme et raccourcis », « Tableaux », decision 12): a
 // paragraph's and a heading's `align` (class `align-*`; null: left, the default; never taken from a pasted page), set
 // on the lines of the selection; in a table, the cells' `align` and `valign` instead — the caret's cell, or every cell
-// of a cell selection, a merged cell like any other. Ctrl+Shift+L / E / R.
+// of a cell selection, a merged cell like any other. Ctrl+Shift+L / E / R; in a book, justified too (Ctrl+Shift+J:
+// `justify`, add-book-app F-072).
 import { Extension, type Editor } from '@tiptap/core';
 import type { ResolvedPos } from '@tiptap/pm/model';
 import type { EditorState } from '@tiptap/pm/state';
 import { CellSelection } from '@tiptap/pm/tables';
-import type { DocAlign, DocVAlign } from '@slopesque/shared';
+import type { BookAlign, DocAlign, DocVAlign } from '@slopesque/shared';
 
 const LINES = ['paragraph', 'heading'];
 
@@ -58,10 +59,10 @@ export function setCells(editor: Editor, attrs: { align?: DocAlign | null; valig
   return true;
 }
 
-/** Aligns the selection's lines, or its cells in a table (left: null, the default). */
-export function setAlign(editor: Editor, align: DocAlign) {
+/** Aligns the selection's lines, or its cells in a table (left: null, the default; justified: lines only). */
+export function setAlign(editor: Editor, align: BookAlign) {
   const v = align === 'left' ? null : align;
-  if (setCells(editor, { align: v })) return true;
+  if (v !== 'justify' && setCells(editor, { align: v })) return true;
   return editor
     .chain()
     .focus()
@@ -77,25 +78,32 @@ export function setAlign(editor: Editor, align: DocAlign) {
 }
 
 /** The alignment at the caret: its cell's in a table, else its line's. */
-export function alignAt(state: EditorState): { align: DocAlign; valign: DocVAlign | null } {
+export function alignAt(state: EditorState): { align: BookAlign; valign: DocVAlign | null } {
   const sel = state.selection;
   const cell = sel instanceof CellSelection ? sel.$headCell.pos : (cellPos(state) ?? undefined);
   const node = cell === undefined ? state.selection.$from.parent : state.doc.nodeAt(cell);
-  const a = node?.attrs.align as DocAlign | null | undefined;
+  const a = node?.attrs.align as BookAlign | null | undefined;
   const va = cell === undefined ? null : ((node?.attrs.valign as DocVAlign | null | undefined) ?? 'top');
   return { align: a ?? 'left', valign: va };
 }
 
-export const ALIGN_KEYS: Record<DocAlign, string> = { left: 'Ctrl+Maj+L', center: 'Ctrl+Maj+E', right: 'Ctrl+Maj+R' };
+export const ALIGN_KEYS: Record<BookAlign, string> = {
+  left: 'Ctrl+Maj+L',
+  center: 'Ctrl+Maj+E',
+  right: 'Ctrl+Maj+R',
+  justify: 'Ctrl+Maj+J',
+};
 
-export const TextAlign = Extension.create({
+export const TextAlign = Extension.create<{ justify: boolean }>({
   name: 'rtAlign',
+  addOptions: () => ({ justify: false }),
   addGlobalAttributes: () => [{ types: LINES, attributes: { align: alignAttr('align') } }],
   addKeyboardShortcuts() {
     return {
       'Mod-Shift-l': () => setAlign(this.editor, 'left'),
       'Mod-Shift-e': () => setAlign(this.editor, 'center'),
       'Mod-Shift-r': () => setAlign(this.editor, 'right'),
+      ...(this.options.justify && { 'Mod-Shift-j': () => setAlign(this.editor, 'justify') }),
     };
   },
 });

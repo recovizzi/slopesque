@@ -49,16 +49,20 @@ describe("the drawing editor's boundaries", () => {
     expect(p).toHaveLength(3);
     expect(p.every(x => /outside features\/draw\/editor\/(fabric|geometry)\//.test(x))).toBe(true);
   });
-  it("lets a host import the editor's entry only (its stylesheets and tests left out)", () => {
+  it("lets a host import the editor's entry only, or its fonts' entry (its stylesheets and tests left out)", () => {
     const p = check({
       'features/draw/app/A.tsx':
         "import { DrawEditor } from '../editor';\nimport { x } from '../editor/import/picture';",
       'features/draw/lab/L.tsx': "import { DrawEditor } from '../editor';",
+      'features/richtext/view/V.tsx': "import { loadFonts } from '../../draw/editor/fonts';",
+      'features/book/B.tsx': "import { FONTS } from '../draw/editor/fonts/index';",
+      'features/book/C.tsx': "import { loadFonts } from '../draw/editor/fonts/load';",
       'features/draw/app/A.test.tsx': "vi.mock('../editor/import/svg', () => ({}));",
       'app/styles.ts': "import '../features/draw/editor/editor.css';",
     });
-    expect(p).toHaveLength(1);
+    expect(p).toHaveLength(2);
     expect(p[0]).toMatch(/^features\/draw\/app\/A\.tsx:2: .*the editor's entry only/);
+    expect(p[1]).toMatch(/^features\/book\/C\.tsx:1: .*fonts\/load inside the drawing editor/);
   });
   it('keeps the fabric adapter to the component, its entry and the tests', () => {
     const p = check({

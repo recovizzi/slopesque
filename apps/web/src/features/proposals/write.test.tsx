@@ -88,6 +88,7 @@ test('a new proposition: the title is required, « Publier » is greyed with its
   await userEvent.click(await screen.findByRole('button', { name: 'Nouvelle proposition' }));
   expect(screen.getByRole('button', { name: /Propositions/ })).toBeTruthy(); // « ‹ Propositions »
   expect(screen.getByText('Nouvelle proposition', { selector: '.proposal-top-title' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Police' })).toBeNull(); // the Texte riche's only
   const publish = screen.getByRole('button', { name: 'Publier' });
   expect(publish.getAttribute('aria-disabled')).toBe('true');
   expect(publish.getAttribute('data-tip')).toBe('Donne un titre à ta proposition.');

@@ -2,8 +2,10 @@
 // Tiptap makes, cut down to the nodes, marks and attributes allowed, every field always written (`content: []`,
 // `marks: []`) —, validated by the server (this schema, then checkDoc), rendered by React (never HTML). Version 1; a new
 // kind of block is added to the union without making a kept document invalid (as the tables were).
-// The pure helpers that read it (its text, its characters, its title, its media) are in rich-doc-text.ts.
+// The pure helpers that read it (its text, its characters, its title, its media) are in rich-doc-text.ts; its « livre »
+// dialect, which neither the server nor the chat sees, in rich-doc-book.ts.
 import { z } from 'zod';
+import { FONT_KEYS, type FontKey } from './fonts.js';
 import { SPECIAL_MENTIONS } from './mentions.js';
 import type { GifRef } from './protocol/chat.js';
 import { gifRef } from './protocol/common.js';
@@ -28,7 +30,12 @@ export const RICH_DOC_LIMITS = {
 } as const;
 
 export type DocSimpleMark = 'bold' | 'italic' | 'underline' | 'strike' | 'code';
-export type DocMark = { type: DocSimpleMark } | { type: 'link'; attrs: { href: string } };
+/** A text in one of the bundled fonts (FONT_KEYS: never a font of a book's own). */
+export interface DocFontMark {
+  type: 'font';
+  attrs: { key: FontKey };
+}
+export type DocMark = { type: DocSimpleMark } | { type: 'link'; attrs: { href: string } } | DocFontMark;
 export interface DocText {
   type: 'text';
   text: string;
@@ -111,14 +118,15 @@ const L = RICH_DOC_LIMITS;
 const many = <T extends z.ZodType>(item: T) => z.array(item).max(L.nodes);
 const simpleMark = z.strictObject({ type: z.enum(['bold', 'italic', 'underline', 'strike', 'code']) });
 const linkMark = z.strictObject({ type: z.literal('link'), attrs: z.strictObject({ href: z.string().max(L.href) }) });
-const mark = z.discriminatedUnion('type', [simpleMark, linkMark]);
+const fontMark = z.strictObject({ type: z.literal('font'), attrs: z.strictObject({ key: z.enum(FONT_KEYS) }) });
+const mark = z.discriminatedUnion('type', [simpleMark, linkMark, fontMark]);
 const text = z.strictObject({
   type: z.literal('text'),
   text: z
     .string()
     .min(1)
     .max(2 * L.chars),
-  marks: z.array(mark).max(6),
+  marks: z.array(mark).max(7),
 });
 /** A code block's text: no mark. */
 const codeText = text.extend({ marks: z.array(mark).max(0) });

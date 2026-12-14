@@ -4,12 +4,19 @@
 // required title: its label, its reason in the main action's tooltip, the action greyed and not run), the host's own
 // reason first, the preview in the profile's words, the handle (final, reason, clear, flush, isBlank), and the draft
 // kept where the host says (read at mount, kept a moment after a change, at once on flush, clear and unmount).
+import type { Editor } from '@tiptap/core';
 import type { RichDoc } from '@slopesque/shared';
+import { userEvent } from '@testing-library/user-event';
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { createRef, type ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { account, member, roomState } from '../../../testing/room';
 
+vi.mock('../fonts', async orig => ({
+  ...(await orig<typeof import('../fonts')>()),
+  useFonts: () => {},
+  loadBundledFonts: () => Promise.resolve(),
+}));
 vi.mock('../../../app/net', () => ({
   request: () => Promise.resolve({ ok: true, value: null }),
   upload: () => Promise.resolve({ ok: false, error: 'non' }),
@@ -25,6 +32,8 @@ type Handle = import('./types').DocEditorHandle;
 type Draft = import('../model').Draft;
 
 const PROPOSAL: Profile = {
+  dialect: 'chat',
+  parts: { ...TEXT_PROFILE.parts, fonts: false },
   title: 'required',
   upload: 'poll',
   mentions: { specials: false },
@@ -142,6 +151,27 @@ describe('a profile', () => {
       action: { label: 'Enregistrer la proposition', reason: 'Ailleurs.' },
       draft: { doc: { title: 'Idée' } },
     });
+  });
+
+  test('« Police »: Texte riche’s, a run set in a bundled font kept as the chat’s font mark', async () => {
+    const { handle } = mount(TEXT_PROFILE, { doc: doc('', 'Un tapis vert'), pictures: {} });
+    const text = screen.getByRole('textbox', { name: 'Texte du document' }) as HTMLElement & { editor?: Editor };
+    act(() => void text.editor!.commands.selectAll());
+    await userEvent.click(screen.getByRole('button', { name: 'Police' }));
+    expect(screen.getAllByRole('menuitemradio')[0]!.textContent).toBe('Par défaut');
+    expect(screen.queryByText('Polices du livre')).toBeNull();
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Fredoka' }));
+    expect(handle.current!.final().doc.content[0]).toMatchObject({
+      content: [{ text: 'Un tapis vert', marks: [{ type: 'font', attrs: { key: 'fredoka' } }] }],
+    });
+    const run = text.querySelector<HTMLElement>('span.rt-font')!;
+    expect(run.getAttribute('data-font')).toBe('fredoka');
+    expect(run.style.fontFamily).toContain('Fredoka');
+  });
+
+  test('« Police » not offered by a profile without it', () => {
+    mount(PROPOSAL, { doc: doc('Idée'), pictures: {} });
+    expect(screen.queryByRole('button', { name: 'Police' })).toBeNull();
   });
 
   test('the special mentions offered by the profile only', () => {

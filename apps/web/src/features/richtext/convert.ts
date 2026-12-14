@@ -1,10 +1,11 @@
 // The editor's JSON (Tiptap, ProseMirror's shape) to the document the server keeps, and back (openspec:
 // add-richtext-app, design decision 2). To the document: only the allowed nodes, marks and attributes, every field
-// written (`content: []`, `marks: []`), a room's emoji (an `emoji` node) as its text `:name:`, a code block's text
-// without marks, a media's picture taken apart (the draft's `pictures`). Back: the room's `:name:` of a text as emoji
-// nodes, each media with its picture's address and size (for the editor's view); a table's rows and cells (their spans
-// and alignments, their lines or their media), a line's alignment, Tiptap's column widths left out. Pure (convert.test.ts).
-import { RICH_DOC_LIMITS } from '@slopesque/shared';
+// written (`content: []`, `marks: []`), a bundled font's run (its `font` mark), a room's emoji (an `emoji` node) as its
+// text `:name:`, a code block's text without marks, a media's picture taken apart (the draft's `pictures`). Back: the
+// room's `:name:` of a text as emoji nodes, each media with its picture's address and size (for the editor's view); a
+// table's rows and cells (their spans and alignments, their lines or their media), a line's alignment, Tiptap's column
+// widths left out. The book's dialect: convert-book.ts. Pure (convert.test.ts).
+import { FONT_KEYS, RICH_DOC_LIMITS, type DocSimpleMark, type FontKey } from '@slopesque/shared';
 import { emojiCodes } from '@slopesque/shared/syntax';
 import type {
   DocAlign,
@@ -40,16 +41,20 @@ export interface MediaViewAttrs extends DocMediaAttrs {
   animated: boolean;
 }
 
-const SIMPLE = new Set(['bold', 'italic', 'underline', 'strike', 'code']);
+const SIMPLE = new Set<string>(['bold', 'italic', 'underline', 'strike', 'code'] satisfies DocSimpleMark[]);
+const FONTS = new Set<string>(FONT_KEYS);
 function marksOf(n: PmNode): DocMark[] {
   const out: DocMark[] = [];
   for (const m of n.marks ?? [])
-    if (SIMPLE.has(m.type)) out.push({ type: m.type as Exclude<DocMark['type'], 'link'> });
+    if (SIMPLE.has(m.type)) out.push({ type: m.type as DocSimpleMark });
     else if (m.type === 'link' && typeof m.attrs?.href === 'string')
       out.push({ type: 'link', attrs: { href: m.attrs.href } });
+    else if (m.type === 'font' && typeof m.attrs?.key === 'string' && FONTS.has(m.attrs.key))
+      out.push({ type: 'font', attrs: { key: m.attrs.key as FontKey } });
   return out;
 }
-const sameMarks = (a: DocMark[], b: DocMark[]) => JSON.stringify(a) === JSON.stringify(b);
+/** Two runs' marks are the same (their neighbours joined). */
+export const sameMarks = (a: readonly object[], b: readonly object[]) => JSON.stringify(a) === JSON.stringify(b);
 
 /** A line's inline nodes: texts (their neighbours of the same marks joined), breaks, mentions, emoji as `:name:`. */
 function inline(xs: PmNode[] = []): DocInline[] {

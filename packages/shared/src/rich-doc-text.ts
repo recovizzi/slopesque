@@ -1,9 +1,12 @@
 // What is read of a Texte riche document (openspec: add-richtext-app, design decisions 3 to 6), the same on both sides:
 // its text (each block on its line, its mentions where they are: the message's `text` and `data.mentions`), its
 // characters (the 10 000), its shown title (the card, a reply's quote), its media, what the server refuses besides its
-// shape (checkDoc), and a custom emoji renamed in it. Pure (rich-doc.test.ts).
+// shape (checkDoc), and a custom emoji renamed in it. The text is read the same way from a book's document (its
+// dialect, rich-doc-book.ts: the page's text for accessibility and search). Pure (rich-doc.test.ts).
 import { renameEmojiIn } from './emoji-rename.js';
+import type { FontKey } from './fonts.js';
 import type { MentionClaim } from './mentions.js';
+import type { BookDoc, BookInline, BookRootBlock } from './rich-doc-book.js';
 import {
   RICH_DOC_LIMITS,
   type DocCellBlock,
@@ -33,14 +36,15 @@ export const charCount = (s: string) => {
 
 /** The document's text: its title, then each block on its line (a list's items, a quote's lines, a code block's,
  *  a caption), « @ » and the name of each mention, a line break where the author put one; and its mentions as claims
- *  at their place (checkMentions reads them back from this text). */
-export function docText(doc: RichDoc): { text: string; claims: MentionClaim[] } {
-  let text = doc.title.trim();
+ *  at their place (checkMentions reads them back from this text). A book's document (no title, no mention) the same
+ *  way, without any of its styles. */
+export function docText(doc: RichDoc | BookDoc): { text: string; claims: MentionClaim[] } {
+  let text = 'title' in doc ? doc.title.trim() : '';
   const claims: MentionClaim[] = [];
   const line = () => {
     if (text) text += '\n';
   };
-  const inline = (xs: readonly DocInline[]) => {
+  const inline = (xs: readonly (DocInline | BookInline)[]) => {
     for (const x of xs)
       if (x.type === 'text') text += x.text;
       else if (x.type === 'hardBreak') text += '\n';
@@ -50,7 +54,7 @@ export function docText(doc: RichDoc): { text: string; claims: MentionClaim[] } 
         text += `@${x.attrs.label}`;
       }
   };
-  const blocks = (xs: readonly (DocRootBlock | DocCellBlock)[]) => {
+  const blocks = (xs: readonly (DocRootBlock | DocCellBlock | BookRootBlock)[]) => {
     for (const b of xs)
       switch (b.type) {
         case 'paragraph':
@@ -115,6 +119,14 @@ export function docLinks(doc: RichDoc): string[] {
   for (const [x] of walk(doc.content))
     if (x.type === 'text') for (const m of x.marks) if (m.type === 'link') hrefs.add(m.attrs.href);
   return [...hrefs];
+}
+
+/** The bundled fonts its runs are written in, each once, in their order (loaded before it shows). */
+export function docFonts(doc: RichDoc): FontKey[] {
+  const keys = new Set<FontKey>();
+  for (const [x] of walk(doc.content))
+    if (x.type === 'text') for (const m of x.marks) if (m.type === 'font') keys.add(m.attrs.key);
+  return [...keys];
 }
 
 /** The card's first lines: the first blocks holding text — a table too, its real beginning (no media, no separator),

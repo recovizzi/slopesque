@@ -451,13 +451,16 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             useAppRequest(id, prendre) — la demande typée par l'application elle-même (`AppRequests` augmentée dans
             son module), gardée en mémoire jusqu'à ce qu'elle la prenne, oubliée à l'annulation ou à la fermeture ;
             `ReturnPath`, la sortie de retour d'une demande)
-            richtext/ (le Texte riche, add-richtext-app, add-proposals-app : deux entrées — `index.ts`, la légère (modèle,
-            carte, lecteur, `sendDoc`), et `editor/index.ts`, la lourde (Tiptap), que seuls les hôtes de l'éditeur importent ;
+            richtext/ (le Texte riche, add-richtext-app, add-proposals-app, add-book-app : deux entrées — `index.ts`, la
+            légère (modèle, carte, lecteur, `sendDoc`, le texte d'un livre BookDocView et son ajustement fitScale), et `editor/index.ts`, la lourde (Tiptap), que seuls les hôtes de l'éditeur importent ;
             personne d'autre n'entre plus avant : view/ — le document rendu par React, le
             même dans l'aperçu, le lecteur et les cartes ; ses tableaux dans une ScrollArea horizontale ; DocCardView,
             la carte présentationnelle (tête et actions de l'hôte, premières lignes, vignette) —, editor/ — l'éditeur
-            réutilisable, Tiptap 3 : DocEditor monté par un hôte avec un profil (profile.ts : titre facultatif ou
-            obligatoire, usage des images envoyées, mentions spéciales, mots ; TEXT_PROFILE) et son contrat (types.ts :
+            réutilisable, Tiptap 3 : DocEditor monté par un hôte avec un profil (profile.ts : le dialecte — le
+            document du chat, ou la page d'un livre, codec.ts / convert-book.ts —, les parties offertes DocParts, titre
+            facultatif ou obligatoire, usage des images envoyées, mentions spéciales, mots ; TEXT_PROFILE), ou DocBox, la
+            boîte d'écriture d'un livre (sa barre rendue dans le conteneur de l'hôte, son historique piloté par sa
+            poignée, l'ajustement en direct), et son contrat (types.ts :
             DraftStore — où l'hôte garde le brouillon —, l'action de l'hôte, un bandeau, la poignée DocEditorHandle
             final/reason/clear/flush/isBlank) ; nœuds, barre verticale, médias, suggestions @ et :, tableaux (vue, barre,
             création, collage coupé), pied et bandeau génériques ; le salon donné par l'hôte (prop `room`, editor/room.ts ; `useRoomForEditor` côté hôte), ses choix propres à chaque éditeur (picks.tsx) ; il n'importe
@@ -465,7 +468,8 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             (brouillon en mémoire `text`, doc:post / doc:edit), open.ts (mise de côté, modification de 15 min) —,
             reader/ — le lecteur par sources : registerReaderSource / openReader (une source rend son document dans
             ReaderFrame ; `chat` : chat-reader.tsx), l'aperçu à part ; DocReaderHost ne nomme aucune fonctionnalité —,
-            DocCard (la carte dans le chat), convert.ts (éditeur ↔ document v1))
+            DocCard (la carte dans le chat), convert.ts (éditeur ↔ document v1), fonts.ts (les polices fournies du menu
+            « Police », chargées à la demande, prises à l'entrée légère `draw/editor/fonts`))
             proposals/ (les Propositions, add-proposals-app : ProposalsApp — la liste d'un salon, 20 par page, « Par date » /
             « Par couronnes » —, ProposalCard (DocCardView + couronnes), Rating (CrownRating et ses mots : la moyenne
             des autres n'arrive qu'après mon avis, règle 4), reader.tsx (source `proposal` du lecteur : `proposal:get`,

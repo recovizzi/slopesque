@@ -59,11 +59,11 @@ const plugin = (editor: Editor, char: SuggestChar, bridge: { current: SuggestBri
     },
   });
 
-/** Both suggestions, told to `bridge`. */
-export const SuggestExtension = (bridge: { current: SuggestBridge | null }) =>
+/** The suggestions of `chars` (both by default), told to `bridge`. */
+export const SuggestExtension = (bridge: { current: SuggestBridge | null }, chars: SuggestChar[] = ['@', ':']) =>
   Extension.create({
     name: 'rtSuggest',
     addProseMirrorPlugins() {
-      return [plugin(this.editor, '@', bridge), plugin(this.editor, ':', bridge)];
+      return chars.map(c => plugin(this.editor, c, bridge));
     },
   });

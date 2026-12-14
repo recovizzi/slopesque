@@ -18,8 +18,9 @@ export interface EditorRoom {
   /** The « @ » suggestions for what is typed after it (`specials`: « @everyone » / « @activity » first), 6 at most;
    *  none outside a room. */
   mentions: (query: string, specials: boolean) => Suggestion[];
-  /** A picture sent to the server under the editor's usage. */
-  upload: (usage: UploadUsage, file: Blob) => Promise<UploadResult>;
+  /** A picture sent to the server under the editor's usage; a usage of null (a book's profile): kept by the host
+   *  itself (on the device), its result the same. */
+  upload: (usage: UploadUsage | null, file: Blob) => Promise<UploadResult>;
   /** A refusal said to the player (a toast). */
   fail: (message: string) => void;
 }

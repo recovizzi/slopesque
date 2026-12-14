@@ -104,6 +104,32 @@ describe('fromEditor', () => {
     });
     expect(pictures[PIC]).toEqual({ src: 'blob:x', full: null, w: 640, h: 380, animated: false });
   });
+  it('keeps a run in a bundled font, never another one', () => {
+    const d = fromEditor(
+      {
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [
+              { type: 'text', text: 'Fredoka', marks: [{ type: 'font', attrs: { key: 'fredoka' } }] },
+              { type: 'text', text: ' et rien', marks: [{ type: 'font', attrs: { key: 'Comic Sans' } }] },
+            ],
+          },
+        ],
+      },
+      '',
+    ).doc;
+    expect(d.content[0]).toMatchObject({
+      content: [
+        { text: 'Fredoka', marks: [{ type: 'font', attrs: { key: 'fredoka' } }] },
+        { text: ' et rien', marks: [] },
+      ],
+    });
+    expect(richDoc.safeParse(d).success).toBe(true);
+    expect(fromEditor(toEditor({ doc: d, pictures: {} }, new Set()), '').doc).toEqual(d);
+  });
+
   it('gives an empty paragraph for an empty editor', () => {
     expect(fromEditor({ type: 'doc', content: [] }, '').doc.content).toEqual([
       { type: 'paragraph', attrs: { align: null }, content: [] },

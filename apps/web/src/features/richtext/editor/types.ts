@@ -10,9 +10,9 @@ import type { EditorRoom } from './room';
 /** Where the host keeps the draft — the store given at mount is the one used (give the editor a `key` per draft) —:
  *  read then, kept a moment after each change, at once on `flush()`, `clear()` and when the editor goes. An app's
  *  memory fits (`appMemory`). */
-export interface DraftStore {
-  get(): Draft;
-  set(draft: Draft): void;
+export interface DraftStore<D = Draft> {
+  get(): D;
+  set(draft: D): void;
 }
 
 /** The host's main action (« Envoyer dans le chat », « Enregistrer »), greyed with its reason while it can't be done. */

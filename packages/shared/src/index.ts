@@ -10,6 +10,7 @@ export * from './mentions.js';
 export * from './panel-wire.js';
 export * from './message-edit.js';
 export * from './rich-doc.js';
+export * from './rich-doc-book.js';
 export * from './rich-doc-text.js';
 export * from './rich-doc-table.js';
 export type * from './server-events.js';

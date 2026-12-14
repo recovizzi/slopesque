@@ -75,7 +75,7 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
 
 ## 2. M2 — Extensions des éditeurs (sans changement pour leurs hôtes)
 
-- [ ] 2.1 [shared] `rich-doc-book.ts` (`BookDoc`), `docText` et `syntax.ts` étendus au dialecte ; marque `font` du chat
+- [x] 2.1 [shared] `rich-doc-book.ts` (`BookDoc`), `docText` et `syntax.ts` étendus au dialecte ; marque `font` du chat
       (clés fournies) validée par le serveur ; tests — Sonnet · T-158b, T-161b, TS-RIC-*
 - [x] 2.2 [draw] Document v3 : `pin`, format `fixed`, genre `rich` ; montée v1/v2 → v3 (projets et historiques gardés) sur
       les fixtures de Dessin ; tests — **Opus** · T-158, R-21, TS-DES-*
@@ -88,10 +88,10 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
       `selection()`, `apply(op)` ; `still({ box })` ; `createFabric()` exporté, `kit` gardé — **Opus** · T-158, TS-DES-*
 - [x] 2.6 [web] `DrawEditor` : greffon `rich` (niveau « Texte » comme une composition, tout l'habillage remplacé) et prop
       `history` (boutons et `Ctrl+Z` contextuels, une séance = un pas) — **Opus** · T-158c, F-071b, F-071e, TS-RIC-*
-- [ ] 2.7 [web] Texte riche : `DocEditorProfile` (`dialect`, `parts` dont `history: false`), `DocBox` (outils dans un
+- [x] 2.7 [web] Texte riche : `DocEditorProfile` (`dialect`, `parts` dont `history: false`), `DocBox` (outils dans un
       conteneur de l'hôte, poignée `undo`/`redo`/`can`), `convert.ts` par dialecte, styles du livre (`TextStyleKit`) —
       **Opus** · T-158b, T-158c, F-072, F-072b
-- [ ] 2.8 [web] `BookDocView` et `fitScale` dans l'entrée légère ; menu « Police » de l'application Texte riche et rendu
+- [x] 2.8 [web] `BookDocView` et `fitScale` dans l'entrée légère ; menu « Police » de l'application Texte riche et rendu
       dans `DocView` (Propositions inchangé) — Sonnet · T-157, T-161b
 - [x] 2.9 [web] `lib/keep-picture.ts` (le pipeline d'image du Dessin sorti de l'éditeur) ; `audioContext()` exporté à
       côté de `soundOutput()` — Sonnet · T-131, F-178c

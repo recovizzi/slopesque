@@ -1,8 +1,9 @@
 // The writing syntax both sides share, written once: a custom emoji's name and its `:name:` code, the special words
-// of the mentions, and a Texte riche document's inlines mapped. A subpath of the package (`@slopesque/shared/syntax`),
+// of the mentions, and a Texte riche document's inlines mapped — a book's document's too (its dialect). A subpath of the package (`@slopesque/shared/syntax`),
 // import-free at run time like the other pure helpers.
 import { SPECIAL_MENTIONS, type SpecialMention } from './mentions.js';
 import type { DocBlock, DocCellBlock, DocInline, DocRootBlock, RichDoc } from './rich-doc.js';
+import type { BookBlock, BookDoc, BookInline, BookRootBlock } from './rich-doc-book.js';
 
 const NAME = '[a-z0-9_]{2,24}';
 /** A custom emoji's name: 2 to 24 lower-case letters without accents, digits or `_`. */
@@ -63,5 +64,35 @@ export function mapDocInlines(
         return block(b);
     }
   };
+  return { ...doc, content: doc.content.map(root) };
+}
+
+/** A book's document with each run of inlines (a paragraph's, a heading's) replaced by `inline(run)`, and each
+ *  picture's caption by `caption(text)` when given; in the document's order, every kind of block handled. */
+export function mapBookInlines(
+  doc: BookDoc,
+  inline: (xs: BookInline[]) => BookInline[],
+  caption: (text: string) => string = s => s,
+): BookDoc {
+  const block = (b: BookBlock): BookBlock => {
+    switch (b.type) {
+      case 'paragraph':
+      case 'heading':
+        return { ...b, content: inline(b.content) };
+      case 'blockquote':
+        return { ...b, content: b.content.map(block) };
+      case 'bulletList':
+      case 'orderedList':
+        return { ...b, content: b.content.map(i => ({ ...i, content: i.content.map(block) })) } as BookBlock;
+      case 'horizontalRule':
+        return b;
+    }
+  };
+  const root = (b: BookRootBlock): BookRootBlock =>
+    b.type !== 'media'
+      ? block(b)
+      : b.attrs.caption
+        ? { ...b, attrs: { ...b.attrs, caption: caption(b.attrs.caption) } }
+        : b;
   return { ...doc, content: doc.content.map(root) };
 }

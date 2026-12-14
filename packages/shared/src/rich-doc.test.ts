@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import { FONT_KEYS } from './fonts.js';
 import { checkMentions } from './mentions.js';
 import {
   cardBlocks,
   checkDoc,
   docChars,
+  docFonts,
   docLinks,
   docMedia,
   docSummary,
@@ -79,6 +81,29 @@ describe('richDoc schema', () => {
     const inQuote = { type: 'blockquote', content: [image()] };
     expect(richDoc.safeParse(doc(inQuote as never)).success).toBe(false);
     expect(richDoc.safeParse(doc({ type: 'codeBlock', content: [t('x', 'bold')] } as never)).success).toBe(false);
+  });
+  it('takes a run in a bundled font, never another one (T-161b)', () => {
+    const font = (key: string) =>
+      doc(p({ type: 'text', text: 'Titre', marks: [{ type: 'font', attrs: { key } }] } as DocText));
+    for (const key of FONT_KEYS) expect(richDoc.safeParse(font(key)).success).toBe(true);
+    expect(richDoc.safeParse(font('Comic Sans')).success).toBe(false);
+    const styled: DocText = {
+      type: 'text',
+      text: 'x',
+      marks: [
+        ...(['bold', 'italic', 'underline', 'strike'] as const).map(type => ({ type })),
+        { type: 'link', attrs: { href: 'https://a.fr' } },
+        { type: 'font', attrs: { key: 'lora' } },
+      ],
+    };
+    expect(richDoc.safeParse(doc(p(styled))).success).toBe(true);
+    expect(docText(font('caveat')).text).toBe('Titre');
+    expect(
+      docFonts(
+        doc(p(styled), p(styled, t('y')), { type: 'blockquote', content: [font('caveat').content[0] as DocBlock] }),
+      ),
+    ).toEqual(['lora', 'caveat']);
+    expect(docFonts(sample)).toEqual([]);
   });
   it('can be fingerprinted (the protocol test)', () => {
     expect(() => z.toJSONSchema(richDoc, { unrepresentable: 'any', io: 'input' })).not.toThrow();

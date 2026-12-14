@@ -17,7 +17,8 @@ import { Insert } from './Insert';
 import { PicksProvider } from './picks';
 import { EditorRoomProvider } from './room';
 import { LinkDialog } from './LinkDialog';
-import { TITLE_LABEL } from './profile';
+import { WritingProvider } from './parts';
+import { partsOf, TITLE_LABEL } from './profile';
 import { useOnline } from './room';
 import { Tools } from './Tools';
 import type { DocEditorProps } from './types';
@@ -25,11 +26,15 @@ import { useDocEditor } from './useDocEditor';
 import { useSuggest } from './useSuggest';
 
 export function DocEditor(props: DocEditorProps) {
+  const { profile } = props;
+  const [writing] = useState(() => ({ dialect: profile.dialect, parts: partsOf(profile) }));
   return (
     <EditorRoomProvider value={props.room}>
-      <PicksProvider>
-        <DocEditorBody {...props} />
-      </PicksProvider>
+      <WritingProvider value={writing}>
+        <PicksProvider>
+          <DocEditorBody {...props} />
+        </PicksProvider>
+      </WritingProvider>
     </EditorRoomProvider>
   );
 }
@@ -37,7 +42,7 @@ export function DocEditor(props: DocEditorProps) {
 function DocEditorBody({ profile, draft, action, banner, handle }: DocEditorProps) {
   const suggest = useSuggest(profile.mentions.specials);
   const [linking, setLinking] = useState(false);
-  const d = useDocEditor(draft, profile.upload, suggest.bridge, () => setLinking(true));
+  const d = useDocEditor(draft, profile, suggest.bridge, () => setLinking(true));
   const online = useOnline();
   const [short, side] = useShort(FOLD_BELOW);
   const { words } = profile;
