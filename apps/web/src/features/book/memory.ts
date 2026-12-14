@@ -10,6 +10,7 @@ const isBookId = (raw: unknown): raw is string | null => raw === null || (typeof
 export const OPEN_BOOK = appSlot<string | null>('book', 'open', null, isBookId);
 
 let later = false;
+const seen = new Set<string>();
 const listeners = new Set<() => void>();
 const subscribe = (l: () => void) => {
   listeners.add(l);
@@ -28,12 +29,12 @@ export function useLater(): [boolean, () => void] {
   ];
 }
 
-/** The reminder back (tests). */
+/** The reminder back, the notes unseen (tests). */
 export const resetLater = () => {
   later = false;
+  seen.clear();
 };
 
-const seen = new Set<string>();
 /** A note said once for the panel's life (« Le panneau est bas… », the big book's banner): seen, and how to see it. */
 export function useSeen(note: string): [boolean, () => void] {
   const value = useSyncExternalStore(subscribe, () => seen.has(note));

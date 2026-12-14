@@ -121,6 +121,7 @@ import '../features/book/book-home.css';
 import '../features/book/print-check/print-check.css';
 import '../features/book/studio/cover/cover.css';
 import '../features/book/studio/versions/versions.css';
+import '../features/book/page/page.css';
 import '../features/book/studio/studio.css';
 import '../features/book/studio/pages/pages.css';
 import '../features/book/studio/props/props.css';

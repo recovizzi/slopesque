@@ -28,6 +28,8 @@ export interface StructureStep {
   slots: readonly PageSlot[];
   /** The sounds' cues to go back to (a page removed takes its own away). */
   cues: Book['sound']['cues'];
+  /** The page open before the step: open again when it is undone. */
+  current: string;
 }
 
 export type PropsTab = 'page' | 'book' | 'sounds';

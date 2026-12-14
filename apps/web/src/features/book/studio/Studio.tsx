@@ -4,7 +4,7 @@
 // thumbnails, the page open read next. Leaving writes what waits, then gives the lock back. A version restored opens
 // the book again. The rich layers' pictures are made on the raster's stage, mounted here.
 import { useEffect, useState } from 'react';
-import { EmptyState, LoadingState, Note } from '../../../design';
+import { EmptyState, LoadingState, Note, type FrameLayout } from '../../../design';
 import { useStore } from '../../../app/store';
 import { createFabric, type EngineKit } from '../../draw/editor';
 import { RasterStage } from '../raster';
@@ -31,11 +31,13 @@ export interface StudioProps {
   onFinish?: () => void;
   /** The kit the pages are drawn with (tests: a fake one); default: Fabric's. */
   kit?: () => EngineKit;
+  /** A layout given (tests): nothing measured. */
+  layout?: FrameLayout;
 }
 
 const say = (message: string) => useStore.getState().toast(message, 'ok');
 
-export function Studio({ store, id, onBack, onPreview, onFinish, kit = createFabric }: StudioProps) {
+export function Studio({ store, id, onBack, onPreview, onFinish, kit = createFabric, layout }: StudioProps) {
   const [opened, setOpened] = useState<Opened>({ kind: 'loading' });
   const [round, setRound] = useState(0);
   useEffect(() => {
@@ -93,6 +95,7 @@ export function Studio({ store, id, onBack, onPreview, onFinish, kit = createFab
         say={say}
         {...(onPreview && { onPreview })}
         {...(onFinish && { onFinish })}
+        {...(layout && { layout })}
       />
       <RasterStage />
     </StudioProvider>

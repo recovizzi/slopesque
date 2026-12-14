@@ -6,8 +6,9 @@
 // the picture's key says when it is to be made again (rich-key.ts).
 import { richKeyContext, richPictureKey, richTextOf, asRichDoc, type Book } from '@slopesque/book';
 import type { Asset, BlobId, RichLayer, RunStyle } from '@slopesque/draw';
-import { bookDocBlobs, bookDocFonts, emptyBookDoc, type DocPicture } from '@slopesque/shared';
+import { bookDocBlobs, bookDocFonts, emptyBookDoc, minTextSize, type DocPicture } from '@slopesque/shared';
 import { createContext, use, useEffect, useMemo, useRef, useState } from 'react';
+import { Note } from '../../../design';
 import { blobId } from '../../../lib/blob-id';
 import type { HostHistory, RichBoxProps, RichPlugin } from '../../draw/editor';
 import { loadFonts } from '../../draw/editor/fonts';
@@ -45,6 +46,16 @@ export interface PageText {
   say(message: string): void;
 }
 
+/** What the fitting says while the text is written: the size kept, and below the book's minimum, the alert. */
+export function fitNote(scale: number, minPt: number, floorPt: number): { text: string; small: boolean } | null {
+  if (scale >= 1 - 1e-3) return null;
+  const reduced = `Taille réduite à ${Math.round(scale * 100)} % pour tenir.`;
+  const pt = Math.round(minPt * 10) / 10;
+  return minPt < floorPt - 1e-6
+    ? { text: `${reduced} Texte trop petit pour un jeune lecteur (${String(pt).replace('.', ',')} pt).`, small: true }
+    : { text: reduced, small: false };
+}
+
 const PageTextContext = createContext<PageText | null>(null);
 export const PageTextProvider = PageTextContext.Provider;
 
@@ -60,6 +71,7 @@ function BookTextBox({ layer, zoom, toolbar, onChange }: RichBoxProps) {
   const handle = useRef<DocBoxHandle<BookDraft>>(null);
   const kept = useRef(new Map<string, KeptFile>());
   const [valign, setValign] = useState(layer.valign);
+  const [fitted, setFitted] = useState(() => ({ scale: layer.fit.on ? layer.fit.scale : 1, minPt: Infinity }));
   const [store] = useState(() => {
     const doc = richTextOf(layer) ?? emptyBookDoc();
     let now: BookDraft = { doc, pictures: Object.fromEntries(bookDocBlobs(doc).map(r => [r, env.picture(r)])) };
@@ -99,26 +111,39 @@ function BookTextBox({ layer, zoom, toolbar, onChange }: RichBoxProps) {
       new Map(files.map(k => [k.id, k.blob])),
     );
   };
+  const note = fitNote(fitted.scale, fitted.minPt, env.book.defaults.minFontSizePt);
   return (
-    <DocBox
-      profile={PROFILE}
-      draft={store}
-      room={room}
-      tools={toolbar}
-      look={env.look}
-      box={{ w: layer.w, h: layer.h, valign }}
-      onValign={v => {
-        setValign(v);
-        onChange({ valign: v });
-      }}
-      fit={layer.fit.on}
-      {...(layer.fit.on && { onFit: (scale: number) => onChange({ fit: { on: true, scale } }) })}
-      bookFonts={env.bookFonts}
-      palette={env.palette}
-      zoom={zoom}
-      onChange={changed}
-      handle={handle}
-    />
+    <>
+      <DocBox
+        profile={PROFILE}
+        draft={store}
+        room={room}
+        tools={toolbar}
+        look={env.look}
+        box={{ w: layer.w, h: layer.h, valign }}
+        onValign={v => {
+          setValign(v);
+          onChange({ valign: v });
+        }}
+        fit={layer.fit.on}
+        {...(layer.fit.on && {
+          onFit: (scale: number) => {
+            setFitted({ scale, minPt: (minTextSize(store.get().doc, env.look.size) ?? env.look.size) * scale });
+            onChange({ fit: { on: true, scale } });
+          },
+        })}
+        bookFonts={env.bookFonts}
+        palette={env.palette}
+        zoom={zoom}
+        onChange={changed}
+        handle={handle}
+      />
+      {note && (
+        <Note tone={note.small ? 'alert' : 'note'} className="mph-fit-note">
+          {note.text}
+        </Note>
+      )}
+    </>
   );
 }
 

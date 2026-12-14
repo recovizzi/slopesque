@@ -62,7 +62,7 @@ function commit(x: Session, book: Book, added: readonly PageSlot[], back: readon
   const slots = new Map(st.slots);
   for (const id of removed) slots.delete(id);
   for (const a of added) slots.set(a.page.id, a);
-  const step: StructureStep = { pages: st.book.pages, slots: back, cues: st.book.sound.cues };
+  const step: StructureStep = { pages: st.book.pages, slots: back, cues: st.book.sound.cues, current: st.current };
   const current = openAfter(st.book, book, st.current, open);
   st.set({
     book: withoutCues(book, removed),
@@ -164,12 +164,17 @@ async function swap(x: Session, from: 'undo' | 'redo') {
   const now = x.s.getState();
   if (!back || now.book !== st.book || now[from] !== st[from]) return false;
   const book: Book = { ...now.book, pages: [...step.pages], sound: { ...now.book.sound, cues: step.cues } };
-  const other: StructureStep = { pages: now.book.pages, slots: back, cues: now.book.sound.cues };
+  const other: StructureStep = {
+    pages: now.book.pages,
+    slots: back,
+    cues: now.book.sound.cues,
+    current: now.current,
+  };
   const removed = now.book.pages.filter(p => !ids.has(p.id)).map(p => p.id);
   const slots = new Map(now.slots);
   for (const id of removed) slots.delete(id);
   for (const s of step.slots) slots.set(s.page.id, { ...s, dirty: true });
-  const current = openAfter(now.book, book, now.current);
+  const current = openAfter(now.book, book, now.current, step.current);
   now.set({
     book,
     slots,
