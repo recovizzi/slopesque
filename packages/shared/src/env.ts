@@ -1,6 +1,6 @@
 // The server's configuration, read from the environment and checked at start (openspec: repo-and-secrets).
 import { z } from 'zod';
-import { PRESENCE, RELEASES_URL } from './constants.js';
+import { HOUR, PRESENCE, RELEASES_URL } from './constants.js';
 import { isInsecureUrl } from './url.js';
 
 const flag = (on: boolean) =>
@@ -42,6 +42,17 @@ export const envSchema = z.object({
   S3_BUCKET_DURABLE: z.string().default('slopesque-durable'),
   S3_BUCKET_CHAT: z.string().default('slopesque-chat'),
   STORAGE_QUOTA_GB: z.coerce.number().positive().default(50),
+  // Ma Petite Histoire's published books (add-book-app): their origin (empty: publishing off), their bucket, how long a
+  // book stays online, its weight at most, the books online per account
+  BOOKS_PUBLIC_URL: optional,
+  S3_BUCKET_BOOKS: z.string().default('slopesque-books'),
+  BOOKS_TTL_DAYS: z.coerce.number().int().positive().default(30),
+  BOOKS_MAX_MB: z.coerce.number().int().positive().default(60),
+  BOOKS_PER_ACCOUNT: z.coerce.number().int().positive().default(5),
+  // the built reader the server serves (empty: the one of @slopesque/book-reader; the tests give a small one), and how
+  // long an abandoned upload's files wait for a retry before the sweep (tests lower it)
+  BOOKS_READER_DIR: optional,
+  BOOKS_UPLOAD_KEEP_MS: z.coerce.number().int().min(0).default(HOUR),
   // HEIC photos (iPhone) decoded by the server; false turns them off (HEVC patents: openspec update-image-formats)
   IMAGES_HEIC: flag(true),
   // the oldest extension accepted (an older one: « Mets l'extension à jour »); empty: the one engraved at the release
@@ -75,6 +86,7 @@ export function parseEnv(raw: Record<string, string | undefined>): { env: Env | 
     if (!env.ALLOWED_ORIGINS.length)
       problems.push("ALLOWED_ORIGINS : vide interdit en production (origines de l'extension)");
   }
+  problems.push(...booksUrlProblems(env));
   return { env: problems.length ? null : env, problems };
 }
 
@@ -82,3 +94,30 @@ export function parseEnv(raw: Record<string, string | undefined>): { env: Env | 
  *  extension has no fixed id). Empty list: any (development). */
 export const originAllowed = (allowed: string[], origin: string | undefined) =>
   !allowed.length || !origin || allowed.some(a => (a.endsWith('*') ? origin.startsWith(a.slice(0, -1)) : a === origin));
+
+/** What is wrong with BOOKS_PUBLIC_URL (add-book-app, T-188): an origin alone, on another host than PUBLIC_URL's (the
+ *  books are another site: user content never on the API's origin), https in production unless ALLOW_INSECURE. */
+function booksUrlProblems(env: Env): string[] {
+  if (env.BOOKS_PUBLIC_URL === null) return [];
+  let u: URL;
+  try {
+    u = new URL(env.BOOKS_PUBLIC_URL);
+  } catch {
+    return ['BOOKS_PUBLIC_URL : une adresse http(s)://… (vide : publication des livres désactivée)'];
+  }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return ['BOOKS_PUBLIC_URL : une adresse http(s)://…'];
+  const problems: string[] = [];
+  if (u.pathname !== '/' || u.search || u.hash || u.username || u.password)
+    problems.push('BOOKS_PUBLIC_URL : une origine seule, sans chemin (https://domaine-des-livres)');
+  if (u.hostname.toLowerCase() === new URL(env.PUBLIC_URL).hostname.toLowerCase())
+    problems.push('BOOKS_PUBLIC_URL doit être un autre domaine que PUBLIC_URL');
+  if (env.NODE_ENV === 'production' && isInsecureUrl(u.href) && !env.ALLOW_INSECURE)
+    problems.push('BOOKS_PUBLIC_URL : https obligatoire en production (ou ALLOW_INSECURE=true)');
+  return problems;
+}
+
+/** The books' host as the server compares a request's `Host` with it (null: publishing off): lower case, without the
+ *  scheme's default port. */
+export function booksHost(env: Pick<Env, 'BOOKS_PUBLIC_URL'>): string | null {
+  return env.BOOKS_PUBLIC_URL === null ? null : new URL(env.BOOKS_PUBLIC_URL).host.toLowerCase();
+}

@@ -20,6 +20,68 @@ export type Ack<T = null> = {
 
 export type ActivityChoice = z.infer<typeof activityChoice>;
 
+export type BookCommitResult = Ack<BookOnline | {
+    reason: 'taken';
+} | {
+    reason: 'missing';
+    missing: string[];
+}>;
+
+export type BookFileResult = Ack<null>;
+
+export interface BookHosting {
+    origin: string;
+    lifetimeDays: number;
+    maxBytes: number;
+    bookLimit: number;
+}
+
+export type BookManifestResult = Ack<{
+    missing: string[];
+}>;
+
+export type BookNameCheck = {
+    ok: true;
+    name: string;
+} | {
+    ok: false;
+    name: string;
+    reason: BookNameReason;
+};
+
+export type BookNameReason = 'short' | 'long' | 'invalid' | 'reserved' | 'taken';
+
+export interface BookOnline {
+    bookId: string;
+    name: string;
+    title: string;
+    url: string;
+    bytes: number;
+    publishedAt: number;
+    expiresAt: number;
+    buildHash: string;
+}
+
+export type BookTicket = {
+    ok: true;
+    ticket: string;
+    bookId: string;
+    name: string;
+    url: string;
+} | {
+    ok: false;
+    name: string;
+    reason: BookNameReason;
+};
+
+export interface BooksResults {
+    'book:check-name': BookNameCheck;
+    'book:get-ticket': BookTicket;
+    'book:list': BookOnline[];
+    'book:extend': BookOnline;
+    'book:unpublish': null;
+}
+
 export type BotLevel = Bots.Level;
 
 export type CardCrop = z.infer<typeof crop>;
@@ -342,6 +404,8 @@ export interface Hello {
     serverTime: number;
     insecure: boolean;
     server: ServerVersions;
+    /** Ma Petite Histoire's publication (add-book-app): null when this server publishes no books. */
+    books: BookHosting | null;
 }
 
 export interface HoldemResults {
@@ -360,7 +424,7 @@ export type IntentArgs<N extends IntentName> = Record<never, never> extends Inte
 
 export type IntentName = keyof typeof intents;
 
-export interface IntentResults extends RoomResults, ChatResults, DiskResults, PollResults, DocResults, ProposalsResults, WheelResults, PalmaresResults, CardsResults, TarotResults, HoldemResults, CoincheResults, EffectsResults, DecksResults {
+export interface IntentResults extends RoomResults, ChatResults, DiskResults, PollResults, DocResults, ProposalsResults, WheelResults, PalmaresResults, CardsResults, TarotResults, HoldemResults, CoincheResults, EffectsResults, DecksResults, BooksResults {
 }
 
 export interface LibraryItem {
