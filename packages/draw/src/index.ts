@@ -190,6 +190,7 @@ export {
   setHidden,
   setLocked,
   setLockRatio,
+  setOpacity,
   setPin,
   setTransform,
   translateLayers,

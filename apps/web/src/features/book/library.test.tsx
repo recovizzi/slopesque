@@ -16,6 +16,11 @@ import { resetLater } from './memory';
 import { resetSettings } from './settings';
 import { MemoryBooks, MPH_ERRORS, type BookStore } from './storage';
 
+vi.mock('../draw/editor/fabric', async () => {
+  const { fakeKit } = await import('../draw/editor/test/fake-engine');
+  return { createFabric: () => fakeKit().kit };
+});
+
 let n = 0,
   scope = '',
   store: BookStore;
@@ -62,8 +67,8 @@ describe('Ma Petite Histoire', () => {
     await userEvent.type(within(dialog).getByRole('textbox', { name: /^Titre/ }), 'Pipo, le p’tit nuage !');
     await userEvent.click(within(dialog).getByRole('button', { name: /^Portrait/ }));
     await userEvent.click(within(dialog).getByRole('button', { name: 'Créer' }));
-    expect(await screen.findByText('Pipo, le p’tit nuage !', { selector: '.app-frame-name' })).toBeTruthy();
-    expect(screen.getByText(/L’atelier arrive bientôt : 14 pages/)).toBeTruthy();
+    expect(await screen.findByText('Pipo, le p’tit nuage !', { selector: '.mph-studio-title' })).toBeTruthy();
+    expect((await screen.findByTitle('Toutes les pages')).textContent).toBe('Page 1 / 12');
     const [meta] = await store.list();
     expect(meta).toMatchObject({ shape: 'portrait', pageCount: 14, author: 'gente personne' });
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }));

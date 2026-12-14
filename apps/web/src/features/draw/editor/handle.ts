@@ -70,9 +70,17 @@ export function editorHandle(store: EditorStore, renderer: DrawRenderer): DrawEd
       return svgBlockers(d).length ? null : toSvg(d, await svgFonts(d), { measure: currentMeasure() });
     },
     selection: () => [...store.getState().selection],
-    apply: op => {
+    select: ids => {
       const s = store.getState();
-      return s.apply(op(frameDoc(s)));
+      const here = new Set(frameDoc(s).layers.map(l => l.id));
+      s.select(ids.filter(id => here.has(id)));
+    },
+    apply: (op, o) => {
+      const s = store.getState();
+      return s.apply(op(frameDoc(s)), {
+        ...(o?.blobs && { blobs: o.blobs }),
+        ...(o?.gesture !== undefined && { gesture: o.gesture }),
+      });
     },
     write: id => openRich(store, id),
   };

@@ -1,7 +1,7 @@
 // The frame of an application that fills the whole panel (`.app-frame`, a region named `label`): a bar on top, a body
 // under it that takes all the room left. The bar: « ‹ » back (`back`), the title cut to one line (`title`, with its
 // `status` line under it: « Enregistré »), what the app puts in the middle (`middle`: « ‹ 3 / 14 › »), then its
-// `actions`. The room is measured (frame-layout.ts: `wide`, `normal`, `narrow` by width, `low` by height) and given to
+// `actions` (or the actions of a layout: a function of it). The room is measured (frame-layout.ts: `wide`, `normal`, `narrow` by width, `low` by height) and given to
 // the body — `children` as a function of the layout, `data-width` and `.is-low` on the frame for the sheets' templates.
 // An action: icon, label, `onClick`, `primary` (the filled button: « Terminer »), `labelFrom` (the narrowest width at which
 // its label is written next to its icon; icon alone under it), `fold` (the widest at which it leaves the bar for « ⋯ »:
@@ -38,7 +38,8 @@ export interface AppFrameProps {
   status?: ReactNode;
   back?: { label: string; onClick: () => void };
   middle?: ReactNode;
-  actions?: readonly AppFrameAction[];
+  /** Its actions, or the actions of a layout (an app whose actions change with the room: the book's studio). */
+  actions?: readonly AppFrameAction[] | ((layout: FrameLayout) => readonly AppFrameAction[]);
   scroll?: boolean;
   layout?: FrameLayout;
   className?: string;
@@ -74,7 +75,7 @@ export function AppFrame({
   status,
   back,
   middle,
-  actions = [],
+  actions: givenActions = [],
   scroll = true,
   layout: given,
   className,
@@ -82,6 +83,7 @@ export function AppFrame({
 }: AppFrameProps) {
   const root = useRef<HTMLElement>(null);
   const layout = useFrameLayout(root, given);
+  const actions = typeof givenActions === 'function' ? givenActions(layout) : givenActions;
   const folded = actions.filter(a => a.fold !== undefined && rank(layout.width) <= rank(a.fold));
   const body = typeof children === 'function' ? children(layout) : children;
   return (

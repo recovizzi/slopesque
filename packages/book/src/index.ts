@@ -45,10 +45,12 @@ export {
   type StructureChange,
   type StructureOptions,
 } from './structure.js';
-export { backgroundOf, copyBackground } from './background.js';
+export { BACKGROUND_SWATCHES, backgroundOf, copyBackground, TEXT_SWATCHES } from './background.js';
 export {
+  adjustMainText,
   mainZoneMm,
   mainZonePx,
+  placeMainText,
   withMainText,
   ZONE_EXTRA_MM,
   ZONE_MARGINS,

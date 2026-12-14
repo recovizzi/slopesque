@@ -5,6 +5,7 @@
 // (`@slopesque/book` structure.ts); here, the pages read first, the session changed, the writing asked.
 import {
   copyBackground,
+  dropPageCue,
   duplicatePage,
   insertBlank,
   movePage,
@@ -49,6 +50,10 @@ function openAfter(before: Book, after: Book, current: string, open?: string): s
   return after.pages[at].id;
 }
 
+/** The book without the sounds' cues of the pages taken away. */
+const withoutCues = (book: Book, removed: readonly string[]): Book =>
+  removed.length ? { ...book, sound: removed.reduce(dropPageCue, book.sound) } : book;
+
 /** The session goes to `book`: the pages it brings (`added`) in, those it takes away out, a step to undo it. */
 function commit(x: Session, book: Book, added: readonly PageSlot[], back: readonly PageSlot[], open?: string) {
   const st = x.s.getState();
@@ -57,10 +62,10 @@ function commit(x: Session, book: Book, added: readonly PageSlot[], back: readon
   const slots = new Map(st.slots);
   for (const id of removed) slots.delete(id);
   for (const a of added) slots.set(a.page.id, a);
-  const step: StructureStep = { pages: st.book.pages, slots: back };
+  const step: StructureStep = { pages: st.book.pages, slots: back, cues: st.book.sound.cues };
   const current = openAfter(st.book, book, st.current, open);
   st.set({
-    book,
+    book: withoutCues(book, removed),
     slots,
     bookDirty: true,
     undo: [...st.undo, step].slice(-STRUCTURE_STEPS),
@@ -158,8 +163,8 @@ async function swap(x: Session, from: 'undo' | 'redo') {
   );
   const now = x.s.getState();
   if (!back || now.book !== st.book || now[from] !== st[from]) return false;
-  const book: Book = { ...now.book, pages: [...step.pages] };
-  const other: StructureStep = { pages: now.book.pages, slots: back };
+  const book: Book = { ...now.book, pages: [...step.pages], sound: { ...now.book.sound, cues: step.cues } };
+  const other: StructureStep = { pages: now.book.pages, slots: back, cues: now.book.sound.cues };
   const removed = now.book.pages.filter(p => !ids.has(p.id)).map(p => p.id);
   const slots = new Map(now.slots);
   for (const id of removed) slots.delete(id);
@@ -228,4 +233,11 @@ export async function applyBackground(x: Session, id: string, to: 'spread' | 'bo
   }
   if (changed) x.saver.touch();
   return changed;
+}
+
+/** The skeleton's own fields changed (its title, author, defaults, spine, endpapers…). */
+export function setBook(x: Session, patch: Partial<Omit<Book, 'pages' | 'id'>>) {
+  const st = x.s.getState();
+  st.set({ book: { ...st.book, ...patch }, bookDirty: true });
+  x.saver.touch();
 }

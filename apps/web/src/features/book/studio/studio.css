@@ -1,0 +1,133 @@
+/* Ma Petite Histoire, the studio (openspec add-book-app, « Atelier », « Barre du livre »): the bar's title, saving
+   state, « ‹ 3 / 14 › »; the body by layout — wide: the pages' column, the editor, the properties' column; normal and
+   narrow: the editor over the strip of pages, the properties in a drawer; low: no strip, a note —; the page open
+   while it loads or when it does not read back. The page list: pages/pages.css; the properties: props/props.css. */
+.mph-studio-wait {
+  margin: auto;
+}
+
+/* the bar */
+.mph-studio-title {
+  display: block;
+  overflow: hidden;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mph-studio-title.is-button {
+  cursor: text;
+}
+.mph-studio-title.is-button:hover {
+  text-decoration: underline dotted;
+}
+.mph-studio-title-field {
+  max-width: 320px;
+}
+.mph-save {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+button.mph-save {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.mph-save.is-failed {
+  color: var(--danger);
+  font-weight: 700;
+}
+.mph-bar-middle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.mph-page-nav {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.mph-page-nav-label {
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mph-page-nav-of {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* the body */
+.mph-studio-body {
+  position: relative; /* the properties' drawer */
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* the drawer slides in from outside */
+}
+.mph-low-note,
+.mph-big-note {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.mph-studio-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.mph-editor-pane {
+  position: relative; /* the grid over the editor */
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* the page open */
+.mph-page-still {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: var(--space-6);
+  background: var(--surface-2);
+}
+.mph-page-still-img {
+  max-width: 100%;
+  max-height: 100%;
+  box-shadow: var(--shadow);
+}
+.mph-page-loading,
+.mph-page-broken {
+  position: absolute;
+  inset: auto 0 var(--space-6);
+  margin: auto;
+  width: max-content;
+}
+.mph-page-broken {
+  color: var(--danger);
+}

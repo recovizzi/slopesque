@@ -1,3 +1,4 @@
+// size-exception: the one BookStore, one short method per operation of its interface over the files and the index.
 // The books of one server and account over a tree of files and an index (store.ts): the one `BookStore`, whatever
 // keeps the files (index.ts picks the tree). Each book's writes run one after the other (a queue per book); a book is
 // written only where it is open with its lock, or under a lock taken for the action (rename, duplicate, delete), so a
@@ -86,13 +87,18 @@ export class TreeBooks implements BookStore {
     return reconcileIndex(this.files, this.index, this.now());
   }
 
+  /** The book's summary made from its skeleton and put in the index. */
+  private async indexed(id: string, book: Book, bytes?: number) {
+    const meta = await this.files.meta(id, book, this.now(), bytes);
+    await this.index.put(meta);
+    return meta;
+  }
+
   async create({ book, pages }: BookWithPages) {
     if ((await this.files.readBook(book.id)) !== null) throw new StorageError('exists');
     for (const p of pages) await this.files.writeJson(book.id, pagePath(p.id), p);
     await this.files.writeJson(book.id, BOOK_FILE, book);
-    const meta = await this.files.meta(book.id, book, this.now());
-    await this.index.put(meta);
-    return meta;
+    return this.indexed(book.id, book);
   }
 
   async open(id: string): Promise<OpenedBook> {
@@ -146,9 +152,7 @@ export class TreeBooks implements BookStore {
       const h = this.writable(id);
       h.bytes += await this.files.writeJson(id, BOOK_FILE, book);
       h.book = book;
-      const meta = await this.files.meta(id, book, this.now(), h.bytes);
-      await this.index.put(meta);
-      return meta;
+      return this.indexed(id, book, h.bytes);
     });
   }
 
@@ -191,7 +195,7 @@ export class TreeBooks implements BookStore {
   /** The book's weight counted again from its files, its summary updated. */
   private async recount(id: string, h: Held) {
     h.bytes = await this.files.tree.size(this.files.path(id));
-    await this.index.put(await this.files.meta(id, h.book, this.now(), h.bytes));
+    await this.indexed(id, h.book, h.bytes);
   }
 
   versions(id: string) {
@@ -244,9 +248,7 @@ export class TreeBooks implements BookStore {
       await this.files.writeJson(id, BOOK_FILE, book);
       const h = this.held.get(id);
       if (h) h.book = book;
-      const meta = await this.files.meta(id, book, this.now(), h?.bytes);
-      await this.index.put(meta);
-      return meta;
+      return this.indexed(id, book, h?.bytes);
     });
   }
 
@@ -274,9 +276,7 @@ export class TreeBooks implements BookStore {
       const book = o.reshape ? o.reshape.book(from) : from;
       const copy = copyOfBook(book, { id: newUlid(this.now()), now: new Date(this.now()), title: o.title });
       await copyBook(this.files, from, copy, pageId => this.readPage(id, pageId), o.reshape);
-      const meta = await this.files.meta(copy.id, copy, this.now());
-      await this.index.put(meta);
-      return meta;
+      return this.indexed(copy.id, copy);
     });
   }
 

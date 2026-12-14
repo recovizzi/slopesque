@@ -20,6 +20,7 @@ export function standInEditor(drawn: () => void, still: DrawEditorHandle['still'
         animationWeight: () => Promise.resolve(0),
         svg: () => Promise.resolve(null),
         selection: () => [],
+        select: () => {},
         apply: () => false,
         write: () => false,
       }));

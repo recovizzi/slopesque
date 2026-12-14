@@ -118,7 +118,6 @@ function BookTextBox({ layer, zoom, toolbar, onChange }: RichBoxProps) {
       zoom={zoom}
       onChange={changed}
       handle={handle}
-      className="mph-text-box"
     />
   );
 }

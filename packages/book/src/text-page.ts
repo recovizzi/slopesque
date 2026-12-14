@@ -3,7 +3,7 @@
 // the side of the binding (left on a right-hand page, right on a left-hand one). In millimetres in the page's frame
 // (its bleed included, as the drawing), and in the drawing's pixels.
 import { emptyBookDoc } from '@slopesque/shared';
-import { addLayer, asRichDoc, makeRich } from './draw-seam.js';
+import { addLayer, asRichDoc, makeRich, resizeRich, setLocked, setTransform, type DrawDocument } from './draw-seam.js';
 import { pageGeometry, spineSideOf, type Rect } from './formats.js';
 import { BOOK_PAGE_PROFILE } from './page-profile.js';
 import type { BookFormat } from './schema/format.js';
@@ -43,8 +43,37 @@ export function zoneMarginOf(format: BookFormat, number: number, size: { w: numb
   );
 }
 
-/** The interior page `number` given its main text: an empty rich layer in the zone, on top, important for the print;
- *  the page as it was when it already has one or has no room for a layer. */
+/** `change` applied to a layer as if it were not locked; its lock kept. */
+export function unlocked(doc: DrawDocument, id: string, change: (d: DrawDocument) => DrawDocument): DrawDocument {
+  const locked = doc.layers.find(l => l.id === id)?.locked ?? false;
+  const next = change(locked ? setLocked(doc, id, false) : doc);
+  return locked ? setLocked(next, id, true) : next;
+}
+
+/** The rich layer `id` laid in the main zone of the interior page `number` (its box resized, its lock kept). */
+export function placeMainText(
+  doc: DrawDocument,
+  id: string,
+  format: BookFormat,
+  number: number,
+  margin: ZoneMargin,
+): DrawDocument {
+  const z = mainZonePx(format, number, margin);
+  return unlocked(doc, id, d => setTransform(resizeRich(d, id, z), id, { x: z.x, y: z.y }));
+}
+
+/** « Ajuster la zone aux marges »: the page's main text laid again at the margins of `format`, at the preset its box
+ *  was in `before` (the format it was laid for: the same, or the one before a change of margins), else normal. */
+export function adjustMainText(page: Page, before: BookFormat, format: BookFormat, number: number): Page {
+  const main = page.draw.layers.find(l => l.id === page.mainText);
+  if (main?.kind !== 'rich' || number < 1) return page;
+  const margin = zoneMarginOf(before, number, { w: main.w, h: main.h }) ?? 'normal';
+  const draw = placeMainText(page.draw, main.id, format, number, margin);
+  return draw === page.draw ? page : { ...page, draw };
+}
+
+/** The interior page `number` given its main text: an empty rich layer in the zone, on top, important for the print,
+ *  locked in place; the page as it was when it already has one or has no room for a layer. */
 export function withMainText(page: Page, format: BookFormat, number: number, margin: ZoneMargin = 'normal'): Page {
   if (page.mainText !== null) return page;
   const z = mainZonePx(format, number, margin);
@@ -53,7 +82,7 @@ export function withMainText(page: Page, format: BookFormat, number: number, mar
     { w: z.w, h: z.h, doc: asRichDoc(emptyBookDoc()), valign: 'top' },
     { x: z.x, y: z.y },
   );
-  const r = addLayer(page.draw, layer, BOOK_PAGE_PROFILE);
+  const r = addLayer(page.draw, { ...layer, locked: true }, BOOK_PAGE_PROFILE);
   if (!r.ok) return page;
   return { ...page, draw: r.doc, mainText: layer.id, important: [...page.important, layer.id] };
 }

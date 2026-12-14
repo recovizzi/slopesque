@@ -10,13 +10,13 @@ import { back, cards, newBookWindow, openBook, pane, panel } from './setup.mjs';
 export async function kept(L, first) {
   const f = first.frame;
   await pane(f).locator('.mph-book-open', { hasText: BOOKS[1] }).click();
-  await pane(f).locator('.mph-studio-soon').waitFor({ timeout: 15000 });
+  await pane(f).locator('.mph-studio .mph-editor-pane').waitFor({ timeout: 15000 });
   await first.page.close();
   const p = await L.open();
   await p.frame.locator('.app-open .app-bubble[data-flip="book"]').waitFor({ timeout: 15000 });
   await openBook(p.frame);
   check(
-    (await until(async () => (await pane(p.frame).locator('.mph-studio-soon').count()) === 1, 10000)) &&
+    (await until(async () => (await pane(p.frame).locator('.mph-studio .mph-editor-pane').count()) === 1, 10000)) &&
       (await pane(p.frame).locator('.app-frame-name').innerText()).includes(BOOKS[1]),
     'book: the panel opened again — the book left open is open again (« Voyage en mer »)',
   );
@@ -61,7 +61,7 @@ export async function sizes(L) {
       await win.getByRole('button', { name: 'Fermer', exact: true }).click();
       await win.waitFor({ state: 'detached' });
       await app.locator('.mph-book-open', { hasText: BOOKS[2] }).click();
-      await app.locator('.mph-studio-soon').waitFor({ timeout: 15000 });
+      await app.locator('.mph-studio .mph-editor-pane').waitFor({ timeout: 15000 });
       await fits(f, `the book open, ${name}`);
       await shot(p.page, `92-book-studio-${name}`);
       await back(f, BOOKS[2]);

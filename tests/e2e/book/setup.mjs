@@ -45,7 +45,7 @@ export async function create(frame, dialog, title, format = 'Carré') {
     .getByRole('button', { name: new RegExp(`^${format}`) })
     .click();
   await dialog.getByRole('button', { name: 'Créer', exact: true }).click();
-  await pane(frame).locator('.mph-studio-soon').waitFor({ timeout: 15000 });
+  await pane(frame).locator('.mph-studio .mph-editor-pane').waitFor({ timeout: 15000 });
 }
 
 /** Back from the book (« Retour »): the home, the book's card on it. */

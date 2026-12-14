@@ -60,6 +60,7 @@ const handleOf = (): { current: DrawEditorHandle } => ({
     animationWeight: () => Promise.reject(new Error('a still work')),
     svg: () => Promise.resolve('<svg/>'),
     selection: () => [],
+    select: () => {},
     apply: () => false,
     write: () => false,
   },

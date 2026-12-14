@@ -6,7 +6,7 @@
 import { pageAssets, spreadOf, spreadsOf, type Book } from '@slopesque/book';
 import { restoreHistory, type BlobId, type Snapshot } from '@slopesque/draw';
 import type { BookStore } from '../../storage';
-import { indexOf, type PageSlot, type StudioStore } from './state';
+import { indexOf, stored, type PageSlot, type StudioStore } from './state';
 
 /** What the studio's work needs: its session and the books' store. */
 export interface StudioCtx {
@@ -43,7 +43,9 @@ export function loadPage(c: StudioCtx, id: string): Promise<PageSlot | null> {
       const blobs = new Map<BlobId, Blob>();
       for (const b of pageAssets(page)) {
         const blob = await store.asset(st.id, b);
-        if (blob) blobs.set(b, blob);
+        if (!blob) continue;
+        blobs.set(b, blob);
+        stored(s).add(b);
       }
       const past: Snapshot[] = restoreHistory(page.draw, steps);
       const slot: PageSlot = { page, blobs, past, dirty: false };

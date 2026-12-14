@@ -36,6 +36,26 @@ describe('handle.svg()', () => {
   });
 });
 
+describe('handle.apply()', () => {
+  test('one step with the pictures it brings; the same gesture’s changes, one step', () => {
+    const store = storeOf(blank());
+    const h = editorHandle(store, renderer);
+    const blob = new Blob(['p'], { type: 'image/png' });
+    const asset = { mime: 'image/png', w: 10, h: 10, bytes: 1 };
+    const withPicture = (d: DrawDocument) => {
+      const doc = { ...d, assets: { ...d.assets, b9: asset } };
+      return plus(doc, makeImage(doc, { asset: 'b9', w: 10, h: 10 }, { x: 5, y: 5 }));
+    };
+    expect(h.apply(withPicture, { blobs: new Map([['b9', blob]]) })).toBe(true);
+    expect(store.getState().blobs.get('b9')).toBe(blob);
+    const steps = store.getState().history.past.length;
+    const fade = (o: number) => (d: DrawDocument) => ({ ...d, layers: d.layers.map(l => ({ ...l, opacity: o })) });
+    h.apply(fade(0.5), { gesture: 'opacity' });
+    h.apply(fade(0.4), { gesture: 'opacity' });
+    expect(store.getState().history.past.length).toBe(steps + 1);
+  });
+});
+
 test('a font file as base64, chunk by chunk (no stack overflow on a large file)', () => {
   expect(toBase64(new Uint8Array([104, 105]))).toBe('aGk=');
   expect(toBase64(new Uint8Array(200_000)).length).toBe(Math.ceil(200_000 / 3) * 4);

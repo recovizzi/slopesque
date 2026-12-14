@@ -1,0 +1,100 @@
+/* Ma Petite Histoire, the studio's properties (openspec add-book-app, « Propriétés »): a column (wide) or a drawer,
+   the tabs Page · Livre · Sons, their fields, the swatches of the background and the text (a swatch's colour from
+   --swatch), the chosen element. Its geometry named here; colours from the tokens. */
+.mph-props {
+  --mph-props-w: 280px; /* the properties' column */
+  --mph-swatch-size: 28px;
+  --mph-swatch-on: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+}
+.mph-props.is-column {
+  flex: none;
+  width: var(--mph-props-w);
+  min-height: 0;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+}
+.mph-props-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-4) var(--space-8);
+}
+.mph-props-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-4) 0 var(--space-6);
+}
+.mph-props-title,
+.mph-props-heading {
+  margin: 0;
+  font-size: var(--text-md);
+}
+.mph-props-tabs {
+  flex: none;
+}
+.mph-props-body,
+.mph-page-tab,
+.mph-book-tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.mph-props-row,
+.mph-element-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.mph-sounds-soon {
+  padding-block: var(--space-6);
+}
+.mph-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.mph-swatch {
+  width: var(--mph-swatch-size);
+  height: var(--mph-swatch-size);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--swatch);
+  cursor: pointer;
+}
+.mph-swatch.is-any {
+  background: conic-gradient(var(--danger), var(--warn), var(--ok), var(--accent), var(--danger));
+}
+.mph-swatch.is-on {
+  box-shadow: var(--mph-swatch-on);
+}
+.mph-colour-pop {
+  width: max-content;
+}
+.mph-background-actions,
+.mph-element-order {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.mph-element {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.mph-element-name {
+  margin: 0;
+  font-weight: 700;
+}
+.mph-add-page,
+.mph-page-title {
+  max-width: 100%;
+}
+.mph-fonts {
+  margin: 0;
+  padding-left: var(--space-5);
+}

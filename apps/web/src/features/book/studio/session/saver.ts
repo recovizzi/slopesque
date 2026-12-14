@@ -18,7 +18,7 @@ import { keepHistory, referencedBlobs, type BlobId, type DrawDocument, type Snap
 import { onAway } from '../../../../lib/panel-shown';
 import { asStorageError } from '../../storage';
 import type { StudioCtx } from './pages';
-import type { PageSlot, StudioStore } from './state';
+import { stored, type PageSlot, type StudioStore } from './state';
 
 export const SAVE_DELAY = 1000;
 /** The undo steps kept with a page, and the bytes they may take with their pictures. */
@@ -33,14 +33,6 @@ export interface Saver {
   /** A page's file to remove once the skeleton no longer names it. */
   drop(pageId: string): void;
   dispose(): void;
-}
-
-/** The files the store has (read with the pages or put): never put again. */
-const storedOf = new WeakMap<StudioStore, Set<string>>();
-export function stored(s: StudioStore): Set<string> {
-  let set = storedOf.get(s);
-  if (!set) storedOf.set(s, (set = new Set()));
-  return set;
 }
 
 /** The page as written: its name and role the skeleton's, its references to layers repaired, its undo steps, its

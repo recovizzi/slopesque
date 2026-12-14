@@ -55,6 +55,7 @@ const handle: { current: DrawEditorHandle } = {
     animationWeight: o => Promise.resolve(o.maxSide === 800 ? 200_000 : 40_000),
     svg: () => Promise.resolve(null),
     selection: () => [],
+    select: () => {},
     apply: () => false,
     write: () => false,
   },

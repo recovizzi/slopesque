@@ -26,6 +26,8 @@ export type SaveState = { kind: 'saved' } | { kind: 'saving' } | { kind: 'failed
 export interface StructureStep {
   pages: readonly PageRef[];
   slots: readonly PageSlot[];
+  /** The sounds' cues to go back to (a page removed takes its own away). */
+  cues: Book['sound']['cues'];
 }
 
 export type PropsTab = 'page' | 'book' | 'sounds';
@@ -57,6 +59,12 @@ export interface StudioState {
   marksShown: boolean;
   /** A page to open straight into its main text (a « Page texte » just added). */
   writeOnOpen: string | null;
+  /** « Renommer la page »: the Page tab's name focused. */
+  naming: boolean;
+  /** The versions' window open (« Enregistrer une version… », « Toutes les versions… »). */
+  versions: 'save' | 'all' | null;
+  /** The page the editor is mounted on (its handle in the session's `editor`), null while none. */
+  editorPage: string | null;
   /** The page open changed outside its editor (a background applied to it, a version restored): mounted again. */
   generation: number;
   set(patch: Partial<StudioState>): void;
@@ -107,6 +115,9 @@ export function createStudio(init: StudioInit): StudioStore {
     marksShown: true,
     writeOnOpen: null,
     generation: 0,
+    editorPage: null,
+    naming: false,
+    versions: null,
     set: patch => set(patch),
   }));
 }
@@ -131,3 +142,11 @@ export function useStudio<T>(pick: (s: StudioState) => T): T {
 
 /** The index of the page `id` in the book (-1: none). */
 export const indexOf = (book: Book, id: string) => book.pages.findIndex(p => p.id === id);
+
+/** The files the store has (read with the pages, or put): never put again. */
+const storedOf = new WeakMap<StudioStore, Set<string>>();
+export function stored(s: StudioStore): Set<string> {
+  let set = storedOf.get(s);
+  if (!set) storedOf.set(s, (set = new Set()));
+  return set;
+}

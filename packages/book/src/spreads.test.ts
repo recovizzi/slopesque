@@ -6,7 +6,7 @@ import { makeFormat } from './formats.js';
 import { pageIssues } from './page-rules.js';
 import type { PageRef } from './schema/page.js';
 import { pageLabel, spreadOf, spreadPages, spreadsOf } from './spreads.js';
-import { mainZoneMm, mainZonePx, withMainText, zoneMarginOf } from './text-page.js';
+import { adjustMainText, mainZoneMm, mainZonePx, withMainText, zoneMarginOf } from './text-page.js';
 import { px } from './units.js';
 
 const refs = (n: number) => Array.from({ length: n }, (_, i) => ({ id: String(i) }) as PageRef);
@@ -84,10 +84,20 @@ describe('a « Page texte »', () => {
     const page = withMainText(pages[1], book.format, 1);
     const z = mainZonePx(book.format, 1);
     const layer = page.draw.layers.at(-1);
-    expect(layer).toMatchObject({ kind: 'rich', w: z.w, h: z.h, t: { x: z.x, y: z.y } });
+    expect(layer).toMatchObject({ kind: 'rich', w: z.w, h: z.h, t: { x: z.x, y: z.y }, locked: true });
     expect(page.mainText).toBe(layer?.id);
     expect(page.important).toEqual([layer?.id]);
     expect(pageIssues(page, book)).toEqual([]);
     expect(withMainText(page, book.format, 1)).toBe(page);
+  });
+
+  it('laid again at the new margins, at the preset it was, locked still', () => {
+    const { book, pages } = createBook({ title: 'Pipo', author: 'Léa', shape: 'square', interiorPages: 4 });
+    const page = withMainText(pages[1], book.format, 1, 'wide');
+    const print = makeFormat('square', 'print');
+    const moved = adjustMainText(page, book.format, print, 1);
+    const z = mainZonePx(print, 1, 'wide');
+    expect(moved.draw.layers.at(-1)).toMatchObject({ w: z.w, h: z.h, t: { x: z.x, y: z.y }, locked: true });
+    expect(adjustMainText(pages[1], book.format, print, 1)).toBe(pages[1]);
   });
 });

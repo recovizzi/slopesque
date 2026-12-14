@@ -32,3 +32,16 @@ export function useLater(): [boolean, () => void] {
 export const resetLater = () => {
   later = false;
 };
+
+const seen = new Set<string>();
+/** A note said once for the panel's life (« Le panneau est bas… », the big book's banner): seen, and how to see it. */
+export function useSeen(note: string): [boolean, () => void] {
+  const value = useSyncExternalStore(subscribe, () => seen.has(note));
+  return [
+    value,
+    () => {
+      seen.add(note);
+      listeners.forEach(l => l());
+    },
+  ];
+}

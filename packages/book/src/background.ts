@@ -31,3 +31,16 @@ export function copyBackground(from: Page, to: Page): Page {
     return copyBackground({ ...from, draw: { ...from.draw, layers: [] } }, to);
   return { ...to, draw: { ...to.draw, canvas: { ...to.draw.canvas, background: color }, layers, assets } };
 }
+
+/** The page colours offered first (`#rrggbbaa`): paper, sky, mint, pink, sun, night. */
+export const BACKGROUND_SWATCHES = [
+  '#fff8ebff',
+  '#c4e6fbff',
+  '#cfead6ff',
+  '#fde0e6ff',
+  '#fde7a6ff',
+  '#27305cff',
+] as const;
+
+/** The text colours offered first (`#rrggbb`): ink, white, red, blue, green, purple. */
+export const TEXT_SWATCHES = ['#222222', '#ffffff', '#c0392b', '#1f5fbf', '#2e7d32', '#7b3fa0'] as const;
