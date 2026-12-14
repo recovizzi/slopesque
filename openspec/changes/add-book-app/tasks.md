@@ -15,14 +15,14 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
       Opus (orchestrateur)
 - [x] 0.2 [docs] Questions ouvertes tranchées (2026-12-14) : Q5-24 A et Q5-25 C confirmés par Rémi ; Firefox dans la
       CI (TESTS.md §8, B) ; teinte 258 ; reprise de l'ambiance au retour dans l'onglet ; GO de Rémi pour le développement
-- [ ] 0.3 [e2e] Banc `tests/e2e/bench/book-raster.mjs` : image d'un calque `rich` (DOM → SVG `data:` → PNG à 2 600 px)
+- [x] 0.3 [e2e] Banc `tests/e2e/bench/book-raster.mjs` : image d'un calque `rich` (DOM → SVG `data:` → PNG à 2 600 px)
       dans Chrome et Firefox, canevas non teinté, temps ; snapDOM contre modern-screenshot contre code à nous ; choix écrit
       dans `design.md` — Sonnet · R-17, T-159
-- [ ] 0.4 [e2e] Banc du rendu d'une page : `still` à 300 dpi et à 2048 px, encodage WebP, mémoire, dans le panneau —
+- [x] 0.4 [e2e] Banc du rendu d'une page : `still` à 300 dpi et à 2048 px, encodage WebP, mémoire, dans le panneau —
       Sonnet · R-16, T-156, T-264
-- [ ] 0.5 [e2e] Banc WebGL2 dans le panneau : une scène three minimale (une feuille courbée, 4 textures 2048), images/s,
+- [x] 0.5 [e2e] Banc WebGL2 dans le panneau : une scène three minimale (une feuille courbée, 4 textures 2048), images/s,
       mémoire, perte de contexte, Chrome et Firefox ≥ 148 — Sonnet · T-105, R-16, R-23
-- [ ] 0.6 [e2e] Banc Tiptap dans un conteneur mis à l'échelle (sélection, curseur, menus) — Sonnet · R-20
+- [x] 0.6 [e2e] Banc Tiptap dans un conteneur mis à l'échelle (sélection, curseur, menus) — Sonnet · R-20
 - [ ] 0.7 [docs] Seuils de la spec ajustés aux bancs (F-103b, T-221, T-264) et replis décidés ; rapport joint à la fiche —
       Opus
 

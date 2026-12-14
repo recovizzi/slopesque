@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Book WebGL bench: host</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+      }
+      iframe {
+        border: 0;
+        width: 780px;
+        height: 560px;
+      }
+    </style>
+  </head>
+  <body>
+    <iframe id="frame" allow="autoplay"></iframe>
+    <script>
+      document.getElementById('frame').src = new URLSearchParams(location.search).get('child');
+      addEventListener('message', e => (window.__result = e.data));
+    </script>
+  </body>
+</html>
