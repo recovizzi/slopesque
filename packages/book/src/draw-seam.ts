@@ -77,3 +77,28 @@ export function richTextOf(layer: RichLayer): BookDoc | null {
 /** The rich layers of a drawing. */
 export const richLayers = (doc: DrawDocument): RichLayer[] =>
   doc.layers.filter((l): l is RichLayer => l.kind === 'rich');
+
+// The geometry and the operations the print check, the covers and « Dupliquer vers un autre format » read and apply:
+// a layer's box on the canvas, its matrix, a composition's, and the operations a fix or a reshaping is made of.
+export {
+  addLayer,
+  compMatrix,
+  coverBox,
+  estimateText,
+  FULL_PROFILE,
+  layerBounds,
+  layerMatrix,
+  makeImage,
+  makeText,
+  multiplyMatrix,
+  reframe,
+  resizeRich,
+  setLocked,
+  setTransform,
+  textFontOf,
+  type Asset as DrawAsset,
+  type CompLayer,
+  type ImageLayer,
+  type Matrix,
+  type Rect as DrawRect,
+} from '@slopesque/draw';

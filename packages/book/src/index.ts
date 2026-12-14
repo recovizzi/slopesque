@@ -13,6 +13,7 @@
 //   mph.ts                   the files of a book's project (`.mph` and the device's folder), read into a new book
 //   manifest-rules.ts        a manifest's files and coherence (checked by the server before it publishes)
 //   page/                    the page of a book (`bookPage`: a single file, an archive, the server) and its build hash
+//   print-check/             the print check of a page: its zones, its alerts and their fixes
 export { PX_PER_MM, mm, px } from './units.js';
 export { newUlid, UlidSchema, ulidTime, type Ulid } from './ids.js';
 export * from './schema/common.js';
@@ -114,3 +115,25 @@ export {
 export { BOOK_PAGE_IDS, bookPage, type BookPageInput, type BookPageLinks } from './page/book-page.js';
 export { bookBuildHash, canonicalJson, sha256Hex } from './page/build-hash.js';
 export { escapeHtml } from './page/escape.js';
+// the print check (print-check/)
+export {
+  applyPrintFix,
+  GOOD_DPI,
+  IMPORTANT_KINDS,
+  isImportant,
+  MIN_STROKE_PT,
+  POOR_DPI,
+  PRINT_DPI,
+  PRINT_FIX_LABELS,
+  PRINT_RULES,
+  printAlertCounts,
+  printCheck,
+  printZones,
+  PX_PER_PT,
+  type PrintAlert,
+  type PrintFix,
+  type PrintLevel,
+  type PrintRule,
+  type PrintZones,
+  type Side,
+} from './print-check/index.js';
