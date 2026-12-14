@@ -85,6 +85,8 @@ export interface TestApi {
   goToSpread(position: number): void;
   simulateDrag(from: TestPoint, to: TestPoint, steps?: number, release?: boolean): void;
   setZoom(zoom: number, point?: TestPoint): void;
+  /** Another background behind the book (the scenes of the three backgrounds). */
+  setBackground(background: Background): void;
   getState(): EngineState;
   whenIdle(): Promise<void>;
 }

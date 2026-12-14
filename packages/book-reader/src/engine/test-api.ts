@@ -100,6 +100,10 @@ export function testApi(e: BookEngine): TestApi {
       e.zoomTo(zoom, p);
       advance(0);
     },
+    setBackground(background) {
+      e.setBackground(background);
+      advance(0);
+    },
     getState: () => engineState(e),
     async whenIdle() {
       await settleTextures();
