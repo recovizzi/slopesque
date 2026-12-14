@@ -1,6 +1,7 @@
 // The parts of the drawing document (schema.ts): numbers, ids, colours, transforms, paths, strokes, effects, cells,
 // spans, the timeline, the palette and the view — what the layers, the motion steps (schema/motion.ts) and the
 // document are made of. Coordinates are canvas pixels; a field always written is required (nullable), never optional.
+import { FONT_KEYS } from '@slopesque/shared';
 import { z } from 'zod';
 
 /** The document version this model writes. */
@@ -27,19 +28,8 @@ export const RectSchema = z.strictObject({ x: finite, y: finite, w: nonNegative,
 
 export const FORMAT_KEYS = ['free', 'square', 'wide', 'sticker', 'emoji', 'trump', 'back'] as const;
 export const FormatKeySchema = z.enum(FORMAT_KEYS);
-/** The bundled fonts (OFL), the handwritten ones first: their files and names are the editor's (`editor/fonts/`). */
-export const FONT_KEYS = [
-  'caveat',
-  'patrick',
-  'pacifico',
-  'marker',
-  'inter',
-  'lora',
-  'playfair',
-  'bebas',
-  'fredoka',
-  'mono',
-] as const;
+/** The bundled fonts: their keys are shared (`@slopesque/shared`), their files and names are the editor's. */
+export { FONT_KEYS };
 export const FontKeySchema = z.enum(FONT_KEYS);
 export const SHAPE_KINDS = [
   'rect',
