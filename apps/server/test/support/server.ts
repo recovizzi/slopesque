@@ -3,6 +3,7 @@
 // not start fails with its reason, before the test's own timeout (vitest.config.ts) can hide it.
 import { TEST_DATABASE_URL } from './services.js';
 import { spawn, execFile, type ChildProcess } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import net from 'node:net';
 import { promisify } from 'node:util';
 import postgres from 'postgres';
@@ -57,8 +58,12 @@ export interface PlayerOptions extends ConnectOptions {
   after?: number | null;
 }
 
+/** The tests' small reader of the published books (BOOKS_READER_DIR). */
+export const TEST_READER_DIR = fileURLToPath(new URL('../fixtures/book-reader', import.meta.url));
+
 export interface ServerOptions {
-  /** Added to the server's environment (`CODE_ATTEMPTS_PER_MINUTE` is 1000 unless said otherwise). */
+  /** Added to the server's environment (`CODE_ATTEMPTS_PER_MINUTE` is 1000 unless said otherwise; the published books
+   *  on `http://127.0.0.1:<port>`, a second origin of the same server, with the tests' small reader). */
   env?: Record<string, string>;
 }
 export type Server = Awaited<ReturnType<typeof startServer>>;
@@ -67,11 +72,14 @@ export type Server = Awaited<ReturnType<typeof startServer>>;
  * `stop()` closes the players, the connection and the process (and waits for it to exit). */
 export async function startServer({ env: extra = {} }: ServerOptions = {}) {
   const port = await freePort(),
-    URL = `http://localhost:${port}`;
+    URL = `http://localhost:${port}`,
+    BOOKS = `http://127.0.0.1:${port}`;
   const env = {
     ...process.env,
     PORT: String(port),
     PUBLIC_URL: URL,
+    BOOKS_PUBLIC_URL: BOOKS,
+    BOOKS_READER_DIR: TEST_READER_DIR,
     LOG_LEVEL: 'warn',
     CODE_ATTEMPTS_PER_MINUTE: '1000',
     ...extra,
@@ -179,5 +187,5 @@ export async function startServer({ env: extra = {} }: ServerOptions = {}) {
     }
   }
 
-  return { URL, env, db, sockets, room, player, admin, restart, stop };
+  return { URL, BOOKS, env, db, sockets, room, player, admin, restart, stop };
 }
