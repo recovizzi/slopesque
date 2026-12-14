@@ -3,7 +3,7 @@
 // l'application »): the empty home, a book made (title required, the Paramètres' author, even pages) and opened in the
 // studio's frame, back to its card; a card's menu — duplicate, rename, delete for good —; a file that is no `.mph`
 // refused; the author changed in the Paramètres given to the next book; the automatic backup refused outside the
-// extension, the switch left off.
+// extension, the switch left off; every book saved at once.
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -132,6 +132,24 @@ describe('Ma Petite Histoire', () => {
     await userEvent.click(within(settings).getByRole('button', { name: 'Fermer' }));
     await userEvent.click(screen.getByRole('button', { name: 'Créer mon premier livre' }));
     expect(screen.getByRole('textbox', { name: /^Auteur/ })).toHaveProperty('value', 'Rémi');
+  });
+
+  it('saves every book at once from Paramètres › Stockage, each backup dated', async () => {
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    show();
+    await screen.findByText('Pas encore de livre. Un titre, un format, et c’est parti.');
+    await makeBook('Pipo');
+    await makeBook('Le loup');
+    await userEvent.click(screen.getByRole('button', { name: 'Paramètres' }));
+    const settings = screen.getByRole('dialog', { name: 'Paramètres' });
+    await userEvent.click(within(settings).getByRole('tab', { name: 'Stockage' }));
+    expect(within(settings).getAllByText(/^jamais sauvegardé/)).toHaveLength(2);
+    await userEvent.click(within(settings).getByRole('button', { name: 'Tout sauvegarder maintenant (.mph)' }));
+    await waitFor(() => expect(toasts()).toContain('Les 2 livres sont sauvegardés.'));
+    expect(click).toHaveBeenCalledTimes(2);
+    expect((await store.list()).every(m => m.backupAt !== null)).toBe(true);
+    expect(await within(settings).findAllByText(/^sauvegardé/)).toHaveLength(2);
+    vi.restoreAllMocks();
   });
 
   it('opens a book held by another panel read only', async () => {

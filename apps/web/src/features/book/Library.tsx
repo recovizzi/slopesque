@@ -1,13 +1,13 @@
 // Ma Petite Histoire over one store of books (openspec add-book-app): the home, or the book open in the studio (kept in
 // the app's memory); the home's windows — a new book, the Paramètres, renaming, deleting —; the `.mph` imported, the
-// project downloaded (its backup dated), the automatic backup when a changed book is closed. The store's failures are
-// said in a Toast.
+// project downloaded (its backup dated), every book saved at once, the automatic backup when a changed book is
+// closed. The store's failures are said in a Toast.
 import { copyTitle, type BookWithPages } from '@slopesque/book';
 import { useRef, useState } from 'react';
 import { useStore } from '../../app/store';
 import { useNow } from '../../design';
 import { useAppSlot } from '../apps/api';
-import { askAutoBackup, autoBackup, saveProject } from './backup';
+import { askAutoBackup, autoBackup, saveAll, saveProject } from './backup';
 import type { CardAction } from './home/BookCard';
 import { DeleteDialog, RenameDialog } from './home/dialogs';
 import { Home, isMph } from './home/Home';
@@ -77,6 +77,15 @@ export function Library({ scope, store }: { scope: string; store: BookStore }) {
     }
   };
 
+  const saveEvery = async () => {
+    const anchor = link.current;
+    if (!anchor) return;
+    const ids = list.books.map(b => b.id);
+    await saveAll(store, ids, anchor)
+      .then(n => said(n < 2 ? 'Le livre est sauvegardé.' : `Les ${n} livres sont sauvegardés.`), fail)
+      .finally(list.refresh);
+  };
+
   const close = (id: string) => {
     setOpen(null);
     const book = list.books.find(b => b.id === id);
@@ -113,6 +122,7 @@ export function Library({ scope, store }: { scope: string; store: BookStore }) {
           settings={settings}
           onChange={patch => saveSettings(scope, patch)}
           onAskBackup={() => askAutoBackup()}
+          onSaveAll={saveEvery}
           books={list.books}
           bytes={list.bytes}
           kind={store.kind}

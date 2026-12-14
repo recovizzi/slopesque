@@ -1,10 +1,12 @@
 // Ma Petite Histoire's Paramètres (openspec add-book-app, « Paramètres de l'application »): Auteur — the name copied into
 // each new book, not the account's —, Stockage — what the books weigh here, the sentence on the extension's removal,
-// the automatic backup (the permission asked as it is turned on; refused: back off, said), each book's last backup —,
+// the automatic backup (the permission asked as it is turned on; refused: back off, said), each book's last backup,
+// « Tout sauvegarder maintenant (.mph) » —,
 // Général — the welcome animation. Kept per server and account (settings.ts), never in the app's memory.
 import { backupReminderIn, type BookSettings, type ProjectMeta } from '@slopesque/book';
 import { useEffect, useState } from 'react';
 import {
+  Button,
   DrawerHeading,
   Field,
   Meter,
@@ -34,6 +36,8 @@ export interface SettingsDialogProps {
   onChange: (patch: Partial<Omit<BookSettings, 'schemaVersion'>>) => void;
   /** The automatic backup turned on: the permission asked; null when given, else the sentence. */
   onAskBackup: () => Promise<string | null>;
+  /** Every book saved now; resolves once done. */
+  onSaveAll: () => Promise<void>;
   books: readonly ProjectMeta[];
   bytes: number;
   kind: StoreKind;
@@ -69,6 +73,7 @@ function Storage(p: SettingsDialogProps) {
   const quota = useQuota();
   const [said, setSaid] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
+  const [saving, setSaving] = useState(false);
   const count = p.books.length;
   return (
     <div className="mph-settings-body">
@@ -116,6 +121,19 @@ function Storage(p: SettingsDialogProps) {
             </li>
           ))}
         </Stack>
+      )}
+      {count > 0 && (
+        <Button
+          variant="ghost"
+          icon="download"
+          disabled={saving}
+          onClick={() => {
+            setSaving(true);
+            void p.onSaveAll().finally(() => setSaving(false));
+          }}
+        >
+          Tout sauvegarder maintenant (.mph)
+        </Button>
       )}
     </div>
   );

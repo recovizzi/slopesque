@@ -3,7 +3,15 @@
 // written over `Ma Petite Histoire/<slug>.mph`, refused: said and nothing written).
 import { createBook } from '@slopesque/book';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { askAutoBackup, AUTO_MISSING, AUTO_REFUSED, autoBackup, saveProject, type DownloadsApi } from './backup';
+import {
+  askAutoBackup,
+  AUTO_MISSING,
+  AUTO_REFUSED,
+  autoBackup,
+  saveAll,
+  saveProject,
+  type DownloadsApi,
+} from './backup';
 import { MemoryBooks } from './storage';
 
 function fakeApi(o: { granted?: boolean; grants?: boolean } = {}) {
@@ -71,5 +79,21 @@ describe('the backups', () => {
     expect(await autoBackup(store, id, api)).toBe(false);
     expect(download).not.toHaveBeenCalled();
     expect((await store.list())[0]?.backupAt).toBeNull();
+  });
+
+  it('all at once: over the automatic backups with the permission, else downloaded, each dated', async () => {
+    const { store, id } = await storeWithBook();
+    const other = createBook({ title: 'Le loup', author: 'Léa', shape: 'portrait' });
+    await store.create(other);
+    const ids = [id, other.book.id];
+    const a = document.createElement('a');
+    const click = vi.spyOn(a, 'click').mockImplementation(() => {});
+    const { api, download } = fakeApi({ granted: true });
+    expect(await saveAll(store, ids, a, api)).toBe(2);
+    expect(download).toHaveBeenCalledTimes(2);
+    expect(click).not.toHaveBeenCalled();
+    expect(await saveAll(store, ids, a, fakeApi().api)).toBe(2);
+    expect(click).toHaveBeenCalledTimes(2);
+    expect((await store.list()).every(m => m.backupAt === '2026-12-14T10:00:00.000Z')).toBe(true);
   });
 });

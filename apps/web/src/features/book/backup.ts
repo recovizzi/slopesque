@@ -1,8 +1,8 @@
 // The `.mph` backups (openspec add-book-app, « Sauvegardes .mph »): by hand — the project downloaded by the browser
 // (lib/save-file.ts) — or automatic once the player turns it on — written over `Téléchargements/Ma Petite Histoire/
 // <slug>.mph` by `chrome.downloads`, the optional « downloads » permission asked at that moment (refused: the switch
-// goes back off, said). Either way the book's backup is dated (the reminder after 30 days goes). These files survive
-// the extension's removal.
+// goes back off, said); or every book at once (« Tout sauvegarder maintenant »). Either way the book's backup is dated
+// (the reminder after 30 days goes). These files survive the extension's removal.
 import { saveAs } from '../../lib/save-file';
 import type { BookStore } from './storage';
 
@@ -72,4 +72,12 @@ export async function autoBackup(store: BookStore, id: string, api = downloadsAp
   }
   await store.backedUp(id);
   return true;
+}
+
+/** Every book saved at once, one after the other: written over its automatic backup when the permission is given,
+ *  else downloaded by the browser. Resolves with how many were. */
+export async function saveAll(store: BookStore, ids: readonly string[], a: HTMLAnchorElement, api = downloadsApi()) {
+  const auto = await canAutoBackup(api);
+  for (const id of ids) if (!(auto && (await autoBackup(store, id, api)))) await saveProject(store, id, a);
+  return ids.length;
 }
