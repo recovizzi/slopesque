@@ -2,9 +2,11 @@
 // Needs the development services (`pnpm services:up`); skipped with a message when Postgres can't be reached.
 import { newCode } from '@slopesque/engines';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { behindSide, PROTOCOL_VERSION, type RoomState } from '@slopesque/shared';
+import { behindSide, PROTOCOL_VERSION, protocolMinimum, type RoomState } from '@slopesque/shared';
 import {
   ask,
+  EXTENSION_VERSION,
+  MIN_EXTENSION,
   CONSOLE_MS,
   dbUp,
   dial,
@@ -50,15 +52,19 @@ describe.skipIf(!dbUp)('realtime', () => {
   };
 
   it('refuses another protocol both ways, an old extension and a code too short', async () => {
-    // an older protocol from an extension the minimum (0.1.0) accepts: the page names a version it doesn't have
+    // an older protocol from an extension the minimum accepts: the page names a version it doesn't have
     const a = dial(srv.URL, { protocol: PROTOCOL_VERSION - 1 });
     const p = (await refusal(a)).data;
-    expect(p).toMatchObject({ reason: 'protocol', protocol: PROTOCOL_VERSION, minExtension: '0.2.0' });
+    expect(p).toMatchObject({
+      reason: 'protocol',
+      protocol: PROTOCOL_VERSION,
+      minExtension: protocolMinimum(EXTENSION_VERSION, MIN_EXTENSION),
+    });
     expect(behindSide(Number(p.protocol), PROTOCOL_VERSION - 1)).toBe('extension');
     // a newer protocol: the refusal says this server's protocol and version (it is the one behind), its minimum as is
     const n = dial(srv.URL, { protocol: PROTOCOL_VERSION + 1, version: '9.0.0' });
     const q = (await refusal(n)).data;
-    expect(q).toMatchObject({ reason: 'protocol', protocol: PROTOCOL_VERSION, minExtension: '0.1.0' });
+    expect(q).toMatchObject({ reason: 'protocol', protocol: PROTOCOL_VERSION, minExtension: MIN_EXTENSION });
     expect(q.version).toMatch(/^\d+\.\d+\.\d+$/);
     expect(behindSide(Number(q.protocol), PROTOCOL_VERSION + 1)).toBe('server');
     const b = dial(srv.URL, { code: 'ABC' });
@@ -67,7 +73,7 @@ describe.skipIf(!dbUp)('realtime', () => {
     for (const old of ['0.0.9', null]) {
       const c = dial(srv.URL, { version: old });
       const e = (await refusal(c)).data;
-      expect(e).toMatchObject({ reason: 'outdated', minExtension: '0.1.0', protocol: PROTOCOL_VERSION });
+      expect(e).toMatchObject({ reason: 'outdated', minExtension: MIN_EXTENSION, protocol: PROTOCOL_VERSION });
       expect(e.extensionVersion).toBe(old);
       expect(String(e.downloadUrl)).toMatch(/^https:\/\//);
     }

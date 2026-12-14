@@ -1,11 +1,18 @@
 // Sockets for the tests that run the built server: intents and events with timeouts that name what was awaited, a
 // handshake that rejects with the refusal's reason, addresses the server accepts.
+import { readFileSync } from 'node:fs';
 import { io, type Socket } from 'socket.io-client';
 import { newCode } from '@slopesque/engines';
 import { PROTOCOL_VERSION, type Ack, type Hello, type RoomEvent, type SequencedEvent } from '@slopesque/shared';
 
-/** The extension version the players say they run. */
-export const EXTENSION_VERSION = '0.1.0';
+const serverPackage = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
+  version: string;
+  slopesque?: { minExtension?: string };
+};
+/** The extension version the players say they run: the workspace's own (every package.json carries it). */
+export const EXTENSION_VERSION = serverPackage.version;
+/** The oldest extension the built server accepts: written by `pnpm release --min-extension`, else the first release. */
+export const MIN_EXTENSION = serverPackage.slopesque?.minExtension ?? '0.1.0';
 /** How long an intent may wait for its answer, a room event for its arrival, the server for its health: all under the
  * integration project's test timeout, so that the message comes from here. */
 export const ACK_MS = 8_000,
