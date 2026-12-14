@@ -6,7 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import sharp from 'sharp';
 import { BOOK_ERRORS, bookQuotaError, type BookTicket } from '@slopesque/shared';
-import { publishing, sha256, smallBook } from './support/books.js';
+import { bucketKeys, publishing, sha256, smallBook } from './support/books.js';
 import { load } from './support/media.js';
 import { ask, dbUp, startServer, type Server } from './support/server.js';
 
@@ -65,6 +65,65 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the limits of the publication', () =
     });
   });
 
+  it('refuses a file over 10 MB and a manifest over 2 MB, unread', async () => {
+    const lea = await author();
+    const book = await smallBook();
+    const t = await ask<BookTicket>(lea.s, 'book:get-ticket', {
+      bookId: null,
+      name: unique('gros'),
+      bytes: 50_000,
+      fileCount: book.files.size,
+    });
+    if (!t.ok || !t.value.ok) throw new Error('no ticket');
+    const big = await sendManifest(t.value.url, t.value.ticket, ' '.repeat(2 * 1024 * 1024 + 1));
+    expect([big.status, big.answer]).toEqual([413, { ok: false, error: 'Fichier trop gros.' }]);
+    await sendManifest(t.value.url, t.value.ticket, book.manifest);
+    const huge = await sendFile(t.value.url, t.value.ticket, 'f'.repeat(64), Buffer.alloc(10 * 1024 * 1024 + 1));
+    expect([huge.status, huge.answer]).toEqual([413, { ok: false, error: 'Fichier trop gros.' }]);
+  });
+
+  it("keeps an abandoned upload's files an hour, for a retry that sends only what is missing", async () => {
+    const lea = await author();
+    const book = await smallBook();
+    const asked = { bookId: null, name: unique('reprise'), bytes: 50_000, fileCount: book.files.size };
+    const t = await ask<BookTicket>(lea.s, 'book:get-ticket', asked);
+    if (!t.ok || !t.value.ok) throw new Error('no ticket');
+    await sendManifest(t.value.url, t.value.ticket, book.manifest);
+    const [sha, body] = [...book.files][0]!;
+    await sendFile(t.value.url, t.value.ticket, sha, body);
+    await srv.admin('purge:run');
+    expect(await bucketKeys(`${t.value.bookId}/`)).toEqual([`${t.value.bookId}/f/${sha}.webp`]);
+    // the retry: the same book (a draft of this account), the file already there not asked again
+    const again = await ask<BookTicket>(lea.s, 'book:get-ticket', { ...asked, bookId: t.value.bookId });
+    if (!again.ok || !again.value.ok) throw new Error('no ticket');
+    expect(again.value.bookId).toBe(t.value.bookId);
+    const m = await sendManifest(again.value.url, again.value.ticket, book.manifest);
+    expect(m.answer.ok && m.answer.value.missing).not.toContain(sha);
+    expect(m.answer.ok && m.answer.value.missing).toHaveLength(book.files.size - 1);
+  });
+
+  it('publishes again after the end: the same book, its name taken back while still free', async () => {
+    const lea = await author();
+    const book = await smallBook();
+    const first = await publish(lea, unique('encore'), book);
+    await srv.db`update books set expires_at = now() - interval '1 minute' where id = ${first.bookId}`;
+    expect(await ask(lea.s, 'book:list', {})).toEqual({ ok: true, value: [] });
+    const again = await publish(lea, first.name, book, first.bookId);
+    expect([again.bookId, again.name]).toEqual([first.bookId, first.name]);
+    expect(again.expiresAt).toBeGreaterThan(Date.now());
+  });
+
+  it('gives 10 tickets an hour per account', async () => {
+    const max = await author('Max');
+    const answers = [];
+    for (let i = 0; i < 11; i++)
+      answers.push(
+        await refusedWith(max.s, 'book:get-ticket', { bookId: null, name: unique('heure'), bytes: 1000, fileCount: 3 }),
+      );
+    expect(answers.slice(0, 10).every(a => a === 'accepted')).toBe(true);
+    expect(answers[10]).toBe(BOOK_ERRORS.busy);
+  });
+
   it('checks the names 30 a minute per account', async () => {
     const max = await author('Max');
     const answers = [];
@@ -72,6 +131,22 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the limits of the publication', () =
       answers.push(await refusedWith(max.s, 'book:check-name', { name: 'pipo', bookId: null }));
     expect(answers.slice(0, 30).every(a => a === 'accepted')).toBe(true);
     expect(answers[30]).toBe(BOOK_ERRORS.names);
+  });
+});
+
+describe.skipIf(!dbUp)('Ma Petite Histoire: a server full', () => {
+  beforeAll(async () => {
+    srv = await startServer({ env: { STORAGE_QUOTA_GB: '0.000001' } });
+  });
+  afterAll(() => srv?.stop());
+
+  it('refuses a new publication at 98 % of the room; the books online are still read', async () => {
+    const lea = await author();
+    expect(
+      await refusedWith(lea.s, 'book:get-ticket', { bookId: null, name: unique('plein'), bytes: 1000, fileCount: 3 }),
+    ).toBe(BOOK_ERRORS.full);
+    const [online] = await srv.db<{ name: string }[]>`select name from books where expires_at > now() limit 1`;
+    expect((await load(`${srv.BOOKS}/${online!.name}/manifest.json`)).status).toBe(200);
   });
 });
 

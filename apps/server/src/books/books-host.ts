@@ -47,10 +47,8 @@ export class BooksHost {
   readonly handle = (req: Request, res: Response, next: NextFunction) => {
     if (!this.config.isBooksHost(req.headers.host)) return next();
     booksHeaders(res, this.https);
-    if (req.method !== 'GET' && req.method !== 'HEAD') {
-      res.setHeader('Allow', 'GET, HEAD');
-      return this.send(req, res, 405, 'text/plain; charset=utf-8', Buffer.from('Lecture seule.\n'), CACHE.none);
-    }
+    // read only: no route takes anything (Caddy answers 405 before; here, nothing is found)
+    if (req.method !== 'GET' && req.method !== 'HEAD') return this.gone(req, res);
     this.route(req, res).catch(e => {
       if (e instanceof BooksStorageDown) this.send(req, res, 503, HTML, this.pages.down, CACHE.none);
       else next(e);

@@ -47,6 +47,9 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the books host', () => {
     expect(html).toContain('<meta property="og:image:width" content="1200">');
     expect(html).toContain('<meta property="og:type" content="book">');
     expect(html).toContain(`Un livre de ${book.manifest.author}`);
+    // the book's author, never the account: neither its name nor the book's internal id
+    expect(html).not.toContain('Léa');
+    expect(html).not.toContain(online.bookId);
     expect(html).not.toMatch(/<script>|<style>/); // nothing inline
     // a revalidation
     const again = await at(`/${online.name}/`, { headers: { 'if-none-match': r.headers.get('etag')! } });
@@ -68,6 +71,7 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the books host', () => {
     expect(m.sound!.sounds[0]!.src).toBe(`f/${book.manifest.sound!.sounds[0]!.src}.mp3`);
     expect(m.build.hash).toBe(online.buildHash);
     expect(m.title).toBe(book.manifest.title);
+    expect(JSON.stringify(m)).not.toContain(online.bookId);
   });
 
   it('serves the textures and the sounds by fingerprint, with their own type, immutable', async () => {
@@ -150,8 +154,13 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the books host', () => {
       expect(h.get('strict-transport-security')).toBeNull();
       expect(h.get('access-control-allow-origin')).toBeNull();
     }
-    const post = await at(`/${online.name}/`, { method: 'POST', body: 'x' });
-    expect([post.status, post.headers.get('allow')]).toEqual([405, 'GET, HEAD']);
+    // read only, no report route: nothing but GET and HEAD is found
+    for (const [method, path] of [
+      ['POST', `/${online.name}/`],
+      ['POST', '/_/report/x'],
+      ['PUT', `/${online.name}/manifest.json`],
+    ])
+      expect((await at(path!, { method, body: 'x' })).status, `${method} ${path}`).toBe(404);
   });
 
   it('never sets a cookie, on the books host nor on the API', async () => {

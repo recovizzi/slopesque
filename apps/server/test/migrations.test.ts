@@ -210,4 +210,20 @@ describe.skipIf(!dbUp)('data migrations', () => {
       expect(await rows()).toEqual(expected(s => s.after));
     });
   });
+
+  it('0018: the published books, a unique name, gone with their account; their files with their book; no reports', async () => {
+    const constraints = await sql<{ name: string; rule: string }[]>`
+      select tc.constraint_name as name, rc.delete_rule as rule from information_schema.table_constraints tc
+      join information_schema.referential_constraints rc using (constraint_name)
+      where tc.table_name in ('books', 'book_files') order by 1`;
+    expect(constraints).toEqual([
+      { name: 'book_files_book_id_books_id_fk', rule: 'CASCADE' },
+      { name: 'books_owner_id_accounts_id_fk', rule: 'CASCADE' },
+    ]);
+    const [unique] = await sql<
+      { def: string }[]
+    >`select indexdef as def from pg_indexes where indexname = 'books_name_key'`;
+    expect(unique?.def).toMatch(/^CREATE UNIQUE INDEX books_name_key ON public\.books USING btree \(name\)$/);
+    expect(await sql`select 1 from information_schema.tables where table_name = 'book_reports'`).toHaveLength(0);
+  });
 });
