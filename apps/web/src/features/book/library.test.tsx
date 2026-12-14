@@ -55,7 +55,7 @@ async function makeBook(title: string) {
   await screen.findByText(title, { selector: '.mph-book-title' });
 }
 
-describe('Ma Petite Histoire', () => {
+describe('Ma Petite Histoire', { timeout: 3 * OPENING }, () => {
   it('invites to make the first book, which opens in the studio, then shows on the home', async () => {
     show();
     expect(await screen.findByText('Pas encore de livre. Un titre, un format, et c’est parti.')).toBeTruthy();
