@@ -12,9 +12,18 @@ const describe = (issues: readonly { path: readonly PropertyKey[]; message: stri
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
+const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+
+/** A skeleton kept before its pages' references had their « à vérifier » flag: each such reference unflagged. */
+function withReviewFlags(json: unknown): unknown {
+  if (!isRecord(json) || !Array.isArray(json.pages)) return json;
+  if (!json.pages.some(p => isRecord(p) && !('review' in p))) return json;
+  return { ...json, pages: json.pages.map(p => (isRecord(p) && !('review' in p) ? { ...p, review: false } : p)) };
+}
+
 /** A stored `book.json`: validated, repaired where it can be, checked. */
 export function loadBook(json: unknown): Loaded<Book> {
-  const parsed = BookSchema.safeParse(json);
+  const parsed = BookSchema.safeParse(withReviewFlags(json));
   if (!parsed.success) return { ok: false, issues: describe(parsed.error.issues) };
   const value = repairBook(parsed.data);
   const issues = bookIssues(value);

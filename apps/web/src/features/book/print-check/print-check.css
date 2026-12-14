@@ -1,0 +1,39 @@
+/* Ma Petite Histoire, the print check (openspec add-book-app, « Contrôle d'impression »): the Page tab's « Impression »
+   — each risk a line that chooses its element (its dot, its sentence: red for a danger, muted otherwise), its fix
+   under it — and the page list's dot. */
+.mph-print {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.mph-print-alert {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.mph-print-risk {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+.mph-print-risk:hover {
+  color: var(--text);
+}
+.mph-print-alert.is-danger .mph-print-risk {
+  color: var(--danger);
+}
+.mph-print-risk:focus-visible {
+  border-radius: var(--radius-xs);
+  outline: none;
+  box-shadow: var(--ring-focus);
+}

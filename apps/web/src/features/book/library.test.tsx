@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 // Ma Petite Histoire over books in memory (openspec add-book-app, « Accueil », « Nouveau livre », « Paramètres de
 // l'application »): the empty home, a book made (title required, the Paramètres' author, even pages) and opened in the
-// studio's frame, back to its card; a card's menu — duplicate, rename, delete for good —; a file that is no `.mph`
-// refused; the author changed in the Paramètres given to the next book; the automatic backup refused outside the
-// extension, the switch left off; every book saved at once.
+// studio's frame, back to its card; a card's menu — duplicate, to another format too, rename, delete for good —; a
+// file that is no `.mph` refused; the author changed in the Paramètres given to the next book; the automatic backup
+// refused outside the extension, the switch left off; every book saved at once.
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -89,14 +89,42 @@ describe('Ma Petite Histoire', () => {
     expect(await screen.findByText('Nuage', { selector: '.mph-book-title' })).toBeTruthy();
 
     await userEvent.click(screen.getByRole('button', { name: 'Actions : Nuage' }));
-    const reshape = screen.getByRole('menuitem', { name: /Dupliquer vers un autre format/ });
-    expect(reshape.getAttribute('aria-disabled')).toBe('true');
     await userEvent.click(screen.getByRole('menuitem', { name: 'Supprimer…' }));
     const confirm = screen.getByRole('alertdialog', { name: 'Supprimer ce livre ?' });
     expect(confirm.textContent).toContain('C’est définitif : pas de corbeille.');
     await userEvent.click(within(confirm).getByRole('button', { name: 'Supprimer' }));
     await waitFor(() => expect(screen.queryByText('Nuage', { selector: '.mph-book-title' })).toBeNull());
     expect((await store.list()).map(b => b.title)).toEqual(['Pipo']);
+  });
+
+  it('duplicates a square book to the landscape format, its pages marked « à vérifier », the square one unchanged', async () => {
+    show();
+    await screen.findByText('Pas encore de livre. Un titre, un format, et c’est parti.');
+    await makeBook('Pipo');
+    await userEvent.click(screen.getByRole('button', { name: 'Actions : Pipo' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Dupliquer vers un autre format…' }));
+    const dialog = screen.getByRole('dialog', { name: 'Dupliquer vers un autre format' });
+    const square = within(dialog).getByRole('button', { name: /^Carré/ });
+    expect(square.hasAttribute('disabled')).toBe(true);
+    expect(square.getAttribute('aria-current')).not.toBeNull();
+    expect(square.textContent).toContain('Format actuel');
+    await userEvent.click(within(dialog).getByRole('button', { name: /^Paysage/ }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Dupliquer' }));
+    expect(await screen.findByText('Pipo (copie)', { selector: '.mph-book-title' })).toBeTruthy();
+    expect(screen.queryByRole('dialog', { name: 'Dupliquer vers un autre format' })).toBeNull();
+    await waitFor(() => expect(toasts()).toContain('« Pipo (copie) » est prêt : ses pages sont à vérifier.'));
+    const metas = await store.list();
+    const copy = metas.find(m => m.title === 'Pipo (copie)');
+    const original = metas.find(m => m.title === 'Pipo');
+    expect(copy?.shape).toBe('landscape');
+    expect(original?.shape).toBe('square');
+    const opened = copy && (await store.open(copy.id));
+    if (!opened?.ok) throw new Error('the copy does not open');
+    expect(opened.book.pages.every(p => p.review)).toBe(true);
+    const page = await store.readPage(opened.book.id, opened.book.pages[1].id);
+    if (!page.ok) throw new Error('no page');
+    expect(page.page.draw.canvas.width).toBeGreaterThan(page.page.draw.canvas.height);
+    store.close(opened.book.id);
   });
 
   it('refuses a dropped file that is no .mph', async () => {

@@ -58,6 +58,8 @@ export interface BookStore {
   putThumb(id: string, pageId: string, hash: string, blob: Blob): Promise<void>;
   thumbs(id: string): Promise<Map<string, Blob>>;
   versions(id: string): Promise<VersionInfo[]>;
+  /** The cover's thumbnail as the version kept it (null: none). */
+  versionCover(id: string, versionId: string): Promise<Blob | null>;
   /** The book as it is now, kept as a version (pages unchanged since the last version not copied again). */
   saveVersion(id: string, v: { name: string; origin: VersionOrigin }): Promise<VersionInfo>;
   /** The book made again as the version was (a version of the state before it kept first); its new skeleton. */

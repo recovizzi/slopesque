@@ -17,9 +17,7 @@ import {
 import { useState } from 'react';
 import {
   Button,
-  Choice,
   Field,
-  Icon,
   Modal,
   ModalButtons,
   Note,
@@ -30,9 +28,9 @@ import {
   cls,
   cssVars,
 } from '../../../design';
-import { SHAPE_ICONS } from './BookCard';
 import { cleanTitle, TITLE_MAX } from './dialogs';
-import { SHAPE_NAMES, SHAPES, sizeOf } from './model';
+import { FormatTiles } from './FormatTiles';
+import { SHAPE_NAMES, sizeOf } from './model';
 
 /** Above this many interior pages, the export and the first load of the published book take longer. */
 export const MANY_PAGES = 48;
@@ -129,19 +127,7 @@ export function NewBook({ author: defaultAuthor, busy, onCreate, onCancel }: New
           <Field label="Auteur" help="Pris dans les Paramètres ; modifiable pour ce livre.">
             <TextInput value={author} maxLength={TITLE_MAX} onChange={e => setAuthor(e.target.value)} />
           </Field>
-          <div className="mph-new-formats" role="group" aria-label="Format">
-            {SHAPES.map(s => (
-              <Choice
-                key={s}
-                layout="tile"
-                selected={shape === s}
-                onClick={() => setShape(s)}
-                media={<Icon name={SHAPE_ICONS[s]} size={36} />}
-                title={SHAPE_NAMES[s]}
-                help={sizeOf(s)}
-              />
-            ))}
-          </div>
+          <FormatTiles value={shape} onChange={setShape} />
           <Field label="Langue du livre" help="Les mots du lecteur (« Page suivante », « Son »…) et ses informations.">
             <Select
               value={language}

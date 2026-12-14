@@ -29,7 +29,7 @@ import {
   type VersionOrigin,
 } from './store';
 import { sweepBook } from './sweep';
-import { removeVersion, restoreVersion, saveVersion, versionsOf } from './versions';
+import { removeVersion, restoreVersion, saveVersion, versionCover, versionsOf } from './versions';
 import type { FileTree } from './tree';
 
 /** A book open here: its skeleton, its weight, its lock (null: read only), its assets' files once listed, the assets
@@ -82,7 +82,6 @@ export class TreeBooks implements BookStore {
   rebuild() {
     return rebuildIndex(this.files, this.index, this.now());
   }
-
   reconcile() {
     return reconcileIndex(this.files, this.index, this.now());
   }
@@ -114,7 +113,6 @@ export class TreeBooks implements BookStore {
     this.held.get(id)?.release?.();
     this.held.delete(id);
   }
-
   /** The book's skeleton: the one open here, else its file's (null when it does not read back). */
   private async skeleton(id: string): Promise<Book | null> {
     const h = this.held.get(id);
@@ -191,6 +189,9 @@ export class TreeBooks implements BookStore {
   versions(id: string) {
     return versionsOf(this.files, id);
   }
+  versionCover(id: string, versionId: string) {
+    return versionCover(this.files, id, versionId);
+  }
 
   saveVersion(id: string, v: { name: string; origin: VersionOrigin }) {
     return this.gate.serial(id, async () => {
@@ -249,7 +250,6 @@ export class TreeBooks implements BookStore {
       updatedAt: new Date(this.now()).toISOString(),
     }));
   }
-
   backedUp(id: string) {
     return this.amend(id, b => ({ ...b, backup: { lastAt: new Date(this.now()).toISOString() } }));
   }

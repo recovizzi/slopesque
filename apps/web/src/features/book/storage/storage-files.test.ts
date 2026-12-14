@@ -23,6 +23,7 @@ describe.each(KINDS)('the books in %s', kind => {
     const copied = made.tree.writes.filter(w => w.includes(`/versions/${v2.id}/pages/`));
     expect(copied).toEqual([`projects/${id}/versions/${v2.id}/${pagePath(page.id)}`]);
     expect((await made.store.versions(id)).map(v => v.name)).toEqual(['Avec la pluie', 'Premier jet']);
+    expect(await made.store.versionCover(id, v1.id)).toBeNull();
 
     made.clock.now = T0 + 2000;
     const restored = await made.store.restore(id, v1.id);
@@ -32,6 +33,23 @@ describe.each(KINDS)('the books in %s', kind => {
     expect(names).toEqual(['Avant « Premier jet »', 'Avec la pluie', 'Premier jet']);
     await made.store.removeVersion(id, v2.id);
     expect(await made.store.versions(id)).toHaveLength(2);
+  });
+
+  it('keeps the cover’s thumbnail with a version, as it was then', async () => {
+    const { made } = await make(kind);
+    const b = newBook();
+    const id = b.book.id;
+    await made.store.create(b);
+    await made.store.open(id);
+    const cover = b.book.pages[0];
+    const hash = 'c'.repeat(64);
+    await made.store.putThumb(id, cover.id, hash, new Blob(['couverture'], { type: 'image/webp' }));
+    const pages = b.book.pages.map((p, i) => (i === 0 ? { ...p, thumbHash: hash } : p));
+    await made.store.writeBook(id, { ...b.book, pages });
+    const v = await made.store.saveVersion(id, { name: 'Avec sa couverture', origin: 'manual' });
+    await made.store.putThumb(id, cover.id, 'd'.repeat(64), new Blob(['autre'], { type: 'image/webp' }));
+    expect(await (await made.store.versionCover(id, v.id))?.text()).toBe('couverture');
+    expect(await made.store.versionCover(id, 'gone')).toBeNull();
   });
 
   it('sweeps the assets and thumbnails nothing uses, never one put since the book opened', async () => {

@@ -7,12 +7,15 @@
 //   formats.ts               the formats, the margin profiles, the geometry of a page and of a cover, the spine
 //   spreads.ts, text-page.ts the spreads of the page list; the « Page texte » zone at the margins
 //   create.ts, fixtures.ts   a new book; the small books the tests share (`@slopesque/book/fixtures`)
+//   reshape.ts               « Dupliquer vers un autre format »: a book and its pages made again at another shape
 //   rich-key.ts              the key of a rich layer's picture: up to date or stale (invariant 9)
 //   name-fold.ts, slug.ts, publish-name.ts   file slugs and the name of the published address
 //   project.ts               the index's summary of a book, its publication state, the reminders, a book's copy
 //   mph.ts                   the files of a book's project (`.mph` and the device's folder), read into a new book
 //   manifest-rules.ts        a manifest's files and coherence (checked by the server before it publishes)
 //   page/                    the page of a book (`bookPage`: a single file, an archive, the server) and its build hash
+//   print-check/             the print check of a page: its zones, its alerts and their fixes
+//   cover/                   the spine and the endpapers: their text, colours and small drawings
 export { PX_PER_MM, mm, px } from './units.js';
 export { newUlid, UlidSchema, ulidTime, type Ulid } from './ids.js';
 export * from './schema/common.js';
@@ -41,6 +44,7 @@ export {
   type BookWithPages,
   type NewBook,
 } from './create.js';
+export { reshapeBook, reshapePage, reshapeTo, type BookReshape } from './reshape.js';
 export { foldName } from './name-fold.js';
 export { FALLBACK_SLUG, SLUG_MAX, SlugSchema, slugFromTitle } from './slug.js';
 export {
@@ -114,3 +118,52 @@ export {
 export { BOOK_PAGE_IDS, bookPage, type BookPageInput, type BookPageLinks } from './page/book-page.js';
 export { bookBuildHash, canonicalJson, sha256Hex } from './page/build-hash.js';
 export { escapeHtml } from './page/escape.js';
+// the print check (print-check/)
+export {
+  applyPrintFix,
+  GOOD_DPI,
+  IMPORTANT_KINDS,
+  isImportant,
+  MIN_STROKE_PT,
+  POOR_DPI,
+  PRINT_DPI,
+  PRINT_FIX_LABELS,
+  PRINT_RULES,
+  printAlertCounts,
+  printCheck,
+  printZones,
+  PX_PER_PT,
+  type PrintAlert,
+  type PrintFix,
+  type PrintLevel,
+  type PrintRule,
+  type PrintZones,
+  type Side,
+} from './print-check/index.js';
+// the spine and the endpapers (cover/)
+export {
+  DARK_INK,
+  ENDPAPER_LIGHTEN,
+  ENDPAPER_PICTURE_ID,
+  ENDPAPER_REVEAL_MM,
+  endpaperDocument,
+  endpaperLook,
+  endpaperSizeMm,
+  inkOn,
+  interiorCount,
+  LIGHT_INK,
+  lighten,
+  luminance,
+  MIN_SPINE_MM,
+  PAPER,
+  solidOf,
+  SPINE_END_MM,
+  SPINE_MAX_PT,
+  SPINE_MIN_PT,
+  SPINE_TEXT_ID,
+  spineAlert,
+  spineDocument,
+  spineLayout,
+  type EndpaperLook,
+  type SpineLayout,
+} from './cover/index.js';

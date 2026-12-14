@@ -1,0 +1,66 @@
+// The « Tranche » encart of the cover's properties (openspec add-book-app, « Couvertures, tranche et gardes »; spec
+// F-063, F-064, F-068, F-069b): « Titre et auteur » or « À moi » — then its text and its colour (the cover's
+// background until one is chosen) —, the spine as it will look (its colour, its text), « 7 mm pour 12 pages · couleur
+// du fond », and the alert of a spine too thin for its title.
+import { spineAlert, spineLayout, type Book, type Spine } from '@slopesque/book';
+import { Button, ColorPicker, DrawerHeading, Field, Note, Segmented, TextInput, cssVars } from '../../../../design';
+
+/** A spine's own text at most (packages/book SpineSchema). */
+export const SPINE_TEXT_MAX = 120;
+
+export interface SpinePropsProps {
+  book: Book;
+  coverBackground: string | null;
+  onChange: (spine: Spine) => void;
+}
+
+export function SpineProps({ book, coverBackground, onChange }: SpinePropsProps) {
+  const s = spineLayout(book, coverBackground);
+  const spine = book.spine;
+  const alert = spineAlert(s);
+  return (
+    <>
+      <DrawerHeading>Tranche</DrawerHeading>
+      <Segmented
+        label="Tranche"
+        fill
+        value={spine.mode}
+        onChange={mode =>
+          onChange(mode === 'auto' ? { mode } : { mode, text: s.wanted.slice(0, SPINE_TEXT_MAX), color: null })
+        }
+        options={[
+          { value: 'auto', label: 'Titre et auteur' },
+          { value: 'custom', label: 'À moi' },
+        ]}
+      />
+      {spine.mode === 'custom' && (
+        <>
+          <Field label="Texte de la tranche">
+            <TextInput
+              value={spine.text}
+              maxLength={SPINE_TEXT_MAX}
+              onChange={e => onChange({ ...spine, text: e.target.value })}
+            />
+          </Field>
+          <ColorPicker
+            label="Couleur de la tranche"
+            value={s.color}
+            onChange={c => onChange({ ...spine, color: c.slice(0, 7) })}
+          />
+          {spine.color !== null && (
+            <Button variant="ghost" size="xs" onClick={() => onChange({ ...spine, color: null })}>
+              Reprendre la couleur du fond
+            </Button>
+          )}
+        </>
+      )}
+      <div className="mph-spine" style={cssVars({ 'mph-spine-bg': s.color, 'mph-spine-ink': s.ink })}>
+        <span className="mph-spine-strip">{s.text}</span>
+        <Note>
+          {s.label} · {s.colorFrom === 'cover' ? 'couleur du fond' : 'couleur choisie'}
+        </Note>
+      </div>
+      {alert && <Note tone="danger">{alert}</Note>}
+    </>
+  );
+}
