@@ -40,11 +40,14 @@
 //      never a file inside a sub-folder, but the pairs named in CROSS_IMPORTS (what checks 11–13 and 15 govern is theirs).
 //  19. no class left behind (scripts/orphan-classes.mjs): every class a stylesheet selects is written by a source of the
 //      app (a string, a template's text or prefix), but the ones a library puts in the DOM (ORPHAN_CLASSES).
+//  20. the book's weight (scripts/book-weight.mjs): the engine and the reader within their gzip budget, as the engine's
+//      build measured them, and neither the engine nor three in the panel's entry chunk.
 // Exceptions: scripts/source-allowlist.mjs, each one named with its reason (the lists only shrink).
 import fs from 'node:fs';
 import path from 'node:path';
 import { barrelOrderProblems, designLayerProblems } from './design-layers.mjs';
 import { appsBoundaryProblems } from './apps-boundaries.mjs';
+import { entryChunkProblems, readWeights, weightProblems } from './book-weight.mjs';
 import { cardsBoundaryProblems } from './cards-boundaries.mjs';
 import { chatBoundaryProblems } from './chat-boundaries.mjs';
 import { drawBoundaryProblems } from './draw-boundaries.mjs';
@@ -97,6 +100,8 @@ const errors = [
   ),
   ...chatBoundaryProblems(files, read),
   ...featureImportProblems(files, read, allowlist.CROSS_IMPORTS),
+  ...entryChunkProblems(files, read),
+  ...weightProblems(readWeights(path.resolve(import.meta.dirname, '../../../packages/book-reader/dist/reader.json'))),
   // the library's guardrails (10): every finding is an error, unless it is a named exception
   ...library.strict,
   ...libraryProblems(
@@ -110,5 +115,5 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `✓ source checks: ${files.length} files (HTML as text, colours, stylesheet imports, controls, elements built by hand, effect events, design/'s layers, the drawing and document editors', the applications mode's, the card table's and the chat's lines' boundaries, the features' public surfaces, the registries, the library's guardrails, the classes left behind)`,
+  `✓ source checks: ${files.length} files (HTML as text, colours, stylesheet imports, controls, elements built by hand, effect events, design/'s layers, the drawing and document editors', the applications mode's, the card table's and the chat's lines' boundaries, the features' public surfaces, the registries, the book's weight, the library's guardrails, the classes left behind)`,
 );
