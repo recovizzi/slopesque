@@ -13,8 +13,9 @@ import type { FrameLayout } from '../../../design';
 import { fakeKit } from '../../draw/editor/test/fake-engine';
 import { resetLater } from '../memory';
 import { MemoryBooks, type BookStore } from '../storage';
+import { make } from '../storage/test-support';
 import { PREVIEW_SOON } from './EditorPane';
-import { Studio } from './Studio';
+import { READ_ONLY, Studio } from './Studio';
 import { FINISH_SOON, LOW_NOTE } from './StudioView';
 
 const WIDE: FrameLayout = { width: 'wide', low: false };
@@ -137,6 +138,24 @@ describe('the bar', () => {
       timeout: 4000,
     });
     expect(spy.mock.calls.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('a book open in another panel', () => {
+  it('is shown read only: said so, no title to change, no versions to keep, no page to add', async () => {
+    const { made, locks } = await make('opfs');
+    const b = squareBook();
+    await made.store.create(b);
+    await made.store.open(b.book.id);
+    const { made: other } = await make('opfs', { scope: made.scope, opfs: made.opfs, locks });
+    render(<Studio store={other.store} id={b.book.id} onBack={() => {}} kit={kit} layout={WIDE} />);
+    expect(await screen.findByText(READ_ONLY)).toBeTruthy();
+    expect(screen.getByText('Lecture seule')).toBeTruthy();
+    expect(screen.queryByTitle('Renommer le livre')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Page' })).toBeNull();
+    const versions = screen.getByRole('button', { name: /^Versions/ });
+    expect(versions.getAttribute('aria-disabled')).toBe('true');
+    made.store.close(b.book.id);
   });
 });
 
