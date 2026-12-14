@@ -70,8 +70,8 @@ function Preview({
     <span
       className={cls('mph-new-sheet', `is-${shape}`)}
       style={cssVars({
-        '--mph-safe-x': `${(safe.outer / trim.w) * 100}%`,
-        '--mph-safe-y': `${(safe.outer / trim.h) * 100}%`,
+        'mph-safe-x': `${(safe.outer / trim.w) * 100}%`,
+        'mph-safe-y': `${(safe.outer / trim.h) * 100}%`,
       })}
     >
       <span className="mph-new-safe" />
@@ -176,7 +176,6 @@ export function NewBook({ author: defaultAuthor, busy, onCreate, onCancel }: New
           </Field>
           <Field label="Nom des fichiers" help={`${files}.html, ${files}.epub, ${files}.mph…`}>
             <TextInput
-              mono
               value={files}
               maxLength={60}
               onChange={e => setSlug(e.target.value)}

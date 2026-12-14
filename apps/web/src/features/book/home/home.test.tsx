@@ -146,6 +146,10 @@ describe('the new book', () => {
     expect(document.querySelector('.mph-new-line')?.textContent).toBe(
       'Paysage · 25,4 × 20,3 cm · 200 pages + couverture',
     );
+    // the safe zone drawn on the cover, in % of its sides: 10 mm of 254 × 203
+    const sheet = document.querySelector<HTMLElement>('.mph-new-sheet');
+    expect(sheet?.style.getPropertyValue('--mph-safe-x')).toMatch(/^3\.93/);
+    expect(sheet?.style.getPropertyValue('--mph-safe-y')).toMatch(/^4\.92/);
     await userEvent.click(screen.getByRole('button', { name: 'Créer' }));
     const made = onCreate.mock.calls[0]?.[0];
     expect(made.book).toMatchObject({ title: 'Pipo', author: 'Léa', slug: 'pipo', language: 'fr' });
