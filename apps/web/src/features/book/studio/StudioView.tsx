@@ -168,7 +168,7 @@ export function StudioView(p: StudioViewProps) {
       <div className={cls('mph-studio-body', `is-${layout.width}`, layout.low && 'is-low')}>
         {p.notes}
         {layout.low && !lowSeen && (
-          <Note className="mph-low-note">
+          <Note className="mph-studio-note mph-low-note">
             {LOW_NOTE}{' '}
             <Button size="xs" variant="ghost" icon="fullscreen" onClick={toggleFull}>
               Plein écran
@@ -179,7 +179,7 @@ export function StudioView(p: StudioViewProps) {
           </Note>
         )}
         {book.pages.length - 2 > BIG_BOOK_PAGES && !bigSeen && (
-          <Note tone="pending" className="mph-big-note">
+          <Note tone="pending" className="mph-studio-note">
             {BIG_BOOK}{' '}
             <Button size="xs" variant="ghost" onClick={seeBig}>
               Compris

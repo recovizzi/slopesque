@@ -20,7 +20,8 @@ async function openTitled(f, title) {
   const app = pane(f);
   const card = app.locator('.mph-book-open', { hasText: title });
   if (await card.count()) await card.click();
-  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+  await app.locator('.mph-studio .mph-editor-pane').waitFor({ timeout: 20000 });
+  await app.locator('.mph-studio .draw-editor, .mph-studio .mph-page-still').first().waitFor({ timeout: 20000 });
   return app;
 }
 

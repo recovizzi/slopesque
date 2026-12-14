@@ -52,7 +52,7 @@ describe('the layouts', () => {
     await waitFor(() => expect(container.querySelector('.mph-editor-pane .draw-editor')).toBeTruthy());
   });
 
-  it('normal: the strip of pages under the editor, « Propriétés » opens the drawer', async () => {
+  it('normal: the strip of pages under the editor, « Propriétés » opens the drawer, Échap closes it first', async () => {
     const { container } = await show(NORMAL);
     expect(container.querySelector('.mph-pages.is-strip')).toBeTruthy();
     expect(container.querySelector('.mph-props.is-column')).toBeNull();
@@ -60,6 +60,9 @@ describe('the layouts', () => {
     const drawer = container.querySelector('.mph-props.is-drawer')!;
     expect(drawer.classList.contains('is-open')).toBe(true);
     expect(within(drawer as HTMLElement).getByRole('tab', { name: 'Livre' })).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Livre' }), { key: 'Escape' });
+    expect(drawer.classList.contains('is-open')).toBe(false);
+    expect(container.querySelector('.mph-studio')).toBeTruthy();
   });
 
   it('low: no strip, a note said once for the panel’s life', async () => {
@@ -142,7 +145,7 @@ describe('the bar', () => {
 });
 
 describe('a book open in another panel', () => {
-  it('is shown read only: said so, no title to change, no versions to keep, no page to add', async () => {
+  it('is shown read only: said so, the page as a sheet, no title to change, no versions to keep, no page to add', async () => {
     const { made, locks } = await make('opfs');
     const b = squareBook();
     await made.store.create(b);
@@ -151,6 +154,8 @@ describe('a book open in another panel', () => {
     render(<Studio store={other.store} id={b.book.id} onBack={() => {}} kit={kit} layout={WIDE} />);
     expect(await screen.findByText(READ_ONLY)).toBeTruthy();
     expect(screen.getByText('Lecture seule')).toBeTruthy();
+    expect(document.querySelector('.mph-page-still .mph-page-still-blank, .mph-page-still img')).not.toBeNull();
+    expect(document.querySelector('.draw-editor')).toBeNull();
     expect(screen.queryByTitle('Renommer le livre')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Page' })).toBeNull();
     const versions = screen.getByRole('button', { name: /^Versions/ });

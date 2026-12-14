@@ -75,9 +75,13 @@ export function Studio({ store, id, onBack, onPreview, onFinish, kit = createFab
     );
   const notes = (
     <>
-      {!opened.writable && <Note tone="pending">{READ_ONLY}</Note>}
+      {!opened.writable && (
+        <Note tone="pending" className="mph-studio-note">
+          {READ_ONLY}
+        </Note>
+      )}
       {opened.repaired.map(r => (
-        <Note key={r} tone="alert">
+        <Note key={r} tone="alert" className="mph-studio-note">
           {r}
         </Note>
       ))}

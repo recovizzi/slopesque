@@ -50,13 +50,16 @@ export function PropsPane({ live, assets, column, say, sounds }: PropsPaneProps)
   const close = () => live.s.getState().set({ propsOpen: false, naming: false });
   useEffect(() => {
     if (column || !open) return;
+    // before the editor's own Échap (caught first), unless a menu or a window over it is the one to close
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (e.target instanceof Element && e.target.closest('[role="menu"], [role="listbox"], [role="dialog"]')) return;
       e.preventDefault();
+      e.stopPropagation();
       live.s.getState().set({ propsOpen: false, naming: false });
     };
-    addEventListener('keydown', key);
-    return () => removeEventListener('keydown', key);
+    addEventListener('keydown', key, true);
+    return () => removeEventListener('keydown', key, true);
   }, [column, open, live]);
   const body = <Body live={live} assets={assets} say={say} sounds={sounds} />;
   if (column)

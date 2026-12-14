@@ -2,7 +2,7 @@
 // development build's switch set first), its pane, a book made from the home, a toast waited for, a panel of a size.
 import { launch } from '../apps.mjs';
 import { scheme } from '../page.mjs';
-import { until } from '../lib.mjs';
+import { quiet, until } from '../lib.mjs';
 
 export const pane = frame => frame.locator('.app-pane[data-app="book"]');
 export const cards = frame => pane(frame).locator('.mph-book');
@@ -69,8 +69,18 @@ export async function cardAction(frame, title, action) {
   await frame.getByRole('menuitem', { name: action }).click();
 }
 
+/** Each panel enters the room: 20 joins a minute an account (LIMITS.joins), so past 16 in a minute, the next waits. */
+const joins = [];
+async function paced() {
+  const since = () => Date.now() - 60_000;
+  while (joins.length && joins[0] < since()) joins.shift();
+  if (joins.length >= 16) await quiet(joins[0] - since() + 1000);
+  joins.push(Date.now());
+}
+
 /** A panel of `P` in the room it was in, `w` × `h` in `colors`; the page around it larger. */
 export async function panel(P, { w, h, colors = 'light' }) {
+  await paced();
   const page = await P.ctx.newPage();
   await page.setViewportSize({ width: Math.max(1280, w + 80), height: Math.max(760, h + 80) });
   await page.goto('https://example.org/');

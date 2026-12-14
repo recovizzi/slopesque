@@ -6,7 +6,7 @@
 import { PAGE_SIDE, TEXT_SWATCHES } from '@slopesque/book';
 import type { Id } from '@slopesque/draw';
 import { useEffect, useMemo } from 'react';
-import { Button, IconButton, LoadingState, MenuButton } from '../../../design';
+import { Button, IconButton, LoadingState, MenuButton, cssVars } from '../../../design';
 import { compressPicture, keptSide } from '../../../lib/keep-picture';
 import { PageHost } from '../page/PageHost';
 import { setImportant } from './actions';
@@ -137,10 +137,11 @@ export function EditorPane(p: EditorPaneProps) {
   const broken = useStudio(s => s.broken.get(s.current));
   const writable = useStudio(s => s.writable);
   const thumb = useStudio(s => s.thumbs.get(s.current));
+  const trim = useStudio(s => s.book.format.trimMm);
   if (writable && loaded) return <Editing key={`${id}:${generation}`} {...p} id={id} />;
   return (
-    <div className="mph-page-still">
-      {thumb && <img src={thumb} alt="" className="mph-page-still-img" />}
+    <div className="mph-page-still" style={cssVars({ 'mph-page-ratio': `${trim.w} / ${trim.h}` })}>
+      {thumb ? <img src={thumb} alt="" className="mph-page-still-img" /> : <span className="mph-page-still-blank" />}
       {broken ? (
         <p className="mph-page-broken" role="alert">
           Cette page ne se lit pas : {broken}

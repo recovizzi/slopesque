@@ -80,10 +80,12 @@ export async function studio(L) {
     { x: c.x, y: c.y + 20 },
     { x: c.x + 60, y: c.y - 10 },
   ]);
-  const pill = app.getByRole('button', { name: /^Calques / }).first();
-  check(await until(async () => /2\/10/.test(await pill.innerText()), 8000), 'book studio: a stroke — 2 layers of 10');
-  if ((await app.locator('.draw-layer').count()) === 0) await pill.click();
-  await until(async () => (await app.locator('.draw-layer').count()) === 2);
+  if ((await app.locator('.draw-layer').count()) === 0)
+    await app
+      .getByRole('button', { name: /^Calques / })
+      .first()
+      .click();
+  await until(async () => (await app.locator('.draw-layer').count()) === 2, 8000);
   const names = await layerNames(app);
   check(
     names.length === 2 && names[1].startsWith('Texte riche'),

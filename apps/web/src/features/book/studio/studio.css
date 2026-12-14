@@ -89,8 +89,7 @@ button.mph-save {
   flex-direction: column;
   overflow: hidden; /* the drawer slides in from outside */
 }
-.mph-low-note,
-.mph-big-note {
+.mph-studio-note {
   flex: none;
   display: flex;
   flex-wrap: wrap;
@@ -121,10 +120,16 @@ button.mph-save {
   padding: var(--space-6);
   background: var(--surface-2);
 }
-.mph-page-still-img {
+.mph-page-still-img,
+.mph-page-still-blank {
   max-width: 100%;
   max-height: 100%;
   box-shadow: var(--shadow);
+}
+.mph-page-still-blank {
+  height: 100%;
+  aspect-ratio: var(--mph-page-ratio);
+  background: var(--pure-white);
 }
 .mph-page-loading,
 .mph-page-broken {
