@@ -8,7 +8,7 @@ import type { BookEngine } from '@slopesque/book-reader';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useEscape } from '../../../design';
 import { reducedMotion } from '../../../lib/motion';
-import { loadReader, testMode } from './reader';
+import { loadReader } from './reader';
 
 /** The whole animation from its start, its fade included (F-002). */
 export const WELCOME_MS = 2500;
@@ -71,7 +71,8 @@ export function Welcome({ onDone }: { onDone(): void }) {
             canvas: c,
             book: { ...book, preset: quick(book.preset) },
             keys: null,
-            test: testMode(),
+            // its own clock, always: the test API (window.__MPH_TEST__) stays the preview's
+            test: false,
             panel: true,
             reducedMotion: false,
             start: 2,

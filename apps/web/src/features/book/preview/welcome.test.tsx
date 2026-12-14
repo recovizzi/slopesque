@@ -32,7 +32,6 @@ vi.mock('./reader', () => ({
       },
     };
   },
-  testMode: () => false,
 }));
 
 const reduce = (on: boolean) =>
