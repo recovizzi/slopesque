@@ -9,12 +9,15 @@ COPY patches ./patches
 COPY apps/server/package.json apps/server/
 COPY packages/shared/package.json packages/shared/
 COPY packages/engines/package.json packages/engines/
+COPY packages/draw/package.json packages/draw/
+COPY packages/book/package.json packages/book/
 RUN pnpm install --frozen-lockfile --filter @slopesque/server... --ignore-scripts=false
 COPY tsconfig.base.json ./
 COPY packages ./packages
 COPY apps/server ./apps/server
-# the deploy installs the server's dependencies only: the web's patches (emoji-picker-element) have nothing to patch
-RUN pnpm --filter @slopesque/shared --filter @slopesque/engines --filter @slopesque/server run build \
+# the server and every workspace package it depends on, built in order (shared, engines, draw, book…); the deploy
+# installs the server's dependencies only: the web's patches (emoji-picker-element) have nothing to patch
+RUN pnpm --filter "@slopesque/server..." run build \
  && pnpm --config.allow-unused-patches=true --filter @slopesque/server deploy --prod --legacy /out
 
 FROM node:22-alpine
