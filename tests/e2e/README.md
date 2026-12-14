@@ -6,7 +6,7 @@ développement (`pnpm services:up`). Tout se lance depuis la racine ou depuis ce
 
 | Commande | Ce qu'elle fait |
 |---|---|
-| `pnpm build && pnpm --filter @slopesque/e2e e2e` | les huit suites (`run.mjs`, `polls.mjs`, `proposals.mjs`, `cards.mjs`, `holdem.mjs`, `coinche.mjs`, `decks.mjs`, `draw.mjs`) par `all.mjs` : l'une après l'autre, la suivante lancée même après un échec, puis le bilan (vérifications réussies et en échec de chaque suite, le total) ; le journal de chaque suite dans `.cache/e2e/<suite>.log`, les captures dans `shots/` ; `node all.mjs --suites run,polls` pour quelques-unes, `--bail` pour s'arrêter au premier échec |
+| `pnpm build && pnpm --filter @slopesque/e2e e2e` | les neuf suites (`run.mjs`, `polls.mjs`, `proposals.mjs`, `cards.mjs`, `holdem.mjs`, `coinche.mjs`, `decks.mjs`, `draw.mjs`, `book.mjs`) par `all.mjs` : l'une après l'autre, la suivante lancée même après un échec, puis le bilan (vérifications réussies et en échec de chaque suite, le total) ; le journal de chaque suite dans `.cache/e2e/<suite>.log`, les captures dans `shots/` ; `node all.mjs --suites run,polls` pour quelques-unes, `--bail` pour s'arrêter au premier échec |
 | `pnpm --filter @slopesque/e2e kit` | une capture par section de la page `?kit`, en clair et en sombre : `shots/kit/<section>-<light\|dark>.png` (aucun serveur) |
 | `node compare-shots.mjs <avant> <après>` | deux dossiers de captures comparés au pixel ; `--ignore <bruit>` |
 | `pnpm --filter @slopesque/e2e visual …` | la preuve visuelle d'un changement (plus bas) |
@@ -27,6 +27,7 @@ un fichier par sujet.
 | `coinche.mjs` | `coinche/` | la Coinche (robots à 300 ms) : ma main, les enchères, le capot et la coinche, le décompte |
 | `decks.mjs` | `decks/` | l'application Paquets de cartes : jeux d'atouts et dos créés par Léa, choisis par l'hôte à la table, noms de robots, dix créations au plus |
 | `draw.mjs` | `draw/` | l'application Dessin : accueil et projets, outils, gomme, couleurs, mixage, composition, calques, frise et animation, évolution, exports (PNG, SVG, GIF, WebP animé, APNG), panneaux étroits et bas, un projet de première version |
+| `book.mjs` | `book/` | Ma Petite Histoire : accueil vide, premier livre (titre demandé, format), atelier, recherche (« / », Ctrl+F) et filtres, Paramètres (l'auteur repris par « Nouveau livre »), `.mph` téléchargé puis importé, fichier refusé, livres et livre ouvert gardés après réouverture du panneau, écrans en clair et en sombre à 360, 780 et 1280 px et dans un panneau bas |
 
 Les aides communes sont à la racine, pas dans le dossier d'une suite :
 

@@ -475,6 +475,7 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             le pointeur), store.ts (la liste partagée entre l'application et le lecteur), open.ts (`openApp('proposals',
             { open | edit })`) ; le direct : l'évènement `proposal` de net.ts passe par app/proposal-live.ts ; la ligne
             du chat : chat-line.tsx)
+            book/ (Ma Petite Histoire, add-book-app : voir « Ma Petite Histoire » plus bas)
 lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), mentions (mentions.ts), textes (text.ts), tailles de fichier (bytes.ts), routes des images (media-url.ts), les données d'un message relues prudemment — un document, une proposition — et le vote en cours (message-data.ts), durées (time.ts), liens, emoji, appareil,
             caches, géométrie, IndexedDB (idb.ts : notre enveloppe à promesses), sortie du son du panneau (sound-output.ts : un AudioContext partagé, le gain général),
             messages non lus (unread.ts : ce que le panneau décide ; la règle des pastilles — compte,
@@ -883,6 +884,31 @@ barre de progression ; tout part de `DrawRenderer.still({ frame })` / `pixels`. 
    (`packages/draw/src/profile.ts`, d'où `ToolId` et `FULL_PROFILE`) : un profil sans lui ne le montre pas.
 3. Au besoin une icône (`design/primitives/icons-draw.tsx`, sa démonstration dans `?kit`) et une section dans
    `help/sections/` avec sa ligne dans `HELP_SECTIONS`. La colonne, l'aide et les raccourcis suivent seuls.
+
+## Ma Petite Histoire (`openspec/changes/add-book-app`)
+
+Le modèle (`packages/book`) ne connaît ni le DOM ni le stockage ; `apps/web/src/features/book/` est l'application,
+chargée à la demande par le registre des applications (`features/apps/registry.ts` : `load` et `housekeep`).
+
+- **Le stockage** (`storage/`, entrée `storage/index.ts`) : un arbre de fichiers par portée (serveur et compte),
+  `book/<portée>/projects/<id>/` — `book.json` (le squelette), `pages/<id>.json`, `assets/<sha256>.<ext>`,
+  `thumbs/`, `versions/<id>/` — sur OPFS (`opfs-tree.ts`), sinon IndexedDB (`idb-tree.ts`), sinon la mémoire seule
+  (`memory-tree.ts`, dit à l'accueil) ; `openBooks` choisit. Un index IndexedDB (`index-db.ts`, `book-index.ts` :
+  `slp-book:<portée>`) tient les `ProjectMeta` : l'accueil ne lit aucun livre, l'index se refait depuis les fichiers
+  s'il manque. `TreeBooks` (`books.ts`, contrat `BookStore` de `store.ts`) : créer, ouvrir (verrou `navigator.locks`
+  par livre, `lock.ts` : un second panneau l'ouvre en lecture seule), pages et médias écrits par l'empreinte, versions
+  (`versions.ts`), ménage des médias qu'aucune page ne cite (`sweep.ts`), `.mph` (`mph-zip.ts`, fflate sans worker :
+  la CSP). Ses erreurs sont des `StorageError` à phrase française.
+- **L'application** : `BookApp.tsx` → `Library.tsx` (l'accueil ou le livre ouvert, gardé dans la mémoire de
+  l'application : `memory.ts`) ; `home/` (l'accueil, ses cartes, filtres, « Nouveau livre », Paramètres),
+  `studio/` (l'atelier), `settings.ts` (les Paramètres, par portée, dans `localStorage`), `backup.ts` (le `.mph`
+  téléchargé, la sauvegarde automatique par `chrome.downloads`, permission facultative), `housekeep.ts` (le ménage
+  du registre : la pastille quand un livre attend une sauvegarde ou expire bientôt, sans ouvrir l'application).
+- **Les frontières** (`scripts/book-boundaries.mjs`, contrôle 20 de `check-source`) : `features/book/` n'importe ni
+  Fabric, ni paper.js, ni Tiptap ; le moteur de lecture (`@slopesque/book-reader`) seulement depuis `preview/`,
+  `export/` et `lab/` ; fflate seulement dans `storage/` et `export/` ; `page/` n'importe ni l'aperçu, ni l'export,
+  ni la publication, ni le stockage ; `storage/`, `export/`, `publish/` s'importent par leur `index.ts` ; hors du
+  dossier, seulement ses fichiers de premier niveau.
 
 ## Vérifier
 

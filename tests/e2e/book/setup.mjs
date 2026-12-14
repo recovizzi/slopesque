@@ -1,0 +1,80 @@
+// What the steps of the Ma Petite Histoire suite share: the app opened from the launcher (« Bientôt » in a release: the
+// development build's switch set first), its pane, a book made from the home, a toast waited for, a panel of a size.
+import { launch } from '../apps.mjs';
+import { scheme } from '../page.mjs';
+import { until } from '../lib.mjs';
+
+export const pane = frame => frame.locator('.app-pane[data-app="book"]');
+export const cards = frame => pane(frame).locator('.mph-book');
+export const titles = frame => pane(frame).locator('.mph-book-title').allInnerTexts();
+export const toastSays = (frame, text) =>
+  until(async () => (await frame.locator('.toast-text', { hasText: text }).count()) > 0, 8000);
+/** The toast saying `text` closed (its ✕): the same sentence said again shows anew. */
+export async function closeToast(frame, text) {
+  const toast = frame.locator('.toast', { hasText: text });
+  await toast.getByRole('button', { name: 'Fermer' }).click();
+  return until(async () => (await toast.count()) === 0);
+}
+
+/** Ma Petite Histoire opened (or brought back from the rail), its home or a book shown. */
+export async function openBook(frame) {
+  await frame.evaluate(() => localStorage.setItem('slp-apps-try-soon', '1'));
+  await launch(frame, 'Ma Petite Histoire');
+  await pane(frame).locator('.mph-home, .mph-studio').first().waitFor({ timeout: 15000 });
+}
+
+/** The « Nouveau livre » window, from the first book's button or « Nouveau livre ▾ › Nouveau livre… ». */
+export async function newBookWindow(frame) {
+  const app = pane(frame);
+  const first = app.getByRole('button', { name: 'Créer mon premier livre' });
+  if (await first.count()) await first.click();
+  else {
+    await app.getByRole('button', { name: /^Nouveau livre/ }).click();
+    await frame.getByRole('menuitem', { name: 'Nouveau livre…' }).click();
+  }
+  const dialog = frame.getByRole('dialog', { name: 'Nouveau livre' });
+  await dialog.waitFor();
+  return dialog;
+}
+
+/** The title and the format filled in the window, « Créer »: the book opens. */
+export async function create(frame, dialog, title, format = 'Carré') {
+  await dialog.getByRole('textbox', { name: /^Titre/ }).fill(title);
+  await dialog
+    .getByRole('group', { name: 'Format' })
+    .getByRole('button', { name: new RegExp(`^${format}`) })
+    .click();
+  await dialog.getByRole('button', { name: 'Créer', exact: true }).click();
+  await pane(frame).locator('.mph-studio-soon').waitFor({ timeout: 15000 });
+}
+
+/** Back from the book (« Retour »): the home, the book's card on it. */
+export async function back(frame, title) {
+  await pane(frame).getByRole('button', { name: 'Retour' }).click();
+  return until(async () => (await titles(frame)).includes(title), 10000);
+}
+
+/** A new book from the home, then back to the home. */
+export async function makeBook(frame, title, format) {
+  await create(frame, await newBookWindow(frame), title, format);
+  return back(frame, title);
+}
+
+/** One of the card's actions (its « ⋯ » menu). */
+export async function cardAction(frame, title, action) {
+  await pane(frame)
+    .getByRole('button', { name: `Actions : ${title}` })
+    .first()
+    .click();
+  await frame.getByRole('menuitem', { name: action }).click();
+}
+
+/** A panel of `P` in the room it was in, `w` × `h` in `colors`; the page around it larger. */
+export async function panel(P, { w, h, colors = 'light' }) {
+  const page = await P.ctx.newPage();
+  await page.setViewportSize({ width: Math.max(1280, w + 80), height: Math.max(760, h + 80) });
+  await page.goto('https://example.org/');
+  const p = { page, frame: await P.clickIcon(page, { size: { w, h } }) };
+  await scheme(p, colors);
+  return p;
+}
