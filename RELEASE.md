@@ -45,6 +45,8 @@ vX.Y.Z ──▶ plan ──┬─▶ extension   zip Chrome, .crx Linux, .xpi s
 
 - **extension** construit la version publiée (`SLOPESQUE_RELEASE=1` : « Slopesque », sa clé, son id Firefox, ses
   icônes) ; `pnpm build` en local donne « Slopesque (dev) », installable à côté.
+  La relecture de Mozilla (et du Chrome Web Store) peut demander pourquoi la CSP permet `'wasm-unsafe-eval'` : la
+  réponse, et le texte à coller dans « Notes to reviewer », sont dans `apps/extension/AMO-REVIEW.md`.
 - **plan** vérifie que le tag et les versions des `package.json` concordent, puis lit la portée.
 - **Le déploiement attend ton feu vert** (environnement `production`, toi comme relecteur obligatoire). Dans la
   page de l'exécution, **Review deployments → production → Approve**. Il :
