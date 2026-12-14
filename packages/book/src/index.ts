@@ -6,6 +6,7 @@
 //   book-rules.ts, page-rules.ts, sound-rules.ts, load.ts   the invariants of spec § 5.4, their repair, loading
 //   formats.ts               the formats, the margin profiles, the geometry of a page and of a cover, the spine
 //   create.ts, fixtures.ts   a new book; the small books the tests share (`@slopesque/book/fixtures`)
+//   rich-key.ts              the key of a rich layer's picture: up to date or stale (invariant 9)
 //   name-fold.ts, slug.ts, publish-name.ts   file slugs and the name of the published address
 //   project.ts               the index's summary of a book, its publication state, the reminders, a book's copy
 //   mph.ts                   the files of a book's project (`.mph` and the device's folder), read into a new book
@@ -48,7 +49,24 @@ export {
   type PublishNameCheck,
   type PublishNameReason,
 } from './publish-name.js';
-export { PAGE_FORMAT, type DrawDocument, type Layer } from './draw-seam.js';
+export {
+  PAGE_FORMAT,
+  richLayers,
+  richTextOf,
+  type DrawDocument,
+  type Layer,
+  type RichLayer,
+} from './draw-seam.js';
+export {
+  bookTextLook,
+  DEFAULT_LEADING,
+  RICH_RASTER_VERSION,
+  richKeyContext,
+  richPictureKey,
+  stalePictures,
+  type BookTextLook,
+  type RichKeyContext,
+} from './rich-key.js';
 export {
   BACKUP_REMINDER_DAYS,
   backupDue,

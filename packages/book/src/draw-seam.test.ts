@@ -40,6 +40,15 @@ describe('a page’s drawing', () => {
     expect(parseDocument(json(page.draw)).ok).toBe(true);
   });
 
+  it('a rich layer’s text that is not the book’s dialect is refused: the drawing keeps any tree, the book does not', () => {
+    const b = book();
+    const p1 = pages()[1];
+    const table = { v: 1, content: [{ type: 'table', content: [] }] };
+    const rich = makeRich(p1.draw, { w: 800, h: 400, doc: table, valign: 'top' }, { x: 1311, y: 1311 });
+    expect(parseDocument(json(withLayers(p1, rich).draw)).ok).toBe(true);
+    expect(pageIssues(withLayers(p1, rich), b)).toEqual([`draw: the text of ${rich.id} is not a book's text`]);
+  });
+
   it('its pinned layer is the background, alone and at the bottom', () => {
     const b = book();
     const p1 = pages()[1];

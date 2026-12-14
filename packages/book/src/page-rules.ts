@@ -1,6 +1,6 @@
 // The invariants of a page (spec § 5.4: 2 and 9) and their repair on load. The drawing's own invariants (references,
 // layer ids, one pinned layer at the bottom) are the drawing model's; here, what the book asks of it.
-import { hasAnimation, kindOf, pinnedBottom } from './draw-seam.js';
+import { hasAnimation, kindOf, pinnedBottom, richLayers, richTextOf } from './draw-seam.js';
 import { pageSurfacePx } from './formats.js';
 import type { Book } from './schema/book.js';
 import type { Page } from './schema/page.js';
@@ -27,6 +27,7 @@ export function pageIssues(page: Page, book: Book): string[] {
   const pinned = draw.layers.flatMap((l, i) => (pinnedBottom(l) ? [i] : []));
   if (pinned.length > 1 || (pinned.length === 1 && pinned[0] !== 0))
     issues.push('draw: a pinned layer is the only one, at the bottom');
+  for (const l of richLayers(draw)) if (!richTextOf(l)) issues.push(`draw: the text of ${l.id} is not a book's text`);
   const ids = layerIds(page);
   if (page.mainText !== null) {
     const layer = draw.layers.find(l => l.id === page.mainText);

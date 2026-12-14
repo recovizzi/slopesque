@@ -1,7 +1,7 @@
 // The book's skeleton (`book.json`): everything but the pages' content, so the page list, the sound timeline and
 // the properties open without reading a page.
 import { z } from 'zod';
-import { FONT_KEYS } from '@slopesque/draw';
+import { fontRef, type FontRef } from '@slopesque/shared';
 import { UlidSchema } from '../ids.js';
 import { PublishNameSchema } from '../publish-name.js';
 import { SlugSchema } from '../slug.js';
@@ -22,11 +22,9 @@ import { SoundPlanSchema } from './sound.js';
 
 export const BOOK_VERSION = 1;
 
-export const FontRefSchema = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('builtin'), key: z.enum(FONT_KEYS) }),
-  z.strictObject({ kind: z.literal('book'), family: NameSchema }),
-]);
-export type FontRef = z.infer<typeof FontRefSchema>;
+/** A font of the book: the rich text's own reference (`fontRef` of @slopesque/shared), one type for the book, its
+ *  texts and the reader. */
+export { fontRef as FontRefSchema, type FontRef };
 
 export const EndpapersSchema = z.discriminatedUnion('mode', [
   z.strictObject({ mode: z.literal('auto') }),
@@ -68,7 +66,7 @@ export const BookSchema = z.strictObject({
   format: FormatSchema,
   cover: CoverGeometrySchema,
   defaults: z.strictObject({
-    fontFamily: FontRefSchema,
+    fontFamily: fontRef,
     textColor: HexColourSchema,
     fontSizePt: PositiveSchema,
     /** The size under which the print check warns. */
