@@ -116,7 +116,8 @@ parler un autre protocole.
 ## Déployer à la main : `pnpm deploy:prod`
 
 Depuis ton poste, **dans un terminal**. La machine n'est nommée que dans ton `.env` (non versionné) :
-`DEPLOY_SSH_HOST` (un alias de `~/.ssh/config`), `DEPLOY_USER`, `DEPLOY_DIR`, `PROD_PUBLIC_URL`, `DEPLOY_CADDY_DIR`.
+`DEPLOY_SSH_HOST` (un alias de `~/.ssh/config`), `DEPLOY_USER`, `DEPLOY_DIR`, `PROD_PUBLIC_URL`, `PROD_BOOKS_URL` (le
+domaine des livres publiés, voir plus bas), `DEPLOY_CADDY_DIR`.
 Le compte de déploiement est joint directement si ta clé y est autorisée (comme la CI), sinon par
 `sudo -iu <compte>` depuis ton compte (ton mot de passe sudo, une fois). Les fichiers passent par un dossier
 temporaire privé sur la machine (les secrets jamais en ligne de commande), supprimé à la fin.
@@ -131,6 +132,8 @@ pnpm deploy:prod --init          # la première fois : le infra/.env de la machi
 pnpm deploy:prod                 # la dernière version publiée du serveur : son image tirée de GHCR, santé vérifiée
 pnpm deploy:prod --image 0.2.0   # une version publiée : son image tirée de GHCR (ce que fait le workflow Release)
 pnpm deploy:prod --image local   # l'image du serveur construite ici, envoyée, démarrée, santé vérifiée
+pnpm deploy:prod --books         # les livres publiés : BOOKS_PUBLIC_URL sur la machine, le serveur relancé, le site
+                                 # Caddy récrit avec le bloc des livres (--dry-run --books : le site affiché)
 ```
 
 L'image publiée se nomme comme le workflow Release la nomme, `ghcr.io/<propriétaire>/<dépôt>-server:X.Y.Z` en
@@ -144,6 +147,25 @@ Le reverse proxy (Caddy, en conteneur) sert le domaine en https et joint le serv
 `infra/docker-compose.proxy.yml`) ; le site est `slopesque.caddyfile` dans le dossier des sites de Caddy. Le port
 `127.0.0.1:23180` reste ouvert sur la machine seulement (contrôle de santé, admin). L'extension propose ce domaine au premier lancement : la variable `PUBLIC_URL` du dépôt, lue au
 build de la release.
+
+### Les livres publiés (Ma Petite Histoire)
+
+Les livres publiés ont **leur propre domaine** (un autre que celui de Slopesque, par exemple un sous-domaine voisin),
+servi par le même serveur, sur le même port : il les reconnaît à l'en-tête `Host`. Ce domaine n'est jamais dans le
+dépôt : `PROD_BOOKS_URL=https://<domaine des livres>` dans ton `.env`, devenu `BOOKS_PUBLIC_URL` dans le `infra/.env`
+de la machine. Sans lui, la publication est désactivée (l'extension le dit, les livres se téléchargent toujours).
+
+1. Le DNS du domaine des livres pointe sur la machine (comme celui de Slopesque).
+2. `pnpm deploy:prod --dry-run --books` : relire le site Caddy (deux blocs : Slopesque, puis les livres en lecture
+   seule, toute autre méthode que `GET` et `HEAD` refusée, aucun corps de requête).
+3. `pnpm deploy:prod --books` : `BOOKS_PUBLIC_URL` écrit dans le `infra/.env` de la machine, le serveur redémarré avec
+   (la dernière version publiée, ou `--image …`), puis le site Caddy récrit avec les deux blocs et Caddy rechargé ;
+   Caddy obtient le certificat du nouveau domaine.
+4. `pnpm deploy:prod --check` : chaque bloc et le conteneur qu'il joint, et le `BOOKS_PUBLIC_URL` de la machine ;
+   `pnpm prod:admin services:check` dit « Livres publiés : configuré ».
+
+Sur une nouvelle machine, `pnpm deploy:prod --init --books` fait les deux d'un coup. `--init` seul écrit le site sans
+le bloc des livres.
 
 ## Relancer, vérifier, revenir en arrière
 
