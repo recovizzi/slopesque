@@ -65,8 +65,8 @@ export function VersionsMenu({ api, title, window, onWindow, onRestored, blocked
                 {recent.map(v => (
                   <MenuItem key={v.id} icon="clock" onClick={() => (close(), pick(v))}>
                     <span className="mph-version-item">
-                      <b>{versionName(v)}</b>
-                      <span className="mph-version-when"> · {versionWhen(Date.parse(v.at), now)}</span>
+                      <b className="mph-version-name">{versionName(v)}</b>
+                      <span className="mph-version-when">· {versionWhen(Date.parse(v.at), now)}</span>
                     </span>
                   </MenuItem>
                 ))}

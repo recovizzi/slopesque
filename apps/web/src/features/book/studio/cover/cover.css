@@ -4,6 +4,7 @@
 .mph-cover-props {
   --mph-spine-font: 'Lora', Georgia, 'Times New Roman', serif; /* the spine's preview, a book's face */
   --mph-swatch: 14px; /* the auto endpapers' colour */
+  --color-picker-plane: 110px; /* a picker in a narrow column */
   display: flex;
   flex-direction: column;
   align-items: stretch;
