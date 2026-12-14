@@ -96,7 +96,7 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the 30 days of a published book', ()
     expect(await srv.admin('books:delete', b.name, '--yes')).toContain('Aucun livre en ligne sous ce nom.');
     const health = (await (await load(`${srv.URL}/api/health`)).json()) as { services: { books: string } };
     expect(health.services.books).toBe('ok');
-  });
+  }, 120_000); // a dozen consoles, each a process of its own that starts the application
 });
 
 describe.skipIf(!dbUp)('Ma Petite Histoire: the storage down', () => {

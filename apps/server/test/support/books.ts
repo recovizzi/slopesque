@@ -7,7 +7,7 @@ import sharp from 'sharp';
 import { fixtureManifest } from '@slopesque/book/fixtures';
 import type { BookManifest, TextureRef } from '@slopesque/book';
 import type { Ack, BookCommitResult, BookOnline, BookTicket } from '@slopesque/shared';
-import { loadEnv } from '../../src/config/env.js';
+import { CONFIGURED_STORAGE as storage } from './services.js';
 import { load } from './media.js';
 import { ask, type Player, type Server } from './server.js';
 
@@ -119,14 +119,13 @@ export function publishing(srv: () => Server) {
 
 /** The keys of the books' bucket under `prefix` (the configuration the tests' servers have). */
 export async function bucketKeys(prefix: string): Promise<string[]> {
-  const env = loadEnv();
   const s3 = new S3Client({
-    endpoint: env.S3_ENDPOINT ?? '',
-    region: env.S3_REGION,
+    endpoint: storage.endpoint ?? '',
+    region: storage.region,
     forcePathStyle: true,
-    credentials: { accessKeyId: env.S3_ACCESS_KEY ?? '', secretAccessKey: env.S3_SECRET_KEY ?? '' }, // gitleaks:allow (read from the environment)
+    credentials: { accessKeyId: storage.accessKey ?? '', secretAccessKey: storage.secretKey ?? '' }, // gitleaks:allow (read from the environment)
   });
-  const r = await s3.send(new ListObjectsV2Command({ Bucket: env.S3_BUCKET_BOOKS, Prefix: prefix }));
+  const r = await s3.send(new ListObjectsV2Command({ Bucket: storage.booksBucket, Prefix: prefix }));
   s3.destroy();
   return (r.Contents ?? []).map(o => o.Key!).sort();
 }

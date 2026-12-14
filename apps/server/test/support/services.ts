@@ -12,6 +12,14 @@ const configured = loadEnv();
 export const CONFIGURED_DATABASE_URL = configured.DATABASE_URL;
 export const TEST_DATABASE_URL = testDatabaseUrl(configured.DATABASE_URL);
 export const TEST_REDIS_URL = testRedisUrl(configured.REDIS_URL, process.env.TEST_REDIS_DB || undefined);
+/** The storage as configured (the tests' servers share it): what a test reads of the books' bucket. */
+export const CONFIGURED_STORAGE = {
+  endpoint: configured.S3_ENDPOINT,
+  region: configured.S3_REGION,
+  accessKey: configured.S3_ACCESS_KEY,
+  secretKey: configured.S3_SECRET_KEY,
+  booksBucket: configured.S3_BUCKET_BOOKS,
+};
 
 process.env.DATABASE_URL = TEST_DATABASE_URL;
 if (TEST_REDIS_URL) process.env.REDIS_URL = TEST_REDIS_URL;
