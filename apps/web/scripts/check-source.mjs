@@ -37,14 +37,19 @@
 //  17. the chat's lines' boundary (scripts/chat-boundaries.mjs): features/chat/messages/ and features/chat/model.ts
 //      import no other feature but the field's windows (features/pickers/); a kind of line comes by its registry.
 //  18. the features' public surfaces (scripts/feature-imports.mjs): a feature imports another through its top-level files,
-//      never a file inside a sub-folder, but the pairs named in CROSS_IMPORTS (what checks 11–13 and 15 govern is theirs).
+//      never a file inside a sub-folder, but the pairs named in CROSS_IMPORTS (what checks 11–13, 15 and 20 govern is
+//      theirs).
 //  19. no class left behind (scripts/orphan-classes.mjs): every class a stylesheet selects is written by a source of the
 //      app (a string, a template's text or prefix), but the ones a library puts in the DOM (ORPHAN_CLASSES).
+//  20. Ma Petite Histoire's boundaries (scripts/book-boundaries.mjs): three.js only through @slopesque/book-reader, which
+//      only its preview, export and lab import; its raster, zip and audio libraries each in one folder; its storage,
+//      export and publication by their entries; outside features/book/, only its top-level files.
 // Exceptions: scripts/source-allowlist.mjs, each one named with its reason (the lists only shrink).
 import fs from 'node:fs';
 import path from 'node:path';
 import { barrelOrderProblems, designLayerProblems } from './design-layers.mjs';
 import { appsBoundaryProblems } from './apps-boundaries.mjs';
+import { bookBoundaryProblems } from './book-boundaries.mjs';
 import { cardsBoundaryProblems } from './cards-boundaries.mjs';
 import { chatBoundaryProblems } from './chat-boundaries.mjs';
 import { drawBoundaryProblems } from './draw-boundaries.mjs';
@@ -96,6 +101,7 @@ const errors = [
     protocolKeys(path.resolve(import.meta.dirname, '../../../packages/shared/src/protocol')),
   ),
   ...chatBoundaryProblems(files, read),
+  ...bookBoundaryProblems(files, read),
   ...featureImportProblems(files, read, allowlist.CROSS_IMPORTS),
   // the library's guardrails (10): every finding is an error, unless it is a named exception
   ...library.strict,
@@ -110,5 +116,5 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `✓ source checks: ${files.length} files (HTML as text, colours, stylesheet imports, controls, elements built by hand, effect events, design/'s layers, the drawing and document editors', the applications mode's, the card table's and the chat's lines' boundaries, the features' public surfaces, the registries, the library's guardrails, the classes left behind)`,
+  `✓ source checks: ${files.length} files (HTML as text, colours, stylesheet imports, controls, elements built by hand, effect events, design/'s layers, the drawing and document editors', the applications mode's, the card table's, the chat's lines' and Ma Petite Histoire's boundaries, the features' public surfaces, the registries, the library's guardrails, the classes left behind)`,
 );

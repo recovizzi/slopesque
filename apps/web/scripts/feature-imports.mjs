@@ -3,7 +3,8 @@
 // pair that stays is a named exception, CROSS_IMPORTS in source-allowlist.mjs: { 'features/a': { 'features/b/sub':
 // why } }, a list that only shrinks (an exception no import uses fails). The targets that a boundary of their own
 // already governs are left to it — the applications mode (13), the Texte riche (12), the card table (15), the drawing
-// editor and the folders of its app imported by their entry (11) — as are the tests, which may reach inside.
+// editor and the folders of its app imported by their entry (11), Ma Petite Histoire (20) — as are the tests, which may
+// reach inside.
 import { importsOf } from './draw-boundaries.mjs';
 
 const FEATURES = 'features/';
@@ -15,6 +16,7 @@ const GOVERNED = [
   'features/draw/editor',
   'features/draw/app/export',
   'features/draw/app/storage',
+  'features/book',
 ];
 const within = (target, root) => target === root || target.startsWith(`${root}/`);
 const isTest = f => /\.test\.tsx?$/.test(f);
