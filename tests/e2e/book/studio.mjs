@@ -8,6 +8,7 @@
 import { check, shot, until } from '../lib.mjs';
 import { BOOKS } from './home.mjs';
 import { back, openBook, pane, panel } from './setup.mjs';
+import { drag, layerNames, tool } from '../draw/setup.mjs';
 
 const nav = app => app.locator('.mph-page-nav-label').innerText();
 const saved = app => until(async () => (await app.locator('.mph-save').innerText()) === 'Enregistré', 15000);
@@ -52,14 +53,44 @@ export async function studio(L) {
     'book studio: « + Page › Page texte » — a text page after the open one (and a blank one: still even), written at once',
   );
   await box.click();
-  await p.page.keyboard.type('Il était une fois un chat qui dormait au soleil.');
+  const SENTENCE = 'Il était une fois un chat qui dormait au soleil.';
+  await p.page.keyboard.type(SENTENCE);
   await shot(p.page, '93-book-studio-rich');
+  // Annuler / Rétablir are the text's while it is written
+  await p.page.keyboard.press('Control+z');
+  const undone = await until(async () => (await box.innerText()).trim() !== SENTENCE);
+  await p.page.keyboard.press('Control+Shift+z');
+  check(
+    undone && (await until(async () => (await box.innerText()).trim() === SENTENCE)),
+    'book studio: Ctrl+Z / Ctrl+Maj+Z while writing — the text’s own undo and redo',
+  );
   await app.getByRole('button', { name: 'Terminé' }).click();
   check(
     await until(async () => (await app.locator('.draw-rich-box').count()) === 0, 8000),
     'book studio: « Terminé » — back to the page',
   );
   check(await saved(app), 'book studio: the page written (« Enregistré »)');
+
+  // a stroke drawn over the text stays over it
+  const board = await app.locator('.draw-free').boundingBox();
+  const c = { x: board.x + board.width / 2, y: board.y + board.height / 2 };
+  await tool(app, 'Pinceau').click();
+  await drag(p, [
+    { x: c.x - 60, y: c.y - 20 },
+    { x: c.x, y: c.y + 20 },
+    { x: c.x + 60, y: c.y - 10 },
+  ]);
+  const pill = app.getByRole('button', { name: /^Calques / }).first();
+  check(await until(async () => /2\/10/.test(await pill.innerText()), 8000), 'book studio: a stroke — 2 layers of 10');
+  if ((await app.locator('.draw-layer').count()) === 0) await pill.click();
+  await until(async () => (await app.locator('.draw-layer').count()) === 2);
+  const names = await layerNames(app);
+  check(
+    names.length === 2 && names[1].startsWith('Texte riche'),
+    `book studio: the stroke over the text in the layers (${names.join(', ')})`,
+  );
+  await tool(app, 'Sélection').click();
+  check(await saved(app), 'book studio: the stroke written');
 
   // a background colour from the Page tab
   await app.getByRole('group', { name: 'Couleur du fond' }).getByRole('button', { name: 'Couleur #c4e6fb' }).click();
@@ -102,8 +133,8 @@ export async function studio(L) {
   const again = await openTitled(q.frame, BOOKS[0]);
   check(
     (await until(async () => (await thumbs(again).count()) === 16, 10000)) &&
-      (await until(async () => (await again.locator('.mph-thumb img').count()) >= 2, 15000)),
-    'book studio: the panel opened again — the 16 pages kept, the thumbnails of the pages changed',
+      (await until(async () => (await again.locator('.mph-thumb[data-index="3"] img').count()) === 1, 15000)),
+    'book studio: the panel opened again — the 16 pages kept, the text page’s thumbnail made',
   );
   await q.page.close();
 

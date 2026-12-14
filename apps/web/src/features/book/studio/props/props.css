@@ -2,8 +2,8 @@
    the tabs Page · Livre · Sons, their fields, the swatches of the background and the text (a swatch's colour from
    --swatch), the chosen element. Its geometry named here; colours from the tokens. */
 .mph-props {
-  --mph-props-w: 280px; /* the properties' column */
-  --mph-swatch-size: 24px;
+  --mph-props-w: 272px; /* the properties' column */
+  --mph-swatch-size: 26px;
   --mph-swatch-on: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
 }
 .mph-props.is-column {
