@@ -13,8 +13,9 @@ RUN pnpm install --frozen-lockfile --filter @slopesque/server... --ignore-script
 COPY tsconfig.base.json ./
 COPY packages ./packages
 COPY apps/server ./apps/server
+# the deploy installs the server's dependencies only: the web's patches (emoji-picker-element) have nothing to patch
 RUN pnpm --filter @slopesque/shared --filter @slopesque/engines --filter @slopesque/server run build \
- && pnpm --filter @slopesque/server deploy --prod --legacy /out
+ && pnpm --config.allow-unused-patches=true --filter @slopesque/server deploy --prod --legacy /out
 
 FROM node:22-alpine
 ENV NODE_ENV=production
