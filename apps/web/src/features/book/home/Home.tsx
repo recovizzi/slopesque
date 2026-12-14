@@ -41,6 +41,8 @@ export interface HomeProps {
   onImport: (file: File) => void;
   onSettings: () => void;
   onAction: (id: string, a: CardAction) => void;
+  /** A drawn book added (the development build's: to try the preview on real pages). */
+  onSample?: () => void;
   /** A frame's layout given (tests, kit): nothing measured. */
   layout?: FrameLayout;
 }
@@ -54,7 +56,7 @@ export function remindedBook(books: readonly ProjectMeta[], now: number): Projec
   return due[0] ?? null;
 }
 
-function NewMenu({ onNew, onPick }: { onNew: () => void; onPick: () => void }) {
+function NewMenu({ onNew, onPick, onSample }: { onNew: () => void; onPick: () => void; onSample?: () => void }) {
   return (
     <MenuButton
       label="Nouveau livre"
@@ -73,6 +75,11 @@ function NewMenu({ onNew, onPick }: { onNew: () => void; onPick: () => void }) {
           <MenuItem icon="upload" onClick={() => (close(), onPick())}>
             Importer un projet .mph…
           </MenuItem>
+          {onSample && (
+            <MenuItem icon="spreads" onClick={() => (close(), onSample())}>
+              Livre d’exemple
+            </MenuItem>
+          )}
         </>
       )}
     </MenuButton>
@@ -116,6 +123,11 @@ export function Home(p: HomeProps) {
               <Button variant="ghost" icon="upload" onClick={pick}>
                 Importer un projet .mph
               </Button>
+              {p.onSample && (
+                <Button variant="ghost" icon="spreads" onClick={p.onSample}>
+                  Livre d’exemple
+                </Button>
+              )}
             </div>
           ) : (
             <>
@@ -128,7 +140,7 @@ export function Home(p: HomeProps) {
                   onChange={setQuery}
                 />
                 <FiltersMenu value={filters} onChange={setFilters} wide={layout.width !== 'narrow'} />
-                <NewMenu onNew={p.onNew} onPick={pick} />
+                <NewMenu onNew={p.onNew} onPick={pick} onSample={p.onSample} />
               </div>
               <FilterChips value={filters} onChange={setFilters} />
               {reminded && (

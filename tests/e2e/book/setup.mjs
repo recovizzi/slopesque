@@ -16,11 +16,19 @@ export async function closeToast(frame, text) {
   return until(async () => (await toast.count()) === 0);
 }
 
-/** Ma Petite Histoire opened (or brought back from the rail), its home or a book shown. */
-export async function openBook(frame) {
+export const welcome = frame => pane(frame).locator('.mph-welcome');
+
+/** Ma Petite Histoire opened (or brought back from the rail), its home or a book shown; its welcome animation, the
+ *  first time in a panel, ended by a click (`welcome: 'keep'`: left playing). */
+export async function openBook(frame, { welcome: keep = 'skip' } = {}) {
   await frame.evaluate(() => localStorage.setItem('slp-apps-try-soon', '1'));
   await launch(frame, 'Ma Petite Histoire');
   await pane(frame).locator('.mph-home, .mph-studio').first().waitFor({ timeout: 15000 });
+  if (keep === 'keep' || !(await welcome(frame).count())) return;
+  await welcome(frame)
+    .click({ timeout: 1000 })
+    .catch(() => {});
+  await welcome(frame).waitFor({ state: 'detached', timeout: 5000 });
 }
 
 /** The « Nouveau livre » window, from the first book's button or « Nouveau livre ▾ › Nouveau livre… ». */
