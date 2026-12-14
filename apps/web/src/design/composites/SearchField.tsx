@@ -2,8 +2,8 @@
 // it holds text (the focus stays in the field), and Escape: the first one clears the text and is consumed, so the piece
 // below (a window, the panel) stays open; the next one, on an empty field, gives the focus back to what had it before
 // the field took it by its shortcut, and goes on to that piece. `shortcut`: given by the host — `/` (not while typing in
-// another field) or `Ctrl+F` (`⌘F` too) — takes the focus and selects the text; shown at the field's end while it is
-// empty. The match of the list by this text is lib/search.ts (`matchesSearch`).
+// another field), `Ctrl+F` (`⌘F` too), or both — takes the focus and selects the text; the first one shown at the
+// field's end while it is empty. The match of the list by this text is lib/search.ts (`matchesSearch`).
 // Controlled: `value`, `onChange(text)`. Props: label (accessible name: « Rechercher »), shortcut, className (placement),
 // and the input's own attributes (placeholder, autoFocus, id, onFocus…). Sheet: search-field.css (no custom property).
 import { useEffect, useRef, type ComponentProps } from 'react';
@@ -12,6 +12,7 @@ import { Icon } from '../primitives/Icon';
 import { IconButton } from '../primitives/IconButton';
 
 export type SearchShortcut = '/' | 'Ctrl+F';
+const SHORTCUTS: readonly SearchShortcut[] = ['/', 'Ctrl+F'];
 
 export interface SearchFieldProps extends Omit<
   ComponentProps<'input'>,
@@ -20,7 +21,8 @@ export interface SearchFieldProps extends Omit<
   value: string;
   onChange: (text: string) => void;
   label?: string;
-  shortcut?: SearchShortcut;
+  /** One shortcut, or several (the first one shown). */
+  shortcut?: SearchShortcut | readonly SearchShortcut[];
   className?: string;
 }
 
@@ -42,12 +44,17 @@ export function SearchField({
   ...input
 }: SearchFieldProps) {
   const field = useRef<HTMLInputElement>(null);
+  const keys: readonly SearchShortcut[] =
+    shortcut === undefined ? [] : typeof shortcut === 'string' ? [shortcut] : shortcut;
+  const shown = keys[0];
+  const listened = keys.join(' ');
   /** What had the focus before the shortcut gave it to the field. */
   const before = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    if (!shortcut) return;
+    if (!listened) return;
+    const these = SHORTCUTS.filter(k => listened.split(' ').includes(k));
     const take = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || !wanted[shortcut](e) || !field.current) return;
+      if (e.defaultPrevented || !these.some(k => wanted[k](e)) || !field.current) return;
       e.preventDefault();
       if (document.activeElement !== field.current && document.activeElement instanceof HTMLElement)
         before.current = document.activeElement;
@@ -56,7 +63,7 @@ export function SearchField({
     };
     document.addEventListener('keydown', take);
     return () => document.removeEventListener('keydown', take);
-  }, [shortcut]);
+  }, [listened]);
   return (
     <span className={cls('search-field', className)}>
       <Icon name="search" />
@@ -91,7 +98,7 @@ export function SearchField({
           }}
         />
       ) : (
-        shortcut && <kbd className="search-field-keys">{shortcut === '/' ? '/' : 'Ctrl+F'}</kbd>
+        shown && <kbd className="search-field-keys">{shown}</kbd>
       )}
     </span>
   );
