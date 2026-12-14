@@ -110,6 +110,9 @@ describe('the spine', () => {
   it('is the two boards, the block and the gap', () => {
     expect(spineWidthMm(40, COVER_GEOMETRY)).toBeCloseTo(5 + 4.8 + 0.5, 9);
   });
+  it('is 7 mm for 14 pages, as the spec says', () => {
+    expect(spineWidthMm(sheetCount(14), COVER_GEOMETRY)).toBeCloseTo(7, 9);
+  });
   it('never has a block thinner than the minimum', () => {
     expect(spineWidthMm(1, COVER_GEOMETRY)).toBeCloseTo(5 + MIN_BLOCK_MM + 0.5, 9);
   });

@@ -24,7 +24,7 @@ export const COVER_GEOMETRY: CoverGeometry = { overhangMm: 3.5, wrapMm: 15, hing
 export const SHEET_MM = 0.12;
 export const SPINE_GAP_MM = 0.5;
 /** The thinnest block there is, however few sheets. */
-export const MIN_BLOCK_MM = 2.5;
+export const MIN_BLOCK_MM = 1.5;
 
 /** A new book's format. */
 export const makeFormat = (shape: BookShape, marginProfile: MarginProfile): BookFormat => ({
