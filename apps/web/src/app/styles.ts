@@ -118,6 +118,7 @@ import '../features/draw/app/draw-home.css';
 import '../features/draw/app/draw-new.css';
 import '../features/draw/app/export/export.css';
 import '../features/book/book-home.css';
+import '../features/book/print-check/print-check.css';
 import '../features/book/studio/versions/versions.css';
 import '../features/richtext/view/doc.css';
 import '../features/richtext/view/table.css';
