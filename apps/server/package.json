@@ -22,6 +22,7 @@
     "@nestjs/platform-socket.io": "^12.5.1",
     "@nestjs/websockets": "^12.5.1",
     "@slopesque/book": "workspace:*",
+    "@slopesque/book-reader": "workspace:*",
     "@slopesque/engines": "workspace:*",
     "@slopesque/shared": "workspace:*",
     "bmp-ts": "^1.2.0",

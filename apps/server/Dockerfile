@@ -11,6 +11,7 @@ COPY packages/shared/package.json packages/shared/
 COPY packages/engines/package.json packages/engines/
 COPY packages/draw/package.json packages/draw/
 COPY packages/book/package.json packages/book/
+COPY packages/book-reader/package.json packages/book-reader/
 RUN pnpm install --frozen-lockfile --filter @slopesque/server... --ignore-scripts=false
 COPY tsconfig.base.json ./
 COPY packages ./packages
