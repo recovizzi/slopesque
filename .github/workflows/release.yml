@@ -136,7 +136,9 @@ jobs:
           echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           image=ghcr.io/${GITHUB_REPOSITORY,,}-server
           docker build -f apps/server/Dockerfile -t "$image:$VERSION" -t "$image:latest" .
-          docker push "$image:$VERSION" && docker push "$image:latest"
+          # one command per line: under bash -e, a failure before an && does not stop the step
+          docker push "$image:$VERSION"
+          docker push "$image:latest"
           echo "- 🐳 $image:$VERSION" >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
