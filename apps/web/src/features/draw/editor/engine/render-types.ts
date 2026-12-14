@@ -24,6 +24,8 @@ export interface RenderOptions {
   quality: number;
   /** An animation's frame (null: the first one). */
   frame: Id | null;
+  /** The part of the board rendered (board px; absent: the still's box, `stillBox`). */
+  box?: Rect;
 }
 
 export interface FramePixelsOptions {

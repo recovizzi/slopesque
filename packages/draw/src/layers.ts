@@ -9,7 +9,7 @@ import type {
   BlobId,
   CompLayer,
   DrawDocument,
-  FontKey,
+  TextFont,
   FramesLayer,
   ImageLayer,
   InkLayer,
@@ -17,12 +17,15 @@ import type {
   LayerBase,
   Path,
   Playback,
+  RichDoc,
+  RichLayer,
   ShapeKind,
   ShapeLayer,
   Stroke,
   TextLayer,
   Timeline,
   Transform,
+  VAlign,
   VectorLayer,
   ZoneLayer,
 } from './types.js';
@@ -30,7 +33,7 @@ import type {
 /** Where a new layer goes: its centre on the canvas, and any other part of its transform. */
 export type Placement = { x: number; y: number } & Partial<Transform>;
 
-function base(doc: DrawDocument, name: string, at: Placement, bare = false): LayerBase {
+function base(doc: Pick<DrawDocument, 'layers'>, name: string, at: Placement, bare = false): LayerBase {
   const t = transformAt(at.x, at.y);
   return {
     id: newId(),
@@ -52,6 +55,7 @@ function base(doc: DrawDocument, name: string, at: Placement, bare = false): Lay
     effects: [],
     span: null,
     motion: null,
+    pin: null,
   };
 }
 
@@ -86,7 +90,7 @@ export function makeShape(
 /** A text, in the secondary colour (the primary, or black, when that is « Aucune »). */
 export function makeText(
   doc: DrawDocument,
-  s: { text: string; font: FontKey; size: number; weight: number; italic: boolean; align: TextLayer['align'] },
+  s: { text: string; font: TextFont; size: number; weight: number; italic: boolean; align: TextLayer['align'] },
   at: Placement,
 ): TextLayer {
   return {
@@ -115,7 +119,11 @@ export const makeVector = (doc: DrawDocument, items: Path[], at: Placement): Vec
 });
 
 /** An image (its stored size; ratio locked, the default). */
-export const makeImage = (doc: DrawDocument, s: { asset: BlobId; w: number; h: number }, at: Placement): ImageLayer => {
+export const makeImage = (
+  doc: Pick<DrawDocument, 'layers'>,
+  s: { asset: BlobId; w: number; h: number },
+  at: Placement,
+): ImageLayer => {
   const b = base(doc, LAYER_NAMES.image, at);
   return { ...b, t: { ...b.t, lockRatio: at.lockRatio ?? true }, kind: 'image', ...s, crop: null };
 };
@@ -140,6 +148,7 @@ export const baseOf = (l: Layer): LayerBase => ({
   effects: l.effects,
   span: l.span,
   motion: l.motion,
+  pin: l.pin,
 });
 
 /** A blurring (or pixelating) zone. */
@@ -148,6 +157,20 @@ export const makeZone = (
   s: { shape: ZoneLayer['shape']; w: number; h: number; mode: ZoneLayer['mode']; amount: number },
   at: Placement,
 ): ZoneLayer => ({ ...base(doc, LAYER_NAMES.zone, at), kind: 'zone', ...s });
+
+/** A rich text (« Texte riche 1 »): its box, its text, fitted, its picture its host's to make. */
+export const makeRich = (
+  doc: DrawDocument,
+  s: { w: number; h: number; doc: RichDoc; valign: VAlign },
+  at: Placement,
+): RichLayer => ({
+  ...base(doc, LAYER_NAMES.rich, at),
+  kind: 'rich',
+  ...s,
+  fit: { on: true, scale: 1 },
+  picture: null,
+  pictureKey: null,
+});
 
 /** A composition of these layers and this timeline (its frame ids new in the document), neutral: at the canvas'
  *  centre, unturned, scale 1 — its matrix the identity, nothing moves (levels/tree.ts, `compMatrix`); named `name`,

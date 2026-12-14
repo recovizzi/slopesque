@@ -1,8 +1,10 @@
 // The editor's commands (its shortcuts, keys.ts, and its buttons), each one the model's operation on the document,
-// or a change of the view or of the editor's state. The grid and the help only when the profile has them.
+// or a change of the view or of the editor's state. The grid and the help only when the profile has them. An arrow
+// moves by the profile's step (Maj: its far step; Dessin: 1 and 10 px).
 import { swapColours, toggleBlackWhite, translateLayers } from '@slopesque/draw';
 import { runFrameCommand } from './anim/actions';
-import type { Command } from './keymap';
+import { redoNow, undoNow } from './history';
+import { NUDGE_FAR, type Command } from './keymap';
 import { duplicateChosen, removeChosen, runLayerCommand } from './layers/actions';
 import type { EditorStore } from './store/state';
 import { deleteChosenNode } from './tools/points';
@@ -19,9 +21,9 @@ export function runCommand(c: Command, store: EditorStore) {
   const sel = s.selection;
   switch (c.kind) {
     case 'undo':
-      return s.undo();
+      return undoNow(store);
     case 'redo':
-      return s.redo();
+      return redoNow(store);
     case 'delete':
       if (s.tool === 'points' && deleteChosenNode(store)) return;
       if (deleteChosenStroke(store)) return;
@@ -30,9 +32,13 @@ export function runCommand(c: Command, store: EditorStore) {
     case 'duplicate':
       if (sel.length) duplicateChosen(store, sel);
       return;
-    case 'nudge':
-      if (sel.length) s.apply(translateLayers(doc, sel, c.dx, c.dy), { gesture: `nudge:${sel.join(',')}` });
+    case 'nudge': {
+      if (!sel.length) return;
+      const { step, far } = s.profile.nudge;
+      const k = Math.max(Math.abs(c.dx), Math.abs(c.dy)) >= NUDGE_FAR ? far / NUDGE_FAR : step;
+      s.apply(translateLayers(doc, sel, c.dx * k, c.dy * k), { gesture: `nudge:${sel.join(',')}` });
       return;
+    }
     case 'deselect':
       s.select([]);
       return s.set({ notice: null, stroke: null });

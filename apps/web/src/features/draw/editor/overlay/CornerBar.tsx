@@ -1,6 +1,6 @@
 // The round buttons at the bottom right: the zoom (−, the % — a click fits the board —, +), « Animer » (a still
 // project, when the profile animates), the grid and its menu (GridButton; when the profile has it), and the host's
-// « envoyer ».
+// « envoyer »; the zoom only while a rich text is written (`viewOnly`).
 import type { ReactNode } from 'react';
 import { IconButton, Pressable, Toolbar } from '../../../../design';
 import { AnimateButton } from '../anim/AnimateButton';
@@ -9,7 +9,7 @@ import { GridButton } from './GridButton';
 
 const STEP = 1.25;
 
-export function CornerBar({ send }: { send: ReactNode }) {
+export function CornerBar({ send, viewOnly = false }: { send: ReactNode; viewOnly?: boolean }) {
   const store = useEditorStore();
   const zoom = useEditor(s => s.zoom);
   const hasGrid = useEditor(s => s.profile.grid);
@@ -29,9 +29,13 @@ export function CornerBar({ send }: { send: ReactNode }) {
         </Pressable>
         <IconButton icon="zoomIn" label="Zoomer (+)" tip onClick={() => view()?.zoomBy(STEP)} />
       </Toolbar>
-      <AnimateButton />
-      {hasGrid && <GridButton />}
-      {send}
+      {!viewOnly && (
+        <>
+          <AnimateButton />
+          {hasGrid && <GridButton />}
+          {send}
+        </>
+      )}
     </div>
   );
 }

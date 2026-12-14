@@ -7,7 +7,7 @@
 // attribute is escaped (svg/xml.ts).
 import { FORMATS } from '../formats.js';
 import { contentBounds, estimateText, type TextMeasure } from '../geometry/bounds.js';
-import type { DrawDocument, EffectKind, FontKey, Layer, Rect } from '../types.js';
+import type { DrawDocument, EffectKind, TextFont, Layer, Rect } from '../types.js';
 import { Defs, layerSvg } from './layer.js';
 import { cssString, el, escapeText, paint } from './xml.js';
 
@@ -17,7 +17,7 @@ export interface SvgFont {
   family: string;
   files: readonly { woff2: string; weight?: string }[];
 }
-export type SvgFonts = Partial<Readonly<Record<FontKey, SvgFont>>>;
+export type SvgFonts = Partial<Readonly<Record<TextFont, SvgFont>>>;
 
 export interface SvgOptions {
   /** A text's box, measured with its font (default: an estimate). */
@@ -25,7 +25,7 @@ export interface SvgOptions {
 }
 
 /** The handwritten fonts fall back on `cursive`, the mono one on `monospace`, the others on `sans-serif`. */
-const GENERIC: Readonly<Partial<Record<FontKey, string>>> = {
+const GENERIC: Readonly<Partial<Record<TextFont, string>>> = {
   caveat: 'cursive',
   patrick: 'cursive',
   pacifico: 'cursive',
@@ -33,6 +33,7 @@ const GENERIC: Readonly<Partial<Record<FontKey, string>>> = {
   lora: 'serif',
   playfair: 'serif',
   mono: 'monospace',
+  playpen: 'cursive',
 };
 
 const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
@@ -42,7 +43,7 @@ const WEIGHT = /^\d{3}( \d{3})?$/;
 const SVG_EFFECTS: readonly EffectKind[] = ['shadow', 'blur', 'gradient'];
 
 /** Why a document cannot be an SVG: an animation, a picture, a blurring zone, a composition, or an effect — the glass,
- *  the grain, or any other the SVG does not write (`effect`). */
+ *  the grain, or any other the SVG does not write (`effect`); a rich text is a picture. */
 export type SvgBlocker = 'animation' | 'image' | 'zone' | 'comp' | 'glass' | 'grain' | 'effect';
 
 /** Why the document cannot be an SVG, each reason once, in the order met (none: it can). Hidden layers do not count.
@@ -52,7 +53,7 @@ export function svgBlockers(doc: DrawDocument): SvgBlocker[] {
   if (doc.timeline) reasons.add('animation');
   for (const l of doc.layers) {
     if (l.hidden) continue;
-    if (l.kind === 'image') reasons.add('image');
+    if (l.kind === 'image' || l.kind === 'rich') reasons.add('image');
     if (l.kind === 'frames') reasons.add('animation');
     if (l.kind === 'zone') reasons.add('zone');
     if (l.kind === 'comp') reasons.add('comp');
@@ -89,7 +90,7 @@ export function toSvg(doc: DrawDocument, fonts: SvgFonts, o: SvgOptions = {}): s
   const measure = o.measure ?? estimateText;
   const view = svgView(doc, measure);
   const defs = new Defs();
-  const family = (key: FontKey) => {
+  const family = (key: TextFont) => {
     const f = fonts[key];
     return `${f ? `"${cssString(f.family)}", ` : ''}${GENERIC[key] ?? 'sans-serif'}`;
   };

@@ -2,8 +2,9 @@
 // test play the canvas' events.
 import type { DrawDocument, Id, Layer, Pt, Rect, RenderJob, Rgba, TextLayer } from '@slopesque/draw';
 import type { ChosenNode, DrawEngine, EngineEvents, EngineMode, Preview, RestView } from '../engine/types';
-import type { DrawRenderer, LayersRenderOptions, RecipePart } from '../engine/render-types';
+import type { DrawRenderer, LayersRenderOptions, RecipePart, RenderOptions } from '../engine/render-types';
 import type { EngineKit } from '../engine/types';
+import type { PageMarks } from '../host';
 
 export class FakeEngine implements DrawEngine {
   shown: DrawDocument | null = null;
@@ -20,10 +21,12 @@ export class FakeEngine implements DrawEngine {
   writes: TextLayer[] = [];
   /** A text is being written on the canvas (a test sets it). */
   writing = false;
+  /** The host's marks shown. */
+  page: PageMarks | null = null;
   private readonly listeners = new Set<EngineEvents>();
 
   readonly view = {
-    get: () => ({ zoom: 1 }),
+    get: () => ({ zoom: 1, x: 0, y: 0 }),
     zoomTo: () => {},
     zoomBy: (k: number) => void this.zoomed.push(k),
     panBy: () => {},
@@ -34,6 +37,9 @@ export class FakeEngine implements DrawEngine {
 
   mount() {
     this.mounted = true;
+  }
+  pageMarks(m: PageMarks | null) {
+    this.page = m;
   }
   dispose() {
     this.disposed = true;
@@ -109,6 +115,7 @@ function pixelsOf(frame: string): ImageData {
  *  records the layers it was asked for. */
 export function fakeRenderer() {
   const stills: DrawDocument[] = [];
+  const stillOptions: RenderOptions[] = [];
   const rendered: { layers: readonly Layer[]; box: Rect }[] = [];
   const parts: { parts: readonly RecipePart[]; box: Rect }[] = [];
   const jobs: { view: DrawDocument; job: RenderJob; group: number; type: LayersRenderOptions['type'] }[] = [];
@@ -116,6 +123,7 @@ export function fakeRenderer() {
     // a strip thumbnail (a still of one frame) is never made: it would reach the strip after the test's `act`
     still: (doc, _blobs, o) => {
       stills.push(doc);
+      stillOptions.push(o);
       return o.frame ? new Promise<Blob>(() => {}) : Promise.resolve(new Blob([], { type: 'image/png' }));
     },
     layers: (layers, _blobs, box) => {
@@ -133,13 +141,13 @@ export function fakeRenderer() {
     bitmap: (ps, _blobs, box) => (parts.push({ parts: ps, box }), Promise.reject(new Error('no bitmap in a test'))),
     dispose: () => {},
   };
-  return { renderer, stills, rendered, parts, jobs };
+  return { renderer, stills, stillOptions, rendered, parts, jobs };
 }
 
 /** A kit whose engines are fakes (the last one made: `engines.at(-1)`) and whose renderer is `fakeRenderer`'s. */
 export function fakeKit() {
   const engines: FakeEngine[] = [];
-  const { renderer, stills } = fakeRenderer();
+  const { renderer, stills, stillOptions } = fakeRenderer();
   const kit: EngineKit = {
     renderer,
     engine: () => {
@@ -148,5 +156,5 @@ export function fakeKit() {
       return e;
     },
   };
-  return { kit, engines, stills };
+  return { kit, engines, stills, stillOptions };
 }

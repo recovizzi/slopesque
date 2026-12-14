@@ -13,6 +13,7 @@ import type {
   LevelPath,
   OpResult,
   Refusal,
+  RichPatch,
   ToolId,
 } from '@slopesque/draw';
 import type { Flash, Reapply } from '../anim/reapply';
@@ -21,6 +22,7 @@ import type { Scope } from '../anim/scope';
 import type { FrameThumbs } from '../anim/thumbs';
 import type { ChosenNode, DrawEngine } from '../engine/types';
 import type { DrawBlobs, DrawRenderer } from '../engine/render-types';
+import type { EditorHost } from '../host';
 import type { FunnelOptions } from './funnel';
 import type { LevelMemory } from './levels';
 
@@ -167,6 +169,18 @@ export interface EditorState {
   ask: EditorAsk | null;
   /** The layers copied last (Ctrl+C, « Copier »: layers/clipboard.ts), for this mounting. */
   copied: CopiedLayers | null;
+  /** What the host adds (its marks, fonts, « ⋯ » section, rich text, history): host.ts. */
+  host: EditorHost;
+  /** The rich text being written (the « Texte » level, rich/): its layer, its text's last change and the blobs it
+   *  brings; null: none. */
+  writingRich: RichSession | null;
+}
+
+/** A rich layer written in the host's box. */
+export interface RichSession {
+  id: Id;
+  patch: RichPatch | null;
+  blobs: DrawBlobs;
 }
 
 export interface EditorActions {
@@ -218,6 +232,8 @@ export interface EditorActions {
         | 'ask'
         | 'copied'
         | 'reapply'
+        | 'host'
+        | 'writingRich'
       >
     >,
   ): void;

@@ -11,7 +11,8 @@
 // made one, its tooltip saying so), the « Combiner » row (union, soustraction, intersection, exclusion),
 // « Pixelliser », « Bloquer / Débloquer les proportions » (a picture), Monter, Descendre, Supprimer — each entry as the
 // profile and the chosen layers allow (layers/model.ts: `layerMenu`), a disabled one saying why in its tooltip. The
-// same for every kind of layer and for several. It opens beside the panel (over it in a drawer), its first entry
+// same for every kind of layer and for several. After « Édition », the host's own entries (DrawEditorProps.layerMenu:
+// its sections, a book's « Livre »), the menu closed when one acts. It opens beside the panel (over it in a drawer), its first entry
 // focused, its sections scrolling under its name when the editor is too low for them (a ScrollArea); an entry closes it as it acts (a choice of « Lecture » leaves it open).
 import type { BooleanOp, Id } from '@slopesque/draw';
 import { IconButton, Menu, MenuItem, MenuSection, ScrollArea, type IconName } from '../../../../design';
@@ -40,6 +41,7 @@ export function LayerMenu({ row }: { row: Id }) {
   const selection = useEditor(s => s.selection);
   const profile = useEditor(s => s.profile);
   const copied = useEditor(s => s.copied !== null);
+  const hostItems = useEditor(s => s.host.layerMenu);
   const m = layerMenu(doc, selection, row, profile, level);
 
   const close = () => store.getState().set({ layerMenu: null });
@@ -76,6 +78,16 @@ export function LayerMenu({ row }: { row: Id }) {
               </MenuItem>
             )}
           </MenuSection>
+          {hostItems && (
+            <div
+              className="draw-layer-menu-host"
+              onClick={e => {
+                if (e.target instanceof Element && e.target.closest('[role="menuitem"]')) close();
+              }}
+            >
+              {hostItems(m.ids)}
+            </div>
+          )}
           <MenuSection title="Animation">
             <CompMenuItems ids={m.ids} onDone={close} />
             <EvolveItem ids={m.ids} onDone={close} />

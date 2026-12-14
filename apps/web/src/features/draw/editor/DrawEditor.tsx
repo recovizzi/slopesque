@@ -3,8 +3,18 @@
 // mounting: one store (store/), one Fabric kit (fabric/: the renderer now, an engine per canvas mount), the tools of
 // the registry the profile allows. Its root holds the focus: the shortcuts are read there (keys.ts; Ctrl+S is the
 // host's: `onSaveShortcut`), the canvas below the overlay. The active tool's session gets the engine's pointer events
-// (tools/types.ts).
-import { useEffect, useImperativeHandle, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+// (tools/types.ts). What a host adds (host.ts: marks, fonts, a « ⋯ » section, the rich text, its history) is kept in
+// the store as it gives it; the chosen layers are told to it (`onSelection`).
+import {
+  useEffect,
+  useEffectEvent,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react';
 import { cls, DropZone, GlassToneProvider } from '../../../design';
 import { Strip } from './anim/Strip';
 import { useAnimUpkeep } from './anim/upkeep';
@@ -12,6 +22,8 @@ import { FrameThumbs } from './anim/thumbs';
 import { createFabric } from './fabric';
 import type { EngineKit } from './engine/types';
 import { editorHandle } from './handle';
+import { NO_HOST, type EditorHost, type HostFont } from './host';
+import { drawFonts } from './fonts/load';
 import { useImports } from './import/useImports';
 import { handleEditorKey } from './keyboard';
 import { Overlay } from './overlay/Overlay';
@@ -27,6 +39,8 @@ import { useWriting } from './writing';
 import { levelDoc } from './store/levels';
 import { useOpenComp } from './levels/useOpenComp';
 import { useRest } from './levels/useRest';
+import { useRichPictures } from './rich/pictures';
+import { closeRich } from './rich/session';
 
 /** Narrower than this: the compact overlay (options above the colours, the layers in a pill). */
 const NARROW = 480;
@@ -37,10 +51,16 @@ const LOW = 460;
 function useToolSession(store: EditorStore, tools: readonly ToolDef[]) {
   const engine = useEditor(s => s.engine);
   const tool = useEditor(s => s.tool);
+  const writing = useEditor(s => s.writingRich !== null);
   const session = useRef<PointerTool | null>(null);
   useEffect(() => {
     const def = toolById(tool, tools);
     if (!engine || !def) return;
+    if (writing) {
+      // a rich text written: the canvas chooses nothing, a click beside the box ends the writing
+      engine.mode({ kind: 'pointer', cursor: 'default' });
+      return engine.on({ pointer: e => void (e.type === 'down' && closeRich(store)) });
+    }
     engine.mode(def.engine);
     const s = def.pointer?.(toolContext(store, def, engine));
     session.current = s ?? null;
@@ -50,7 +70,7 @@ function useToolSession(store: EditorStore, tools: readonly ToolDef[]) {
       off?.();
       session.current = null;
     };
-  }, [engine, tool, tools, store]);
+  }, [engine, tool, tools, store, writing]);
   // what a tool keeps in line while the profile has it, whichever tool is active (`ToolDef.attach`)
   useEffect(() => {
     if (!engine) return;
@@ -62,10 +82,52 @@ function useToolSession(store: EditorStore, tools: readonly ToolDef[]) {
 
 type ViewProps = Omit<
   DrawEditorProps,
-  'profile' | 'document' | 'blobs' | 'past' | 'handle' | 'kit' | 'layersFolded'
+  | 'profile'
+  | 'document'
+  | 'blobs'
+  | 'past'
+  | 'handle'
+  | 'kit'
+  | 'layersFolded'
+  | 'marks'
+  | 'layerMenu'
+  | 'fonts'
+  | 'rich'
+  | 'history'
 > & {
   kit: EngineKit;
 };
+
+const NO_FONTS: readonly HostFont[] = [];
+
+/** The host's parts as the store keeps them (a new object only when one of them changes). */
+function useHost(p: Pick<DrawEditorProps, 'marks' | 'layerMenu' | 'fonts' | 'rich' | 'history'>): EditorHost {
+  const { marks = null, layerMenu = null, fonts = NO_FONTS, rich = null, history = null } = p;
+  return useMemo(
+    () =>
+      marks || layerMenu || fonts.length || rich || history ? { marks, layerMenu, fonts, rich, history } : NO_HOST,
+    [marks, layerMenu, fonts, rich, history],
+  );
+}
+
+/** The host's parts followed by the store; the host's fonts asked for again when their list changes; each change of
+ *  the chosen layers told to the host. */
+function useHostParts(store: EditorStore, host: EditorHost, onSelection: DrawEditorProps['onSelection']) {
+  useEffect(() => {
+    if (store.getState().host !== host) store.getState().set({ host });
+  }, [store, host]);
+  useEffect(() => {
+    if (host.fonts.length) void drawFonts.refresh(host.fonts.map(f => `book:${f.family}` as const));
+  }, [host.fonts]);
+  const told = useEffectEvent((ids: readonly string[]) => onSelection?.(ids));
+  useEffect(
+    () =>
+      store.subscribe((next, prev) => {
+        if (next.selection !== prev.selection) told(next.selection);
+      }),
+    [store],
+  );
+}
 
 function EditorView({
   kit,
@@ -93,6 +155,7 @@ function EditorView({
   useAnimUpkeep();
   useRest();
   useOpenComp();
+  useRichPictures();
   const imports = useImports(root, m => onMessage?.(m));
   const animated = useEditor(s => levelDoc(s).timeline !== null);
 
@@ -180,9 +243,16 @@ export function DrawEditor({
   handle,
   kit: given,
   layersFolded,
+  marks,
+  layerMenu,
+  fonts,
+  rich,
+  history,
+  onSelection,
   ...rest
 }: DrawEditorProps) {
   const [kit] = useState(() => given ?? createFabric());
+  const host = useHost({ marks, layerMenu, fonts, rich, history });
   const [store] = useState(() =>
     createEditorStore({
       profile,
@@ -192,16 +262,19 @@ export function DrawEditor({
       tool: firstTool(toolsFor(profile)),
       renderer: kit.renderer,
       layersFolded,
+      host,
       thumbs: s => new FrameThumbs(kit.renderer, () => ({ doc: levelDoc(s.getState()), blobs: s.getState().blobs })),
     }),
   );
   useImperativeHandle(handle, () => editorHandle(store, kit.renderer), [store, kit]);
+  useHostParts(store, host, onSelection);
+  const [own] = useState(() => !given);
   useEffect(
     () => () => {
       store.getState().thumbs?.close();
-      kit.renderer.dispose(); // the animation's bitmaps and composed cells closed with it
+      if (own) kit.renderer.dispose(); // the animation's bitmaps and composed cells closed with it
     },
-    [kit, store],
+    [kit, store, own],
   );
   return (
     <EditorContext value={store}>

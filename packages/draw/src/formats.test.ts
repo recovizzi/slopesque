@@ -1,12 +1,12 @@
 import { CARD_SHAPES } from '@slopesque/shared';
 import { describe, expect, it } from 'vitest';
 import { fitSide, FORMATS, formatSize } from './formats.js';
-import { ANIM_LIMITS, clampDelay, FULL_PROFILE, MAX_SIDE, TOOL_IDS } from './profile.js';
+import { ANIM_LIMITS, clampDelay, DRAW_FORMATS, FULL_PROFILE, MAX_SIDE, TOOL_IDS } from './profile.js';
 import { FORMAT_KEYS } from './schema.js';
 
 describe('formats', () => {
   it('lists the user’s formats, the cards from their shapes ×8', () => {
-    expect(FORMAT_KEYS).toEqual(['free', 'square', 'wide', 'sticker', 'emoji', 'trump', 'back']);
+    expect(FORMAT_KEYS).toEqual(['free', 'square', 'wide', 'sticker', 'emoji', 'trump', 'back', 'fixed']);
     const sizes = Object.fromEntries(FORMAT_KEYS.map(k => [k, `${FORMATS[k].width}×${FORMATS[k].height}`]));
     expect(sizes).toEqual({
       free: '1024×768',
@@ -16,6 +16,7 @@ describe('formats', () => {
       emoji: '128×128',
       trump: '424×616',
       back: '480×672',
+      fixed: '1024×1024',
     });
     expect(FORMATS.trump.width / FORMATS.trump.height).toBeCloseTo(CARD_SHAPES.trump.w / CARD_SHAPES.trump.h);
     expect(FORMAT_KEYS.filter(k => FORMATS[k].grows)).toEqual(['free']);
@@ -35,7 +36,10 @@ describe('profile', () => {
   it('the full profile has every tool, format and V1 effect, and the decided limits', () => {
     expect([...FULL_PROFILE.tools].sort()).toEqual([...TOOL_IDS].sort());
     expect(TOOL_IDS).toHaveLength(13);
-    expect(FULL_PROFILE.formats).toEqual(FORMAT_KEYS);
+    expect(FULL_PROFILE.formats).toEqual(FORMAT_KEYS.filter(k => k !== 'fixed'));
+    expect(FULL_PROFILE.formats).toBe(DRAW_FORMATS);
+    expect(FULL_PROFILE.nudge).toEqual({ step: 1, far: 10 });
+    expect(FULL_PROFILE.rich).toBeNull();
     expect([...FULL_PROFILE.effects].sort()).toEqual(['blur', 'glass', 'gradient', 'grain', 'shadow']);
     expect(FULL_PROFILE.limits).toEqual({
       layers: 10,

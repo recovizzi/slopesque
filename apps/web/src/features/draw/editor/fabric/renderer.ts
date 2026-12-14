@@ -74,8 +74,9 @@ export class FabricRenderer implements DrawRenderer {
     maxSide: number | null,
     frame: string | null,
     read: Reader<T>,
+    given?: Rect,
   ) {
-    const box = stillBox(doc);
+    const box = given ?? stillBox(doc);
     const k = stillScale(box, maxSide);
     const width = Math.max(1, Math.round(box.w * k));
     const height = Math.max(1, Math.round(box.h * k));
@@ -107,7 +108,7 @@ export class FabricRenderer implements DrawRenderer {
   }
 
   still(doc: DrawDocument, blobs: DrawBlobs, o: RenderOptions): Promise<Blob> {
-    return this.held(() => this.board(doc, blobs, o.maxSide, o.frame, el => encode(el, o.type, o.quality)));
+    return this.held(() => this.board(doc, blobs, o.maxSide, o.frame, el => encode(el, o.type, o.quality), o.box));
   }
 
   pixels(doc: DrawDocument, blobs: DrawBlobs, o: FramePixelsOptions): Promise<ImageData> {

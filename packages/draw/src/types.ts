@@ -8,6 +8,7 @@ import type {
   EffectSchema,
   FrameSpanSchema,
   FontKeySchema,
+  TextFontSchema,
   FormatKeySchema,
   InkStrokeSchema,
   EASES,
@@ -19,10 +20,13 @@ import type {
   PaletteSchema,
   PathNodeSchema,
   PathSchema,
+  PINS,
   PLAYBACKS,
   PoseSchema,
   PtSchema,
   RectSchema,
+  RichDocSchema,
+  RichMarkSchema,
   ShapeKindSchema,
   SPINS,
   STAMP_MODES,
@@ -32,6 +36,7 @@ import type {
   TEXT_MODES,
   TimelineSchema,
   TransformSchema,
+  VALIGNS,
   ViewSchema,
 } from './schema.js';
 import type { Layer } from './schema.js';
@@ -49,6 +54,14 @@ export type Pt = z.infer<typeof PtSchema>;
 export type Rect = z.infer<typeof RectSchema>;
 export type FormatKey = z.infer<typeof FormatKeySchema>;
 export type FontKey = z.infer<typeof FontKeySchema>;
+/** A bundled font's key, or `book:` and the name of a font its host brings. */
+export type TextFont = z.infer<typeof TextFontSchema>;
+export type Pin = (typeof PINS)[number];
+export type VAlign = (typeof VALIGNS)[number];
+/** A rich layer's text: a document of the rich text's « livre » dialect (schema/rich.ts). */
+export type RichDoc = z.infer<typeof RichDocSchema>;
+export type RichMark = z.infer<typeof RichMarkSchema>;
+export type { RichNode } from './schema.js';
 export type ShapeKind = z.infer<typeof ShapeKindSchema>;
 export type LayerKind = (typeof LAYER_KINDS)[number];
 export type EffectKind = (typeof EFFECT_KINDS)[number];
@@ -73,10 +86,11 @@ export type InkLayer = LayerOf<'ink'>;
 export type ImageLayer = LayerOf<'image'>;
 export type FramesLayer = LayerOf<'frames'>;
 export type ZoneLayer = LayerOf<'zone'>;
+export type RichLayer = LayerOf<'rich'>;
 /** The fields every layer kind shares. */
 export type LayerBase = Pick<
   Layer,
-  'id' | 'name' | 'hidden' | 'locked' | 'opacity' | 't' | 'mask' | 'effects' | 'span' | 'motion'
+  'id' | 'name' | 'hidden' | 'locked' | 'opacity' | 't' | 'mask' | 'effects' | 'span' | 'motion' | 'pin'
 >;
 export type Ease = (typeof EASES)[number];
 export type Spin = (typeof SPINS)[number];

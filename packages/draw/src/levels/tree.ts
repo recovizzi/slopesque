@@ -5,6 +5,7 @@
 // canvas' centre, its transform placing that origin in its parent: `compMatrix`.
 import { compCentring, type CanvasSize } from '../geometry/bounds.js';
 import { layerMatrix, multiplyMatrix, type Matrix } from '../geometry/matrix.js';
+import { richBlobs } from '../rich-text.js';
 import type { BlobId, CompLayer, DrawDocument, Id, Layer, Timeline } from '../types.js';
 
 /** Every layer of the tree, depth first, a composition before its own layers (from the bottom to the top). */
@@ -40,8 +41,8 @@ function treeTimelines(doc: Pick<DrawDocument, 'layers' | 'timeline'>): Timeline
 export const treeFrameIds = (doc: Pick<DrawDocument, 'layers' | 'timeline'>): Id[] =>
   treeTimelines(doc).flatMap(t => t.frames.map(f => f.id));
 
-/** The blobs a layer references (an image's, an animated layer's source and flattened cells; a composition's
- *  layers'), its stamps aside. */
+/** The blobs a layer references (an image's, an animated layer's source and flattened cells, a rich text's picture
+ *  and the pictures in its text; a composition's layers'), its stamps aside. */
 export function layerBlobs(l: Layer): BlobId[] {
   switch (l.kind) {
     case 'image':
@@ -50,6 +51,8 @@ export function layerBlobs(l: Layer): BlobId[] {
       const cells = Object.values(l.cells).flatMap(c => (c.base.from === 'flat' ? [c.base.asset] : []));
       return l.source ? [l.source.asset, ...cells] : cells;
     }
+    case 'rich':
+      return [...new Set([...(l.picture ? [l.picture] : []), ...richBlobs(l.doc)])];
     case 'comp':
       return l.layers.flatMap(layerBlobs);
     default:

@@ -1,7 +1,7 @@
 // A project saved by the first version of Dessin (openspec add-draw-motion, « Document v2 et anciens projets »): its
 // record as the device store wrote it — a v1 document (an animation with cells, stamps, an imported source, a span)
 // and its 10 kept steps in v1 (fixtures/v1-project.json, made by the v1 model) — opens migrated, its steps undo one by
-// one at the project's level, and the next save writes it in v2 (its steps again, new keys), read back the same. Its
+// one at the project's level, and the next save writes it in v3 (its steps in v2 again, new keys), read back the same. Its
 // database is the one of that time (version 2: the document inside the project's record), migrated to version 3 as it
 // opens: the document moved to `docs`, the record listed without it, its blobs and steps untouched.
 import 'fake-indexeddb/auto';
@@ -19,12 +19,12 @@ afterEach(async () => {
   for (const name of (await listDatabases()) ?? []) await deleteDb(name);
 });
 
-/** A JSON value without the fields v2 adds (`motion: null`). */
+/** A JSON value without the fields v2 and v3 add (`motion: null`, `pin: null`). */
 function v1Shape(x: unknown): unknown {
   if (Array.isArray(x)) return x.map(v1Shape);
   if (typeof x !== 'object' || x === null) return x;
   const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(x)) if (!(k === 'motion' && v === null)) out[k] = v1Shape(v);
+  for (const [k, v] of Object.entries(x)) if (!((k === 'motion' || k === 'pin') && v === null)) out[k] = v1Shape(v);
   return out;
 }
 const asV1 = (doc: unknown) => ({ ...(v1Shape(doc) as object), v: 1 });
@@ -67,7 +67,7 @@ async function records() {
 
 test('a v1 project opens migrated; its 10 kept steps undo one by one, at the project', async () => {
   const o = await opened(await storedV1());
-  expect(o.doc.v).toBe(2);
+  expect(o.doc.v).toBe(3);
   expect(asV1(o.doc)).toEqual(project.doc);
   expect(o.past).toHaveLength(10);
   expect(o.past.map(p => p.level)).toEqual(o.past.map(() => []));
@@ -94,12 +94,12 @@ test('version 2 migrated: the document out of the listed record; the animation�
   expect((await opened(s)).blobs.size).toBe(Object.keys(project.doc.assets).length);
 });
 
-test('the next save writes it in v2, its steps again in v2; read back the same', async () => {
+test('the next save writes it in v3, its steps again in v2; read back the same', async () => {
   const s = await storedV1();
   const o = await opened(s);
   await s.save('p1', { doc: o.doc, blobs: new Map(), past: o.past });
   const r = await records();
-  expect(r.doc.v).toBe(2);
+  expect(r.doc.v).toBe(3);
   expect(r.steps).toHaveLength(10);
   expect(r.steps.every(st => st.v === 2 && Array.isArray(st.level))).toBe(true);
   const old = new Set(project.steps.map(st => st.key));

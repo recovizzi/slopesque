@@ -1,9 +1,9 @@
 // The fonts an SVG embeds (design.md § 8): those of the document's visible texts, each as its family name and the
 // woff2 files of the weights its texts use (`fontBytes`: the files bundled with the editor), in base64 (`toSvg` writes
 // them as `@font-face`). A font whose files cannot be read is left out: the SVG names its family and falls back on
-// the generic one.
+// the generic one (a font its host brings too: its bytes are the host's).
 import type { DrawDocument, FontKey, SvgFont, SvgFonts } from '@slopesque/draw';
-import { fontBytes, fontOf, type FontFile } from './families';
+import { fontBytes, fontOf, isHostFont, type FontFile } from './families';
 
 const CHUNK = 0x8000;
 export function toBase64(bytes: Uint8Array): string {
@@ -21,7 +21,8 @@ export function covers(file: FontFile, weight: number): boolean {
 export async function svgFonts(doc: DrawDocument): Promise<SvgFonts> {
   const weights = new Map<FontKey, Set<number>>();
   for (const l of doc.layers)
-    if (l.kind === 'text' && !l.hidden) weights.set(l.font, (weights.get(l.font) ?? new Set()).add(l.weight));
+    if (l.kind === 'text' && !l.hidden && !isHostFont(l.font))
+      weights.set(l.font, (weights.get(l.font) ?? new Set()).add(l.weight));
   const fonts: Partial<Record<FontKey, SvgFont>> = {};
   await Promise.all(
     [...weights].map(async ([key, used]) => {

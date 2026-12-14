@@ -1,9 +1,10 @@
-// Opening and creating documents. `parseDocument` migrates a stored document (upgrade.ts: v1 → v2), checks its
+// Opening and creating documents. `parseDocument` migrates a stored document (upgrade.ts: v1, v2 → v3), checks its
 // schema, repairs an evolving layer saved without reflecting its first step (anim/repair.ts), then validates what the
 // schema cannot say, over the layer tree: frame ids unique in the whole document, layer ids in the whole tree, spans,
 // cells and evolution steps on the frames of their level, steps in order and of their layer's kind, the layer
-// reflecting the first, stamps and assets that exist — and never throws: a refused document does not open, it is
-// reported and kept. `emptyDocument` is the creation window's result.
+// reflecting the first, a pinned layer alone and first in its level (none in a stamp), stamps and assets that exist —
+// and never throws: a refused document does not open, it is reported and kept. `emptyDocument` is the creation
+// window's result.
 import { fitSide, formatSize, type Size } from './formats.js';
 import { newId } from './ids.js';
 import { makeFrames } from './layers.js';
@@ -66,6 +67,7 @@ function references(doc: DrawDocument): string[] {
     const frames: LevelFrames = timeline && new Map(timeline.frames.map((f, i) => [f.id, i]));
     layers.forEach((l, i) => {
       const w = `${where}[${i}]`;
+      if (l.pin && i > 0) issues.push(`${w}: pinned at the bottom, not first`);
       if (ids.has(l.id)) issues.push(`${w}: duplicate id ${l.id}`);
       ids.add(l.id);
       check(l, frames ?? new Map(), w);
@@ -79,6 +81,7 @@ function references(doc: DrawDocument): string[] {
     const where = `stamps.${id}`;
     if (s.element.kind === 'comp') issues.push(`${where}: a composition`);
     if (s.element.motion) issues.push(`${where}: an evolution`);
+    if (s.element.pin) issues.push(`${where}: pinned`);
     check(s.element, null, where);
   }
   return issues;
@@ -101,15 +104,24 @@ export interface NewDocument {
   background: Rgba | null;
   /** The « Animation » choice: a timeline of one blank frame and an empty animated layer (when the profile allows). */
   animated: boolean;
-  /** « Libre » started from a picture: its size (`freeSizeFor`), capped to the side allowed. */
+  /** « Libre » started from a picture: its size (`freeSizeFor`), capped to the side allowed; « Fixe »: its host's,
+   *  as it is. */
   size?: Size;
+}
+
+/** The size of a new canvas: « Fixe » its host's (whole pixels), « Libre » the size given capped to `side`, another
+ *  format its own capped to `side`. */
+function newSize(o: NewDocument, side: number): Size {
+  if (o.format === 'fixed' && o.size)
+    return { width: Math.max(1, Math.round(o.size.width)), height: Math.max(1, Math.round(o.size.height)) };
+  return o.format === 'free' && o.size ? fitSide(o.size, side) : formatSize(o.format, side);
 }
 
 /** A new document: the format's size (capped to the animation's side when animated), the default palette and view. */
 export function emptyDocument(o: NewDocument, profile: EditorProfile): DrawDocument {
   const anim = o.animated ? profile.animation : null;
   const side = anim ? anim.side : profile.limits.side;
-  const size = o.format === 'free' && o.size ? fitSide(o.size, side) : formatSize(o.format, side);
+  const size = newSize(o, side);
   const doc: DrawDocument = {
     v: DOCUMENT_VERSION,
     canvas: { format: o.format, width: size.width, height: size.height, background: o.background },

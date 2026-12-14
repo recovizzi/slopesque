@@ -19,8 +19,8 @@ export function setOutputVolume(s: Pick<SoundSettings, 'volume' | 'muted'>): num
 /** The gain a sound of the panel plays at (0 to 1). */
 export const outputGain = () => gain;
 
-/** The node to connect a sound of the panel to (made at the first call; null where Web Audio is missing). */
-export function soundOutput(): AudioNode | null {
+/** The panel's one context and its output, made at the first call; null where Web Audio is missing. */
+function made(): { context: AudioContext; output: GainNode } | null {
   if (typeof AudioContext === 'undefined') return null;
   if (!context || !output) {
     context = new AudioContext();
@@ -28,5 +28,12 @@ export function soundOutput(): AudioNode | null {
     output.gain.value = gain;
     output.connect(context.destination);
   }
-  return output;
+  return { context, output };
 }
+
+/** The node to connect a sound of the panel to (made at the first call; null where Web Audio is missing). */
+export const soundOutput = (): AudioNode | null => made()?.output ?? null;
+
+/** The panel's context, to decode and schedule a sound that then plays through `soundOutput()` (made at the first
+ * call; null where Web Audio is missing): never a second context, never its destination. */
+export const audioContext = (): AudioContext | null => made()?.context ?? null;

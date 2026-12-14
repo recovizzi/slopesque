@@ -230,3 +230,8 @@
     animation: none;
   }
 }
+
+/* the host's entries in a layer's « ⋯ » (DrawEditorProps.layerMenu): its sections, laid as the menu's own */
+.draw-layer-menu-host {
+  display: contents;
+}

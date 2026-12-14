@@ -8,7 +8,7 @@ Où ranger quoi, et pourquoi. Décisions et contexte : `openspec/changes/refacto
 ```
 packages/shared    le protocole (intentions zod, événements, vues), constantes, schéma de l'environnement
 packages/engines   les règles pures et testées (Demi-disque, Sondage, Roulette, cartes, robots…) : aucun I/O
-packages/draw      le modèle pur du dessin (document v2 zod, opérations, niveaux, historique, géométrie, couleurs,
+packages/draw      le modèle pur du dessin (document v3 zod, opérations, niveaux, historique, géométrie, couleurs,
                    profil d'éditeur) : sans DOM ni I/O, pour l'éditeur de Dessin et un jour le serveur
 packages/book      le modèle pur de « Ma Petite Histoire » (livre, page = un document du Dessin à 300 dpi, sons,
                    manifeste, invariants et réparation, formats et géométrie, nom de l'adresse publiée) : sans DOM
@@ -29,10 +29,11 @@ de zod et de perfect-freehand ; les applications (`apps/*`) dépendent de `packa
 pour le web, de `packages/draw` ; `packages/book` dépend de `packages/draw` (le document d'une page : tout passe par son
 `draw-seam.ts`) et de zod, jamais du DOM. Jamais dans l'autre sens.
 
-**Le modèle du dessin** (`packages/draw/src`, add-draw-app, add-draw-motion) : un fichier par sujet — `schema.ts` /
-`schema/` / `types.ts` (le document v2 : notre JSON fait foi, Fabric n'en est qu'une vue ; chaque calque porte son
-évolution `motion`, une composition `comp` contient ses calques et sa frise), `upgrade.ts` (`upgradeDocument` : un
-document v1 lu en v2), `document.ts` (`parseDocument`, qui migre puis valide sur tout l'arbre et ne lève jamais,
+**Le modèle du dessin** (`packages/draw/src`, add-draw-app, add-draw-motion, add-book-app) : un fichier par sujet —
+`schema.ts` / `schema/` / `types.ts` (le document v3 : notre JSON fait foi, Fabric n'en est qu'une vue ; chaque calque
+porte son évolution `motion` et son épingle `pin` (le fond d'un niveau), une composition `comp` contient ses calques et
+sa frise, un calque `rich` le texte riche d'un hôte, montré par son image ; `rich-text.ts` seul nomme le dialecte
+« livre » de ce texte), `upgrade.ts` (`upgradeDocument` : un document v1 ou v2 lu en v3), `document.ts` (`parseDocument`, qui migre puis valide sur tout l'arbre et ne lève jamais,
 `emptyDocument`), `formats.ts`, `profile.ts` (`EditorProfile`, `FULL_PROFILE` : les limites viennent toujours du
 profil), `palette.ts` / `colour.ts` (les deux couleurs, nuancier, fonds : des données hors de la règle des couleurs du
 web), `layers.ts` (un nouveau calque par genre), `levels/` (`tree.ts` : ce qui parcourt l'arbre — le compte des 40
@@ -477,7 +478,7 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             du chat : chat-line.tsx)
             book/ (Ma Petite Histoire, add-book-app : voir « Ma Petite Histoire » plus bas)
 lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), mentions (mentions.ts), textes (text.ts), tailles de fichier (bytes.ts), routes des images (media-url.ts), les données d'un message relues prudemment — un document, une proposition — et le vote en cours (message-data.ts), durées (time.ts), liens, emoji, appareil,
-            caches, géométrie, IndexedDB (idb.ts : notre enveloppe à promesses), sortie du son du panneau (sound-output.ts : un AudioContext partagé, le gain général),
+            caches, géométrie, IndexedDB (idb.ts : notre enveloppe à promesses), sortie du son du panneau (sound-output.ts : un AudioContext partagé — audioContext() —, le gain général), une image gardée dans une œuvre (keep-picture.ts : compressée sur l'appareil, le Dessin et le livre),
             messages non lus (unread.ts : ce que le panneau décide ; la règle des pastilles — compte,
             mentions, réglage, ton — est celle de @slopesque/shared, partagée avec la bulle de l'icône)
             (sans DOM, sauf la copie de secours clipboard.ts, et image-file.ts : le
@@ -753,10 +754,17 @@ deux, et `scripts/draw-boundaries.mjs` (le lint du web) garde la frontière : ce
 limites, les formats, l'animation, le mixage, les effets, les entrées permises : ce que l'éditeur montre et ce que les
 opérations du modèle acceptent ; `FULL_PROFILE` est celui de l'application), un document, ses pas d'annulation gardés
 (`past`) et ses blobs, et ses rappels — `DrawEditorProps` dans `types.ts` : `onChange(doc, blobs, past)` après chaque
-pas (`past` : les `limits.keptHistory` derniers pas que l'hôte peut garder avec l'œuvre), `onClose`, `onSaveShortcut`
-(Ctrl+S : l'hôte enregistre, l'éditeur ne sait rien du stockage), des emplacements `title` et `send` (le rond
-« envoyer » de l'hôte), `onMessage`. Il rend une poignée, `DrawEditorHandle` :
-`document()`, `info()`, `still()`, `animation()` / `animationWeight()`, `svg()`. Il n'importe ni `draw/app/`, ni `app/`
+pas (`past` : les `limits.keptHistory` derniers pas que l'hôte peut garder avec l'œuvre), `onClose` (facultatif : sans
+lui, pas de ✕), `onSaveShortcut` (Ctrl+S : l'hôte enregistre, l'éditeur ne sait rien du stockage), des emplacements
+`title` (un menu peut y déborder) et `send` (le rond « envoyer » de l'hôte), `onMessage`, `kit` (un kit donné reste à
+l'hôte : l'éditeur ne le ferme jamais). Un hôte de plus (le livre, `openspec/changes/add-book-app`) ajoute ses parts,
+chacune facultative (`host.ts`, gardées telles quelles dans le store, `EditorState.host`) : `marks` (ses repères, peints
+par-dessus les calques et aimantés, au niveau du projet), `layerMenu` (sa section du « ⋯ » d'un calque),
+`onSelection`, `fonts` (ses polices, après les seize), `rich` (le greffon du texte riche : sa boîte, l'image d'un calque
+au repos ; le niveau « Texte » dans `rich/`, ouvert comme une composition, l'habillage remplacé, une écriture = un pas)
+et `history` (Annuler / Rétablir sont les siens tant qu'il le donne : `history.ts`). Il rend une poignée,
+`DrawEditorHandle` : `document()`, `info()`, `still()` (`box` : une partie de la planche), `animation()` /
+`animationWeight()`, `svg()`, `selection()`, `apply(op)` (une opération du modèle sur le niveau ouvert, un pas). Il n'importe ni `draw/app/`, ni `app/`
 (store, réseau), ni une autre fonctionnalité : une activité de dessin le montera avec son profil et son bouton. Un store
 zustand **par instance** (`store/`, donné par un contexte : `useEditor(sélecteur)`) tient l'historique du modèle, la
 sélection, l'outil, les options, la frise ; deux éditeurs coexistent. L'historique garde le document **entier** ;

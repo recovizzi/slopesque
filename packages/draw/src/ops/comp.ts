@@ -68,6 +68,7 @@ export function compose(
     inner = chosen;
   }
   const name = chosen.length === 1 ? chosen[0].name : undefined;
+  inner = inner.map(l => (l.pin ? { ...l, pin: null } : l)); // a pinned layer is its own level's background
   const made = makeComp(view, { layers: inner, timeline: { frames }, playback: 'loop' }, name);
   const comp = { ...made, span: chosen[0].span };
   return { ok: true, doc: replaceLayers(view, ids, comp), id: comp.id };

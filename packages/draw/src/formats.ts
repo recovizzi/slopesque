@@ -1,6 +1,7 @@
 // The canvas formats (the user's list): « Libre » grows with its content, the others keep their size. The card
 // formats come from the decks' card shapes (×8, as the decks app renders them). An animated project caps every
-// format to the animation's side (800 px), its ratio kept.
+// format to the animation's side (800 px), its ratio kept. « Fixe » is a host's: its size given at the creation (a
+// book's page), never changed by the editor; its entry here only stands for it.
 import { CARD_SHAPES } from '@slopesque/shared';
 import type { FormatKey } from './types.js';
 
@@ -30,6 +31,7 @@ export const FORMATS: Readonly<Record<FormatKey, FormatDef>> = {
   emoji: { key: 'emoji', width: 128, height: 128, grows: false },
   trump: card('trump'),
   back: card('back'),
+  fixed: { key: 'fixed', width: 1024, height: 1024, grows: false },
 };
 
 export interface Size {

@@ -9,7 +9,7 @@ import { IDENTITY_MATRIX, layerMatrix, layerScale } from '../geometry/matrix.js'
 import { inkStrokePath, maskFeather, maskOutline } from '../geometry/outline.js';
 import { shapePath } from '../geometry/shape-path.js';
 import { maskSteps } from '../geometry/mask.js';
-import type { Effect, FontKey, Layer, MaskStroke, Path, Rect, Rgba, TextLayer } from '../types.js';
+import type { Effect, TextFont, Layer, MaskStroke, Path, Rect, Rgba, TextLayer } from '../types.js';
 import { colour, el, escapeText, num, paint, type AttrValue } from './xml.js';
 
 /** The definitions of a document, numbered in order. */
@@ -43,7 +43,7 @@ export class Defs {
 }
 
 /** The font family of a text (`families`: the fonts embedded), with a generic fallback. */
-export type FamilyOf = (font: FontKey) => string;
+export type FamilyOf = (font: TextFont) => string;
 
 const url = (id: string) => `url(#${id})`;
 const matrix = (l: Layer) =>

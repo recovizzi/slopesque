@@ -4,8 +4,8 @@
 import { FONT_KEYS } from '@slopesque/shared';
 import { z } from 'zod';
 
-/** The document version this model writes. */
-export const DOCUMENT_VERSION = 2;
+/** The document version this model writes (v3: a layer's `pin`, the `fixed` format, the `rich` kind). */
+export const DOCUMENT_VERSION = 3;
 /** The longest layer name, and the longest text a layer holds. */
 export const NAME_MAX = 60;
 export const TEXT_MAX = 10_000;
@@ -26,11 +26,23 @@ export const RgbaSchema = z.string().regex(/^#[0-9a-f]{8}$/);
 export const PtSchema = z.strictObject({ x: finite, y: finite });
 export const RectSchema = z.strictObject({ x: finite, y: finite, w: nonNegative, h: nonNegative });
 
-export const FORMAT_KEYS = ['free', 'square', 'wide', 'sticker', 'emoji', 'trump', 'back'] as const;
+/** The canvas formats; `fixed`: a size its host gives at the creation, never changed by the editor (a book's page). */
+export const FORMAT_KEYS = ['free', 'square', 'wide', 'sticker', 'emoji', 'trump', 'back', 'fixed'] as const;
 export const FormatKeySchema = z.enum(FORMAT_KEYS);
 /** The bundled fonts: their keys are shared (`@slopesque/shared`), their files and names are the editor's. */
 export { FONT_KEYS };
 export const FontKeySchema = z.enum(FONT_KEYS);
+/** The longest name of a font a host brings. */
+export const FONT_NAME_MAX = 120;
+/** A font a text is written in: a bundled one (its key), or one its host brings (`book:` then its family name: a
+ *  book's imported font, its bytes the host's), compared and kept as a string. */
+export const TextFontSchema = z.union([
+  FontKeySchema,
+  z.templateLiteral(['book:', z.string().min(1).max(FONT_NAME_MAX)]),
+]);
+/** Where a layer is pinned: `bottom`, the level's background — always first, nothing under it, one per level. */
+export const PINS = ['bottom'] as const;
+export const PinSchema = z.enum(PINS);
 export const SHAPE_KINDS = [
   'rect',
   'ellipse',
@@ -131,7 +143,7 @@ export const shapeFields = {
 /** A text's own fields (a text layer's, and its motion steps' poses). */
 export const textFields = {
   text: z.string().max(TEXT_MAX),
-  font: FontKeySchema,
+  font: TextFontSchema,
   size: positive,
   weight: z.number().int().min(WEIGHT_RANGE.min).max(WEIGHT_RANGE.max),
   italic: z.boolean(),

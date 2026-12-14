@@ -1,7 +1,8 @@
 // Snapping hooked to the model (spec « Grille, aimantation et repères »): a box being moved
 // or a point being drawn snaps to the smart guides — the other visible layers' edges and centres, the board's — and,
-// when the document's grid snaps (« invisible » or « visible »), to the grid. The tolerance is in screen px, so the
-// view's zoom comes with it.
+// when the document's grid snaps (« invisible » or « visible »), to the grid; in the project, to the host's lines that
+// snap (host.ts `PageMarks`: a page's trim, margins, centre). The tolerance is in screen px, so the view's zoom comes
+// with it.
 import {
   layerBounds,
   setTransform,
@@ -11,23 +12,42 @@ import {
   type DrawDocument,
   type Id,
   type Pt,
+  type Rect,
   type SnapOptions,
 } from '@slopesque/draw';
 import type { Snapper, TransformChange } from './engine/types';
+import type { PageMarks } from './host';
 import { currentMeasure } from './fonts/measure';
 import type { EditorStore } from './store/state';
 import { frameDoc } from './store/levels';
 
-/** The snapping of a document, the layers `moving` left out; null: neither guides nor grid. */
-function snapOptions(doc: DrawDocument, zoom: number, moving: readonly Id[]): SnapOptions | null {
+/** The host's lines that snap, as boxes without width or height (their edges and centre are the line). */
+const markBoxes = (m: PageMarks | null, doc: DrawDocument): Rect[] =>
+  m?.snap
+    ? m.lines.map(l =>
+        l.axis === 'x' ? { x: l.at, y: 0, w: 0, h: doc.canvas.height } : { x: 0, y: l.at, w: doc.canvas.width, h: 0 },
+      )
+    : [];
+
+/** The snapping of a document, the layers `moving` left out, the host's lines (`marks`) too; null: neither guides,
+ *  grid nor lines. */
+function snapOptions(
+  doc: DrawDocument,
+  zoom: number,
+  moving: readonly Id[],
+  marks: PageMarks | null = null,
+): SnapOptions | null {
   const grid = doc.view.grid === 'off' ? null : doc.view.step;
-  if (!grid && !doc.view.guides) return null;
+  const lines = markBoxes(marks, doc);
+  if (!grid && !doc.view.guides && !lines.length) return null;
   const measure = currentMeasure();
-  const others = doc.layers.flatMap(l => (l.hidden || moving.includes(l.id) ? [] : (layerBounds(l, measure) ?? [])));
+  const layers = doc.view.guides
+    ? doc.layers.flatMap(l => (l.hidden || moving.includes(l.id) ? [] : (layerBounds(l, measure) ?? [])))
+    : [];
   return {
     grid,
-    guides: doc.view.guides,
-    others,
+    guides: doc.view.guides || lines.length > 0,
+    others: [...layers, ...lines],
     canvas: { width: doc.canvas.width, height: doc.canvas.height },
     tolerance: SNAP_TOLERANCE,
     zoom,
@@ -39,14 +59,14 @@ export const snapperOf =
   (store: EditorStore): Snapper =>
   (box, moving) => {
     const s = store.getState();
-    const o = snapOptions(frameDoc(s), s.zoom, moving);
+    const o = snapOptions(frameDoc(s), s.zoom, moving, s.level.length ? null : s.host.marks);
     return o && snapBox(box, o);
   };
 
 /** A point a tool draws, snapped (`free`: Ctrl, as it is). */
 export function snapAt(store: EditorStore, p: Pt, free: boolean) {
   const s = store.getState();
-  const o = free ? null : snapOptions(frameDoc(s), s.zoom, []);
+  const o = free ? null : snapOptions(frameDoc(s), s.zoom, [], s.level.length ? null : s.host.marks);
   return o ? snapPoint(p, o) : { ...p, guides: [] };
 }
 

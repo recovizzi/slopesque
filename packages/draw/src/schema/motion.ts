@@ -23,7 +23,7 @@ const poseBase = { t: TransformSchema, opacity: unit };
 
 /** A layer's state at a step: its transform and opacity, and the fields of its kind that evolve — a shape's and a
  *  text's own fields (a text with the mode of the passage that starts there), a vector's paths, a zone's intensity;
- *  an ink, an image, an animated layer and a composition evolve by their transform and opacity only. */
+ *  an ink, an image, an animated layer, a rich text and a composition evolve by their transform and opacity only. */
 export const PoseSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('vector'), ...poseBase, items: z.array(PathSchema) }),
   z.strictObject({ kind: z.literal('shape'), ...poseBase, ...shapeFields }),
@@ -32,6 +32,7 @@ export const PoseSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('image'), ...poseBase }),
   z.strictObject({ kind: z.literal('frames'), ...poseBase }),
   z.strictObject({ kind: z.literal('zone'), ...poseBase, amount: positive }),
+  z.strictObject({ kind: z.literal('rich'), ...poseBase }),
   z.strictObject({ kind: z.literal('comp'), ...poseBase }),
 ]);
 

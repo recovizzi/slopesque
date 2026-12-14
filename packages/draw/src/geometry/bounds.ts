@@ -73,6 +73,7 @@ function boundsThrough(layer: Layer, m: Matrix, measure: TextMeasure, canvas?: C
       return layer.crop ? box(layer.crop.w, layer.crop.h) : box(layer.w, layer.h);
     case 'frames':
     case 'zone':
+    case 'rich':
       return box(layer.w, layer.h);
     case 'comp': {
       if (!canvas) return null;

@@ -28,8 +28,8 @@ const editorShown = () =>
     expect(screen.queryByText('Mes projets')).toBeNull();
   });
 
-vi.mock('../editor/import/picture', async original => ({
-  ...(await original<typeof import('../editor/import/picture')>()),
+vi.mock('../../../lib/keep-picture', async original => ({
+  ...(await original<typeof import('../../../lib/keep-picture')>()),
   // no canvas here: the picture kept as it is (createImageBitmap's size, below)
   compressPicture: vi.fn(async (blob: Blob) => ({
     id: 'a'.repeat(64),

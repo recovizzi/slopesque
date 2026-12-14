@@ -1,10 +1,12 @@
 // @vitest-environment happy-dom
-// The ten fonts (spec « Texte et polices »): their order (the handwritten ones first), files and licences, their CSS
-// families; the loader (a fake FontFace: happy-dom has none): each font's faces declared and loaded once, a failure
-// still ready (its fallback); the measure: Fabric's line box once the font is ready, the estimate before.
+// The sixteen fonts (spec « Texte et polices »): their order (the handwritten ones first, the six easy to read last),
+// files and licences, their CSS families, a host's font's; the loader (a fake FontFace: happy-dom has none): each
+// font's faces declared and loaded once, a failure still ready (its fallback), a host's font asked of the page's
+// fonts, again when the host declares it; the measure: Fabric's line box once the font is ready, the estimate
+// before.
 import { estimateText, FONT_KEYS, FULL_PROFILE, makeText, emptyDocument, type FontKey } from '@slopesque/draw';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { FONT_FAMILIES, FONTS, fontBytes, fontFiles, fontOf } from './families';
+import { EASY_FONTS, FONT_FAMILIES, FONTS, fontBytes, fontFiles, fontLabel, fontOf, fontStack } from './families';
 import { drawFonts, FontLoader } from './load';
 import { currentMeasure, LINE_BOX } from './measure';
 
@@ -27,17 +29,32 @@ class FakeFace {
 function loader() {
   FakeFace.made = [];
   const added: FakeFace[] = [];
-  const faces = { add: (f: FontFace) => void added.push(f as never) };
+  const asked: string[] = [];
+  const faces = {
+    add: (f: FontFace) => void added.push(f as never),
+    load: (font: string) => (asked.push(font), Promise.resolve([])),
+  };
   const l = new FontLoader(
     () => faces,
     (family, source, d) => new FakeFace(family, source, d) as never,
   );
-  return { l, added };
+  return { l, added, asked };
 }
 
 describe('the families', () => {
-  test('ten, in the model’s order, the four handwritten ones first', () => {
+  test('sixteen, in the model’s order, the four handwritten ones first, the six easy to read last', () => {
     expect(FONTS.map(f => f.key)).toEqual([...FONT_KEYS]);
+    expect(FONTS).toHaveLength(16);
+    expect(FONTS.slice(10).map(f => f.label)).toEqual([
+      'Andika',
+      'Atkinson Hyperlegible',
+      'Lexend',
+      'Nunito',
+      'Baloo 2',
+      'Playpen Sans',
+    ]);
+    expect(FONTS.slice(10).every(f => EASY_FONTS.has(f.key))).toBe(true);
+    expect(FONTS.slice(0, 10).some(f => EASY_FONTS.has(f.key))).toBe(false);
     expect(FONTS.filter(f => f.handwritten).map(f => f.label)).toEqual([
       'Caveat',
       'Patrick Hand',
@@ -63,6 +80,17 @@ describe('the families', () => {
     expect(FONT_FAMILIES.caveat).toBe("'Caveat', cursive");
     expect(FONT_FAMILIES.mono).toBe("'JetBrains Mono', monospace");
     expect(FONT_FAMILIES.playfair).toBe("'Playfair Display', serif");
+    expect(FONT_FAMILIES.playpen).toBe("'Playpen Sans', cursive");
+    expect(FONT_FAMILIES.baloo).toBe("'Baloo 2', sans-serif");
+    expect(fontFiles('baloo').map(f => f.weight)).toEqual(['400 800']);
+    expect(fontFiles('andika').map(f => f.weight)).toEqual(['400', '700']);
+  });
+
+  test('a host’s font: its family (quotes left out), then sans-serif; its name its family', () => {
+    expect(fontStack('book:Ma Police')).toBe("'Ma Police', sans-serif");
+    expect(fontStack(`book:L'"Évasion\\`)).toBe("'LÉvasion', sans-serif");
+    expect(fontLabel('book:Ma Police')).toBe('Ma Police');
+    expect(fontLabel('lexend')).toBe('Lexend');
   });
 
   test('the bytes of a font’s files, for the SVG', async () => {
@@ -87,6 +115,28 @@ describe('the loader', () => {
     expect(l.ready('inter') && l.ready('caveat')).toBe(true);
     await l.load(['inter']);
     expect(added).toHaveLength(3);
+  });
+
+  test('a host’s font: its faces asked of the page (regular, bold, italic), none declared files; asked again', async () => {
+    const { l, added, asked } = loader();
+    const ready = vi.fn();
+    l.onReady(ready);
+    const before = l.generation();
+    await l.load(['book:Ma Police']);
+    expect(added).toEqual([]);
+    expect(asked).toEqual([
+      "16px 'Ma Police', sans-serif",
+      "bold 16px 'Ma Police', sans-serif",
+      "italic 16px 'Ma Police', sans-serif",
+    ]);
+    expect(l.ready('book:Ma Police')).toBe(true);
+    await l.load(['book:Ma Police']);
+    expect(asked).toHaveLength(3);
+    await l.refresh(['book:Ma Police', 'inter']);
+    expect(asked).toHaveLength(6);
+    expect(added).toEqual([]); // a bundled font is never asked again
+    expect(l.generation()).toBe(before + 2);
+    expect(ready).toHaveBeenCalledTimes(2);
   });
 
   test('a font that fails is ready all the same (its fallback paints), said in the console', async () => {

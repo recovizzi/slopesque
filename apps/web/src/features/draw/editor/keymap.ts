@@ -47,7 +47,7 @@ export interface KeyRow {
   saves?: true;
 }
 
-/** Maj + arrow: this many px. */
+/** Maj + arrow: this many steps (an arrow: one); the profile's `nudge` says what they are (commands.ts). */
 export const NUDGE_FAR = 10;
 const ZOOM_KEY = 1.25;
 

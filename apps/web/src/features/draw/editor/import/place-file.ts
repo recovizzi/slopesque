@@ -1,12 +1,12 @@
 // A file's picture or drawing put into a document, once for both ways a file arrives: pasted or dropped on the open
 // editor (imports.ts) and chosen in the creation window (app/create.ts). An SVG: its pictures kept, then its layers
 // added, or mixed into one when the work has not the room (spec « Importer », décision 40); a picture: pre-compressed
-// (picture.ts), centred and as large as the canvas allows, at its angle.
+// (lib/keep-picture.ts), centred and as large as the canvas allows, at its angle.
 import type { DrawDocument, EditorProfile, Id, OpResult } from '@slopesque/draw';
 import type { DrawRenderer } from '../engine/render-types';
 import { currentMeasure } from '../fonts/measure';
 import type { DrawBlobs } from '../types';
-import { compressPicture, keptSide } from './picture';
+import { compressPicture, keptSide } from '../../../../lib/keep-picture';
 import { addPicture } from './place';
 import { addSvg } from './place-svg';
 import type { SvgDrawing } from './svg';

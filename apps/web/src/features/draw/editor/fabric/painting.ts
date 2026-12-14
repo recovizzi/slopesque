@@ -1,14 +1,16 @@
 // What the interactive canvas paints around its objects (FabricEngine): under them, the board (board.ts) then, in a
 // composition, the rest of the project under it; over them, the rest over it, the veil, grid and guides (board.ts),
-// in a composition the accent border around the board, an evolving layer's way (motion.ts, M12) and the marks a tool
-// shows (marks.ts). The rest of the project is the editor's pictures (engine/types.ts `RestView`, rendered by
-// levels/useRest.ts), drawn at 30 % on a paper (the board faded), never chosen; a composition has no
+// in a composition the accent border around the board, an evolving layer's way (motion.ts, M12), the marks a tool
+// shows (marks.ts) and the host's (page-marks.ts). The rest of the project is the editor's pictures (engine/types.ts
+// `RestView`, rendered by levels/useRest.ts), drawn at 30 % on a paper (the board faded), never chosen; a composition has no
 // background of its own: the project's is part of the rest (hidden with it: the checkerboard).
 import type { Canvas } from 'fabric';
 import type { DrawDocument, Guide } from '@slopesque/draw';
 import type { EngineTheme, MotionPreview, PreviewMark, RestPicture, RestView } from '../engine/types';
 import { paintBoard, paintOver } from './board';
+import type { PageMarks } from '../host';
 import { paintMarks } from './marks';
+import { paintPageMarks } from './page-marks';
 import { paintMotion } from './motion';
 
 /** The rest of the project around a composition: this see-through (design.md § 11). */
@@ -22,6 +24,7 @@ export interface Painted {
   marks: readonly PreviewMark[];
   motion: MotionPreview | null;
   rest: RestView | null;
+  page: PageMarks | null;
 }
 
 /** The accent border around the board in a composition: this many screen px wide, this far from the board. */
@@ -85,6 +88,7 @@ export function attachPainting(canvas: Canvas, now: () => Painted | null) {
     if (ctx !== canvas.getContext() || !p) return;
     if (p.rest && !p.rest.hidden) paintRest(ctx, canvas, p.rest.over);
     paintOver(ctx, canvas, p.doc, p.theme, p.guides);
+    if (p.page) paintPageMarks(ctx, canvas, p.page, p.theme);
     if (p.rest) paintBorder(ctx, canvas, p.doc, p.theme);
     if (p.motion) paintMotion(ctx, canvas, p.motion, p.theme);
     paintMarks(ctx, canvas, p.marks, p.theme);

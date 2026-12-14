@@ -1,7 +1,9 @@
-// @slopesque/draw — the pure drawing model of « Dessin » (openspec add-draw-app, design.md § 1–3, 5): no DOM, no I/O,
-// usable by the web editor and, one day, by the server. One file per concern:
-//   schema.ts, types.ts   the document v2 (zod) and its types       document.ts  parseDocument, emptyDocument
-//   schema/               its parts, and the evolution's steps      upgrade.ts   v1 → v2 (upgradeDocument)
+// @slopesque/draw — the pure drawing model of « Dessin » (openspec add-draw-app, design.md § 1–3, 5; add-book-app,
+// design.md § 3): no DOM, no I/O, usable by the web editor, the book's model and, one day, by the server. One file per
+// concern:
+//   schema.ts, types.ts   the document v3 (zod) and its types       document.ts  parseDocument, emptyDocument
+//   schema/               its parts, the evolution's steps, a rich  upgrade.ts   v1, v2 → v3 (upgradeDocument)
+//                         layer's text (rich.ts)                    rich-text.ts what the model reads of that text
 //   formats.ts            FORMATS, formatSize, fitSide               profile.ts   EditorProfile, FULL_PROFILE, limits
 //   palette.ts, colour.ts the two colours, swatches, backgrounds     names.ts     default layer names
 //   layers.ts             new layers (makeShape, makeText…)           history.ts   undo / redo snapshots, by level
@@ -40,7 +42,7 @@
 // operations named in the plural); positions are canvas pixels, except node positions (the layer's local plane). An
 // operation a limit can refuse returns an `OpResult` ({ ok: true, doc } or { ok: false, refusal }) instead, worded by
 // the editor; limits always come from the `EditorProfile` given. Nothing here throws on a person's input.
-export { DocumentSchema, FONT_KEYS, MAX_TURNS, TEXT_MAX } from './schema.js';
+export { DocumentSchema, FONT_KEYS, FONT_NAME_MAX, MAX_TURNS, TEXT_MAX } from './schema.js';
 export {
   type Asset,
   type BlobId,
@@ -85,10 +87,12 @@ export {
   type ZoneLayer,
 } from './types.js';
 export { emptyDocument, parseDocument } from './document.js';
+export type { Pin, RichDoc, RichLayer, RichNode, TextFont, VAlign } from './types.js';
 export { fitSide, FORMATS, formatSize, type Size } from './formats.js';
 export {
   ANIM_LIMITS,
   type AnimLimits,
+  DRAW_FORMATS,
   type EditorProfile,
   FULL_PROFILE,
   MAX_SIDE,
@@ -176,6 +180,7 @@ export { type OpResult, type Refusal } from './op-result.js';
 export { layerById, updateLayer } from './layer-update.js';
 export {
   addLayer,
+  coverBox,
   duplicateLayers,
   lowerLayer,
   moveLayer,
@@ -185,12 +190,13 @@ export {
   setHidden,
   setLocked,
   setLockRatio,
+  setPin,
   setTransform,
   translateLayers,
 } from './ops/layers.js';
 export { recolour, rememberColour, setColour, swapColours, toggleBlackWhite } from './ops/paint.js';
 export { deleteNode, insertNode, layerPaths, moveHandle, moveNode, setNodeKind } from './ops/paths.js';
-export { growCanvas, setBackground, setFormat, setView, sideOf } from './ops/canvas.js';
+export { growCanvas, reframe, type ReframeMode, setBackground, setFormat, setView, sideOf } from './ops/canvas.js';
 // ink, masks, mixing, SVG
 export { INK_DEFAULTS, inkOutlineD, inkStrokePath, maskFeather, maskOutline } from './geometry/outline.js';
 export { isMasked, maskSteps } from './geometry/mask.js';
@@ -200,6 +206,11 @@ export { addMaskStroke, clearMask } from './ops/mask.js';
 export { bucketFill } from './ops/bucket.js';
 export { setZone, ZONE_AMOUNT, type ZoneSettings } from './ops/zone.js';
 export { editText, styleTexts, type TextStyle } from './ops/text.js';
+// the rich text layer (its text is its host's: the model reads what it needs, rich-text.ts)
+export { RichDocSchema, TextFontSchema, VALIGNS } from './schema.js';
+export { makeRich } from './layers.js';
+export * from './ops/rich.js';
+export * from './rich-text.js';
 // the Texte tool
 export { applyEffects, defaultEffect, effectOf, type EffectOf, setEffect, takesEffect } from './ops/effects.js';
 export { type MixReason, mixSources } from './mix/sources.js';
@@ -211,7 +222,7 @@ export { applyFreeze, planFreeze } from './mix/freeze.js';
 export { applyCompIntoFrames, planCompIntoFrames } from './mix/comp-into-frames.js';
 export { stepsBox } from './mix/box.js';
 export { compose, composeRefusal, fitParentTimeline, setPlayback } from './ops/comp.js';
-export { layerCopy, type LayerCopy, pasteLayers } from './ops/paste.js';
+export { layerCopy, type LayerCopy, pasteLayers, stillCopy, stillCopyPlan, type StillPicture } from './ops/paste.js';
 export { chainMotion, chainRefusal, chainRoom, chainStart } from './ops/chain.js';
 export { type SvgBlocker, svgBlockers, type SvgFont, type SvgFonts, toSvg } from './svg/svg.js';
 // reading an SVG file (its import as vectors: the editor walks the sanitised tree)

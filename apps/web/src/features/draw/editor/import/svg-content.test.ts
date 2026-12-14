@@ -19,7 +19,7 @@ import { blank } from '../test/docs';
 import { addSvg } from './place-svg';
 import { readSvg, type SvgDrawing } from './svg';
 import { DATA_IMAGE, SVG_URI } from './svg-purify';
-import type { KeptPicture } from './picture';
+import type { KeptPicture } from '../../../../lib/keep-picture';
 
 const parse = (text: string) => new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
 const svg = (body: string, attrs = 'viewBox="0 0 1024 768"') =>

@@ -2,13 +2,15 @@
 // canvas and fixed to the editor (never to the picture): the title and the top bar, the tools on the left edge, the
 // colours then the tool's options at the bottom left, the layers against the right edge above the round buttons, the
 // layer limit's message near the tools, an evolution's banner above the board (motion/), the help. Its places:
-// editor.css (`is-narrow`: 360 px; `is-low`: a low panel).
+// editor.css (`is-narrow`: 360 px; `is-low`: a low panel). While a rich text is written (rich/), only the view, the
+// trail and « Terminé », and Annuler / Rétablir stay: the host's box and its tools take the rest.
 import type { ReactNode } from 'react';
 import type { GlassTone } from '../../../../design';
 import { ReductionHost } from '../anim/ReductionHost';
 import { BakeHost } from '../levels/BakeConfirm';
 import { LayersPanel } from '../layers/LayersPanel';
 import { MotionParts } from '../motion/MotionParts';
+import { RichLevel } from '../rich/RichLevel';
 import { useEditor } from '../store/context';
 import type { ToolDef } from '../tools/types';
 import { ColourBar } from './ColourBar';
@@ -25,7 +27,8 @@ export interface OverlayProps {
   send: ReactNode;
   /** The host saves on Ctrl+S (the help lists it). */
   saves: boolean;
-  onClose: () => void;
+  /** « Fermer » (absent: none). */
+  onClose?: () => void;
   narrow: boolean;
   low: boolean;
   /** The glass's tone, and the theme button's request for the other (absent: no button). */
@@ -48,6 +51,16 @@ export function Overlay({
   onLayersFolded,
 }: OverlayProps) {
   const tool = useEditor(s => s.tool);
+  const writing = useEditor(s => s.writingRich !== null);
+  if (writing)
+    return (
+      <>
+        <TopBar title={title} onClose={onClose} glass={glass} onGlassChange={onGlassChange} narrow={narrow} />
+        <RichLevel narrow={narrow} />
+        <CornerBar send={null} viewOnly />
+        <HelpWindow tools={tools} saves={saves} />
+      </>
+    );
   return (
     <>
       <TopBar title={title} onClose={onClose} glass={glass} onGlassChange={onGlassChange} narrow={narrow} />

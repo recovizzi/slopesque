@@ -1,15 +1,18 @@
 // Sélection (V): the engine's own mode — choose (a click, Maj + click, a frame), move, turn (Maj: by 15°), resize (a
 // locked ratio: by the corners) —; the gesture's end becomes one operation (DrawEditor). Its options: the chosen
 // layer's name, its ratio's lock, « Faire évoluer » when the strip is there (motion/EvolveItem.tsx), « Toute
-// l'évolution ✕ » while « Déplacer toute l'évolution » is on (motion/WholeMotionItem.tsx).
+// l'évolution ✕ » while « Déplacer toute l'évolution » is on (motion/WholeMotionItem.tsx), and the rich text's
+// (rich/RichOptions.tsx: « Texte riche », « Écrire »…) when the profile and the host write rich texts.
 import { setLockRatio } from '@slopesque/draw';
 import { IconButton } from '../../../../design';
 import { EvolveButton } from '../motion/EvolveItem';
 import { WholeMotionChip } from '../motion/WholeMotionItem';
+import { RichOptions } from '../rich/RichOptions';
 import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
+import type { OptionsProps } from './option-parts';
 import { defineTool } from './types';
 
-function SelectOptions() {
+function SelectOptions({ compact }: OptionsProps) {
   const store = useEditorStore();
   const doc = useFrameDoc();
   const selection = useEditor(s => s.selection);
@@ -30,6 +33,7 @@ function SelectOptions() {
           onClick={() => store.getState().apply(setLockRatio(doc, one.id, !one.t.lockRatio))}
         />
       )}
+      {one && <RichOptions one={one} compact={compact} />}
       <EvolveButton ids={chosen.map(l => l.id)} />
       <WholeMotionChip />
     </>

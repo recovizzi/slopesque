@@ -20,6 +20,7 @@ import { levelView } from './levels/lens.js';
 import { treeLayers } from './levels/tree.js';
 import { DocumentSchema } from './schema.js';
 import type { DrawDocument, Layer } from './types.js';
+import { upgradeDocument } from './upgrade.js';
 
 const json = (x: unknown) => JSON.parse(JSON.stringify(x)) as unknown;
 /** The fixture opened by the model (its issues thrown when it is refused). */
@@ -28,8 +29,8 @@ function opened(x: unknown) {
   if (!r.ok) throw new Error(r.issues.join('; '));
   return r;
 }
-/** The fixture as stored: schema-valid, nothing repaired. */
-const stored = (x: unknown): DrawDocument => DocumentSchema.parse(structuredClone(x));
+/** The fixture as stored (read in the current version): schema-valid, nothing repaired. */
+const stored = (x: unknown): DrawDocument => DocumentSchema.parse(upgradeDocument(structuredClone(x)));
 const evolvingOf = (doc: DrawDocument) => treeLayers(doc.layers).filter(l => l.motion);
 const byId = (doc: DrawDocument, id: string) => treeLayers(doc.layers).find(l => l.id === id)!;
 const withoutMotion = ({ motion: _m, ...rest }: Layer) => rest;

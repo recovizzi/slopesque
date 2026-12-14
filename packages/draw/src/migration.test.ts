@@ -28,12 +28,13 @@ const fixtures: [string, V1Fixture][] = [
   ['animated', animated],
 ];
 
-/** A JSON value without the fields v2 adds (`motion: null`, `reveal: null`). */
+/** A JSON value without the fields v2 and v3 add (`motion: null`, `reveal: null`, `pin: null`). */
 function v1Shape(x: unknown): unknown {
   if (Array.isArray(x)) return x.map(v1Shape);
   if (typeof x !== 'object' || x === null) return x;
   const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(x)) if (!((k === 'motion' || k === 'reveal') && v === null)) out[k] = v1Shape(v);
+  for (const [k, v] of Object.entries(x))
+    if (!((k === 'motion' || k === 'reveal' || k === 'pin') && v === null)) out[k] = v1Shape(v);
   return out;
 }
 
@@ -44,12 +45,12 @@ function opened(f: V1Fixture): DrawDocument {
 }
 
 describe.each(fixtures)('a v1 project (%s)', (_name, f) => {
-  it('opens as v2, every layer and stamp with `motion: null`, nothing else changed', () => {
+  it('opens as v3, every layer and stamp with `motion: null` and `pin: null`, nothing else changed', () => {
     const doc = opened(f);
-    expect(doc.v).toBe(2);
-    expect(doc.layers.every(l => l.motion === null)).toBe(true);
+    expect(doc.v).toBe(3);
+    expect(doc.layers.every(l => l.motion === null && l.pin === null)).toBe(true);
     expect(Object.values(doc.stamps).every(s => s.element.motion === null)).toBe(true);
-    expect(v1Shape(doc)).toEqual({ ...(f.doc as object), v: 2 });
+    expect(v1Shape(doc)).toEqual({ ...(f.doc as object), v: 3 });
   });
 
   it('shows each frame exactly as v1 did', () => {
@@ -65,7 +66,7 @@ describe.each(fixtures)('a v1 project (%s)', (_name, f) => {
     const past = restoreHistory(doc, structuredClone(f.steps));
     expect(past).toHaveLength(f.past.length);
     expect(past.map(p => p.level)).toEqual(past.map(() => []));
-    past.forEach((p, i) => expect(v1Shape(p.doc)).toEqual({ ...(f.past[i] as object), v: 2 }));
+    past.forEach((p, i) => expect(v1Shape(p.doc)).toEqual({ ...(f.past[i] as object), v: 3 }));
     let h = createHistory(doc, FULL_PROFILE.limits, past);
     for (let i = past.length - 1; i >= 0; i--) {
       const move = undo(h);
@@ -95,15 +96,15 @@ describe.each(fixtures)('a v1 project (%s)', (_name, f) => {
 describe('upgradeDocument', () => {
   const v1 = animated.doc;
 
-  it('is pure and idempotent: a v2 document, or anything else, as it is; v1 read twice: the same object', () => {
+  it('is pure and idempotent: a v3 document, or anything else, as it is; v1 read twice: the same object', () => {
     const once = upgradeDocument(v1);
     expect(upgradeDocument(once)).toBe(once);
     expect(upgradeDocument(v1)).toBe(once);
     expect(v1.v).toBe(1); // untouched
-    for (const x of [null, 3, 'x', [], { v: 3 }]) expect(upgradeDocument(x)).toBe(x);
+    for (const x of [null, 3, 'x', [], { v: 3 }, { v: 4 }]) expect(upgradeDocument(x)).toBe(x);
   });
 
-  it('shares structure: a layer that has its `motion` is kept, a v1 layer read twice is the same v2 layer', () => {
+  it('shares structure: a layer that has its `motion` is kept, a v1 layer read twice is the same v3 layer', () => {
     const doc = opened({ ...animated, doc: v1 });
     const [a, b] = doc.layers;
     const mixed = { ...doc, v: 1, layers: [a, v1.layers[1]] };
@@ -118,7 +119,7 @@ describe('upgradeDocument', () => {
     const r = parseDocument({ ...v1, layers: [{ ...v1.layers[0], opacity: 2 }] });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.issues.join()).toMatch(/layers\.0\.opacity/);
-    expect(parseDocument({ ...v1, v: 3 }).ok).toBe(false);
+    expect(parseDocument({ ...v1, v: 4 }).ok).toBe(false);
   });
 
   it('a history started from a v1 present keeps the project level', () => {

@@ -52,8 +52,10 @@ function resized(doc: DrawDocument, canvas: DrawDocument['canvas'], dx: number, 
 export const sideOf = (doc: DrawDocument, profile: EditorProfile) =>
   doc.timeline && profile.animation ? profile.animation.side : profile.limits.side;
 
-/** Another format (its size, capped; « Libre »: `size` or the format's), the content anchored at the centre. */
+/** Another format (its size, capped; « Libre »: `size` or the format's), the content anchored at the centre. A « Fixe »
+ *  canvas keeps its format and size, and none becomes one (its host's alone, given at the creation). */
 export function setFormat(doc: DrawDocument, format: FormatKey, profile: EditorProfile, size?: Size): DrawDocument {
+  if (format === 'fixed' || doc.canvas.format === 'fixed') return doc;
   const side = sideOf(doc, profile);
   const s = format === 'free' && size ? fitSide(size, side) : formatSize(format, side);
   const c = doc.canvas;
@@ -75,4 +77,31 @@ export function growCanvas(
   const g = content && growFree(doc.canvas, content, sideOf(doc, profile));
   if (!g) return doc;
   return resized(doc, { ...doc.canvas, width: g.width, height: g.height }, g.dx, g.dy);
+}
+
+/** How `reframe` brings the content into the new size: `proportional`, each layer's centre in proportion to the
+ *  canvas (its size kept); `centre`, everything kept as it is around the canvas' centre (« Toile et format »). */
+export type ReframeMode = 'proportional' | 'centre';
+
+/** The document on a canvas of `size` (whole pixels), its format kept (a book duplicated to another format: every page
+ *  `proportional`). In proportion, every layer of the tree has its centre — and its evolution's steps theirs — moved
+ *  in proportion to the canvas, its size, turn and flips kept. */
+export function reframe(doc: DrawDocument, size: Size, mode: ReframeMode): DrawDocument {
+  const width = Math.max(1, Math.round(size.width));
+  const height = Math.max(1, Math.round(size.height));
+  const c = doc.canvas;
+  if (c.width === width && c.height === height) return doc;
+  const canvas = { ...c, width, height };
+  if (mode === 'centre')
+    return resized(doc, canvas, Math.round((width - c.width) / 2), Math.round((height - c.height) / 2));
+  const kx = width / c.width;
+  const ky = height / c.height;
+  const scaled = (t: Transform): Transform => ({ ...t, x: t.x * kx, y: t.y * ky });
+  const layers = updateTree(doc.layers, (l): Layer => {
+    const t = scaled(l.t);
+    if (!l.motion) return { ...l, t };
+    const keys = l.motion.keys.map(k => ({ ...k, pose: { ...k.pose, t: scaled(k.pose.t) } }));
+    return { ...l, t, motion: { keys } };
+  });
+  return { ...doc, canvas, layers };
 }

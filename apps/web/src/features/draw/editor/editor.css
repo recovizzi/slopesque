@@ -6,7 +6,8 @@
    in a pill; low (.is-low, < 460 px high): the layers in a pill, the tools closer.
    Its own colours, painted by the engine on the canvas (engine/theme.ts reads them): the pasteboard, the veil over
    what goes past the board, the board's shadow, a transparent background's checkerboard, the grid, the smart guides
-   (magenta, as in Figma), the handles, the frame that chooses several layers. */
+   (magenta, as in Figma), the handles, the frame that chooses several layers, a host's marks (its lines, its safe
+   area, its zones' veil). */
 .draw-editor {
   --draw-pasteboard: color-mix(in srgb, var(--surface-2) 70%, var(--bg));
   --draw-veil: color-mix(in srgb, var(--draw-pasteboard) 78%, transparent);
@@ -18,6 +19,9 @@
   --draw-guide: #e0359b;
   --draw-handle: var(--surface);
   --draw-selection: color-mix(in srgb, var(--accent) 10%, transparent);
+  --draw-mark-line: color-mix(in srgb, var(--text) 60%, transparent);
+  --draw-mark-safe: var(--accent);
+  --draw-mark-zone: color-mix(in srgb, var(--danger) 16%, transparent);
   --draw-swatch-ring: color-mix(in srgb, var(--glass-ink) 70%, transparent);
   /* the overlay's geometry */
   --draw-edge: var(--space-4);
@@ -77,6 +81,10 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* a host's title with a menu, open: the menu goes past the title */
+.draw-title:has([aria-expanded='true']) {
+  overflow: visible;
 }
 /* narrow: the title only gives way to the host's urgent word (a save failure), under the history's buttons, right of
    the tools (which start at the same height: the pill would hide them) */

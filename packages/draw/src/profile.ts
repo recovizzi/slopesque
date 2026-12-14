@@ -1,8 +1,8 @@
-// The editor's profile (design.md § 5): what one mounting of the editor allows — its tools, its limits, its formats,
-// the animation, the mixing, the effects, the imports, the grid, the help. The editor shows only what its profile
-// allows and the model's operations take their limits from it, never from a constant. Dessin uses FULL_PROFILE; an
-// activity will mount the same editor with a smaller one.
-import { FORMAT_KEYS } from './schema.js';
+// The editor's profile (design.md § 5; add-book-app design.md § 3): what one mounting of the editor allows — its
+// tools, its limits, its formats, the animation, the mixing, the effects, the imports, the grid, the help, the
+// arrows' step, the rich text layer. The editor shows only what its profile allows and the model's operations take
+// their limits from it, never from a constant. Dessin uses FULL_PROFILE; a book's page a smaller one (its host's), an
+// activity will mount the same editor with its own.
 import type { EffectKind, FormatKey } from './types.js';
 
 /** Every tool of the editor (its registry has one `ToolDef` per id). */
@@ -74,7 +74,15 @@ export interface EditorProfile {
   imports: { paste: boolean; drop: boolean; svg: boolean; animated: boolean };
   grid: boolean;
   help: boolean;
+  /** The arrows' move (document px): a press, and a press with Maj. */
+  nudge: { step: number; far: number };
+  /** The rich text layer (its writing, the conversions to and from a text; its fitting and vertical alignment
+   *  offered or not); null: none — a rich layer received shows by its picture, moves and turns like any layer. */
+  rich: { fit: boolean; valign: boolean } | null;
 }
+
+/** The formats a person chooses (« Fixe » is a host's: never offered). */
+export const DRAW_FORMATS: readonly FormatKey[] = ['free', 'square', 'wide', 'sticker', 'emoji', 'trump', 'back'];
 
 export const ANIM_LIMITS: AnimLimits = {
   side: 800,
@@ -105,7 +113,7 @@ export const FULL_PROFILE: EditorProfile = {
     keptHistory: 10,
     inkStrokes: 500,
   },
-  formats: FORMAT_KEYS,
+  formats: DRAW_FORMATS,
   animation: ANIM_LIMITS,
   comp: { depth: 3 },
   mix: { vector: true, booleans: true, raster: true },
@@ -113,6 +121,8 @@ export const FULL_PROFILE: EditorProfile = {
   imports: { paste: true, drop: true, svg: true, animated: true },
   grid: true,
   help: true,
+  nudge: { step: 1, far: 10 },
+  rich: null,
 };
 
 /** A frame delay brought into the limits: rounded to the step, between min and max. */
