@@ -14,6 +14,7 @@
 //   manifest-rules.ts        a manifest's files and coherence (checked by the server before it publishes)
 //   page/                    the page of a book (`bookPage`: a single file, an archive, the server) and its build hash
 //   print-check/             the print check of a page: its zones, its alerts and their fixes
+//   cover/                   the spine and the endpapers: their text, colours and small drawings
 export { PX_PER_MM, mm, px } from './units.js';
 export { newUlid, UlidSchema, ulidTime, type Ulid } from './ids.js';
 export * from './schema/common.js';
@@ -137,3 +138,30 @@ export {
   type PrintZones,
   type Side,
 } from './print-check/index.js';
+// the spine and the endpapers (cover/)
+export {
+  DARK_INK,
+  ENDPAPER_LIGHTEN,
+  ENDPAPER_PICTURE_ID,
+  ENDPAPER_REVEAL_MM,
+  endpaperDocument,
+  endpaperLook,
+  endpaperSizeMm,
+  inkOn,
+  interiorCount,
+  LIGHT_INK,
+  lighten,
+  luminance,
+  MIN_SPINE_MM,
+  PAPER,
+  solidOf,
+  SPINE_END_MM,
+  SPINE_MAX_PT,
+  SPINE_MIN_PT,
+  SPINE_TEXT_ID,
+  spineAlert,
+  spineDocument,
+  spineLayout,
+  type EndpaperLook,
+  type SpineLayout,
+} from './cover/index.js';
