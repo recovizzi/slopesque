@@ -83,7 +83,9 @@ export async function firstProject({ l }) {
     'draw: « Rétablir » brings it back',
   );
 
-  // ---- Ctrl+S: saved at once, said by a Toast (the editor has the focus: the canvas was used)
+  // ---- Ctrl+S: saved at once, said by a Toast. « Rétablir » disabled itself and dropped the focus: the editor takes
+  // it back a frame later, so the key waits for it (a slow machine presses before that frame)
+  await until(() => f.evaluate(() => document.activeElement?.closest('.draw-editor') != null));
   await l.page.keyboard.press('Control+s');
   check(
     (await until(async () => (await f.locator('.toast-text', { hasText: 'Projet enregistré' }).count()) > 0, 8000)) &&
