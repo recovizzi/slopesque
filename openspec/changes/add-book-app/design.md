@@ -89,8 +89,10 @@ Les éditeurs ne s'importent pas l'un l'autre (`draw-boundaries`, `richtext-boun
 calculée par l'hôte à la taille de la boîte, 300 dpi, depuis `BookDocView` dans un portail React caché : polices et
 images inlinées en `data:`, `document.fonts.ready` attendu, SVG `foreignObject` passé en URL `data:` (jamais `blob:`,
 qui teinte le canevas dans Chrome). L'ajustement est une recherche dichotomique sur `--book-scale` (`fitScale`), gardée
-dans `fit.scale`. L'image et l'écriture forment un pas d'annulation. La capture DOM (snapDOM ou modern-screenshot, MIT)
-est choisie au banc de M0 et ne vit que dans `raster/`.
+dans `fit.scale`. L'image et l'écriture forment un pas d'annulation. La capture DOM est **notre propre sérialiseur**
+(≈ 1 Ko : clone aux styles calculés, seules les polices employées inlinées), choisi au banc de M0 (§15) ; snapDOM (MIT)
+reste le repli, chargé à la demande, si un cas du dialecte (émoji, image, liste) échoue aux tests de M3. Elle ne vit que
+dans `raster/`.
 
 Raison : le moteur, les miniatures, la 3D et les exports n'ont rien à savoir du texte riche ; ce qu'on voit en écrivant
 est ce qu'on obtient. Rejeté : mettre le texte riche en page dans Fabric (`Textbox` par bloc), moins fidèle — gardé comme
@@ -227,6 +229,34 @@ perte de contexte) ; Tiptap dans un conteneur mis à l'échelle (sélection, cur
 prévu (qualité par défaut plus basse, mise en page Fabric du texte riche, édition à l'échelle 1 dans un calque
 superposé).
 
+**Résultats (2026-12-14, WSL sans GPU : SwiftShader dans Chromium, llvmpipe dans Firefox ; les chiffres d'un vrai GPU
+seront meilleurs)** et décisions :
+
+- **Image d'un calque `rich`** (2 600 px, titre, listes, citation, image, police Caveat) : notre sérialiseur 191 ms
+  (Chromium) / 273 ms (Firefox) en médiane, 0 à 0,1 % de pixels différents d'une capture du même DOM ; snapDOM
+  140 / 158 ms mais 125 Ko gzip ; modern-screenshot 245 / 488 ms. Canevas jamais teinté. **Décision** : notre
+  sérialiseur ; snapDOM en repli à la demande ; le repli Fabric (D-13) n'est pas activé. Compter ≈ 0,3 s par calque.
+- **Rendu d'une page** (`still`, page chargée : 5 calques d'encre, 40 formes, 12 textes) : ≈ 0,9 s à 300 dpi
+  (2 622 px), ≈ 0,65 s à 2048 px ; WebP 0,90 ≈ 460 Ko et ≈ 350 Ko ; la mémoire du panneau plafonne (≈ 880 Mo dans
+  Chromium après la 3ᵉ page, aucune fuite qui grandit dans Firefox). **Décision** : exports et textures toujours page par
+  page, la référence d'une image lâchée avant la suivante, barre de progression ; un PDF de 48 pages ≈ 1 min sans GPU ;
+  pas de seuil de mémoire chiffré (aucune mesure fiable dans les deux navigateurs), le rendu séquentiel suffit.
+- **Aperçu < 300 ms pour 24 pages** (F-103b) : tenable seulement avec des textures déjà calculées (≈ 0,65 s pour une
+  texture 2048). **Décision** : les textures sont calculées en fond pendant l'édition et gardées ; une page sans texture
+  s'affiche d'abord par sa miniature agrandie, la planche visible d'abord, et sa texture la remplace dès qu'elle est
+  prête. Les 300 ms valent pour l'ouverture de l'aperçu, pas pour la netteté de toutes les pages.
+- **WebGL2 dans le panneau** (feuille courbée, 4 textures 2048) : 36 à 60 images/s sans halo, 5 à 17 avec un halo
+  volontairement brutal (flou de 81 points) ; aussi bien dans un cadre d'une autre origine ; contexte perdu puis rendu
+  en 0,4 à 1,2 s (Chromium : 1 à 2 s de saccade le temps de renvoyer les textures). **Décision** : T-100/T-101 tels
+  quels (le halo, coût principal, part le premier quand la qualité descend) ; textures renvoyées à la demande après une
+  restauration ; contexte non rendu en 5 s → message et lecture en pages simples (le repli « sans WebGL »). Le seuil de
+  T-221 dans la CI (rendu logiciel) : la qualité basse tient 30 images/s pendant un tournage scripté ; les 16,7 ms en
+  qualité haute se vérifient sur un vrai GPU, à la main.
+- **Tiptap mis à l'échelle** (0,33 / 1 / 1,5) : clics, curseur, sélection et frappe justes (erreur ≤ 0,02 px) ; seuls
+  les flottants (suggestions, fenêtre du lien) sont faussés, car `position: fixed` sous un `transform` se place dans le
+  conteneur. **Décision** : le `DocBox` du livre ouvre tous ses flottants par le portail de `Floating` ; le repli
+  « édition à l'échelle 1 dans un calque superposé » n'est pas nécessaire.
+
 ### 16. Développement sur `feat/book-app` (T-248, T-244)
 
 Toute la tâche vit sur la branche `feat/book-app`, créée depuis `main` dans le worktree `../slopesque-book`, dont le
@@ -248,7 +278,8 @@ la tâche qui fait.
   historique borné en octets, rendu d'export page par page.
 - **Taille de l'extension** (R-19) → trois niveaux de chargement, budget vérifié par le lint, encodeur et polices à la
   demande.
-- **Tiptap dans une page zoomée** (R-20) → banc M0 ; repli : édition à l'échelle 1 dans un calque superposé.
+- **Tiptap dans une page zoomée** (R-20) → banc M0 passé (§15) : flottants par portail ; repli (édition à l'échelle 1
+  dans un calque superposé) gardé en réserve.
 - **Firefox ≥ 148 pas essayé** (R-23) → essais rejoués en M1 (stockage) et M4 (WebGL).
 - **CSP `'wasm-unsafe-eval'` et revue des boutiques** (R-22, R-12) → jamais `'unsafe-eval'`, `.wasm` séparé avec sa
   licence et ses sources, note AMO ; repli : garder un MP3 d'origine ≤ 128 kb/s.

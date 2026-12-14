@@ -359,7 +359,8 @@ des feuilles, fonds simplifiés), choisis au départ selon l'appareil (mobile : 
 dépasse 20 ms pendant 2 s, il MUST descendre d'un niveau, sans jamais remonter seul dans la session. Quand rien ne bouge
 (fond figé, aucune page en mouvement), la boucle de rendu MUST s'arrêter ; avec un fond animé, 30 images par seconde
 MUST suffire au repos. Le rendu MUST être en pause pendant l'édition dans l'atelier. Le but : 60 images/s sur un
-portable moyen avec 2 feuilles en mouvement, 30 au moins sur un téléphone moyen.
+portable moyen avec 2 feuilles en mouvement, 30 au moins sur un téléphone moyen. Dans la CI (rendu logiciel), la
+qualité basse MUST tenir 30 images par seconde pendant un tournage scripté dans le panneau.
 Spec : T-023, T-100, T-101, T-102, T-221, F-103b.
 
 #### Scenario: Un appareil lent

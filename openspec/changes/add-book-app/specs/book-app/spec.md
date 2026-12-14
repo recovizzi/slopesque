@@ -477,8 +477,9 @@ Spec : F-046, F-047, F-048, F-049b.
 « Voir le livre » SHALL montrer le livre en 3D avec le vrai moteur sur **tout le volet** de l'application (tout l'écran
 en plein écran), ouvert sur la planche de la page éditée. Il s'ouvre et se ferme par `Ctrl+Entrée` partout, par `Tab`
 **seulement** quand le focus est sur la page (jamais dans un champ, sur un bouton ou dans un texte) et par le bouton. Le
-passage MUST être instantané (le moteur reste chargé, rendu en pause, textures gardées ; livre visible en moins de
-300 ms pour 24 pages, à confirmer au banc) ; Échap ferme l'aperçu avant le panneau. Toutes les interactions du lecteur
+passage MUST être instantané (le moteur reste chargé, rendu en pause, textures calculées en fond pendant l'édition et
+gardées ; livre visible en moins de 300 ms pour 24 pages, une page dont la texture n'est pas prête montrée d'abord par sa
+miniature, la planche visible d'abord) ; Échap ferme l'aperçu avant le panneau. Toutes les interactions du lecteur
 y marchent, plus « Éditer cette page » qui revient à l'atelier sur la page visée ; fermer l'aperçu revient sur la page
 affichée. Une page modifiée MUST être re-rendue seule, en tâche de fond, au plus toutes les 500 ms, en basse définition
 d'abord. Sans WebGL : « La 3D n'est pas disponible ici : lecture en pages simples. »

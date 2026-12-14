@@ -23,7 +23,7 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
 - [x] 0.5 [e2e] Banc WebGL2 dans le panneau : une scène three minimale (une feuille courbée, 4 textures 2048), images/s,
       mémoire, perte de contexte, Chrome et Firefox ≥ 148 — Sonnet · T-105, R-16, R-23
 - [x] 0.6 [e2e] Banc Tiptap dans un conteneur mis à l'échelle (sélection, curseur, menus) — Sonnet · R-20
-- [ ] 0.7 [docs] Seuils de la spec ajustés aux bancs (F-103b, T-221, T-264) et replis décidés ; rapport joint à la fiche —
+- [x] 0.7 [docs] Seuils de la spec ajustés aux bancs (F-103b, T-221, T-264) et replis décidés ; rapport joint à la fiche —
       Opus
 
 ## 1. M1 — Fondations (et pièces de `design/`)
