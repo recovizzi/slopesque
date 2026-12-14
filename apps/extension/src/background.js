@@ -4,10 +4,11 @@
 // ouvert sur toutes les pages » (slp-persist, and the permission to every site), every page loaded gets panel-auto.js.
 // The icon's badge, the chat's messages while the panel is closed: unread.js. The sound of the sites framed by the panel
 // (its scripts, the « Couper le son » command): media-scripts.js. The note on the icon while a panel is kept alive by
-// its sound: kept-icon.js.
+// its sound: kept-icon.js. Firefox keeps the extension's storage (Ma Petite Histoire's books) once asked: persist.js.
 import { frameRulesCleanup } from './frame-rules.js';
 import { keptIconListeners } from './kept-icon.js';
 import { mediaScripts } from './media-scripts.js';
+import { persistStorage } from './persist.js';
 import { ALL_SITES as SITES, STORAGE_KEYS, TOGGLE_COMMAND } from '@slopesque/shared/panel-wire';
 import { unreadBadgeListeners } from './unread.js';
 
@@ -63,3 +64,4 @@ unreadBadgeListeners();
 frameRulesCleanup();
 mediaScripts();
 keptIconListeners();
+void persistStorage();
