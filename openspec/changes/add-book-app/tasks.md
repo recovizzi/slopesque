@@ -95,7 +95,7 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
       dans `DocView` (Propositions inchangé) — Sonnet · T-157, T-161b
 - [x] 2.9 [web] `lib/keep-picture.ts` (le pipeline d'image du Dessin sorti de l'éditeur) ; `audioContext()` exporté à
       côté de `soundOutput()` — Sonnet · T-131, F-178c
-- [ ] 2.10 [e2e] Non-régression : suites `draw` (dont `v1Project`, `small`, `narrow`, exports), `proposals`, `run`
+- [x] 2.10 [e2e] Non-régression : suites `draw` (dont `v1Project`, `small`, `narrow`, exports), `proposals`, `run`
       (`richtext-*`), tests serveur `richtext*` et `proposals*`, preuve visuelle **css** des DOM de `draw`, `proposals`,
       `run` (identiques, sauf le menu « Police ») ; **porte M2** — Sonnet · R-05
 
