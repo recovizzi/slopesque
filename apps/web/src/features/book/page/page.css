@@ -1,4 +1,6 @@
-/* Ma Petite Histoire, the page's host: what the fitting says under the text being written (« Taille réduite à 82 %
+/* Ma Petite Histoire, the page's host: the text being written, at the layer's size in the page's pixels, drawn at
+   the page's zoom (--rt-box-zoom, set on the box) from its top left corner — the editor's box over it has the zoomed
+   size —; what the fitting says under the text being written (« Taille réduite à 82 %
    pour tenir. », the alert below the book's smallest size), laid under the box, turned with it. */
 .mph-fit-note {
   position: absolute;
@@ -11,4 +13,8 @@
   border-radius: var(--radius-sm);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
+}
+.mph-text-box {
+  scale: var(--rt-box-zoom);
+  transform-origin: 0 0;
 }

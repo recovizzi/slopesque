@@ -3,7 +3,7 @@
    --swatch), the chosen element. Its geometry named here; colours from the tokens. */
 .mph-props {
   --mph-props-w: 280px; /* the properties' column */
-  --mph-swatch-size: 28px;
+  --mph-swatch-size: 24px;
   --mph-swatch-on: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
 }
 .mph-props.is-column {

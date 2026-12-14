@@ -84,7 +84,8 @@ export function PageNav({ live, onGrid }: { live: Live; onGrid(): void }) {
     <nav className="mph-page-nav" aria-label="Pages">
       <IconButton icon="chevronLeft" label="Page précédente" tip disabled={at <= 0} onClick={() => step(live, -1)} />
       <Pressable className="mph-page-nav-label" title="Toutes les pages" onClick={onGrid}>
-        {/^\d+$/.test(label) ? `Page ${label}` : label} <span className="mph-page-nav-of">/ {interior}</span>
+        {/^\d+$/.test(label) && <span className="mph-page-nav-word">Page </span>}
+        {label} <span className="mph-page-nav-of">/ {interior}</span>
       </Pressable>
       <IconButton
         icon="chevronRight"

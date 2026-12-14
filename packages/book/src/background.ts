@@ -32,8 +32,9 @@ export function copyBackground(from: Page, to: Page): Page {
   return { ...to, draw: { ...to.draw, canvas: { ...to.draw.canvas, background: color }, layers, assets } };
 }
 
-/** The page colours offered first (`#rrggbbaa`): paper, sky, mint, pink, sun, night. */
+/** The page colours offered first (`#rrggbbaa`): white (a new page's), paper, sky, mint, pink, sun, night. */
 export const BACKGROUND_SWATCHES = [
+  '#ffffffff',
   '#fff8ebff',
   '#c4e6fbff',
   '#cfead6ff',

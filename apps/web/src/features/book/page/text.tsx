@@ -115,6 +115,7 @@ function BookTextBox({ layer, zoom, toolbar, onChange }: RichBoxProps) {
   return (
     <>
       <DocBox
+        className="mph-text-box"
         profile={PROFILE}
         draft={store}
         room={room}

@@ -70,6 +70,11 @@ button.mph-save {
   white-space: nowrap;
   cursor: pointer;
 }
+/* narrow: « Versions… » in « ⋯ », the counter without its word */
+.mph-studio[data-width='narrow'] .mph-versions-menu,
+.mph-studio[data-width='narrow'] .mph-page-nav-word {
+  display: none;
+}
 .mph-page-nav-of {
   color: var(--muted);
   font-weight: 400;
