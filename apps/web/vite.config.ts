@@ -1,6 +1,7 @@
 // The panel's app, built into the extension (MV3): relative paths, no inline script, and no file name starting with
 // « _ » (Chrome refuses to load such an extension): every output file is named `assets/<kind>-<hash>`, but the drawing
-// editor's fonts, which keep their folder and their licence beside them (`fonts/<key>/`, as in the sources).
+// editor's fonts, which keep their folder and their licence beside them (`fonts/<key>/`, as in the sources), and the
+// books' MP3 encoder, its `.wasm` beside its LGPL licence (`lame/`).
 import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
@@ -13,6 +14,9 @@ const version = (
 /** A font of the drawing editor or its licence: `fonts/<key>/<file>`. */
 const FONT = /\/features\/draw\/editor\/fonts\/([a-z]+)\/[^/]+$/;
 const fontKeyOf = (paths: readonly string[]) => paths.map(p => FONT.exec(p.replaceAll('\\', '/'))?.[1]).find(Boolean);
+/** The MP3 encoder's `.wasm` or its licence: `lame/<file>`. */
+const LAME = /\/features\/book\/sound\/lame\/[^/]+$/;
+const isLame = (paths: readonly string[]) => paths.some(p => LAME.test(p.replaceAll('\\', '/')));
 
 export default defineConfig({
   base: './',
@@ -36,8 +40,18 @@ export default defineConfig({
         chunkFileNames: 'assets/c-[hash].js',
         assetFileNames: ({ originalFileNames }) => {
           const key = fontKeyOf(originalFileNames);
-          return key ? `fonts/${key}/[name][extname]` : 'assets/a-[hash][extname]';
+          if (key) return `fonts/${key}/[name][extname]`;
+          return isLame(originalFileNames) ? 'lame/[name][extname]' : 'assets/a-[hash][extname]';
         },
+      },
+    },
+  },
+  // the encoder's worker loads the `.wasm` itself: its build names it the same way
+  worker: {
+    rollupOptions: {
+      output: {
+        assetFileNames: ({ originalFileNames }) =>
+          isLame(originalFileNames) ? 'lame/[name][extname]' : 'assets/a-[hash][extname]',
       },
     },
   },
