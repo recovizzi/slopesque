@@ -5,6 +5,8 @@
 //                            manifest, version; `draw-seam.ts` is the one file that reads the drawing's document
 //   book-rules.ts, page-rules.ts, sound-rules.ts, load.ts   the invariants of spec § 5.4, their repair, loading
 //   formats.ts               the formats, the margin profiles, the geometry of a page and of a cover, the spine
+//   page-profile.ts, marks.ts the editor's profile of a page, its marks
+//   structure.ts, background.ts pages inserted, copied, removed, moved; a background copied
 //   spreads.ts, text-page.ts the spreads of the page list; the « Page texte » zone at the margins
 //   create.ts, fixtures.ts   a new book; the small books the tests share (`@slopesque/book/fixtures`)
 //   reshape.ts               « Dupliquer vers un autre format »: a book and its pages made again at another shape
@@ -30,6 +32,20 @@ export * from './schema/manifest.js';
 export * from './schema/version.js';
 export * from './formats.js';
 export { pageLabel, spreadOf, spreadPages, spreadsOf, type Spread } from './spreads.js';
+export { BOOK_PAGE_PROFILE, PAGE_SIDE } from './page-profile.js';
+export { pageMarks, trimBoxPx, type MarkLine, type MarkZone, type PageMarkSet } from './marks.js';
+export {
+  duplicatePage,
+  insertBlank,
+  insertPage,
+  movePage,
+  promoteFiller,
+  refOf,
+  removePage,
+  type StructureChange,
+  type StructureOptions,
+} from './structure.js';
+export { backgroundOf, copyBackground } from './background.js';
 export { mainZoneMm, mainZonePx, ZONE_EXTRA_MM, ZONE_MARGINS, zoneMarginOf, type ZoneMargin } from './text-page.js';
 export { bookIssues, interiorOf, repairBook } from './book-rules.js';
 export { MAX_PAGE_LAYERS, pageIssues, repairPage } from './page-rules.js';
