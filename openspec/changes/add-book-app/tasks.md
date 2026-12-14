@@ -166,22 +166,22 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
 
 ## 5. M5 — Sons
 
-- [ ] 5.1 [book] `sound/` : `ambianceAt`, `soundsForSpread`, `enqueueEffect` (frise, « Silence », page de droite en
+- [x] 5.1 [book] `sound/` : `ambianceAt`, `soundsForSpread`, `enqueueEffect` (frise, « Silence », page de droite en
       paysage, file de 3, refus des doublons) ; tests — Sonnet · F-173…F-173e, T-274, TS-SON-*
-- [ ] 5.2 [web] Encodeur : `encode.worker.ts` (fichier), LAME en WebAssembly (`.wasm` séparé, licence, sources) chargé à
+- [x] 5.2 [web] Encodeur : `encode.worker.ts` (fichier), LAME en WebAssembly (`.wasm` séparé, licence, sources) chargé à
       l'import ; décodage, rééchantillonnage, MP3 96 / 64 kb/s ; refus d'un format illisible — Sonnet · T-270, T-273,
       F-170, F-171
-- [ ] 5.3 [extension] CSP `script-src 'self' 'wasm-unsafe-eval'; object-src 'self'` (`tools/build.mjs`) ; note pour la
+- [x] 5.3 [extension] CSP `script-src 'self' 'wasm-unsafe-eval'; object-src 'self'` (`tools/build.mjs`) ; note pour la
       revue AMO — Sonnet · T-279, R-22
-- [ ] 5.4 [book-reader] Moteur audio : contexte et sortie reçus, ambiances en boucle, fondus, atténuation, file, bruit de
+- [x] 5.4 [book-reader] Moteur audio : contexte et sortie reçus, ambiances en boucle, fondus, atténuation, file, bruit de
       page, premier geste, livre fermé, pause quand on ne regarde plus ; horloge audio virtuelle en mode test — **Opus** ·
       T-272, T-275, F-174…F-177, TS-SON-*
-- [ ] 5.5 [book-reader] Commande du son : premier clic qui lance le son, puis jauge au survol, coupure au clic, `M`,
+- [x] 5.5 [book-reader] Commande du son : premier clic qui lance le son, puis jauge au survol, coupure au clic, `M`,
       toucher, volume retenu — Sonnet · F-176, F-176c
 - [ ] 5.6 [web] Onglet Sons : liste, import (fenêtre, type deviné, qualité, progression), frise par planche (dépôt,
       déplacement, « Tout voir »), emplacements de l'onglet Page, ♪ des pages, « Écouter depuis cette page » — **Opus**
       (frise) + Sonnet (liste) · F-175, TS-SON-*
-- [ ] 5.7 [web] Source du lecteur de l'en-tête, sortie unique, un seul son du livre à la fois, `onAway()` — Sonnet ·
+- [x] 5.7 [web] Source du lecteur de l'en-tête, sortie unique, un seul son du livre à la fois, `onAway()` — Sonnet ·
       F-178b, F-178c, T-276
 - [ ] 5.8 [e2e] Suite `book` (sons) et `run` (étapes `sound*`) ; **porte M5** — Sonnet · TS-SON-*
 
