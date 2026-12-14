@@ -21,6 +21,7 @@ export function standInEditor(drawn: () => void, still: DrawEditorHandle['still'
         svg: () => Promise.resolve(null),
         selection: () => [],
         apply: () => false,
+        write: () => false,
       }));
       const next = emptyDocument({ format: 'emoji', background: null, animated: false }, FULL_PROFILE);
       return (

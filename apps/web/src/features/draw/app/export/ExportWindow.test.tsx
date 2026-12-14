@@ -61,6 +61,7 @@ const handleOf = (): { current: DrawEditorHandle } => ({
     svg: () => Promise.resolve('<svg/>'),
     selection: () => [],
     apply: () => false,
+    write: () => false,
   },
 });
 

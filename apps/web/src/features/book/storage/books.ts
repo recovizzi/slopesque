@@ -133,6 +133,14 @@ export class TreeBooks implements BookStore {
     });
   }
 
+  removePage(id: string, pageId: string) {
+    return this.gate.serial(id, async () => {
+      const h = this.writable(id);
+      if (h.book.pages.some(p => p.id === pageId)) return;
+      h.bytes -= await this.files.tree.remove(this.files.path(id, pagePath(pageId)));
+    });
+  }
+
   writeBook(id: string, book: Book) {
     return this.gate.serial(id, async () => {
       const h = this.writable(id);

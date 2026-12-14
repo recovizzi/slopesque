@@ -46,7 +46,15 @@ export {
   type StructureOptions,
 } from './structure.js';
 export { backgroundOf, copyBackground } from './background.js';
-export { mainZoneMm, mainZonePx, ZONE_EXTRA_MM, ZONE_MARGINS, zoneMarginOf, type ZoneMargin } from './text-page.js';
+export {
+  mainZoneMm,
+  mainZonePx,
+  withMainText,
+  ZONE_EXTRA_MM,
+  ZONE_MARGINS,
+  zoneMarginOf,
+  type ZoneMargin,
+} from './text-page.js';
 export { bookIssues, interiorOf, repairBook } from './book-rules.js';
 export { MAX_PAGE_LAYERS, pageIssues, repairPage } from './page-rules.js';
 export { cueOf, cuesUsing, dropPageCue, dropSound, repairSound, soundIssues } from './sound-rules.js';
@@ -72,7 +80,15 @@ export {
   type PublishNameCheck,
   type PublishNameReason,
 } from './publish-name.js';
-export { PAGE_FORMAT, richLayers, richTextOf, type DrawDocument, type Layer, type RichLayer } from './draw-seam.js';
+export {
+  asRichDoc,
+  PAGE_FORMAT,
+  richLayers,
+  richTextOf,
+  type DrawDocument,
+  type Layer,
+  type RichLayer,
+} from './draw-seam.js';
 export {
   bookTextLook,
   DEFAULT_LEADING,

@@ -2,8 +2,12 @@
 // narrow (the safety zone itself), normal or wide, each from the book's margin profile, the binding side wider and on
 // the side of the binding (left on a right-hand page, right on a left-hand one). In millimetres in the page's frame
 // (its bleed included, as the drawing), and in the drawing's pixels.
+import { emptyBookDoc } from '@slopesque/shared';
+import { addLayer, asRichDoc, makeRich } from './draw-seam.js';
 import { pageGeometry, spineSideOf, type Rect } from './formats.js';
+import { BOOK_PAGE_PROFILE } from './page-profile.js';
 import type { BookFormat } from './schema/format.js';
+import type { Page } from './schema/page.js';
 import { px } from './units.js';
 
 export const ZONE_MARGINS = ['narrow', 'normal', 'wide'] as const;
@@ -37,4 +41,19 @@ export function zoneMarginOf(format: BookFormat, number: number, size: { w: numb
       return Math.abs(z.w - size.w) <= 1 && Math.abs(z.h - size.h) <= 1;
     }) ?? null
   );
+}
+
+/** The interior page `number` given its main text: an empty rich layer in the zone, on top, important for the print;
+ *  the page as it was when it already has one or has no room for a layer. */
+export function withMainText(page: Page, format: BookFormat, number: number, margin: ZoneMargin = 'normal'): Page {
+  if (page.mainText !== null) return page;
+  const z = mainZonePx(format, number, margin);
+  const layer = makeRich(
+    page.draw,
+    { w: z.w, h: z.h, doc: asRichDoc(emptyBookDoc()), valign: 'top' },
+    { x: z.x, y: z.y },
+  );
+  const r = addLayer(page.draw, layer, BOOK_PAGE_PROFILE);
+  if (!r.ok) return page;
+  return { ...page, draw: r.doc, mainText: layer.id, important: [...page.important, layer.id] };
 }

@@ -1,10 +1,12 @@
 // The spreads (F-052, F-065): C1 alone on the right, 1 on the right, 2 | 3…, the last interior page on the left, C4
 // alone on the left; the « Page texte » zone at the margins, wider on the binding's side.
 import { describe, expect, it } from 'vitest';
+import { createBook } from './create.js';
 import { makeFormat } from './formats.js';
+import { pageIssues } from './page-rules.js';
 import type { PageRef } from './schema/page.js';
 import { pageLabel, spreadOf, spreadPages, spreadsOf } from './spreads.js';
-import { mainZoneMm, mainZonePx, zoneMarginOf } from './text-page.js';
+import { mainZoneMm, mainZonePx, withMainText, zoneMarginOf } from './text-page.js';
 import { px } from './units.js';
 
 const refs = (n: number) => Array.from({ length: n }, (_, i) => ({ id: String(i) }) as PageRef);
@@ -73,5 +75,19 @@ describe('the « Page texte » zone', () => {
     expect(z.x).toBeCloseTo(px(mm.x + mm.w / 2));
     expect(zoneMarginOf(format, 1, z)).toBe('normal');
     expect(zoneMarginOf(format, 1, { w: 10, h: 10 })).toBeNull();
+  });
+});
+
+describe('a « Page texte »', () => {
+  it('its main text: an empty rich layer in the zone, important, once', () => {
+    const { book, pages } = createBook({ title: 'Pipo', author: 'Léa', shape: 'square', interiorPages: 4 });
+    const page = withMainText(pages[1], book.format, 1);
+    const z = mainZonePx(book.format, 1);
+    const layer = page.draw.layers.at(-1);
+    expect(layer).toMatchObject({ kind: 'rich', w: z.w, h: z.h, t: { x: z.x, y: z.y } });
+    expect(page.mainText).toBe(layer?.id);
+    expect(page.important).toEqual([layer?.id]);
+    expect(pageIssues(page, book)).toEqual([]);
+    expect(withMainText(page, book.format, 1)).toBe(page);
   });
 });

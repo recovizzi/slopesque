@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bookIssues } from './book-rules.js';
 import { blankPage, createBook } from './create.js';
-import { fixtureBook, landscapeBook, portraitBook, squareBook } from './fixtures.js';
+import { bigBook, fixtureBook, landscapeBook, portraitBook, squareBook } from './fixtures.js';
 import { pageSurfacePx } from './formats.js';
 import { loadBook, loadPage, reconcilePages } from './load.js';
 import { pageIssues } from './page-rules.js';
@@ -102,5 +102,16 @@ describe('blankPage', () => {
     expect(PageSchema.safeParse(page).success).toBe(true);
     expect(loadPage(json(page), book).ok).toBe(true);
     expect(page).toMatchObject({ id: ref.id, name: ref.name, role: ref.role });
+  });
+});
+
+describe('the big book', () => {
+  it('120 interior pages, each valid, each its own colour in turn, ids unique', () => {
+    const { book, pages } = bigBook();
+    expect(book.pages).toHaveLength(122);
+    expect(bookIssues(book)).toEqual([]);
+    expect(new Set(book.pages.map(p => p.id)).size).toBe(122);
+    for (const p of pages) expect(loadPage(json(p), book).ok).toBe(true);
+    expect(pages[1].draw.canvas.background).not.toBe(pages[2].draw.canvas.background);
   });
 });

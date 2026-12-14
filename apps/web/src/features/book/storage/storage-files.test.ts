@@ -35,6 +35,21 @@ describe.each(KINDS)('the books in %s', kind => {
     expect(await made.store.versions(id)).toHaveLength(2);
   });
 
+  it('removes the file of a page the skeleton no longer names, never one it names', async () => {
+    const { made } = await make(kind);
+    const b = newBook();
+    const id = b.book.id;
+    await made.store.create(b);
+    await made.store.open(id);
+    const [, gone, kept] = b.book.pages;
+    await made.store.removePage(id, kept.id);
+    expect((await made.store.readPage(id, kept.id)).ok).toBe(true);
+    await made.store.writeBook(id, { ...b.book, pages: b.book.pages.filter(p => p.id !== gone.id) });
+    await made.store.removePage(id, gone.id);
+    expect(await made.tree.read(`projects/${id}/${pagePath(gone.id)}`)).toBeNull();
+    expect((await made.store.readPage(id, kept.id)).ok).toBe(true);
+  });
+
   it('keeps the cover’s thumbnail with a version, as it was then', async () => {
     const { made } = await make(kind);
     const b = newBook();

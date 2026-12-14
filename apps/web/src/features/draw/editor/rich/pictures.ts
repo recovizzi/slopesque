@@ -3,9 +3,9 @@
 // missing or was made from something else (its key, `RichPlugin.key`, no longer the layer's) gets a new one — after
 // its writing, a conversion, a resize, its box fitted —, laid without a step of its own (`settle`): it belongs to the
 // step that changed the layer. One request per layer and key at a time; a picture that comes back for a layer since
-// changed again is dropped (the next one is on its way). Not while the layer is written: its box holds it.
+// changed again is dropped (the next one is on its way). The fitting's scale the host measured comes with it. Not while the layer is written: its box holds it.
 import { useEffect } from 'react';
-import { setRichPicture, type Id, type RichLayer } from '@slopesque/draw';
+import { editRich, setRichPicture, type Id, type RichLayer } from '@slopesque/draw';
 import type { RichPicture } from '../host';
 import { useEditor, useEditorStore } from '../store/context';
 import { rootDoc } from '../store/levels';
@@ -30,8 +30,10 @@ function lay(store: EditorStore, id: Id, key: string, picture: RichPicture) {
   const doc = rootDoc(s);
   const l = doc.layers.find(x => x.id === id);
   if (!rich || l?.kind !== 'rich' || rich.key(l) !== key) return;
+  const { scale } = picture;
+  const fitted = scale !== undefined && l.fit.on ? editRich(doc, id, { fit: { on: true, scale } }) : doc;
   s.settle(
-    setRichPicture(doc, id, { id: picture.id, asset: picture.asset }, key),
+    setRichPicture(fitted, id, { id: picture.id, asset: picture.asset }, key),
     new Map([[picture.id, picture.blob]]),
   );
 }

@@ -130,4 +130,7 @@ export interface DrawEditorHandle {
   /** An operation of the model on the open level (its document as the current frame shows it), as one step: a
    *  refusal says its notice; true when applied. */
   apply(op: (doc: DrawDocument) => DrawDocument | OpResult): boolean;
+  /** The rich layer `id` of the open level written in (its « Texte » level opened, the layer chosen): a page's main
+   *  text just made (« Page texte »). False when it cannot (not a rich layer, no rich text here, already writing). */
+  write(id: Id): boolean;
 }

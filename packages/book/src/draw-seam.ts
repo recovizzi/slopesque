@@ -12,9 +12,11 @@ import {
   parseDocument,
   referencedBlobs,
   restoreHistory,
+  RichDocSchema,
   type DrawDocument,
   type FormatKey,
   type Layer,
+  type RichDoc,
   type RichLayer,
 } from '@slopesque/draw';
 import { bookDoc, type BookDoc } from '@slopesque/shared';
@@ -75,6 +77,9 @@ export function richTextOf(layer: RichLayer): BookDoc | null {
 }
 
 /** The rich layers of a drawing. */
+/** A book's text as the drawing keeps it: the same JSON, read as its loose tree. */
+export const asRichDoc = (doc: BookDoc): RichDoc => RichDocSchema.parse(doc);
+
 export const richLayers = (doc: DrawDocument): RichLayer[] =>
   doc.layers.filter((l): l is RichLayer => l.kind === 'rich');
 
@@ -89,6 +94,7 @@ export {
   layerBounds,
   layerMatrix,
   makeImage,
+  makeRich,
   makeText,
   multiplyMatrix,
   reframe,

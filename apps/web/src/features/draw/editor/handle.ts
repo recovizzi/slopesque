@@ -15,6 +15,7 @@ import { blobsOf } from './store/kept';
 import type { EditorStore } from './store/state';
 import type { DrawEditorHandle, DrawInfo } from './types';
 import { frameDoc, rootDoc, rootFrame } from './store/levels';
+import { openRich } from './rich/session';
 
 function drawInfo(doc: DrawDocument, frame: string | null = null): DrawInfo {
   const blockers = svgBlockers(doc);
@@ -73,5 +74,6 @@ export function editorHandle(store: EditorStore, renderer: DrawRenderer): DrawEd
       const s = store.getState();
       return s.apply(op(frameDoc(s)));
     },
+    write: id => openRich(store, id),
   };
 }

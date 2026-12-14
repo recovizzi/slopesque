@@ -44,11 +44,13 @@ export interface RichBoxProps {
   close(): void;
 }
 
-/** The picture of a rich layer, made by its host. */
+/** The picture of a rich layer, made by its host; with the fitting's scale it was made at, when the host measured
+ *  it (a box resized at rest: the layer's `fit.scale` laid with the picture). */
 export interface RichPicture {
   id: BlobId;
   blob: Blob;
   asset: Asset;
+  scale?: number;
 }
 
 /** The rich text's plug-in: the box written in (the book: the rich text's `DocBox`), the name of its level, the picture

@@ -49,6 +49,9 @@ export interface BookStore {
   readPage(id: string, pageId: string): Promise<ReadPage>;
   /** One page's file, and nothing else. */
   writePage(id: string, page: Page): Promise<void>;
+  /** The file of a page the skeleton no longer names (removed from the book, the skeleton written first); a page it
+   *  still names is kept. */
+  removePage(id: string, pageId: string): Promise<void>;
   /** The skeleton, written after its pages; its summary updated. */
   writeBook(id: string, book: Book): Promise<ProjectMeta>;
   /** A picture, a sound, a font: kept once, by its SHA-256; its id. */

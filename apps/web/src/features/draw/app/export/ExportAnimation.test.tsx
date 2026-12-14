@@ -56,6 +56,7 @@ const handle: { current: DrawEditorHandle } = {
     svg: () => Promise.resolve(null),
     selection: () => [],
     apply: () => false,
+    write: () => false,
   },
 };
 const card = (title: string) => screen.getByRole('region', { name: title });
