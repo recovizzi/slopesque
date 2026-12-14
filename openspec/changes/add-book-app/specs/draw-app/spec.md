@@ -1,0 +1,149 @@
+## MODIFIED Requirements
+
+### Requirement: Éditeur réutilisable
+L'éditeur SHALL être un composant configuré par un **profil** (ses outils, ses limites — calques par niveau et en tout,
+côté, historique —, ses formats, l'animation et l'**évolution**, la **composition** et sa profondeur, le mixage et les
+booléens, les effets, les imports, la grille, l'aide, le **pas des flèches** et le **calque texte riche**), qui ne montre
+que ce que son profil permet ; ses sorties sont celles de son hôte, qui lui donne aussi le **ton de son interface**
+(sombre ou givrée) et, s'il le permet, le moyen de le changer, et l'état **replié** du panneau des calques (gardé s'il
+le veut). Dessin l'utilise avec le profil complet, le ton et le panneau replié gardés sur l'appareil ; dans ce profil,
+le calque texte riche est coupé. Ma Petite Histoire le monte comme **second hôte**, avec le profil « page de livre »
+(format fixe donné par l'hôte, sans animation ni composition, sans « Toile et format », flèches au millimètre, calque
+texte riche permis) et les props facultatives que seul un hôte qui les donne reçoit (repères, menu de calque, niveau
+texte, historique de remplacement, fermeture facultative). Une activité pourra le monter avec un profil réduit, un ton
+imposé et son propre bouton d'envoi, sans copier son code. Un document qui contient des évolutions ou des compositions
+se montre et se joue avec tout profil ; seuls les gestes sont éteints. Un hôte qui ne donne aucune des nouvelles props
+MUST obtenir exactement le comportement d'avant.
+Spec : T-158, F-080, F-084, F-071d.
+
+#### Scenario: Un profil réduit
+- **WHEN** l'éditeur est monté avec un profil de trois outils (Pinceau, Gomme, Formes), sans animation ni mixage
+- **THEN** la colonne montre ces trois outils, le « ⋯ » d'un calque n'offre ni « Mixer » ni « Combiner », et aucune
+  frise n'apparaît
+
+#### Scenario: Sans évolution ni composition
+- **WHEN** l'éditeur est monté avec un profil animé sans évolution ni composition, et un ton imposé
+- **THEN** le menu d'un calque n'offre ni « Faire évoluer » ni « Animer ce calque », et il n'y a pas de bouton de thème
+
+#### Scenario: Dessin inchangé
+- **WHEN** Léa ouvre un projet dans l'application Dessin après ce changement
+- **THEN** elle a les mêmes outils, le même ✕, les mêmes flèches au pixel et aucun mode texte riche ; la suite e2e
+  `draw` passe sans changement
+
+### Requirement: Texte et polices
+L'outil **Texte** (T) SHALL poser, d'un clic, un texte écrit sur place, à la **couleur secondaire** ; double-clic sur
+un texte le rouvre. Ses options : la police, la taille, gras, italique, l'alignement. **Seize polices** embarquées
+(libres : OFL, Apache 2.0 pour Permanent Marker), **les manuscrites en tête** : Caveat, Patrick Hand, Pacifico,
+Permanent Marker, puis Inter, Lora, Playfair Display, Bebas Neue, Fredoka, JetBrains Mono, et les six polices lisibles
+pour les enfants : Andika, Atkinson Hyperlegible, Lexend, Nunito, Baloo 2, Playpen Sans ; la liste MUST montrer chaque
+nom dans sa police. Les polices MUST être chargées à la demande, avant de peindre, jamais toutes au démarrage ; chacune
+vit avec sa licence.
+Spec : T-160, T-161, R-25.
+
+#### Scenario: Écrire à la main
+- **WHEN** Léa choisit Caveat et écrit « Bonne nuit »
+- **THEN** le texte s'écrit en Caveat, à la couleur secondaire, et reste un texte modifiable
+
+#### Scenario: Une police pour enfants
+- **WHEN** Léa choisit Andika pour un texte dans Dessin
+- **THEN** le texte s'écrit en Andika ; la police n'est chargée qu'à ce moment
+
+## ADDED Requirements
+
+### Requirement: Document v3 : calque de fond et format fixe
+Le document du Dessin SHALL passer en **v3** : chaque calque a un champ `pin` (`'bottom'` ou `null`) — un calque épinglé
+en bas reste en position 0, rien ne passe dessous, au plus un par niveau — et la liste des formats gagne **`fixed`**, une
+taille donnée par l'hôte à la création et jamais changée par l'éditeur. Un document v1 ou v2 MUST être monté en v3 à la
+lecture par une fonction pure (`pin: null` partout), sans rien changer à ce qu'il montre ; les historiques gardés se
+relisent de même.
+Spec : T-158, F-081, F-091, R-21.
+
+#### Scenario: Un ancien projet
+- **WHEN** Léa ouvre dans Dessin un projet enregistré avant ce changement
+- **THEN** il s'ouvre et se joue à l'identique ; enregistré, il est en v3 avec `pin: null` partout
+
+#### Scenario: Rien sous le calque de fond
+- **WHEN** un calque est épinglé en bas et une opération essaie d'en placer un autre dessous
+- **THEN** l'opération le place juste au-dessus
+
+### Requirement: Calque texte riche dans le document
+Le document SHALL connaître un genre de calque **`rich`** : une boîte (largeur, hauteur) qui porte un document de texte
+du dialecte « livre », son alignement vertical, son ajustement (actif, échelle) et l'image qui le montre au repos
+(calculée par l'hôte, avec la clé de son contenu). Ses opérations pures MUST être : écrire, convertir un texte simple en
+texte riche et inversement (avec perte, dite), redimensionner la boîte (le texte se replie, la taille demandée reste) et
+poser l'image. Le moteur MUST dessiner un calque `rich` par son image, sans rien savoir du texte riche ; l'éditeur du
+Dessin MUST NOT importer l'éditeur du Texte riche (seul l'hôte relie les deux). Un profil sans calque texte riche (celui
+du Dessin) n'offre ni conversion ni écriture riche, mais montre un calque `rich` reçu par son image.
+Spec : T-158, F-071c, D-13, F-071d.
+
+#### Scenario: Convertir un texte simple
+- **WHEN** l'hôte convertit en riche un texte de deux lignes en Lora rouge 48 px
+- **THEN** le calque `rich` a deux paragraphes en Lora rouge à la même taille, à la même place
+
+#### Scenario: Un calque riche dans Dessin
+- **WHEN** Dessin reçoit, par un collage, un calque `rich`
+- **THEN** il le montre par son image et le déplace comme un autre calque, sans l'ouvrir en écriture
+
+### Requirement: Remettre en proportion et couvrir
+Le modèle SHALL offrir deux opérations pures : **remettre un document en proportion** dans un nouveau format (centres
+des calques en proportion, tailles gardées) et **couvrir une boîte** avec un calque (le plus petit agrandissement qui
+couvre la boîte, centré). Le changement de format du Dessin (contenu ancré au centre) MUST rester inchangé.
+Spec : T-158, F-044, F-091.
+
+#### Scenario: Couvrir la page
+- **WHEN** l'hôte demande qu'une image 4:3 couvre une page carrée plus son fond perdu
+- **THEN** l'image est agrandie juste assez pour couvrir la boîte, centrée, ses proportions gardées
+
+### Requirement: Ce que l'hôte ajoute à l'éditeur
+L'éditeur SHALL accepter des props **facultatives**, sans effet quand l'hôte ne les donne pas : des **repères** (traits
+et zones peints sur le canevas interactif seulement, aux couleurs des jetons du thème, aimantés, jamais rendus), une
+section de l'hôte dans le **menu d'un calque**, un écouteur de la **sélection**, une **fermeture** facultative (sans
+elle, pas de ✕), un **titre** qui peut porter un menu, et une **poignée** qui lit la sélection et applique une opération
+du modèle comme un geste (un pas d'annulation). Le profil MUST pouvoir régler le **pas des flèches** (Dessin : 1 et 10 px ;
+page de livre : 1 et 10 mm).
+Spec : T-158, F-057, F-085, F-086, F-054, F-059g.
+
+#### Scenario: Un repère aimanté
+- **WHEN** l'hôte donne la ligne de la zone de sécurité et Léa approche un calque de cette ligne
+- **THEN** le calque s'y aimante ; le rendu de la page ne montre pas la ligne
+
+#### Scenario: Appliquer depuis l'hôte
+- **WHEN** l'hôte applique par la poignée une rotation de 15° au calque choisi
+- **THEN** le calque tourne et Annuler revient à l'état d'avant
+
+### Requirement: Niveau texte confié à l'hôte
+Un hôte SHALL pouvoir brancher sur l'éditeur un **greffon texte riche** : à l'entrée dans un calque `rich` (« Écrire »,
+double clic, Entrée), l'éditeur descend d'un niveau comme dans une composition (fil, « Terminé ») et laisse l'hôte
+remplir **tout l'habillage** : il ne garde que la vue (zoom, déplacement), le fil, « Terminé » et ses boutons Annuler /
+Rétablir. Tant que l'hôte donne un **historique de remplacement** (annuler, rétablir, ce qui est possible), ces boutons
+et `Ctrl+Z` / `Ctrl+Maj+Z` MUST agir sur lui ; à la sortie du niveau, toute la séance MUST compter pour un seul pas de
+l'historique du Dessin, image du calque comprise. Échap ou un clic hors de la boîte remontent au niveau au-dessus.
+Spec : T-158, T-158c, F-071b, F-071e.
+
+#### Scenario: Annuler pendant l'écriture
+- **WHEN** l'hôte a branché son greffon et son historique, et Léa clique Annuler en écrivant
+- **THEN** l'historique de l'hôte recule d'un pas ; celui du Dessin ne bouge pas
+
+#### Scenario: Sortir du niveau
+- **WHEN** Léa clique « Terminé »
+- **THEN** l'habillage du Dessin revient et un seul pas du Dessin couvre toute la séance
+
+### Requirement: Rendu d'une boîte hors de l'éditeur
+Le rendu hors écran d'un document SHALL pouvoir viser une **boîte** (format fini, format fini plus fond perdu d'un côté
+choisi, toute la planche) à une taille donnée ou à 1:1, sans monter d'éditeur ; le moteur de rendu MUST être exporté par
+l'entrée de l'éditeur, gardé entre plusieurs rendus et libéré après. Les repères, sélections et poignées MUST NOT y
+paraître.
+Spec : T-158, T-152, T-153, T-156, F-087.
+
+#### Scenario: Le fond perdu d'une page de gauche
+- **WHEN** l'hôte rend une page de gauche pour l'impression
+- **THEN** l'image couvre le format fini et le fond perdu en haut, en bas et à l'extérieur, à 1:1, sans repère
+
+### Requirement: Coller dans un profil sans animation
+Dans un profil sans animation, coller un calque animé, une évolution ou une composition SHALL donner un calque **fixe**,
+à la pose de la première image ; un GIF ou un WebP animé importé entre comme sa première image.
+Spec : F-083.
+
+#### Scenario: Une composition collée
+- **WHEN** Léa colle dans une page de livre une composition copiée dans Dessin
+- **THEN** la page reçoit un calque fixe qui montre la première image de la composition

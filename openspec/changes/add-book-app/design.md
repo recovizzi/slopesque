@@ -1,0 +1,277 @@
+## Context
+
+Le mode applications de Slopesque (`features/apps/` : catalogue, registre chargé à la demande, `openApp`, `appSlot`)
+accueille déjà Dessin, Texte riche, Propositions… Dessin a un éditeur réutilisable par profil (`features/draw/editor/`,
+`EditorProfile`, `DrawEditorHandle`, niveaux et compositions) et un modèle pur (`packages/draw`) ; le Texte riche a un
+éditeur par profil (`features/richtext/editor/`, `DocEditorProfile`, `DocEditorHandle`). Le panneau fait 780 × 620 px
+par défaut, 360 × 420 au plus petit ; la CSP de l'extension est `script-src 'self'` ; le son passe par une sortie unique
+(`lib/sound-output.ts`) et un lecteur dans l'en-tête (`features/sound/`). Le serveur sait recevoir des images par ticket
+(`src/media/`), servir une page stricte (`/embed/youtube/:id`), purger chaque heure (`upkeep/retention`).
+
+La spec `.ai-docs/apps-011/SPEC.md` v0.7 (hors du dépôt) détaille tout ; ce document en garde les décisions
+d'architecture, avec leur raison et l'alternative rejetée (§ cités : ceux de la spec). Les études qui les justifient :
+`.ai-docs/apps-011/research/{editors,platform,extension,publish}.md` (essais dans Chrome 151 et Firefox 132).
+
+## Goals / Non-Goals
+
+- **Buts** : une application complète (créer, voir en 3D, télécharger, publier) qui **réutilise** les éditeurs et la
+  bibliothèque sans les copier ni changer leur comportement pour leurs hôtes ; un modèle pur et un moteur portables (une
+  version indépendante plus tard) ; un atelier utilisable de 360 px au plein écran ; un serveur qui fait foi et
+  n'exécute jamais rien d'un joueur ; des garde-fous automatiques pour chaque frontière.
+- **Hors buts** : application autonome, onglet, Tauri, animation dans les livres, signalement, collaboration, stockage
+  par appareil, atelier en anglais.
+
+## Decisions
+
+### 1. Une application, deux paquets, un dossier, un module (D-08, D-12, §6)
+
+`packages/book` (`@slopesque/book`) : le modèle pur — schémas zod du livre, de la page, des sons, du manifeste et des
+réglages, invariants (§5.4), conversions mm ↔ px (`PX_PER_MM = 300 / 25,4`), repères, contrôle d'impression, frise et
+file des sons, règles du nom d'adresse, gabarit `bookPage`, EPUB, écrivain PDF, arbre du `.mph`. Sans DOM ni React ni
+three ; dépend de `draw`, `shared`, zod. `packages/book-reader` (`@slopesque/book-reader`) : le moteur three.js **et** le
+lecteur autonome (entrée IIFE), sans React ni zod ni `draw`, des types de `book` seulement ; sorties ESM (l'atelier) et
+IIFE (fichiers et serveur). `apps/web/src/features/book/` : `BookApp.tsx` (entrée de premier niveau), `home/`,
+`studio/`, `page/` (hôte des éditeurs), `raster/`, `preview/`, `sound/`, `storage/`, `export/`, `publish/`, `lab/`.
+`apps/server/src/books/`. Sens : `engines` ← `shared` ← `draw` ← `book` ← `apps/*` ; `book-reader` → `three`.
+
+Raison : le moteur et le modèle restent utilisables hors de Slopesque ; le serveur valide les manifestes et sert le
+lecteur avec les mêmes paquets. Rejeté : un projet séparé du monorepo (décision du 2026-12-14) ; un troisième paquet
+`book-runtime` (le lecteur n'est que le moteur avec une entrée : une seule frontière à three suffit) ; le modèle dans
+`features/book/` (inaccessible au serveur).
+
+### 2. Toute page est un document du Dessin (D-09, §3.7, §3.8)
+
+Une page de MPH = `{ id, name, role, draw: DrawDocument, mainText, important, history, … }` : le document du Dessin est
+inchangé, ce qui est propre au livre vit à côté. L'éditeur est **le vrai** `DrawEditor`, monté avec `BOOK_PAGE_PROFILE`
+(format `fixed`, 300 dpi, fond perdu de 3 mm sur les quatre bords, tous les outils sauf « Toile et format », pas
+d'animation ni de composition, 10 calques par niveau, flèches au mm) ; un éditeur monté à la fois (`key = pageId`) ; les
+autres pages rendues sans montage (`DrawRenderer`). « Page texte » est un modèle (un calque `rich` « zone principale »).
+
+Rejeté : deux sortes de pages (deux éditeurs à faire tenir dans 360 px, Q5-08 A) ; copier les éditeurs dans des paquets
+de MPH (la règle de reprise de la v0.5, caduque).
+
+### 3. Le Dessin étendu par profil et props facultatives (T-158, T-158c, §11.4)
+
+`packages/draw` passe en **document v3** : `pin: 'bottom' | null` sur chaque calque (le calque de fond), format
+`fixed`, genre `rich` (`w`, `h`, `doc: BookDoc`, `valign`, `fit`, `picture`, `pictureKey`), opérations pures
+`ops/rich.ts`, `reframe`, `coverBox` ; montée v1/v2 → v3 dans `upgrade.ts` (`pin: null`), historiques gardés compris.
+Le profil gagne `nudge` et `rich` (`null` dans `FULL_PROFILE` : Dessin n'a pas le mode texte riche, Q5-14 B). L'éditeur
+gagne des props **facultatives** : `marks` (repères peints et aimantés, couleurs des jetons), `layerMenu`,
+`onSelection`, `onClose` facultatif, un titre à menu, le greffon `rich` (`{ Box, picture(layer, blobs) }`) qui, dans le
+niveau texte, remplace **tout l'habillage** (ne restent que la vue, le fil, « Terminé », Annuler / Rétablir) et la prop
+`history` (`undo`, `redo`, `can`) qui remplace l'historique du Dessin dans ces boutons et `Ctrl+Z` tant que l'hôte la
+donne ; la poignée gagne `selection()` et `apply(op)` ; `still({ box, maxSide })` rend une boîte ; `createFabric()` est
+exporté par l'entrée ; un `kit` est gardé entre montages. FONT_KEYS passe à seize polices (R-25), chargées à la demande.
+
+Raison : la méthode des compositions existe déjà (niveaux, fil, « Terminé ») ; une prop absente = l'ancien comportement,
+donc Dessin et Propositions ne changent pas et leurs suites e2e en sont la preuve. Rejeté : un éditeur de page propre à
+MPH ; un mode texte riche dans Dessin dès maintenant (Q5-14 B).
+
+### 4. Le Texte riche dans une boîte, dialecte « livre » (T-158b, T-161b)
+
+`packages/shared/src/rich-doc-book.ts` : `BookDoc` = `RichDoc` + marque `textStyle { color, font, size }`, `highlight`,
+`lineHeight` et `justify` sur les blocs, `media.ref` = empreinte d'un blob du livre ; moins mentions, emoji du salon,
+GIF, stickers, tableaux, cases, code, liens. Le serveur et le chat ne le voient jamais. `DocEditorProfile` gagne
+`dialect: 'chat' | 'book'` et `parts` (dont `history: false`, qui retire Annuler / Rétablir de `Tools.tsx` et de « Plus
+d'outils ») ; `DocBox` monte le même `useDocEditor` sans titre ni pied ni action, outils rendus dans un conteneur de
+l'hôte, salon donné par l'hôte (images locales), poignée `undo` / `redo` / `can`. L'entrée légère exporte `BookDocView`
+et `fitScale`. Le chat gagne la marque `font` (seize clés fournies, validées par le serveur) et un menu « Police » dans
+l'application Texte riche (Q5-13) ; `PROPOSAL_PROFILE` inchangé.
+
+Rejeté : une barre du texte riche « à la place des outils du Dessin » avec ses propres Annuler / Rétablir (maquette v1) :
+remplacé par l'interface du Texte riche rangée comme dans son application, sans outil en double (Q5-12) ; une copie de
+Tiptap dans MPH.
+
+### 5. L'hôte relie les deux éditeurs ; le calque `rich` en image (D-13, T-151, T-157, T-159)
+
+Les éditeurs ne s'importent pas l'un l'autre (`draw-boundaries`, `richtext-boundaries`) : `features/book/page/` monte
+`DrawEditor` avec le greffon `rich` dont la `Box` est un `DocBox`. Au repos, un calque `rich` est une **image PNG**
+calculée par l'hôte à la taille de la boîte, 300 dpi, depuis `BookDocView` dans un portail React caché : polices et
+images inlinées en `data:`, `document.fonts.ready` attendu, SVG `foreignObject` passé en URL `data:` (jamais `blob:`,
+qui teinte le canevas dans Chrome). L'ajustement est une recherche dichotomique sur `--book-scale` (`fitScale`), gardée
+dans `fit.scale`. L'image et l'écriture forment un pas d'annulation. La capture DOM (snapDOM ou modern-screenshot, MIT)
+est choisie au banc de M0 et ne vit que dans `raster/`.
+
+Raison : le moteur, les miniatures, la 3D et les exports n'ont rien à savoir du texte riche ; ce qu'on voit en écrivant
+est ce qu'on obtient. Rejeté : mettre le texte riche en page dans Fabric (`Textbox` par bloc), moins fidèle — gardé comme
+**repli** si le banc montre une capture trop lente ou infidèle (R-17).
+
+### 6. Stockage : OPFS + index, illimité, sauvegardes `.mph` (D-10, §7b)
+
+Dans le panneau, le sélecteur de dossier et la demande de droit sont refusés, l'accès se perd au redémarrage, Firefox
+n'a pas l'API (essayé) : pas de dossier vivant. À la place : OPFS sous `book/<portée>/projects/<id>/` (une page par
+fichier, `book.json` écrit en dernier, `createWritable()` atomique par fichier, blobs par SHA-256), un index IndexedDB
+`slp-book:<portée>` (l'accueil liste sans ouvrir OPFS, reconstructible), `unlimitedStorage` (quota levé, pas
+d'éviction, sans avertissement), `persist()` sous Firefox depuis le service d'arrière-plan, un verrou par livre
+(`navigator.locks`). Interface `BookStore` (modèle : `ProjectStore` du Dessin), trois implémentations (`OpfsBooks`,
+`IdbBooks`, `MemoryBooks`) testées par le même jeu. Le `.mph` (zip `fflate`, sans les versions) sert au partage et aux
+sauvegardes ; les automatiques passent par `chrome.downloads` (permission facultative, `conflictAction: 'overwrite'`).
+Paramètres : `localStorage` `slp-book-settings:<portée>`, jamais `appSlot` (effacé à la fermeture).
+
+Rejeté : les règles du Dessin (IndexedDB seule, 10 projets, 30 jours : Q5-15 A) ; « Copier dans un dossier »
+(Chrome seul, depuis un onglet qui n'existe plus : Q5-16 A, Q5-02 B) ; le stockage sur le serveur (les projets restent
+à l'auteur).
+
+### 7. Rendu des pages (§8)
+
+Une page n'existe qu'une fois, son document. `DrawRenderer.still({ box, maxSide })` fait trois cibles : écran (format
+fini, 2048 px + 512 px), impression (format fini + fond perdu du bon côté, 1:1), couverture (surface entière) ; les
+miniatures (256 px) en quittant une page. Empreinte d'une page = SHA-256 du JSON canonique + blobs + version du rendu +
+taille ; cache en mémoire et `render-cache/` d'OPFS ; une seule file de rendu (priorité à la page visible, annulation).
+Tranche et gardes = petits documents du Dessin faits par `packages/book`. Plus tard, si besoin : `OffscreenCanvas` dans
+un worker (possible dans les deux navigateurs).
+
+### 8. Le moteur 3D dans le panneau (D-01, D-02, D-04, D-15, §4)
+
+three.js (WebGL 2, MIT), cœur TypeScript sans React, un petit hôte React dans `preview/` qui donne son canvas (aucun
+élément construit à la main). Courbure maison : pli sur un cylindre avec les contraintes de la reliure, une référence
+`curl.ts` et une copie GLSL injectée dans `MeshStandardMaterial`, testées équivalentes (1e-3 cm). Post-process par les
+modules de three.js (bloom, SMAA, sortie ; vignette et grain dans une passe à nous). Chargement en trois niveaux : MPH
+sans three ; le moteur à la première animation ou au premier aperçu, gardé (rendu en pause) ; le reste (capture,
+zip, encodeur, PDF, lecteur IIFE en texte) à la demande. Budgets : morceau du moteur ≤ 250 Ko gzip (vérifié par le
+lint, fixé à M4), textures ≤ 128 Mo dans le panneau (GPU partagé avec la page), contexte libéré en quittant. Mode test
+déterministe (`?test=1`, horloge virtuelle, graine fixe, `window.__MPH_TEST__`). Préréglage par défaut versionné
+(`presets/default.json`), figé après la porte **G1**.
+
+Rejeté : WebGPU (le livre téléchargé doit s'ouvrir partout) ; `postprocessing` (Zlib, 113 Ko) ; une bibliothèque de
+tournage de pages (seulement si libre, légère, simple et vraiment utile : rediscuté à G1) ; React Three Fiber (le lecteur
+exporté n'embarque pas React).
+
+### 9. Le lecteur construit une fois, puis assemblé (D-07, §9.1–9.3)
+
+`book-reader` construit une IIFE classique (`reader.iife.js`, `reader.css`, `reader.json { hash, manifestVersions }`).
+Le web l'embarque en texte (`?raw`, morceau chargé à l'export) ; l'image du serveur le construit aussi et le sert sous
+`/_/reader-<hash>.js`. Le fichier unique : `bookPage` en mode `inline` (manifeste en `<script type="application/json">`,
+textures et sons en `data:`, décodés par base64 → `Blob` → `createImageBitmap`), assemblé en `Blob` par morceaux et
+enregistré par `lib/save-file.ts`. Raisons : un module est bloqué en `file://`, WebGL refuse les images `file://`,
+`showSaveFilePicker` est refusé dans le panneau ; l'export prend quelques secondes, sans outil de construction chez le
+joueur. Le manifeste porte `manifestVersion` ; le lecteur lit une plage `[min, max]`. Le job `e2e` de la CI installe
+aussi Firefox et y rejoue l'ouverture hors ligne, la couverture, une page qui tourne et les sons décodés (TESTS.md X-H2,
+X-H3, X-H5) : c'est le fichier que la famille ouvrira, souvent dans Firefox, où WebGL et le décodage des `data:`
+diffèrent. Rejeté : Firefox à la main seulement (un écart se verrait tard) ; WebKit sous Linux (n'est pas Safari ; le
+téléphone de Rémi le couvre mieux).
+
+### 10. EPUB et PDF maison (D-14, §9.8, §9.9)
+
+EPUB 3.3 à mise en page fixe : XHTML et OPF par des fonctions pures de `packages/book` (échappement testé), pages en
+JPEG avec le texte masqué pour l'accessibilité, sons MP3 avec un bouton lecture, zip `fflate` (`mimetype` d'abord, non
+compressé) ; EPUBCheck (Java, `.jar` figé) dans la CI seulement. PDF : un écrivain à nous, pur, dans
+`packages/book/src/pdf/` (`@slopesque/book/pdf`, importé à la demande par `features/book/export/`, qui lui passe les
+pages en JPEG une à une) (≈ 200 lignes : une image JPEG
+par page, `MediaBox ⊇ BleedBox ⊇ TrimBox`, profil ICC sRGB), qui **écrit en flux** vers des `Blob` (une page à 300 dpi
+encodée puis libérée) ; `pdf-lib` reste une dépendance de test (relecture des boîtes). Rejeté : `pdf-lib` à l'exécution
+(plus publié depuis 2021, tout en mémoire) ; PDF/X-4 et texte vectoriel (pistes futures).
+
+### 11. Sons : MP3 dans le panneau, une sortie (§3.13, §9.10)
+
+Import : `decodeAudioData`, rééchantillonnage 44,1 kHz, MP3 par **LAME en WebAssembly** dans un worker **fichier** (un
+worker `blob:` est refusé par Firefox), chargé à l'import d'un son ; CSP `script-src 'self' 'wasm-unsafe-eval'` (sans
+avertissement, essayé) ; le `.wasm` séparé avec sa licence LGPL (la seule exception admise, Q5-18). Lecture : le moteur
+audio de `book-reader` **reçoit** son `AudioContext` et son nœud de sortie (dans le panneau : `soundOutput()` et
+`audioContext()` de `lib/sound-output.ts`), joue les ambiances en boucle (`AudioBufferSourceNode`), les fondus et
+l'atténuation par rampes, la file des bruitages ; les règles (frise, file) sont des fonctions pures de `packages/book`.
+L'aperçu inscrit **une** source dans le lecteur de l'en-tête ; `onAway()` coupe en fondu et l'aperçu attend le bouton
+lecture ; un livre publié ou téléchargé reprend son ambiance en fondu au retour dans son onglet. Commande du son du lecteur :
+jauge au survol, coupure au clic, refaite en DOM simple dans `book-reader` (pas de React). Rejeté : Opus par WebCodecs
+(lecture incertaine sur Apple Books et les vieux Safari) ; un contexte audio à part dans le panneau (le volume général ne
+s'appliquerait pas).
+
+### 12. Publication : le serveur assemble, sert par `Host`, garde 30 jours (D-11, D-16, §7c)
+
+Le panneau envoie un manifeste JSON (zod) et des fichiers WebP et MP3 (validés par leurs octets) ; le serveur écrit la
+page avec `bookPage` (mode `files`) et **son** lecteur : aucun HTML ni script d'un joueur. Flux : `book:check-name`
+(pendant la saisie) → `book:get-ticket` (WebSocket : droits, quotas, place, nom) → `PUT /api/books/upload/manifest`
+(HTTP, `X-Ticket`, rend les empreintes manquantes) → `PUT …/files/:sha256` (un fichier par requête : Caddy coupe à
+40 Mo, le WebSocket à 64 Ko) → `POST …/commit` (une transaction : nom pris, manifeste, `og.jpg`, bascule ; les anciens
+fichiers supprimés après). **Deux clés** : un `id` interne (UUID, préfixe des fichiers dans RustFS, jamais montré) et le
+**nom** choisi (index unique, une ligne n'existe que tant que le livre est en ligne ; prendre un nom supprime d'abord
+une ligne expirée qui le porte). Service : le même Nest, le même port ; un middleware aiguille par l'en-tête `Host`
+(hôte des livres : seulement les routes des livres ; hôte de l'API : jamais elles) ; CSP stricte sans `unsafe-inline`,
+`noindex`, `nosniff`, aucun cookie. Rétention : une étape `books` dans `Retention.pass()` (heure, démarrage,
+`purge:run`). Configuration : `BOOKS_PUBLIC_URL` (vide = publication désactivée), `S3_BUCKET_BOOKS`, `BOOKS_TTL_DAYS`,
+`BOOKS_MAX_MB`, `BOOKS_PER_ACCOUNT` ; `hello.books` requis et nullable. Déploiement : un 2ᵉ bloc Caddy, `pnpm
+deploy:prod --books`, toujours un seul port public.
+
+Raison : un seul conteneur, aucun DNS ni Caddy en développement (`http://127.0.0.1:<port>` contre
+`http://localhost:<port>`), le domaine jamais dans le dépôt. Rejeté : le nom comme clé des fichiers (renommer = recopier)
+; un identifiant au hasard (Q5-23 C) ; un HTML construit par le panneau (le serveur ne servirait plus son propre code) ;
+`sandbox` dans la CSP (casse `localStorage` et `fetch` sans gain) ; un serveur ou un conteneur à part pour les livres.
+
+### 13. L'atelier dans le panneau (§3.5)
+
+Un `ResizeObserver` choisit le gabarit (large ≥ 900, normal 600–900, étroit < 600, bas < 460 px de haut) ; la barre du
+livre est aux couleurs du panneau, l'éditeur garde son verre ; propriétés en colonne ou en tiroir ; plein écran par
+`requestFullscreen()` (le cadre porte `allow="fullscreen"`) ; le chat se replie par `foldChatBelow`. Tout est fait de
+pièces de `design/` ; les pièces qui manquent (sélecteur de nombre, menu contextuel, cadre plein panneau, champ de
+recherche) sont construites **dans `design/`** en M1 (Q5-27 B). Thème de Slopesque ; la page sur son vrai fond. Pas
+d'onglet (Q5-02 B).
+
+### 14. Frontières et garde-fous (§6.2)
+
+`apps/web/scripts/book-boundaries.mjs` (+ test), lancé par `check-source.mjs` : three seulement dans `book-reader` ; le
+moteur importé seulement par `preview/` (dynamique), `export/` (`?raw`) et `lab/` ; la capture DOM seulement dans
+`raster/` ; `page/` n'importe ni `preview/`, ni `export/`, ni `publish/`, ni `storage/` ; `storage/`, `export/`,
+`publish/` par leur `index.ts` ; `fflate` seulement dans `storage/` et `export/` ; l'encodeur seulement dans `sound/`.
+`richtext-boundaries` : `HOSTS += features/book` ; `feature-imports` : `GOVERNED += features/book`. Aucune exception
+attendue dans `source-allowlist.mjs` (canvas de l'aperçu et scène de capture rendus par React) ; si une devient
+nécessaire, nommée avec sa raison. Les gabarits HTML/XHTML de `packages/book` sont des formats de fichier hors de la
+règle « pas de HTML texte ».
+
+### 15. Bancs du jalon M0 (R-16, R-17, R-20)
+
+Avant M3 et M4, dans `tests/e2e/bench/` (modèle : le banc de lecture du Dessin animé), dans le vrai panneau : image d'un
+calque `rich` (DOM → SVG → image à 2 600 px, Chrome et Firefox, canevas non teinté, choix snapDOM / modern-screenshot) ;
+rendu d'une page à 300 dpi et à 2048 px, encodage WebP ; WebGL2 et un moteur minimal dans le panneau (images/s, mémoire,
+perte de contexte) ; Tiptap dans un conteneur mis à l'échelle (sélection, curseur, menus). Les seuils de la spec
+(aperçu < 300 ms pour 24 pages, PDF de 48 pages, images/s) sont ajustés au résultat ; un banc qui échoue active le repli
+prévu (qualité par défaut plus basse, mise en page Fabric du texte riche, édition à l'échelle 1 dans un calque
+superposé).
+
+### 16. Développement sur `feat/book-app` (T-248, T-244)
+
+Toute la tâche vit sur la branche `feat/book-app`, créée depuis `main` dans le worktree `../slopesque-book`, dont le
+premier commit est ce changement validé ; les worktrees des agents en partent et y
+reviennent ; `main` y est fusionnée régulièrement, jamais l'inverse avant la validation de Rémi. Un dossier n'est modifié
+que par un agent à la fois ; chaque agent qui lance le serveur prend sa base et ses buckets (dont `S3_BUCKET_BOOKS`).
+Chaque jalon se termine vert (`pnpm check`, `pnpm build`, toutes les suites e2e) et commité ; `tasks.md` est coché par
+la tâche qui fait.
+
+## Risks / Trade-offs
+
+- **Les extensions cassent Dessin, Texte riche ou Propositions** (R-05) → tout derrière un champ de profil ou une prop
+  facultative ; M2 isolé ; suites `draw`, `proposals`, `run` et preuve visuelle avant / après.
+- **Montée v2 → v3 du Dessin** (R-21) → fonction pure, fixtures v1 et v2 (projets et historiques), valeur neutre.
+- **Fidélité de l'image du texte riche** (R-17, R-02) → banc M0, polices en `data:`, preuve édition / repos, repli
+  Fabric.
+- **Courbure peu naturelle** (R-01) → prototype précoce dans `?book-lab`, porte G1, test de conservation des longueurs.
+- **GPU et mémoire du panneau** (R-04, R-16, R-24) → budgets « mobile », LOD, qualité adaptative, contexte libéré,
+  historique borné en octets, rendu d'export page par page.
+- **Taille de l'extension** (R-19) → trois niveaux de chargement, budget vérifié par le lint, encodeur et polices à la
+  demande.
+- **Tiptap dans une page zoomée** (R-20) → banc M0 ; repli : édition à l'échelle 1 dans un calque superposé.
+- **Firefox ≥ 148 pas essayé** (R-23) → essais rejoués en M1 (stockage) et M4 (WebGL).
+- **CSP `'wasm-unsafe-eval'` et revue des boutiques** (R-22, R-12) → jamais `'unsafe-eval'`, `.wasm` séparé avec sa
+  licence et ses sources, note AMO ; repli : garder un MP3 d'origine ≤ 128 kb/s.
+- **Abus de l'hébergement, noms devinables ou repris** (R-14, R-26) → comptes membres d'un salon, CSP stricte, aucun
+  lien cliquable, `noindex`, 30 jours, 5 livres par compte, 4 caractères au moins, noms réservés, `books:delete` ;
+  l'auteur est prévenu que qui connaît l'adresse peut lire le livre.
+- **Bande passante et place du serveur** (R-15) → limites par livre, compte, heure et IP ; cache immuable ; refus à
+  98 % ; balayage des orphelins.
+- **Domaine des livres mal posé** (R-06) → `--books --check`, santé `books`, raison dite au bouton Publier, e2e contre la
+  pile locale ; actions de Rémi dans `MANQUES.md`.
+- **EPUB et PDF selon les lecteurs et imprimeurs** (R-09, R-10) → EPUBCheck, pages en images, avertissements RVB, boîtes
+  relues en test ; voie Kindle Create documentée.
+- **Gros livres** (R-11, R-13) → une page par fichier, un éditeur monté, déchargement, test sur 120 pages ; sons
+  compressés, alerte à 15 Mo.
+- **Périmètre** → un seul changement en jalons livrables, chaque jalon essayé par Rémi ; rien dans `main` avant sa
+  validation.
+
+## Migration Plan
+
+- Le document du Dessin monte en v3 à la lecture ; aucun projet n'est réécrit tant qu'il n'est pas enregistré.
+- Le protocole change (`hello.books`, `book:*`, marque `font` du chat) : selon la règle du dépôt, `--min-extension` au
+  besoin, décidé à la release qui fait passer MPH en « prête ».
+- Migration de base : tables `books` et `book_files` (Drizzle), appliquée au démarrage.
+- Déploiement : `BOOKS_PUBLIC_URL` absent = publication désactivée avec son message ; le domaine des livres se met en
+  place par `pnpm deploy:prod --books` quand Rémi a créé son DNS.
+- MPH en « Bientôt » jusqu'à M7 ; fusion dans `main` après la validation de Rémi ; ARCH-005 ensuite.

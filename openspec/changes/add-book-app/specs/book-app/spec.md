@@ -1,0 +1,575 @@
+## ADDED Requirements
+
+### Requirement: Application Ma Petite Histoire
+« Ma Petite Histoire » SHALL être une application **personnelle** du mode applications (id `book`) qui crée de petits
+livres illustrés, les montre en 3D, les télécharge et les publie. Comme toute application, elle MUST ne s'ouvrir qu'avec
+un compte et un salon chargés ; rien de ce qu'on y fait n'est partagé au salon, sauf le lien qu'on choisit d'envoyer.
+Elle MUST monter les éditeurs du Dessin et du Texte riche (jamais une copie) et n'ouvrir ni l'application Dessin ni
+l'application Texte riche. Pendant une reconnexion au serveur, le travail MUST continuer ; seule la publication attend le
+serveur (« Pas de connexion au serveur »). On l'ouvre par le lanceur, `/apps ma-petite-histoire` ou `/apps book`.
+Spec : F-005, F-006, F-007, F-008.
+
+#### Scenario: Ouvrir depuis le chat
+- **WHEN** Léa tape `/apps book` dans le chat d'un salon
+- **THEN** Ma Petite Histoire s'ouvre ; son code n'est chargé qu'à cette première ouverture
+
+#### Scenario: Le serveur se reconnecte
+- **WHEN** la connexion au serveur tombe pendant que Léa dessine une page
+- **THEN** elle continue d'éditer et ses pages s'enregistrent ; seule la sortie « Publier en ligne » dit « Pas de
+  connexion au serveur »
+
+### Requirement: Atelier en français, livre dans sa langue
+L'interface de l'application MUST être en français, comme tout Slopesque. Chaque livre SHALL avoir une **langue**
+(`fr` par défaut, ou `en`), choisie à la création et modifiable dans les propriétés du livre : elle règle les
+métadonnées des fichiers et les mots du lecteur (publié, téléchargé, EPUB). Le nom d'auteur par défaut MUST être
+« gente personne ».
+Spec : F-009, F-045, F-020, F-022.
+
+#### Scenario: Un livre en anglais
+- **WHEN** Léa crée un livre en anglais puis le télécharge
+- **THEN** l'atelier reste en français ; le lecteur du fichier dit « Next page » et le HTML porte `lang="en"`
+
+### Requirement: Animation d'accueil
+À l'ouverture de l'application, une animation du moteur 3D SHALL montrer un livre de démonstration qui s'ouvre et tourne
+une page, puis un fondu vers l'accueil, en 2,5 s au plus. Elle MUST être jouée au plus une fois par vie du panneau, se
+passer par un clic, Échap ou Entrée, ne jamais retarder l'accueil (prêt dessous, affiché sans attendre un moteur lent),
+devenir un fondu de 300 ms sous « réduire les animations », et se couper par le réglage « Animation d'accueil ».
+Spec : F-001, F-002, F-003, F-004, F-022.
+
+#### Scenario: Passer l'animation
+- **WHEN** Léa ouvre l'application et appuie sur Échap pendant l'animation
+- **THEN** l'accueil s'affiche aussitôt ; rouverte dans le même panneau, l'application ne rejoue pas l'animation
+
+#### Scenario: Réglage coupé
+- **WHEN** Léa a décoché « Animation d'accueil » dans les Paramètres
+- **THEN** l'accueil s'affiche directement et le moteur 3D n'est pas chargé pour l'animation
+
+### Requirement: Accueil et liste des livres
+L'accueil SHALL montrer « Ma Petite Histoire », la roue des Paramètres et la liste des livres de l'appareil, triée par
+dernière édition. Chaque carte MUST montrer la miniature de la couverture au ratio du format, le titre, l'auteur, la page
+en cours, le format, la date relative et l'état de publication (rien pour un brouillon, « En ligne · encore 12 j »,
+« En ligne · modifié depuis », « Expire dans 2 j », « Hors ligne depuis le 3 déc. »). Au-dessus de la liste : le champ
+de recherche (titre et auteur, sans casse ni accents, instantané ; `/` ou `Ctrl+F` y met le curseur), les filtres
+(format ; état : brouillon, en ligne, en ligne puis modifié, expiré ; tri : dernière édition, titre, création), chaque
+filtre actif visible et retirable, et « Nouveau livre ▾ » (« Nouveau livre » · « Importer un projet .mph »). Sans livre,
+un état vide MUST inviter à « Créer mon premier livre » ou importer un `.mph`. Le pied MUST dire où sont les livres et
+leur poids (« Dans ce navigateur · 412 Mo »), calculé par l'application. L'accueil liste sans ouvrir les livres.
+Spec : F-010, F-011, F-012, F-013, F-014, F-015, F-016, F-019, F-018.
+
+#### Scenario: Chercher sans accent
+- **WHEN** Léa tape « ecole » dans la recherche
+- **THEN** seul « L'École des nuages » reste dans la liste, sans attendre
+
+#### Scenario: Premier lancement
+- **WHEN** Léa ouvre l'application sans aucun livre
+- **THEN** l'état vide montre « Créer mon premier livre » et « Importer un projet .mph »
+
+#### Scenario: Filtre visible
+- **WHEN** Léa filtre sur le format carré
+- **THEN** une puce « Carré ✕ » le montre ; un clic sur ✕ rend toute la liste
+
+### Requirement: Actions sur un livre
+Le menu d'une carte (« ⋯ », clic droit, appui long, `Maj+F10`) SHALL offrir : Ouvrir, Renommer, Dupliquer, Dupliquer
+vers un autre format, Télécharger le projet `.mph`, son poids, et Supprimer. Supprimer MUST demander une confirmation
+explicite et être **définitif** (aucune corbeille) ; un livre en ligne MUST être aussi retiré du domaine des livres
+(« Il sera aussi retiré de `<domaine des livres>`. »). Déposer un `.mph` sur l'accueil MUST l'importer.
+Spec : F-017, T-133b.
+
+#### Scenario: Supprimer un livre en ligne
+- **WHEN** Léa supprime « Pipo le petit nuage », publié, et confirme
+- **THEN** le livre disparaît de l'appareil et son adresse répond « Ce livre n'est plus en ligne »
+
+#### Scenario: Menu au clavier
+- **WHEN** le focus est sur une carte et Léa tape `Maj+F10`
+- **THEN** le menu de la carte s'ouvre et se parcourt aux flèches
+
+### Requirement: Paramètres de l'application
+La roue de l'accueil et le « ⋯ » de l'atelier SHALL ouvrir une fenêtre « Paramètres » propre à l'application, en
+rubriques **Auteur** (le nom d'auteur, « gente personne » par défaut, copié dans chaque **nouveau** livre : « Copié dans
+chaque nouveau livre ; les livres existants gardent le leur. »), **Stockage** (le poids des livres, l'avertissement sur
+la désinstallation, la sauvegarde automatique, la date de la dernière sauvegarde de chaque livre) et **Général**
+(« Animation d'accueil »). Le nom d'auteur MUST NOT être celui du compte. Les paramètres MUST être gardés sur
+l'appareil, par serveur et par compte, hors de la mémoire des applications (qui s'efface à la fermeture) ; le thème et le
+volume restent ceux de Slopesque. Rien n'est ajouté au tiroir des réglages de Slopesque.
+Spec : F-020, F-021, F-022, F-023, F-024.
+
+#### Scenario: Le nom d'auteur survit à la fermeture
+- **WHEN** Léa remplace « gente personne » par « Léa B. », ferme l'application puis la rouvre
+- **THEN** les Paramètres montrent « Léa B. » et le prochain nouveau livre est signé « Léa B. »
+
+#### Scenario: Les livres existants gardent leur auteur
+- **WHEN** Léa change son nom d'auteur
+- **THEN** ses livres existants gardent l'auteur qu'ils avaient
+
+### Requirement: Nouveau livre
+« Nouveau livre » SHALL ouvrir une fenêtre avec l'aperçu de la couverture vide au format et sa zone de sécurité, et les
+champs : format (trois tuiles au bon ratio : carré 21,6 × 21,6 cm, portrait 20,3 × 25,4 cm, paysage 25,4 × 20,3 cm),
+titre (obligatoire), auteur (pré-rempli par les Paramètres), nombre de pages intérieures (12 par défaut, pair, 4 au
+moins, sans maximum, par le sélecteur de nombre de la bibliothèque), profil de marges (« Écran » par défaut : 5 mm à
+l'extérieur, 8 mm côté reliure ; « Impression » : 10 / 13 mm) et langue du livre. Au-delà de 48 pages, une note MUST
+prévenir que l'export et le premier chargement du livre publié seront plus longs. Le format d'un livre MUST être figé ;
+le profil de marges et la langue restent modifiables. Le titre donne le **slug** (minuscules, sans accents, tirets),
+qui nomme les fichiers téléchargés et propose le nom de l'adresse en ligne.
+Spec : F-040, F-041, F-042, F-042b, F-043, F-045, F-049b.
+
+#### Scenario: Créer un livre
+- **WHEN** Léa choisit le format portrait, tape « Pipo le petit nuage », garde 12 pages et clique « Créer »
+- **THEN** l'atelier s'ouvre sur la couverture d'un livre de 12 pages intérieures, slug `pipo-le-petit-nuage`
+
+#### Scenario: Un nombre impair
+- **WHEN** Léa saisit 13 pages
+- **THEN** le sélecteur ramène à un nombre pair (14) et le dit
+
+### Requirement: Dupliquer vers un autre format
+« Dupliquer vers un autre format » SHALL créer un nouveau livre au format choisi : chaque page est remise en proportion
+(centres des calques en proportion, tailles gardées), le calque de fond recouvre la nouvelle page, la zone principale de
+texte est replacée aux marges et réajustée, et chaque page MUST porter une alerte « à vérifier ». Le livre d'origine
+reste intact.
+Spec : F-044.
+
+#### Scenario: Du carré au paysage
+- **WHEN** Léa duplique un livre carré vers le paysage
+- **THEN** un nouveau livre paysage apparaît, ses pages marquées « à vérifier », le livre carré inchangé
+
+### Requirement: Atelier adaptatif
+L'atelier SHALL tenir dans le volet de l'application, du panneau le plus petit (360 × 420 px) au plein écran, par des
+gabarits choisis sur la place réelle : **large** (≥ 900 px : pages à gauche, éditeur, propriétés à droite), **normal**
+(600–900 px : éditeur et bande des pages en bas, propriétés en tiroir à droite ouvert par « ☰ »), **étroit** (< 600 px :
+comme normal, barre du livre resserrée, actions rares dans « ⋯ ») et **bas** (< 460 px de haut : bande des pages repliée
+dans « ‹ 3 / 14 › »). Un panneau bas MUST proposer **une fois** de l'agrandir. Un bouton « Plein écran » MUST mettre
+l'atelier sur tout l'écran (Échap en sort d'abord) ; le panneau reste redimensionnable. Il n'y a **pas** d'ouverture dans
+un onglet. À 360 px, chaque élément MUST rester dans l'atelier.
+Spec : F-059b, F-059c, F-059e, F-059d, F-054, R-18.
+
+#### Scenario: Le panneau par défaut
+- **WHEN** Léa ouvre un livre dans un panneau de 780 px de large
+- **THEN** l'éditeur prend la largeur, la bande des pages est en bas, « ☰ » ouvre les propriétés en tiroir
+
+#### Scenario: Panneau bas
+- **WHEN** le panneau fait 420 px de haut
+- **THEN** la bande des pages est repliée dans « ‹ 3 / 14 › » et une note propose une fois d'agrandir le panneau
+
+#### Scenario: Redimensionner en éditant
+- **WHEN** Léa élargit le panneau de 600 à 1000 px pendant qu'elle écrit
+- **THEN** le gabarit large s'installe sans perdre la page, la sélection ni le texte en cours
+
+### Requirement: Barre du livre
+La barre du livre SHALL porter : « ‹ » (retour à l'accueil), le titre (un clic le renomme) avec l'état d'enregistrement
+(« Enregistré », « Enregistrement… », « Échec — Réessayer »), « ‹ 3 / 14 › », « Versions ▾ », « Voir le livre »,
+« Plein écran » et « Terminer » (bouton principal) ; en étroit, les actions rares passent dans « ⋯ ». Elle MUST être
+aux couleurs du panneau, hors du verre de l'éditeur. Le ✕ de l'éditeur du Dessin MUST être caché dans l'atelier ; le
+titre de l'éditeur MUST devenir le nom de la page avec son menu « ▾ ».
+Spec : F-059h, F-058, F-059g, F-059.
+
+#### Scenario: Échec d'enregistrement
+- **WHEN** l'écriture d'une page échoue
+- **THEN** l'état dit « Échec — Réessayer » en rouge ; un clic réessaie
+
+### Requirement: Liste des pages
+L'atelier SHALL montrer les pages en miniatures **groupées par planche** (la couverture seule à droite, puis 2|3, 4|5…,
+la quatrième seule à gauche), le numéro sous chaque page, la page ouverte cerclée, les pastilles ♪ (un son posé) et du
+contrôle d'impression (orange, rouge), la page blanche ajoutée en pointillés. Les pages MUST se réordonner par
+glisser-déposer, une par une. En large, la liste est une colonne ; en normal et étroit, une bande qui défile avec la page
+ouverte au centre, et « ⊞ » ouvre la grille des pages sur tout le volet. Le menu d'une page (clic droit, appui long,
+« ⋯ ») MUST offrir : Ouvrir, Dupliquer, Insérer une page avant / après (vierge ou page texte), Supprimer, Appliquer le
+fond à la planche / au livre. `PageUp` / `PageDown` changent de page.
+Spec : F-052, F-053, F-055, F-065, F-066.
+
+#### Scenario: Réordonner
+- **WHEN** Léa glisse la page 5 avant la page 3 dans la grille des pages
+- **THEN** l'ordre change, les numéros suivent, et la structure peut s'annuler
+
+#### Scenario: Le nombre de pages redevient impair
+- **WHEN** Léa supprime une page d'un livre de 12 pages intérieures
+- **THEN** une page blanche est ajoutée en fin de livre, signalée dans la liste ; elle part si Léa ajoute une page
+
+### Requirement: Structure du livre
+Le livre SHALL commencer par la **couverture** et finir par la **quatrième de couverture**, avec un nombre pair de pages
+intérieures (impaires à droite, paires à gauche ; la page 1 face à la garde avant). Chaque page MUST avoir un nom (par
+défaut « Page 3 », « Couverture »). Le livre MUST avoir ses propriétés : titre, auteur, langue, profil de marges, slug,
+police et couleur de texte par défaut, gardes, tranche. La structure (ajout, suppression, ordre des pages) MUST avoir son
+propre historique d'annulation, en mémoire.
+Spec : F-061, F-065, F-066, F-067, F-053, F-088.
+
+#### Scenario: Annuler une suppression de page
+- **WHEN** Léa supprime la page 6 puis annule
+- **THEN** la page 6 revient à sa place avec son contenu
+
+### Requirement: Couvertures, tranche et gardes
+La couverture et la quatrième SHALL habiller un **carton** plus grand que les pages : leur surface de travail MUST
+couvrir la face du carton (page + 3,5 mm de débord) et les **rabats** de 15 mm, avec les repères du bord du carton, du
+pli des rabats, de la **charnière** de 8 mm (« charnière : rien d'important ici ») et de la zone de sécurité. Les
+propriétés de la couverture MUST régler la **tranche** (automatique : titre et auteur en texte vertical, couleur du
+carton, largeur calculée « 7 mm pour 14 pages » ; ou texte et couleur choisis ; titre réduit puis tronqué avec une
+alerte sous 6 mm) et les **gardes** (auto : couleur éclaircie du fond de couverture ; couleur ; image). L'image de fond
+de couverture MUST NOT se prolonger sur la tranche.
+Spec : F-061, F-062, F-063, F-064, F-068, F-069, F-069b.
+
+#### Scenario: Une tranche trop fine
+- **WHEN** un livre de 4 pages a une tranche plus fine que 6 mm
+- **THEN** le titre de la tranche est réduit puis tronqué, et une alerte le dit
+
+### Requirement: L'éditeur de page est le Dessin au profil livre
+Chaque page SHALL être un document du Dessin, édité par le vrai éditeur du Dessin monté avec le profil « page de
+livre » : un éditeur monté à la fois, la page au format exact du livre (format fixe donné par l'hôte, à 300 dpi, plus
+3 mm de fond perdu sur les quatre bords) ; tous les outils du Dessin (Sélection, Points, Plume, Pinceau, Gomme, Formes,
+Texte, Pot, Pipette, Zone floue, Main, Loupe ; effets, mixage et combinaisons) **sauf** « Toile et format » ; son panneau
+des calques avec, dans le « ⋯ » d'un calque, une section « Livre » (« Important pour l'impression », « Mettre en fond »,
+« Remplir la page ») ; l'aide adaptée au profil. Les flèches MUST déplacer de 1 mm (10 mm avec `Maj`). Ce qui dépasse la
+planche MUST être voilé en édition ; tout ce qui sort du format fini est coupé au rendu écran. Les repères (format
+fini, fond perdu, zone de sécurité, côté reliure ; charnière et rabats pour une couverture) MUST être peints en
+édition seulement, aimantés, et jamais rendus ; « Repères d'impression » dans le menu de la grille les masque.
+Spec : F-050, F-080, F-081, F-082, F-084, F-085, F-086, F-087, F-057, F-095, F-096, F-089.
+
+#### Scenario: Pas de Toile et format
+- **WHEN** Léa ouvre une page
+- **THEN** la colonne d'outils n'a pas « Toile et format » ; la planche a la taille de la page plus le fond perdu
+
+#### Scenario: Déplacer au millimètre
+- **WHEN** un calque est choisi et Léa tape `Maj+→`
+- **THEN** le calque se déplace de 10 mm vers la droite
+
+#### Scenario: Repères jamais rendus
+- **WHEN** Léa ouvre l'aperçu 3D d'une page dont les repères sont visibles dans l'éditeur
+- **THEN** la texture de la page ne montre aucun repère, aucune poignée, aucune sélection
+
+### Requirement: Dix calques par page
+Une page SHALL compter **10 calques** au plus, comme un niveau du Dessin ; au-delà, l'ajout MUST être refusé avec le
+message du Dessin. Le panneau des calques MUST compter sur 10 (« 3/10 »). Le « Mixer » du Dessin, qui fond plusieurs
+calques en un seul, reste offert.
+Spec : F-085c.
+
+#### Scenario: Le onzième calque
+- **WHEN** une page a 10 calques et Léa importe une image
+- **THEN** rien n'est ajouté et le message du Dessin le dit
+
+### Requirement: Aucune animation dans un livre
+Un livre MUST NOT contenir d'animation, ni maintenant ni plus tard : rien n'est préparé pour. Le profil de page MUST
+couper l'animation du Dessin (ni frise, ni « Faire évoluer », ni composition animée) ; un GIF ou un WebP animé importé
+MUST entrer comme sa première image ; un calque animé ou une composition **collés** depuis le Dessin MUST être figés à
+leur première image.
+Spec : F-083.
+
+#### Scenario: Coller un calque animé
+- **WHEN** Léa copie dans Dessin un calque qui évolue et le colle sur une page
+- **THEN** la page reçoit un calque fixe, à la pose de la première image ; aucune frise n'apparaît
+
+#### Scenario: Importer un GIF
+- **WHEN** Léa dépose un GIF animé sur une page
+- **THEN** il devient un calque image de sa première image
+
+### Requirement: Fond de page
+Chaque page SHALL avoir un fond de **couleur** (le sélecteur de couleur de la bibliothèque, avec la palette du livre,
+une palette par défaut pour enfants et la saisie hexadécimale) ou une **image de fond** : un calque image **épinglé en
+bas** (rien ne passe dessous, verrouillable, déplacé, tourné et redimensionné comme les autres). « Remplir la page » MUST
+couvrir le format fini et le fond perdu. « Appliquer à la planche » et « Appliquer à tout le livre » MUST copier le fond.
+Le fond de la couverture et de la quatrième règle celui du carton.
+Spec : F-060, F-090, F-091, F-092, F-093.
+
+#### Scenario: Un fond pour tout le livre
+- **WHEN** Léa choisit un bleu ciel pour la page 2 puis « Appliquer à tout le livre »
+- **THEN** toutes les pages intérieures prennent ce fond
+
+#### Scenario: Rien sous le fond
+- **WHEN** Léa essaie de glisser un calque sous l'image de fond
+- **THEN** il reste juste au-dessus ; l'image de fond reste en bas
+
+### Requirement: Calque texte riche et modèle « page texte »
+Un calque texte du Dessin SHALL avoir deux modes : **simple** (le texte du Dessin) et **riche** (un calque `rich` : une
+boîte de texte mis en forme). Passer en riche MUST convertir sans perte (un paragraphe par ligne, police, taille et
+couleur gardées) ; revenir en simple MUST demander confirmation si le texte a plusieurs styles. Le modèle **« Page
+texte »** (à l'ajout d'une page, ou « Changer en page texte ») MUST poser un calque `rich` « zone principale » aux
+marges (étroite, normale, large, selon le profil ; plus de marge côté reliure, qui change de côté entre gauche et droite),
+important pour l'impression, verrouillé en place, et ouvrir directement le mode texte riche ; « Ajuster la zone aux
+marges » la replace. La boîte d'un calque `rich` MUST se manipuler comme une **zone** : ses poignées changent la boîte,
+le texte se replie, sa taille reste celle choisie. Changer le profil de marges MUST proposer d'ajuster les zones
+principales (page par page ou tout le livre) sans les déplacer d'office.
+Spec : F-070, F-071, F-071c, F-075, F-077b, F-042b, F-089.
+
+#### Scenario: Ajouter une page texte
+- **WHEN** Léa insère une « page texte » après la page 4
+- **THEN** la nouvelle page a une zone de texte aux marges et le mode texte riche s'ouvre, le curseur dans la zone
+
+#### Scenario: Agrandir la boîte
+- **WHEN** Léa élargit la boîte d'un calque `rich` par sa poignée
+- **THEN** le texte se replie sur la nouvelle largeur, sans changer de taille
+
+### Requirement: Mode texte riche, un niveau comme une composition
+Écrire dans un calque `rich` SHALL se faire en **descendant d'un niveau**, comme dans une composition du Dessin : le
+calque choisi montre « Écrire » dans la barre d'options (un double clic ou Entrée font de même) ; le fil
+**« ‹ Page 3 › Texte »** et **« ✓ Terminé »** apparaissent en haut à gauche. Dans ce niveau, l'interface du **Texte
+riche** MUST remplacer celle du Dessin : la colonne d'outils, la barre d'options, les couleurs et le panneau des calques
+du Dessin s'effacent ; la barre du Texte riche est rangée **comme dans l'application Texte riche** (barre verticale à
+gauche de la page, mêmes groupes dans le même ordre), les styles du livre et l'alignement vertical rangés dans ces
+groupes. Le texte MUST s'écrire sur la page, dans la boîte du calque, au zoom de l'éditeur ; le reste de la page reste
+visible mais ne se choisit plus. Du Dessin ne restent que la vue (zoom, déplacement) et les boutons Annuler / Rétablir de
+la page. Échap, « Terminé » ou un clic hors de la boîte MUST remonter au niveau de la page, où toute la séance compte
+pour **un** pas d'annulation. Revenue au niveau de la page, Léa MUST pouvoir poser les éléments du Dessin **par-dessus**
+le calque `rich`. À 360 px et en panneau bas, la barre MUST replier ses groupes dans « ⋯ », comme dans l'application
+Texte riche.
+Spec : F-071b, F-051, F-074, T-158c.
+
+#### Scenario: Entrer et sortir
+- **WHEN** Léa double-clique la zone de texte de la page 3, écrit deux phrases puis clique « Terminé »
+- **THEN** pendant l'écriture le fil dit « ‹ Page 3 › Texte » et seule la barre du Texte riche est visible ; après
+  « Terminé », les outils du Dessin reviennent et un seul Annuler retire les deux phrases
+
+#### Scenario: Un sticker par-dessus le texte
+- **WHEN** au niveau de la page, Léa pose une image sur la zone de texte
+- **THEN** l'image est au-dessus du texte, qui ne l'évite pas ; l'ordre se change dans le panneau des calques
+
+#### Scenario: Étroit
+- **WHEN** Léa écrit dans un panneau de 360 px
+- **THEN** la barre du Texte riche replie ses groupes dans « ⋯ » et la boîte reste entière à l'écran
+
+### Requirement: Annuler et rétablir contextuels, aucun outil en double
+Le mode texte riche MUST NOT montrer d'outil en double : la barre du Texte riche de l'atelier n'a **ni Annuler ni
+Rétablir** (ni dans « Plus d'outils »). Les boutons Annuler / Rétablir de la page et `Ctrl+Z` / `Ctrl+Maj+Z` SHALL agir
+sur le **texte** en mode texte riche et sur les **calques** au niveau de la page. De même, pour tout outil que les deux
+éditeurs ont en double, seul celui du niveau ouvert est montré : en mode texte riche, « Insérer › Image » met l'image
+dans le texte et l'import d'image du Dessin n'y est pas. Chaque page a son historique (50 pas) ; MPH garde celui des 10
+dernières pages visitées et les 10 derniers pas de chaque page avec elle.
+Spec : F-071e, F-088, F-055, T-158c.
+
+#### Scenario: Annuler une frappe
+- **WHEN** en mode texte riche, Léa met un mot en gras puis tape `Ctrl+Z`
+- **THEN** le gras est retiré ; les calques de la page ne changent pas
+
+#### Scenario: Annuler au niveau de la page
+- **WHEN** après « Terminé », Léa clique Annuler
+- **THEN** toute la séance d'écriture est annulée d'un coup
+
+#### Scenario: Revenir sur une page
+- **WHEN** Léa modifie la page 2, va à la page 9, puis revient à la page 2 et clique Annuler
+- **THEN** la dernière modification de la page 2 est annulée
+
+### Requirement: Texte d'un livre
+Le texte d'un calque `rich` SHALL offrir : paragraphes, deux niveaux de titre, gras, italique, souligné, barré, **couleur
+du texte** (palette du livre et libre), **surlignage**, alignement à gauche, centré, à droite et **justifié**, **taille**
+(échelle en points), **police**, **interligne**, listes, citation, séparateur, saut de ligne, images dans le texte et
+**alignement vertical** de la boîte (haut, centre, bas). Il MUST NOT offrir : mentions, emoji du salon (l'emoji Unicode
+tapé reste), GIF, stickers du salon, cases à cocher, code, tableaux, liens, titre de document, « Envoyer », ni la limite
+de 10 000 caractères du chat. Le collage MUST garder la structure (paragraphes, gras, italique) et retirer ce que le livre
+n'a pas ; une image collée entre dans le texte.
+Spec : F-072, F-072b, F-076, F-078.
+
+#### Scenario: Coller depuis un site
+- **WHEN** Léa colle un passage qui contient un tableau, un lien et du gras
+- **THEN** le texte et le gras entrent ; le tableau devient du texte et le lien du texte simple
+
+#### Scenario: Pas de mention
+- **WHEN** Léa tape « @Hugo » dans une page
+- **THEN** aucune suggestion de mention ne s'ouvre ; « @Hugo » reste du texte
+
+### Requirement: Images dans le texte et images calques
+Une image SHALL pouvoir entrer **dans le texte** (un bloc du Texte riche, tailles ⅓, ⅔ ou pleine largeur, aligné ; le
+texte s'adapte) ou **en calque** par-dessus (« sticker » : placé librement, le texte ne l'évite pas). Une image du texte
+MUST être une image du livre, gardée sur l'appareil par son empreinte (compressée comme dans le Dessin), jamais envoyée
+au serveur par l'écriture. Déposer une image sur une boîte en mode texte riche MUST la mettre dans le texte ; ailleurs
+sur la page, en calque.
+Spec : F-073, F-074, F-079, T-131.
+
+#### Scenario: Déposer sur la page
+- **WHEN** au niveau de la page, Léa dépose une photo hors de la zone de texte
+- **THEN** la photo devient un calque image ; aucun envoi au serveur n'a lieu
+
+### Requirement: Ajustement automatique du texte
+Quand le texte dépasse sa boîte, sa taille SHALL être réduite (toutes les tailles du bloc dans la même proportion)
+jusqu'à ce qu'il tienne ; la taille choisie reste la taille demandée et MUST remonter quand on retire du texte. Pendant
+l'écriture, une note MUST dire « Taille réduite à 82 % pour tenir ». Sous **10 pt**, le texte continue de rétrécir mais
+une alerte MUST dire « Texte trop petit pour un jeune lecteur » et la page prend une pastille orange. Le résultat MUST
+être le même dans l'éditeur et dans tous les rendus.
+Spec : F-077, T-157.
+
+#### Scenario: Trop de texte
+- **WHEN** Léa colle un long paragraphe dans une petite zone
+- **THEN** le texte rétrécit pour tenir, la note dit le pourcentage ; sous 10 pt, l'alerte apparaît
+
+#### Scenario: La taille remonte
+- **WHEN** Léa retire la moitié du texte
+- **THEN** la taille remonte jusqu'à celle qu'elle avait choisie
+
+### Requirement: Image d'un calque texte riche
+Au repos (hors du mode texte riche), un calque `rich` SHALL être montré par une **image calculée par l'hôte** à la taille
+de la boîte et à 300 dpi, refaite à chaque fin d'écriture, conversion ou redimensionnement, à partir du même rendu que
+l'écriture (mêmes styles, polices et images prêtes avant la capture) : ce que l'on voit en écrivant MUST être ce que
+l'on obtient dans le livre. Le calcul de l'image et l'écriture MUST compter pour le même pas d'annulation. Une image
+calculée MUST NOT teinter le canevas (Chrome et Firefox).
+Spec : D-13, T-151, T-159, F-071.
+
+#### Scenario: Même rendu
+- **WHEN** Léa écrit un titre en Fredoka bleu, centré, puis clique « Terminé »
+- **THEN** la page au repos et sa texture dans l'aperçu 3D montrent le même titre, à la même place, de la même taille
+
+### Requirement: Polices du livre
+Le texte d'un livre SHALL pouvoir employer les polices fournies (les 10 du Dessin et Andika, Atkinson Hyperlegible,
+Lexend, Nunito, Baloo 2, Playpen Sans, chargées à la demande) et des **polices importées** (`.woff2`, `.ttf`, `.otf`),
+gardées avec le livre et voyageant dans le `.mph` ; à l'import, une note MUST dire que la licence de la police est à la
+charge de l'auteur. Aucune police système ni distante.
+Spec : T-160, T-161, F-072.
+
+#### Scenario: Importer une police
+- **WHEN** Léa importe un fichier `.woff2` puis le choisit pour un titre
+- **THEN** le titre s'affiche dans cette police ; un ami qui importe le `.mph` la retrouve
+
+### Requirement: Contrôle d'impression
+Chaque page SHALL être contrôlée pour l'impression, sans jamais bloquer l'écran, l'EPUB ni la publication : (a) un
+texte, ou un calque marqué « important » (par défaut pour les textes, pas pour les images), qui entre dans la zone de
+sécurité ; (b) un élément qui touche le bord sans aller jusqu'au bout du fond perdu ; (c) une image sous 300 dpi à sa
+taille d'impression (forte sous 200 dpi) ; (d) un élément dans la charnière d'une couverture ; (e) un trait de moins de
+0,25 pt. La liste des pages MUST montrer une pastille (orange, rouge) ; l'onglet Page MUST dire chaque risque en une
+phrase avec sa correction (« Étendre jusqu'au fond perdu », « Rentrer dans la zone de sécurité », « Réduire l'image ») ;
+choisir une alerte choisit l'élément. Un livre en profil Écran MUST rappeler, avant le PDF imprimeur, que ses marges sont
+réduites.
+Spec : F-097, F-098, F-095.
+
+#### Scenario: Une image trop petite
+- **WHEN** Léa agrandit une image de 800 px sur toute une page de 21,6 cm
+- **THEN** la page prend une pastille rouge ; l'alerte dit la résolution et propose « Réduire l'image »
+
+#### Scenario: Une limite exacte
+- **WHEN** un texte important est à 10 mm du bord en profil Impression
+- **THEN** aucune alerte ; à 9,9 mm, l'alerte de zone de sécurité apparaît
+
+### Requirement: Propriétés de la page, du livre et des sons
+Les propriétés SHALL avoir trois onglets **Page · Livre · Sons**. *Page* : nom, fond, sons de la page, contrôle
+d'impression, puis l'élément choisi (position et taille en mm, rotation, opacité, verrouillage, ordre, « Important pour
+l'impression »), appliqués par la poignée de l'éditeur. *Livre* : titre, auteur, langue, marges, police et couleur par
+défaut, gardes, tranche. *Sons* : la liste et la frise des sons. En large, une colonne à droite ; en normal et étroit, un
+tiroir à droite fermé par Échap ou ✕.
+Spec : F-054, F-067.
+
+#### Scenario: Placer au millimètre
+- **WHEN** Léa saisit 20 mm dans la position X de l'élément choisi
+- **THEN** l'élément se place à 20 mm du bord gauche de la page, et ce pas s'annule comme un geste de l'éditeur
+
+### Requirement: Enregistrement et versions
+L'atelier SHALL enregistrer automatiquement 1 s après la dernière modification et quand le panneau se cache ou se
+décharge, une page à la fois. « Versions ▾ » MUST offrir « Enregistrer une version… » (nom facultatif, aussi `Ctrl+S`),
+les 5 dernières et « Toutes les versions… » ; une version est aussi créée à chaque export et à chaque publication
+(« Publié le 14 déc. »). La fenêtre des versions MUST montrer pour chacune sa miniature, son nom, sa date et son origine,
+et offrir « Restaurer » (qui enregistre d'abord l'état courant), « Ouvrir en lecture » (dans l'aperçu 3D, sans
+restaurer) et « Supprimer ». Une version ne recopie ni les images ni les pages inchangées.
+Spec : F-120, F-121, F-122, F-123, F-124.
+
+#### Scenario: Restaurer une version
+- **WHEN** Léa restaure la version « Avant les couleurs »
+- **THEN** une version de l'état courant est d'abord créée, puis le livre redevient celui de la version
+
+#### Scenario: Le panneau se cache
+- **WHEN** Léa ferme le panneau une demi-seconde après un trait de pinceau
+- **THEN** le trait est enregistré
+
+### Requirement: Gros livres
+Un livre SHALL pouvoir avoir autant de pages qu'on veut sans ralentir l'atelier : ouvrir un livre MUST montrer l'atelier
+**aussitôt** (squelette et miniatures d'abord, la page ouverte et sa voisine de planche ensuite) ; les autres pages se
+chargent à la demande et en tâche de fond (les planches voisines d'abord) ; aucun geste n'est bloqué par un chargement
+(une page pas encore chargée montre sa miniature et un indicateur discret) ; les pages éloignées et non modifiées sont
+déchargées, leurs miniatures restent ; l'historique gardé en mémoire est borné en octets. Au-delà de 48 pages, un bandeau
+informe que l'export et le premier chargement du livre publié seront plus longs.
+Spec : F-046, F-047, F-048, F-049b.
+
+#### Scenario: Un livre de 120 pages
+- **WHEN** Léa ouvre un livre de 120 pages
+- **THEN** l'atelier répond en moins d'une seconde et la navigation de page ne gèle jamais plus de 100 ms
+
+### Requirement: Voir le livre
+« Voir le livre » SHALL montrer le livre en 3D avec le vrai moteur sur **tout le volet** de l'application (tout l'écran
+en plein écran), ouvert sur la planche de la page éditée. Il s'ouvre et se ferme par `Ctrl+Entrée` partout, par `Tab`
+**seulement** quand le focus est sur la page (jamais dans un champ, sur un bouton ou dans un texte) et par le bouton. Le
+passage MUST être instantané (le moteur reste chargé, rendu en pause, textures gardées ; livre visible en moins de
+300 ms pour 24 pages, à confirmer au banc) ; Échap ferme l'aperçu avant le panneau. Toutes les interactions du lecteur
+y marchent, plus « Éditer cette page » qui revient à l'atelier sur la page visée ; fermer l'aperçu revient sur la page
+affichée. Une page modifiée MUST être re-rendue seule, en tâche de fond, au plus toutes les 500 ms, en basse définition
+d'abord. Sans WebGL : « La 3D n'est pas disponible ici : lecture en pages simples. »
+Spec : F-101, F-102, F-103, F-103b, F-162, F-178.
+
+#### Scenario: Aller-retour
+- **WHEN** Léa édite la page 7, tape `Ctrl+Entrée`, tourne deux pages et clique « Éditer cette page »
+- **THEN** l'aperçu s'ouvre sur la planche 6-7, puis l'atelier rouvre la page 9
+
+#### Scenario: Tab dans un champ
+- **WHEN** le focus est dans le champ du nom de la page et Léa tape `Tab`
+- **THEN** le focus passe au champ suivant ; l'aperçu ne s'ouvre pas
+
+### Requirement: Page de réglage du rendu
+Le développement SHALL avoir une page `?book-lab` (dans `pnpm dev` et le kit seulement, **absente de l'extension**) :
+réglages en direct de tout le rendu 3D (lumières, matériaux, post-process, courbure, caméra, arrivée, fonds), un livre
+d'exemple (carré, portrait, paysage) ou un `.mph` choisi par fichier, des **préréglages** JSON (le préréglage par
+défaut versionné dans le dépôt, une surcharge par livre gardée dans le projet, « Copier le JSON »), des aides de débogage
+(images/s, mémoire GPU estimée, fil de fer, axe du pli, point d'accroche) et des scénarios rejouables pour les preuves et
+l'e2e. Elle sert à la porte de validation du rendu.
+Spec : F-100, F-104, F-105, F-106, F-107, F-108.
+
+#### Scenario: Absente de l'extension
+- **WHEN** on cherche `book-lab` dans la construction de l'extension
+- **THEN** elle n'y est pas ; `pnpm dev` puis `?book-lab` l'ouvre
+
+### Requirement: Terminer
+« Terminer » SHALL ouvrir une fenêtre en deux étapes « 1 Présentation · 2 Sorties » (sur tout le volet sous 600 px).
+**Présentation** : le fond derrière le livre (Uni avec sa couleur, Étoilé, Neige ; intensité discrète ou normale ;
+densité), avec un aperçu vivant ; les options de lecture (livre fermé ou ouvert au départ, boutons ◀ ▶, indicateur de
+page) ; le rappel du bruit de page et du volume de départ ; les métadonnées de partage (titre, description, image tirée
+de la couverture). **Sorties** : une liste de cinq (icône, nom, une ligne d'aide, taille estimée) — Publier en ligne,
+Télécharger le livre (HTML), Livre numérique (EPUB), PDF (écran ou imprimeur), Projet à partager (.mph) — la choisie
+s'ouvrant dessous (à 360 px, elle remplace la liste, « ‹ Sorties »). Chaque sortie MUST créer une version.
+Spec : F-130, F-131, F-132, F-133, F-134, F-135, F-136, F-137.
+
+#### Scenario: Choisir la neige
+- **WHEN** Léa choisit « Neige » et la densité forte
+- **THEN** l'aperçu de la fenêtre montre le livre devant des flocons ; le livre téléchargé ensuite aussi
+
+#### Scenario: À 360 px
+- **WHEN** Léa ouvre la sortie EPUB dans un panneau de 360 px
+- **THEN** la sortie prend toute la fenêtre avec « ‹ Sorties » pour revenir
+
+### Requirement: Sons d'un livre
+Un livre SHALL pouvoir avoir plusieurs sons, importés depuis un fichier (MP3, M4A/AAC, OGG, WAV, FLAC) ou glissés sur
+l'atelier, chacun de type **ambiance** (en boucle) ou **bruitage** (une fois), deviné par la durée (plus de 20 s :
+ambiance) et modifiable. Chaque son MUST être compressé **dans le panneau** en **MP3** (normale 96 kb/s stéréo ou légère
+64 kb/s mono), sans envoi réseau, avec une barre de progression ; l'encodeur n'est chargé qu'à l'import d'un son. Un
+fichier que le navigateur ne sait pas décoder MUST être refusé avec un message clair. Réglages par son : nom, qualité,
+volume relatif ; taille de chaque son et total affichés ; au-delà de 15 Mo de sons, une alerte (sans blocage) ; durée
+conseillée : ambiance 5 min, bruitage 15 s.
+Spec : F-170, F-171, T-270, T-271, T-273.
+
+#### Scenario: Importer une ambiance
+- **WHEN** Léa importe un WAV de 2 min « Forêt »
+- **THEN** il est proposé en ambiance, compressé en MP3 avec sa progression, et la liste montre sa durée et ≈ 1,4 Mo
+
+#### Scenario: Un format illisible
+- **WHEN** Léa importe un AAC que ce navigateur ne décode pas
+- **THEN** le son est refusé avec un message qui dit pourquoi ; le livre ne change pas
+
+### Requirement: Poser les sons sur les pages
+Les sons SHALL être attachés aux pages (couverture et quatrième comprises) : sur une page, **au plus une ambiance** (ou
+un repère **« Silence »**) et **au plus un bruitage**. L'onglet **Sons** MUST montrer la liste des sons (type, nom,
+durée, taille, écoute, « ⋯ » : Renommer, Qualité, Volume relatif, Remplacer, Supprimer — la confirmation dit combien de
+pages le portent) et la **frise des pages** groupées par planche, avec une piste d'ambiance (la portion couverte par
+chaque ambiance, un drapeau à son début, les silences hachurés ; en paysage, la portion gauche d'une planche à deux
+ambiances en pointillés, « En paysage, la page de droite l'emporte ») et une piste de bruitages. On dépose un son ou
+« Silence » en le glissant, ou en le choisissant puis en touchant une page ; un repère se déplace en glissant et se
+retire par ✕ ou Suppr. Un gros livre MUST faire défiler la frise, la planche ouverte au centre, avec « Tout voir ».
+L'onglet Page MUST montrer les deux emplacements et « On entend : Forêt (depuis la page 2) » ; les pages qui portent un
+son ont ♪ dans la liste ; « Écouter depuis cette page » ouvre l'aperçu sur la planche. Supprimer une page retire son
+repère ; supprimer un son retire ses repères.
+Spec : F-172, F-173, F-175, F-178.
+
+#### Scenario: Une ambiance jusqu'au prochain repère
+- **WHEN** Léa pose « Forêt » sur la page 2 et « Mer » sur la page 8
+- **THEN** la frise colore « Forêt » de la page 2 à la page 7, « Mer » de la page 8 à la quatrième
+
+#### Scenario: Silence
+- **WHEN** Léa pose « Silence » sur la page 5
+- **THEN** la piste est hachurée de la page 5 au prochain son d'ambiance, et l'onglet Page de la page 6 dit qu'on
+  n'entend rien
+
+### Requirement: Un seul son du livre à la fois
+Le panneau SHALL ne jouer qu'**un** son du livre à la fois : écouter un son de la liste MUST couper l'aperçu, et ouvrir
+l'aperçu MUST couper l'écoute. Quand le panneau se cache ou que Léa passe à une autre application, le son du livre
+s'éteint en fondu et se met en pause ; il reprend par le bouton lecture.
+Spec : F-178b, F-177, T-276.
+
+#### Scenario: Écouter pendant l'aperçu
+- **WHEN** l'aperçu joue « Forêt » et Léa écoute « Mouette » dans la liste
+- **THEN** « Forêt » s'arrête en fondu et seule « Mouette » joue

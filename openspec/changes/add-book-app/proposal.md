@@ -1,0 +1,210 @@
+## Why
+
+Rémi veut une application de **création de petits livres illustrés** (tâche APPS-011, « Ma Petite Histoire », MPH) :
+composer chaque page avec les outils du Dessin, écrire avec le Texte riche, entendre des ambiances et des bruitages, voir
+le livre en **3D réaliste** (pages souples qui se plient là où on les prend, couverture brillante), puis le
+**télécharger** (un fichier HTML autonome hors ligne, un EPUB, un PDF, le projet `.mph`) ou le **publier 30 jours** à une
+adresse publique. La spec a d'abord été écrite pour une application indépendante (v0.1 à v0.5, lots de questions 1 à 4,
+2026-12-13) ; le 2026-12-14, Rémi décide de l'**intégrer à Slopesque comme une application du mode applications**,
+« le but est de réutiliser tous les blocs existants, notamment de design, pour conserver un projet propre, moderne et
+maintenable » ; une version indépendante pourra venir plus tard.
+
+La spec détaillée fait référence pour le développement : `.ai-docs/apps-011/SPEC.md` **v0.7** (hors du dépôt, non
+versionnée ; ses identifiants `F-`, `T-`, `D-`, `R-` sont cités en dernière ligne de chaque exigence de ce changement),
+avec les réponses du lot 5 (`.ai-docs/apps-011/QUESTIONS-5.md`), les études du code (`.ai-docs/apps-011/research/`), les
+maquettes validées et figées (`.ai-docs/apps-011/mockups/`) et les scénarios de test (`.ai-docs/apps-011/TESTS.md`).
+**Ce changement fait foi** : une décision nouvelle passe d'abord par lui (règle 1), la spec suit.
+
+## Décisions de l'utilisateur
+
+**Lots 1 à 4** (2026-12-13, `.ai-docs/ma-petite-histoire-docs-v0.5/QUESTIONS*.md`), qui restent :
+
+1. Trois formats aux tailles standard des albums jeunesse : carré 21,6 cm, portrait 20,3 × 25,4 cm, paysage
+   25,4 × 20,3 cm ; format figé, « Dupliquer vers un autre format » (positions en proportion, tailles gardées).
+2. Profil de marges choisi à la création, modifiable : « Écran » (5 / 8 mm, défaut) ou « Impression » (10 / 13 mm) ;
+   fond perdu de 3 mm ; contrôle d'impression **informatif**, jamais bloquant.
+3. Couvertures sur un carton plus grand que les pages, avec rabats et charnière ; tranche au titre ; gardes générées.
+4. Sorties : un HTML unique qui marche hors ligne par double-clic ; **EPUB** à mise en page fixe ; **PDF** écran et
+   imprimeur (fond perdu, couverture séparée). Pas d'exécutable, pas de page d'index des livres publiés.
+5. Gros livres : pas de maximum de pages, chargement progressif, une page par fichier.
+6. Sons **attachés aux pages** : au plus une ambiance et un bruitage par page ; l'ambiance court jusqu'au prochain son
+   d'ambiance, en **fondu enchaîné** ; repère **« Silence »** ; bruitages par-dessus l'ambiance (atténuée), **file de 3
+   au plus** qui garde les plus récents ; déclenchés à **50 % du tournage** en paysage (la page de droite l'emporte), au
+   focus de la page en portrait ; le retour arrière rejoue ; bruit de page intégré ; un seul volume ; sons sur le livre
+   fermé ; un bouton lecture dans l'EPUB.
+7. Courbure des pages écrite maison (référence en TypeScript, copie GLSL, test d'équivalence) ; une bibliothèque
+   seulement si elle est libre, légère, simple et réduit vraiment le travail (rediscuté à la porte G1).
+8. Suppression définitive (pas de corbeille) ; versions d'un livre ; Lab pour régler le rendu.
+
+**Décisions du 2026-12-14** (fiche APPS-011, « Besoin ») :
+
+9. MPH est **une application du mode applications**, « et non comme un projet sur le monorepo » : ni studio autonome, ni
+   serveur local, ni `pnpm lab`, ni Lab dans une release pour cette version ; le modèle reste dans un paquet pur, pour
+   qu'une version indépendante reste possible plus tard (sans être conçue ici).
+10. L'interface reprend le projet défini en **réutilisant le Dessin et le Texte riche**, l'éditeur du Texte riche
+    « activable lorsqu'on travaille sur un calque de texte : mode texte riche » ; tous les blocs existants, de design
+    d'abord.
+11. Le **menu** de la spec est gardé ; le **nom d'auteur** se règle dans les paramètres de l'application, « sans utiliser
+    celui du compte » ; **télécharger son projet non compilé** (`.mph`) pour le partager est gardé.
+12. « On conserve évidemment les usages du son » : tous, branchés sur le son de Slopesque.
+13. Publication : les livres sont **hébergés par le serveur de Slopesque pour 30 jours** (« pour contrôler le poids »),
+    sur un **domaine à part**, `<domaine des livres>/<nom>/` ; toujours téléchargeables en version indépendante ou en
+    livre numérique. Le domaine vient de la configuration (`BOOKS_PUBLIC_URL`), **jamais écrit dans le dépôt**.
+14. Stockage : « voir si on peut travailler sur un fichier dans un dossier pour avoir plus de stockage et un peu plus
+    persistant » — étudié : le dossier vivant est impossible depuis le panneau (essayé dans Chrome et Firefox) ; la place
+    et la persistance viennent du stockage interne illimité et des sauvegardes `.mph` (Q5-15, Q5-16).
+15. Tout ce que change la vie dans Slopesque (langue, comptes, application personnelle, panneau de 360 px et parfois
+    bas, 3D dans un panneau, CI) est traité ; **aucune réduction de périmètre** sans le demander.
+
+**Lot 5** (`QUESTIONS-5.md`, réponses de Rémi du 2026-12-14) :
+
+16. Q5-01 A — l'atelier en français ; le lecteur du livre dans la **langue du livre** (français ou anglais). « Une
+    adaptation » : l'atelier en anglais pourra venir si Slopesque devient multilingue.
+17. Q5-02 **B** — l'atelier **s'adapte au panneau** (360 à 1280 px, panneau bas) avec « Plein écran » ; **pas d'onglet**
+    (« l'onglet est bloqué exprès pour forcer l'extension » ; une application Tauri viendra après MPH). Le panneau reste
+    redimensionnable.
+18. Q5-03 A (propriétés en tiroir dans un panneau moyen), Q5-04 A (le thème de Slopesque, la page sur son vrai fond),
+    Q5-05 A (`Ctrl+Entrée` partout, `Tab` seulement le focus sur la page, et le bouton « Voir le livre »), Q5-06 A
+    (« Copier le lien » et « Envoyer dans le chat », l'aperçu de lien montre la couverture), Q5-07 A (QR code du lien).
+19. Q5-08 A — **une seule sorte de page** ; « Page texte » est un modèle. Rémi : le texte riche s'ouvre **avec la méthode
+    des compositions** (on entre dans un niveau, fil, « Terminé ») ; dans ce niveau **l'interface du Texte riche remplace
+    celle du Dessin** ; revenu au niveau au-dessus, on pose les éléments du Dessin **par-dessus** le calque riche.
+20. Q5-09 A — tous les outils du Dessin sauf « Toile et format » et l'animation.
+21. Q5-10 **A** — **10 calques par page**, comme Dessin (le « Mixer » regroupe, donc autant qu'on veut).
+22. Q5-11 A, renforcé — **aucune animation dans les livres, et rien de préparé pour** : « ce n'est pas logique ni
+    prévu ».
+23. Q5-12 A, précisé — la barre du mode texte riche est **rangée comme dans l'application Texte riche**, **sans outil en
+    double** : pas d'Annuler / Rétablir du texte dans la barre ; ceux de la page agissent sur le texte en mode texte
+    riche et sur les calques au niveau de la page.
+24. Q5-13 A + — import de polices gardé et les 6 polices pour enfants ajoutées, **aussi dans le Texte riche**.
+25. Q5-14 B — pas de mode texte riche dans l'application Dessin en v1 (« à voir avec l'usage »).
+26. Q5-15 A — ni limite de nombre ni de durée, rappel de sauvegarde après 30 jours ; des limites plus larges pour les
+    données locales en général : une tâche future (Tauri). Q5-16 A — stockage interne + sauvegardes `.mph` (à la main et
+    automatiques dans Téléchargements). Q5-17 A — par serveur et par compte, comme Dessin ; un stockage par appareil plus
+    tard, pour toutes les applications ensemble.
+27. Q5-18 A et Q5-19 A — licences permissives admises (MIT, Apache-2.0, BSD, ISC, Zlib, OFL pour les polices),
+    réciprocité refusée **sauf** l'encodeur MP3 (LAME en WebAssembly), isolé dans son fichier avec sa licence ; sons en
+    **MP3** ; `'wasm-unsafe-eval'` dans la CSP.
+28. Q5-20 A + — l'aperçu dans le lecteur de l'en-tête, au volume général ; dans le lecteur du livre (publié, téléchargé,
+    aperçu), **survoler l'icône du son ouvre la jauge de volume, un clic coupe / rétablit**, comme le son de Slopesque.
+29. Q5-21 A (publie tout compte membre d'au moins un salon), Q5-22 A (republier ou « Prolonger » remet 30 jours, sans
+    limite ; le livre garde son adresse).
+30. Q5-23 **C** — **l'auteur choisit le nom de l'adresse** (`<domaine des livres>/<nom>/`), premier arrivé **parmi les
+    publications en ligne** ; **moins de 4 caractères refusés** avec un avertissement (pour qu'on ne réserve pas les noms
+    courts) ; un nom se libère à l'expiration ; republier un livre dont le nom a été pris entre-temps demande un nouveau
+    nom ; « Prolonger » garde le nom. Le domaine n'est jamais choisi par l'utilisateur.
+31. Q5-24 A — 60 Mo par livre, 5 livres en ligne par compte (confirmé par Rémi le 2026-12-14).
+32. Q5-25 **C** — **pas de lien « Signaler » en v1** ; l'admin retire un livre sur demande (`books:delete`) (confirmé par Rémi le
+    2026-12-14).
+33. Q5-26 A — une page de développement `?book-lab` dans `pnpm dev`, absente de l'extension.
+34. Q5-27 **B** — les pièces de `design/` qui manquent (sélecteur de nombre, menu contextuel, cadre plein panneau, champ
+    de recherche…) sont construites **au premier jalon de MPH**, dans `design/` avec les règles de la bibliothèque ;
+    **MPH passe avant ARCH-005**, qui vient après et nettoie aussi MPH.
+35. Q5-28 A — **un seul changement `add-book-app`**, jalons M0 à M7, porte G1 ; MPH en « Bientôt » jusqu'à M7.
+36. Les maquettes v1 sont **validées et figées** ; là où elles diffèrent des réponses ci-dessus, la spec l'emporte (onglet,
+    « 3/20 », Annuler du texte, adresse au hasard, « Signaler », jauge du son : SPEC §0.5).
+37. Des **tests** une fois les interfaces construites, pour trouver ce que les maquettes ne montrent pas (états
+    intermédiaires, toutes les tailles du panneau de l'extension).
+38. **Développement sur la branche `feat/book-app`**, dans son propre worktree : **rien n'est fusionné dans `main`** avant
+    que l'application soit complète, vérifiée et **validée par Rémi** (tests manuels et revue complète de l'interface).
+    `main` est fusionnée vers la branche, jamais l'inverse avant cette validation.
+
+## What Changes
+
+- **Nouvelle application « Ma Petite Histoire »** (`apps/web/src/features/book/`, id `book`, mémoire `device`) :
+  animation d'accueil, accueil (recherche, filtres, cartes), paramètres propres (auteur, stockage, général), nouveau
+  livre, **atelier adaptatif** (large, normal, étroit, bas, plein écran), pages groupées par planche, couvertures et
+  tranche, propriétés, contrôle d'impression, versions, gros livres, aperçu 3D instantané, Terminer (présentation et
+  cinq sorties), sons (import, encodage MP3, frise), `?book-lab`.
+- **L'éditeur de page est le Dessin** (profil « page de livre ») et **le texte riche y entre** par un calque `rich` et un
+  **mode texte riche** ouvert comme une composition, où l'interface du Texte riche remplace celle du Dessin, avec
+  Annuler / Rétablir contextuels.
+- **Stockage dans l'extension** : OPFS (une page par fichier) + index IndexedDB, replis, verrou par livre,
+  `unlimitedStorage`, `.mph` (partage et sauvegardes, automatiques dans Téléchargements).
+- **Deux paquets** : `packages/book` (`@slopesque/book`, le modèle pur) et `packages/book-reader`
+  (`@slopesque/book-reader`, le moteur three.js et le lecteur, ESM et IIFE).
+- **Sorties dans le panneau** : HTML unique (`file://`, hors ligne), archive site, EPUB 3 fixe (EPUBCheck en CI), PDF
+  écran / imprimeur / couverture par un écrivain PDF maison.
+- **Publication** : module serveur `apps/server/src/books/` (nom d'adresse choisi, tickets, envois validés, page
+  assemblée par le serveur avec son propre lecteur, service par l'en-tête `Host` sur `<domaine des livres>`, 30 jours,
+  « Prolonger », « Retirer », console `books:*`, santé), « Envoyer le lien dans le chat », QR code.
+- **Éditeurs étendus, sans changement pour leurs hôtes** : Dessin (document v3 : `pin`, format `fixed`, calque `rich`,
+  `reframe`, `coverBox` ; props et poignée de l'hôte ; niveau texte et historique de remplacement ; rendu d'une boîte ;
+  seize polices) ; Texte riche (dialecte `book`, parties du profil, boîte `DocBox`, `BookDocView`, `fitScale`, et le
+  **choix de la police** dans l'application Texte riche).
+- **Bibliothèque** : sélecteur de nombre, menu contextuel, cadre plein panneau, champ de recherche, `QrCode`, icônes du
+  livre.
+- **Son** : l'aperçu comme source du lecteur de l'en-tête, la sortie unique de Slopesque.
+- **Extension** : `unlimitedStorage`, `downloads` facultative, CSP `script-src 'self' 'wasm-unsafe-eval'`.
+- **Protocole** (le protocole peut casser, règle du dépôt) : `hello.books` (requis, nullable), `book:check-name`,
+  `book:get-ticket`, `book:list`, `book:extend`, `book:unpublish` ; routes HTTP d'envoi.
+- **Garde-fous** : `apps/web/scripts/book-boundaries.mjs` et son test ; `richtext-boundaries` et `feature-imports`
+  étendus ; budget de poids du moteur.
+
+## Choix par défaut
+
+Décidés sans question (`QUESTIONS-5.md`, « Ce que l'étude a tranché »), proposés par la spec (🟡) ou tranchés le 2026-12-14 (1, 12, 14) :
+
+1. Id `book`, icône livre ouvert, **teinte 258** (celle des maquettes ; décidée le 2026-12-14).
+2. Une page de livre compte **300 px par pouce** (le PDF imprimeur sort 1:1) ; repères jamais rendus ; flèches au mm.
+3. La boîte d'un texte riche se manipule comme une zone (le texte se replie, la taille reste) ; ajustement automatique,
+   alerte sous 10 pt.
+4. Texte d'un livre : ni mentions, ni emoji du salon, ni GIF, ni cases, ni code, ni tableaux, ni liens ; en plus :
+   couleur, surlignage, police, taille, interligne, justifié.
+5. Le calque texte riche est montré au repos par une image calculée par l'hôte (repli : mise en page par Fabric si le
+   banc de M0 l'exige).
+6. Pas de cloisonnement par site ; deux panneaux sur un livre : le second en lecture seule.
+7. Le serveur **assemble** le livre (jamais de HTML ni de script d'un joueur), CSP stricte, `noindex`, aucun cookie ;
+   tout ce qui se télécharge se fabrique dans le panneau ; PDF par un écrivain maison (pdf-lib n'est plus maintenu).
+8. EPUBCheck dans la CI seulement ; `pnpm check` le saute si Java manque.
+9. Un son du livre et une vidéo du Navigateur jouent ensemble ; un seul son du livre à la fois ; la frise d'un gros livre
+   défile, « Tout voir ».
+10. Le ✕ du Dessin est caché dans l'atelier ; « ‹ » ramène à l'accueil. Panneau bas : agrandir proposé une fois.
+11. Règles du nom d'adresse : pliage (minuscules, accents ôtés, espaces et ponctuation en tirets), `[a-z0-9-]`, 4 à
+    60 caractères, liste fermée de noms réservés ; une fois en ligne, l'adresse ne se renomme pas (retirer puis publier
+    sous un autre nom).
+12. Un livre publié ou téléchargé **reprend son ambiance en fondu** quand on revient sur son onglet ; l'aperçu de
+    l'atelier attend le bouton lecture (décidé le 2026-12-14).
+13. Au toucher, un appui sur l'icône du son ouvre la jauge, un second appui coupe.
+14. Le job `e2e` de la CI installe aussi **Firefox** et rejoue sur le livre HTML téléchargé l'ouverture hors ligne, la
+    couverture rendue, une page qui tourne et les sons décodés (X-H2, X-H3, X-H5 ; décidé le 2026-12-14).
+
+## Hors périmètre / plus tard
+
+- Application autonome, serveur local, `pnpm lab`, Lab dans une release, déploiement par SSH : retirés.
+- **Ouvrir l'atelier dans un onglet** ; application de bureau **Tauri** (après MPH, avec des limites plus larges pour les
+  données locales).
+- **Toute animation dans un livre** (rien de préparé).
+- **Lien « Signaler »** et sa route (l'admin retire sur demande).
+- Stockage par appareil plutôt que par serveur et compte (plus tard, pour toutes les applications) ; « Copier dans un
+  dossier ».
+- Mode texte riche dans l'application Dessin (à voir avec l'usage).
+- Atelier en anglais (si Slopesque devient multilingue).
+- Pistes : PDF/X-4, texte vectoriel dans le PDF, textures compressées KTX2, collaboration, ligne de chat propre aux
+  livres, variante Kindle.
+- ARCH-005 : après MPH, hors de ce changement.
+
+## Impact
+
+- **Specs** : `book-app`, `book-storage`, `book-reader`, `book-export`, `book-publish` (nouvelles) ; `draw-app`,
+  `richtext-app`, `external-services` (modifiées) ; `personal-apps`, `sound`, `ui-library`, `extension-shell`,
+  `code-architecture`, `data-retention`, `admin-console`, `repo-and-secrets`, `media-storage` (ajouts).
+- **Paquets** : `packages/book` et `packages/book-reader` (nouveaux) ; `packages/draw` (document v3, calque `rich`,
+  opérations, profil, polices) ; `packages/shared` (`BookDoc`, marque `font` du chat, environnement `BOOKS_*`,
+  protocole `book:*`, `hello.books`, limites).
+- **Web** : `features/book/` ; `features/draw/editor/` et `features/richtext/` (extensions derrière le profil et des
+  props facultatives) ; `features/apps/` (catalogue, registre) ; `design/` (pièces, icônes, `QrCode`) ; `lib/`
+  (`keep-picture.ts`, `audioContext()` de la sortie du son) ; `main.tsx` (`?book-lab`) ; `scripts/` (frontière).
+- **Serveur** : `src/books/`, `db/tables/books.ts` + migration (`books`, `book_files`), `admin/books.ts`, étape `books`
+  de la rétention, santé `services.books`, l'image Docker construit aussi `book-reader`.
+- **Extension** : manifeste (`unlimitedStorage`, `downloads` facultative), CSP (`'wasm-unsafe-eval'`), `persist()` sous
+  Firefox ; taille du paquet (moteur, encodeur, polices chargés à la demande).
+- **Infra et outils** : bloc Caddy des livres, `pnpm deploy:prod --books`, `PROD_BOOKS_URL` ; `.env.example` ;
+  `ADMIN.md`, `RELEASE.md`, `CLAUDE.md`, `ARCHITECTURE.md` ; actions de Rémi dans `MANQUES.md` (DNS du domaine des
+  livres, `.env`, premier déploiement).
+- **Dépendances et licences** : `three` (MIT), `fflate` (MIT, déjà au dépôt), une capture DOM légère (MIT, choisie au
+  banc), l'encodeur MP3 (LAME, LGPL, isolé), une bibliothèque de QR (MIT) ou du code à nous, `tweakpane` (MIT, dév.),
+  `pdf-lib` (MIT, tests seulement), six polices OFL ; EPUBCheck (CI).
+- **Tests** : unitaires des deux paquets, de `draw` et `shared` ; composants ; serveur (`books*.test.ts`) ; nouvelle
+  suite e2e `book` ; preuves visuelles ; bancs de M0 ; non-régression de toutes les suites existantes.
+- **Développement** : branche `feat/book-app`, fusion dans `main` seulement après la validation de Rémi.

@@ -1,0 +1,78 @@
+## MODIFIED Requirements
+
+### Requirement: Éditeur réutilisable par profil
+L'éditeur du Texte riche SHALL être un composant que plusieurs applications montent, configuré par un profil : le
+titre facultatif ou obligatoire, l'usage des images envoyées, les mentions spéciales (`@everyone`, `@activity`)
+permises ou non, les mots de l'action principale et de l'aperçu, le **dialecte** du document (`chat` ou `book`) et les
+**parties** offertes (mentions, emoji du salon, GIF, stickers, tableaux, cases à cocher, code, liens, styles du livre,
+Annuler / Rétablir). Son hôte MUST dire où il garde son brouillon, fournir son action (l'envoi est le sien) et peut poser
+un bandeau. L'application Texte riche MUST le monter avec un profil qui garde son comportement (titre facultatif, images
+du chat, mentions spéciales, « Envoyer dans le chat », plus le choix de la police) ; l'application Propositions avec le
+sien (titre obligatoire, images des propositions, sans mentions spéciales, « Publier »), inchangé ; Ma Petite Histoire
+avec le profil « livre » (dialecte `book`, sans titre, sans action, sans mentions, emoji du salon, GIF, stickers,
+tableaux, cases, code, liens, ni Annuler / Rétablir, avec les styles du livre). L'éditeur MUST NOT importer un de ses
+hôtes.
+Spec : T-158b, T-158c, F-071, F-072b.
+
+#### Scenario: Texte riche inchangé
+- **WHEN** Léa écrit, envoie et modifie un document dans Texte riche après ce changement
+- **THEN** tout se passe comme avant : titre facultatif, « Envoyer dans le chat », brouillon gardé, modification 15 min
+
+#### Scenario: Même éditeur dans Propositions
+- **WHEN** Léa écrit une proposition
+- **THEN** elle a les mêmes outils (styles, listes, tableaux, médias, mentions des membres, « Modifier dans Dessin ») et
+  aucun choix de police
+
+#### Scenario: Le profil livre
+- **WHEN** Ma Petite Histoire monte l'éditeur avec le profil livre
+- **THEN** la barre n'a ni Annuler, ni Rétablir, ni tableau, ni lien, ni mention, ni GIF ; elle a la couleur, le
+  surlignage, la police, la taille, l'interligne et le justifié
+
+## ADDED Requirements
+
+### Requirement: Polices dans le Texte riche
+L'application Texte riche SHALL offrir un menu **« Police »** dans sa barre : les seize polices fournies (les dix du
+Dessin et Andika, Atkinson Hyperlegible, Lexend, Nunito, Baloo 2, Playpen Sans), chaque nom dans sa police, la police
+par défaut en tête. Le document du chat gagne une marque `font` dont la clé MUST être une des polices fournies (jamais une
+police importée, propre à un livre) ; le serveur MUST refuser une autre clé. La police MUST se voir pareil dans
+l'éditeur, l'aperçu, le lecteur et la carte, chargée à la demande. Propositions n'a pas ce menu. Un document gardé sans
+police se lit dans la police par défaut.
+Spec : T-161b, T-161.
+
+#### Scenario: Un titre en Fredoka
+- **WHEN** Léa met son titre en Fredoka dans Texte riche et l'envoie
+- **THEN** Hugo voit le titre en Fredoka dans la carte du chat et dans le lecteur
+
+#### Scenario: Une police inconnue
+- **WHEN** un client envoie un document dont une marque `font` vaut `Comic Sans`
+- **THEN** le serveur refuse le document
+
+### Requirement: Dialecte « livre » du document
+Le document SHALL avoir un dialecte **« livre »** (`BookDoc`) : le document du Texte riche plus une marque de style
+(couleur, police — fournie ou du livre —, taille en points), le surlignage, l'interligne et l'alignement justifié sur les
+blocs, et des images désignées par l'empreinte d'un fichier du livre ; sans mentions, emoji du salon, GIF, stickers,
+tableaux, cases, code ni liens. Le serveur et le chat MUST NOT recevoir ce dialecte. Le texte brut d'un document du
+dialecte (pour l'accessibilité et la recherche) MUST se tirer par la même fonction que celui du chat, étendue.
+Spec : T-158b, F-072, F-183.
+
+#### Scenario: Le texte d'une page
+- **WHEN** une page a un titre surligné et deux paragraphes justifiés
+- **THEN** son texte brut donne le titre puis les deux paragraphes, sans aucun style
+
+### Requirement: Boîte d'écriture
+L'éditeur SHALL pouvoir être monté **dans une boîte** (`DocBox`) : sans titre, sans pied ni action, ses outils rendus
+dans un conteneur donné par l'hôte, le salon fourni par l'hôte (pour le livre : des images gardées sur l'appareil, rien
+d'envoyé au serveur), et une poignée qui expose annuler, rétablir et ce qui est possible. Le rendu en lecture seule d'un
+document du dialecte livre (`BookDocView`) et la mesure de l'ajustement (`fitScale` : la plus grande échelle à laquelle
+le texte tient dans une hauteur) MUST être offerts par l'entrée légère du Texte riche, et donner le même rendu que la
+boîte d'écriture.
+Spec : T-158b, T-158c, T-157, F-071, F-077.
+
+#### Scenario: Les outils ailleurs
+- **WHEN** un hôte monte la boîte et lui donne un conteneur à gauche de la page
+- **THEN** la barre du Texte riche s'y range, dans l'ordre de l'application Texte riche, et le texte s'écrit dans la
+  boîte
+
+#### Scenario: Mesurer l'ajustement
+- **WHEN** un texte de 300 px de haut doit tenir dans 240 px
+- **THEN** `fitScale` rend une échelle sous 1 à laquelle le texte tient dans 240 px, et 1 % de plus le ferait déborder
