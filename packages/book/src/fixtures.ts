@@ -7,6 +7,8 @@ import { newUlid, type Ulid } from './ids.js';
 import type { BookManifest } from './schema/manifest.js';
 import type { RenderPreset } from './schema/preset.js';
 
+export { drawnBook } from './fixtures-drawn.js';
+
 const NOW = new Date('2026-12-14T10:00:00.000Z');
 
 /** Ids that never repeat across the fixtures: the book's rank, then a counter, in the random part. */
