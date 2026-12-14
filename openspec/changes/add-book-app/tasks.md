@@ -48,14 +48,14 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
       aller-retour identique — Sonnet · F-144b, TS-STO-*
 - [ ] 1.8 [extension] Manifeste : `unlimitedStorage`, `downloads` facultative ; `persist()` sous Firefox dans
       `background.js` ; essais OPFS rejoués sur Firefox ≥ 148 — Sonnet · T-136, R-23
-- [ ] 1.9 [web] `design/` : sélecteur de nombre (`role="spinbutton"`, pas, bornes) — `?kit`, test, baril — Sonnet ·
+- [x] 1.9 [web] `design/` : sélecteur de nombre (`role="spinbutton"`, pas, bornes) — `?kit`, test, baril — Sonnet ·
       F-009b, TS-ACC-*
-- [ ] 1.10 [web] `design/` : menu contextuel (clic droit, appui long, `Maj+F10`, gardé dans le panneau, Échap) — `?kit`,
+- [x] 1.10 [web] `design/` : menu contextuel (clic droit, appui long, `Maj+F10`, gardé dans le panneau, Échap) — `?kit`,
       test — Sonnet · F-009b
-- [ ] 1.11 [web] `design/` : cadre d'application plein panneau (barre qui replie dans « ⋯ », gabarits) et champ de
+- [x] 1.11 [web] `design/` : cadre d'application plein panneau (barre qui replie dans « ⋯ », gabarits) et champ de
       recherche (Effacer, Échap, raccourci ; recherche sans casse ni accents dans `lib/`) — `?kit`, tests — Sonnet ·
       F-009b
-- [ ] 1.12 [web] `design/` : icônes du livre (`icons-book.tsx`) et `QrCode` — `?kit`, tests — Sonnet · F-059, F-145i
+- [x] 1.12 [web] `design/` : icônes du livre (`icons-book.tsx`) et `QrCode` — `?kit`, tests — Sonnet · F-059, F-145i
 - [ ] 1.13 [web] Catalogue et registre : `book`, « Bientôt », mémoire `device`, `layout: 'fill'`, `foldChatBelow: 1400`,
       `lost`, entretien (point rouge) ; `BookApp.tsx` au premier niveau ; teinte 258 — Sonnet · F-005…F-005c,
       TS-APP-*

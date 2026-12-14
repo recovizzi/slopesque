@@ -1,0 +1,66 @@
+/* AppFrame (.app-frame): a column of the panel's whole room — its bar (.app-frame-bar: one row, the surface's colour, a
+   line under it), its body (.app-frame-body, which takes the rest and shrinks below its content: min-height 0). The title
+   (.app-frame-title) takes the room the actions leave and is cut to one line (.app-frame-name, .app-frame-status);
+   the actions (.app-frame-actions) keep their size. `.is-low` (under 460 px high): a tighter bar. No custom property. */
+.app-frame {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+}
+.app-frame-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-3) var(--space-6);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.app-frame.is-low .app-frame-bar {
+  padding-block: var(--space-1);
+}
+.app-frame-title {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.app-frame-name,
+.app-frame-status {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-frame-name {
+  font-weight: 700;
+}
+.app-frame-status {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.app-frame.is-low .app-frame-status {
+  display: none;
+}
+.app-frame-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.app-frame-body {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.app-frame-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}

@@ -347,8 +347,8 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
   tokens/     tokens.css (les jetons : couleurs, espacements, rayons, textes, profondeurs --z-*, teintes, durées), base.css
   primitives/ un élément sans logique d'application : Button / LinkButton, IconButton, Pressable, TextInput,
               Select, Checkbox, Switch (un interrupteur, `role="switch"`), Range, FileInput, Icon (+ icons.tsx, et
-              icons-editor, icons-media, icons-draw, icons-apps : les outils du Texte riche, le son, le Dessin, les
-              applications), Avatar, Badge, Counter, Crown, CrownRating (l'envie en couronnes : 0 à 10 par
+              icons-editor, icons-media, icons-draw, icons-apps, icons-book : les outils du Texte riche, le son, le Dessin, les
+              applications, Ma Petite Histoire), QrCode (le code QR d'une adresse, en SVG : `lib/qr.ts`), Avatar, Badge, Counter, Crown, CrownRating (l'envie en couronnes : 0 à 10 par
               demi-couronnes, glissé rendu au relâcher, clavier, la moyenne des autres en or fondu et un trait ; son
               échelle pure : crown-scale.ts), Chip / Dot (sans marge extérieure : l'écart est à qui la pose),
               Stack, Divider (un trait, son texte au milieu), Timestamp (l'heure d'un message, sa date au survol),
@@ -360,7 +360,7 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               ConfirmDialog, ModalButtons (les boutons d'une fenêtre, empilés à l'étroit), InputGroup (un champ et son préfixe), Slider,
               Sortable (`useSortable`, `SortHandle` : une liste qu'on réordonne), Drawer / DrawerBody / DrawerHeading (un tiroir ouvert
               par sa prop `open`, son corps qui défile, un titre et son trait), Popover / FloatingMenu / Menu / MenuItem / MenuSection (ses sections titrées ; un choix dans un
-              menu : Segmented `menu`), UnitInput (un nombre et son unité qui bascule : s ⇄ images), RichSelect (une liste
+              menu : Segmented `menu`), UnitInput (un nombre et son unité qui bascule : s ⇄ images), NumberStepper (un nombre entier, « − » et « + », `role="spinbutton"`, pas et bornes : `lib/number-step.ts`), SearchField (la recherche d'une liste : Effacer, Échap, raccourci ; `lib/search.ts`), ContextMenu (le menu d'un élément : clic droit, appui long, Maj+F10), AppFrame (le cadre plein panneau d'une application : barre qui replie ses actions dans « ⋯ », gabarit mesuré), RichSelect (une liste
               déroulante dont chaque option est un aperçu), Marquee (une rangée qui défile au survol), Tilt (une pièce
               qui s'incline sous le pointeur, son reflet), Toolbar (une pastille de boutons, ← →), Lightbox (le
               calque assombri et modal de la visionneuse, sur la zone de son parent), ColorPicker (le sélecteur de

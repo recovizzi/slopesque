@@ -34,6 +34,7 @@ export { Icon, type IconName, type IconProps } from './primitives/Icon';
 export { IconButton, type IconButtonProps } from './primitives/IconButton';
 export { Meter, type MeterProps, type MeterTone } from './primitives/Meter';
 export { Pressable, type PressableProps } from './primitives/Pressable';
+export { QrCode, type QrCodeProps } from './primitives/QrCode';
 export { Range, type RangeProps } from './primitives/Range';
 export { Select, type SelectOption, type SelectProps } from './primitives/Select';
 export { Stack, type StackGap, type StackProps } from './primitives/Stack';
@@ -43,10 +44,18 @@ export { Thumb, type ThumbProps } from './primitives/Thumb';
 export { Timestamp, type TimestampProps } from './primitives/Timestamp';
 export { VisuallyHidden } from './primitives/VisuallyHidden';
 export { VolumeGauge, type VolumeGaugeProps } from './primitives/VolumeGauge';
+export {
+  AppFrame,
+  type AppFrameAction,
+  type AppFrameProps,
+  type FrameLayout,
+  type FrameWidth,
+} from './composites/AppFrame';
 export { Breadcrumb, type BreadcrumbProps } from './composites/Breadcrumb';
 export { Choice, type ChoiceProps } from './composites/Choice';
 export { ColorPicker, type ColorPickerProps } from './composites/ColorPicker';
 export { ConfirmDialog, type ConfirmDialogProps } from './composites/ConfirmDialog';
+export { ContextMenu, type ContextMenuProps } from './composites/ContextMenu';
 export { Countdown, type CountdownProps } from './composites/Countdown';
 export { Drawer, DrawerBody, DrawerHeading, type DrawerProps } from './composites/Drawer';
 export { DropZone, type DropZoneProps } from './composites/DropZone';
@@ -66,6 +75,7 @@ export { FloatingMenu, Menu, MenuItem, MenuSection, type FloatingMenuProps, type
 export { MenuButton, type MenuButtonProps } from './composites/MenuButton';
 export { Modal, ModalButtons, type ModalProps, type ModalSize } from './composites/Modal';
 export { Note, type NoteProps, type NoteTone } from './composites/Note';
+export { NumberStepper, type NumberStepperProps } from './composites/NumberStepper';
 export { PageCard, type PageCardProps } from './composites/PageCard';
 export { Panel, PanelHead, type PanelHeadProps, type PanelProps, type PanelTone } from './composites/Panel';
 export { Popover, type PopoverProps } from './composites/Popover';
@@ -74,6 +84,7 @@ export { RichInput, type RichInputHandle, type RichInputProps, type RichPicture 
 export { RichSelect, type RichOption, type RichSelectProps } from './composites/RichSelect';
 export { CustomEmoji, RichText, type RichTextProps } from './composites/RichText';
 export { ScrollArea, type ScrollAreaProps } from './composites/ScrollArea';
+export { SearchField, type SearchFieldProps, type SearchShortcut } from './composites/SearchField';
 export { Segmented, type SegmentedOption, type SegmentedProps } from './composites/Segmented';
 export { Slider, type SliderProps } from './composites/Slider';
 export { SortHandle, moveItem, useSortable, type SortableOptions, type SortHandleProps } from './composites/Sortable';

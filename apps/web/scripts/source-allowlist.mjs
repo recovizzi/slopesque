@@ -188,7 +188,14 @@ export const NO_KIT = {
 export const NO_TEST = {};
 
 /** An export of design/index.ts that neither a file of the app imports (outside design/ and ?kit) nor a piece that is used renders: { export: why }. */
-export const UNUSED = {};
+export const UNUSED = {
+  AppFrame:
+    'built for features/book (Ma Petite Histoire, openspec add-book-app, M1): its first user lands with the app',
+  ContextMenu: 'built for features/book (the pages of the strip): its first user lands with the app',
+  NumberStepper: 'built for features/book (the number of pages of a new book): its first user lands with the app',
+  QrCode: 'built for features/book (the address of a published book): its first user lands with the app',
+  SearchField: 'built for features/book (the library’s search): its first user lands with the app',
+};
 
 /** The browser's confirm() / alert() / prompt(): { file: why }. */
 export const NATIVE_DIALOGS = {};

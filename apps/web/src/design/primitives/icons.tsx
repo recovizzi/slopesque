@@ -6,6 +6,7 @@
 import type { ReactElement } from 'react';
 import { DRAW_ICONS } from './icons-draw';
 import { APP_ICONS } from './icons-apps';
+import { BOOK_ICONS } from './icons-book';
 import { GLASS_ICONS } from './icons-glass';
 import { EDITOR_ICONS } from './icons-editor';
 import { MEDIA_ICONS } from './icons-media';
@@ -244,6 +245,7 @@ export const ICONS = {
     <path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4.5a1.5 1.5 0 0 1 3 0V11M14 10.5V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.6 0-4-1.2-5.6-3.6L3.6 13.6a1.5 1.5 0 0 1 2.5-1.7L8 14" />
   ),
   ...APP_ICONS,
+  ...BOOK_ICONS,
 } satisfies Record<string, ReactElement>;
 
 export type IconName = keyof typeof ICONS;
