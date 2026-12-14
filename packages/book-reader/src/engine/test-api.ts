@@ -105,6 +105,7 @@ export function testApi(e: BookEngine): TestApi {
       advance(0);
     },
     getState: () => engineState(e),
+    getAudio: () => e.audioProbe?.() ?? null,
     async whenIdle() {
       await settleTextures();
       for (let i = 0; i < MAX_IDLE_STEPS && (e.busy() || e.store.pending()); i++) {

@@ -52,6 +52,12 @@ for (const entry of ['background.js', 'panel.js', 'panel-auto.js', 'media-hook.j
     minifySyntax: true,
   });
 fs.cpSync(web, path.join(ext, 'app'), { recursive: true });
+// the one WebAssembly the policy lets compile ('wasm-unsafe-eval', manifest.mjs): LAME's .wasm, never without its LGPL
+// licence beside it (apps/web/src/features/book/sound/lame/; AMO-REVIEW.md)
+const wasm = fs.readdirSync(web, { recursive: true, encoding: 'utf8' }).filter(f => f.endsWith('.wasm'));
+const lame = path.join('lame', 'mp3.wasm');
+if (wasm.some(f => f !== lame) || (wasm.length && !fs.existsSync(path.join(web, 'lame', 'COPYING.txt'))))
+  throw new Error(`the app's one WebAssembly is ${lame}, beside lame/COPYING.txt; found: ${wasm.join(', ')}`);
 for (const s of [16, 32, 48, 128])
   fs.copyFileSync(path.join(root, icons, `${s}.png`), path.join(ext, 'icons', `${s}.png`));
 

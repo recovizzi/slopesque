@@ -1,9 +1,10 @@
 // The reader of a downloaded or published book (a classic script: it runs from `file://`). The page `bookPage`
 // writes holds the manifest in `<script type="application/json" id="mph-manifest">` (else `manifest.json` next to
 // it) and, optionally, the reader's place `#mph-reader`. The reader reads the manifest, sets the page's language and
-// title, mounts the engine (or the 2D reader without WebGL 2), its controls, the hidden text of the pages, and keeps
-// the address `#page-N` up to date. `?test=1`: the test mode.
+// title, mounts the engine (or the 2D reader without WebGL 2), its controls, its sound, the hidden text of the pages,
+// and keeps the address `#page-N` up to date. `?test=1`: the test mode.
 import './reader.css';
+import '../audio/control.css';
 import { bookDims, pageOfPosition, positionOfPage, type BookDims } from '../book/layout.js';
 import { readManifest } from '../book/manifest.js';
 import type { EngineBook } from '../book/source.js';
@@ -13,7 +14,9 @@ import { spreadLabel, word } from '../i18n.js';
 import { spreadView } from '../book/layout.js';
 import { webgl2Available } from '../support.js';
 import { mountControls } from './controls.js';
+import { placeOf } from '../engine/place.js';
 import { mountFlatReader } from './flat-reader.js';
+import { flatHost, mountReaderSound, type ReaderSound } from './sound.js';
 
 async function manifest(): Promise<unknown> {
   const inline = document.getElementById('mph-manifest');
@@ -52,6 +55,8 @@ function start(book: EngineBook): void {
   sr.setAttribute('aria-live', 'polite');
   const label = (p: number) => spreadLabel(book.lang, spreadView(d, p), 2 * d.sheets);
   let controls: ReturnType<typeof mountControls> | null = null;
+  let sound: ReaderSound | null = null;
+  const base = document.baseURI;
   const spread = (p: number) => {
     sr.textContent = spreadText(book, d, p).join('\n');
     controls?.setLabel(label(p));
@@ -62,13 +67,24 @@ function start(book: EngineBook): void {
 
   const flat = (from: number, why: string | null) => {
     if (why) element('div', 'mph-message', root).textContent = why;
-    const r = mountFlatReader(root, book, d, from, reduced, spread);
+    const host = flatHost(() => placeOf(d, r.position(), false, 'right'));
+    const r = mountFlatReader(root, book, d, from, reduced, p => {
+      spread(p);
+      host.send({ type: 'place', slots: host.place() });
+    });
+    const started = sound?.audio.snapshot().started ?? false;
+    sound?.dispose();
+    sound = mountReaderSound(host, book, base, started);
     controls?.dispose();
     controls = mountControls(
       root,
       book.lang,
       { prev: r.prev, next: r.next, zoomIn: () => {}, zoomOut: () => {} },
       show,
+      sound?.control ?? null,
+    );
+    document.addEventListener('visibilitychange', () =>
+      host.send(document.hidden ? { type: 'pause', fadeMs: 300 } : { type: 'resume', fadeMs: 300 }),
     );
     controls.setLabel(label(r.position()));
     addEventListener('hashchange', () => {
@@ -99,7 +115,8 @@ function start(book: EngineBook): void {
     loading.remove();
     return flat(first, word(book.lang, 'noWebgl'));
   }
-  controls = mountControls(root, book.lang, engine, show);
+  sound = mountReaderSound(engine, book, base);
+  controls = mountControls(root, book.lang, engine, show, sound?.control ?? null);
   controls.setLabel(label(engine.reading.position));
   engine.on(e => {
     if (e.type === 'loading') bar.style.width = `${Math.round(e.progress * 100)}%`;

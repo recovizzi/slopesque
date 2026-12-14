@@ -19,11 +19,13 @@
     "./presets/default.json": "./presets/default.json",
     "./dist/reader.iife.js": "./dist/reader.iife.js",
     "./dist/reader.css": "./dist/reader.css",
-    "./dist/reader.json": "./dist/reader.json"
+    "./dist/reader.json": "./dist/reader.json",
+    "./control.css": "./src/audio/control.css"
   },
   "files": [
     "dist",
-    "presets"
+    "presets",
+    "src/audio/control.css"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node tools/build.mjs",
@@ -38,6 +40,7 @@
   },
   "devDependencies": {
     "@types/three": "0.170.0",
+    "happy-dom": "^21.0.4",
     "typescript": "~6.0.3",
     "vite": "^8.3.8",
     "vitest": "^5.1.1"

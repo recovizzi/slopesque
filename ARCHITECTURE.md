@@ -959,9 +959,22 @@ chargée à la demande par le registre des applications (`features/apps/registry
   `localStorage`. En développement, la carte d'un livre offre « Voir le livre » (`StoredPreview.tsx`) et « Nouveau
   livre ▾ » un « Livre d'exemple » (un livre dessiné, `@slopesque/book/fixtures`) ; le labo (`?book-lab`) ouvre un
   `.mph` et ce livre dessiné par le même pipeline.
+- **Les sons** : la frise est pure (`packages/book/src/sound/`, sans zod par `@slopesque/book/sound` : l'ambiance
+  d'une page, « Silence » compris, les sons d'une planche — en paysage la page de droite l'emporte —, la file de 3
+  effets sans doublon, le `ManifestSound` d'un livre) ; le moteur les joue (`packages/book-reader/src/audio/` :
+  `attachAudio` reçoit le contexte et la sortie de l'hôte — `bookOutput()` dans le panneau, sur `lib/sound-output.ts`
+  — ou crée le sien dans le lecteur autonome ; une voix par ambiance en boucle et ses fondus, le bus des ambiances
+  atténué pendant un effet, le bruit de page ; rien avant le premier geste ; la pause quand plus personne ne regarde ;
+  en mode test un mélangeur virtuel sur l'horloge du moteur, lu par `getAudio()`). L'évènement `place` du moteur dit
+  les pages entendues, une fois la planche posée. Dans le panneau, `features/book/sound/` : `decodeSound` (le
+  navigateur décode et rééchantillonne à 44,1 kHz) puis `encodeSound` (LAME en WebAssembly dans `encode.worker.ts`, le
+  `.wasm` chargé par le worker seul, séparé, sa licence LGPL à côté : `lame/`, rangés tels quels par
+  `vite.config.ts` ; la CSP de l'extension permet `'wasm-unsafe-eval'`, `apps/extension/AMO-REVIEW.md`) ; la source
+  du lecteur de l'en-tête (`useBookSound` : un seul son de livre à la fois, en pause quand le panneau s'en va ou
+  qu'une autre application passe devant).
 - **Les frontières** (`scripts/book-boundaries.mjs`, contrôle 20 de `check-source`) : `features/book/` n'importe ni
   Fabric, ni paper.js, ni Tiptap ; le moteur de lecture (`@slopesque/book-reader`) seulement depuis `preview/`,
-  `export/` et `lab/` ; fflate seulement dans `storage/` et `export/` ; `page/` n'importe ni l'aperçu, ni l'export,
+  `export/` et `lab/` ; l'encodeur MP3 (son worker, son `.wasm`) seulement dans `sound/` ; fflate seulement dans `storage/` et `export/` ; `page/` n'importe ni l'aperçu, ni l'export,
   ni la publication, ni le stockage ; `storage/`, `export/`, `publish/` s'importent par leur `index.ts` ; hors du
   dossier, seulement ses fichiers de premier niveau.
 
