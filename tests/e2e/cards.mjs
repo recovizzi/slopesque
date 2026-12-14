@@ -58,8 +58,9 @@ await playUntil(
   frame,
   async () => (await seen()).handFly,
   async () => {
-    // my turns: my strongest card if it can be played, else I pass
-    if (!(await until(async () => (await frame.locator('.cards-game.my-turn').count()) === 1, 8000))) return false;
+    // my turns: my strongest card if it can be played, else I pass; the robots before me play at their pace, after
+    // the deal's animation: a slow machine needs more than a few seconds to reach my turn
+    if (!(await until(async () => (await frame.locator('.cards-game.my-turn').count()) === 1, 20000))) return false;
     const play = frame.locator('[data-action="cards-play"]:not([disabled])'),
       pass = frame.locator('[data-action="cards-pass"]:not([disabled])');
     await frame.locator('.cg-hand .in-hand').last().click();
