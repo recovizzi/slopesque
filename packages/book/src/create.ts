@@ -73,6 +73,7 @@ export function createBook(o: NewBook): BookWithPages {
     thumbHash: EMPTY_HASH,
     updatedAt: now,
     printAlerts: { warn: 0, danger: 0 },
+    review: false,
   }));
   const book: Book = {
     schemaVersion: BOOK_VERSION,

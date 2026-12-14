@@ -12,6 +12,14 @@ describe('loadBook', () => {
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.issues.map(i => i.split(':')[0])).toEqual(expect.arrayContaining(['slug', 'title']));
   });
+  it('reads a book kept before the « à vérifier » flag: its pages unflagged', () => {
+    const b = book();
+    const old = { ...json(b), pages: b.pages.map(({ review: _, ...ref }) => ref) };
+    expect(loadBook(old)).toEqual({ ok: true, value: b, repaired: false });
+    const flagged = { ...b, pages: b.pages.map(p => ({ ...p, review: true })) };
+    expect(loadBook(json(flagged))).toMatchObject({ ok: true, value: flagged });
+    expect(loadBook({ ...json(b), pages: [3, ...b.pages] }).ok).toBe(false);
+  });
   it('refuses what is not an object', () => {
     for (const x of [null, 3, 'book', [], undefined]) expect(loadBook(x).ok).toBe(false);
   });

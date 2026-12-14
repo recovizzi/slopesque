@@ -42,5 +42,8 @@ export const PageRefSchema = z.strictObject({
   updatedAt: IsoSchema,
   /** The dots of the page list: print check alerts, by gravity. */
   printAlerts: z.strictObject({ warn: CountSchema, danger: CountSchema }),
+  /** « À vérifier »: the page was made again for another format (« Dupliquer vers un autre format »), not yet looked
+   *  at. */
+  review: z.boolean(),
 });
 export type PageRef = z.infer<typeof PageRefSchema>;
