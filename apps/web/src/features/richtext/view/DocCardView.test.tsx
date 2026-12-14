@@ -1,15 +1,21 @@
 // @vitest-environment happy-dom
 // A document's card, presentational (openspec add-proposals-app, design decision 2): the host's head and actions
 // around the document's first lines (no media, no separator, 4 at most) and the thumbnail of its first picture; marked
-// when it begins with a table; nothing of the body when the document has neither text nor picture.
+// when it begins with a table; nothing of the body when the document has neither text nor picture; a run in a bundled
+// font shown in it.
 import type { DocPicture, RichDoc } from '@slopesque/shared';
 import { cleanup, fireEvent, render } from '@testing-library/react';
-import { expect, test } from 'vitest';
-import { DocCardView } from './DocCardView';
-import type { DocContext } from './DocInline';
+import { expect, test, vi } from 'vitest';
+
+vi.mock('../../draw/editor/fonts', async orig => ({
+  ...(await orig<typeof import('../../draw/editor/fonts')>()),
+  loadFonts: () => Promise.resolve(),
+}));
+
+const { DocCardView } = await import('./DocCardView');
 
 const PIC = '0b7c6a1e-1111-4222-8333-944455566677';
-const c: DocContext = { members: new Map(), me: 'lea', custom: [], mine: true, participants: [] };
+const c: import('./DocInline').DocContext = { members: new Map(), me: 'lea', custom: [], mine: true, participants: [] };
 const p = (text: string) => ({
   type: 'paragraph' as const,
   attrs: { align: null },
@@ -117,4 +123,21 @@ test('its « @activity » marks a participant frozen for it, never its author na
   expect(marked('lea')).toEqual([true, false]); // the author
   expect(marked('hugo')).toEqual([true, true]);
   expect(marked('zoe')).toEqual([true, false]);
+});
+
+test('a run in a bundled font, in its font', () => {
+  const doc: RichDoc = {
+    v: 1,
+    title: '',
+    content: [
+      {
+        type: 'paragraph',
+        attrs: { align: null },
+        content: [{ type: 'text', text: 'Manuscrit', marks: [{ type: 'font', attrs: { key: 'caveat' } }] }],
+      },
+    ],
+  };
+  const run = card(doc, {}).querySelector<HTMLElement>('span.rt-font')!;
+  expect(run.textContent).toBe('Manuscrit');
+  expect(run.style.fontFamily).toContain('Caveat');
 });

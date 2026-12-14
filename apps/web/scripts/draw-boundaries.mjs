@@ -4,7 +4,8 @@
 // or the app that hosts it (features/draw/app/): everything else comes through its props. Fabric is imported only by
 // its adapter (features/draw/editor/fabric/), paper.js only by the editor's geometry (features/draw/editor/geometry/),
 // so that a major version of either touches one folder. Tests may also import their tools (vitest, Testing Library).
-// Its hosts import the editor's entry (features/draw/editor) only; inside it, the adapter is read by its component and
+// Its hosts import the editor's entry (features/draw/editor) only — or, to write with the bundled fonts without the
+// editor, its fonts' light entry (features/draw/editor/fonts: the rich text, the book); inside it, the adapter is read by its component and
 // its entry only: the rest, the host's contract included, goes through the DrawEngine and the EngineKit. (A host's stylesheets, listed by app/styles.ts,
 // and the tests, which mock what the editor loads, are left out.) The app's own folders with an entry (export/,
 // storage/) are imported through it only — its `index.ts`, by name — save the housekeeping, a chunk of its own the
@@ -36,6 +37,8 @@ const CONFINED = [
  *  fakes (test/); the rest goes through the DrawEngine. */
 const ADAPTER_READERS = ['DrawEditor.tsx', 'index.ts'].map(n => `${EDITOR}${n}`);
 const ADAPTER = `${EDITOR}fabric`;
+/** The editor's second entry, light: the bundled fonts (their names, families and files, their loader). */
+const FONTS_ENTRY = [`${EDITOR}fonts`, `${EDITOR}fonts/index`];
 const within = (target, dir) => target === dir || target.startsWith(`${dir}/`);
 
 /** The app's folders imported through their entry (`index.ts`) only, from outside them. */
@@ -90,7 +93,7 @@ export function drawBoundaryProblems(files, read) {
       const entry = target && !test && !f.startsWith(EDITOR) ? pastEntry(f, target) : undefined;
       if (entry) out.push(`${where}: imports ${target}: from outside ${entry}/, import its entry (${entry}) only`);
       if (!f.startsWith(EDITOR)) {
-        if (target?.startsWith(EDITOR) && !test && !target.endsWith('.css'))
+        if (target?.startsWith(EDITOR) && !test && !target.endsWith('.css') && !FONTS_ENTRY.includes(target))
           out.push(
             `${where}: imports ${target} inside the drawing editor: a host imports the editor's entry only (${EDITOR.slice(0, -1)})`,
           );

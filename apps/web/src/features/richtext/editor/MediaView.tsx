@@ -1,9 +1,9 @@
 // A media block in the editor (openspec: add-richtext-app, « Médias »): its picture as the reader shows it (doc.css),
 // a GIF's badge, its caption; while it uploads, « Envoi… »; gone, « Image plus disponible ». Selected (a click, the
 // arrows), its bar: the quick sizes (a third, two thirds, the whole; a sticker 96 or 160 px), the alignment, « Légende »
-// (an image, a GIF: a field under it, 200 characters), « Modifier dans Dessin » (an image only: draw.ts, add-draw-app),
-// « Remplacer » (the choice of a media under it: Insert.tsx), « Retirer »; the grip drags it (Alt+↑ / Alt+↓ move it
-// too).
+// (an image, a GIF: a field under it, 200 characters), « Modifier dans Dessin » (an image only, when the profile has
+// it: draw.ts, add-draw-app), « Remplacer » (the choice of a media under it: Insert.tsx), « Retirer »; the grip drags
+// it (Alt+↑ / Alt+↓ move it too).
 import { NodeViewWrapper, type ReactNodeViewProps } from '@tiptap/react';
 import { RICH_DOC_LIMITS, type DocMediaAlign, type DocMediaSize } from '@slopesque/shared';
 import { Badge, Button, cls, Icon, IconButton, Segmented, TextInput } from '../../../design';
@@ -11,10 +11,12 @@ import type { MediaViewAttrs } from '../convert';
 import { ALIGNS, goneLabel, MEDIA_NAME, sizeOptions } from '../model';
 import { frameVars } from '../view/DocFigure';
 import { editInDraw } from './draw';
+import { useWriting } from './parts';
 import { usePicks } from './picks';
 
 export function MediaView({ editor, node, selected, updateAttributes, deleteNode, getPos }: ReactNodeViewProps) {
   const pickers = usePicks();
+  const { parts } = useWriting();
   const a = node.attrs as MediaViewAttrs & { upload: string | null };
   const name = MEDIA_NAME[a.kind];
   const captioned = a.kind !== 'sticker';
@@ -91,7 +93,7 @@ export function MediaView({ editor, node, selected, updateAttributes, deleteNode
               Légende
             </Button>
           )}
-          {a.kind === 'image' && a.src && (
+          {parts.drawEdit && a.kind === 'image' && a.src && (
             <Button
               size="xs"
               variant="ghost"

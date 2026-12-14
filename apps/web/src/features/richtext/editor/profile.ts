@@ -1,8 +1,102 @@
-// What a host's mounting of the document editor allows and says (openspec add-proposals-app, design decision 1): the
-// title optional or required, the media usage of the pictures uploaded, the special mentions (« @everyone »,
-// « @activity ») offered or not, the words of its main action, its preview and its edit banner. Texte riche mounts it
-// with TEXT_PROFILE; another host gives its own profile, never a flag in the editor.
+// What a host's mounting of the document editor allows and says (openspec add-proposals-app, design decision 1;
+// add-book-app, « Éditeur réutilisable par profil »): the document's dialect (the chat's, or a book's page), the parts
+// offered (mentions, room emoji, GIF, stickers, tables, checklists, code, links, the « Police » menu, a book's styles,
+// Annuler / Rétablir, « Modifier dans Dessin »), the media usage of the pictures uploaded, the special mentions
+// (« @everyone », « @activity ») offered or not; and for the page (DocEditor) the title optional or required, the words
+// of its main action, its preview and its edit banner. Texte riche mounts it with TEXT_PROFILE; another host gives its
+// own profile, never a flag in the editor.
 import type { UploadUsage } from '../../../app/upload';
+
+/** The document's dialect: the chat's (RichDoc), or a book's page (BookDoc), which the server never sees. */
+export type DocDialect = 'chat' | 'book';
+
+/** The parts of the editor a host offers. A part its dialect cannot hold (a table in a book, a book's style in the
+ *  chat) is never offered, whatever its profile says. */
+export interface DocParts {
+  /** « @ »: the members (and the special mentions, by `mentions.specials`). */
+  mentions: boolean;
+  /** The room's emoji (« : », and in « Insérer »). */
+  emoji: boolean;
+  gifs: boolean;
+  stickers: boolean;
+  tables: boolean;
+  /** The checklists. */
+  tasks: boolean;
+  /** The code and the code block. */
+  code: boolean;
+  links: boolean;
+  /** The « Police » menu: a bundled font (a book's own too, in a book). */
+  fonts: boolean;
+  /** A book's styles: colour, highlight, size, line spacing, justified. */
+  styles: boolean;
+  /** Annuler / Rétablir in the bar and in « Plus d'outils » (the shortcuts stay: the host may drive them). */
+  history: boolean;
+  /** « Modifier dans Dessin » on an image. */
+  drawEdit: boolean;
+}
+
+/** Everything the chat's document holds, as Texte riche and Propositions offer it (no font: Texte riche adds it). */
+export const CHAT_PARTS: DocParts = {
+  mentions: true,
+  emoji: true,
+  gifs: true,
+  stickers: true,
+  tables: true,
+  tasks: true,
+  code: true,
+  links: true,
+  fonts: false,
+  styles: false,
+  history: true,
+  drawEdit: true,
+};
+
+/** A book's page (add-book-app, F-072, F-072b): its styles and fonts, nothing of the room, no Annuler / Rétablir of
+ *  its own (its host's buttons drive the box's history, F-071e). */
+export const BOOK_PARTS: DocParts = {
+  mentions: false,
+  emoji: false,
+  gifs: false,
+  stickers: false,
+  tables: false,
+  tasks: false,
+  code: false,
+  links: false,
+  fonts: true,
+  styles: true,
+  history: false,
+  drawEdit: false,
+};
+
+/** What a dialect can hold: the parts a profile may offer in it. */
+const HOLDS: Record<DocDialect, Partial<Record<keyof DocParts, false>>> = {
+  chat: { styles: false },
+  book: {
+    mentions: false,
+    emoji: false,
+    gifs: false,
+    stickers: false,
+    tables: false,
+    tasks: false,
+    code: false,
+    links: false,
+    drawEdit: false,
+  },
+};
+
+/** The parts a profile really offers: its own, less what its dialect cannot hold. */
+export const partsOf = (p: Pick<DocProfile, 'dialect' | 'parts'>): DocParts => ({ ...p.parts, ...HOLDS[p.dialect] });
+
+/** What any mounting of the editor says: its dialect, its parts, where its pictures go. */
+export interface DocProfile<K extends DocDialect = DocDialect> {
+  dialect: K;
+  parts: DocParts;
+  /** The media usage of the pictures uploaded into the document (the server's format, bucket and life); null: the
+   *  host's room keeps them itself (a book's pictures, on the device). */
+  upload: UploadUsage | null;
+  /** `specials`: « @everyone » and « @activity » offered before the members. */
+  mentions: { specials: boolean };
+}
 
 /** The words of the banner shown while something sent is edited (EditBanner). */
 export interface DocEditWords {
@@ -33,13 +127,10 @@ export interface DocEditorWords {
   edit: DocEditWords;
 }
 
-export interface DocEditorProfile {
+/** The page's profile (DocEditor: a chat's document, its title, its main action). */
+export interface DocEditorProfile extends DocProfile<'chat'> {
   /** « Titre (facultatif) », or « Titre (obligatoire) »: the main action greyed until one is written. */
   title: 'optional' | 'required';
-  /** The media usage of the pictures uploaded into the document (the server's format, bucket and life). */
-  upload: UploadUsage;
-  /** `specials`: « @everyone » and « @activity » offered before the members. */
-  mentions: { specials: boolean };
   words: DocEditorWords;
 }
 
@@ -50,8 +141,10 @@ export const TITLE_LABEL: Record<DocEditorProfile['title'], string> = {
 };
 
 /** Texte riche (openspec add-richtext-app): an optional title, the chat's pictures, the special mentions, « Envoyer
- *  dans le chat ». */
+ *  dans le chat », and the bundled fonts (add-book-app, T-161b). */
 export const TEXT_PROFILE: DocEditorProfile = {
+  dialect: 'chat',
+  parts: { ...CHAT_PARTS, fonts: true },
   title: 'optional',
   upload: 'chat',
   mentions: { specials: true },

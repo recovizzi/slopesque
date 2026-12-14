@@ -22,6 +22,8 @@ vi.mock('./media', () => ({
 const { Insert } = await import('./Insert');
 const { PicksProvider, usePicks } = await import('./picks');
 const { EditorRoomProvider } = await import('./room');
+const { WritingProvider } = await import('./parts');
+const { CHAT_PARTS } = await import('./profile');
 
 const ROOM = {
   emoji: [],
@@ -33,7 +35,9 @@ const ROOM = {
 };
 const Wrapped = ({ children }: { children: ReactNode }) => (
   <EditorRoomProvider value={ROOM}>
-    <PicksProvider>{children}</PicksProvider>
+    <WritingProvider value={{ dialect: 'chat', parts: CHAT_PARTS }}>
+      <PicksProvider>{children}</PicksProvider>
+    </WritingProvider>
   </EditorRoomProvider>
 );
 

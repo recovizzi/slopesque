@@ -1,0 +1,98 @@
+/* A book's text (openspec: add-book-app, « Boîte d'écriture », F-072, F-076): its box (.rt-box: the layer's size,
+   the text placed in it — .is-top, .is-center, .is-bottom —, what overflows it cut) and its document (.rt-doc.rt-book),
+   the same when it is written (DocBox) and when its picture is made (BookDocView). Its sizes and spaces are in its own
+   text's measure (em), from the book's look set on the box: --book-pt (a point in the box's px), --book-size (the
+   text's size, points), --book-font, --book-color, --book-leading, the headings' factors --book-h1 and --book-h2, and
+   the fitting's --book-scale on the document; its colours are the book's, never the theme's. A picture's bar keeps
+   its size under the page's zoom (--rt-box-zoom). */
+.rt-box {
+  --rt-box-zoom: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: var(--rt-box-w);
+  height: var(--rt-box-h);
+  overflow: hidden;
+}
+.rt-box.is-center {
+  justify-content: center;
+}
+.rt-box.is-bottom {
+  justify-content: flex-end;
+}
+.rt-doc.rt-book {
+  --rt-text: calc(var(--book-pt) * var(--book-size) * var(--book-scale, 1));
+  flex: none;
+  min-height: 0;
+  font-family: var(--book-font);
+  line-height: var(--book-leading);
+  color: var(--book-color);
+  overflow-wrap: break-word;
+}
+.rt-doc :is(p, h1, h2, h3).align-justify {
+  text-align: justify;
+}
+.rt-book .rt-p {
+  margin: 0 0 0.6em;
+}
+.rt-book h1.rt-h,
+.rt-book h2.rt-h {
+  margin: 0 0 0.4em;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.rt-book h1.rt-h {
+  font-size: calc(var(--book-h1) * 1em);
+}
+.rt-book h2.rt-h {
+  font-size: calc(var(--book-h2) * 1em);
+}
+.rt-book .rt-ul,
+.rt-book .rt-ol {
+  margin: 0 0 0.6em;
+  padding-left: 1.4em;
+}
+.rt-book .rt-quote {
+  margin: 0 0 0.6em;
+  padding: 0 0 0 0.8em;
+  border-left: 0.12em solid currentColor;
+  color: inherit;
+}
+.rt-book .rt-hr {
+  margin: 0.8em 0;
+  border-top: 0.06em solid currentColor;
+}
+.rt-book .rt-media {
+  margin: 0.3em 0 0.6em;
+}
+.rt-book .rt-media-box {
+  border-radius: 0;
+  background: none;
+}
+.rt-book .rt-caption {
+  margin-top: 0.3em;
+  font-size: 0.8em;
+  color: inherit;
+}
+.rt-book .rt-hl {
+  color: inherit;
+}
+.rt-book > :last-child {
+  margin-bottom: 0;
+}
+.rt-box .rt-editor {
+  min-height: 0;
+}
+.rt-box .rt-media-bar {
+  position: absolute;
+  z-index: var(--z-raised);
+  scale: calc(1 / var(--rt-box-zoom));
+  transform-origin: top left;
+  font-family: var(--font);
+  line-height: normal;
+  color: var(--text);
+}
+/* The writing box's bar, in its host's container: as high as it, its tools folded when short. */
+.rt-box-tools {
+  height: 100%;
+}

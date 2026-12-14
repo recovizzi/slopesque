@@ -1,17 +1,17 @@
-// The editor's state (openspec: add-richtext-app, design decisions 2 and 5; add-proposals-app, decision 1): Tiptap on
-// the host's draft (its DraftStore) — read once when it opens, kept a moment after each change, at once on flush(),
-// clear() and when the editor goes —, the title beside it, the draft as the server will take it (convert.ts) for the
-// counter, the preview and the sending. A picture pasted or dropped is uploaded with the profile's usage (media.ts); a
+// The editor's state (openspec: add-richtext-app, design decisions 2 and 5; add-proposals-app, decision 1;
+// add-book-app): Tiptap on the host's draft (its DraftStore) — read once when it opens, kept a moment after each
+// change, at once on flush(), clear() and when the editor goes —, the title beside it, the draft as its dialect keeps
+// it (codec.ts: the chat's as the server will take it, for the counter, the preview and the sending; a book's page). A picture pasted or dropped is uploaded with the profile's usage (media.ts); a
 // table pasted is cut to the limits (table-paste.ts); the suggestions are React's (useSuggest).
 import { Fragment, Slice } from '@tiptap/pm/model';
 import { useEditor } from '@tiptap/react';
 import { RICH_DOC_LIMITS } from '@slopesque/shared';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import type { UploadUsage } from '../../../app/upload';
-import { fromEditor, toEditor, uploadingIn, type PmNode } from '../convert';
-import type { Draft } from '../model';
+import { uploadingIn, type PmNode } from '../convert';
+import { CODECS, type DialectDraft } from './codec';
 import { editorExtensions } from './extensions';
 import { addImages } from './media';
+import type { DocDialect, DocProfile } from './profile';
 import { useEditorRoom } from './room';
 import type { SuggestBridge } from './suggest';
 import { tableCount } from './table-ops';
@@ -22,22 +22,24 @@ const KEEP_DELAY = 400;
 
 const imagesOf = (data: DataTransfer | null) => [...(data?.files ?? [])].filter(f => f.type.startsWith('image/'));
 
-export function useDocEditor(
-  store: DraftStore,
-  upload: UploadUsage,
+export function useDocEditor<K extends DocDialect>(
+  store: DraftStore<DialectDraft[K]>,
+  profile: DocProfile<K>,
   bridge: { current: SuggestBridge | null },
   onLink: () => void,
 ) {
+  type D = DialectDraft[K];
   const room = useEditorRoom(),
     custom = room.emoji;
+  const [codec] = useState(() => CODECS[profile.dialect]); // the dialect is the profile's, read once
   const [kept] = useState(store); // the one given at mount (a key per draft)
   const [start] = useState(() => kept.get());
-  const [title, setTitleState] = useState(start.doc.title);
-  const [state, setState] = useState<{ draft: Draft; uploading: boolean }>({ draft: start, uploading: false });
+  const [title, setTitleState] = useState(() => codec.title(start));
+  const [state, setState] = useState<{ draft: D; uploading: boolean }>({ draft: start, uploading: false });
   const timer = useRef(0),
-    pending = useRef<Draft | null>(null);
+    pending = useRef<D | null>(null);
 
-  const keep = (draft: Draft) => {
+  const keep = (draft: D) => {
     pending.current = draft;
     clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
@@ -53,11 +55,16 @@ export function useDocEditor(
 
   const editor = useEditor(
     {
-      // read once, at the editor's creation: later renders' onLink and usage are not looked at (the usage is the profile's)
-      extensions: editorExtensions(bridge, onLink, upload, room),
-      content: toEditor(start, new Set(custom.map(c => c.name))),
+      // read once, at the editor's creation: later renders' onLink and profile are not looked at
+      extensions: editorExtensions(bridge, onLink, profile, room),
+      content: codec.to(start, new Set(custom.map(c => c.name))),
       editorProps: {
-        attributes: { class: 'rt-doc rt-editor', 'aria-label': 'Texte du document', 'aria-multiline': 'true' },
+        attributes: {
+          ...(profile.dialect === 'book'
+            ? { class: 'rt-doc rt-editor rt-book', 'aria-label': 'Texte de la page' }
+            : { class: 'rt-doc rt-editor', 'aria-label': 'Texte du document' }),
+          'aria-multiline': 'true',
+        },
         transformPasted: (slice, view) => {
           const json = (slice.content.toJSON() ?? []) as PmNode[];
           if (!json.some(n => n.type === 'table')) return slice;
@@ -91,8 +98,7 @@ export function useDocEditor(
 
   const titleRef = useRef(title);
   const update = (json: PmNode, t = titleRef.current) => {
-    const draft = fromEditor(json, t);
-    draft.doc.title = t; // kept as typed while writing (trimmed when sent)
+    const draft = codec.from(json, t); // its title kept as typed while writing (trimmed when sent)
     setState({ draft, uploading: uploadingIn(json) });
     keep(draft);
   };
@@ -113,6 +119,6 @@ export function useDocEditor(
     flushNow();
   };
   /** The draft as it will be sent (title trimmed). */
-  const final = (): Draft => ({ ...state.draft, doc: { ...state.draft.doc, title: title.trim() } });
+  const final = (): D => codec.final(state.draft);
   return { editor, title, setTitle, draft: state.draft, uploading: state.uploading, clear, final, flush: flushNow };
 }

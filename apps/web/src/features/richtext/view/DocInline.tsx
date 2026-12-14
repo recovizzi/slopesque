@@ -1,5 +1,6 @@
 // A document's line rendered by React (openspec: add-richtext-app, design decision 8): its texts with their marks
-// (bold, italic, underline, strike, code, a link: `.rt-link`, a plain click its owner's — the chat's link menu), each
+// (bold, italic, underline, strike, code, a bundled font: `.rt-font`, a link: `.rt-link`, a plain click its owner's —
+// the chat's link menu), each
 // text through RichText (the room's emoji, an address written out, a standard emoji's code) except in code, its line
 // breaks, its mentions (RichText's, the member's current name in his colour, marked when it names me). Never HTML.
 import { Fragment, type ReactNode } from 'react';
@@ -9,6 +10,7 @@ import { RichText } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { isPlainClick } from '../../../lib/links';
 import type { MentionMark } from '../../../lib/rich-text';
+import { bundledFamily } from '../fonts';
 
 /** What a document's rendering reads of the room and of its message. */
 export interface DocContext {
@@ -46,6 +48,12 @@ function marked(node: ReactNode, marks: readonly DocMark[], c: DocContext): Reac
     else if (m.type === 'underline') n = <u>{n}</u>;
     else if (m.type === 'italic') n = <em>{n}</em>;
     else if (m.type === 'bold') n = <strong>{n}</strong>;
+    else if (m.type === 'font')
+      n = (
+        <span className="rt-font" style={{ fontFamily: bundledFamily(m.attrs.key) }}>
+          {n}
+        </span>
+      );
   const link = marks.find(m => m.type === 'link');
   if (link?.type !== 'link') return n;
   const href = link.attrs.href;

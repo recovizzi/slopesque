@@ -1,9 +1,12 @@
-// The editor's schema and behaviours (openspec: add-richtext-app, design decisions 2 to 4): Tiptap's starter kit
-// (paragraphs, Titre 1 and 2, bold, italic, underline, strike, code, code block, quote, lists, separator, line break,
-// links — http and https only, an address typed or pasted becomes one, a URL pasted on a selection links it —, undo),
-// the checklists (`[] ` starts one), the tables (table.ts), the placeholder, the document of blocks and media, the room's emoji and the
-// mentions, their suggestions, Ctrl+K (the link window), the alignments (align.ts), the text past 10 000 characters
-// marked (`.rt-over`), and the media usage of the pictures uploaded (the host's profile: DocUpload, read by media.ts).
+// The editor's schema and behaviours (openspec: add-richtext-app, design decisions 2 to 4; add-book-app, « Éditeur
+// réutilisable par profil »): Tiptap's starter kit (paragraphs, Titre 1 and 2, bold, italic, underline, strike, code,
+// code block, quote, lists, separator, line break, links — http and https only, an address typed or pasted becomes one,
+// a URL pasted on a selection links it —, undo), the checklists (`[] ` starts one), the tables (table.ts), the
+// placeholder, the document of blocks and media, the room's emoji and the mentions, their suggestions, Ctrl+K (the link
+// window), the alignments (align.ts), the text past 10 000 characters marked (`.rt-over`), and the media usage of the
+// pictures uploaded (the host's profile: DocUpload, read by media.ts). What the profile's parts leave out is not in the
+// schema at all (a book: no link, code, table, checklist, mention nor room emoji); the fonts and a book's styles come
+// from styles.ts.
 import { Extension } from '@tiptap/core';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Placeholder } from '@tiptap/extensions';
@@ -14,9 +17,11 @@ import { StarterKit } from '@tiptap/starter-kit';
 import { charCount, linkAllowed, RICH_DOC_LIMITS } from '@slopesque/shared';
 import type { UploadUsage } from '../../../app/upload';
 import { TextAlign } from './align';
-import { DocNode, EmojiNode, MediaNode, MentionNode } from './nodes';
+import { docNode, EmojiNode, MediaNode, MentionNode } from './nodes';
+import { partsOf, type DocProfile } from './profile';
 import type { EditorRoom } from './room';
-import { SuggestExtension, type SuggestBridge } from './suggest';
+import { bookStyles, FontMark } from './styles';
+import { SuggestExtension, type SuggestBridge, type SuggestChar } from './suggest';
 import { tableExtensions } from './table';
 import { TableDoom } from './table-ops';
 
@@ -63,12 +68,12 @@ const OverLimit = Extension.create({
 
 declare module '@tiptap/core' {
   interface Storage {
-    rtUpload: { usage: UploadUsage } & Pick<EditorRoom, 'upload' | 'fail'>;
+    rtUpload: { usage: UploadUsage | null } & Pick<EditorRoom, 'upload' | 'fail'>;
   }
 }
 /** What the media functions need of the editor's host (editor/room.ts): the usage of the pictures uploaded into this
  *  editor (its profile's), where they are sent and where a refusal is said — `editor.storage.rtUpload`. */
-export const DocUpload = (usage: UploadUsage, room: Pick<EditorRoom, 'upload' | 'fail'>) =>
+export const DocUpload = (usage: UploadUsage | null, room: Pick<EditorRoom, 'upload' | 'fail'>) =>
   Extension.create({ name: 'rtUpload', addStorage: () => ({ usage, upload: room.upload, fail: room.fail }) });
 
 /** Ctrl+K (⌘K): the link window. */
@@ -85,14 +90,21 @@ const LinkKey = (onLink: () => void) =>
 
 const cls = (name: string) => ({ HTMLAttributes: { class: name } });
 
-const PLACEHOLDER = 'Écris ici… @ pour mentionner, : pour un emoji';
+/** What the empty document says: where to write, and the suggestions it offers. */
+function placeholder(chars: SuggestChar[]) {
+  const hints = [chars.includes('@') && '@ pour mentionner', chars.includes(':') && ': pour un emoji'].filter(Boolean);
+  return hints.length ? `Écris ici… ${hints.join(', ')}` : 'Écris ici…';
+}
 
 export function editorExtensions(
   bridge: { current: SuggestBridge | null },
   onLink: () => void,
-  upload: UploadUsage,
+  profile: Pick<DocProfile, 'dialect' | 'parts' | 'upload'>,
   room: Pick<EditorRoom, 'upload' | 'fail'>,
 ) {
+  const parts = partsOf(profile),
+    book = profile.dialect === 'book';
+  const chars: SuggestChar[] = [...(parts.mentions ? ['@' as const] : []), ...(parts.emoji ? [':' as const] : [])];
   return [
     StarterKit.configure({
       document: false,
@@ -101,10 +113,10 @@ export function editorExtensions(
       blockquote: cls('rt-quote'),
       bulletList: cls('rt-ul'),
       orderedList: cls('rt-ol'),
-      codeBlock: { ...cls('rt-pre'), enableTabIndentation: false },
-      code: cls('rt-code'),
+      codeBlock: parts.code && { ...cls('rt-pre'), enableTabIndentation: false },
+      code: parts.code && cls('rt-code'),
       horizontalRule: cls('rt-hr'),
-      link: {
+      link: parts.links && {
         openOnClick: false,
         autolink: true,
         linkOnPaste: true,
@@ -113,19 +125,21 @@ export function editorExtensions(
         HTMLAttributes: { class: 'rt-link', target: null, rel: 'noopener noreferrer nofollow' },
       },
     }),
-    ...tableExtensions,
-    TableDoom,
-    TaskList.configure(cls('rt-tasks')),
-    TaskItem.configure({ nested: true, ...cls('rt-task') }),
-    Placeholder.configure({ placeholder: PLACEHOLDER }),
-    DocNode,
+    ...(parts.tables ? [...tableExtensions, TableDoom] : []),
+    ...(parts.tasks
+      ? [TaskList.configure(cls('rt-tasks')), TaskItem.configure({ nested: true, ...cls('rt-task') })]
+      : []),
+    Placeholder.configure({ placeholder: placeholder(chars) }),
+    docNode(parts.tables),
     MediaNode,
-    EmojiNode,
-    MentionNode,
-    SuggestExtension(bridge),
-    OverLimit,
-    LinkKey(onLink),
-    TextAlign,
-    DocUpload(upload, room),
+    ...(parts.emoji ? [EmojiNode] : []),
+    ...(parts.mentions ? [MentionNode] : []),
+    ...(chars.length ? [SuggestExtension(bridge, chars)] : []),
+    ...(book ? [] : [OverLimit]),
+    ...(parts.links ? [LinkKey(onLink)] : []),
+    TextAlign.configure({ justify: book && parts.styles }),
+    ...(parts.fonts && !book ? [FontMark] : []),
+    ...(book ? bookStyles() : []),
+    DocUpload(profile.upload, room),
   ];
 }

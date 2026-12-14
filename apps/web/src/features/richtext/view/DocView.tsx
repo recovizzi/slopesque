@@ -2,9 +2,11 @@
 // the preview and the chat's card (its first blocks): its title, its blocks — paragraphs, headings (Titre 1 and 2 under
 // the title: h2 and h3; their alignment), quotes, lists, checkboxes (read only: the author's), code, separators — and its media (a
 // figure: DocFigure.tsx) and its tables (DocTable.tsx: they scroll sideways in their frame). The
-// stylesheet (doc.css, `.rt-doc`) is the editor's too, so the preview is what the editor shows. Never HTML.
-import { docMedia, type DocAlign, type DocBlock, type DocRootBlock, type RichDoc } from '@slopesque/shared';
+// stylesheet (doc.css, `.rt-doc`) is the editor's too, so the preview is what the editor shows. The bundled fonts its
+// runs use are loaded as it shows (fonts.ts). Never HTML.
+import { docFonts, docMedia, type DocAlign, type DocBlock, type DocRootBlock, type RichDoc } from '@slopesque/shared';
 import { Checkbox, cls, RichText } from '../../../design';
+import { useFonts } from '../fonts';
 import { Figure, type Pictures } from './DocFigure';
 import { DocInlines, type DocContext } from './DocInline';
 import { DocTable } from './DocTable';
@@ -96,6 +98,7 @@ function mediaIndexes(blocks: readonly DocRootBlock[]) {
 export function DocView({ doc, pictures, c, only, className }: Props) {
   const blocks: DocRootBlock[] = only ?? doc.content;
   const index = mediaIndexes(blocks);
+  useFonts(docFonts(doc));
   return (
     <div className={cls('rt-doc', className)}>
       {!only && doc.title && (

@@ -1,7 +1,7 @@
 // The pickers the editor opens (picks.ts): the chat's GIF window, its emoji window, the room's stickers (« Gérer »
 // opens the Stickers et emoji app), next to the button that asked; what is picked goes at the caret, or in place of
-// the media whose « Remplacer » asked: its menu under the button (Image — a file —, GIF, Sticker), then the file
-// chooser or the picker.
+// the media whose « Remplacer » asked: its menu under the button (Image — a file —, GIF, Sticker, as the profile has
+// them), then the file chooser or the picker.
 import type { Editor } from '@tiptap/core';
 import { useRef } from 'react';
 import { Button, FileInput, Floating, FloatingMenu, ImageGrid, MenuItem, Note, PanelHead } from '../../../design';
@@ -9,6 +9,7 @@ import { EmojiPicker } from '../../pickers/emoji/EmojiPicker';
 import { GifPicker } from '../../pickers/gifs/GifPicker';
 import { openLibrary } from '../../stickers/open';
 import { addEmoji, addGif, addImages, addSticker } from './media';
+import { useWriting } from './parts';
 import { usePicks } from './picks';
 import { useRoomStickers } from './room';
 
@@ -33,6 +34,7 @@ export function Insert({ editor }: { editor: Editor }) {
 function Picker({ editor, onImage }: { editor: Editor; onImage: (at: number) => void }) {
   const { pick, ask: askPick, end: endPick } = usePicks();
   const stickers = useRoomStickers();
+  const { parts } = useWriting();
   if (!pick) return null;
   const { anchor, at } = pick;
   if (pick.kind === 'replace' && at !== null)
@@ -41,12 +43,16 @@ function Picker({ editor, onImage }: { editor: Editor; onImage: (at: number) => 
         <MenuItem icon="image" onClick={() => (endPick(), onImage(at))}>
           Image
         </MenuItem>
-        <MenuItem icon="gif" onClick={() => askPick('gif', anchor, at)}>
-          GIF
-        </MenuItem>
-        <MenuItem icon="sticker" onClick={() => askPick('sticker', anchor, at)}>
-          Sticker
-        </MenuItem>
+        {parts.gifs && (
+          <MenuItem icon="gif" onClick={() => askPick('gif', anchor, at)}>
+            GIF
+          </MenuItem>
+        )}
+        {parts.stickers && (
+          <MenuItem icon="sticker" onClick={() => askPick('sticker', anchor, at)}>
+            Sticker
+          </MenuItem>
+        )}
       </FloatingMenu>
     );
   if (pick.kind === 'gif')

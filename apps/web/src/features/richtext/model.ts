@@ -1,11 +1,14 @@
-// The Texte riche app's pure parts (openspec: add-richtext-app): the draft (a document and the pictures it shows), the
-// counter (grey, orange from 9 000, red over 10 000), a media's sizes and alignments, what the chat's card shows (its
-// first lines, its thumbnail), the edit's time left, a message's document read safely. Tested (model.test.ts).
+// The Texte riche app's pure parts (openspec: add-richtext-app): the draft (a document and the pictures it shows), a
+// book's page text (its dialect, add-book-app), the counter (grey, orange from 9 000, red over 10 000), a media's
+// sizes and alignments, what the chat's card shows (its first lines, its thumbnail), the edit's time left, a message's
+// document read safely. Tested (model.test.ts).
 import {
   checkDoc,
   docChars,
   docMedia,
+  emptyBookDoc,
   emptyDoc,
+  type BookDoc,
   RICH_DOC_LIMITS,
   type DocAlign,
   type DocMediaAttrs,
@@ -28,6 +31,14 @@ export interface Draft {
   pictures: Record<string, DocPicture | null>;
 }
 export const emptyDraft = (): Draft => ({ doc: emptyDoc(), pictures: {} });
+
+/** A book's page text as its host keeps it (add-book-app): the document, and the pictures it shows (by `ref`: the
+ *  fingerprint of a file of the book, at the address its host gives). */
+export interface BookDraft {
+  doc: BookDoc;
+  pictures: Record<string, DocPicture | null>;
+}
+export const emptyBookDraft = (): BookDraft => ({ doc: emptyBookDoc(), pictures: {} });
 
 /** Nothing written: no title, no character, no media. */
 export const isBlank = (d: Draft) => !d.doc.title.trim() && !docChars(d.doc) && !docMedia(d.doc).length;

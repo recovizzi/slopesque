@@ -119,6 +119,7 @@ import '../features/draw/app/draw-new.css';
 import '../features/draw/app/export/export.css';
 import '../features/richtext/view/doc.css';
 import '../features/richtext/view/table.css';
+import '../features/richtext/view/book-text.css';
 import '../features/richtext/richtext.css';
 import '../features/chat/docs/docs.css';
 import '../features/richtext/editor/table-edit.css';

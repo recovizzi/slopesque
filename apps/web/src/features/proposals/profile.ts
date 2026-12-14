@@ -1,8 +1,10 @@
 // The editor's profile for a proposition (openspec: add-proposals-app, « Écrire une proposition »): a required title,
 // the pictures of the `proposal` usage, no special mentions (the room's members only), « Publier ».
-import type { DocEditorProfile } from '../richtext/editor';
+import { CHAT_PARTS, type DocEditorProfile } from '../richtext/editor';
 
 export const PROPOSAL_PROFILE: DocEditorProfile = {
+  dialect: 'chat',
+  parts: CHAT_PARTS,
   title: 'required',
   upload: 'proposal',
   mentions: { specials: false },

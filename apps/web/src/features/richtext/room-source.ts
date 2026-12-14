@@ -7,10 +7,13 @@ import { usePlayers } from '../../app/players';
 import { useCustomEmoji } from '../../app/session';
 import { useStore } from '../../app/store';
 import { upload } from '../../app/upload';
+import type { UploadResult } from '@slopesque/shared';
 import { activityHint, mentionSuggestions, specialSuggestions } from '../../lib/mentions';
 import type { EditorRoom } from './editor/room';
 
 const NONE: StickerView[] = [];
+/** A picture with no usage: the room's upload sends only to the server (a book's host keeps its own). */
+const KEPT_NOWHERE: UploadResult = { ok: false, error: 'Cette image ne peut pas être envoyée ici.' };
 
 export function useRoomForEditor(): EditorRoom {
   const emoji = useCustomEmoji(),
@@ -31,7 +34,7 @@ export function useRoomForEditor(): EditorRoom {
               ...mentionSuggestions(query, room.members, me),
             ].slice(0, 6)
           : [],
-      upload,
+      upload: (usage, file) => (usage ? upload(usage, file) : Promise.resolve<UploadResult>(KEPT_NOWHERE)),
       fail,
     }),
     [emoji, stickers, online, room, me, fail],

@@ -31,6 +31,8 @@ const { DocUpload } = await import('./extensions');
 const { DRAW_WORDS, editInDraw, replacePath } = await import('./draw');
 const { MediaView } = await import('./MediaView');
 const { PicksProvider } = await import('./picks');
+const { WritingProvider } = await import('./parts');
+const { CHAT_PARTS } = await import('./profile');
 
 const image = (attrs: Record<string, unknown> = {}) => ({
   type: 'media',
@@ -160,9 +162,11 @@ describe('the bar', () => {
       getPos: () => 1,
     };
     return render(
-      <PicksProvider>
-        <MediaView {...(props as ReactNodeViewProps)} />
-      </PicksProvider>,
+      <WritingProvider value={{ dialect: 'chat', parts: CHAT_PARTS }}>
+        <PicksProvider>
+          <MediaView {...(props as ReactNodeViewProps)} />
+        </PicksProvider>
+      </WritingProvider>,
     );
   };
   test('an image: « Modifier dans Dessin » before « Remplacer »; a GIF, a sticker, a picture gone: not', () => {

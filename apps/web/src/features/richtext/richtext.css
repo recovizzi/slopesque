@@ -248,3 +248,30 @@
   font-size: var(--text-sm);
   color: var(--muted);
 }
+/* The bar's fonts and colours (add-book-app): a long list of fonts or sizes scrolls in its menu; a colour's window,
+   its first choice and the palette's swatches (each its colour, --rt-swatch) above the colour picker. */
+.rt-font-list {
+  max-height: 320px;
+}
+.rt-colour {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+.rt-colour-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.rt-swatch {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--rt-swatch);
+}
+.rt-swatch[aria-pressed='true'] {
+  box-shadow: var(--ring-select);
+}
