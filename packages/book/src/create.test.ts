@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bookIssues } from './book-rules.js';
-import { createBook } from './create.js';
+import { blankPage, createBook } from './create.js';
 import { fixtureBook, landscapeBook, portraitBook, squareBook } from './fixtures.js';
 import { pageSurfacePx } from './formats.js';
 import { loadBook, loadPage, reconcilePages } from './load.js';
@@ -90,5 +90,17 @@ describe('the fixtures', () => {
     expect(portraitBook().pages[1].draw.canvas).toMatchObject({ width: 2469, height: 3071 });
     expect(landscapeBook().pages[1].draw.canvas).toMatchObject({ width: 3071, height: 2469 });
     expect(fixtureBook('square').book.title).toBe('Pipo le petit nuage');
+  });
+});
+
+describe('blankPage', () => {
+  it('makes a page from its reference alone, whatever else the reference carries', () => {
+    const { book } = squareBook();
+    const ref = book.pages[1];
+    if (!ref) throw new Error('no page');
+    const page = blankPage(book.format, ref, '2026-12-14T10:00:00.000Z');
+    expect(PageSchema.safeParse(page).success).toBe(true);
+    expect(loadPage(json(page), book).ok).toBe(true);
+    expect(page).toMatchObject({ id: ref.id, name: ref.name, role: ref.role });
   });
 });

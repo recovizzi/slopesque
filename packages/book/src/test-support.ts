@@ -1,4 +1,5 @@
 // Test helpers (excluded from the build).
+import { addLayer, FULL_PROFILE, makeImage } from '@slopesque/draw';
 import { newUlid, type Ulid } from './ids.js';
 import { squareBook } from './fixtures.js';
 import type { Book } from './schema/book.js';
@@ -77,3 +78,12 @@ export const manifest = (): BookManifest => ({
   preset: PRESET,
   build: { hash: '9f3c', extensionVersion: '0.3.0', date: '2026-12-13T10:00:00Z' },
 });
+
+/** The page with an image (a 10 px square) of the asset `assetId`. */
+export function withPicture(page: Page, assetId: string): Page {
+  const doc = page.draw;
+  const d = { ...doc, assets: { ...doc.assets, [assetId]: { mime: 'image/webp', w: 10, h: 10, bytes: 100 } } };
+  const r = addLayer(d, makeImage(d, { asset: assetId, w: 10, h: 10 }, { x: 5, y: 5 }), FULL_PROFILE);
+  if (!r.ok) throw new Error('refused');
+  return { ...page, draw: r.doc };
+}

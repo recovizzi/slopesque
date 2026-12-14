@@ -6,6 +6,8 @@ import {
   emptyDocument,
   FULL_PROFILE,
   parseDocument,
+  referencedBlobs,
+  restoreHistory,
   type DrawDocument,
   type FormatKey,
   type Layer,
@@ -50,4 +52,11 @@ export const KeptStepSchema = z.strictObject({
 export function readDrawing(json: unknown): { ok: true; doc: DrawDocument } | { ok: false; issues: string[] } {
   const r = parseDocument(json);
   return r.ok ? { ok: true, doc: r.doc } : { ok: false, issues: r.issues };
+}
+
+/** The blobs a page's drawing needs: those of its document and those its kept undo steps bring back. */
+export function drawingBlobs(doc: DrawDocument, steps: readonly unknown[]): Set<string> {
+  const ids = new Set(referencedBlobs(doc));
+  for (const s of restoreHistory(doc, steps)) for (const id of referencedBlobs(s.doc)) ids.add(id);
+  return ids;
 }
