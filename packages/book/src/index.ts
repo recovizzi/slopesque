@@ -11,6 +11,8 @@
 //   mph.ts                   the files of a book's project (`.mph` and the device's folder), read into a new book
 //   manifest-rules.ts        a manifest's files and coherence (checked by the server before it publishes)
 //   page/                    the page of a book (`bookPage`: a single file, an archive, the server) and its build hash
+//   epub/                    the book as an EPUB 3 in fixed layout: its pages, its XHTML and package document
+//   pdf/                     the streaming PDF writer (`@slopesque/book/pdf`, its own entry: loaded on demand)
 export { PX_PER_MM, mm, px } from './units.js';
 export { newUlid, UlidSchema, ulidTime, type Ulid } from './ids.js';
 export * from './schema/common.js';
@@ -48,7 +50,7 @@ export {
   type PublishNameCheck,
   type PublishNameReason,
 } from './publish-name.js';
-export { PAGE_FORMAT, type DrawDocument, type Layer } from './draw-seam.js';
+export { drawingText, PAGE_FORMAT, type DrawDocument, type Layer } from './draw-seam.js';
 export {
   BACKUP_REMINDER_DAYS,
   backupDue,
@@ -100,3 +102,4 @@ export {
 export { BOOK_PAGE_IDS, bookPage, type BookPageInput, type BookPageLinks } from './page/book-page.js';
 export { bookBuildHash, canonicalJson, sha256Hex } from './page/build-hash.js';
 export { escapeHtml } from './page/escape.js';
+export * from './epub/index.js';
