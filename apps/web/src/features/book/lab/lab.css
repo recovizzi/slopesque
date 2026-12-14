@@ -1,0 +1,55 @@
+/* The book lab (`pnpm dev`, ?book-lab: features/book/lab/BookLab.tsx): the engine's canvas fills the page, the side
+   panel on the right holds the choices, the helpers and the preset's live settings. */
+.book-lab {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  background: var(--bg);
+  color: var(--text);
+}
+.book-lab-stage {
+  position: relative;
+  min-width: 0;
+}
+.book-lab-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: none;
+}
+.book-lab-side {
+  display: flex;
+  min-height: 0;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+}
+.book-lab-scroll {
+  flex: 1;
+  min-height: 0;
+}
+.book-lab-side-view {
+  padding: var(--space-8);
+}
+.book-lab-title {
+  margin: 0;
+  font-size: var(--text-md);
+}
+.book-lab-heading {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.book-lab-stats {
+  font-family: var(--font-mono);
+}
+.book-lab-pane {
+  min-height: 200px;
+}
+@media (max-width: 900px) {
+  .book-lab {
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+}

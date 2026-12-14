@@ -1,0 +1,143 @@
+// The book lab (`?book-lab`, in `pnpm dev` and the kit build only, left out of the extension like ?draw-lab; F-104…
+// F-108): the 3D engine on a demo book (square, portrait, landscape; pages drawn by the engine) or on an exported book,
+// every number of its preset tuned live (Tweakpane), the debugging helpers, the replayable scenarios. `?test=1`: the
+// engine's test mode (`window.__MPH_TEST__`); `?theme=light|dark`: the page's theme; `?shape=`, `?pages=`, `?bg=`:
+// the book shown first. Scripts drive it through `window.bookLab`.
+import { useEffect, useRef, useState } from 'react';
+import type { BookShape, RenderPreset } from '@slopesque/book';
+import { BookEngine, DEFAULT_PRESET, type EngineBook } from '@slopesque/book-reader';
+import { DEMO_BACKGROUNDS, demoBook } from '@slopesque/book-reader/demo';
+import { curlEquivalence, DebugLayer, labPasses, type CurlCheck, type LabPasses } from '@slopesque/book-reader/lab';
+import { reducedMotion } from '../../../lib/motion';
+import { LabSide, type LabChoice } from './LabSide';
+import { mountPane, type PresetPane } from './pane';
+import { play, type Scenario } from './scenarios';
+
+export interface BookLab {
+  engine(): BookEngine | null;
+  /** Shows a demo book (a new engine, its arrival). */
+  open(choice: Partial<LabChoice>): void;
+  scenario(id: Scenario): Promise<void>;
+  curlCheck(): CurlCheck | null;
+}
+
+declare global {
+  interface Window {
+    bookLab?: BookLab;
+  }
+}
+
+const SHAPES: readonly BookShape[] = ['square', 'portrait', 'landscape'];
+
+function bookOf(c: LabChoice, preset: RenderPreset): EngineBook {
+  return demoBook({
+    shape: c.shape,
+    pages: c.pages,
+    side: c.side,
+    preset,
+    background: DEMO_BACKGROUNDS[c.background],
+    startClosed: true,
+  });
+}
+
+interface Shown {
+  book: EngineBook;
+  choice: LabChoice;
+  n: number;
+}
+
+function Lab({ initial, test }: { initial: LabChoice; test: boolean }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const paneBox = useRef<HTMLDivElement>(null);
+  const engine = useRef<BookEngine | null>(null);
+  const debug = useRef<DebugLayer | null>(null);
+  const passes = useRef<LabPasses | null>(null);
+  const pane = useRef<PresetPane | null>(null);
+  const preset = useRef<RenderPreset>(DEFAULT_PRESET);
+  const [shown, setShown] = useState<Shown>(() => ({ book: bookOf(initial, DEFAULT_PRESET), choice: initial, n: 0 }));
+
+  // the engine, a new one for each book shown
+  useEffect(() => {
+    const c = canvas.current;
+    if (!c) return;
+    const e = new BookEngine({
+      canvas: c,
+      book: { ...shown.book, preset: preset.current },
+      keys: window,
+      test,
+      reducedMotion: reducedMotion(),
+    });
+    engine.current = e;
+    debug.current = new DebugLayer(e);
+    passes.current = labPasses(e);
+    return () => {
+      passes.current?.dispose();
+      debug.current?.dispose();
+      e.dispose();
+      engine.current = null;
+    };
+  }, [shown, test]);
+
+  // the preset's live settings
+  useEffect(() => {
+    const box = paneBox.current;
+    if (!box) return;
+    pane.current = mountPane(box, preset.current, (p, group) => {
+      preset.current = p;
+      if (group === 'book' || group === '*') setShown(was => ({ ...was, n: was.n + 1 }));
+      else engine.current?.setPreset(p);
+    });
+    return () => pane.current?.dispose();
+  }, []);
+
+  useEffect(() => {
+    const open = (choice: Partial<LabChoice>) =>
+      setShown(was => {
+        const c = { ...was.choice, ...choice };
+        return { book: bookOf(c, preset.current), choice: c, n: was.n + 1 };
+      });
+    window.bookLab = {
+      engine: () => engine.current,
+      open,
+      scenario: async id => {
+        const e = engine.current;
+        if (e) await play(id, e, () => setShown(was => ({ ...was, n: was.n + 1 })));
+      },
+      curlCheck: () => (engine.current ? curlEquivalence(engine.current.stage.renderer) : null),
+    };
+    return () => void delete window.bookLab;
+  }, []);
+
+  return (
+    <main className="book-lab">
+      <div className="book-lab-stage">
+        <canvas ref={canvas} className="book-lab-canvas" tabIndex={0} aria-label={shown.book.title} />
+      </div>
+      <LabSide
+        choice={shown.choice}
+        shapes={SHAPES}
+        engine={() => engine.current}
+        debug={() => debug.current}
+        passes={() => passes.current}
+        pane={() => pane.current}
+        onChoice={c => window.bookLab?.open(c)}
+        onBook={book => setShown(was => ({ book, choice: was.choice, n: was.n + 1 }))}
+        onScenario={id => void window.bookLab?.scenario(id)}
+      >
+        <div ref={paneBox} className="book-lab-pane" />
+      </LabSide>
+    </main>
+  );
+}
+
+/** The lab's page (main.tsx mounts it): the theme and the first book from the address. */
+export function bookLab(params: URLSearchParams) {
+  const theme = params.get('theme');
+  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+  const shape = SHAPES.find(s => s === params.get('shape')) ?? 'square';
+  const bg = params.get('bg');
+  const background = bg === 'solid' || bg === 'snow' || bg === 'starry' ? bg : 'starry';
+  const pages = Math.max(2, Math.min(120, Number(params.get('pages')) || 12));
+  const initial: LabChoice = { shape, pages, background, side: Number(params.get('side')) || 2048 };
+  return <Lab initial={initial} test={params.get('test') === '1'} />;
+}
