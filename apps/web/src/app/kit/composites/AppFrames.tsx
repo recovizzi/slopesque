@@ -22,7 +22,11 @@ function Demo({ box }: { box: string }) {
         back={{ label: 'Retour', onClick: () => {} }}
         actions={ACTIONS}
       >
-        {l => <Note>{`Gabarit ${l.width}${l.low ? ', bas' : ''}.`}</Note>}
+        {l => (
+          <div className="kit-frame-body">
+            <Note>{`Gabarit ${l.width}${l.low ? ', bas' : ''}.`}</Note>
+          </div>
+        )}
       </AppFrame>
     </div>
   );
