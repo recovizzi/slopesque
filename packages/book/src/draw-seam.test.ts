@@ -1,8 +1,8 @@
 // What the book reads of the drawing's document v3: a page's drawing in the « Fixe » format at the book's size, its
 // pinned background, its rich text layer; the page's rules on them.
-import { makeRich, makeShape, parseDocument, setPin, type DrawDocument } from '@slopesque/draw';
+import { makeComp, makeRich, makeShape, makeText, parseDocument, setPin, type DrawDocument } from '@slopesque/draw';
 import { describe, expect, it } from 'vitest';
-import { blankDrawing, kindOf, PAGE_FORMAT, pinnedBottom, readDrawing } from './draw-seam.js';
+import { blankDrawing, drawingText, kindOf, PAGE_FORMAT, pinnedBottom, readDrawing } from './draw-seam.js';
 import { pageIssues, repairPage } from './page-rules.js';
 import type { Page } from './schema/page.js';
 import { book, json, pages } from './test-support.js';
@@ -50,5 +50,40 @@ describe('a page’s drawing', () => {
     expect(pageIssues(pinned, b)).toEqual([]);
     const wrong = withLayers(p1, ...[...pinned.draw.layers].reverse());
     expect(pageIssues(wrong, b)).toContain('draw: a pinned layer is the only one, at the bottom');
+  });
+});
+
+describe('the words of a page (F-183)', () => {
+  const p1 = () => pages()[1].draw;
+  const words = (d: DrawDocument, s: string, x: number, y: number) =>
+    makeText(d, { text: s, font: 'inter', size: 40, weight: 400, italic: false, align: 'left' }, { x, y });
+  const para = (s: string) => ({
+    type: 'paragraph',
+    attrs: { align: null, leading: null },
+    content: [{ type: 'text', text: s, marks: [] }],
+  });
+  const richOf = (d: DrawDocument, lines: string[], x: number, y: number) =>
+    makeRich(d, { w: 800, h: 400, doc: { v: 1, dialect: 'book', content: lines.map(para) }, valign: 'top' }, { x, y });
+
+  it('reads the texts and the rich texts, the main text first, then from the top down and left to right', () => {
+    const d = p1();
+    const main = richOf(d, ['Il était une fois', 'un petit nuage.'], 1300, 2000);
+    const title = { ...words(d, 'Pipo', 1300, 200), id: 'title' };
+    const left = { ...words(d, 'Plouf !', 200, 1200), id: 'left' };
+    const right = { ...words(d, 'Hop', 2000, 1200), id: 'right' };
+    const doc = { ...d, layers: [right, main, left, title] };
+    expect(drawingText(doc, main.id)).toBe('Il était une fois\nun petit nuage.\nPipo\nPlouf !\nHop');
+    expect(drawingText(doc, null)).toBe('Pipo\nPlouf !\nHop\nIl était une fois\nun petit nuage.');
+  });
+
+  it('skips what is hidden, blank or without words, and reads inside a composition', () => {
+    const d = p1();
+    const hidden = { ...words(d, 'caché', 100, 100), hidden: true };
+    const blank = words(d, '   ', 100, 300);
+    const inner = words(d, 'dedans', 0, 0);
+    const comp = makeComp(d, { layers: [inner], timeline: { frames: [{ id: 'f1', ms: 100 }] }, playback: 'loop' });
+    const doc = { ...d, layers: [hidden, blank, shape(d), comp] };
+    expect(drawingText(doc, null)).toBe('dedans');
+    expect(drawingText({ ...doc, layers: [{ ...comp, hidden: true }] }, null)).toBe('');
   });
 });
