@@ -3,16 +3,13 @@
 // written only where it is open with its lock, or under a lock taken for the action (rename, duplicate, delete), so a
 // second panel never writes a book the first has open.
 import {
-  ASSETS_DIR,
   assetPath,
   BOOK_FILE,
   copyOfBook,
-  loadPage,
   newUlid,
   pagePath,
   slugFromTitle,
   thumbPath,
-  typeOf,
   type Book,
   type BookWithPages,
   type Page,
@@ -128,11 +125,7 @@ export class TreeBooks implements BookStore {
 
   async readPage(id: string, pageId: string): Promise<ReadPage> {
     const skeleton = await this.skeleton(id);
-    if (!skeleton) return { ok: false, issues: [`${id}: no such book`] };
-    const raw = await this.files.json(this.files.path(id, pagePath(pageId)));
-    if (raw === undefined) return { ok: false, issues: [`${pagePath(pageId)}: missing`] };
-    const r = loadPage(raw, skeleton);
-    return r.ok ? { ok: true, page: r.value } : r;
+    return skeleton ? this.files.page(id, pageId, skeleton) : { ok: false, issues: [`${id}: no such book`] };
   }
 
   writePage(id: string, page: Page) {
@@ -172,11 +165,7 @@ export class TreeBooks implements BookStore {
     const names = h?.assets ?? (await this.files.assets(id));
     if (h) h.assets = names;
     const name = names.get(assetId);
-    const blob = name ? await this.files.tree.read(this.files.path(id, `${ASSETS_DIR}/${name}`)) : null;
-    // the OPFS gives its files no type: the one of their extension
-    return blob && !blob.type && name
-      ? new Blob([blob], { type: typeOf(name.slice(name.lastIndexOf('.') + 1)) })
-      : blob;
+    return name ? this.files.asset(id, name) : null;
   }
 
   putThumb(id: string, pageId: string, hash: string, blob: Blob) {
@@ -239,11 +228,10 @@ export class TreeBooks implements BookStore {
     });
   }
 
-  rename(id: string, title: string) {
+  /** The skeleton changed outside the editor (its lock taken when it is not open here), its summary updated. */
+  private amend(id: string, change: (b: Book) => Book) {
     return this.locked(id, async () => {
-      const b = await this.mustRead(id);
-      const slug = b.slug === slugFromTitle(b.title) ? slugFromTitle(title) : b.slug;
-      const book = { ...b, title, slug, updatedAt: new Date(this.now()).toISOString() };
+      const book = change(await this.mustRead(id));
       await this.files.writeJson(id, BOOK_FILE, book);
       const h = this.held.get(id);
       if (h) h.book = book;
@@ -251,6 +239,19 @@ export class TreeBooks implements BookStore {
       await this.index.put(meta);
       return meta;
     });
+  }
+
+  rename(id: string, title: string) {
+    return this.amend(id, b => ({
+      ...b,
+      title,
+      slug: b.slug === slugFromTitle(b.title) ? slugFromTitle(title) : b.slug,
+      updatedAt: new Date(this.now()).toISOString(),
+    }));
+  }
+
+  backedUp(id: string) {
+    return this.amend(id, b => ({ ...b, backup: { lastAt: new Date(this.now()).toISOString() } }));
   }
 
   private async mustRead(id: string): Promise<Book> {

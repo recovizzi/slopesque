@@ -1,0 +1,34 @@
+// What Ma Petite Histoire may lose (openspec add-book-app, « Paramètres de l'application »): in the app's memory, the
+// book open (found again when the panel opens, forgotten when the app closes); for the panel's life only, the backup
+// reminder put off (« Plus tard »). The settings are not here (settings.ts).
+import { useSyncExternalStore } from 'react';
+import { appSlot } from '../apps/api';
+
+const isBookId = (raw: unknown): raw is string | null => raw === null || (typeof raw === 'string' && raw.length > 0);
+
+/** The book open in the studio (null: the home). */
+export const OPEN_BOOK = appSlot<string | null>('book', 'open', null, isBookId);
+
+let later = false;
+const listeners = new Set<() => void>();
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => void listeners.delete(l);
+};
+
+/** The backup reminder put off until the panel opens again. */
+export function useLater(): [boolean, () => void] {
+  const value = useSyncExternalStore(subscribe, () => later);
+  return [
+    value,
+    () => {
+      later = true;
+      listeners.forEach(l => l());
+    },
+  ];
+}
+
+/** The reminder back (tests). */
+export const resetLater = () => {
+  later = false;
+};

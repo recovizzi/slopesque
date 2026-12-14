@@ -1,0 +1,139 @@
+// Ma Petite Histoire over one store of books (openspec add-book-app): the home, or the book open in the studio (kept in
+// the app's memory); the home's windows — a new book, the Paramètres, renaming, deleting —; the `.mph` imported, the
+// project downloaded (its backup dated), the automatic backup when a changed book is closed. The store's failures are
+// said in a Toast.
+import { copyTitle, type BookWithPages } from '@slopesque/book';
+import { useRef, useState } from 'react';
+import { useStore } from '../../app/store';
+import { useNow } from '../../design';
+import { useAppSlot } from '../apps/api';
+import { askAutoBackup, autoBackup, saveProject } from './backup';
+import type { CardAction } from './home/BookCard';
+import { DeleteDialog, RenameDialog } from './home/dialogs';
+import { Home, isMph } from './home/Home';
+import { stateOf } from './home/model';
+import { NewBook } from './home/NewBook';
+import { SettingsDialog } from './home/SettingsDialog';
+import { useBookList } from './home/useBookList';
+import { OPEN_BOOK, useLater } from './memory';
+import { saveSettings, useBookSettings } from './settings';
+import { asStorageError, MPH_ERRORS, type BookStore } from './storage';
+import { Studio } from './studio/Studio';
+
+type Dialog = { kind: 'new' | 'settings' } | { kind: 'rename' | 'delete'; id: string } | null;
+
+const fail = (e: unknown) => useStore.getState().fail(asStorageError(e).message);
+const said = (message: string) => useStore.getState().toast(message, 'ok');
+
+export function Library({ scope, store }: { scope: string; store: BookStore }) {
+  const list = useBookList(store);
+  const settings = useBookSettings(scope);
+  const [open, setOpen] = useAppSlot(OPEN_BOOK);
+  const [later, putOff] = useLater();
+  const [dialog, setDialog] = useState<Dialog>(null);
+  const [busy, setBusy] = useState(false);
+  const now = useNow(60_000);
+  const link = useRef<HTMLAnchorElement>(null);
+  const target = dialog && 'id' in dialog ? list.books.find(b => b.id === dialog.id) : undefined;
+
+  const run = (work: () => Promise<unknown>) => void work().catch(fail).finally(list.refresh);
+
+  const create = (b: BookWithPages) => {
+    setBusy(true);
+    void store
+      .create(b)
+      .then(() => {
+        setDialog(null);
+        setOpen(b.book.id);
+      }, fail)
+      .finally(() => {
+        setBusy(false);
+        list.refresh();
+      });
+  };
+
+  const importMph = (file: File) => {
+    if (!isMph(file)) return useStore.getState().fail(MPH_ERRORS['not-zip']);
+    run(async () => said(`« ${(await store.importMph(file)).title} » est arrivé.`));
+  };
+
+  const act = (id: string, a: CardAction) => {
+    const book = list.books.find(b => b.id === id);
+    if (!book) return;
+    if (a === 'open') setOpen(id);
+    else if (a === 'rename' || a === 'delete') setDialog({ kind: a, id });
+    else if (a === 'duplicate')
+      run(() =>
+        store.duplicate(id, {
+          title: copyTitle(
+            book.title,
+            list.books.map(b => b.title),
+          ),
+        }),
+      );
+    else if (a === 'save' && link.current) {
+      const anchor = link.current;
+      run(() => saveProject(store, id, anchor));
+    }
+  };
+
+  const close = (id: string) => {
+    setOpen(null);
+    const book = list.books.find(b => b.id === id);
+    const changed = book && (book.backupAt === null || book.updatedAt > book.backupAt);
+    if (settings.autoBackup && changed) run(() => autoBackup(store, id));
+    else list.refresh();
+  };
+
+  return (
+    <>
+      {open ? (
+        <Studio key={open} store={store} id={open} onBack={() => close(open)} />
+      ) : (
+        <Home
+          books={list.books}
+          loaded={list.loaded}
+          bytes={list.bytes}
+          kind={store.kind}
+          autoBackup={settings.autoBackup}
+          later={later}
+          onLater={putOff}
+          onNew={() => setDialog({ kind: 'new' })}
+          onImport={importMph}
+          onSettings={() => setDialog({ kind: 'settings' })}
+          onAction={act}
+        />
+      )}
+      <a ref={link} className="mph-download" hidden aria-hidden="true" tabIndex={-1} />
+      {dialog?.kind === 'new' && (
+        <NewBook author={settings.author.name} busy={busy} onCreate={create} onCancel={() => setDialog(null)} />
+      )}
+      {dialog?.kind === 'settings' && (
+        <SettingsDialog
+          settings={settings}
+          onChange={patch => saveSettings(scope, patch)}
+          onAskBackup={() => askAutoBackup()}
+          books={list.books}
+          bytes={list.bytes}
+          kind={store.kind}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog?.kind === 'rename' && target && (
+        <RenameDialog
+          title={target.title}
+          onRename={title => (setDialog(null), run(() => store.rename(target.id, title)))}
+          onCancel={() => setDialog(null)}
+        />
+      )}
+      {dialog?.kind === 'delete' && target && (
+        <DeleteDialog
+          title={target.title}
+          online={['published', 'published-dirty'].includes(stateOf(target, now))}
+          onDelete={() => (setDialog(null), run(() => store.remove(target.id)))}
+          onCancel={() => setDialog(null)}
+        />
+      )}
+    </>
+  );
+}

@@ -5,6 +5,7 @@ import {
   blankPage,
   BOOK_FILE,
   loadBook,
+  loadPage,
   pageName,
   pagePath,
   PAGES_DIR,
@@ -13,6 +14,7 @@ import {
   thumbName,
   thumbPath,
   THUMBS_DIR,
+  typeOf,
   ASSETS_DIR,
   type Book,
   type Loaded,
@@ -54,6 +56,20 @@ export class BookFiles {
   async readBook(id: string): Promise<Loaded<Book> | null> {
     const raw = await this.json(this.path(id, BOOK_FILE));
     return raw === undefined ? null : loadBook(raw);
+  }
+
+  /** A page's file, checked by the model against its book's skeleton. */
+  async page(id: string, pageId: string, skeleton: Book): Promise<ReadPage> {
+    const raw = await this.json(this.path(id, pagePath(pageId)));
+    if (raw === undefined) return { ok: false, issues: [`${pagePath(pageId)}: missing`] };
+    const r = loadPage(raw, skeleton);
+    return r.ok ? { ok: true, page: r.value } : r;
+  }
+
+  /** An asset's file (its name in `assets/`), typed by its extension (the OPFS gives its files no type). */
+  async asset(id: string, name: string): Promise<Blob | null> {
+    const blob = await this.tree.read(this.path(id, `${ASSETS_DIR}/${name}`));
+    return blob && !blob.type ? new Blob([blob], { type: typeOf(name.slice(name.lastIndexOf('.') + 1)) }) : blob;
   }
 
   /** The ids of the books that have a folder. */

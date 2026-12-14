@@ -1,5 +1,5 @@
 // The database of the books' index (`slp-book:<scope>`, book-index.ts): its stores and its records read as they are.
-// No model, no zod: the housekeeping's chunk (housekeep.ts) reads it too.
+// No model, no zod: the housekeeping's chunk (features/book/housekeep.ts) reads it too.
 import { request, transact, type Upgrade } from '../../../lib/idb';
 
 export const INDEX_DB_PREFIX = 'slp-book:';

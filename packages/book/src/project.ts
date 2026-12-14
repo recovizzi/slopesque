@@ -85,15 +85,23 @@ export function backupReminderIn(
   return Math.max(0, BACKUP_REMINDER_DAYS - daysSince(backupBase(m), now));
 }
 
+/** What the reminders read of a summary (the housekeeping reads the index's records without the schema). */
+export interface CareFields {
+  backupAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  publish: Pick<ProjectMeta['publish'], 'at' | 'expiresAt'>;
+}
+
 /** Online, and ending within 3 days. */
-export function expiringSoon(m: Pick<ProjectMeta, 'publish' | 'updatedAt'>, now: number): boolean {
+export function expiringSoon(m: Pick<CareFields, 'publish' | 'updatedAt'>, now: number): boolean {
   const { expiresAt, at } = m.publish;
   if (expiresAt === null || publishStateOf({ lastAt: at, expiresAt }, m.updatedAt, now) === 'expired') return false;
   return time(expiresAt) - now <= EXPIRY_WARNING_DAYS * DAY_MS;
 }
 
 /** Whether the book wants its owner's attention (the red dot of the app's bubble). */
-export const needsCare = (m: ProjectMeta, now: number): boolean => backupDue(m, now) || expiringSoon(m, now);
+export const needsCare = (m: CareFields, now: number): boolean => backupDue(m, now) || expiringSoon(m, now);
 
 /** A copy of the book under a new id: never published, never backed up, created and changed `now`; its pages keep
  *  their ids (an id is the book's own). */

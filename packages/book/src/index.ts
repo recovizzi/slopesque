@@ -61,6 +61,7 @@ export {
   needsCare,
   projectMeta,
   publishStateOf,
+  type CareFields,
 } from './project.js';
 export {
   ASSETS_DIR,

@@ -1,7 +1,7 @@
 // Which store a scope gets (the OPFS, else IndexedDB, else the memory) and the locks of `navigator.locks`.
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { fakeOpfs } from '../../../testing/opfs';
+import { fakeOpfs } from './fake-opfs';
 import { MemoryBooks, openBooks } from './index';
 import { webLocks, type LockManagerLike } from './lock';
 import type { OpfsDir } from './opfs-tree';

@@ -117,6 +117,7 @@ import '../features/decks/decks-bots.css';
 import '../features/draw/app/draw-home.css';
 import '../features/draw/app/draw-new.css';
 import '../features/draw/app/export/export.css';
+import '../features/book/book-home.css';
 import '../features/richtext/view/doc.css';
 import '../features/richtext/view/table.css';
 import '../features/richtext/richtext.css';

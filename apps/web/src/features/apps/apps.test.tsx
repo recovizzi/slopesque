@@ -40,10 +40,11 @@ test('Salon, Applis, then the open apps; the launcher opens an app and closes', 
   expect(screen.getByRole('button', { name: 'Salon' }).getAttribute('aria-current')).toBe('true');
   await user.click(screen.getByRole('button', { name: 'Applications' }));
   const launcher = screen.getByRole('dialog', { name: 'Applications' });
-  expect(launcher.querySelectorAll('.app-tile')).toHaveLength(9);
-  expect(launcher.querySelectorAll('.app-tile:disabled')).toHaveLength(2); // the Sondage, the Navigateur, Texte riche, Dessin, Paquets de cartes, Stickers et emoji and Propositions ready
+  expect(launcher.querySelectorAll('.app-tile')).toHaveLength(10);
+  expect(launcher.querySelectorAll('.app-tile:disabled')).toHaveLength(3); // Ma Petite Histoire, Mon ESN, Paroles soon; the Sondage, the Navigateur, Texte riche, Dessin, Paquets de cartes, Stickers et emoji and Propositions ready
   expect(screen.getByRole('button', { name: 'Navigateur' })).toHaveProperty('disabled', false);
   expect(screen.getByRole('button', { name: 'Mon ESN, bientôt' })).toHaveProperty('disabled', true);
+  expect(screen.getByRole('button', { name: 'Ma Petite Histoire, bientôt' })).toHaveProperty('disabled', true);
   await user.click(screen.getByRole('button', { name: 'Sondage' }));
   expect(screen.queryByRole('dialog', { name: 'Applications' })).toBeNull();
   expect(ids()).toEqual(['poll']);

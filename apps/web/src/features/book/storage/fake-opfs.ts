@@ -1,9 +1,9 @@
-// A fake origin private file system, for the tests of the books' storage (features/book/storage/): folders and files
+// A fake origin private file system, for the tests of the books' storage: folders and files
 // in memory, what the stores use of the OPFS (opfs-tree.ts) and nothing else — `getDirectoryHandle`, `getFileHandle`,
 // `removeEntry`, `entries`, `getFile`, `createWritable` (its content put in place at `close()`, dropped by `abort()`).
 // `fs.reads` counts the files read (a test proves a listing opens none); `fs.failWrites` makes every write throw
 // before its `close()` (a full disk: the old file must stay whole).
-import type { OpfsDir, OpfsFile, OpfsWritable } from '../features/book/storage/opfs-tree';
+import type { OpfsDir, OpfsFile, OpfsWritable } from './opfs-tree';
 
 const notFound = (name: string) => new DOMException(`${name} not found`, 'NotFoundError');
 

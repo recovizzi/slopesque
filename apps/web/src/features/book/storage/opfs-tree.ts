@@ -1,7 +1,7 @@
 // The files in the origin private file system (OPFS), under `book/<scope>/` (openspec add-book-app, book-storage): the
 // books' first home, the same for the panel on every site. A file is written by `createWritable()` — a swap file the
 // browser puts in its place at `close()`, so an interrupted write leaves the old file whole. Only what the stores use
-// of the OPFS is typed here (the test's fake has just that: src/testing/opfs.ts).
+// of the OPFS is typed here (the test's fake has just that: fake-opfs.ts).
 import { parts, split, type FileTree } from './tree';
 
 export interface OpfsWritable {

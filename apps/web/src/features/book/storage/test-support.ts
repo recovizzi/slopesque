@@ -1,9 +1,9 @@
-// What the books' storage tests share: the three stores over their trees (the OPFS faked: src/testing/opfs.ts;
+// What the books' storage tests share: the three stores over their trees (the OPFS faked: fake-opfs.ts;
 // IndexedDB: fake-indexeddb), each tree spied (the paths written, in order), and books to keep in them.
 import 'fake-indexeddb/auto';
 import { createBook, type BookShape, type BookWithPages, type Page } from '@slopesque/book';
 import { addLayer, FULL_PROFILE, makeImage } from '@slopesque/draw';
-import { fakeOpfs, type FakeOpfs } from '../../../testing/opfs';
+import { fakeOpfs, type FakeOpfs } from './fake-opfs';
 import { IdbIndex, MemoryIndex } from './book-index';
 import { TreeBooks } from './books';
 import { IdbTree } from './idb-tree';

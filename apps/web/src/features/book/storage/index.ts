@@ -1,7 +1,7 @@
 // The books of Ma Petite Histoire on this device (openspec add-book-app, book-storage): the store of a scope (one
 // server and account, the apps' scope) — the OPFS with an index in IndexedDB; the same paths in IndexedDB when there
 // is no OPFS; the memory when IndexedDB is missing or refused too (a private window of Firefox: said, MEMORY_ONLY).
-// The folder's entry: the app imports storage/ through it only (book-boundaries.mjs); the housekeeping (housekeep.ts)
+// The folder's entry: the app imports storage/ through it only (book-boundaries.mjs); the housekeeping (../housekeep.ts)
 // is its own small chunk, loaded by the apps' registry.
 import { idbAvailable } from '../../../lib/idb';
 import { IdbIndex, MemoryIndex } from './book-index';

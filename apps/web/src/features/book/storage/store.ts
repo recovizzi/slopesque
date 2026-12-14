@@ -66,12 +66,14 @@ export interface BookStore {
   /** The files nothing uses any more (neither the book nor a version) deleted; the bytes freed. */
   sweep(id: string): Promise<number>;
   rename(id: string, title: string): Promise<ProjectMeta>;
+  /** The book saved outside the extension now (a `.mph`): its backup's date (the reminder goes). */
+  backedUp(id: string): Promise<ProjectMeta>;
   /** A copy under a new id, never published, never backed up. */
   duplicate(id: string, o: { title: string; reshape?: Reshape }): Promise<ProjectMeta>;
   /** Deleted for good: its folder and its summary. */
   remove(id: string): Promise<void>;
-  /** The project in a `.mph` file (without its versions). */
-  exportMph(id: string): Promise<Blob>;
+  /** The project in a `.mph` file (without its versions), and the file's name (`<slug>.mph`). */
+  exportMph(id: string): Promise<{ blob: Blob; name: string }>;
   /** A `.mph` read into a new book (refused whole, with the reason: StorageError `mph`). */
   importMph(file: Blob): Promise<ProjectMeta>;
   /** What the book weighs, or all of them. */

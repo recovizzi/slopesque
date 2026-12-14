@@ -79,7 +79,8 @@ describe.each(KINDS)('the books in %s', kind => {
     const page = withPicture(b.pages[1] as Page, asset);
     await made.store.writePage(id, page);
     await made.store.saveVersion(id, { name: 'V', origin: 'manual' });
-    const mph = await made.store.exportMph(id);
+    const { blob: mph, name } = await made.store.exportMph(id);
+    expect(name).toBe('pipo-le-petit-nuage.mph');
     expect(mph.type).toBe('application/x-mph+zip');
     const names = Object.keys(await entries(mph));
     expect(names).toContain(MPH_INFO);
@@ -111,7 +112,7 @@ describe.each(KINDS)('the books in %s', kind => {
     await made.store.create(b);
     await made.store.open(id);
     await made.store.writePage(id, withPicture(b.pages[1] as Page, await made.store.putAsset(id, picture('n'))));
-    const zip = await entries(await made.store.exportMph(id));
+    const zip = await entries((await made.store.exportMph(id)).blob);
     const file = spoil(zip, (b.pages[1] as Page).id);
     await expect(made.store.importMph(file)).rejects.toMatchObject({
       failure: 'mph',

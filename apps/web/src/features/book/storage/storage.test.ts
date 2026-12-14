@@ -134,6 +134,19 @@ describe.each(KINDS)('the books in %s', kind => {
     expect(opened.ok && opened.book.slug).toBe('pipo-au-soleil');
   });
 
+  it('dates a backup without changing the book, open here or not', async () => {
+    const { made } = await make(kind);
+    const b = newBook();
+    const before = await made.store.create(b);
+    made.clock.now = T0 + 5000;
+    const meta = await made.store.backedUp(b.book.id);
+    expect(meta.backupAt).toBe(new Date(T0 + 5000).toISOString());
+    expect(meta.updatedAt).toBe(before.updatedAt);
+    await made.store.open(b.book.id);
+    made.clock.now = T0 + 9000;
+    expect((await made.store.backedUp(b.book.id)).backupAt).toBe(new Date(T0 + 9000).toISOString());
+  });
+
   it('duplicates a book under a new id, with its pages and assets, never published', async () => {
     const { made } = await make(kind);
     const b = newBook();

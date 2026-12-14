@@ -66,8 +66,8 @@ function json(bytes: Uint8Array | undefined): unknown {
 const bytesOf = async (b: Blob) => new Uint8Array(await b.arrayBuffer());
 const text = (x: unknown) => new TextEncoder().encode(JSON.stringify(x));
 
-/** The book's project as a `.mph` (its pages as stored). */
-export async function exportMph(files: BookFiles, id: string, book: Book): Promise<Blob> {
+/** The book's project as a `.mph` (its pages as stored), and its file's name. */
+export async function exportMph(files: BookFiles, id: string, book: Book): Promise<{ blob: Blob; name: string }> {
   const tree = files.tree,
     z = zipper();
   z.add(MPH_INFO, text({ mphVersion: MPH_VERSION, extensionVersion: EXT_VERSION }), true);
@@ -91,7 +91,7 @@ export async function exportMph(files: BookFiles, id: string, book: Book): Promi
     if (blob) z.add(path, await bytesOf(blob), false);
   }
   z.add(BOOK_FILE, text(book), true);
-  return z.end();
+  return { blob: z.end(), name: `${book.slug}.mph` };
 }
 
 /** The files of a zip, by path (null: no zip). */
