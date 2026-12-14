@@ -1,0 +1,103 @@
+// The reader's controls (spec « Commandes du lecteur », F-160): ◀, the page indicator, ▶, zoom − and +, full screen;
+// in the book's language; hidden after 3 s without the pointer moving (on a computer), kept while the keyboard is
+// used. No editing, no « Signaler ». Plain DOM: the reader has no React.
+import { word, type Lang } from '../i18n.js';
+
+export interface ControlActions {
+  prev(): void;
+  next(): void;
+  zoomIn(): void;
+  zoomOut(): void;
+}
+
+export interface Controls {
+  setLabel(text: string): void;
+  dispose(): void;
+}
+
+const HIDE_MS = 3000;
+
+/** The full-screen mark, drawn (no font has it everywhere): four corners. */
+function fullScreenMark(): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 16 16');
+  svg.setAttribute('width', '16');
+  svg.setAttribute('height', '16');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', 'M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4');
+  path.setAttribute('fill', 'none');
+  path.setAttribute('stroke', 'currentColor');
+  path.setAttribute('stroke-width', '1.6');
+  svg.append(path);
+  return svg;
+}
+
+function button(label: string, glyph: string | SVGSVGElement, onClick: () => void): HTMLButtonElement {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'mph-button';
+  b.append(glyph);
+  b.title = label;
+  b.setAttribute('aria-label', label);
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+export function mountControls(
+  root: HTMLElement,
+  lang: Lang,
+  a: ControlActions,
+  show: { nav: boolean; indicator: boolean },
+): Controls {
+  const bar = document.createElement('div');
+  bar.className = 'mph-controls';
+  bar.setAttribute('role', 'toolbar');
+  bar.setAttribute('aria-label', word(lang, 'controls'));
+  const indicator = document.createElement('span');
+  indicator.className = 'mph-indicator';
+  indicator.setAttribute('aria-live', 'polite');
+  const full = button(word(lang, 'fullScreen'), fullScreenMark(), () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void root.requestFullscreen?.();
+  });
+  if (show.nav) bar.append(button(word(lang, 'previous'), '◀', a.prev));
+  if (show.indicator) bar.append(indicator);
+  if (show.nav) bar.append(button(word(lang, 'next'), '▶', a.next));
+  bar.append(button(word(lang, 'zoomOut'), '−', a.zoomOut), button(word(lang, 'zoomIn'), '+', a.zoomIn), full);
+  root.append(bar);
+  const fullChange = () => {
+    const on = !!document.fullscreenElement;
+    full.title = word(lang, on ? 'exitFullScreen' : 'fullScreen');
+    full.setAttribute('aria-label', full.title);
+  };
+  document.addEventListener('fullscreenchange', fullChange);
+
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let keyboard = false;
+  const hide = () => {
+    if (!keyboard && !bar.matches(':hover')) bar.dataset.hidden = 'true';
+  };
+  const wake = (e: Event) => {
+    keyboard = e.type === 'keydown';
+    bar.dataset.hidden = 'false';
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(hide, HIDE_MS);
+  };
+  window.addEventListener('pointermove', wake);
+  window.addEventListener('keydown', wake);
+  timer = setTimeout(hide, HIDE_MS);
+  return {
+    setLabel(text) {
+      indicator.textContent = text;
+    },
+    dispose() {
+      if (timer) clearTimeout(timer);
+      window.removeEventListener('pointermove', wake);
+      window.removeEventListener('keydown', wake);
+      document.removeEventListener('fullscreenchange', fullChange);
+      bar.remove();
+    },
+  };
+}

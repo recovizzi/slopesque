@@ -1,0 +1,186 @@
+// The book placed for the leaves' state (T-007): a resting sheet on the top of its block, the others hidden under it;
+// a turning sheet curled, its base going from its block to the other; the boards turned about the spine (rigid,
+// T-024); the spine bowed between them; the blocks at their shown heights (they settle in 150 ms after a turn); the
+// turning page's shadow given to the pages below.
+import type { RenderPreset } from '@slopesque/book';
+import { leafKind, leafWidth, restZ } from '../book/layout.js';
+import { curlFrame, curlParams, liftAngle, minCurlRadius } from '../curl/curl.js';
+import { clamp, lerp, smoothstep } from '../math.js';
+import { turnProgress, type Flipper, type Turn } from '../turns/flipper.js';
+import { SPINE_STEPS, type BookMeshes } from './book-mesh.js';
+import type { SharedUniforms } from './shaders.js';
+
+export interface Pose {
+  flipper: Flipper;
+  /** The blocks' sheets as shown (settling) and as they will be. */
+  shown: { left: number; right: number };
+  target: { left: number; right: number };
+  curl: RenderPreset['curl'];
+  segments: [number, number];
+  /** Portrait: the page not looked at, dimmed (0 → 1). */
+  dim: { left: number; right: number };
+}
+
+/** A board's angle: 0 on the right, π on the left. */
+function boardAngle(t: Turn | undefined, onLeft: boolean): number {
+  if (!t) return onLeft ? Math.PI : 0;
+  const a = Math.acos(clamp(t.T.x / t.G.x, -1, 1));
+  return t.dir === 1 ? a : Math.PI - a;
+}
+
+/** A point (x, z) turned by the board's angle about the pivot. */
+const turnAbout = (x: number, z: number, a: number): [number, number] => [
+  x * Math.cos(a) - z * Math.sin(a),
+  x * Math.sin(a) + z * Math.cos(a),
+];
+
+export function poseBook(b: BookMeshes, shared: SharedUniforms, pose: Pose): void {
+  const d = b.dims;
+  const { flipper: f } = pose;
+  const turning = new Map(f.turns.map(t => [t.leaf, t]));
+  const minR = minCurlRadius(d.W, d.H, pose.segments);
+  const zLeft = restZ(d, Math.max(pose.shown.left, pose.target.left));
+  const zRight = restZ(d, Math.max(pose.shown.right, pose.target.right));
+  // the tops of the stacks: the sheets at rest nearest to the turning ones
+  const restingLeft = [...Array(d.leaves).keys()].filter(
+    l => l < f.left && !turning.has(l) && leafKind(d, l) === 'sheet',
+  );
+  const restingRight = [...Array(d.leaves).keys()].filter(
+    l => l >= f.left && !turning.has(l) && leafKind(d, l) === 'sheet',
+  );
+  const topLeft = restingLeft.length ? Math.max(...restingLeft) : -1;
+  const topRight = restingRight.length ? Math.min(...restingRight) : -1;
+  const order = (t: Turn) =>
+    f.turns.filter(
+      o => o.dir === t.dir && o.motion.kind !== 'peel' && (t.dir === 1 ? o.leaf < t.leaf : o.leaf > t.leaf),
+    ).length;
+
+  b.sheets.forEach((mesh, i) => {
+    const leaf = i + 1;
+    const u = mesh.material.mph;
+    const t = turning.get(leaf);
+    const onLeft = leaf < f.left;
+    u.uDim.value = t ? 0 : onLeft ? pose.dim.left : pose.dim.right;
+    if (!t) {
+      mesh.visible = leaf === topLeft || leaf === topRight;
+      u.uCurl.value = 0;
+      u.uSide.value = onLeft ? -1 : 1;
+      u.uLiftTurn.value = [1, 0];
+      mesh.position.z = onLeft ? zLeft : zRight;
+      return;
+    }
+    mesh.visible = true;
+    const settling = t.motion.kind === 'auto' || t.motion.kind === 'spring';
+    const c = curlParams({
+      G: t.G,
+      T: t.T,
+      W: d.W,
+      H: d.H,
+      radiusRatio: pose.curl.radiusRatio,
+      liftRatio: pose.curl.liftRatio,
+      landing: pose.curl.landing,
+      minRadius: minR,
+      settling,
+      side: t.dir,
+    });
+    u.uCurl.value = 1;
+    u.uG.value = [c.G.x, c.G.y];
+    u.uT.value = [c.T.x, c.T.y];
+    u.uR.value = c.R;
+    const beta = liftAngle(c);
+    u.uLiftTurn.value = [Math.cos(beta), Math.sin(beta)];
+    u.uSide.value = t.dir;
+    const k = order(t);
+    const from = t.dir === 1 ? restZ(d, pose.target.right - k) : restZ(d, pose.target.left - k);
+    const to = t.dir === 1 ? restZ(d, pose.target.left + 1 + k) : restZ(d, pose.target.right + 1 + k);
+    mesh.position.z = lerp(from, to, smoothstep(0, 1, c.p)) + 0.002 * (k + 1);
+  });
+
+  // the boards and the spine
+  const angles = [0, d.leaves - 1].map(leaf => boardAngle(turning.get(leaf), leaf < f.left));
+  const [front, back] = angles as [number, number];
+  b.front.hinge.position.set(0, 0, d.pivot);
+  b.front.hinge.rotation.y = -front;
+  b.front.board.position.z = d.tc + d.block - d.pivot;
+  b.back.hinge.position.set(0, 0, d.pivot);
+  b.back.hinge.rotation.y = -back;
+  b.back.board.position.z = d.tc - d.pivot;
+  b.front.endpaper.material.mph.uDim.value = pose.dim.left;
+  b.back.endpaper.material.mph.uDim.value = pose.dim.right;
+  const [fx, fz] = turnAbout(0, 2 * d.tc + d.block - d.pivot, front);
+  const [bx, bz] = turnAbout(0, -d.pivot, back);
+  spine(b, [bx, bz + d.pivot], [fx, fz + d.pivot]);
+
+  // the blocks
+  const block = (m: BookMeshes['blocks']['left'], count: number, sign: number) => {
+    const h = count * d.ts - 0.01;
+    m.visible = h > 0.005;
+    m.scale.set(sign * d.W, d.H, Math.max(0.001, h));
+    m.position.z = d.tc;
+  };
+  block(b.blocks.left, pose.shown.left, -1);
+  block(b.blocks.right, pose.shown.right, 1);
+
+  // the turning page's shadow on the pages at rest
+  const caster = [...f.turns].reverse().find(t => leafKind(d, t.leaf) === 'sheet');
+  shared.uTurnOn.value = caster ? 1 : 0;
+  if (caster) {
+    const c = curlParams({
+      G: caster.G,
+      T: caster.T,
+      W: d.W,
+      H: d.H,
+      radiusRatio: pose.curl.radiusRatio,
+      liftRatio: pose.curl.liftRatio,
+      landing: pose.curl.landing,
+      minRadius: minR,
+      settling: caster.motion.kind === 'auto' || caster.motion.kind === 'spring',
+      side: caster.dir,
+    });
+    const fr = curlFrame(c);
+    shared.uTurnN.value = [fr.nx, fr.ny];
+    shared.uTurnAxis.value = [fr.ax, fr.ay];
+    shared.uTurnR.value = fr.R;
+    shared.uTurnP.value = turnProgress(caster);
+    shared.uTurnSide.value = caster.dir;
+    shared.uTurnW.value = leafWidth(d, caster.leaf);
+  }
+}
+
+/** The spine's strip from the back board's edge to the front's (x, z), bowed outward. */
+function spine(b: BookMeshes, from: [number, number], to: [number, number]): void {
+  const d = b.dims;
+  const g = b.spine.geometry;
+  const pos = g.getAttribute('position');
+  const nor = g.getAttribute('normal');
+  const dx = to[0] - from[0];
+  const dz = to[1] - from[1];
+  const span = Math.hypot(dx, dz);
+  b.spine.visible = span > 0.05;
+  // outward: the chord turned by a quarter, toward −x for the closed book
+  const ox = span > 0 ? -dz / span : -1;
+  const oz = span > 0 ? dx / span : 0;
+  const bulge = 0.16 * span;
+  const cx = (from[0] + to[0]) / 2 + ox * bulge * 2;
+  const cz = (from[1] + to[1]) / 2 + oz * bulge * 2;
+  for (let i = 0; i <= SPINE_STEPS; i++) {
+    const t = i / SPINE_STEPS;
+    const u = 1 - t;
+    const x = u * u * from[0] + 2 * u * t * cx + t * t * to[0];
+    const z = u * u * from[1] + 2 * u * t * cz + t * t * to[1];
+    // the tangent, turned outward: the normal
+    const tx = 2 * u * (cx - from[0]) + 2 * t * (to[0] - cx);
+    const tz = 2 * u * (cz - from[1]) + 2 * t * (to[1] - cz);
+    const l = Math.hypot(tx, tz) || 1;
+    for (const [k, y] of [
+      [0, -d.boardH / 2],
+      [1, d.boardH / 2],
+    ] as const) {
+      pos.setXYZ(2 * i + k, x, y, z);
+      nor.setXYZ(2 * i + k, -tz / l, 0, tx / l);
+    }
+  }
+  pos.needsUpdate = true;
+  nor.needsUpdate = true;
+  g.computeBoundingSphere();
+}

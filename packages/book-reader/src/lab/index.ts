@@ -1,0 +1,58 @@
+// @slopesque/book-reader/lab — what only `?book-lab` uses (F-104…F-108): the ambient occlusion and the depth of field
+// (off by default, T-082, T-083), the debugging helpers, the GPU check of the curl's two copies, the engine's numbers.
+import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import type { BookEngine } from '../engine/engine.js';
+import { setExtraPass } from '../scene/post.js';
+
+export { curlEquivalence, type CurlCheck } from './curl-check.js';
+export { DebugLayer, type DebugFlags } from './debug.js';
+
+export interface LabPasses {
+  setAo(on: boolean): void;
+  setDof(on: boolean, aperture?: number): void;
+  dispose(): void;
+}
+
+/** The lab's extra passes on an engine (put in before its finishing pass). */
+export function labPasses(engine: BookEngine): LabPasses {
+  const { scene, camera, post, size } = engine.stage;
+  let ao: GTAOPass | null = null;
+  let dof: BokehPass | null = null;
+  return {
+    setAo(on) {
+      ao ??= new GTAOPass(scene, camera, size.w, size.h);
+      setExtraPass(post, ao, on);
+      engine.resize();
+    },
+    setDof(on, aperture = 0.0006) {
+      const focus = engine.reading.rig.frame?.d ?? 60;
+      dof ??= new BokehPass(scene, camera, { focus, aperture, maxblur: 0.008 });
+      const u = dof.materialBokeh.uniforms;
+      u.focus!.value = focus;
+      u.aperture!.value = aperture;
+      setExtraPass(post, dof, on);
+      engine.resize();
+    },
+    dispose() {
+      ao?.dispose();
+      dof?.dispose();
+    },
+  };
+}
+
+/** What the lab shows of the engine: frames drawn, GPU textures, draw calls. */
+export function engineNumbers(engine: BookEngine): {
+  textureMb: number;
+  calls: number;
+  triangles: number;
+  quality: string;
+} {
+  const info = engine.stage.renderer.info;
+  return {
+    textureMb: engine.store.bytes() / (1024 * 1024),
+    calls: info.render.calls,
+    triangles: info.render.triangles,
+    quality: engine.quality,
+  };
+}

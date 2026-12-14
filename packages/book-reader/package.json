@@ -1,0 +1,45 @@
+{
+  "name": "@slopesque/book-reader",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/types/src/index.d.ts",
+      "default": "./dist/esm/index.js"
+    },
+    "./demo": {
+      "types": "./dist/types/src/demo/index.d.ts",
+      "default": "./dist/esm/demo.js"
+    },
+    "./lab": {
+      "types": "./dist/types/src/lab/index.d.ts",
+      "default": "./dist/esm/lab.js"
+    },
+    "./presets/default.json": "./presets/default.json",
+    "./dist/reader.iife.js": "./dist/reader.iife.js",
+    "./dist/reader.css": "./dist/reader.css",
+    "./dist/reader.json": "./dist/reader.json"
+  },
+  "files": [
+    "dist",
+    "presets"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node tools/build.mjs",
+    "dev": "node tools/build.mjs --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint . && node ../../tools/check-size.mjs && node ../../tools/check-comments.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@slopesque/book": "workspace:*",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.170.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  }
+}

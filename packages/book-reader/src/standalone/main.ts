@@ -1,0 +1,127 @@
+// The reader of a downloaded or published book (a classic script: it runs from `file://`). The page `bookPage`
+// writes holds the manifest in `<script type="application/json" id="mph-manifest">` (else `manifest.json` next to
+// it) and, optionally, the reader's place `#mph-reader`. The reader reads the manifest, sets the page's language and
+// title, mounts the engine (or the 2D reader without WebGL 2), its controls, the hidden text of the pages, and keeps
+// the address `#page-N` up to date. `?test=1`: the test mode.
+import './reader.css';
+import { bookDims, pageOfPosition, positionOfPage, type BookDims } from '../book/layout.js';
+import { readManifest } from '../book/manifest.js';
+import type { EngineBook } from '../book/source.js';
+import { spreadText } from '../book/text.js';
+import { BookEngine } from '../engine/engine.js';
+import { spreadLabel, word } from '../i18n.js';
+import { spreadView } from '../book/layout.js';
+import { webgl2Available } from '../support.js';
+import { mountControls } from './controls.js';
+import { mountFlatReader } from './flat-reader.js';
+
+async function manifest(): Promise<unknown> {
+  const inline = document.getElementById('mph-manifest');
+  if (inline?.textContent) return JSON.parse(inline.textContent);
+  const r = await fetch(new URL('manifest.json', document.baseURI));
+  return r.json();
+}
+
+/** The position an address names (`#page-7`); null when it names none, or a page out of the book. */
+function anchored(d: BookDims): number | null {
+  const m = /^#page-(\d+)$/.exec(location.hash);
+  return m ? positionOfPage(d, Number(m[1])) : null;
+}
+
+function element<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className: string,
+  parent: HTMLElement,
+): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  e.className = className;
+  parent.append(e);
+  return e;
+}
+
+function start(book: EngineBook): void {
+  document.documentElement.lang = book.lang;
+  document.title = book.title;
+  const host = document.getElementById('mph-reader') ?? document.body;
+  const root = element('div', 'mph-root', host);
+  const d = bookDims(book.trimMm, book.sheets, book.cover, book.preset.book);
+  const params = new URLSearchParams(location.search);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const first = anchored(d) ?? (book.presentation.startClosed ? 0 : 1);
+  const sr = element('div', 'mph-sr', root);
+  sr.setAttribute('aria-live', 'polite');
+  const label = (p: number) => spreadLabel(book.lang, spreadView(d, p), 2 * d.sheets);
+  let controls: ReturnType<typeof mountControls> | null = null;
+  const spread = (p: number) => {
+    sr.textContent = spreadText(book, d, p).join('\n');
+    controls?.setLabel(label(p));
+    const page = pageOfPosition(d, p);
+    history.replaceState(null, '', page === null ? location.pathname + location.search : `#page-${page}`);
+  };
+  const show = { nav: book.presentation.showNavButtons, indicator: book.presentation.showPageIndicator };
+
+  const flat = (from: number, why: string | null) => {
+    if (why) element('div', 'mph-message', root).textContent = why;
+    const r = mountFlatReader(root, book, d, from, reduced, spread);
+    controls?.dispose();
+    controls = mountControls(
+      root,
+      book.lang,
+      { prev: r.prev, next: r.next, zoomIn: () => {}, zoomOut: () => {} },
+      show,
+    );
+    controls.setLabel(label(r.position()));
+    addEventListener('hashchange', () => {
+      const p = anchored(d);
+      if (p !== null && p !== r.position()) r.goTo(p);
+    });
+  };
+  if (!webgl2Available()) return flat(first, word(book.lang, 'noWebgl'));
+
+  const canvas = element('canvas', 'mph-canvas', root);
+  canvas.tabIndex = 0;
+  const loading = element('div', 'mph-loading', root);
+  const bar = element('span', '', loading);
+  let engine: BookEngine;
+  try {
+    engine = new BookEngine({
+      canvas,
+      book,
+      keys: window,
+      test: params.get('test') === '1',
+      reducedMotion: reduced,
+      mobile: matchMedia('(pointer: coarse)').matches,
+      start: first,
+    });
+  } catch {
+    // WebGL 2 announced but refused (a policy, a lost GPU): the 2D reader
+    canvas.remove();
+    loading.remove();
+    return flat(first, word(book.lang, 'noWebgl'));
+  }
+  controls = mountControls(root, book.lang, engine, show);
+  controls.setLabel(label(engine.reading.position));
+  engine.on(e => {
+    if (e.type === 'loading') bar.style.width = `${Math.round(e.progress * 100)}%`;
+    if (e.type === 'arrived') loading.remove();
+    if (e.type === 'spread') spread(e.position);
+    if (e.type === 'fallback') {
+      const at = engine.reading.position;
+      engine.dispose();
+      canvas.remove();
+      flat(at, word(book.lang, 'contextLost'));
+    }
+  });
+  addEventListener('hashchange', () => {
+    const p = anchored(d);
+    if (p !== null && p !== engine.reading.position) engine.goTo(p);
+  });
+  document.addEventListener('visibilitychange', () => (document.hidden ? engine.pause() : engine.resume()));
+}
+
+manifest()
+  .then(raw => start(readManifest(raw, document.baseURI)))
+  .catch((e: unknown) => {
+    const box = element('div', 'mph-message', document.body);
+    box.textContent = e instanceof Error ? e.message : String(e);
+  });
