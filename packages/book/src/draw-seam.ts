@@ -1,6 +1,10 @@
 // Everything the book reads of `@slopesque/draw`, in one place: the page's drawing document (v3: a layer's `pin`, the
-// `rich` kind, the `fixed` format) and what the book's rules ask of it. Whether a rich layer's picture is still the
-// picture of its text (`pictureKey`) is its host's to say (the key is made by the web), not checked here.
+// `rich` kind, the `fixed` format) and what the book's rules ask of it. Two encodings meet here, each kept by its
+// owner: a rich layer's text is a loose ProseMirror tree for the drawing model (dialect-agnostic), validated here as
+// the rich text's « livre » dialect (`bookDoc` of @slopesque/shared: `richTextOf`); a plain text layer's font is the
+// drawing's own string (`TextFont`: a key, or `book:<family>`), the book and its texts name a font by the shared
+// `FontRef` — draw's `richFontOf` / `textFontOf` go from one to the other. Whether a rich layer's picture is still the
+// picture of its text is said by its key (rich-key.ts).
 import {
   DocumentSchema,
   emptyDocument,
@@ -8,15 +12,19 @@ import {
   parseDocument,
   referencedBlobs,
   restoreHistory,
+  RichDocSchema,
   type DrawDocument,
   type FormatKey,
   type Layer,
+  type RichDoc,
+  type RichLayer,
 } from '@slopesque/draw';
+import { bookDoc, type BookDoc } from '@slopesque/shared';
 import { z } from 'zod';
 import { LayerIdSchema } from './schema/common.js';
 
 export { DocumentSchema as DrawDocumentSchema };
-export type { DrawDocument, Layer };
+export type { DrawDocument, Layer, RichLayer };
 
 /** The format a page's drawing has (« Fixe »): its size is given by the book, never chosen nor capped. */
 export const PAGE_FORMAT: FormatKey = 'fixed';
@@ -61,3 +69,42 @@ export function drawingBlobs(doc: DrawDocument, steps: readonly unknown[]): Set<
   for (const s of restoreHistory(doc, steps)) for (const id of referencedBlobs(s.doc)) ids.add(id);
   return ids;
 }
+
+/** A rich layer's text as the book's dialect (`BookDoc`), or null when the tree it holds is not one. */
+export function richTextOf(layer: RichLayer): BookDoc | null {
+  const r = bookDoc.safeParse(layer.doc);
+  return r.success ? r.data : null;
+}
+
+/** The rich layers of a drawing. */
+/** A book's text as the drawing keeps it: the same JSON, read as its loose tree. */
+export const asRichDoc = (doc: BookDoc): RichDoc => RichDocSchema.parse(doc);
+
+export const richLayers = (doc: DrawDocument): RichLayer[] =>
+  doc.layers.filter((l): l is RichLayer => l.kind === 'rich');
+
+// The geometry and the operations the print check, the covers and « Dupliquer vers un autre format » read and apply:
+// a layer's box on the canvas, its matrix, a composition's, and the operations a fix or a reshaping is made of.
+export {
+  addLayer,
+  compMatrix,
+  coverBox,
+  estimateText,
+  FULL_PROFILE,
+  layerBounds,
+  layerMatrix,
+  makeImage,
+  makeRich,
+  makeText,
+  multiplyMatrix,
+  reframe,
+  resizeRich,
+  setLocked,
+  setTransform,
+  textFontOf,
+  type Asset as DrawAsset,
+  type CompLayer,
+  type ImageLayer,
+  type Matrix,
+  type Rect as DrawRect,
+} from '@slopesque/draw';

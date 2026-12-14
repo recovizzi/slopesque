@@ -101,3 +101,20 @@ test('a blocked action says why in the menu; low sets its class; `scroll={false}
   expect(container.querySelector('.scroll-area')).toBeNull();
   expect(screen.getByRole('button', { name: 'Publier' }).getAttribute('aria-disabled')).toBe('true');
 });
+
+test('the actions of a layout: what the room asks (the properties’ button only where they are a drawer)', () => {
+  const of = (l: FrameLayout): AppFrameAction[] =>
+    l.width === 'wide' ? [] : [{ id: 'props', label: 'Propriétés', icon: 'sliders', onClick: () => {} }];
+  const { rerender } = render(
+    <AppFrame label="Livre" title="Pipo" actions={of} layout={WIDE}>
+      corps
+    </AppFrame>,
+  );
+  expect(screen.queryByRole('button', { name: 'Propriétés' })).toBeNull();
+  rerender(
+    <AppFrame label="Livre" title="Pipo" actions={of} layout={NORMAL}>
+      corps
+    </AppFrame>,
+  );
+  expect(screen.getByRole('button', { name: 'Propriétés' })).toBeTruthy();
+});

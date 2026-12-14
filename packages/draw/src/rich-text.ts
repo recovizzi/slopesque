@@ -5,6 +5,7 @@
 // points: each null, the document's), and pictures between the blocks (`media`, its `ref` a blob of the document).
 // Enough for a plain text to become rich and back (ops/rich.ts) and for the blobs its pictures name to be the
 // document's; the rest of the dialect is its host's.
+import type { FontRef } from '@slopesque/shared';
 import { FONT_KEYS, FONT_NAME_MAX } from './schema/parts.js';
 import type { BlobId, FontKey, RichDoc, RichMark, RichNode, TextFont } from './types.js';
 
@@ -18,8 +19,10 @@ export const RICH_LEADING = { min: 0.8, max: 3 } as const;
 const BLOB = /^[0-9a-f]{64}$/;
 const COLOUR = /^#[0-9a-f]{6}$/;
 
-/** A font as the dialect names it: a bundled one, or one the book brought (its family). */
-export type RichFont = { kind: 'builtin'; key: FontKey } | { kind: 'book'; family: string };
+/** A font as the dialect names it (the shared `FontRef`): a bundled one, or one the book brought (its family). A text
+ *  layer keeps its font as a string (`TextFont`: a key, or `book:<family>`), the document's own encoding; these two
+ *  functions go from one to the other. */
+export type RichFont = FontRef;
 
 const BOOK = 'book:';
 const isKey = (x: unknown): x is FontKey => (FONT_KEYS as readonly unknown[]).includes(x);

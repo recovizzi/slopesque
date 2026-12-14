@@ -14,8 +14,9 @@ function counter(book: number): () => Ulid {
   let n = 0;
   return () => {
     n += 1;
+    // five bits a character: the book on the one before last, the counter on the last and, past 31, the third last
     return newUlid(NOW.getTime(), () =>
-      Uint8Array.from({ length: 16 }, (_, i) => (i === 14 ? book : i === 15 ? n : 0)),
+      Uint8Array.from({ length: 16 }, (_, i) => (i === 14 ? book : i === 15 ? n % 32 : i === 13 ? (n >> 5) % 32 : 0)),
     );
   };
 }
@@ -40,6 +41,26 @@ export const fixtureBook = (shape: BookShape): BookWithPages =>
 export const squareBook = (): BookWithPages => fixtureBook('square');
 export const portraitBook = (): BookWithPages => fixtureBook('portrait');
 export const landscapeBook = (): BookWithPages => fixtureBook('landscape');
+
+/** The colours of the big book's pages, in turn. */
+const BIG_COLOURS = ['#fde68aff', '#bae6fdff', '#bbf7d0ff', '#fecdd3ff', '#ddd6feff'];
+
+/** A big book (« Gros livres »: 120 interior pages by default), each page its own background colour. */
+export function bigBook(interiorPages = 120): BookWithPages {
+  const b = createBook({
+    title: 'Le très long voyage',
+    author: 'gente personne',
+    shape: 'square',
+    interiorPages,
+    now: NOW,
+    newId: counter(SHAPES.length + 1),
+  });
+  const pages = b.pages.map((p, i) => ({
+    ...p,
+    draw: { ...p.draw, canvas: { ...p.draw.canvas, background: BIG_COLOURS[i % BIG_COLOURS.length] } },
+  }));
+  return { ...b, pages };
+}
 
 /** A complete render preset (the engine's own defaults are its package's). */
 export const FIXTURE_PRESET: RenderPreset = {

@@ -27,9 +27,6 @@ export const SHAPE_ICONS: Record<BookShape, IconName> = {
   landscape: 'formatLandscape',
 };
 
-/** « Dupliquer vers un autre format » arrives with the studio (the pages reframed by the drawing's model). */
-export const RESHAPE_LATER = 'Arrive avec l’atelier.';
-
 export interface BookCardProps {
   book: ListedBook;
   now: number;
@@ -48,7 +45,7 @@ function Items({ book, act }: { book: ListedBook; act: (a: CardAction) => void }
       <MenuItem icon="copy" onClick={() => act('duplicate')}>
         Dupliquer
       </MenuItem>
-      <MenuItem icon="swap" disabled tip={RESHAPE_LATER} onClick={() => act('reshape')}>
+      <MenuItem icon="swap" onClick={() => act('reshape')}>
         Dupliquer vers un autre format…
       </MenuItem>
       <MenuItem icon="download" onClick={() => act('save')}>

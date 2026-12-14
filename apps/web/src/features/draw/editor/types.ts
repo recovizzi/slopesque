@@ -73,6 +73,12 @@ export interface DrawEditorProps {
   history?: HostHistory;
 }
 
+/** How the host's operation is applied. */
+export interface ApplyHow {
+  blobs?: DrawBlobs;
+  gesture?: string;
+}
+
 /** A word for the person: an error (a file refused) or a note. */
 export interface EditorMessage {
   text: string;
@@ -127,7 +133,13 @@ export interface DrawEditorHandle {
   svg(): Promise<string | null>;
   /** The chosen layers of the open level. */
   selection(): Id[];
+  /** These layers of the open level chosen (a host's list: a print alert's layers). */
+  select(ids: readonly Id[]): void;
   /** An operation of the model on the open level (its document as the current frame shows it), as one step: a
-   *  refusal says its notice; true when applied. */
-  apply(op: (doc: DrawDocument) => DrawDocument | OpResult): boolean;
+   *  refusal says its notice; true when applied. `blobs`: the pictures its new assets show; `gesture`: changes with
+   *  the same key make one step (a slider dragged, a value typed). */
+  apply(op: (doc: DrawDocument) => DrawDocument | OpResult, o?: ApplyHow): boolean;
+  /** The rich layer `id` of the open level written in (its « Texte » level opened, the layer chosen): a page's main
+   *  text just made (« Page texte »). False when it cannot (not a rich layer, no rich text here, already writing). */
+  write(id: Id): boolean;
 }

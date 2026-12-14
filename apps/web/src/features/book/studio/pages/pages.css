@@ -1,0 +1,203 @@
+/* Ma Petite Histoire, the studio's page list (openspec add-book-app, « Liste des pages »): the pages grouped by spread
+   in a column (wide), a strip (normal and narrow) or a grid over the editor; the page open circled, the blank page added
+   in dashes, a page held and where it lands, its marks (a sound, the print check, « À vérifier »). Its geometry named
+   here; colours from the tokens, a page's ratio from the book (--mph-page-ratio, set on the list). */
+.mph-pages {
+  --mph-column: 176px; /* the pages' column */
+  --mph-strip-h: 76px; /* the strip of pages */
+  --mph-thumb-w: 64px; /* a page in the column and the grid */
+  --mph-strip-thumb-h: 44px; /* a page in the strip */
+  --mph-page-ratio: 1;
+  --mph-current: 0 0 0 2px var(--accent); /* the page open, circled */
+  --mph-drop: -3px 0 0 var(--accent); /* where a page held lands: a bar on its left */
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.mph-pages.is-column,
+.mph-pages.is-grid {
+  background: var(--surface);
+}
+.mph-pages.is-strip {
+  background: var(--surface-2);
+}
+.mph-pages.is-column {
+  flex: none;
+  width: var(--mph-column);
+  border-right: 1px solid var(--border);
+}
+.mph-pages.is-strip {
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  height: var(--mph-strip-h);
+  border-top: 1px solid var(--border);
+}
+.mph-pages.is-grid {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-raised);
+}
+.mph-pages-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+}
+.mph-pages-title {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.mph-pages-count {
+  flex: 1;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  text-align: end;
+}
+.mph-pages-scroll {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.mph-pages-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+.mph-pages.is-strip .mph-pages-list {
+  flex-direction: row;
+  align-items: flex-end;
+  height: 100%;
+  padding-block: var(--space-1);
+}
+.mph-pages.is-grid .mph-pages-list {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: center;
+  gap: var(--space-5);
+}
+.mph-pages-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+}
+.mph-pages.is-column .mph-pages-foot {
+  border-top: 1px solid var(--border);
+}
+.mph-spread {
+  flex: none;
+  display: flex;
+}
+.mph-thumb,
+.mph-thumb-gap {
+  width: var(--mph-thumb-w);
+}
+.mph-pages.is-strip .mph-thumb,
+.mph-pages.is-strip .mph-thumb-gap {
+  width: calc(var(--mph-strip-thumb-h) * var(--mph-page-ratio));
+}
+.mph-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+}
+.mph-thumb-sheet {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--mph-page-ratio);
+  overflow: hidden;
+  background: var(--pure-white);
+  box-shadow: 0 0 0 1px var(--border);
+}
+.mph-thumb-blank {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--pure-white);
+}
+.mph-thumb-sheet img {
+  display: block;
+  width: 100%;
+  height: 100%; /* the thumbnail has the page's ratio */
+}
+.mph-thumb.is-current .mph-thumb-sheet {
+  box-shadow: var(--mph-current);
+}
+.mph-thumb.is-filler .mph-thumb-sheet {
+  box-shadow: none;
+  outline: 1px dashed var(--muted);
+  outline-offset: -1px;
+}
+.mph-thumb.is-held {
+  opacity: 0.5;
+}
+.mph-thumb.is-drop .mph-thumb-sheet {
+  box-shadow: var(--mph-drop);
+}
+.mph-thumb:focus-visible .mph-thumb-sheet {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.mph-thumb-loading {
+  position: absolute;
+  inset: auto 4px 4px auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: mph-blink 1s ease-in-out infinite alternate;
+}
+@keyframes mph-blink {
+  to {
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mph-thumb-loading {
+    animation: none;
+  }
+}
+.mph-thumb-dots {
+  position: absolute;
+  inset: 3px 3px auto auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--accent);
+}
+.mph-thumb-review {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 1px;
+  background: var(--warn);
+  color: var(--text);
+  font-size: var(--text-2xs);
+  text-align: center;
+}
+.mph-thumb-label {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.mph-pages.is-strip .mph-thumb-label {
+  font-size: var(--text-2xs);
+}
+.mph-thumb.is-current .mph-thumb-label {
+  color: var(--accent);
+  font-weight: 700;
+}

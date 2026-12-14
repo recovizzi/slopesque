@@ -1,0 +1,10 @@
+/* Where the rich layers' pictures are made (RasterStage): out of the view, at the box's own size, never seen nor
+   reached; its content drawn as it is on the page. */
+.mph-raster {
+  position: fixed;
+  top: 0;
+  left: 0;
+  transform: translateX(-200vw);
+  pointer-events: none;
+  contain: layout style;
+}

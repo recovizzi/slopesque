@@ -39,9 +39,9 @@ export async function firstBooks(p) {
   await shot(p.page, '90b-book-new');
   await create(f, dialog, BOOKS[0], 'Carré');
   check(
-    (await app.locator('.mph-studio-soon').innerText()).includes('14 pages') &&
+    (await until(async () => /Page 1\s*\/\s*12/.test(await app.locator('.mph-page-nav-label').innerText()), 15000)) &&
       (await app.locator('.mph-studio .app-frame-name').innerText()).includes(BOOKS[0]),
-    'book: « Créer » opens the book — its title, its 14 pages (cover, 12, back cover)',
+    'book: « Créer » opens the book on its first page — its title, « Page 1 / 12 » (12 pages and the covers)',
   );
   await shot(p.page, '90c-book-studio');
   check(await back(f, BOOKS[0]), 'book: « Retour » — the home, the book’s card on it');

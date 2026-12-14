@@ -101,35 +101,35 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
 
 ## 3. M3 — Atelier
 
-- [ ] 3.1 [web] Cadre de l'atelier et gabarits (large, normal, étroit, bas) par `ResizeObserver` ; barre du livre (état
+- [x] 3.1 [web] Cadre de l'atelier et gabarits (large, normal, étroit, bas) par `ResizeObserver` ; barre du livre (état
       d'enregistrement, « ‹ 3 / 14 › », « Versions ▾ », « Voir le livre », « Plein écran », « Terminer », « ⋯ ») ;
       plein écran ; note du panneau bas — Sonnet · F-059b, F-059c, F-059e, F-059h, TS-ATL-*
-- [ ] 3.2 [web] Hôte des éditeurs (`page/`) : `BOOK_PAGE_PROFILE`, repères (`marks`) par page et couverture, section
+- [x] 3.2 [web] Hôte des éditeurs (`page/`) : `BOOK_PAGE_PROFILE`, repères (`marks`) par page et couverture, section
       « Livre » du menu de calque, ✕ caché, titre = nom de la page ; un éditeur monté à la fois — **Opus** · F-080…F-089,
       F-057, F-095, TS-DES-*
-- [ ] 3.3 [web] Pages : liste par planche, bande, grille, glisser-déposer, menu contextuel, page blanche automatique,
+- [x] 3.3 [web] Pages : liste par planche, bande, grille, glisser-déposer, menu contextuel, page blanche automatique,
       historique de la structure, `PageUp`/`PageDown` — Sonnet · F-052, F-053, F-055, TS-ATL-*
-- [ ] 3.4 [web] Propriétés Page · Livre · Sons (colonne ou tiroir) ; l'élément choisi appliqué par la poignée — Sonnet ·
+- [x] 3.4 [web] Propriétés Page · Livre · Sons (colonne ou tiroir) ; l'élément choisi appliqué par la poignée — Sonnet ·
       F-054, F-067
-- [ ] 3.5 [web] Fond de page (couleur, calque de fond épinglé, « Remplir la page », appliquer à la planche / au livre) —
+- [x] 3.5 [web] Fond de page (couleur, calque de fond épinglé, « Remplir la page », appliquer à la planche / au livre) —
       Sonnet · F-060, F-090…F-093
-- [ ] 3.6 [web] Mode texte riche : calque `rich`, conversion simple ↔ riche, modèle « Page texte », marges, alignement
+- [x] 3.6 [web] Mode texte riche : calque `rich`, conversion simple ↔ riche, modèle « Page texte », marges, alignement
       vertical, images dans le texte (blobs du livre), dépôt d'image selon le niveau, collage — **Opus** · F-070…F-079,
       F-071b, F-071e, TS-RIC-*
-- [ ] 3.7 [web] `raster/` : image d'un calque `rich` (portail caché, polices et images en `data:`, attente des polices),
+- [x] 3.7 [web] `raster/` : image d'un calque `rich` (portail caché, polices et images en `data:`, attente des polices),
       ajustement automatique et alerte sous 10 pt ; une file de rendu ; preuve visuelle édition / repos — **Opus** · D-13,
       T-151, T-155, T-157, T-159, TS-RIC-*
-- [ ] 3.8 [web] Couvertures : surface carton + rabats, tranche (auto, texte, alerte < 6 mm), gardes — Sonnet ·
+- [x] 3.8 [web] Couvertures : surface carton + rabats, tranche (auto, texte, alerte < 6 mm), gardes — Sonnet ·
       F-061…F-069b, TS-COU-*
-- [ ] 3.9 [book] `print-check/` (les cinq règles, cas limites 9,9 / 10 mm et 299 / 300 dpi) ; [web] pastilles, onglet Page,
+- [x] 3.9 [book] `print-check/` (les cinq règles, cas limites 9,9 / 10 mm et 299 / 300 dpi) ; [web] pastilles, onglet Page,
       corrections proposées, choix de l'élément — Sonnet · F-097, F-098, TS-IMP-*
-- [ ] 3.10 [web] Enregistrement automatique (1 s, `onAway()`), versions (enregistrer, restaurer, ouvrir en lecture,
+- [x] 3.10 [web] Enregistrement automatique (1 s, `onAway()`), versions (enregistrer, restaurer, ouvrir en lecture,
       supprimer ; pages inchangées non recopiées) — Sonnet · F-120…F-124, TS-VER-*
-- [ ] 3.11 [web] Gros livres : squelette et miniatures d'abord, chargement à la demande et en fond, déchargement,
+- [x] 3.11 [web] Gros livres : squelette et miniatures d'abord, chargement à la demande et en fond, déchargement,
       historique borné en octets ; fixture de 120 pages — **Opus** · F-046…F-049b, TS-GROS-*
-- [ ] 3.12 [web] Dupliquer vers un autre format (`reframe`, fond recouvert, zone principale réajustée, alertes) — Sonnet ·
+- [x] 3.12 [web] Dupliquer vers un autre format (`reframe`, fond recouvert, zone principale réajustée, alertes) — Sonnet ·
       F-044
-- [ ] 3.13 [e2e] Suite `book` : atelier aux quatre gabarits, pages, mode texte riche (entrer, écrire, Annuler contextuel,
+- [x] 3.13 [e2e] Suite `book` : atelier aux quatre gabarits, pages, mode texte riche (entrer, écrire, Annuler contextuel,
       « Terminé », sticker par-dessus), couvertures, contrôle d'impression, versions ; chasse aux trous de l'atelier
       (TESTS.md §5) ; **porte M3** — Sonnet · TS-ATL-*, TS-RIC-*, T-216
 

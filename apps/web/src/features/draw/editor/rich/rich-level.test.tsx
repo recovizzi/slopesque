@@ -45,13 +45,13 @@ function FakeBox({ layer, onChange, close, zoom }: RichBoxProps) {
 }
 
 /** The host's plug-in; its pictures made (`made`) or still on their way. */
-const plugin = (made = false): RichPlugin => ({
+const plugin = (made = false, scale?: number): RichPlugin => ({
   Box: FakeBox,
   pageName: 'Page 3',
   picture: vi.fn((l: RichLayer) => {
     if (!made) return new Promise<never>(() => {});
     const blob = new Blob(['p'], { type: 'image/png' });
-    return Promise.resolve({ id: PICTURE, blob, asset: { mime: 'image/png', w: l.w, h: l.h, bytes: 1 } });
+    return Promise.resolve({ id: PICTURE, blob, asset: { mime: 'image/png', w: l.w, h: l.h, bytes: 1 }, scale });
   }),
   key: l => `${l.valign}|${l.w}x${l.h}`,
   pxPerPt: 1,
@@ -99,7 +99,7 @@ function mount(o: { document?: DrawDocument; profile?: EditorProfile; rich?: Ric
   const open = () => act(() => engine().emit(l => l.doubleClick?.({ p: { x: 300, y: 300 }, id: made.rich.id })));
   const box = () => screen.queryByTestId('box');
   const undo = () => screen.getByRole('button', { name: /Annuler/ });
-  return { root, onChange, engine, doc, layer, open, box, undo, rich, id: made.rich.id };
+  return { root, onChange, engine, doc, layer, open, box, undo, rich, handle, id: made.rich.id };
 }
 
 describe('the « Texte » level', () => {
@@ -114,6 +114,16 @@ describe('the « Texte » level', () => {
     expect(screen.queryByRole('button', { name: 'Animer' })).toBeNull();
     expect(engine().shown!.layers.find(l => l.id === id)!.hidden).toBe(true);
     expect(engine().current).toEqual({ kind: 'pointer', cursor: 'default' });
+  });
+
+  test('the host opens it by the handle (a « Page texte » just made); not on another layer, not twice', () => {
+    const { handle, box, id } = mount();
+    expect(handle.current!.write('nope')).toBe(false);
+    expect(box()).toBeNull();
+    act(() => void expect(handle.current!.write(id)).toBe(true));
+    expect(box()?.textContent).toContain(id);
+    expect(handle.current!.selection()).toEqual([id]);
+    expect(handle.current!.write(id)).toBe(false);
   });
 
   test('its changes are ONE step when it ends; undone at once', () => {
@@ -171,6 +181,13 @@ describe('the picture', () => {
     expect(rich!.picture).toHaveBeenCalledTimes(1);
     await settled(() => expect(layer().picture).toBe(PICTURE));
     expect(layer().pictureKey).toBe('top|300x200');
+    expect(undo().hasAttribute('disabled')).toBe(true);
+  });
+
+  test('with the fitting’s scale the host measured, laid with it', async () => {
+    const { layer, undo } = mount({ rich: plugin(true, 0.6) });
+    await settled(() => expect(layer().picture).toBe(PICTURE));
+    expect(layer().fit).toEqual({ on: true, scale: 0.6 });
     expect(undo().hasAttribute('disabled')).toBe(true);
   });
 

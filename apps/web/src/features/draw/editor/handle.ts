@@ -15,6 +15,7 @@ import { blobsOf } from './store/kept';
 import type { EditorStore } from './store/state';
 import type { DrawEditorHandle, DrawInfo } from './types';
 import { frameDoc, rootDoc, rootFrame } from './store/levels';
+import { openRich } from './rich/session';
 
 function drawInfo(doc: DrawDocument, frame: string | null = null): DrawInfo {
   const blockers = svgBlockers(doc);
@@ -69,9 +70,18 @@ export function editorHandle(store: EditorStore, renderer: DrawRenderer): DrawEd
       return svgBlockers(d).length ? null : toSvg(d, await svgFonts(d), { measure: currentMeasure() });
     },
     selection: () => [...store.getState().selection],
-    apply: op => {
+    select: ids => {
       const s = store.getState();
-      return s.apply(op(frameDoc(s)));
+      const here = new Set(frameDoc(s).layers.map(l => l.id));
+      s.select(ids.filter(id => here.has(id)));
     },
+    apply: (op, o) => {
+      const s = store.getState();
+      return s.apply(op(frameDoc(s)), {
+        ...(o?.blobs && { blobs: o.blobs }),
+        ...(o?.gesture !== undefined && { gesture: o.gesture }),
+      });
+    },
+    write: id => openRich(store, id),
   };
 }

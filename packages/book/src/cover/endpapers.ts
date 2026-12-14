@@ -1,0 +1,32 @@
+// The endpapers (spec F-062): the boards' inner faces. « Auto »: the front cover's background lightened; a colour; or
+// a picture (an asset of the book), laid over the auto colour. Pasted on the board, they cover its wrap but for 3 mm
+// on its three free edges.
+import type { Book } from '../schema/book.js';
+import { lighten, solidOf } from './colour.js';
+
+/** How far « auto » lightens the cover's background towards white. */
+export const ENDPAPER_LIGHTEN = 0.6;
+/** The wrap left visible around an endpaper, on the board's three free edges (mm). */
+export const ENDPAPER_REVEAL_MM = 3;
+
+export interface EndpaperLook {
+  mode: Book['endpapers']['mode'];
+  /** `#rrggbb`: the endpaper's colour (under its picture, if it has one). */
+  color: string;
+  /** Its picture (null: none). */
+  assetId: string | null;
+}
+
+/** The book's endpapers, its front cover's background `#rrggbbaa` (null: none, white paper). */
+export function endpaperLook(book: Pick<Book, 'endpapers'>, coverBackground: string | null): EndpaperLook {
+  const auto = lighten(solidOf(coverBackground), ENDPAPER_LIGHTEN);
+  const e = book.endpapers;
+  if (e.mode === 'color') return { mode: 'color', color: solidOf(e.color), assetId: null };
+  return { mode: e.mode, color: auto, assetId: e.mode === 'image' ? e.assetId : null };
+}
+
+/** An endpaper's size (mm): the board's face less what is left of the wrap on its three free edges. */
+export const endpaperSizeMm = (book: Pick<Book, 'format' | 'cover'>): { w: number; h: number } => ({
+  w: book.format.trimMm.w + book.cover.overhangMm - ENDPAPER_REVEAL_MM,
+  h: book.format.trimMm.h + 2 * (book.cover.overhangMm - ENDPAPER_REVEAL_MM),
+});

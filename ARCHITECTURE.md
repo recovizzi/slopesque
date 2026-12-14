@@ -768,7 +768,9 @@ par-dessus les calques et aimantés, au niveau du projet), `layerMenu` (sa secti
 au repos ; le niveau « Texte » dans `rich/`, ouvert comme une composition, l'habillage remplacé, une écriture = un pas)
 et `history` (Annuler / Rétablir sont les siens tant qu'il le donne : `history.ts`). Il rend une poignée,
 `DrawEditorHandle` : `document()`, `info()`, `still()` (`box` : une partie de la planche), `animation()` /
-`animationWeight()`, `svg()`, `selection()`, `apply(op)` (une opération du modèle sur le niveau ouvert, un pas). Il n'importe ni `draw/app/`, ni `app/`
+`animationWeight()`, `svg()`, `selection()`, `select(ids)` (choisir des calques du niveau ouvert), `write(id)` (ouvrir
+un texte à l'écriture), `apply(op, { blobs, gesture })` (une opération du modèle sur le niveau ouvert, un pas ; ses
+fichiers avec elle ; les opérations d'un même `gesture` qui se suivent ne font qu'un pas). Il n'importe ni `draw/app/`, ni `app/`
 (store, réseau), ni une autre fonctionnalité : une activité de dessin le montera avec son profil et son bouton. Un store
 zustand **par instance** (`store/`, donné par un contexte : `useEditor(sélecteur)`) tient l'historique du modèle, la
 sélection, l'outil, les options, la frise ; deux éditeurs coexistent. L'historique garde le document **entier** ;
@@ -913,9 +915,26 @@ chargée à la demande par le registre des applications (`features/apps/registry
   la CSP). Ses erreurs sont des `StorageError` à phrase française.
 - **L'application** : `BookApp.tsx` → `Library.tsx` (l'accueil ou le livre ouvert, gardé dans la mémoire de
   l'application : `memory.ts`) ; `home/` (l'accueil, ses cartes, filtres, « Nouveau livre », Paramètres),
-  `studio/` (l'atelier), `settings.ts` (les Paramètres, par portée, dans `localStorage`), `backup.ts` (le `.mph`
+  `studio/` (l'atelier, voir plus bas), `page/` (l'hôte de l'éditeur du Dessin sur une page : `PageHost.tsx`, au profil
+  `BOOK_PAGE_PROFILE`, ses repères, la section « Livre » du « ⋯ » d'un calque, le greffon du texte riche `text.tsx` —
+  la boîte `DocBox` du Texte riche à la taille du calque, au zoom de la page, ce que dit l'ajustement —, les polices du
+  livre `fonts.ts`), `raster/` (l'image d'un calque texte riche : une file, `queue.ts`, une scène hors de la vue montée
+  par l'atelier, `RasterStage.tsx`, notre propre sérialiseur `serialize.ts` — styles calculés, images et polices en
+  `data:`, SVG `foreignObject` dessiné sur un canvas), `settings.ts` (les Paramètres, par portée, dans `localStorage`), `backup.ts` (le `.mph`
   téléchargé, la sauvegarde automatique par `chrome.downloads`, permission facultative), `housekeep.ts` (le ménage
   du registre : la pastille quand un livre attend une sauvegarde ou expire bientôt, sans ouvrir l'application).
+- **L'atelier** (`studio/`, chargé à l'ouverture d'un livre) : `Studio.tsx` ouvre le livre (verrou, réparation,
+  ménage) et une session (`session/live.ts`) — l'état zustand d'un livre ouvert (`session/state.ts`, contexte
+  `StudioProvider` / `useStudio`), les pages lues à la demande autour de la page ouverte et oubliées loin d'elle
+  (`pages.ts`), l'écriture une seconde après le dernier changement et en quittant (`saver.ts` : les pages, puis le
+  squelette ; ses pas d'annulation gardés dans une limite d'octets), la structure et son historique (`structure.ts` :
+  insérer, copier, retirer, déplacer, annuler), les miniatures faites hors de la vue (`thumbs.ts`). `StudioView.tsx`
+  dispose la barre du livre (`bar.tsx`, versions `versions/`) et le corps selon les gabarits d'`AppFrame` (large :
+  colonnes des pages et des propriétés ; normal et étroit : bande et tiroir ; bas : la bande repliée) ; `pages/` (la
+  liste par planches, son menu, le déplacement), `props/` (Page · Livre · Sons, l'élément choisi, le fond),
+  `EditorPane.tsx` (un éditeur à la fois, une `key` par page), `actions.ts` (ce que l'atelier change d'une page : par la
+  poignée de l'éditeur quand elle est ouverte, dans son contenu sinon), `cover/` (tranche, gardes). « Voir le livre »
+  et « Terminer » sont des crochets de `Studio` (`onPreview`, `onFinish`), bloqués avec leur raison tant qu'absents.
 - **Les frontières** (`scripts/book-boundaries.mjs`, contrôle 20 de `check-source`) : `features/book/` n'importe ni
   Fabric, ni paper.js, ni Tiptap ; le moteur de lecture (`@slopesque/book-reader`) seulement depuis `preview/`,
   `export/` et `lab/` ; fflate seulement dans `storage/` et `export/` ; `page/` n'importe ni l'aperçu, ni l'export,

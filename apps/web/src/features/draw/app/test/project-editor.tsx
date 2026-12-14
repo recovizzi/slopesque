@@ -20,7 +20,9 @@ export function standInEditor(drawn: () => void, still: DrawEditorHandle['still'
         animationWeight: () => Promise.resolve(0),
         svg: () => Promise.resolve(null),
         selection: () => [],
+        select: () => {},
         apply: () => false,
+        write: () => false,
       }));
       const next = emptyDocument({ format: 'emoji', background: null, animated: false }, FULL_PROFILE);
       return (
