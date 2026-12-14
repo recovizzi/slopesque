@@ -28,14 +28,14 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
 
 ## 1. M1 — Fondations (et pièces de `design/`)
 
-- [ ] 1.1 [book] Paquet `packages/book` (`@slopesque/book`) : `package.json`, tsconfig sans `dom`, Vitest, lint, turbo ;
+- [x] 1.1 [book] Paquet `packages/book` (`@slopesque/book`) : `package.json`, tsconfig sans `dom`, Vitest, lint, turbo ;
       `pnpm install` — Sonnet · porte
-- [ ] 1.2 [book] Schémas zod stricts : livre, page, `PageRef`, sons et `SoundPlan`, présentation, réglages, `ProjectMeta`,
+- [x] 1.2 [book] Schémas zod stricts : livre, page, `PageRef`, sons et `SoundPlan`, présentation, réglages, `ProjectMeta`,
       manifeste (`manifestVersion` 1) ; ids ULID ; `PX_PER_MM`, `mm()` / `px()` ; tests de refus et de champs requis —
       Sonnet · §5, TS-NEW-*
-- [ ] 1.3 [book] Invariants (§5.4 : rôles et parité des pages, `mainText`, `important`, `pin`, sons, slug, couleurs) et
+- [x] 1.3 [book] Invariants (§5.4 : rôles et parité des pages, `mainText`, `important`, `pin`, sons, slug, couleurs) et
       réparation au chargement ; fixtures carré, portrait, paysage — Sonnet · §5.4
-- [ ] 1.4 [book] Formats et géométrie : trois formats, profils de marges, couverture (débord, rabats, charnière),
+- [x] 1.4 [book] Formats et géométrie : trois formats, profils de marges, couverture (débord, rabats, charnière),
       largeur de tranche ; `publish-name.ts` (pliage, forme, 4–60, `RESERVED_BOOK_NAMES`) avec sa table de cas — Sonnet ·
       F-041, F-042b, F-068, T-195b, TS-PUB-*
 - [ ] 1.5 [web] `BookStore` : interface, `OpfsBooks` (arborescence T-134, `createWritable`, `book.json` en dernier,

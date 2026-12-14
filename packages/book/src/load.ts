@@ -1,0 +1,43 @@
+// Reading a stored book or page: the schema, then the repair of what can be, then the invariants; never throws.
+import { readDrawing } from './draw-seam.js';
+import { bookIssues, repairBook } from './book-rules.js';
+import { pageIssues, repairPage } from './page-rules.js';
+import { BookSchema, type Book } from './schema/book.js';
+import { PageSchema, type Page } from './schema/page.js';
+
+export type Loaded<T> = { ok: true; value: T; repaired: boolean } | { ok: false; issues: string[] };
+
+const describe = (issues: readonly { path: readonly PropertyKey[]; message: string }[]): string[] =>
+  issues.map(i => `${i.path.map(String).join('.') || '(root)'}: ${i.message}`);
+
+const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+/** A stored `book.json`: validated, repaired where it can be, checked. */
+export function loadBook(json: unknown): Loaded<Book> {
+  const parsed = BookSchema.safeParse(json);
+  if (!parsed.success) return { ok: false, issues: describe(parsed.error.issues) };
+  const value = repairBook(parsed.data);
+  const issues = bookIssues(value);
+  return issues.length ? { ok: false, issues } : { ok: true, value, repaired: !same(value, parsed.data) };
+}
+
+/** A stored `pages/<id>.json` of this book: its drawing read by the drawing model first (migrated, repaired), then
+ *  the page validated, repaired, checked. */
+export function loadPage(json: unknown, book: Book): Loaded<Page> {
+  const stored =
+    typeof json === 'object' && json !== null && 'draw' in json ? { ...json, draw: readDrawing(json.draw) } : null;
+  if (stored && !stored.draw.ok) return { ok: false, issues: stored.draw.issues.map(i => `draw.${i}`) };
+  const parsed = PageSchema.safeParse(stored && stored.draw.ok ? { ...stored, draw: stored.draw.doc } : json);
+  if (!parsed.success) return { ok: false, issues: describe(parsed.error.issues) };
+  const value = repairPage(parsed.data);
+  const issues = pageIssues(value, book);
+  return issues.length ? { ok: false, issues } : { ok: true, value, repaired: !same(value, parsed.data) };
+}
+
+/** Invariant 3: the pages of the skeleton against the files of the project. `missing`: a page with no file (the book
+ *  cannot open); `orphans`: a file with no page (moved aside, to `pages/.orphans/`). */
+export function reconcilePages(book: Book, fileIds: Iterable<string>): { missing: string[]; orphans: string[] } {
+  const files = new Set(fileIds);
+  const refs = new Set(book.pages.map(p => p.id));
+  return { missing: [...refs].filter(id => !files.has(id)), orphans: [...files].filter(id => !refs.has(id)) };
+}
