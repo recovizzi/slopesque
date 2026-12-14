@@ -1,5 +1,6 @@
 // What a book is rendered to (T-156, T-090, T-252, F-191, T-154, T-150): each target's box and encoding for a cover and
-// a page on either side of the binding, the spine's and the endpapers' drawings, the fingerprints, the pages' words.
+// a page on either side of the binding, the spine's and the endpapers' whole drawings, the paper under a render, the
+// fingerprints, the pages' words.
 import { describe, expect, it } from 'vitest';
 import { drawnBook, squareBook } from '../fixtures.js';
 import { loadPage } from '../load.js';
@@ -7,7 +8,8 @@ import { SHAPES } from '../schema/format.js';
 import { coverMarks, pageSurfacePx } from '../formats.js';
 import { px } from '../units.js';
 import type { Book } from '../schema/book.js';
-import { endpaperDrawing, inkOn, lighten, sheetsOf, spineDrawing, spineSize, spineText } from './extras.js';
+import { endpaperDocument, spineDocument, spineSizePx } from '../cover/documents.js';
+import { onPaper } from './paper.js';
 import { drawingHash, renderKey } from './fingerprint.js';
 import { pageRenderSpec, placeOf, RENDER_TARGETS, wholeRenderSpec } from './targets.js';
 import { pagesText } from './text.js';
@@ -83,65 +85,34 @@ describe('render targets', () => {
 });
 
 describe('the spine and the endpapers', () => {
-  it('the spine: its width from the sheets, the boards’ height', () => {
-    expect(sheetsOf(book)).toBe(2);
-    const s = spineSize(book);
-    expect(s.h).toBe(Math.round(px(216 + 2 * book.cover.overhangMm)));
-    expect(s.w).toBe(Math.round(px(2 * 2.5 + 1.5 + 0.5)));
+  it('are rendered whole, at their drawing’s size', () => {
+    const doc = spineDocument(book, '#204060ff');
+    expect(spineSizePx(book)).toEqual({ w: doc.canvas.width, h: doc.canvas.height });
+    const s = wholeRenderSpec(spineSizePx(book), 'screen');
+    expect(s.box).toEqual({ x: 0, y: 0, w: doc.canvas.width, h: doc.canvas.height });
+    const e = endpaperDocument(book, null);
+    expect(wholeRenderSpec({ w: e.canvas.width, h: e.canvas.height }, 'print').maxSide).toBeNull();
   });
 
-  it('auto: the cover’s colour, title and author when there is room; a thin spine: the title alone, reduced, cut', () => {
-    const thick = { ...book, pages: [...book.pages, ...Array.from({ length: 80 }, () => book.pages[1])] };
-    const t = spineText(thick, '#204060');
-    expect(t).toMatchObject({ colour: '#204060', text: 'Pipo le petit nuage · gente personne', cut: false });
-    const long = 'Une très très longue histoire '.repeat(6);
-    const thin = spineText({ ...book, title: long }, '#ffffff');
-    expect(thin.text.endsWith('…')).toBe(true);
-    expect(thin.cut).toBe(true);
-  });
-
-  it('custom: its text and colour', () => {
-    const t = spineText({ ...book, spine: { mode: 'custom', text: 'Pipo', color: '#aa0000' } }, '#ffffff');
-    expect(t).toMatchObject({ colour: '#aa0000', text: 'Pipo', cut: false });
-  });
-
-  it('the spine’s drawing: its colour, its words up its length (French: from the bottom up)', () => {
-    const doc = spineDrawing(book, '#204060');
-    expect(doc.canvas).toMatchObject({ format: 'fixed', background: '#204060ff', ...{ width: spineSize(book).w } });
-    expect(doc.layers).toHaveLength(1);
-    const [text] = doc.layers;
-    expect(text).toMatchObject({ kind: 'text', font: 'patrick', fill: '#fff8ecff' });
-    expect(text.t.rotation).toBe(-90);
-    expect(spineDrawing({ ...book, language: 'en' }, '#ffffff').layers[0].t.rotation).toBe(90);
-    // the same book, the same drawing (the render cache's key)
-    expect(spineDrawing(book, '#204060')).toEqual(doc);
-    expect(
-      spineDrawing({ ...book, spine: { mode: 'custom', text: 'X', color: '#AA0000' } }, '#fff').canvas.background,
-    ).toBe('#aa0000ff');
-  });
-
-  it('the endpapers: the cover’s colour lightened, a colour, or a picture covering them', () => {
-    expect(endpaperDrawing(book, '#204060', null).canvas.background).toBe(`${lighten('#204060', 0.72)}ff`);
-    const coloured = endpaperDrawing({ ...book, endpapers: { mode: 'color', color: '#123456' } }, '#fff', null);
-    expect(coloured.canvas.background).toBe('#123456ff');
-    const asset = { mime: 'image/png', w: 100, h: 50, bytes: 10 };
-    const id = 'a'.repeat(64);
-    const pictured = endpaperDrawing({ ...book, endpapers: { mode: 'image', assetId: id } }, '#fff', { id, asset });
-    expect(pictured.layers[0]).toMatchObject({ kind: 'image', asset: id });
-    expect(endpaperDrawing({ ...book, endpapers: { mode: 'image', assetId: id } }, '#fff', { id, asset })).toEqual(
-      pictured,
+  it('the same book makes the same drawings (the render cache’s key)', async () => {
+    expect(await drawingHash(spineDocument(book, '#204060ff'))).toBe(
+      await drawingHash(spineDocument(structuredClone(book), '#204060ff')),
     );
-    expect(pictured.assets[id]).toEqual(asset);
-    const k = pictured.layers[0].t.scaleX;
-    expect(100 * k).toBeGreaterThanOrEqual(pictured.canvas.width);
-    expect(50 * k).toBeGreaterThanOrEqual(pictured.canvas.height - 1e-6);
+    const id = 'a'.repeat(64);
+    const pictured = { ...book, endpapers: { mode: 'image' as const, assetId: id } };
+    const asset = { mime: 'image/png', w: 100, h: 50, bytes: 10 };
+    expect(endpaperDocument(pictured, null, asset)).toEqual(endpaperDocument(pictured, null, asset));
   });
+});
 
-  it('colours: lighten toward white, ink that reads on its paper', () => {
-    expect(lighten('#000000', 0.5)).toBe('#808080');
-    expect(lighten('#ff0000ff', 1)).toBe('#ffffff');
-    expect(inkOn('#ffffff')).toBe('#222222');
-    expect(inkOn('#102030')).toBe('#fff8ec');
+describe('the paper under a render', () => {
+  it('a drawing without a background, or a transparent one, is drawn on white; a background is kept', () => {
+    const d = pages[1].draw;
+    const none = { ...d, canvas: { ...d.canvas, background: null } };
+    expect(onPaper(none).canvas.background).toBe('#ffffffff');
+    expect(onPaper({ ...d, canvas: { ...d.canvas, background: '#12345600' } }).canvas.background).toBe('#ffffffff');
+    const blue = { ...d, canvas: { ...d.canvas, background: '#2a6fdbff' } };
+    expect(onPaper(blue)).toBe(blue);
   });
 });
 

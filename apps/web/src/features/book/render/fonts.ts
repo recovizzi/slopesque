@@ -1,7 +1,8 @@
 // A book's imported fonts declared in the page (spec T-160): the drawing writes a text in one as `book:<family>` and
 // asks the page for its faces (features/draw/editor/fonts/load.ts); each face is declared once, from its asset, before
-// a drawing that uses it is rendered or edited.
+// a drawing that uses it is rendered, under the family the drawing asks for (`cssFamily`, as the studio declares it).
 import type { Book } from '@slopesque/book';
+import { cssFamily } from '../page/fonts';
 import type { BookStore } from '../storage';
 
 const declared = new Set<string>();
@@ -17,7 +18,10 @@ export async function declareBookFonts(store: Pick<BookStore, 'asset'>, id: stri
     try {
       const blob = await store.asset(id, f.assetId);
       if (!blob) continue;
-      const face = new FontFace(f.family, await blob.arrayBuffer(), { weight: String(f.weight), style: f.style });
+      const face = new FontFace(cssFamily(f.family), await blob.arrayBuffer(), {
+        weight: String(f.weight),
+        style: f.style,
+      });
       document.fonts.add(await face.load());
     } catch {
       /* unreadable: the generic font */

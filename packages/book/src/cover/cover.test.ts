@@ -10,7 +10,7 @@ import { px } from '../units.js';
 import { DARK_INK, inkOn, LIGHT_INK, lighten, PAPER, solidOf } from './colour.js';
 import { ENDPAPER_PICTURE_ID, endpaperDocument, SPINE_TEXT_ID, spineDocument } from './documents.js';
 import { endpaperLook, endpaperSizeMm } from './endpapers.js';
-import { SPINE_MIN_PT, spineAlert, spineLayout } from './spine.js';
+import { sheetsOf, SPINE_MIN_PT, spineAlert, spineLayout, spineSizeMm } from './spine.js';
 
 const BLUE = '#2a6fdbff';
 const withPages = (n: number): Book =>
@@ -51,6 +51,8 @@ describe('the spine', () => {
 
   it('grows with the sheets', () => {
     expect(spineLayout(withPages(200), BLUE).label).toBe('17,5 mm pour 200 pages');
+    expect(sheetsOf(withPages(14))).toBe(7);
+    expect(spineSizeMm(withPages(200)).w).toBeCloseTo(17.5, 9);
   });
 
   it('a long title drops the author, then gets smaller, then is cut with « … »', () => {
@@ -115,7 +117,7 @@ describe('the endpapers', () => {
 });
 
 describe('the small drawings', () => {
-  it('the spine: its size, its colour, its text turned a quarter', () => {
+  it('the spine: its size, its colour, its text turned a quarter by the book’s language', () => {
     const d = spineDocument(withPages(14), BLUE);
     expect(d.canvas).toMatchObject({ format: 'fixed', width: Math.round(px(7)), height: Math.round(px(223)) });
     expect(d.canvas.background).toBe('#2a6fdbff');
@@ -127,7 +129,9 @@ describe('the small drawings', () => {
       font: 'patrick',
       fill: '#ffffffff',
     });
-    expect(t.t.rotation).toBe(90);
+    // a French book's spine reads from the bottom up, an English one's from the top down
+    expect(t.t.rotation).toBe(-90);
+    expect(spineDocument({ ...withPages(14), language: 'en' }, BLUE).layers[0].t.rotation).toBe(90);
     const box = layerBounds(t);
     expect(box!.w).toBeLessThan(d.canvas.width);
     expect(box!.h).toBeLessThan(d.canvas.height);

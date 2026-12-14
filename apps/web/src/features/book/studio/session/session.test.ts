@@ -12,7 +12,7 @@ import { goTo, KEEP_SPREADS, loadPage } from './pages';
 import { createSaver, pageEdited } from './saver';
 import { createStudio } from './state';
 import { applyBackground, duplicate, insert, move, redoStructure, remove, undoStructure } from './structure';
-import { createThumbs } from './thumbs';
+import { createThumbs, thumbSpec } from './thumbs';
 
 async function open(b = squareBook()) {
   const { made } = await make('memory');
@@ -154,6 +154,12 @@ describe('the thumbnails', () => {
     const ref = s.getState().book.pages.find(p => p.id === id)!;
     expect(ref.thumbHash).toBe(s.getState().slots.get(id)?.page.contentHash);
     expect((await store.thumbs(b.book.id)).has(id)).toBe(true);
+    // the render target `thumb`: 256 px of the finished page, WebP
+    expect(still.mock.calls[0]).toMatchObject([
+      expect.anything(),
+      expect.anything(),
+      { maxSide: 256, type: 'image/webp', box: thumbSpec(s.getState().book, 3).box, frame: null },
+    ]);
     thumbs.dispose();
   });
 });

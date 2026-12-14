@@ -1,16 +1,28 @@
 // The pages' thumbnails (openspec add-book-app, book-app « Liste des pages », « Gros livres »; spec F-046, F-052): a
-// page written with a new content gets a new thumbnail — its finished page (a cover: its board) drawn off screen by
-// the studio's renderer, 256 px at most, WebP —, kept by the store for that content (`thumbHash`), shown at once by
-// the page list. One at a time; the page open waits a little more (it changes at each stroke).
-import { trimBoxPx, type Page } from '@slopesque/book';
+// page written with a new content gets a new thumbnail — the render target `thumb` (its finished page, a cover its
+// board, 256 px, WebP: @slopesque/book render/targets.ts) drawn off screen by the studio's renderer, whose pictures are
+// already decoded —, kept by the store for that content (`thumbHash`), shown at once by the page list, the home's card,
+// the versions and the preview while a page's picture is made. One at a time; the page open waits a little more (it
+// changes at each stroke).
+import { pageRenderSpec, placeOf, type Book, type Page } from '@slopesque/book';
 import type { EngineKit } from '../../../draw/editor';
 import type { Session } from './structure';
 import { indexOf } from './state';
 
-export const THUMB_SIDE = 256;
-export const THUMB_QUALITY = 0.8;
 /** How long the page open waits after a writing before its thumbnail is made. */
 export const THUMB_DELAY = 1500;
+
+/** What the thumbnail of the page at `index` shows, and its size and encoding. */
+export const thumbSpec = (book: Book, index: number) =>
+  pageRenderSpec(
+    book.format,
+    book.cover,
+    placeOf(
+      book.pages.map(p => p.role),
+      index,
+    ),
+    'thumb',
+  );
 
 export interface Thumbs {
   /** The page just written: its thumbnail made again when its content is not the one it shows. */
@@ -34,13 +46,8 @@ export function createThumbs(
     const at = indexOf(st.book, pageId);
     const slot = st.slots.get(pageId);
     if (at < 0 || !slot || st.book.pages[at].thumbHash === hash) return;
-    const blob = await renderer.still(slot.page.draw, slot.blobs, {
-      maxSide: THUMB_SIDE,
-      type: 'image/webp',
-      quality: THUMB_QUALITY,
-      frame: null,
-      box: trimBoxPx(st.book, at),
-    });
+    const { maxSide, type, quality, box } = thumbSpec(st.book, at);
+    const blob = await renderer.still(slot.page.draw, slot.blobs, { maxSide, type, quality, box, frame: null });
     if (closed) return;
     await x.store.putThumb(st.id, pageId, hash, blob);
     const now = x.s.getState();

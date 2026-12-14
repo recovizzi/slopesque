@@ -5,20 +5,18 @@
 // rendered again, small first then in full, and the listeners told (the 3D preview takes the new picture). The front
 // cover's colour changes the automatic spine and endpapers: they are told too.
 import {
-  BLANK_PAPER,
   drawingHash,
-  endpaperDrawing,
-  endpaperSize,
+  endpaperDocument,
+  endpaperSizePx,
   pageRenderSpec,
-  paperOf,
   placeOf,
   renderKey,
-  spineDrawing,
-  spineSize,
+  spineDocument,
+  spineSizePx,
   wholeRenderSpec,
   type Book,
+  type DrawAsset,
   type DrawDocument,
-  type EndpaperImage,
   type Page,
   type RenderSpec,
   type RenderTarget,
@@ -56,7 +54,7 @@ export class BookRenders {
   private readonly making = new Map<string, Promise<Blob>>();
   private readonly listeners = new Set<(what: string) => void>();
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
-  private endpaper: { assetId: string; image: Promise<EndpaperImage | null> } | null = null;
+  private endpaper: { assetId: string; image: Promise<DrawAsset | null> } | null = null;
   private disposed = false;
 
   constructor(
@@ -118,8 +116,9 @@ export class BookRenders {
 
   /** The drawing of a page (its newest content), of the spine or of the endpapers; null when there is none. */
   async drawing(what: string): Promise<DrawDocument | null> {
-    if (what === SPINE) return spineDrawing(this.current, await this.coverPaper());
-    if (what === ENDPAPER) return endpaperDrawing(this.current, await this.coverPaper(), await this.endpaperImage());
+    if (what === SPINE) return spineDocument(this.current, await this.coverBackground());
+    if (what === ENDPAPER)
+      return endpaperDocument(this.current, await this.coverBackground(), await this.endpaperImage());
     return (await this.page(what))?.draw ?? null;
   }
 
@@ -130,14 +129,15 @@ export class BookRenders {
     return r.ok ? r.page : null;
   }
 
-  private async coverPaper(): Promise<string> {
+  /** The front cover's background (`#rrggbbaa`; null: none, white paper). */
+  private async coverBackground(): Promise<string | null> {
     const cover = this.current.pages[0];
     const page = cover ? await this.page(cover.id) : null;
-    return page ? paperOf(page.draw) : BLANK_PAPER;
+    return page?.draw.canvas.background ?? null;
   }
 
-  /** The endpapers' picture, read once (its size from the picture itself). */
-  private endpaperImage(): Promise<EndpaperImage | null> {
+  /** The endpapers' picture's record, read once (its size from the picture itself). */
+  private endpaperImage(): Promise<DrawAsset | null> {
     const e = this.current.endpapers;
     if (e.mode !== 'image') return Promise.resolve(null);
     if (this.endpaper?.assetId !== e.assetId) {
@@ -146,7 +146,7 @@ export class BookRenders {
         const bitmap = await createImageBitmap(blob);
         const asset = { mime: blob.type || 'image/png', w: bitmap.width, h: bitmap.height, bytes: blob.size };
         bitmap.close();
-        return { id: e.assetId, asset };
+        return asset;
       });
       this.endpaper = { assetId: e.assetId, image: image.catch(() => null) };
     }
@@ -156,8 +156,8 @@ export class BookRenders {
   /** What `target` renders of a page, the spine or the endpapers; null when the book has no such page. */
   spec(what: string, target: RenderTarget): RenderSpec | null {
     const b = this.current;
-    if (what === SPINE) return wholeRenderSpec(spineSize(b), target);
-    if (what === ENDPAPER) return wholeRenderSpec(endpaperSize(b), target);
+    if (what === SPINE) return wholeRenderSpec(spineSizePx(b), target);
+    if (what === ENDPAPER) return wholeRenderSpec(endpaperSizePx(b), target);
     const index = b.pages.findIndex(p => p.id === what);
     if (index < 0) return null;
     return pageRenderSpec(
@@ -227,11 +227,6 @@ export class BookRenders {
       if (e instanceof Dropped && !this.disposed) return this.picture(what, target, priority);
       throw e;
     }
-  }
-
-  /** A thumbnail (256 px: the page list, the home's card), behind every other render. */
-  thumb(pageId: string): Promise<Blob | null> {
-    return this.picture(pageId, 'thumb', PRIORITY.thumb);
   }
 
   private async blob(blobId: string): Promise<Blob | null> {

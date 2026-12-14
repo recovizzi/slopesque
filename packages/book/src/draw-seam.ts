@@ -9,28 +9,24 @@ import {
   DocumentSchema,
   emptyDocument,
   FULL_PROFILE,
-  makeImage,
-  makeText,
   parseDocument,
   plainOfRich,
   referencedBlobs,
   restoreHistory,
   RichDocSchema,
-  type Asset,
   type DrawDocument,
   type FormatKey,
   type Layer,
   type RichDoc,
   type RichLayer,
   type RunStyle,
-  type TextFont,
 } from '@slopesque/draw';
 import { bookDoc, type BookDoc } from '@slopesque/shared';
 import { z } from 'zod';
 import { LayerIdSchema } from './schema/common.js';
 
 export { DocumentSchema as DrawDocumentSchema };
-export type { Asset, DrawDocument, Layer, RichLayer, TextFont };
+export type { DrawDocument, Layer, RichLayer };
 
 /** The format a page's drawing has (« Fixe »): its size is given by the book, never chosen nor capped. */
 export const PAGE_FORMAT: FormatKey = 'fixed';
@@ -114,30 +110,6 @@ export {
   type Matrix,
   type Rect as DrawRect,
 } from '@slopesque/draw';
-
-/** A text layer for a document the book makes (the spine): its words, font, size (px), colour, centre and rotation. */
-export function bookText(
-  doc: DrawDocument,
-  s: { text: string; font: TextFont; size: number; colour: string; bold: boolean },
-  at: { x: number; y: number; rotation: number },
-): Layer {
-  const layer = makeText(doc, { ...s, weight: s.bold ? 700 : 400, italic: false, align: 'center' }, at);
-  return { ...layer, name: 'Tranche', fill: s.colour };
-}
-
-/** An image layer covering a document the book makes (an endpaper's picture), its asset recorded. */
-export function coverImage(doc: DrawDocument, image: { id: string; asset: Asset }): DrawDocument {
-  const { width, height } = doc.canvas;
-  const k = Math.max(width / image.asset.w, height / image.asset.h);
-  const layer = makeImage(
-    doc,
-    { asset: image.id, w: image.asset.w, h: image.asset.h },
-    { x: width / 2, y: height / 2, scaleX: k, scaleY: k },
-  );
-  // its own id: the same picture makes the same drawing (the render cache's key)
-  const placed = { ...layer, id: `picture-${image.id.slice(0, 12)}` };
-  return { ...doc, layers: [...doc.layers, placed], assets: { ...doc.assets, [image.id]: image.asset } };
-}
 
 /** What a rich text's plain lines are read with (only their words are kept). */
 const ANY_STYLE: RunStyle = { font: 'inter', size: 12, colour: '#000000', bold: false, italic: false };

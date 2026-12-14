@@ -5,11 +5,10 @@
 // writing at a time; a change during one is written by the next. A failure is said (« Échec — Réessayer »): the
 // pages stay waiting, a click tries again.
 import {
-  canonicalJson,
+  drawingHash,
   printAlertCounts,
   printCheck,
   repairPage,
-  sha256Hex,
   type Book,
   type Page,
   type PageRef,
@@ -41,7 +40,7 @@ async function written(slot: PageSlot, ref: PageRef, has: (b: BlobId) => boolean
   const page = repairPage({ ...slot.page, name: ref.name, role: ref.role });
   const past = slot.past.slice(-KEPT_STEPS);
   const kept = keepHistory(page.draw, past, { budget: KEPT_STEPS_BYTES, has });
-  const contentHash = await sha256Hex(canonicalJson(page.draw));
+  const contentHash = await drawingHash(page.draw);
   const out: Page = {
     ...page,
     history: kept.steps.length ? { steps: kept.steps.map(k => ({ ...k, level: [...k.level] })) } : null,

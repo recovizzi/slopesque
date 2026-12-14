@@ -931,7 +931,9 @@ chargée à la demande par le registre des applications (`features/apps/registry
   `StudioProvider` / `useStudio`), les pages lues à la demande autour de la page ouverte et oubliées loin d'elle
   (`pages.ts`), l'écriture une seconde après le dernier changement et en quittant (`saver.ts` : les pages, puis le
   squelette ; ses pas d'annulation gardés dans une limite d'octets), la structure et son historique (`structure.ts` :
-  insérer, copier, retirer, déplacer, annuler), les miniatures faites hors de la vue (`thumbs.ts`). `StudioView.tsx`
+  insérer, copier, retirer, déplacer, annuler), les miniatures faites hors de la vue (`thumbs.ts` : la cible de rendu
+  `thumb`, par le moteur de l'atelier dont les images sont déjà décodées ; le seul chemin des miniatures, gardées par
+  le magasin à l'empreinte de leur page et lues par la liste des pages, l'accueil, les versions et l'aperçu). `StudioView.tsx`
   dispose la barre du livre (`bar.tsx`, versions `versions/`) et le corps selon les gabarits d'`AppFrame` (large :
   colonnes des pages et des propriétés ; normal et étroit : bande et tiroir ; bas : la bande repliée) ; `pages/` (la
   liste par planches, son menu, le déplacement), `props/` (Page · Livre · Sons, l'élément choisi, le fond),
@@ -941,8 +943,8 @@ chargée à la demande par le registre des applications (`features/apps/registry
 - **Le rendu des pages** (`render/`, entrée `render/index.ts`, pour l'aperçu, les miniatures et chaque export) :
   `BookRenders` (`renders.ts`) donne l'image d'une page, de la tranche ou des pages de garde pour une cible
   (`packages/book` `render/targets.ts` : écran 2048 ou 3072 en WebP 0,90, EPUB 1600/2048, PDF écran ~200 dpi,
-  impression à 300 dpi avec le fond perdu, miniature 256 ; `render/extras.ts` : la tranche et les pages de garde sont
-  de petits dessins), depuis le cache — mémoire (`memory.ts`), puis `render-cache/` du livre — par l'empreinte du
+  impression à 300 dpi avec le fond perdu, miniature 256 ; la tranche et les pages de garde sont les petits dessins de
+  `cover/`, ceux que l'atelier règle ; `render/paper.ts` : le papier blanc sous une page sans fond), depuis le cache — mémoire (`memory.ts`), puis `render-cache/` du livre — par l'empreinte du
   dessin et de la cible (`render/fingerprint.ts`), sinon rendue hors écran par le moteur du Dessin
   (`raster.ts` : `createFabric()`, `still({ box })`, jamais un éditeur monté ; une couche riche au repos = son image),
   une à la fois par ordre d'urgence (`queue.ts` : la planche vue d'abord). Une page éditée (`edited`) est rendue de

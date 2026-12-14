@@ -20,8 +20,8 @@
 //   page/                    the page of a book (`bookPage`: a single file, an archive, the server) and its build hash
 //   print-check/             the print check of a page: its zones, its alerts and their fixes
 //   cover/                   the spine and the endpapers: their text, colours and small drawings
-//   render/                  what a book is rendered to: each target's box and encoding, the spine's and the endpapers'
-//                            drawings, the render cache's fingerprints, the pages' words
+//   render/                  what a book is rendered to: each target's box and encoding, the paper under a render, the
+//                            render cache's fingerprints, the pages' words
 //   epub/                    the book as an EPUB 3 in fixed layout: its pages, its XHTML and package document
 //   pdf/                     the streaming PDF writer (`@slopesque/book/pdf`, its own entry: loaded on demand)
 export { PX_PER_MM, mm, px } from './units.js';
@@ -95,7 +95,7 @@ export {
   PAGE_FORMAT,
   richLayers,
   richTextOf,
-  type Asset,
+  type DrawAsset,
   type DrawDocument,
   type Layer,
   type RichLayer,
@@ -193,7 +193,9 @@ export {
   endpaperLook,
   endpaperSizeMm,
   inkOn,
+  endpaperSizePx,
   interiorCount,
+  sheetsOf,
   LIGHT_INK,
   lighten,
   luminance,
@@ -207,6 +209,8 @@ export {
   spineAlert,
   spineDocument,
   spineLayout,
+  spineSizeMm,
+  spineSizePx,
   type EndpaperLook,
   type SpineLayout,
 } from './cover/index.js';
@@ -230,20 +234,7 @@ export {
   type RenderTarget,
   type RenderType,
 } from './render/targets.js';
-export {
-  endpaperDrawing,
-  endpaperSize,
-  BLANK_PAPER,
-  onPaper,
-  paperOf,
-  sheetsOf,
-  SPINE_READABLE_MM,
-  spineDrawing,
-  spineSize,
-  spineText,
-  type EndpaperImage,
-  type SpineText,
-} from './render/extras.js';
+export { onPaper } from './render/paper.js';
 export { drawingHash, RENDER_VERSION, renderKey } from './render/fingerprint.js';
 export { pagesText, type PageText } from './render/text.js';
 export * from './epub/index.js';

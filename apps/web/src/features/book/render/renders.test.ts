@@ -3,7 +3,7 @@
 // full after half a second, an outdated render dropped, the pages one at a time for an export. The drawing's renderer
 // is a stand-in that says what it was asked (the real one is tried by the end-to-end suite).
 import { drawnBook, squareBook } from '@slopesque/book/fixtures';
-import { pageSurfacePx, type DrawDocument, type Page, type RenderSpec } from '@slopesque/book';
+import { pageSurfacePx, SPINE_TEXT_ID, type DrawDocument, type Page, type RenderSpec } from '@slopesque/book';
 import { describe, expect, it } from 'vitest';
 import { MemoryBooks } from '../storage';
 import { bookPictures, BookRenders, ENDPAPER, SPINE, type Rasterizer } from './index';
@@ -159,10 +159,18 @@ describe('the pictures of a book', () => {
     expect(some).toEqual([0, 1]);
   });
 
-  it('a thumbnail: 256 px of what the reader sees', async () => {
-    const { made, renders, asked } = await opened();
-    await renders.thumb(made.pages[0].id);
-    expect(asked[0].spec).toMatchObject({ target: 'thumb', maxSide: 256 });
-    expect(asked[0].spec.box.y).toBeGreaterThan(0); // the cover's board, not its wrap
+  it('the spine and the endpapers: the cover module’s drawings, rendered whole', async () => {
+    const { renders, asked } = await opened();
+    const spine = await renders.drawing(SPINE);
+    expect(spine?.layers[0]).toMatchObject({ id: SPINE_TEXT_ID, kind: 'text' });
+    await renders.picture(SPINE, 'screen');
+    expect(asked[0].spec.box).toEqual({ x: 0, y: 0, w: spine?.canvas.width, h: spine?.canvas.height });
+    const endpaper = await renders.drawing(ENDPAPER);
+    expect(renders.spec(ENDPAPER, 'print')?.box).toEqual({
+      x: 0,
+      y: 0,
+      w: endpaper?.canvas.width,
+      h: endpaper?.canvas.height,
+    });
   });
 });

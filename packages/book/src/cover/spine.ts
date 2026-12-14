@@ -50,6 +50,15 @@ export interface SpineLayout {
 /** The interior pages of the book (its covers apart). */
 export const interiorCount = (book: Pick<Book, 'pages'>): number => Math.max(0, book.pages.length - 2);
 
+/** The book's sheets (two interior pages each). */
+export const sheetsOf = (book: Pick<Book, 'pages'>): number => sheetCount(interiorCount(book));
+
+/** The spine's size (mm): its width from the sheets, its length the boards' height. */
+export const spineSizeMm = (book: Pick<Book, 'pages' | 'cover' | 'format'>): { w: number; h: number } => ({
+  w: spineWidthMm(sheetsOf(book), book.cover),
+  h: book.format.trimMm.h + 2 * book.cover.overhangMm,
+});
+
 /** The text a spine of this length holds at `sizePt` (points), in characters. */
 const capacity = (lengthMm: number, sizePt: number) => Math.floor(lengthMm / (GLYPH_EM * sizePt * MM_PER_PT));
 
@@ -74,8 +83,7 @@ export function spineLayout(
   coverBackground: string | null,
 ): SpineLayout {
   const pages = interiorCount(book);
-  const widthMm = spineWidthMm(sheetCount(pages), book.cover);
-  const heightMm = book.format.trimMm.h + 2 * book.cover.overhangMm;
+  const { w: widthMm, h: heightMm } = spineSizeMm(book);
   const spine = book.spine;
   const author = book.author.trim();
   const auto = spine.mode === 'auto';
