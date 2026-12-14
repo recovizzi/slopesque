@@ -17,7 +17,8 @@ import {
 import { byEdit, rebuildIndex, reconcileIndex, type BookIndex } from './book-index';
 import { BookFiles, copyBook, repairPages } from './files';
 import { sha256 } from './hash';
-import { BookGate, type BookLocks } from './lock';
+import { BookGate, type BookLocks, type Held } from './lock';
+import { TreeRenders } from './render-cache';
 import { exportMph, importMph } from './mph-zip';
 import {
   StorageError,
@@ -32,18 +33,9 @@ import { sweepBook } from './sweep';
 import { removeVersion, restoreVersion, saveVersion, versionsOf } from './versions';
 import type { FileTree } from './tree';
 
-/** A book open here: its skeleton, its weight, its lock (null: read only), its assets' files once listed, the assets
- *  put since it opened (a sweep never takes them: their page may not be saved yet). */
-interface Held {
-  book: Book;
-  bytes: number;
-  release: (() => void) | null;
-  assets: Map<string, string> | null;
-  fresh: Set<string>;
-}
-
 export class TreeBooks implements BookStore {
   readonly files: BookFiles;
+  readonly renders: TreeRenders;
   private readonly held = new Map<string, Held>();
   private readonly gate: BookGate;
 
@@ -58,6 +50,7 @@ export class TreeBooks implements BookStore {
   ) {
     this.files = new BookFiles(tree);
     this.gate = new BookGate(locks, scope);
+    this.renders = new TreeRenders(this.files, this.held, this.gate);
   }
 
   private writable(id: string): Held {

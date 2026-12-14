@@ -1,6 +1,7 @@
 // The files nothing uses any more, deleted when a book opens (openspec add-book-app, book-storage « Images gardées une
 // fois »; spec T-132): an asset no page, no skeleton and no version names (the ones put since the book opened are
-// kept: their page may not be saved yet), a thumbnail of an older content, a version's page file no version reads.
+// kept: their page may not be saved yet), a thumbnail of an older content, a version's page file no version reads, a
+// cached picture of a page the book no longer has.
 // A page or a version that does not read back stops it: nothing is deleted on a guess.
 import {
   bookAssets,
@@ -14,6 +15,7 @@ import {
   type Book,
 } from '@slopesque/book';
 import type { BookFiles } from './files';
+import { sweepRenders } from './render-cache';
 import { readVersions, usedVersionPages, VERSIONS_DIR } from './versions';
 
 /** The assets the book and its versions use; null when one of their files does not read back. */
@@ -55,6 +57,7 @@ export async function sweepBook(files: BookFiles, id: string, book: Book, fresh:
   const thumbs = new Set(book.pages.map(p => thumbPath(p.id, p.thumbHash)));
   for (const n of (await tree.list(files.path(id, THUMBS_DIR))).files)
     if (!thumbs.has(`${THUMBS_DIR}/${n}`)) freed += await tree.remove(files.path(id, `${THUMBS_DIR}/${n}`));
+  freed += await sweepRenders(files, id, book);
   const versions = await readVersions(files, id);
   const pages = usedVersionPages(versions),
     live = new Set(versions.map(v => v.id));
