@@ -29,7 +29,7 @@ un projet animé (ou fixe : il devient animé), depuis le menu d'un calque ou un
 quand la frise est là : le **Début** avec leur état actuel et la **Fin** avec une **copie** de cet état ; l'éditeur MUST
 sauter à la Fin, les calques choisis. Sur une **sélection de plusieurs images** de la frise, le Début est sa première
 image et la Fin sa dernière, sans fenêtre. Sinon, la fenêtre « **Ajouter des images** » MUST s'ouvrir **chaque fois**
-(rien n'est appliqué d'office) : elle demande la **durée** de l'évolution et le nombre d'**images par seconde**, 10, 15
+(rien n'est appliqué d'office ; son titre MUST devenir « Faire évoluer » quand aucune image n'est ajoutée) : elle demande la **durée** de l'évolution et le nombre d'**images par seconde**, 10, 15
 ou 25 ; le Début est l'**image courante** (un projet fixe : la première), la durée compte le Début, et la Fin est
 l'image où elle se termine. Les images qui suivent le Début sont **réutilisées** et gardent leur durée ; seules celles
 qui manquent au-delà de la fin de la frise MUST être **ajoutées** à la fin, de la durée du rythme choisi (100, 70 ou

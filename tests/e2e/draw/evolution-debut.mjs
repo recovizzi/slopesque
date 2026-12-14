@@ -47,7 +47,7 @@ export async function evolutionDebut(p) {
   await rows(app).nth(0).getByRole('button', { name: 'Actions du calque' }).click();
   await p.frame.getByRole('menuitem', { name: 'Faire évoluer' }).click();
   await p.frame
-    .getByRole('dialog', { name: 'Ajouter des images' })
+    .getByRole('dialog', { name: /^(Ajouter des images|Faire évoluer)$/ })
     .getByRole('button', { name: 'Ajouter', exact: true })
     .click();
   check(await until(async () => (await counter(app)) === '10 / 10'), 'draw: « Début » — 1 s, the editor on the Fin');

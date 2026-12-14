@@ -23,7 +23,7 @@ async function threeSteps(p) {
   await open(app);
   await entry(p, 'Faire évoluer').click();
   await p.frame
-    .getByRole('dialog', { name: 'Ajouter des images' })
+    .getByRole('dialog', { name: /^(Ajouter des images|Faire évoluer)$/ })
     .getByRole('button', { name: 'Ajouter', exact: true })
     .click();
   const banner = bannerOf(app);

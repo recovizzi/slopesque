@@ -24,7 +24,7 @@ export async function lengthUnits(p) {
   // back (the window keeps it for the next time); 1 s: the frame there is and 9 added
   await rows(app).first().getByRole('button', { name: 'Actions du calque' }).click();
   await p.frame.getByRole('menuitem', { name: 'Faire évoluer' }).click();
-  let dialog = p.frame.getByRole('dialog', { name: 'Ajouter des images' });
+  let dialog = p.frame.getByRole('dialog', { name: /^(Ajouter des images|Faire évoluer)$/ });
   let field = dialog.getByRole('textbox', { name: 'Durée de l’évolution' });
   check(
     (await until(async () => (await field.count()) === 1)) &&
@@ -47,7 +47,7 @@ export async function lengthUnits(p) {
   await p.page.keyboard.press('Shift+ArrowRight');
   await rows(app).nth(1).getByRole('button', { name: 'Actions du calque' }).click();
   await p.frame.getByRole('menuitem', { name: 'Faire évoluer' }).click();
-  dialog = p.frame.getByRole('dialog', { name: 'Ajouter des images' });
+  dialog = p.frame.getByRole('dialog', { name: /^(Ajouter des images|Faire évoluer)$/ });
   field = dialog.getByRole('textbox', { name: 'Durée de l’évolution' });
   check(
     (await until(async () => (await field.count()) === 1)) &&
@@ -107,7 +107,7 @@ async function textBanner(p) {
   await rows(app).first().getByRole('button', { name: 'Actions du calque' }).click();
   await p.frame.getByRole('menuitem', { name: 'Faire évoluer' }).click();
   await p.frame
-    .getByRole('dialog', { name: 'Ajouter des images' })
+    .getByRole('dialog', { name: /^(Ajouter des images|Faire évoluer)$/ })
     .getByRole('button', { name: 'Ajouter', exact: true })
     .click();
   const banner = bannerOf(app);

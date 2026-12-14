@@ -32,7 +32,7 @@ async function choose(app, ...indices) {
 async function evolveFrom(p, app, row, how) {
   await rows(app).nth(row).getByRole('button', { name: 'Actions du calque' }).click();
   await p.frame.getByRole('menuitem', { name: 'Faire évoluer' }).click();
-  const w = p.frame.getByRole('dialog', { name: 'Ajouter des images' });
+  const w = p.frame.getByRole('dialog', { name: /^(Ajouter des images|Faire évoluer)$/ });
   await w.getByRole('button', { name: 'Ajouter', exact: true }).click();
   check(await until(async () => (await counter(app)) === '10 / 10'), `draw: ${how} — 1 s, the editor on the Fin`);
 }

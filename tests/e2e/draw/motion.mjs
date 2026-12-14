@@ -32,7 +32,7 @@ export async function evolvedRectangle(p) {
   await app.getByRole('button', { name: 'Actions du calque' }).first().click();
   await p.frame.getByRole('menuitem', { name: 'Faire évoluer' }).click();
   await p.frame
-    .getByRole('dialog', { name: 'Ajouter des images' })
+    .getByRole('dialog', { name: /^(Ajouter des images|Faire évoluer)$/ })
     .getByRole('button', { name: 'Ajouter', exact: true })
     .click();
   const banner = app.getByRole('toolbar', { name: /^Évolution de / });

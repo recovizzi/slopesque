@@ -8,7 +8,7 @@ import { framesOf } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
 import { EditorContext } from '../store/context';
 import { levelDoc } from '../store/levels';
-import { animatedDoc } from '../test/anim';
+import { animatedDoc, EVOLVE_WINDOW } from '../test/anim';
 import { plus, storeOf, withRects } from '../test/docs';
 import { smallRects } from '../test/levels';
 import { AddFramesWindow } from './AddFramesWindow';
@@ -27,7 +27,7 @@ function mount(doc = plus(animatedDoc(10), withRects(1).layers[0]), at = 3) {
   const id = doc.layers[doc.layers.length - 1].id;
   const open = () => {
     act(() => void evolve(store, [id]));
-    return within(screen.getByRole('dialog', { name: 'Ajouter des images' }));
+    return within(screen.getByRole('dialog', { name: EVOLVE_WINDOW }));
   };
   return { store, id, open };
 }
@@ -41,6 +41,7 @@ describe('« Ajouter des images » from the current frame', () => {
   test('1 s at 10 per second the first time: the frames covered, added at the end; « Ajouter » or « Faire évoluer »', () => {
     const { open } = mount();
     const w = open();
+    expect(screen.getByRole('dialog', { name: 'Ajouter des images' })).toBeTruthy();
     expect(w.getByText('L’évolution part de l’image 4.')).toBeTruthy();
     expect(field(w).value).toBe('1');
     expect(pressed(w, 10)).toBe('true');
@@ -51,6 +52,10 @@ describe('« Ajouter des images » from the current frame', () => {
     fireEvent.change(field(w), { target: { value: '5' } });
     expect(w.getByText('Images 4 → 8')).toBeTruthy();
     expect(w.getByRole('button', { name: 'Faire évoluer' })).toBeTruthy();
+    // no frame added: the window's title says what it does
+    expect(screen.getByRole('dialog', { name: 'Faire évoluer' })).toBeTruthy();
+    fireEvent.change(field(w), { target: { value: '12' } });
+    expect(screen.getByRole('dialog', { name: 'Ajouter des images' })).toBeTruthy();
   });
 
   test('25 per second: the frames added of 40 ms, the existing ones keeping theirs, and the window says so', () => {

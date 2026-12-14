@@ -13,7 +13,7 @@ import { SpanBar } from '../anim/SpanBar';
 import { EditorContext, useLevelDoc } from '../store/context';
 import { frameDoc, frameIndexOf, levelDoc } from '../store/levels';
 import type { EditorStore } from '../store/state';
-import { animatedDoc, framesLayer } from '../test/anim';
+import { animatedDoc, framesLayer, EVOLVE_WINDOW } from '../test/anim';
 import { plus, storeOf, withRects } from '../test/docs';
 import { evolving } from '../test/levels';
 import { AddFramesWindow } from './AddFramesWindow';
@@ -51,7 +51,7 @@ const keyFrames = (store: EditorStore, id: string) =>
     .motion!.keys.map(k => k.frame);
 /** The window « Ajouter des images » answered with `value` (its unit as it opened), at `fps` images per second. */
 function answer(value?: string, fps?: number) {
-  const w = within(screen.getByRole('dialog', { name: 'Ajouter des images' }));
+  const w = within(screen.getByRole('dialog', { name: EVOLVE_WINDOW }));
   if (value !== undefined)
     fireEvent.change(w.getByRole('textbox', { name: /^Durée de l’évolution/ }), { target: { value } });
   if (fps) fireEvent.click(w.getByRole('button', { name: `${fps} images par seconde` }));
@@ -142,7 +142,7 @@ describe('« Faire évoluer »', () => {
     const { store, rects, frames } = mount(8, r => [r[0]]);
     on(store, frames[3], frames[4]);
     fireEvent.click(screen.getByRole('menuitem', { name: 'Faire évoluer' }));
-    const w = within(screen.getByRole('dialog', { name: 'Ajouter des images' }));
+    const w = within(screen.getByRole('dialog', { name: EVOLVE_WINDOW }));
     expect(w.getByText('L’évolution ne couvrirait que 2 images.')).toBeTruthy();
     expect((w.getByRole('textbox', { name: /^Durée de l’évolution/ }) as HTMLInputElement).value).toBe('1');
     expect(w.getByRole('button', { name: '10 images par seconde' }).getAttribute('aria-pressed')).toBe('true');
@@ -160,7 +160,7 @@ describe('« Faire évoluer »', () => {
     const { store, rects, frames } = mount(8, r => [r[0]]);
     on(store, frames[3], frames[4]);
     fireEvent.click(screen.getByRole('menuitem', { name: 'Faire évoluer' }));
-    const w = within(screen.getByRole('dialog', { name: 'Ajouter des images' }));
+    const w = within(screen.getByRole('dialog', { name: EVOLVE_WINDOW }));
     const field = w.getByRole('textbox', { name: 'Durée de l’évolution' }) as HTMLInputElement;
     expect(w.getByText('10 images/s')).toBeTruthy();
     fireEvent.click(w.getByRole('button', { name: 'Unité : s — passer en images' }));
@@ -191,7 +191,7 @@ describe('« Faire évoluer »', () => {
     const { store, rects, frames } = mount(8, r => [r[0]]);
     on(store, frames[3], frames[4]);
     fireEvent.click(screen.getByRole('menuitem', { name: 'Faire évoluer' }));
-    const w = within(screen.getByRole('dialog', { name: 'Ajouter des images' }));
+    const w = within(screen.getByRole('dialog', { name: EVOLVE_WINDOW }));
     fireEvent.change(w.getByRole('textbox', { name: /^Durée de l’évolution/ }), { target: { value: '0' } });
     expect(w.getByText(/^De 0,1 à/)).toBeTruthy();
     expect(w.getByRole('button', { name: 'Ajouter' }).hasAttribute('disabled')).toBe(true);

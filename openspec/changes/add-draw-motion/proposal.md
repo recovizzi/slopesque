@@ -304,6 +304,9 @@ l'utilisateur) ; les points marqués « (question n) » ont été confirmés par
     opaque ; inévitable, dit dans l'Aide.
 47. **Un groupe de calques qui évoluent ensemble n'a pas de bandeau** (2026-12-11, l'utilisateur) : chaque ligne de
     calque garde son ◆ ; voulu, inscrit dans la spec (exigence « Évolution : le bandeau et les étapes »).
+48. **Le titre de la fenêtre de l'évolution** (2026-12-14, l'utilisateur) : « Ajouter des images » quand l'évolution
+    ajoute des images à la frise, « **Faire évoluer** » quand elle n'en ajoute aucune (le bouton de validation dit
+    déjà la même chose) ; la fenêtre garde la dernière durée et la dernière cadence saisies, même fermée sans valider.
 
 ## Choix par défaut (validés le 2026-12-06, tests du tour 4)
 

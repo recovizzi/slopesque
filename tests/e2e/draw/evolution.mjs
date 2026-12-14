@@ -21,7 +21,7 @@ export async function evolution(p) {
   await tool(app, 'Sélection').click();
   await app.getByRole('button', { name: 'Actions du calque' }).first().click();
   await p.frame.getByRole('menuitem', { name: 'Faire évoluer' }).click();
-  const asked = p.frame.getByRole('dialog', { name: 'Ajouter des images' });
+  const asked = p.frame.getByRole('dialog', { name: /^(Ajouter des images|Faire évoluer)$/ });
   check(
     await until(async () => (await asked.count()) === 1),
     'draw: « Faire évoluer » on a still page — the window asks the length',
@@ -95,7 +95,7 @@ async function askEvolve(p, app, row, how, by = 'menu') {
     await rows(app).nth(row).locator('.draw-layer-pick').click();
     await app.getByRole('button', { name: 'Faire évoluer' }).click();
   }
-  const w = p.frame.getByRole('dialog', { name: 'Ajouter des images' });
+  const w = p.frame.getByRole('dialog', { name: /^(Ajouter des images|Faire évoluer)$/ });
   check(
     await until(async () => (await w.count()) === 1),
     `draw: « Faire évoluer » ${how} — the window asks the length`,

@@ -20,6 +20,8 @@ type Fps = `${(typeof MOTION_FPS)[number]['fps']}`;
 const images = (n: number) => `${n} ${n > 1 ? 'images' : 'image'}`;
 
 interface Parts {
+  /** « Ajouter des images », or « Faire évoluer » when no frame is added */
+  title: string;
   text: string;
   note: string;
   alert: boolean;
@@ -52,6 +54,7 @@ export function AddFramesWindow() {
   if (ask.kind === 'evolve') {
     const { wanted, fit } = framesToAdd(view, covers, ms, profile);
     p = {
+      title: 'Ajouter des images',
       text: `L’évolution ne couvrirait que ${images(ask.covers)}.`,
       note:
         fit === 0
@@ -72,6 +75,7 @@ export function AddFramesWindow() {
     const plan = evolvePlan(view, at, covers, ms, profile);
     const where = at.still ? 'Le dessin devient une animation' : `L’évolution part de l’image ${at.from + 1}`;
     p = {
+      title: plan.added ? 'Ajouter des images' : 'Faire évoluer',
       text: `${where}${ask.layers.length > 1 ? `, pour les ${ask.layers.length} calques choisis` : ''}.`,
       note: evolveWords(at, plan),
       alert: plan.count < plan.wanted,
@@ -88,7 +92,7 @@ export function AddFramesWindow() {
   }
   return (
     <Modal
-      title="Ajouter des images"
+      title={p.title}
       onClose={close}
       size="sm"
       closeButton

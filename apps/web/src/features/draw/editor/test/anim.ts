@@ -99,3 +99,6 @@ export const animated = animatedDoc;
 export const frameIds = (doc: DrawDocument): Id[] => (doc.timeline?.frames ?? []).map(f => f.id);
 export const framesLayer = (doc: DrawDocument): Id => doc.layers.find(l => l.kind === 'frames')!.id;
 export const animStore = (n: number) => storeOf(animatedDoc(n));
+
+/** The evolution window by its title: « Ajouter des images », or « Faire évoluer » when no frame is added. */
+export const EVOLVE_WINDOW = /^(Ajouter des images|Faire évoluer)$/;
