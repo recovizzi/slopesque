@@ -1,11 +1,15 @@
-// The render preset of the 3D reader (spec § 15.1): the numbers of the camera, the book, the materials, the page
-// curl, the lights and the post-processing. The book keeps the author's overrides (a part of it); a published or
-// downloaded book carries the resolved whole.
+// The render preset of the 3D reader (spec § 15.1): every number of the engine — camera, book, materials, page curl,
+// lights, post-processing, arrival, rotation of the closed book, backgrounds, quality. The default lives in the reader's
+// package (`@slopesque/book-reader/presets/default.json`); the book keeps the author's overrides (a part of it); a
+// published or downloaded book carries the resolved whole.
 import { z } from 'zod';
 import { PositiveSchema, UnitSchema } from './common.js';
 
 const nonNegative = z.number().min(0);
 const degrees = z.number().min(-360).max(360);
+const count = z.number().int().min(0);
+/** A range of counts, `[min, max]`: the density 0 → 1 of a background picks in it. */
+const countRange = z.tuple([count, count]);
 
 export const RenderPresetSchema = z.strictObject({
   presetVersion: z.literal(1),
@@ -15,6 +19,11 @@ export const RenderPresetSchema = z.strictObject({
     tiltPortraitDeg: degrees,
     fill: UnitSchema,
     zoomMax: PositiveSchema,
+    /** The smoothing of a zoom, of a new framing (resize, open, close), of the portrait pan and its pull-back. */
+    zoomMs: PositiveSchema,
+    reframeMs: PositiveSchema,
+    portraitPanMs: PositiveSchema,
+    portraitPullback: UnitSchema,
   }),
   book: z.strictObject({
     overhangCm: nonNegative,
@@ -22,6 +31,10 @@ export const RenderPresetSchema = z.strictObject({
     boardRadiusCm: nonNegative,
     sheetThicknessCm: PositiveSchema,
     minBlockCm: nonNegative,
+    /** The groove along the spine on the boards, the room between the boards and the block, the blocks' settling. */
+    hingeCm: nonNegative,
+    spineGapCm: nonNegative,
+    blockSettleMs: PositiveSchema,
   }),
   materials: z.strictObject({
     cover: z.strictObject({
@@ -31,7 +44,12 @@ export const RenderPresetSchema = z.strictObject({
       grain: UnitSchema,
     }),
     paper: z.strictObject({ roughness: UnitSchema, backDarken: UnitSchema }),
+    /** The endpapers and the edges of the paper and of the boards. */
+    edges: z.strictObject({ roughness: UnitSchema }),
+    /** Shadows drawn by the pages' shader: the gutter, the turning page on the one below, the hollow of the curl. */
     gutterShadow: UnitSchema,
+    turnShadow: UnitSchema,
+    curlShadow: UnitSchema,
   }),
   curl: z.strictObject({
     radiusRatio: PositiveSchema,
@@ -43,6 +61,13 @@ export const RenderPresetSchema = z.strictObject({
     flickVelocity: nonNegative,
     hoverPeelRatio: nonNegative,
     maxConcurrent: z.number().int().min(1),
+    /** Where a click or a key takes the page: the middle of its edge, or its top corner. */
+    autoGrab: z.enum(['edge', 'corner']),
+    /** The corner that lifts under the mouse (a part of the page) and how fast. */
+    hoverZone: UnitSchema,
+    hoverMs: PositiveSchema,
+    /** The last part of a turn where the curl flattens, for a clean landing. */
+    landing: UnitSchema,
   }),
   lights: z.strictObject({
     envIntensity: nonNegative,
@@ -62,6 +87,24 @@ export const RenderPresetSchema = z.strictObject({
     turns: nonNegative,
     tiltStartDeg: degrees,
     landingBounce: nonNegative,
+    /** Where it starts, in heights of the view above; how fast a click ends it; the fade under « reduce motion ». */
+    startOffsetScreens: nonNegative,
+    skipMs: PositiveSchema,
+    fadeMs: PositiveSchema,
+  }),
+  /** The closed book turned by hand. */
+  rotation: z.strictObject({
+    maxTiltDeg: degrees,
+    inertiaHalfLifeMs: PositiveSchema,
+    faceSnapDeg: degrees,
+  }),
+  backgrounds: z.strictObject({
+    halos: count,
+    haloStrength: UnitSchema,
+    stars: countRange,
+    flakes: countRange,
+    /** The frame rate of an animated background when nothing else moves. */
+    idleFps: PositiveSchema,
   }),
   quality: z.strictObject({
     default: z.enum(['low', 'medium', 'high']),

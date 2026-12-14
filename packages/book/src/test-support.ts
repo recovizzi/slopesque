@@ -29,12 +29,34 @@ export const sound = (kind: Sound['kind'], id: Ulid = newUlid()): Sound => ({
 
 export const PRESET: RenderPreset = {
   presetVersion: 1,
-  camera: { fovDeg: 28, tiltLandscapeDeg: 14, tiltPortraitDeg: 8, fill: 0.86, zoomMax: 3 },
-  book: { overhangCm: 0.35, boardThicknessCm: 0.3, boardRadiusCm: 0.25, sheetThicknessCm: 0.012, minBlockCm: 0.25 },
+  camera: {
+    fovDeg: 28,
+    tiltLandscapeDeg: 14,
+    tiltPortraitDeg: 8,
+    fill: 0.86,
+    zoomMax: 3,
+    zoomMs: 120,
+    reframeMs: 300,
+    portraitPanMs: 600,
+    portraitPullback: 0.92,
+  },
+  book: {
+    overhangCm: 0.35,
+    boardThicknessCm: 0.3,
+    boardRadiusCm: 0.25,
+    sheetThicknessCm: 0.012,
+    minBlockCm: 0.25,
+    hingeCm: 0.4,
+    spineGapCm: 0.1,
+    blockSettleMs: 150,
+  },
   materials: {
     cover: { roughness: 0.45, clearcoat: 1, clearcoatRoughness: 0.12, grain: 0.25 },
     paper: { roughness: 0.92, backDarken: 0.03 },
+    edges: { roughness: 0.85 },
     gutterShadow: 0.18,
+    turnShadow: 0.35,
+    curlShadow: 0.22,
   },
   curl: {
     radiusRatio: 0.12,
@@ -46,6 +68,10 @@ export const PRESET: RenderPreset = {
     flickVelocity: 0.6,
     hoverPeelRatio: 0.06,
     maxConcurrent: 3,
+    autoGrab: 'edge',
+    hoverZone: 0.12,
+    hoverMs: 200,
+    landing: 0.1,
   },
   lights: { envIntensity: 0.9, key: { intensity: 1.6, azimuthDeg: -35, elevationDeg: 55 }, rim: 0.35 },
   post: {
@@ -56,7 +82,17 @@ export const PRESET: RenderPreset = {
     exposure: 1,
     ao: false,
   },
-  intro: { durationMs: 3000, turns: 1, tiltStartDeg: 35, landingBounce: 0.04 },
+  intro: {
+    durationMs: 3000,
+    turns: 1,
+    tiltStartDeg: 35,
+    landingBounce: 0.04,
+    startOffsetScreens: 1.6,
+    skipMs: 300,
+    fadeMs: 400,
+  },
+  rotation: { maxTiltDeg: 25, inertiaHalfLifeMs: 250, faceSnapDeg: 30 },
+  backgrounds: { halos: 3, haloStrength: 0.08, stars: [150, 300], flakes: [120, 250], idleFps: 30 },
   quality: { default: 'high', mobileDefault: 'medium', panelDefault: 'medium', frameBudgetMs: 20 },
 };
 
@@ -66,6 +102,7 @@ export const manifest = (): BookManifest => ({
   author: 'Rémi Covizzi',
   lang: 'fr',
   format: book().format,
+  cover: book().cover,
   sheets: 6,
   textures: {
     pages: [{ full: 'textures/p00-9f3c.webp', low: 'textures/p00-9f3c-lo.webp', w: 2048, h: 2048 }],

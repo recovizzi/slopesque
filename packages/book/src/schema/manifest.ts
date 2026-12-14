@@ -2,7 +2,7 @@
 // checks it with this schema. The reader accepts a range of `manifestVersion`s.
 import { z } from 'zod';
 import { CountSchema, HashSchema, IsoSchema, LanguageSchema, NameSchema, UnitSchema, VersionSchema } from './common.js';
-import { FormatSchema } from './format.js';
+import { CoverGeometrySchema, FormatSchema } from './format.js';
 import { PresentationSchema } from './presentation.js';
 import { RenderPresetSchema } from './preset.js';
 import { SOUND_KINDS } from './sound.js';
@@ -43,6 +43,8 @@ export const BookManifestSchema = z.strictObject({
   author: z.string().min(1).max(120),
   lang: LanguageSchema,
   format: FormatSchema,
+  /** The cover's geometry the cover textures were drawn with (their wrap folds over the boards' edges). */
+  cover: CoverGeometrySchema,
   sheets: z.number().int().min(1),
   textures: z.strictObject({
     pages: z.array(TextureRefSchema),

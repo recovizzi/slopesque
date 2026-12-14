@@ -135,28 +135,28 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
 
 ## 4. M4 — Moteur 3D et porte G1
 
-- [ ] 4.1 [book-reader] Paquet `packages/book-reader` : Vite en bibliothèque (ESM + IIFE + `reader.json`), three épinglé,
+- [x] 4.1 [book-reader] Paquet `packages/book-reader` : Vite en bibliothèque (ESM + IIFE + `reader.json`), three épinglé,
       tsconfig, Vitest ; `server#build` dépend de `book-reader#build` — Sonnet · D-02, T-192
-- [ ] 4.2 [book-reader] Scène (T-005 dimensions, T-006 objets, T-007 empilement) : plats, tranche, feuilles, blocs de
+- [x] 4.2 [book-reader] Scène (T-005 dimensions, T-006 objets, T-007 empilement) : plats, tranche, feuilles, blocs de
       pages, ombre au sol ; matériaux et lumière ;
       préréglage `presets/default.json` — **Opus** · §4.2, §4.3, TS-LEC-*
-- [ ] 4.3 [book-reader] Courbure : `curl.ts` (contraintes de reliure, conservation des longueurs) et copie GLSL ; test
+- [x] 4.3 [book-reader] Courbure : `curl.ts` (contraintes de reliure, conservation des longueurs) et copie GLSL ; test
       d'équivalence (1e-3 cm) ; couvertures rigides — **Opus** · D-04, T-020…T-035, TS-LEC-*
-- [ ] 4.4 [book-reader] Machine à états de l'interaction (Pointer Events, proxys, seuils), tournage automatique (T-036),
+- [x] 4.4 [book-reader] Machine à états de l'interaction (Pointer Events, proxys, seuils), tournage automatique (T-036),
       relâcher et ressort (T-037), 3 feuilles au plus (T-038), survol d'un coin (T-039),
       zoom et panoramique, rotation du livre fermé — **Opus** (tests par Sonnet) · T-040…T-056, F-153…F-159
-- [ ] 4.5 [book-reader] Caméra et cadrage paysage / portrait, arrivée, fonds (Uni, Étoilé, Neige), post-process three.js
+- [x] 4.5 [book-reader] Caméra et cadrage paysage / portrait, arrivée, fonds (Uni, Étoilé, Neige), post-process three.js
       — **Opus** · T-050…T-083, F-151
-- [ ] 4.6 [book-reader] Textures et LOD, qualité adaptative, rendu à la demande, perte de contexte, mode test
+- [x] 4.6 [book-reader] Textures et LOD, qualité adaptative, rendu à la demande, perte de contexte, mode test
       (`?test=1`, horloge, graine, `window.__MPH_TEST__`), accessibilité, lecteur de secours 2D, ancre `#page-7`,
       dictionnaire fr / en — Sonnet · T-090…T-112, F-161…F-163, F-009
 - [ ] 4.7 [web] `preview/` : hôte React du canvas, import dynamique, « Voir le livre » (`Ctrl+Entrée`, `Tab` sur la page,
       Échap), « Éditer cette page », mise à jour d'une page modifiée, moteur gardé en pause, contexte libéré — **Opus** ·
       F-101…F-103b, T-104, T-106, T-109
 - [ ] 4.8 [web] Animation d'accueil (une fois par vie du panneau, passable, réglage) — Sonnet · F-001…F-004
-- [ ] 4.9 [web] `?book-lab` (développement seulement) : Tweakpane, fixtures, `.mph`, préréglages, aides de débogage,
-      scénarios — Sonnet · F-104…F-108
-- [ ] 4.10 [web] Budget de poids du moteur vérifié par le lint ; rien de MPH dans le morceau d'entrée — Sonnet · T-107,
+- [x] 4.9 [web] `?book-lab` (développement seulement) : Tweakpane, fixtures, `.mph`, préréglages, aides de débogage,
+      scénarios — Sonnet · F-104…F-108 (un `.mph` déposé : message d'attente, branché avec 1.7 et le rendu des pages)
+- [x] 4.10 [web] Budget de poids du moteur vérifié par le lint ; rien de MPH dans le morceau d'entrée — Sonnet · T-107,
       T-103, TS-FRT-*
 - [ ] 4.11 [e2e] Scènes du moteur en mode test (couverture fermée, planche 2, page à 50 % depuis le coin haut, zoom ×2,
       tranche, trois fonds ; aperçu du panneau) ; **porte M4** — Sonnet · TS-LEC-*, T-112

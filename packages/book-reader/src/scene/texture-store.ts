@@ -1,0 +1,159 @@
+// The book's pictures on the GPU (spec § 4.10, T-090…T-093): decoded off the main thread (`createImageBitmap`,
+// flipped for WebGL), kept decoded in memory (the small ones always, the full ones while the plan wants them), sent to
+// the GPU one per frame (no stutter), released when the plan drops them. After a lost context, the kept pictures are
+// sent again as they are needed.
+import { Texture, type WebGLRenderer } from 'three';
+import type { BookSource, Picture } from '../book/source.js';
+import { gpuBytes, type Level, type TextureKey } from '../textures/lod.js';
+import { pictureSettings } from './materials.js';
+
+interface OnGpu {
+  level: Level;
+  texture: Texture;
+  bytes: number;
+}
+
+const id = (key: TextureKey, level: Level) => `${key}@${level}`;
+
+async function decode(p: Picture): Promise<ImageBitmap> {
+  return createImageBitmap(p, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+}
+
+export class TextureStore {
+  private readonly kept = new Map<string, ImageBitmap | null>();
+  private readonly loading = new Map<string, Promise<void>>();
+  private readonly gpu = new Map<TextureKey, OnGpu>();
+  private plan = new Map<TextureKey, Level>();
+  private disposed = false;
+  /** Bumped when a texture changes (the materials read them again). */
+  version = 0;
+
+  constructor(
+    private readonly source: BookSource,
+    private readonly anisotropy: () => number,
+    private readonly changed: () => void,
+  ) {}
+
+  /** The pictures the plan wants, decoded as soon as can be (the shown spread first: the plan's order). */
+  setPlan(plan: Map<TextureKey, Level>): void {
+    this.plan = plan;
+    for (const [key, level] of plan) {
+      void this.fetch(key, 'low');
+      if (level === 'full') void this.fetch(key, 'full');
+    }
+    // full pictures no longer wanted: off the GPU, out of memory
+    for (const [key, on] of this.gpu)
+      if (!plan.has(key) || (on.level === 'full' && plan.get(key) === 'low')) {
+        on.texture.dispose();
+        this.gpu.delete(key);
+        this.version++;
+      }
+    for (const [k, bitmap] of this.kept) {
+      const [key, level] = k.split('@') as [TextureKey, Level];
+      if (level === 'full' && plan.get(key) !== 'full') {
+        bitmap?.close();
+        this.kept.delete(k);
+      }
+    }
+    this.changed();
+  }
+
+  /** Whether these textures are decoded in their small definition at least (the arrival waits for them). */
+  ready(keys: TextureKey[]): boolean {
+    return keys.every(k => this.kept.has(id(k, 'low')) || this.kept.has(id(k, 'full')));
+  }
+
+  private fetch(key: TextureKey, level: Level): Promise<void> {
+    const k = id(key, level);
+    if (this.kept.has(k)) return Promise.resolve();
+    const was = this.loading.get(k);
+    if (was) return was;
+    const job = this.source
+      .load(key, level)
+      .then(async p => (p ? decode(p) : null))
+      .catch(() => null)
+      .then(bitmap => {
+        this.loading.delete(k);
+        if (this.disposed) return bitmap?.close();
+        if (level === 'full' && this.plan.get(key) !== 'full') return bitmap?.close();
+        this.kept.set(k, bitmap);
+        this.changed();
+      });
+    this.loading.set(k, job);
+    return job;
+  }
+
+  /** One picture sent to the GPU (the best one the plan wants and memory has); true when one was. */
+  upload(renderer: WebGLRenderer): boolean {
+    let best: { key: TextureKey; level: Level; bitmap: ImageBitmap } | null = null;
+    for (const [key, level] of this.plan) {
+      const on = this.gpu.get(key);
+      const full = level === 'full' ? this.kept.get(id(key, 'full')) : undefined;
+      const low = this.kept.get(id(key, 'low'));
+      if (full && on?.level !== 'full') best = { key, level: 'full', bitmap: full };
+      else if (!on && low) best = { key, level: 'low', bitmap: low };
+      if (best) break;
+    }
+    if (!best) return false;
+    const texture = pictureSettings(new Texture(best.bitmap), this.anisotropy());
+    renderer.initTexture(texture);
+    this.gpu.get(best.key)?.texture.dispose();
+    this.gpu.set(best.key, { level: best.level, texture, bytes: gpuBytes(best.bitmap.width, best.bitmap.height) });
+    this.version++;
+    return true;
+  }
+
+  /** Something left to send. */
+  pending(): boolean {
+    for (const [key, level] of this.plan) {
+      const on = this.gpu.get(key);
+      if (level === 'full' && this.kept.get(id(key, 'full')) && on?.level !== 'full') return true;
+      if (!on && this.kept.get(id(key, 'low'))) return true;
+    }
+    return this.loading.size > 0;
+  }
+
+  /** The texture to draw with, or null (a placeholder is drawn). */
+  get(key: TextureKey): Texture | null {
+    return this.gpu.get(key)?.texture ?? null;
+  }
+
+  /** The GPU memory the textures take (estimated: pixels × 4 bytes × 4/3 for the mipmaps). */
+  bytes(): number {
+    let n = 0;
+    for (const on of this.gpu.values()) n += on.bytes;
+    return n;
+  }
+
+  /** What is on the GPU, by key (the lab's view and the tests). */
+  levels(): Record<string, Level> {
+    return Object.fromEntries([...this.gpu].map(([k, on]) => [k, on.level]));
+  }
+
+  /** A texture changed at its source (a page edited): dropped, decoded again. */
+  invalidate(key: TextureKey): void {
+    for (const level of ['low', 'full'] as const) {
+      this.kept.get(id(key, level))?.close();
+      this.kept.delete(id(key, level));
+    }
+    this.gpu.get(key)?.texture.dispose();
+    this.gpu.delete(key);
+    this.version++;
+    this.setPlan(this.plan);
+  }
+
+  /** The context was lost: the GPU copies are gone; the pictures kept in memory are sent again as needed. */
+  contextLost(): void {
+    for (const on of this.gpu.values()) on.texture.dispose();
+    this.gpu.clear();
+    this.version++;
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    for (const on of this.gpu.values()) on.texture.dispose();
+    for (const b of this.kept.values()) b?.close();
+    this.gpu.clear();
+    this.kept.clear();
+  }
+}
