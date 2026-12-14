@@ -111,7 +111,7 @@ function Lab({ initial, test }: { initial: LabChoice; test: boolean }) {
   return (
     <main className="book-lab">
       <div className="book-lab-stage">
-        <canvas ref={canvas} className="book-lab-canvas" tabIndex={0} aria-label={shown.book.title} />
+        <canvas key={shown.n} ref={canvas} className="book-lab-canvas" tabIndex={0} aria-label={shown.book.title} />
       </div>
       <LabSide
         choice={shown.choice}
