@@ -127,6 +127,13 @@
       "when": 1796745005509,
       "tag": "0017_wire_names",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797271290753,
+      "tag": "0018_books",
+      "breakpoints": true
     }
   ]
 }

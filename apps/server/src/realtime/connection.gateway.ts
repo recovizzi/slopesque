@@ -20,6 +20,7 @@ import {
 } from '@slopesque/shared';
 import { ENV, type Env } from '../config/config.module.js';
 import { AccountsService } from '../accounts/accounts.service.js';
+import { BooksConfig } from '../books/books-config.js';
 import { RoomHub } from '../rooms/hub/room-hub.service.js';
 import { clientIp } from './client-ip.js';
 import { SERVER_PACKAGE, type ServerPackage } from './server-package.js';
@@ -36,6 +37,7 @@ export class ConnectionGateway implements OnGatewayInit, OnGatewayConnection, On
     private readonly accounts: AccountsService,
     private readonly hub: RoomHub,
     private readonly sockets: SocketServer,
+    private readonly books: BooksConfig,
   ) {}
 
   /** The server's version (its package) and its protocol's, the oldest extension it accepts, where to get the latest. */
@@ -87,6 +89,7 @@ export class ConnectionGateway implements OnGatewayInit, OnGatewayConnection, On
       serverTime: Date.now(),
       insecure: isInsecureUrl(this.env.PUBLIC_URL),
       server: this.versions(),
+      books: this.books.hosting(),
     };
     socket.emit('hello', hello);
   }

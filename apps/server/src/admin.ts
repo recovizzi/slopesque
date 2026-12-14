@@ -11,6 +11,7 @@ import { AccountsService } from './accounts/accounts.service.js';
 import { RoomStore } from './rooms/room-store.service.js';
 import { UserError } from './errors.js';
 import { accountCommands } from './admin/accounts.js';
+import { booksCommands } from './admin/books.js';
 import { confirm, parseArgs } from './admin/args.js';
 import { decksCommands } from './admin/decks.js';
 import type { Command } from './admin/context.js';
@@ -25,6 +26,7 @@ const COMMANDS: Record<string, Command> = {
   ...moderationCommands,
   ...decksCommands,
   ...proposalsCommands,
+  ...booksCommands,
   ...opsCommands,
 };
 
@@ -53,7 +55,7 @@ const date = (d: string | Date) => new Date(d).toLocaleString('fr-FR');
 let code = 0;
 
 try {
-  await run.run({ args, str, confirm: q => confirm(flags, q), app, db, store, accts, log, date });
+  await run.run({ args, str, has: k => k in flags, confirm: q => confirm(flags, q), app, db, store, accts, log, date });
 } catch (e) {
   code = 1;
   console.error(e instanceof UserError ? e.message : `Erreur : ${(e as Error).message}`);

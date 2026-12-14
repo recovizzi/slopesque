@@ -29,6 +29,8 @@ const serverEnv = robotDelay => ({
   ...process.env,
   PORT: String(PORT),
   PUBLIC_URL: SERVER,
+  // the published books on a second origin of the same server (add-book-app): 127.0.0.1 next to localhost
+  BOOKS_PUBLIC_URL: `http://127.0.0.1:${PORT}`,
   REDIS_URL: `${process.env.E2E_REDIS_URL ?? 'redis://localhost:23379'}/${REDIS_DB}`,
   LOG_LEVEL: 'warn',
   CODE_ATTEMPTS_PER_MINUTE: '1000',

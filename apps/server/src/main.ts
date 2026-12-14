@@ -3,6 +3,10 @@ import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
+import { BookUploads } from './books/book-uploads.js';
+import { BooksConfig } from './books/books-config.js';
+import { BooksHost } from './books/books-host.js';
+import { bookUploadBody } from './books/upload-body.js';
 import { SlopesqueIoAdapter } from './realtime/io-adapter.js';
 import { devPublicUrlWarning, isInsecureUrl, originAllowed } from '@slopesque/shared';
 import { loadEnv, loggerLevels } from './config/env.js';
@@ -19,13 +23,18 @@ process.on('unhandledRejection', reason => {
   new Logger('Slopesque').error(`unhandled rejection (a bug, the server goes on): ${error.message}`, error.stack);
 });
 app.enableShutdownHooks();
-app.useWebSocketAdapter(new SlopesqueIoAdapter(app, env.ALLOWED_ORIGINS));
+// the books host first of all (add-book-app): on it only the books answer, never the API, the pictures nor the socket
+const books = app.get(BooksConfig);
+app.use(app.get(BooksHost).handle);
+app.useWebSocketAdapter(new SlopesqueIoAdapter(app, env.ALLOWED_ORIGINS, h => books.isBooksHost(h)));
 // the extension's pages (and the dev app on :23173) call the API from another origin
 app.enableCors({
   origin: (o: string | undefined, cb: (e: Error | null, ok?: boolean) => void) =>
     cb(null, originAllowed(env.ALLOWED_ORIGINS, o)),
   exposedHeaders: ['Content-Disposition'], // a download's name, read by the panel (openspec update-image-formats)
 });
+// a book upload's body, as bytes, before Nest's JSON parser (a manifest is JSON, and larger than its limit)
+app.use(bookUploadBody(app.get(BookUploads)));
 await app.listen(env.PORT, '0.0.0.0');
 new Logger('Slopesque').log(
   `prêt sur ${env.PUBLIC_URL} (port ${env.PORT}, ${env.NODE_ENV})${isInsecureUrl(env.PUBLIC_URL) ? ' — connexion non chiffrée' : ''}`,
