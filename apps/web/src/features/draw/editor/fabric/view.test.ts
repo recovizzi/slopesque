@@ -6,7 +6,7 @@ import { viewControl } from './view';
 
 function fakeView(): ViewControl {
   return {
-    get: vi.fn(() => ({ zoom: 2 })),
+    get: vi.fn(() => ({ zoom: 2, x: 0, y: 0 })),
     zoomTo: vi.fn(),
     zoomBy: vi.fn(),
     panBy: vi.fn(),
@@ -19,7 +19,7 @@ function fakeView(): ViewControl {
 describe('the engine’s view control', () => {
   test('before the mount: a zoom of 1, the rest does nothing', () => {
     const control = viewControl(() => null);
-    expect(control.get()).toEqual({ zoom: 1 });
+    expect(control.get()).toEqual({ zoom: 1, x: 0, y: 0 });
     expect(() => {
       control.zoomTo(2);
       control.zoomBy(1.1);
@@ -35,7 +35,7 @@ describe('the engine’s view control', () => {
     const control = viewControl(() => view);
     const v = fakeView();
     view = v;
-    expect(control.get()).toEqual({ zoom: 2 });
+    expect(control.get()).toEqual({ zoom: 2, x: 0, y: 0 });
     control.zoomTo(3, { x: 1, y: 2 });
     control.zoomBy(1.5);
     control.panBy(5, 6);

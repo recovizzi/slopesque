@@ -67,3 +67,24 @@
   color: var(--warn);
   pointer-events: none;
 }
+
+/* the « Texte » level (rich/RichLevel.tsx): the host box's tools in the place of the tool column, its box on the
+   layer's, at the view's zoom */
+.draw-rich-tools {
+  position: absolute;
+  left: var(--draw-edge);
+  top: var(--draw-row);
+  bottom: var(--draw-edge);
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.draw-rich-tools > * {
+  pointer-events: auto;
+}
+.draw-rich-box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: center;
+}

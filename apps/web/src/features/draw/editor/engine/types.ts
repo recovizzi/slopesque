@@ -19,6 +19,7 @@ import type {
   TextLayer,
   Transform,
 } from '@slopesque/draw';
+import type { PageMarks } from '../host';
 import type { DrawBlobs, DrawRenderer } from './render-types';
 
 /** What an editor draws with: an engine for its canvas (a new one each time the canvas mounts) and a renderer for its
@@ -49,6 +50,10 @@ export interface EngineTheme {
   accent: string;
   handle: string;
   selection: string;
+  /** The host's marks (host.ts `PageMarks`): its lines (the trim, a fold), the safe area's, the veil of its zones. */
+  markLine: string;
+  markSafe: string;
+  markZone: string;
 }
 
 /** How the pointer acts on the canvas: Fabric's selection (move, turn, resize), the points of a vector, the writing of
@@ -126,6 +131,9 @@ export type NodeEdit =
 export interface ViewState {
   /** Screen px per document px. */
   zoom: number;
+  /** Where the document's origin is on the canvas (its own px). */
+  x: number;
+  y: number;
 }
 
 /** The view: zoom (at a point of the canvas, in its own px), pan, fit the board in the free area, 100 %. */
@@ -205,6 +213,8 @@ export interface DrawEngine {
   /** Space held: dragging moves the view, whatever the mode. */
   space(held: boolean): void;
   snapper(s: Snapper | null): void;
+  /** The host's marks painted over the layers (null: none). */
+  pageMarks(m: PageMarks | null): void;
   /** The top visible layer under a document point. */
   hit(p: Pt): Id | null;
   /** The colour shown at a document point (the eyedropper); null outside the canvas. */

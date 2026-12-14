@@ -34,6 +34,7 @@ import { LayerScene } from './scene';
 import { TextWriter } from './text';
 import { FabricView, viewControl } from './view';
 import { wireCanvas } from './wiring';
+import type { PageMarks } from '../host';
 
 export class FabricEngine implements DrawEngine {
   private canvas: DrawCanvas | null = null;
@@ -55,6 +56,7 @@ export class FabricEngine implements DrawEngine {
   private readonly cells: CellCache;
   private onionOn = false;
   private restView: RestView | null = null;
+  private page: PageMarks | null = null;
   private readonly hold = new GestureHold(() => !!this.canvas?._currentTransform);
 
   readonly view: ViewControl = viewControl(() => this.fview);
@@ -81,6 +83,7 @@ export class FabricEngine implements DrawEngine {
       doc: () => this.doc,
       theme: () => this.colours,
       rest: () => this.restView,
+      page: () => this.page,
       snapper: () => this.snap,
       mode: () => this.current,
       spaceHeld: () => this.held,
@@ -208,6 +211,12 @@ export class FabricEngine implements DrawEngine {
 
   snapper(s: Snapper | null) {
     this.snap = s;
+  }
+
+  pageMarks(m: PageMarks | null) {
+    if (m === this.page) return;
+    this.page = m;
+    this.canvas?.requestRenderAll();
   }
 
   hit(p: Pt): Id | null {

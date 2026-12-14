@@ -61,6 +61,9 @@ function Lab() {
     return () => void delete window.drawLab;
   }, []);
 
+  // a kit given to the editor is its host's: the lab closes each one when the next opens, and its last at the end
+  useEffect(() => () => void open.kit.renderer.dispose(), [open.kit]);
+
   useEffect(() => {
     const done = shown.current;
     shown.current = null;

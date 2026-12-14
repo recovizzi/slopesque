@@ -4,11 +4,12 @@
 // layer limit, nothing is written: the limit's message. Its options — the font (the list shows each name in its own
 // font, the handwritten ones first), the size, bold, italic, the alignment — are the next texts' and, changed, the
 // chosen texts' too (each one anchored where it reads from: the model's styleTexts, measured with the fonts). The
-// options bar loads the ten fonts.
+// options bar loads the sixteen fonts, and the host's (host.ts `HostFont`: a book's own, listed last).
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
-import { FONT_KEYS, makeText, styleTexts, type FontKey, type TextLayer, type TextStyle } from '@slopesque/draw';
+import { FONT_KEYS, makeText, styleTexts, type TextFont, type TextLayer, type TextStyle } from '@slopesque/draw';
 import { IconButton, RichSelect, type RichOption } from '../../../../design';
-import { FONT_FAMILIES, FONTS, fontOf } from '../fonts/families';
+import { EASY_FONTS, FONTS, fontLabel, fontStack } from '../fonts/families';
+import type { HostFont } from '../host';
 import { loadFonts } from '../fonts/load';
 import { currentMeasure } from '../fonts/measure';
 import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
@@ -18,7 +19,7 @@ import { defineTool, type PointerTool, type ToolContext, type ToolDef } from './
 import { frameDoc } from '../store/levels';
 
 export interface TextOptions {
-  font: FontKey;
+  font: TextFont;
   size: number;
   bold: boolean;
   italic: boolean;
@@ -68,16 +69,16 @@ const ALIGNS = [
   { value: 'right', icon: 'alignRight', label: 'À droite' },
 ] as const;
 
-const fontName = (key: FontKey, className: string) => (
-  <span className={className} style={{ fontFamily: FONT_FAMILIES[key] }}>
-    {fontOf(key).label}
+const fontName = (key: TextFont, className: string) => (
+  <span className={className} style={{ fontFamily: fontStack(key) }}>
+    {fontLabel(key)}
   </span>
 );
 
-const FONT_OPTIONS: RichOption<FontKey>[] = FONTS.map(f => ({
+const FONT_OPTIONS: RichOption<TextFont>[] = FONTS.map(f => ({
   id: f.key,
   label: f.label,
-  group: f.handwritten ? 'Écriture à la main' : 'Classiques',
+  group: f.handwritten ? 'Écriture à la main' : EASY_FONTS.has(f.key) ? 'Faciles à lire' : 'Classiques',
   node: (
     <span className="draw-font-row">
       {fontName(f.key, 'draw-font-name')}
@@ -86,13 +87,23 @@ const FONT_OPTIONS: RichOption<FontKey>[] = FONTS.map(f => ({
   ),
 }));
 
+/** A host's fonts in the list, after the bundled ones. */
+const hostOptions = (fonts: readonly HostFont[]): RichOption<TextFont>[] =>
+  fonts.map(f => {
+    const key: TextFont = `book:${f.family}`;
+    return { id: key, label: f.family, group: 'Polices importées', node: fontName(key, 'draw-font-name') };
+  });
+/** The keys of a host's fonts. */
+const hostKeys = (fonts: readonly HostFont[]): TextFont[] => fonts.map(f => `book:${f.family}` as const);
+
 function TextOptionsBar({ compact }: OptionsProps): ReactNode {
   const store = useEditorStore();
   const doc = useFrameDoc();
   const selection = useEditor(s => s.selection);
   const [options, set] = useToolOptions(textTool);
   const [more, setMore] = useState(false);
-  useEffect(() => void loadFonts(FONT_KEYS), []);
+  const host = useEditor(s => s.host.fonts);
+  useEffect(() => void loadFonts([...FONT_KEYS, ...hostKeys(host)]), [host]);
   const chosen = doc.layers.find((l): l is TextLayer => l.kind === 'text' && selection.includes(l.id));
   const o = chosen ? optionsOf(chosen) : options;
   /** The next texts' style, and the chosen texts' (a slider dragged: one step). */
@@ -109,7 +120,7 @@ function TextOptionsBar({ compact }: OptionsProps): ReactNode {
         <RichSelect
           label="Police"
           value={o.font}
-          options={FONT_OPTIONS}
+          options={host.length ? [...FONT_OPTIONS, ...hostOptions(host)] : FONT_OPTIONS}
           onChange={font => change({ font })}
           face={fontName(o.font, 'draw-font-face')}
           wide
@@ -185,7 +196,7 @@ export const textTool: ToolDef<TextOptions> = defineTool<TextOptions>({
         </p>
         <p>
           La police, la taille, le gras, l’italique et l’alignement valent pour les textes suivants et pour le texte
-          choisi. Les dix polices, les manuscrites en tête, sont libres ; leurs licences :{' '}
+          choisi. Les seize polices, les manuscrites en tête, sont libres ; leurs licences :{' '}
           {FONTS.map((f, i) => (
             <Fragment key={f.key}>
               {i > 0 && ', '}

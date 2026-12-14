@@ -1,0 +1,84 @@
+// What a host may add to the editor (openspec add-book-app design.md § 3, spec draw-app « Repères de l'hôte »,
+// « Calque texte riche »): its marks, its fonts, its section of a layer's « ⋯ », the rich text's plug-in and its own
+// history. Each is optional: absent, the editor is exactly the Dessin's. The store keeps them as the host gives them
+// (`EditorState.host`), the parts read them there.
+import type { ComponentType, ReactNode } from 'react';
+import type { Asset, BlobId, Id, Rect, RichLayer, RichPatch, RunStyle } from '@slopesque/draw';
+import type { DrawBlobs } from './engine/render-types';
+
+/** A font the host brings (a book's imported font), by its family: a text written in it is `book:<family>`. */
+export interface HostFont {
+  family: string;
+}
+
+/** A guide line: vertical at x = `at` (axis `x`), horizontal at y = `at` (axis `y`), in document px. */
+export interface MarkLine {
+  axis: 'x' | 'y';
+  at: number;
+  kind: 'trim' | 'safe' | 'fold' | 'hinge';
+}
+
+/** A zone the host shows (veiled): the bleed, the gutter, a cover's wrap or hinge. */
+export interface MarkZone {
+  rect: Rect;
+  kind: 'bleed' | 'gutter' | 'wrap' | 'hinge';
+}
+
+/** The host's guides: painted over the layers in the theme's colours (`shown`), snapped to (`snap`), never
+ *  rendered. */
+export interface PageMarks {
+  lines: readonly MarkLine[];
+  zones: readonly MarkZone[];
+  shown: boolean;
+  snap: boolean;
+}
+
+/** What the host's box gets: the layer as the level opened, the view's zoom, where its tools go; it says each change
+ *  of the text (with the blobs of the pictures it brings), and asks to close (its own Escape). */
+export interface RichBoxProps {
+  layer: RichLayer;
+  zoom: number;
+  /** The container of its tools, in the place of the editor's tool column (null until mounted). */
+  toolbar: HTMLElement | null;
+  onChange(patch: RichPatch, blobs?: DrawBlobs): void;
+  close(): void;
+}
+
+/** The picture of a rich layer, made by its host. */
+export interface RichPicture {
+  id: BlobId;
+  blob: Blob;
+  asset: Asset;
+}
+
+/** The rich text's plug-in: the box written in (the book: the rich text's `DocBox`), the name of its level, the picture
+ *  of a layer at rest and what it is made from (its key: another key, made again), the text's points in document px,
+ *  and the style of a run that says none (the document's own: a text made plain takes it). */
+export interface RichPlugin {
+  Box: ComponentType<RichBoxProps>;
+  /** The level the text is in, in the trail (« ‹ Page 3 › Texte »). */
+  pageName: string;
+  picture(layer: RichLayer, blobs: DrawBlobs): Promise<RichPicture>;
+  key(layer: RichLayer): string;
+  pxPerPt: number;
+  base?: RunStyle;
+}
+
+/** The host's history (the rich text's, while it is written): Annuler and Rétablir, and whether each can. */
+export interface HostHistory {
+  undo(): void;
+  redo(): void;
+  can(): { undo: boolean; redo: boolean };
+}
+
+/** The host's parts, as the editor keeps them. */
+export interface EditorHost {
+  marks: PageMarks | null;
+  fonts: readonly HostFont[];
+  layerMenu: ((ids: readonly Id[]) => ReactNode) | null;
+  rich: RichPlugin | null;
+  history: HostHistory | null;
+}
+
+/** No host part: the Dessin's editor. */
+export const NO_HOST: EditorHost = { marks: null, fonts: [], layerMenu: null, rich: null, history: null };

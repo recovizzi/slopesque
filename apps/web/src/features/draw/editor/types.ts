@@ -1,14 +1,18 @@
 // The editor's contract with its host (openspec add-draw-app, design.md § 4–5): what a host gives the editor — its
 // profile, the document to edit and its blobs, callbacks, slots — and the handle it gets back to render the work. The
 // personal app (features/draw/app/) is one host; an activity built on drawing will be another, with its own profile
-// and its own submit button. The editor never imports its host, the panel's store or the network.
+// and its own submit button. The editor never imports its host, the panel's store or the network. A host that needs
+// more (the book's page, openspec add-book-app design.md § 3) gives its marks, its section of a layer's « ⋯ », its
+// fonts, the rich text's plug-in and its history: each optional, absent the editor is the Dessin's (host.ts).
 import type { ReactNode, Ref } from 'react';
-import type { DrawDocument, EditorProfile, Id, Snapshot } from '@slopesque/draw';
+import type { DrawDocument, EditorProfile, Id, OpResult, Rect, Snapshot } from '@slopesque/draw';
 import type { GlassTone } from '../../../design';
 import type { EngineKit } from './engine/types';
 import type { DrawBlobs } from './engine/render-types';
+import type { HostFont, HostHistory, PageMarks, RichPlugin } from './host';
 
 export type { DrawBlobs, EngineKit };
+export type * from './host';
 
 export interface DrawEditorProps {
   /** What this mounting allows: tools, limits, formats, animation, mixing, effects, imports, grid, help. */
@@ -23,14 +27,14 @@ export interface DrawEditorProps {
   /** After each step (a finished gesture, an undo, a redo): the document, the undo steps the host may keep with it
    *  (older first: the newest `limits.keptHistory` of the past; never the redos), every blob they reference. */
   onChange(document: DrawDocument, blobs: DrawBlobs, past: readonly Snapshot[]): void;
-  /** « Fermer » (top right). */
-  onClose(): void;
+  /** « Fermer » (top right); absent: no « Fermer » (the host closes the editor its own way). */
+  onClose?(): void;
   /** Ctrl+S (Cmd+S) with the focus: the host saves now and says so (the browser's own « save the page » prevented);
    *  absent: the key is not the editor's. The editor itself never saves: its host does, as it likes. */
   onSaveShortcut?(): void;
   /** Top left: the work's name and state (the app: its project's name, « Enregistré » under it). Hidden in a narrow
    *  panel, unless it holds an element marked `data-urgent` (a save failure): then shown, to say that (see
-   *  `.dw-title[data-urgent]`, which keeps only the state). */
+   *  `.dw-title[data-urgent]`, which keeps only the state). A menu it opens may overflow it. */
   title?: ReactNode;
   /** The round « envoyer » button of the host, bottom right (the app: its export window). */
   send?: ReactNode;
@@ -49,9 +53,24 @@ export interface DrawEditorProps {
   /** What the editor has to say outside its overlay (a file pasted or dropped refused, « 3 éléments ignorés »): the
    *  host says it (the app: a Toast). */
   onMessage?(message: EditorMessage): void;
-  /** The kit to draw with (the drawing lab's: its caches read by the benchmark); default: one of its own.
-   *  Its renderer is closed with the editor. */
+  /** The kit to draw with (the drawing lab's: its caches read by the benchmark; the book's: one for its successive
+   *  pages, its pictures decoded once); default: one of its own, closed with the editor. A kit given is its host's:
+   *  the editor never closes it (`createFabric()` makes one, its renderer's `dispose()` closes it). */
   kit?: EngineKit;
+  /** The host's guides (the page's trim, margins, bleed), painted over the layers and snapped to; never rendered. */
+  marks?: PageMarks;
+  /** The host's items added to the « ⋯ » of the chosen layers (`MenuItem`s, in their own section). */
+  layerMenu?(ids: readonly Id[]): ReactNode;
+  /** Each change of the chosen layers of the open level. */
+  onSelection?(ids: readonly Id[]): void;
+  /** The fonts the host brings (a book's own), offered after the bundled ones; their faces are the host's to declare
+   *  in the page's fonts (FontFace). A new list asks for them again. */
+  fonts?: readonly HostFont[];
+  /** The rich text (the profile's `rich`): the host's box to write in, and the picture it makes of a rich layer. */
+  rich?: RichPlugin;
+  /** While the host gives it, Annuler, Rétablir and their keys are its (the rich text's history while it is written),
+   *  not the drawing's. */
+  history?: HostHistory;
 }
 
 /** A word for the person: an error (a file refused) or a note. */
@@ -76,6 +95,8 @@ export interface DrawInfo {
 export interface StillOptions {
   /** The longest side of the image (px); the canvas's own size when larger or null. */
   maxSide: number | null;
+  /** The part of the board rendered (document px; absent: the whole canvas, « Libre » cropped to its content). */
+  box?: Rect;
   type: 'image/png' | 'image/webp';
   quality: number;
   /** The frame to render in an animated document (null: the current one). */
@@ -104,4 +125,9 @@ export interface DrawEditorHandle {
   animationWeight(o: { maxSide: number | null }): Promise<number>;
   /** The SVG text (fonts embedded), or null when the work is not vector only (`info().svgBlockers` says why). */
   svg(): Promise<string | null>;
+  /** The chosen layers of the open level. */
+  selection(): Id[];
+  /** An operation of the model on the open level (its document as the current frame shows it), as one step: a
+   *  refusal says its notice; true when applied. */
+  apply(op: (doc: DrawDocument) => DrawDocument | OpResult): boolean;
 }

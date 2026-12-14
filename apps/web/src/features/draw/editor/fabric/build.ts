@@ -6,6 +6,8 @@
 // effects (effects.ts). An animated layer is the cell of the frame shown (frames.ts; an empty box of its size without
 // an animation context, or while it decodes). A composition is what the context's `comps` draws of it (comps.ts: its
 // picture at the frame it shows, from the shared cache), then through its mask and effects; without one, an empty box.
+// A rich text is the picture its host made of it (add-book-app design.md § 5), laid on its box like an image; without
+// one yet, an empty box.
 import { FabricImage, Group, Path, Rect, type FabricObject } from 'fabric';
 import {
   drawnOfShown,
@@ -82,7 +84,7 @@ const gather = (objs: FabricObject[]): FabricObject => (objs.length === 1 ? objs
 export const emptyBox = (w: number, h: number) =>
   new Rect({ left: 0, top: 0, width: w, height: h, fill: null, stroke: null, strokeWidth: 0 });
 
-function image(l: ImageLayer, ctx: BuildContext): Built {
+function image(l: Pick<ImageLayer, 'asset' | 'w' | 'h' | 'crop'>, ctx: BuildContext): Built {
   const el = ctx.images.get(l.asset);
   if (!el) {
     const blob = ctx.blobs.get(l.asset);
@@ -128,6 +130,11 @@ export function buildLayer(layer: Layer, ctx: BuildContext): Built {
       return { obj: new ZoneObject(layer), centre: { x: 0, y: 0 } };
     case 'comp':
       return buildComp(layer, ctx);
+    case 'rich': {
+      const { picture: asset, w, h } = layer;
+      const built = asset ? image({ asset, w, h, crop: null }, ctx) : { obj: emptyBox(w, h), centre: { x: 0, y: 0 } };
+      return finish(built, layer);
+    }
   }
   const c = obj.getCenterPoint();
   return finish({ obj, centre: { x: c.x, y: c.y } }, layer);

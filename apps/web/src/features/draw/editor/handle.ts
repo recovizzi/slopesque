@@ -1,6 +1,7 @@
 // The handle the host gets (design.md § 4): the whole document as it is (wherever the editor is; the project's current
 // frame), what it is made of (for the export window), and its pictures — the still from the off-screen renderer, the SVG of a vector work, an animation's animated WebP, APNG
-// or GIF (anim/encode.ts), each frame from the renderer.
+// or GIF (anim/encode.ts), each frame from the renderer, a part of the board (`box`: a book's page without its bleed) —,
+// the chosen layers, and an operation of the model applied as a step (a host's panel: a layer's place, its opacity).
 import { frameIndex, svgBlockers, toSvg, type DrawDocument } from '@slopesque/draw';
 import { encodeApng, encodeGif, encodeWebp, estimateWebp, type FrameRendering } from './anim/encode';
 import { workerGif } from './anim/gif';
@@ -13,7 +14,7 @@ import type { DrawRenderer } from './engine/render-types';
 import { blobsOf } from './store/kept';
 import type { EditorStore } from './store/state';
 import type { DrawEditorHandle, DrawInfo } from './types';
-import { rootDoc, rootFrame } from './store/levels';
+import { frameDoc, rootDoc, rootFrame } from './store/levels';
 
 function drawInfo(doc: DrawDocument, frame: string | null = null): DrawInfo {
   const blockers = svgBlockers(doc);
@@ -53,6 +54,7 @@ export function editorHandle(store: EditorStore, renderer: DrawRenderer): DrawEd
         type: o.type,
         quality: o.quality,
         frame: o.frame ?? rootFrame(store.getState()),
+        ...(o.box && { box: o.box }),
       });
     },
     animation: o => {
@@ -65,6 +67,11 @@ export function editorHandle(store: EditorStore, renderer: DrawRenderer): DrawEd
     svg: async () => {
       const d = doc();
       return svgBlockers(d).length ? null : toSvg(d, await svgFonts(d), { measure: currentMeasure() });
+    },
+    selection: () => [...store.getState().selection],
+    apply: op => {
+      const s = store.getState();
+      return s.apply(op(frameDoc(s)));
     },
   };
 }

@@ -39,7 +39,8 @@ export class FabricView implements ViewControl {
   ) {}
 
   get(): ViewState {
-    return { zoom: this.canvas.getZoom() };
+    const v = this.canvas.viewportTransform;
+    return { zoom: this.canvas.getZoom(), x: v[4], y: v[5] };
   }
 
   /** The board's size (a new document, « Libre » grown). */
@@ -71,7 +72,7 @@ export class FabricView implements ViewControl {
   panBy(dx: number, dy: number) {
     this.canvas.relativePan(new Point(dx, dy));
     this.moved = true;
-    this.canvas.requestRenderAll();
+    this.changed();
   }
 
   fit() {
@@ -96,7 +97,7 @@ export class FabricView implements ViewControl {
 
 /** The view control of an engine whose view exists once mounted (before: a zoom of 1, nothing moves). */
 export const viewControl = (view: () => ViewControl | null): ViewControl => ({
-  get: () => view()?.get() ?? { zoom: 1 },
+  get: () => view()?.get() ?? { zoom: 1, x: 0, y: 0 },
   zoomTo: (z, at) => view()?.zoomTo(z, at),
   zoomBy: (k, at) => view()?.zoomBy(k, at),
   panBy: (dx, dy) => view()?.panBy(dx, dy),

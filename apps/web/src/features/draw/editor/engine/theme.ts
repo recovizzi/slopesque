@@ -15,6 +15,9 @@ const PROPERTIES: Readonly<Record<keyof EngineTheme, string>> = {
   accent: '--accent',
   handle: '--draw-handle',
   selection: '--draw-selection',
+  markLine: '--draw-mark-line',
+  markSafe: '--draw-mark-safe',
+  markZone: '--draw-mark-zone',
 };
 
 /** The theme as the probe (an element inside the editor) sees it. */

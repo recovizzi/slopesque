@@ -29,6 +29,7 @@ import {
 } from '@slopesque/draw';
 import type { FrameThumbs } from '../anim/thumbs';
 import type { DrawBlobs, DrawRenderer } from '../engine/render-types';
+import { NO_HOST, type EditorHost } from '../host';
 import { followWholeMotion, wholeAfter } from '../motion/whole';
 import { followed, startSelection } from './follow';
 import { funnel } from './funnel';
@@ -47,6 +48,8 @@ export interface EditorInit {
   thumbs?: (store: EditorStore) => FrameThumbs;
   /** The layers panel folded at the start (the host's). */
   layersFolded?: boolean;
+  /** What the host adds (none: the Dessin's editor). */
+  host?: EditorHost;
 }
 
 export function createEditorStore(init: EditorInit): EditorStore {
@@ -84,6 +87,8 @@ export function createEditorStore(init: EditorInit): EditorStore {
     thumbs: null,
     ask: null,
     copied: null,
+    host: init.host ?? NO_HOST,
+    writingRich: null,
 
     apply(next, o = {}) {
       const s = get();
