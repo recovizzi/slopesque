@@ -1,0 +1,14 @@
+/* QrCode (.qr-code): the ground (.qr-ground) pure white and the modules (.qr-dark) pure black, whatever the theme; the
+   corners of the ground rounded by the svg itself. No custom property. */
+.qr-code {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+.qr-ground {
+  fill: var(--pure-white);
+}
+.qr-dark {
+  fill: var(--pure-black);
+}

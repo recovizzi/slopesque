@@ -4,7 +4,8 @@
 // (Home, End) go from one item to the next; Escape and a click outside are the Popover's. An item: MenuItem (an icon,
 // a text; `checked`: one choice of a set — a sort —, `menuitemradio` with its tick, `.menu-check`; `disabled`; `tip`: its tooltip — the library's, HoverTip — and its description for screen readers: a disabled
 // item with a tip says why, and stays reachable by the pointer and the keyboard (`aria-disabled`, its click ignored);
-// `keys`: its keyboard shortcut, at its right in a `<kbd>` (`.menu-keys`)). MenuSection: its items under a short,
+// `keys`: its keyboard shortcut, at its right in a `<kbd>` (`.menu-keys`); `danger`: an action that destroys — « Supprimer » — in
+// the danger colour, `.danger`). MenuSection: its items under a short,
 // discreet title (`.menu-section`, `.menu-section-title`), a group named by it; a section with no item is not shown
 // (an owner's items that render nothing: a profile without the feature). A choice among a few in a menu: a Segmented
 // with `menu` (its options the menu's radio items).
@@ -80,6 +81,7 @@ export function MenuItem({
   disabled,
   tip,
   keys,
+  danger,
   children,
 }: {
   icon?: IconName;
@@ -90,6 +92,8 @@ export function MenuItem({
   tip?: string;
   /** Its keyboard shortcut (« Ctrl+B »), shown at its right. */
   keys?: string;
+  /** An action that destroys: in the danger colour. */
+  danger?: boolean;
   children: ReactNode;
 }) {
   const id = useId();
@@ -100,6 +104,7 @@ export function MenuItem({
       <button
         type="button"
         role={checked === undefined ? 'menuitem' : 'menuitemradio'}
+        className={danger ? 'danger' : undefined}
         aria-checked={checked}
         onClick={said ? undefined : onClick}
         disabled={disabled && !said}
@@ -139,9 +144,12 @@ export interface FloatingMenuProps {
   onClose: () => void;
   label: string;
   className?: string;
-  /** Just below the anchor, left edges aligned (`under`, the default: a link), or placed like a popover at its content's
-   *  width (`hug`: a button on a bar). */
-  place?: 'under' | 'hug';
+  /** Just below the anchor, left edges aligned (`under`, the default: a link), placed like a popover at its content's
+   *  width (`hug`: a button on a bar), or under the anchor at its content's width (`point`: a context menu, its anchor
+   *  the point of the click). */
+  place?: 'under' | 'hug' | 'point';
+  /** What gets the focus back on Escape (the anchor by default). */
+  focusBack?: HTMLElement | null;
   /** Its largest width and height (px). */
   maxW?: number;
   maxH?: number;
@@ -154,6 +162,7 @@ export function FloatingMenu({
   label,
   className,
   place = 'under',
+  focusBack,
   maxW = 280,
   maxH = 240,
   children,
@@ -164,13 +173,13 @@ export function FloatingMenu({
       onClose={onClose}
       portal
       fit
-      under={place === 'under'}
-      hug={place === 'hug'}
+      under={place !== 'hug'}
+      hug={place !== 'under'}
       maxW={maxW}
       maxH={maxH}
       className={cls('floating-menu', className)}
       onKeyDown={e => {
-        if (e.key === 'Escape') anchor.focus(); // before the Floating closes it
+        if (e.key === 'Escape') (focusBack ?? anchor).focus(); // before the Floating closes it
       }}
     >
       <Menu label={label} side="free" autoFocus>

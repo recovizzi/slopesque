@@ -1,5 +1,5 @@
 /* Popover and Menu: the wrapper of a button and what it opens (.popover), the menu itself (.menu, above its button;
-   .menu.bottom below it; .menu.right at its right, tops aligned; .menu.free placed by its owner: in a FloatingMenu, .floating-menu) and its items (buttons, an icon and a text; disabled: faded, its tip saying why; checked: its tick, .menu-check); its titled sections (.menu-section, .menu-section-title: hidden with no item). No custom
+   .menu.bottom below it; .menu.right at its right, tops aligned; .menu.free placed by its owner: in a FloatingMenu, .floating-menu) and its items (buttons, an icon and a text; disabled: faded, its tip saying why; checked: its tick, .menu-check; danger: its text and icon in the danger colour); its titled sections (.menu-section, .menu-section-title: hidden with no item). No custom
    property. */
 .popover {
   position: relative;
@@ -57,6 +57,14 @@
 }
 .menu button[aria-disabled='true']:hover:not(:focus-visible) {
   background: none;
+}
+.menu button.danger,
+.menu button.danger svg {
+  color: var(--danger);
+}
+.menu button.danger:hover,
+.menu button.danger:focus-visible {
+  background: var(--danger-tint);
 }
 .menu svg {
   width: 16px;

@@ -1,0 +1,12 @@
+/* ContextMenu: the element's area has no box (.context-area: its children are laid out as if it were not there); the
+   point of a click is a box of no size, fixed in the view (.context-point), against which the menu is placed. No custom
+   property. */
+.context-area {
+  display: contents;
+}
+.context-point {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
