@@ -6,7 +6,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button, Choice, cls, Icon, Note, useMedia, type IconName } from '../../../design';
 import { formatBytes } from '../../../lib/bytes';
-import { PublishOutput, usePublishReason } from '../publish';
+import { PublishOutput, usePublishHelp, usePublishReason } from '../publish';
 import { useStudio } from '../studio/session/state';
 import { useFinish } from './context';
 import { EpubOutput } from './EpubOutput';
@@ -88,6 +88,7 @@ export function Outputs({ open, onOpen }: { open: OutputId | null; onOpen(id: Ou
   const weigh = useWeigh();
   const narrow = useMedia(NARROW);
   const unpublishable = usePublishReason();
+  const publishHelp = usePublishHelp();
   const project = useProjectBytes();
   const w = weigh();
   const sizes: Record<OutputId, number | null> = {
@@ -124,7 +125,7 @@ export function Outputs({ open, onOpen }: { open: OutputId | null; onOpen(id: Ou
                 </span>
               }
               title={o.name}
-              help={off ?? o.help}
+              help={off ?? (o.id === 'publish' ? publishHelp : o.help)}
             >
               {size !== null && <span className="mph-output-size">{formatBytes(size)}</span>}
             </Choice>

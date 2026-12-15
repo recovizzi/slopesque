@@ -188,9 +188,7 @@ export const NO_KIT = {
 export const NO_TEST = {};
 
 /** An export of design/index.ts that neither a file of the app imports (outside design/ and ?kit) nor a piece that is used renders: { export: why }. */
-export const UNUSED = {
-  QrCode: 'built for features/book (the address of a published book): its first user lands with the publication',
-};
+export const UNUSED = {};
 
 /** The browser's confirm() / alert() / prompt(): { file: why }. */
 export const NATIVE_DIALOGS = {};

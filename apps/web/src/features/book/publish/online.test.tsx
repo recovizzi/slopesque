@@ -1,0 +1,219 @@
+// @vitest-environment happy-dom
+// A book online in « Terminer » (book-publish « Partager après la publication », « Mes livres en ligne », « Prolonger,
+// republier, publier de nouveau », « Retirer un livre », « État de publication d'un projet »; TS-PUB-12, TS-PUB-13,
+// TS-PUB-24, TS-PUB-25, TS-PUB-26): its address read only, copied, opened, as a QR code, sent to the chat's field;
+// « Mes livres en ligne » — a book of another device too —, « Prolonger » and « Retirer… », the books' records here
+// following; changed since: « Republier » under the same name and id; offline since: « Publier de nouveau ».
+import type { Book, BookWithPages } from '@slopesque/book';
+import { squareBook } from '@slopesque/book/fixtures';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { answerTo, resetNet, sent } from '../../../testing/net';
+import { onChatInsert } from '../../chat/insert';
+import { fakeKit } from '../../draw/editor/test/fake-engine';
+import { resetLater } from '../memory';
+import { MemoryBooks, type BookStore } from '../storage';
+import { BOOK_ID, builtBook, fakeFetch, fakeServer, ORIGIN, type FakeServer } from './test-support';
+import { connected, onlineBook, openPublish } from './test-studio';
+
+const DAY = 86_400_000;
+const kit = () => fakeKit().kit;
+
+vi.mock('../../../app/net', () => import('../../../testing/net').then(m => m.fakeNet));
+vi.mock('../preview', async importOriginal => ({
+  ...(await importOriginal<typeof import('../preview')>()),
+  BookPreview: () => null,
+}));
+vi.mock('../export', async importOriginal => {
+  const { builtBook: built } = await import('./test-support');
+  return { ...(await importOriginal<typeof import('../export')>()), bookFiles: async () => built() };
+});
+vi.mock('../finish/weights', () => ({
+  useWeigh: () => () => ({ publish: 3 << 20, html: 0, site: 0, epub: 0, pdfScreen: 0, pdfPrint: 0, pdfCover: 0 }),
+}));
+
+let store: BookStore,
+  server: FakeServer,
+  n = 0;
+const iso = (ms: number) => new Date(ms).toISOString();
+
+beforeEach(() => {
+  resetLater();
+  resetNet();
+  server = fakeServer(builtBook());
+  vi.stubGlobal('fetch', fakeFetch(server));
+  answerTo('book:check-name', b => ({ ok: true, value: { ok: true, name: (b as { name: string }).name } }));
+  connected();
+  store = MemoryBooks.open(`http://s|online-${++n}`);
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+/** The fixture book with its copy online: published after its last change unless `changed`, ending in `days`. */
+function published(o: { changed?: boolean; days?: number; name?: string } = {}): BookWithPages {
+  const b = squareBook();
+  const edited = Date.parse(b.book.updatedAt);
+  const publish: Book['publish'] = {
+    bookId: BOOK_ID,
+    name: o.name ?? 'pipo-le-nuage',
+    lastAt: iso(o.changed ? edited - DAY : Math.max(edited, Date.now() - DAY)),
+    lastBuildHash: 'b'.repeat(64),
+    expiresAt: iso(Date.now() + (o.days ?? 26) * DAY),
+  };
+  return { ...b, book: { ...b.book, publish } };
+}
+/** The book as the server lists it: its record's name and end. */
+const mineOf = (b: BookWithPages) => {
+  const p = b.book.publish!;
+  const url = `${ORIGIN}/${p.name}/`;
+  return onlineBook({ bookId: BOOK_ID, name: p.name, title: b.book.title, url, expiresAt: Date.parse(p.expiresAt) });
+};
+
+describe('a book online', { timeout: 20_000 }, () => {
+  it('shares its address: read only, copied, opened, as a QR code, written in the chat’s field', async () => {
+    const write = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: write }, configurable: true });
+    const b = published();
+    answerTo('book:list', () => ({ ok: true, value: [mineOf(b)] }));
+    const out = await openPublish(store, b, kit);
+    const url = `${ORIGIN}/pipo-le-nuage/`;
+    expect(within(out).getByText(/^En ligne jusqu’au .+ \(encore 26 j\)$/)).toBeTruthy();
+    const address = within(out).getByRole('textbox', { name: 'Adresse du livre' });
+    expect(address).toHaveProperty('value', url);
+    expect(address).toHaveProperty('readOnly', true);
+    expect(within(out).getByRole('img', { name: 'Code QR du livre' })).toBeTruthy();
+    const open = within(out).getByRole('link', { name: /Ouvrir/ });
+    expect([open.getAttribute('href'), open.getAttribute('target')]).toEqual([url, '_blank']);
+    await userEvent.click(within(out).getAllByRole('button', { name: /Copier le lien/ })[0]!);
+    expect(write).toHaveBeenCalledWith(url);
+    expect(await within(out).findAllByText('Lien copié')).toBeTruthy();
+    const inserted: string[] = [];
+    const stop = onChatInsert(t => inserted.push(t));
+    await userEvent.click(within(out).getByRole('button', { name: /Envoyer le lien dans le chat/ }));
+    stop();
+    expect(inserted).toEqual([`${url} `]);
+    expect(sent.some(s => s.ev.startsWith('chat'))).toBe(false);
+  });
+
+  it('changed since: « Republier » under its name and id', async () => {
+    const b = published({ changed: true });
+    answerTo('book:list', () => ({ ok: true, value: [mineOf(b)] }));
+    const out = await openPublish(store, b, kit);
+    expect(within(out).getByText(/tu l’as modifié depuis\. Republier remplace le livre/)).toBeTruthy();
+    await userEvent.click(within(out).getByRole('button', { name: /Republier/ }));
+    await waitFor(() => expect(within(out).queryByText(/tu l’as modifié depuis/)).toBeNull());
+    expect(server.tickets[0]).toMatchObject({ bookId: BOOK_ID, name: 'pipo-le-nuage' });
+    expect((await store.list())[0]?.publish.state).toBe('published');
+  });
+
+  it('offline since: « Publier de nouveau » under the former name while it is free, else asks another', async () => {
+    const b = published({ days: -3 });
+    answerTo('book:list', () => ({ ok: true, value: [] }));
+    const out = await openPublish(store, b, kit);
+    expect(within(out).getByText(/^Hors ligne depuis le /)).toBeTruthy();
+    const name = within(out).getByRole('textbox', { name: 'Nom de l’adresse' });
+    expect(name).toHaveProperty('value', 'pipo-le-nuage');
+    await within(out).findByText('Libre');
+    expect(name).toHaveProperty('readOnly', true);
+    await userEvent.click(within(out).getByRole('button', { name: 'Publier de nouveau' }));
+    await within(out).findByText(/^En ligne jusqu’au/);
+    expect(server.tickets[0]).toMatchObject({ name: 'pipo-le-nuage' });
+    cleanup();
+
+    store = MemoryBooks.open(`http://s|online-${++n}`);
+    answerTo('book:check-name', b => {
+      const { name: asked } = b as { name: string };
+      return { ok: true, value: { ok: false, name: asked, reason: 'taken' } };
+    });
+    const again = await openPublish(store, published({ days: -3 }), kit);
+    expect(await within(again).findByText('Déjà pris par un livre en ligne')).toBeTruthy();
+    expect(within(again).getByRole('textbox', { name: 'Nom de l’adresse' })).toHaveProperty('readOnly', false);
+  });
+});
+
+describe('« Mes livres en ligne »', { timeout: 20_000 }, () => {
+  it('lists my books, one of another device too; « Prolonger » and « Retirer… » follow at once, here too', async () => {
+    const other = squareBook();
+    const otherId = '99999999-2222-4333-8444-555555555555';
+    const elsewhere = onlineBook({
+      bookId: '88888888-2222-4333-8444-555555555555',
+      title: 'D’ailleurs',
+      name: 'ailleurs',
+    });
+    const kept = onlineBook({
+      bookId: otherId,
+      title: 'Mon autre livre',
+      name: 'mon-autre-livre',
+      expiresAt: Date.now() + 2 * DAY,
+    });
+    await store.create({
+      ...other,
+      book: {
+        ...other.book,
+        id: '01JZZZZZZZZZZZZZZZZZZZZZZZ',
+        title: 'Mon autre livre',
+        publish: {
+          bookId: otherId,
+          name: 'mon-autre-livre',
+          lastAt: iso(Date.now() - DAY),
+          lastBuildHash: 'd'.repeat(64),
+          expiresAt: iso(kept.expiresAt),
+        },
+      },
+    });
+    answerTo('book:list', () => ({ ok: true, value: [elsewhere, kept] }));
+    const later = Date.now() + 30 * DAY;
+    answerTo('book:extend', b => ({
+      ok: true,
+      value: { ...kept, bookId: (b as { bookId: string }).bookId, expiresAt: later },
+    }));
+    answerTo('book:unpublish', () => ({ ok: true, value: null }));
+    const out = await openPublish(store, squareBook(), kit);
+    const mine = within(out).getByRole('region', { name: 'Mes livres en ligne' });
+    const row = async (title: string) => (await within(mine).findByText(title)).closest('li')!;
+    expect(within(await row('D’ailleurs')).getByText(`${ORIGIN}/la-foret-bleue/`)).toBeTruthy();
+    expect(within(await row('Mon autre livre')).getByText(/^12 Mo · encore 2 j/)).toBeTruthy();
+
+    await userEvent.click(within(await row('Mon autre livre')).getByRole('button', { name: 'Prolonger' }));
+    await waitFor(async () => expect(within(await row('Mon autre livre')).getByText(/encore 30 j/)).toBeTruthy());
+    expect(sent.find(s => s.ev === 'book:extend')?.body).toEqual({ bookId: otherId });
+    await waitFor(async () => {
+      const m = (await store.list()).find(x => x.title === 'Mon autre livre');
+      expect(Date.parse(m!.publish.expiresAt!)).toBe(later);
+    });
+
+    await userEvent.click(within(await row('Mon autre livre')).getByRole('button', { name: 'Retirer…' }));
+    const confirm = screen.getByRole('alertdialog', { name: 'Retirer ce livre ?' });
+    expect(within(confirm).getByText(/Le lien ne marchera plus\./)).toBeTruthy();
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Retirer' }));
+    await waitFor(() => expect(within(mine).queryByText('Mon autre livre')).toBeNull());
+    expect(sent.find(s => s.ev === 'book:unpublish')?.body).toEqual({ bookId: otherId });
+    await waitFor(async () =>
+      expect((await store.list()).find(x => x.title === 'Mon autre livre')?.publish.state).toBe('expired'),
+    );
+    expect(within(mine).getByText('D’ailleurs')).toBeTruthy();
+  });
+
+  it('the open book: « Prolonger » keeps it online, « Retirer… » takes it offline', async () => {
+    const b = published({ days: 2 });
+    answerTo('book:list', () => ({ ok: true, value: [mineOf(b)] }));
+    answerTo('book:extend', () => ({ ok: true, value: { ...mineOf(b), expiresAt: Date.now() + 30 * DAY } }));
+    answerTo('book:unpublish', () => ({ ok: true, value: null }));
+    const out = await openPublish(store, b, kit);
+    expect(within(out).getByText(/\(encore 2 j\)$/)).toBeTruthy();
+    const copy = () =>
+      within(out)
+        .getByText(/^En ligne jusqu’au/)
+        .closest('.mph-pub-online') as HTMLElement;
+    await userEvent.click(within(copy()).getByRole('button', { name: 'Prolonger' }));
+    expect(await within(out).findByText(/\(encore 30 j\)$/)).toBeTruthy();
+    expect((await store.list())[0]?.publish.state).toBe('published');
+    await userEvent.click(within(copy()).getByRole('button', { name: 'Retirer…' }));
+    await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Retirer' }));
+    expect(await within(out).findByText(/^Hors ligne depuis le /)).toBeTruthy();
+    expect((await store.list())[0]?.publish.state).toBe('expired');
+  });
+});
