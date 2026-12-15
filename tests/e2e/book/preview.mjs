@@ -100,10 +100,11 @@ export async function preview(L) {
     const levels = Object.values(t);
     return t.spine === 'full' && levels.filter(l => l === 'full').length >= 4 && levels.length >= 6;
   };
-  const rendered = await until(full, 30000);
+  // idle too: the studio's thumbnails caught up meanwhile (a book never written: the sample) share its renders
+  const rendered = await until(async () => (await full()) && (await state(f)).idle, 30000);
   const s = await state(f);
   check(
-    rendered && s.idle,
+    rendered,
     `book: « Voir le livre » — the drawn book’s pages rendered and on the GPU (${JSON.stringify(s.textures)})`,
   );
   console.log(`book: G1 — the preview shows a stored book’s real pages in the panel (${new Date().toISOString()})`);
