@@ -98,6 +98,9 @@ export interface BookStore {
   rename(id: string, title: string): Promise<ProjectMeta>;
   /** The book saved outside the extension now (a `.mph`): its backup's date (the reminder goes). */
   backedUp(id: string): Promise<ProjectMeta>;
+  /** Its online copy as the server says it now (« Prolonger », « Retirer… » from « Mes livres en ligne »), the book
+   *  not counted as edited. */
+  setPublish(id: string, publish: Book['publish']): Promise<ProjectMeta>;
   /** A copy under a new id, never published, never backed up. */
   duplicate(id: string, o: { title: string; reshape?: Reshape }): Promise<ProjectMeta>;
   /** Deleted for good: its folder and its summary. */

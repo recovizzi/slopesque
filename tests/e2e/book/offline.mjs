@@ -1,9 +1,9 @@
 // The downloaded book opened offline (openspec add-book-app, « Le livre en un seul fichier HTML », T-175, T-171;
 // TESTS.md X-H2, X-H3, X-H4, X-H5): one HTML file in `file://`, in Chromium and in Firefox, the network cut — no
 // request at all, no console error; the WebGL canvas draws the cover (the same picture twice, its colour there); a
-// page turns by a drag; the sounds are `data:` addresses the reader decodes. Until the panel downloads the single
-// file, the file is a fixture made the same way: `bookPage` (inline) around the built reader and a manifest whose
-// textures and sound are `data:` addresses (`fixtureHtml`).
+// page turns by a drag; the sounds are `data:` addresses the reader decodes. On the single file the panel downloaded
+// (outputs.mjs), and on a fixture made the same way — `bookPage` (inline) around the built reader and a manifest whose
+// textures and sound are `data:` addresses (`fixtureHtml`) —, its cover an orange the canvas is searched for.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -17,7 +17,7 @@ import { check, ROOT, until } from '../lib.mjs';
 
 const READER = path.join(ROOT, 'packages/book-reader/dist');
 const CACHE = path.join(ROOT, 'tests/e2e/.cache/book');
-/** The cover's colour (the fixture's): an orange no other part of the scene has. */
+/** The fixture cover's colour: an orange no other part of the scene has. */
 const COVER = [224, 96, 42];
 const SIDE = 512;
 
@@ -48,12 +48,13 @@ const texture = (mm, rgb, band) => {
   return { full, low: full, w: s.w, h: s.h };
 };
 
-/** One MPEG-1 Layer III frame of silence (128 kb/s, 44.1 kHz, mono), 38 times: a second, as a `data:` address. */
-function silence() {
+/** One MPEG-1 Layer III frame of silence (128 kb/s, 44.1 kHz, mono), 38 times: a second of MP3. */
+export function silentMp3() {
   const frame = Buffer.alloc(417);
   frame.set([0xff, 0xfb, 0x90, 0xc0]);
-  return `data:audio/mpeg;base64,${Buffer.concat(Array(38).fill(frame)).toString('base64')}`;
+  return Buffer.concat(Array(38).fill(frame));
 }
+const silence = () => `data:audio/mpeg;base64,${silentMp3().toString('base64')}`;
 
 /** The fixture single file: the square book, four interior pages, an ambience on page 1; its path. */
 export function fixtureHtml() {
@@ -98,7 +99,7 @@ function meanDifference(a, b) {
   return sum / a.data.length;
 }
 
-/** The share of the canvas' pixels near the cover's colour (lit, toned: a loose distance). */
+/** The share of the canvas' pixels near the fixture cover's orange (lit, toned: a loose distance). */
 function coverShare(png) {
   let near = 0;
   for (let i = 0; i < png.data.length; i += 4) {
@@ -106,6 +107,15 @@ function coverShare(png) {
     if (r > 120 && r - g > 50 && r - b > 80) near++;
   }
   return near / (png.width * png.height);
+}
+
+/** The share of the canvas' pixels away from its background (its corner's colour): a book drawn, not an empty scene. */
+function drawnShare(png) {
+  const [r0, g0, b0] = png.data.subarray(0, 3);
+  let drawn = 0;
+  for (let i = 0; i < png.data.length; i += 4)
+    if (Math.hypot(png.data[i] - r0, png.data[i + 1] - g0, png.data[i + 2] - b0) > 40) drawn++;
+  return drawn / (png.width * png.height);
 }
 
 /** The book opened from `file` in a browser, offline: what it shows, what it asked of the network. */
@@ -134,8 +144,9 @@ async function open(type, args, file) {
   return { browser, page, requests, errors, shot };
 }
 
-/** X-H2, X-H3 and X-H5 on `file` in Chromium and Firefox (X-H4: Firefox is the CI's too). */
-export async function offline(file, label = 'the single file') {
+/** X-H2, X-H3 and X-H5 on `file` in Chromium and Firefox (X-H4: Firefox is the CI's too). `fixture`: the file is
+ *  fixtureHtml()'s, its cover the orange looked for; another book's cover is checked drawn over its background. */
+export async function offline(file, label = 'the single file', { fixture = false } = {}) {
   const html = fs.readFileSync(file, 'utf8');
   check(
     html.includes('data:audio/mpeg;base64,') && !/<script[^>]* src=|type="module"/.test(html),
@@ -154,10 +165,11 @@ export async function offline(file, label = 'the single file') {
     const apart =
       pixelmatch(first.png.data, again.png.data, null, width, height, { threshold: 0.1 }) / (width * height);
     const mean = meanDifference(first.png, again.png);
-    const share = coverShare(first.png);
+    const share = fixture ? coverShare(first.png) : drawnShare(first.png);
+    const what = fixture ? 'of its orange' : 'of its pixels away from the background';
     check(
-      share > 0.03 && mean < MAX_MEAN_DIFFERENCE,
-      `book offline (${name}): the canvas draws the cover (${(share * 100).toFixed(1)} % of its colour), the same twice (${mean.toFixed(2)} / 255 on average, ${(apart * 100).toFixed(2)} % of the pixels apart; quality ${first.quality}, then ${again.quality})`,
+      share > (fixture ? 0.03 : 0.1) && mean < MAX_MEAN_DIFFERENCE,
+      `book offline (${name}): the canvas draws the cover (${(share * 100).toFixed(1)} % ${what}), the same twice (${mean.toFixed(2)} / 255 on average, ${(apart * 100).toFixed(2)} % of the pixels apart; quality ${first.quality}, then ${again.quality})`,
     );
     const turned = await b.page.evaluate(async () => {
       const api = window.__MPH_TEST__;
@@ -188,4 +200,5 @@ export async function offline(file, label = 'the single file') {
   }
 }
 
-if (process.argv[1] === import.meta.filename) await offline(fixtureHtml(), 'the fixture single file');
+if (process.argv[1] === import.meta.filename)
+  await offline(fixtureHtml(), 'the fixture single file', { fixture: true });

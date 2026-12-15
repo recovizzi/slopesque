@@ -13,7 +13,7 @@ import { check, shot, until } from '../lib.mjs';
 import { openBook, pane, panel, titles } from './setup.mjs';
 import { welcomeOnce } from './welcome.mjs';
 
-const SAMPLE = 'Pipo le petit nuage';
+export const SAMPLE = 'Pipo le petit nuage';
 const OUT = process.env.E2E_BOOK_SCENES ?? path.join(import.meta.dirname, '../shots/book-scenes');
 const BACKGROUNDS = {
   solid: { kind: 'solid', color: '#efe6d6', intensity: 'normal' },

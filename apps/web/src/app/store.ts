@@ -1,7 +1,15 @@
 // The app's state: the device's settings, the connection, my account, the room I'm in (its full state, then the
 // numbered events applied in order; a gap asks for the full state again).
 import { create } from 'zustand';
-import type { AccountView, ChatPage, FatalReason, RoomState, SequencedEvent, ServerVersions } from '@slopesque/shared';
+import type {
+  AccountView,
+  BookHosting,
+  ChatPage,
+  FatalReason,
+  RoomState,
+  SequencedEvent,
+  ServerVersions,
+} from '@slopesque/shared';
 import type { ToastItem } from '../design';
 import { saveDevice, type Device } from '../lib/device';
 import { applyRoomEvent, prependChatPage } from './room-events';
@@ -32,6 +40,7 @@ interface State {
   roomStatus: RoomStatus;
   clockSkew: number; // server time − my time (ms)
   versions: ServerVersions | null; // the server's version, the oldest extension it accepts, where to update
+  books: BookHosting | null; // how the server publishes books (`hello.books`; null: it publishes none)
   note: string; // a short message under the chat, to me only: a command's answer, an error of an action in the chat
   toasts: ToastItem[]; // the Toasts at the bottom of the panel: errors of my actions outside the chat (fail())
   setDevice(p: Partial<Device>): void;
@@ -77,6 +86,7 @@ export const useStore = create<State>((set, get) => ({
   roomStatus: 'none',
   clockSkew: 0,
   versions: null,
+  books: null,
   note: '',
   toasts: [],
   setDevice: p => {

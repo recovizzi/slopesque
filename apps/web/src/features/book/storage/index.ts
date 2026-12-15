@@ -26,6 +26,7 @@ export type {
 } from './store';
 export { asStorageError, MEMORY_ONLY, MPH_ERRORS, STORAGE_ERRORS, StorageError } from './store';
 export { MPH_TYPE } from './mph-zip';
+export { sha256 } from './hash';
 
 export interface StoreOptions {
   /** The OPFS's root (the browser's by default; null: none, as where it is missing). */

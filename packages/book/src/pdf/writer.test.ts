@@ -142,6 +142,20 @@ describe('the PDF writer', () => {
     expect(Buffer.from(k.bytes()).toString('latin1')).toContain(`q 612.2835 0 0 612.2835 612.2835 0 cm /Im1 Do Q`);
   });
 
+  it('fills a flat sRGB colour under the pictures, in the profile’s colour space (a cover’s spine)', async () => {
+    const k = keptWriter();
+    const page = screenPage(flatJpeg(8, 8));
+    k.writer.addPage({ ...page, fills: [{ box: { x: 10, y: 20, w: 5, h: 30 }, color: '#3366CC' }] });
+    k.writer.addPage(page);
+    k.writer.end();
+    const text = Buffer.from(k.bytes()).toString('latin1');
+    const fill = text.indexOf('/CS0 cs 0.2 0.4 0.8 sc 28.3465 470.5512 14.1732 85.0394 re f');
+    expect(fill).toBeGreaterThan(0);
+    expect(fill).toBeLessThan(text.indexOf('/Im0 Do'));
+    expect(text.match(/\/ColorSpace << \/CS0 \[\/ICCBased 5 0 R\] >>/g)).toHaveLength(1);
+    expect((await PDFDocument.load(k.bytes())).getPageCount()).toBe(2);
+  });
+
   it('writes as it goes: each page’s JPEG handed on as it is, the file whole at the end (X-P7)', async () => {
     const k = keptWriter();
     const jpegs = Array.from({ length: 48 }, (_, i) => flatJpeg(8, 8, [i * 5, 100, 200]));
@@ -175,6 +189,8 @@ describe('the PDF writer', () => {
       [{ ...good, bleed: { x: 0, y: 0, w: 10, h: 10 }, trim: { x: 5, y: 5, w: 10, h: 10 } }, /TrimBox/],
       [{ ...good, size: { w: 0, h: 10 } }, /size/],
       [{ ...good, marks: [{ x1: NaN, y1: 0, x2: 1, y2: 1 }] }, /marks/],
+      [{ ...good, fills: [{ box: { x: 0, y: 0, w: 1, h: 1 }, color: 'blue' }] }, /fills\[0\]: a #rrggbb/],
+      [{ ...good, fills: [{ box: { x: 0, y: 0, w: 0, h: 1 }, color: '#000000' }] }, /fills\[0\]: a box/],
     ];
     const n = k.chunks.length;
     for (const [page, why] of refused) expect(() => k.writer.addPage(page)).toThrow(why);

@@ -1,6 +1,7 @@
 // The streaming PDF writer (spec D-14, T-260, T-261, T-263, T-264): a PDF of pictures, one or more JPEGs a page
 // passed through as they are (`/DCTDecode`, never decoded), each page at its exact size in points with its boxes —
-// `MediaBox ⊇ BleedBox ⊇ TrimBox` —, optional marks drawn as thin lines, and an sRGB profile declared as the output
+// `MediaBox ⊇ BleedBox ⊇ TrimBox` —, flat sRGB colours under them (a cover's spine), optional marks drawn as thin
+// lines, and an sRGB profile declared as the output
 // intent (no PDF/X conformance claimed, no CMYK). Written as it goes: every byte goes to the sink as soon as it is
 // made, a page's pictures straight from the caller's arrays, so a page is let go before the next is rendered; only
 // the objects' offsets and the pages' numbers are kept until the end (the page tree, the cross-reference table).
@@ -28,6 +29,12 @@ export interface PdfImage {
   box: Rect;
 }
 
+/** A rectangle of one colour (`#rrggbb`, sRGB), in millimetres. */
+export interface PdfFill {
+  box: Rect;
+  color: string;
+}
+
 /** A thin line (a trim mark, a fold mark), in millimetres. */
 export interface PdfLine {
   x1: number;
@@ -42,6 +49,8 @@ export interface PdfPage {
   /** The finished page and its bleed (null: the whole page; no bleed box). */
   bleed: Rect | null;
   trim: Rect | null;
+  /** Drawn first, in this order (none: nothing under the pictures). */
+  fills?: PdfFill[];
   /** Drawn in this order. */
   images: PdfImage[];
   marks: PdfLine[];
@@ -81,6 +90,7 @@ export const pdfDate = (d: Date): string =>
   `(D:${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z)`;
 
 const EPSILON_MM = 1e-6;
+const HEX_COLOUR = /^#[0-9a-f]{6}$/i;
 const finite = (...xs: number[]) => xs.every(Number.isFinite);
 const inside = (a: Rect, b: Rect) =>
   a.x >= b.x - EPSILON_MM &&
@@ -165,12 +175,24 @@ export function pdfWriter(sink: PdfSink, info: PdfInfo): PdfWriter {
         if (jpeg.components !== 1 && jpeg.components !== 3) throw new PdfError(`images[${i}]: grey or RGB only`);
         return jpeg;
       });
+      const fills = page.fills ?? [];
+      fills.forEach((f, i) => {
+        const r = f.box;
+        if (!finite(r.x, r.y, r.w, r.h) || r.w <= 0 || r.h <= 0) throw new PdfError(`fills[${i}]: a box`);
+        if (!HEX_COLOUR.test(f.color)) throw new PdfError(`fills[${i}]: a #rrggbb colour`);
+      });
       if (!page.marks.every(l => finite(l.x1, l.y1, l.x2, l.y2))) throw new PdfError('marks: millimetres');
       // checked: from here on, every number taken is written
       const pageNumber = next++,
         contents = next++;
       const draw: string[] = [];
       const names: string[] = [];
+      for (const f of fills) {
+        const rgb = [1, 3, 5].map(at => pdfNumber(parseInt(f.color.slice(at, at + 2), 16) / 255)).join(' ');
+        const r = f.box;
+        const [w, h, x, y] = [r.w, r.h, r.x, size.h - r.y - r.h].map(v => pdfNumber(v * PT_PER_MM));
+        draw.push(`q /CS0 cs ${rgb} sc ${x} ${y} ${w} ${h} re f Q`);
+      }
       page.images.forEach((image, i) => {
         const n = next++;
         const { width, height, components } = jpegs[i];
@@ -195,9 +217,10 @@ export function pdfWriter(sink: PdfSink, info: PdfInfo): PdfWriter {
       const boxes = [`/MediaBox ${box(media)}`];
       if (page.bleed) boxes.push(`/BleedBox ${box(page.bleed)}`);
       if (page.trim) boxes.push(`/TrimBox ${box(page.trim)}`);
+      const spaces = fills.length ? ` /ColorSpace << /CS0 [/ICCBased ${PROFILE} 0 R] >>` : '';
       object(
         pageNumber,
-        `<< /Type /Page /Parent ${PAGES} 0 R ${boxes.join(' ')} /Resources << /XObject << ${names.join(' ')} >> >> /Contents ${contents} 0 R >>`,
+        `<< /Type /Page /Parent ${PAGES} 0 R ${boxes.join(' ')} /Resources << /XObject << ${names.join(' ')} >>${spaces} >> /Contents ${contents} 0 R >>`,
       );
       kids.push(pageNumber);
     },

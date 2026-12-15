@@ -3,8 +3,10 @@
 // repairs its pages and sweeps the files nothing uses any more; the studio shows at once on its skeleton and its
 // thumbnails, the page open read next. Leaving writes what waits, then gives the lock back. A version restored opens
 // the book again. The rich layers' pictures are made on the raster's stage, mounted here; the pages' pictures for
-// « Voir le livre » by the book's render pipeline, told of every page changed (Preview.tsx).
-import { useEffect, useState } from 'react';
+// « Voir le livre » and every output of « Terminer » (../finish, loaded when first opened) by the book's render
+// pipeline, told of every page changed (Preview.tsx). A print alert chosen in « Terminer » opens its page, its element
+// chosen.
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { EmptyState, LoadingState, Note, type FrameLayout } from '../../../design';
 import { useStore } from '../../../app/store';
 import { createFabric, type EngineKit } from '../../draw/editor';
@@ -17,6 +19,9 @@ import { openSession, type Live } from './session/live';
 import { feedRenders } from './session/renders';
 import { StudioProvider } from './session/state';
 import { StudioView } from './StudioView';
+import { chooseOnPage, goTo } from './session/pages';
+
+const Finish = lazy(() => import('../finish/Finish').then(m => ({ default: m.Finish })));
 
 export const READ_ONLY = `${STORAGE_ERRORS.locked} Tu le vois sans pouvoir le modifier ; ferme-le là-bas pour le reprendre ici.`;
 
@@ -29,8 +34,6 @@ export interface StudioProps {
   store: BookStore;
   id: string;
   onBack: () => void;
-  /** « Terminer » (the outputs), once they are there. */
-  onFinish?: () => void;
   /** The kit the pages are drawn with (tests: a fake one); default: Fabric's. */
   kit?: () => EngineKit;
   /** A layout given (tests): nothing measured. */
@@ -39,10 +42,11 @@ export interface StudioProps {
 
 const say = (message: string) => useStore.getState().toast(message, 'ok');
 
-export function Studio({ store, id, onBack, onFinish, kit = createFabric, layout }: StudioProps) {
+export function Studio({ store, id, onBack, kit = createFabric, layout }: StudioProps) {
   const [opened, setOpened] = useState<Opened>({ kind: 'loading' });
   const [round, setRound] = useState(0);
   const [shown, setShown] = useState<Shown>(null);
+  const [finishing, setFinishing] = useState(false);
   useEffect(() => {
     let live = true;
     let made: { live: Live; assets: BookAssets; renders: BookRenders; unfeed: () => void } | null = null;
@@ -63,6 +67,7 @@ export function Studio({ store, id, onBack, onFinish, kit = createFabric, layout
       const was = made;
       setOpened({ kind: 'loading' });
       setShown(null);
+      setFinishing(false);
       was?.unfeed();
       was?.renders.dispose();
       void (was ? was.live.close().finally(() => was.assets.release()) : Promise.resolve()).finally(() =>
@@ -104,9 +109,25 @@ export function Studio({ store, id, onBack, onFinish, kit = createFabric, layout
         say={say}
         onPreview={page => setShown({ kind: 'book', page })}
         onRead={version => setShown({ kind: 'version', id: version })}
-        {...(onFinish && { onFinish })}
+        onFinish={() => setFinishing(true)}
         {...(layout && { layout })}
       />
+      {finishing && (
+        <Suspense fallback={null}>
+          <Finish
+            live={opened.live}
+            store={store}
+            renders={opened.renders}
+            writable={opened.writable}
+            onClose={() => setFinishing(false)}
+            onPage={(page, layer) => {
+              setFinishing(false);
+              goTo(opened.live, page);
+              if (layer) chooseOnPage(opened.live, page, [layer]);
+            }}
+          />
+        </Suspense>
+      )}
       <StudioPreview
         live={opened.live}
         store={store}

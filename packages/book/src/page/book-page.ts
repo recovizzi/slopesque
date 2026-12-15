@@ -40,6 +40,9 @@ const WORDS: Record<Language, { description: (author: string) => string; noScrip
   },
 };
 
+/** What a book's page says of it when its author wrote no description. */
+export const defaultDescription = (lang: Language, author: string) => WORDS[lang].description(author);
+
 const meta = (attribute: 'name' | 'property', key: string, value: string) =>
   `<meta ${attribute}="${key}" content="${escapeHtml(value)}">`;
 
@@ -48,7 +51,7 @@ export function bookPage(input: BookPageInput): string[] {
   const { manifest: m, icon, links } = input;
   const words = WORDS[m.lang];
   const title = escapeHtml(m.title),
-    description = words.description(m.author);
+    description = m.presentation.description.trim() || words.description(m.author);
   const head = [
     '<!doctype html>',
     `<html lang="${m.lang}">`,

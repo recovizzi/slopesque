@@ -20,6 +20,11 @@ describe('loadBook', () => {
     expect(loadBook(json(flagged))).toMatchObject({ ok: true, value: flagged });
     expect(loadBook({ ...json(b), pages: [3, ...b.pages] }).ok).toBe(false);
   });
+  it("reads a book kept before the link's description: an empty one", () => {
+    const b = book();
+    const { description: _, ...presentation } = b.presentation;
+    expect(loadBook({ ...json(b), presentation })).toEqual({ ok: true, value: b, repaired: false });
+  });
   it('refuses what is not an object', () => {
     for (const x of [null, 3, 'book', [], undefined]) expect(loadBook(x).ok).toBe(false);
   });

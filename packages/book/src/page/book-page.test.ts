@@ -95,6 +95,16 @@ describe('bookPage, files (an archive, the server)', () => {
     expect(en).toContain('<noscript>This book needs JavaScript to open.</noscript>');
   });
 
+  it("says the author's own description of the link, escaped, when there is one", () => {
+    const m = manifest();
+    const html = files({ ...m, presentation: { ...m.presentation, description: ' Un nuage <b>curieux</b> ' } }).join(
+      '',
+    );
+    expect(metaOf(html, 'description')).toBe('Un nuage &lt;b&gt;curieux&lt;/b&gt;');
+    expect(html).not.toContain('<b>');
+    expect(metaOf(html, 'og:description')).toBe(metaOf(html, 'description'));
+  });
+
   it('has no link preview tags without the published addresses', () => {
     const html = bookPage({
       mode: 'files',

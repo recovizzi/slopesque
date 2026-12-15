@@ -1,0 +1,34 @@
+/* « Publier en ligne » (features/book/publish/): the book online — its QR code beside its address and its actions,
+   in one column under 600 px —, « Mes livres en ligne » apart under a line. */
+.mph-pub-share {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+.mph-pub-qr {
+  border-radius: var(--radius-sm);
+}
+.mph-pub-side {
+  min-width: 0;
+}
+.mph-pub-mine {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.mph-pub-heading {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.mph-pub-url {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+@media (width < 600px) {
+  .mph-pub-share {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+}

@@ -21,9 +21,15 @@ function withReviewFlags(json: unknown): unknown {
   return { ...json, pages: json.pages.map(p => (isRecord(p) && !('review' in p) ? { ...p, review: false } : p)) };
 }
 
+/** A skeleton kept before its presentation had the link's description: an empty one (the default words). */
+function withDescription(json: unknown): unknown {
+  if (!isRecord(json) || !isRecord(json.presentation) || 'description' in json.presentation) return json;
+  return { ...json, presentation: { ...json.presentation, description: '' } };
+}
+
 /** A stored `book.json`: validated, repaired where it can be, checked. */
 export function loadBook(json: unknown): Loaded<Book> {
-  const parsed = BookSchema.safeParse(withReviewFlags(json));
+  const parsed = BookSchema.safeParse(withDescription(withReviewFlags(json)));
   if (!parsed.success) return { ok: false, issues: describe(parsed.error.issues) };
   const value = repairBook(parsed.data);
   const issues = bookIssues(value);

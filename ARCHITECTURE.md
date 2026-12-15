@@ -994,11 +994,37 @@ chargée à la demande par le registre des applications (`features/apps/registry
   cadre et la taille de leur image, leurs mots cachés et leurs sons, puis XHTML, `nav.xhtml`, `package.opf` ;
   `export/epub.ts` le zippe par fflate au fil des pages rendues, `mimetype` d'abord, non compressé), le PDF
   (`packages/book/src/pdf/`, entrée `@slopesque/book/pdf` : l'écrivain en flux, une page écrite puis lâchée avant la
-  suivante, boîtes `MediaBox ⊇ BleedBox ⊇ TrimBox`, JPEG passés tels quels, profil sRGB écrit d'après la norme ;
-  `export/pdf.ts` l'importe à la demande). Un fichier est fait de morceaux de `Blob` (`export/parts.ts`), avec sa
+  suivante, boîtes `MediaBox ⊇ BleedBox ⊇ TrimBox`, JPEG passés tels quels, profil sRGB écrit d'après la norme ; les
+  pages des trois PDF planifiées avant le rendu par `pdf/layout.ts` — écran, page à page ou en planches ; imprimeur,
+  l'image de la cible `print` sur la `BleedBox` ; couverture d'un seul tenant, `cover/print-cover.ts` — ;
+  `export/pdf.ts` l'importe à la demande, `export/pdf-outputs.ts` en fait les trois fichiers). Un fichier est fait de morceaux de `Blob` (`export/parts.ts`), avec sa
   progression et un arrêt (`AbortSignal`) qui ne laisse rien. Les pages rendues viennent de la chaîne de rendu.
+  Le cœur commun au HTML, à l'archive du site et à la publication : `export/build.ts` `buildBook` fait une fois les
+  fichiers d'un livre — ses textures (pleine et 512 px, par page, tranche et gardes), ses sons, chacun nommé par son
+  SHA-256 —, son manifeste (`BookManifest`, validé) et son empreinte de build (`bookBuildHash`) ; `export/html.ts` en
+  fait le fichier HTML unique (le lecteur IIFE en `?raw` par `reader-files.ts`, les fichiers en `data:`) ou l'archive
+  du site (`bookPage` en mode `files`, zippée) ; `export/outputs.ts` relie chaque sortie à la chaîne de rendu. Les
+  poids annoncés avant de fabriquer sont estimés par `packages/book` (`render/estimate.ts`, `outputWeights`).
+- **« Terminer »** (`finish/`, chargé à la demande par l'atelier) : une fenêtre en deux étapes, « 1 · Présentation »
+  (le fond, ses réglages, l'ouverture, les boutons, la description du lien, à côté du livre en petit, vivant :
+  `BookPreview` en `inset`) et « 2 · Sorties » (`Outputs.tsx` : les cinq sorties, leur poids estimé, celle choisie
+  sous la liste ou à sa place sous 600 px). Elle donne aux sorties ce qu'elles lisent (`context.ts` : la session, le
+  magasin, la chaîne de rendu, les changements écrits avant de fabriquer, le fichier enregistré, `amend` qui note une
+  sauvegarde ou une publication sans rendre le livre « modifié depuis ») ; `making.ts` fabrique un fichier avec sa
+  progression, son « Annuler » et une version gardée par sortie (« EPUB du 14 déc. »).
   EPUBCheck (`scripts/epubcheck.mjs`, version et empreinte figées) valide les EPUB des fixtures dans les tests du
   web ; sans Java, un `pnpm check` local le saute et le dit, la CI jamais.
+- **La publication** (`publish/`, entrée `publish/index.ts`, sortie « Publier en ligne » de « Terminer ») : ce que dit
+  `hello.books` (gardé par `app/store.ts` : domaine, durée, poids, quota ; rien d'écrit dans l'extension) et pourquoi la
+  sortie est grisée (`hosting.ts`) ; le nom de l'adresse plié et jugé par le modèle, puis `book:check-name` après une
+  pause de frappe (`useNameCheck.ts`) ; l'envoi (`flow.ts`) : les fichiers de `export/` `bookFiles`, le poids comparé
+  avant tout, `book:get-ticket`, le manifeste en HTTP (`upload.ts`, `X-Ticket`) qui rend les empreintes manquantes,
+  ces seuls fichiers un par requête, le `commit` (fichiers encore manquants renvoyés, nom pris dit), un ticket expiré
+  redemandé une fois ; annulable, et repris sous l'identifiant du premier ticket (`usePublishing.ts`) ; en ligne,
+  l'état du livre écrit sans « modifié depuis » (`finish.amend`) et une version « Publié le … » ; le partage
+  (`Share.tsx` : lien, `QrCode`, « Envoyer le lien dans le chat » par `insertInChat`) ; « Mes livres en ligne »
+  (`useMyBooks.ts` : `book:list`, « Prolonger », « Retirer… », l'état des livres de l'appareil suivi par
+  `BookStore.setPublish`). Supprimer de l'accueil un livre en ligne le retire d'abord (`withdrawBook`).
 - **Les frontières** (`scripts/book-boundaries.mjs`, contrôle 20 de `check-source`) : `features/book/` n'importe ni
   Fabric, ni paper.js, ni Tiptap ; le moteur de lecture (`@slopesque/book-reader`) seulement depuis `preview/`,
   `export/` et `lab/` (et sa feuille `control.css` par `app/styles.ts`) ; l'encodeur MP3 (son worker, son `.wasm`) seulement dans `sound/` ; fflate seulement dans `storage/` et `export/` ; `page/` n'importe ni l'aperçu, ni l'export,

@@ -1,9 +1,10 @@
 // Ma Petite Histoire over one store of books (openspec add-book-app): the home, or the book open in the studio (kept in
-// the app's memory); the home's windows — a new book, the Paramètres, renaming, a copy at another format, deleting —; the `.mph` imported, the
+// the app's memory); the home's windows — a new book, the Paramètres, renaming, a copy at another format, deleting (a
+// book online withdrawn from the books' domain first: kept when it cannot be, TS-PUB-27) —; the `.mph` imported, the
 // project downloaded (its backup dated), every book saved at once, the automatic backup when a changed book is
 // closed. The store's failures are said in a Toast. The welcome animation plays over the home, once in the panel's life.
 // The development build adds « Livre d'exemple » (a drawn book, its pages real drawings) to try the studio's preview.
-import { copyTitle, reshapeTo, type BookShape, type BookWithPages } from '@slopesque/book';
+import { copyTitle, reshapeTo, type BookShape, type BookWithPages, type ProjectMeta } from '@slopesque/book';
 import { lazy, Suspense, useRef, useState } from 'react';
 import { useStore } from '../../app/store';
 import { LoadingState, useNow } from '../../design';
@@ -19,6 +20,7 @@ import { SettingsDialog } from './home/SettingsDialog';
 import { useBookList } from './home/useBookList';
 import { OPEN_BOOK, useLater } from './memory';
 import { Welcome, welcomeDue } from './preview';
+import { booksDomain, useBookHosting, withdrawBook } from './publish';
 import { saveSettings, useBookSettings } from './settings';
 import { asStorageError, MPH_ERRORS, type BookStore } from './storage';
 
@@ -28,6 +30,10 @@ const Studio = lazy(() => import('./studio/Studio').then(m => ({ default: m.Stud
 type Dialog = { kind: 'new' | 'settings' } | { kind: 'rename' | 'delete' | 'reshape'; id: string } | null;
 
 const fail = (e: unknown) => useStore.getState().fail(asStorageError(e).message);
+const isOnline = (b: ProjectMeta, now: number) => ['published', 'published-dirty'].includes(stateOf(b, now));
+/** Why a book online was not deleted: its copy could not be withdrawn. */
+export const notWithdrawn = (title: string, domain: string | null, why: string) =>
+  `« ${title} » n’est pas supprimé : il n’a pas pu être retiré de ${domain ?? 'son domaine des livres'}. ${why}`;
 const said = (message: string) => useStore.getState().toast(message, 'ok');
 
 export function Library({ scope, store }: { scope: string; store: BookStore }) {
@@ -40,6 +46,7 @@ export function Library({ scope, store }: { scope: string; store: BookStore }) {
   const [busy, setBusy] = useState(false);
   const now = useNow(60_000);
   const link = useRef<HTMLAnchorElement>(null);
+  const domain = booksDomain(useBookHosting());
   const target = dialog && 'id' in dialog ? list.books.find(b => b.id === dialog.id) : undefined;
 
   const run = (work: () => Promise<unknown>) => void work().catch(fail).finally(list.refresh);
@@ -105,6 +112,20 @@ export function Library({ scope, store }: { scope: string; store: BookStore }) {
     await saveAll(store, ids, anchor)
       .then(n => said(n < 2 ? 'Le livre est sauvegardé.' : `Les ${n} livres sont sauvegardés.`), fail)
       .finally(list.refresh);
+  };
+
+  /** Deleted for good; online, its copy withdrawn first — and when it cannot be, the book kept, the reason said. */
+  const remove = async (id: string, title: string, bookId: string | null) => {
+    if (bookId !== null) {
+      setBusy(true);
+      const refused = await withdrawBook(bookId).finally(() => setBusy(false));
+      if (refused !== null) {
+        setDialog(null);
+        return useStore.getState().fail(notWithdrawn(title, domain, refused));
+      }
+    }
+    setDialog(null);
+    run(() => store.remove(id));
   };
 
   const close = (id: string) => {
@@ -173,8 +194,10 @@ export function Library({ scope, store }: { scope: string; store: BookStore }) {
       {dialog?.kind === 'delete' && target && (
         <DeleteDialog
           title={target.title}
-          online={['published', 'published-dirty'].includes(stateOf(target, now))}
-          onDelete={() => (setDialog(null), run(() => store.remove(target.id)))}
+          online={isOnline(target, now)}
+          domain={domain}
+          busy={busy}
+          onDelete={() => void remove(target.id, target.title, isOnline(target, now) ? target.publish.bookId : null)}
           onCancel={() => setDialog(null)}
         />
       )}

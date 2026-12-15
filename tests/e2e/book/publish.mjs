@@ -1,0 +1,141 @@
+// « Publier en ligne » with two players (openspec add-book-app, book-publish; T-198, TS-PUB-*): Léa publishes « Pipo
+// en forêt » under a name of her choice (checked as typed: « Libre »), its progress, then its link: copied, its QR
+// code, sent to the chat's field; a browser without the extension opens the address — the book's page from the
+// books' origin, its Open Graph, its reader —; Hugo, another account, finds the name taken; Léa « Retirer… »: the
+// address answers 404 « Ce livre n'est plus en ligne », and the name is free again for Hugo. The publication's
+// screens in light and dark at 360 and 780 px.
+import { chromium } from 'playwright';
+import { fieldValue } from '../field.mjs';
+import { check, shot, until } from '../lib.mjs';
+import { chooseOutput, openFinish, SOUND_BOOK } from './outputs.mjs';
+import { newBookWindow, openBook, pane, panel } from './setup.mjs';
+
+/** A name of this run (the books stay online in the test database from one run to the next). */
+const NAME = `pipo-en-foret-${Date.now().toString(36)}`;
+const HUGO_BOOK = 'Le nuage de Hugo';
+const verdict = win => win.locator('.mph-pub-verdict');
+
+/** The window on « Publier en ligne » for the book `title`. */
+async function publishing(f, title) {
+  const win = await openFinish(f, title);
+  await win.getByRole('button', { name: 'Suivant' }).click();
+  await chooseOutput(win, 'Publier en ligne');
+  return win;
+}
+
+/** The name typed in the address field, its verdict waited for. */
+async function typeName(win, name, says) {
+  await win.getByRole('textbox', { name: 'Nom de l’adresse' }).fill(name);
+  return until(async () => (await verdict(win).innerText()).includes(says), 10000);
+}
+
+/** The address opened by a browser that has no extension: its status, title, Open Graph and reader. */
+async function visit(url) {
+  const browser = await chromium.launch({
+    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  });
+  const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  const res = await page.goto(url);
+  const seen = {
+    status: res?.status() ?? 0,
+    title: await page.title(),
+    text: await page.locator('body').innerText(),
+    og: await page.locator('meta[property="og:image"]').count(),
+    canvas: res?.status() === 200 && (await until(async () => (await page.locator('canvas').count()) > 0, 20000)),
+    errors,
+  };
+  await browser.close();
+  return seen;
+}
+
+async function screens(L, title) {
+  for (const colors of ['light', 'dark'])
+    for (const w of [360, 780]) {
+      const p = await panel(L, { w, h: 620, colors });
+      await openBook(p.frame);
+      await publishing(p.frame, title);
+      await shot(p.page, `96-book-publish-online-${w}-${colors}`);
+      await p.page.close();
+    }
+}
+
+/** Léa (`L`) and Hugo (`H`, another account), both entered in the room. */
+export async function publish(L, H) {
+  let p = await panel(L, { w: 780, h: 720 });
+  let f = p.frame;
+  await openBook(f);
+  let win = await publishing(f, SOUND_BOOK);
+  check(
+    await typeName(win, NAME, 'Libre'),
+    `book publish: the name « ${NAME} » checked as typed — « Libre » (${await verdict(win).innerText()})`,
+  );
+  await shot(p.page, '96-book-publish-name-780-light');
+  await win.getByRole('button', { name: 'Publier', exact: true }).click();
+  const address = win.getByRole('textbox', { name: 'Adresse du livre' });
+  check(await until(async () => (await address.count()) === 1, 120000), 'book publish: published — its link shown');
+  const url = await address.inputValue();
+  check(
+    url.includes(`/${NAME}`) && (await win.getByRole('img', { name: 'Code QR du livre' }).count()) === 1,
+    `book publish: the address ${url}, its QR code beside it`,
+  );
+  await shot(p.page, '96-book-publish-done-780-light');
+  await win.getByRole('button', { name: 'Envoyer le lien dans le chat' }).click();
+  const field = f.locator('[data-name="text"]');
+  check(
+    await until(async () => (await fieldValue(field).catch(() => '')).includes(url), 8000),
+    'book publish: « Envoyer le lien dans le chat » — the link in the chat’s field, not sent',
+  );
+
+  const seen = await visit(url);
+  check(
+    seen.status === 200 && seen.title.includes(SOUND_BOOK) && seen.og === 1 && seen.canvas && !seen.errors.length,
+    `book publish: a browser without the extension opens ${url} — « ${seen.title} », og:image, the reader's canvas (${seen.status}; ${seen.errors.join(' | ') || 'no error'})`,
+  );
+
+  const h = await panel(H, { w: 780, h: 720 });
+  await openBook(h.frame);
+  // his first book (the form sent from its title: the window is taller than the panel)
+  const created = await newBookWindow(h.frame);
+  await created.getByRole('textbox', { name: /^Titre/ }).fill(HUGO_BOOK);
+  await created.getByRole('textbox', { name: /^Titre/ }).press('Enter');
+  await pane(h.frame).locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+  const hw = await publishing(h.frame, HUGO_BOOK);
+  check(
+    await typeName(hw, NAME, 'Déjà pris'),
+    `book publish: Hugo, another account — « ${NAME} » taken (${await verdict(hw).innerText()})`,
+  );
+  check(
+    (await hw.getByRole('button', { name: 'Publier', exact: true }).getAttribute('aria-disabled')) === 'true',
+    'book publish: Hugo cannot publish under a name taken',
+  );
+
+  // the book open in one panel at a time (another one reads it only): this one closed while the screens are taken
+  await p.page.close();
+  await screens(L, SOUND_BOOK);
+  p = await panel(L, { w: 780, h: 720 });
+  f = p.frame;
+  await openBook(f);
+  win = await publishing(f, SOUND_BOOK);
+  await win.getByRole('button', { name: 'Retirer…' }).first().click();
+  const confirm = f.getByRole('alertdialog', { name: 'Retirer ce livre ?' });
+  await confirm.getByRole('button', { name: 'Retirer', exact: true }).click();
+  check(
+    await until(async () => /Hors ligne depuis/.test(await win.innerText()), 15000),
+    'book publish: « Retirer… » — offline, « Publier de nouveau » under the same name',
+  );
+  await shot(p.page, '96-book-publish-removed-780-light');
+  const gone = await visit(url);
+  check(
+    gone.status === 404 && /n.est plus en ligne/.test(gone.text),
+    `book publish: the address after « Retirer » — ${gone.status}, « ${gone.text.split('\n')[0]} »`,
+  );
+  await hw.getByRole('button', { name: 'Fermer' }).first().click();
+  check(
+    await typeName(await publishing(h.frame, HUGO_BOOK), NAME, 'Libre'),
+    'book publish: the name free again — « Libre » for Hugo',
+  );
+  await p.page.close();
+  await h.page.close();
+}

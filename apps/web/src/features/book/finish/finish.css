@@ -1,0 +1,204 @@
+/* Ma Petite Histoire, « Terminer » (openspec add-book-app, book-export, book-publish): step 1 — the live preview beside
+   the presentation's fields (one column under 600 px); step 2 — the outputs' rows, the open one's body under them, a
+   file's progress. The samples of the backgrounds are named here; everything else from the tokens. */
+.mph-finish {
+  --mph-swatch-size: 26px;
+  --mph-swatch-on: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+  --mph-night-top: #2a3566; /* the starry sample: the reader's night */
+  --mph-night-bottom: #0d1024;
+  --mph-snow-top: #dfeaf5; /* the snowy sample: the reader's frost */
+  --mph-snow-bottom: #a9c3df;
+  --mph-preview-ratio: 4 / 3;
+  --mph-output-icon: 36px;
+  --mph-sample-w: 44px;
+  --mph-sample-h: 30px;
+}
+
+/* step 1 */
+.mph-finish-presentation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-7);
+  padding-top: var(--space-5);
+}
+.mph-finish-preview {
+  position: relative;
+  align-self: start;
+  aspect-ratio: var(--mph-preview-ratio);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+.mph-finish-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.mph-bg-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+}
+.mph-bg-sample {
+  display: block;
+  width: var(--mph-sample-w);
+  height: var(--mph-sample-h);
+  border-radius: var(--radius-sm);
+}
+.mph-bg-sample.is-solid {
+  background: radial-gradient(
+    ellipse at 50% 35%,
+    color-mix(in srgb, var(--accent) 10%, var(--surface)),
+    var(--surface-2)
+  );
+}
+.mph-bg-sample.is-starry {
+  background:
+    radial-gradient(1px 1px at 20% 30%, var(--pure-white), transparent),
+    radial-gradient(1px 1px at 70% 60%, var(--pure-white), transparent),
+    radial-gradient(1px 1px at 45% 20%, var(--pure-white), transparent),
+    radial-gradient(ellipse at 50% 30%, var(--mph-night-top), var(--mph-night-bottom));
+}
+.mph-bg-sample.is-snow {
+  background: linear-gradient(var(--mph-snow-top), var(--mph-snow-bottom));
+}
+
+/* step 2 */
+.mph-outputs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-5);
+}
+.mph-outputs-back {
+  align-self: flex-start;
+}
+.mph-output-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.mph-output-icon {
+  display: grid;
+  place-items: center;
+  width: var(--mph-output-icon);
+  height: var(--mph-output-icon);
+  border-radius: var(--radius-md);
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+.mph-output-size {
+  margin-left: auto;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.mph-out-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+.mph-out-small {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.mph-out-help {
+  display: block;
+  margin-top: var(--space-1);
+}
+.mph-out-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.mph-making {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.mph-making-line {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+@media (width < 600px) {
+  .mph-finish-presentation {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* « PDF »: the print report (each risk a line on its page, its gravity on its edge), the printer's parts, the line
+   that unfolds on RGB colours and the text as an image */
+.mph-pdf-heading {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.mph-pdf-risk {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--warn);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+.mph-pdf-risk.is-danger {
+  border-left-color: var(--danger);
+}
+.mph-pdf-risk:hover {
+  border-color: var(--muted);
+}
+.mph-pdf-risk.is-warn:hover {
+  border-left-color: var(--warn);
+}
+.mph-pdf-risk.is-danger:hover {
+  border-left-color: var(--danger);
+}
+.mph-pdf-risk:focus-visible {
+  outline: none;
+  box-shadow: var(--ring-focus);
+}
+.mph-pdf-risk-page {
+  min-width: var(--space-6);
+  font-weight: 700;
+}
+.mph-pdf-risk-text {
+  flex: 1;
+  min-width: 0;
+}
+.mph-pdf-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.mph-pdf-warnings {
+  font-size: var(--text-sm);
+}
+.mph-pdf-warnings-summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+.mph-pdf-warnings[open] .mph-pdf-warnings-summary {
+  margin-bottom: var(--space-2);
+}
+.mph-pdf-warnings .mph-out-small + .mph-out-small {
+  margin-top: var(--space-1);
+}

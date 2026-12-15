@@ -193,7 +193,7 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
 - [x] 6.2 [book] `bookPage` (modes `inline` et `files`, échappement testé), hash de construction déterministe (manifeste sans son
       bloc `build`, date hors du hash ; deux exports identiques testés), en-tête
       et Open Graph — Sonnet · T-170, T-174, D-11
-- [ ] 6.3 [web] HTML unique (`?raw` du lecteur IIFE, `data:`, `Blob` par morceaux, `save-file.ts`, taille et alerte
+- [x] 6.3 [web] HTML unique (`?raw` du lecteur IIFE, `data:`, `Blob` par morceaux, `save-file.ts`, taille et alerte
       > 30 Mo) et archive site — Sonnet · F-140…F-144, T-170…T-176
 - [x] 6.4 [book] EPUB : OPF, XHTML (viewport, texte masqué, bouton du son), `nav.xhtml`, épine gauche / droite ; [web]
       zip `fflate` ; note Kindle — Sonnet · F-180…F-185, T-250…T-255
@@ -204,12 +204,12 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
       Sonnet · T-175, T-171, TS-TEL-04
 - [x] 6.7 [book] Écrivain PDF en flux dans `packages/book/src/pdf/` (`@slopesque/book/pdf`, sans DOM ; boîtes, JPEG,
       ICC sRGB) ; relecture par `pdf-lib` en test — Sonnet (revue Opus) · D-14, T-260, T-261, T-263
-- [ ] 6.8 [web] PDF écran (pages ou planches), imprimeur (fond perdu, traits de coupe), couverture d'un seul tenant
+- [x] 6.8 [web] PDF écran (pages ou planches), imprimeur (fond perdu, traits de coupe), couverture d'un seul tenant
       (géométrie : **Opus**), rapport d'impression avant, avertissements RVB et texte rasterisé, progression annulable —
       Sonnet + Opus · F-190…F-194, T-262, T-264
-- [ ] 6.9 [web] Terminer : Présentation (fond et options avec aperçu vivant) et Sorties (cinq, taille estimée, à 360 px en
+- [x] 6.9 [web] Terminer : Présentation (fond et options avec aperçu vivant) et Sorties (cinq, taille estimée, à 360 px en
       plein) ; une version par sortie — Sonnet · F-130…F-137
-- [ ] 6.10 [e2e] Suite `book` (sorties) : HTML en `file://` réseau coupé (couverture rendue, une page tourne, sons en
+- [x] 6.10 [e2e] Suite `book` (sorties) : HTML en `file://` réseau coupé (couverture rendue, une page tourne, sons en
       `data:`), EPUB et PDF relus par leur structure, `.mph` ; `draw` (exports inchangés) ; **porte M6** — Sonnet ·
       TS-TEL-*, TESTS.md §3
 
@@ -232,13 +232,13 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
       Open Graph et `og.jpg` de la page servie — Sonnet · TS-PUB-*
 - [x] 7.7 [infra] Bloc Caddy des livres, `pnpm deploy:prod --books` (`--check`, `--dry-run`), test sur faux docker ;
       `ADMIN.md`, `RELEASE.md` ; actions de Rémi dans `MANQUES.md` — Sonnet · T-194
-- [ ] 7.8 [web] `publish/` : sortie « Publier en ligne » (champ du nom et sa vérification, raisons d'indisponibilité,
+- [x] 7.8 [web] `publish/` : sortie « Publier en ligne » (champ du nom et sa vérification, raisons d'indisponibilité,
       progression, annulation, reprise), « Mes livres en ligne », Prolonger, Retirer, états sur l'accueil et l'entretien
       — Sonnet · F-145…F-149b, F-145j, TS-PUB-*
-- [ ] 7.9 [web] Partage : Copier, Ouvrir, QR, « Envoyer le lien dans le chat » (`insertInChat`) ; l'aperçu de lien vérifié à la main en
+- [x] 7.9 [web] Partage : Copier, Ouvrir, QR, « Envoyer le lien dans le chat » (`insertInChat`) ; l'aperçu de lien vérifié à la main en
       production à la recette (7.14) —
       Sonnet · F-145g, F-145i, F-007
-- [ ] 7.10 [e2e] Suite `book` à deux joueurs : publier sous un nom, le second l'ouvre sans extension, nom pris par un
+- [x] 7.10 [e2e] Suite `book` à deux joueurs : publier sous un nom, le second l'ouvre sans extension, nom pris par un
       autre compte, Retirer → 404 ; aussi `E2E_STACK=1` — Sonnet · T-198, TS-PUB-*
 - [ ] 7.11 [e2e] Recette : parcours O1 (un livre de 12 pages), chasse aux trous complète (TESTS.md §5 : états
       intermédiaires, 360 à 1280 px, 420 px de haut, plein écran, clair et sombre), mesures de performance — **Opus** ·

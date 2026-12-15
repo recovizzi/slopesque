@@ -100,6 +100,7 @@ export function demoBook(o: Partial<DemoOptions> & { shape: BookShape }): Engine
     showNavButtons: true,
     showPageIndicator: true,
     textureQuality: 'standard',
+    description: '',
   };
   const text = Array.from({ length: 2 * sheets }, (_, i) => ({
     pageIndex: i + 1,

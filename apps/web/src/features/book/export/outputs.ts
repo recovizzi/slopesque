@@ -1,0 +1,101 @@
+// The downloads of an open book, as « Terminer » asks for them (spec F-137, F-140…F-144, F-180…F-185): each made from
+// the book's render pipeline and its stored sounds, with its progress and its stop, and named by the book's slug. The
+// single file and the site archive share the book's files (build.ts); the EPUB takes its own pictures (JPEG, 1600 or
+// 2048 px). The PDF outputs are in pdf-outputs.ts.
+import { drawingText, jpegInfo, type EpubPage, type EpubSide } from '@slopesque/book';
+import { PRIORITY, type BookRenders } from '../render';
+import { buildBook, BuildError, type BuiltBook } from './build';
+import { makeEpub, type EpubPicture } from './epub';
+import { dataUri, singleHtml, siteArchive } from './html';
+import { readerFiles } from './reader-files';
+
+/** What every output reads of the open book. */
+export interface OutputContext {
+  renders: BookRenders;
+  /** A sound's MP3 (its asset); null when it is missing. */
+  sound(assetId: string): Promise<Blob | null>;
+  extensionVersion: string;
+  now: Date;
+  /** After each page (or sound) made. */
+  progress?(done: number, total: number): void;
+  signal?: AbortSignal;
+}
+
+/** A file made: its bytes and its name. */
+export interface MadeFile {
+  blob: Blob;
+  name: string;
+}
+
+/** The book's files, with the reader they are built for. */
+export async function bookFiles(ctx: OutputContext, quality?: 'standard' | 'hd'): Promise<BuiltBook> {
+  const reader = await readerFiles();
+  return buildBook({
+    renders: ctx.renders,
+    sound: ctx.sound,
+    readerHash: reader.hash,
+    extensionVersion: ctx.extensionVersion,
+    now: ctx.now,
+    ...(quality && { quality }),
+    ...(ctx.progress && { progress: ctx.progress }),
+    ...(ctx.signal && { signal: ctx.signal }),
+  });
+}
+
+/** The cover's picture as the page's icon (a `data:` address of its thumbnail), or none. */
+async function coverIcon(renders: BookRenders): Promise<string | null> {
+  const cover = renders.book.pages[0];
+  const blob = cover ? await renders.picture(cover.id, 'thumb', PRIORITY.near).catch(() => null) : null;
+  return blob ? dataUri(blob, blob.type || 'image/webp') : null;
+}
+
+/** « Télécharger le livre (HTML) »: the single file; or, `site`, the site archive. */
+export async function makeHtml(
+  ctx: OutputContext,
+  o: { site: boolean; quality: 'standard' | 'hd' },
+): Promise<MadeFile> {
+  const built = await bookFiles(ctx, o.quality);
+  const reader = await readerFiles();
+  if (o.site) return siteArchive(built, reader, ctx.signal);
+  return singleHtml(built, reader, await coverIcon(ctx.renders), ctx.signal);
+}
+
+/** The words of each page, in the book's order (the EPUB's hidden text). */
+async function pageWords(renders: BookRenders): Promise<string[]> {
+  const out: string[] = [];
+  for (const ref of renders.book.pages) {
+    const page = await renders.page(ref.id);
+    out.push(page ? drawingText(page.draw, page.mainText) : '');
+  }
+  return out;
+}
+
+/** A page's EPUB picture: its JPEG at the EPUB's size, and its size read from the file. */
+async function epubPicture(renders: BookRenders, page: EpubPage, side: EpubSide): Promise<EpubPicture> {
+  const ref = renders.book.pages[page.index];
+  const blob = ref ? await renders.picture(ref.id, side === 1600 ? 'epub' : 'epub-large') : null;
+  if (!blob) throw new BuildError(`${page.label} : la page ne se rend pas.`);
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const info = jpegInfo(bytes);
+  if (!info) throw new BuildError(`${page.label} : l'image n'est pas un JPEG.`);
+  return { bytes, image: { w: info.width, h: info.height, type: 'jpeg' } };
+}
+
+/** « Livre numérique (EPUB) »: `<slug>.epub`, its pictures 1600 or 2048 px on their long side. */
+export async function makeEpubFile(ctx: OutputContext, side: EpubSide): Promise<MadeFile> {
+  const { renders } = ctx;
+  return makeEpub({
+    book: renders.book,
+    texts: await pageWords(renders),
+    side,
+    now: ctx.now,
+    picture: page => epubPicture(renders, page, side),
+    sound: async assetId => {
+      const blob = await ctx.sound(assetId);
+      if (!blob) throw new BuildError('Un son du livre manque.');
+      return new Uint8Array(await blob.arrayBuffer());
+    },
+    ...(ctx.progress && { progress: ctx.progress }),
+    ...(ctx.signal && { signal: ctx.signal }),
+  });
+}

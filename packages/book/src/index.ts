@@ -20,7 +20,7 @@
 //   manifest-rules.ts        a manifest's files and coherence (checked by the server before it publishes)
 //   page/                    the page of a book (`bookPage`: a single file, an archive, the server) and its build hash
 //   print-check/             the print check of a page: its zones, its alerts and their fixes
-//   cover/                   the spine and the endpapers: their text, colours and small drawings
+//   cover/                   the spine and the endpapers: their text, colours and small drawings; the printer's cover
 //   render/                  what a book is rendered to: each target's box and encoding, the paper under a render, the
 //                            render cache's fingerprints, the pages' words
 //   epub/                    the book as an EPUB 3 in fixed layout: its pages, its XHTML and package document
@@ -175,7 +175,13 @@ export {
   type ManifestFile,
   type ManifestFileKind,
 } from './manifest-rules.js';
-export { BOOK_PAGE_IDS, bookPage, type BookPageInput, type BookPageLinks } from './page/book-page.js';
+export {
+  BOOK_PAGE_IDS,
+  bookPage,
+  defaultDescription,
+  type BookPageInput,
+  type BookPageLinks,
+} from './page/book-page.js';
 export { bookBuildHash, canonicalJson, sha256Hex } from './page/build-hash.js';
 export { escapeHtml } from './page/escape.js';
 // the print check (print-check/)
@@ -230,6 +236,14 @@ export {
   spineSizePx,
   type EndpaperLook,
   type SpineLayout,
+  coverSpineMm,
+  coverTemplate,
+  PRINT_BOARD_RANGE_MM,
+  PRINT_PAPER_MM,
+  PRINT_PAPER_RANGE_MM,
+  type CoverPart,
+  type CoverPrintOptions,
+  type CoverTemplate,
 } from './cover/index.js';
 export {
   EPUB_LARGE_SIDE,
@@ -240,6 +254,7 @@ export {
   pageRenderSpec,
   PDF_SCREEN_DPI,
   placeOf,
+  printBoxMm,
   PRINT_QUALITY,
   RENDER_TARGETS,
   SCREEN_SIDE,
@@ -252,6 +267,17 @@ export {
   type RenderType,
 } from './render/targets.js';
 export { onPaper } from './render/paper.js';
+export {
+  BASE64_GROWTH,
+  BYTES_PER_PIXEL,
+  HEAVY_FILE_BYTES,
+  outputWeights,
+  pictureSize,
+  soundsWeight,
+  texturesWeight,
+  type OutputWeights,
+} from './render/estimate.js';
 export { drawingHash, RENDER_VERSION, renderKey } from './render/fingerprint.js';
 export { pagesText, type PageText } from './render/text.js';
 export * from './epub/index.js';
+export { jpegInfo, type JpegInfo } from './pdf/jpeg.js';

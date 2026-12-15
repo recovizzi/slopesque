@@ -9,7 +9,7 @@
 //   print               1:1 (300 dpi): the finished page and its bleed on the top, bottom and outer edges (the side
 //                       depends on the page's side of the binding); a cover: its whole surface
 //   thumb               the page list's and the home's picture: what the reader sees (a cover: its board's face), 256 px
-import { coverMarks, pageGeometry, spineSideOf, type Rect, type Size } from '../formats.js';
+import { coverMarks, pageGeometry, spineSideOf, type Rect, type Size, type SpineSide } from '../formats.js';
 import { px } from '../units.js';
 import type { BookFormat, CoverGeometry } from '../schema/format.js';
 import type { PageRole } from '../schema/page.js';
@@ -85,14 +85,16 @@ function boxMm(format: BookFormat, cover: CoverGeometry, place: PagePlace, targe
   }
   const spine = spineSideOf(place.number);
   const g = pageGeometry(format, spine);
-  if (target !== 'print') return { box: g.trim, surface: g.surface };
-  // the bleed kept on the top, bottom and outer edges; cut on the binding's side
+  return { box: target === 'print' ? printBoxMm(format, spine) : g.trim, surface: g.surface };
+}
+
+/** What the printer gets of an interior page (mm, in its drawing): the finished page and its bleed on the top, bottom
+ *  and outer edges, cut on the binding's side (`spine`). */
+export function printBoxMm(format: BookFormat, spine: SpineSide): Rect {
+  const g = pageGeometry(format, spine);
   const b = format.bleedMm;
-  const box =
-    spine === 'left'
-      ? { x: g.trim.x, y: 0, w: g.trim.w + b, h: g.surface.h }
-      : { x: 0, y: 0, w: g.trim.w + b, h: g.surface.h };
-  return { box, surface: g.surface };
+  const x = spine === 'left' ? g.trim.x : 0;
+  return { x, y: 0, w: g.trim.w + b, h: g.surface.h };
 }
 
 /** The picture's longest side and encoding of a target (`mmBox`: the box's size, for the dpi of the PDF). */

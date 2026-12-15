@@ -38,5 +38,9 @@ export const trimMarks = (trim: Rect, bleed: Rect): PdfLine[] => [
   ...beyond(bleed, 'y', trim.y + trim.h),
 ];
 
-/** Fold marks above and below the bleed, at each of these x (a cover's hinges and spine). */
-export const foldMarks = (xs: readonly number[], bleed: Rect): PdfLine[] => xs.flatMap(x => beyond(bleed, 'x', x));
+/** Fold marks above and below the bleed at each of these x (a cover's hinges and spine), and left and right of it at
+ *  each of these y (a cover's boards' top and bottom). */
+export const foldMarks = (xs: readonly number[], bleed: Rect, ys: readonly number[] = []): PdfLine[] => [
+  ...xs.flatMap(x => beyond(bleed, 'x', x)),
+  ...ys.flatMap(y => beyond(bleed, 'y', y)),
+];
