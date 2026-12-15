@@ -1,7 +1,5 @@
-// « Voir le livre » and the welcome animation (F-001 to F-004, F-101 to F-103, T-110, T-111, TS-ACC-01/03/04,
-// TS-LEC-17 to 25). The welcome: over the home already there, gone within 2.5 s; not again when the app is opened
-// again in the same panel; again in a new panel, ended by a click; never once « Animation d'accueil » is off. The
-// preview of a drawn book (« Livre d'exemple », the development build's) from its studio by Ctrl+Entrée, the engine in
+// « Voir le livre » and, first, the welcome animation (welcome.mjs) (F-101 to F-103, F-123, T-110, T-111, TS-LEC-17
+// to 25). The preview of a drawn book (« Livre d'exemple », the development build's) from its studio by Ctrl+Entrée, the engine in
 // its test mode: its real pages rendered, the scenes of the engine — the closed cover, spread 2, a page lifted halfway
 // from its top corner, the zoom ×2, the spine, the three backgrounds — each drawn twice the same, pixel for pixel;
 // Escape closes the preview, not the panel: the studio again. Tab on the page opens it, « Éditer cette page » comes
@@ -11,8 +9,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
-import { check, holds, shot, until } from '../lib.mjs';
-import { openBook, pane, panel, titles, welcome } from './setup.mjs';
+import { check, shot, until } from '../lib.mjs';
+import { openBook, pane, panel, titles } from './setup.mjs';
+import { welcomeOnce } from './welcome.mjs';
 
 const SAMPLE = 'Pipo le petit nuage';
 const OUT = process.env.E2E_BOOK_SCENES ?? path.join(import.meta.dirname, '../shots/book-scenes');
@@ -29,84 +28,6 @@ const idle = f => f.evaluate(() => window.__MPH_TEST__.whenIdle());
 const state = f => f.evaluate(() => window.__MPH_TEST__.getState());
 const dialog = f => f.getByRole('dialog', { name: `Aperçu de « ${SAMPLE} »` });
 const nav = f => pane(f).locator('.mph-page-nav-label').innerText();
-
-/** Ma Petite Histoire closed from the rail (asked first): a new panel opens without it, so its welcome plays when
- *  the test opens it, not when the panel does. */
-async function closeBook(f) {
-  await f.locator('.app-rail').getByRole('button', { name: 'Fermer Ma Petite Histoire' }).click({ force: true });
-  await f.locator('.modal.apps-confirm').getByRole('button', { name: 'Fermer', exact: true }).click();
-  await until(async () => (await f.locator('.app-open .app-bubble[data-flip="book"]').count()) === 0);
-}
-
-async function welcomeOnce(L) {
-  // the app left open by the steps before: closed, in a panel of its own
-  const o = await panel(L, { w: 780, h: 620 });
-  const close = o.frame.locator('.app-rail').getByRole('button', { name: 'Fermer Ma Petite Histoire' });
-  if (await until(async () => (await close.count()) > 0, 3000)) await closeBook(o.frame);
-  await o.page.close();
-
-  const p = await panel(L, { w: 780, h: 620 });
-  const f = p.frame;
-  const t0 = Date.now();
-  await openBook(f, { welcome: 'keep' });
-  const over = (await welcome(f).count()) === 1 && (await pane(f).locator('.mph-home').count()) === 1;
-  check(over, 'book: the welcome animation plays over the home, already mounted under it (TS-ACC-01)');
-  await until(async () => (await f.locator('.mph-welcome canvas').count()) === 1, 2000);
-  await shot(p.page, '93-book-welcome-780-light');
-  const gone = await until(async () => (await welcome(f).count()) === 0, 6000);
-  check(
-    gone,
-    `book: the welcome animation fades into the home (${((Date.now() - t0) / 1000).toFixed(1)} s, the launch included)`,
-  );
-  await closeBook(f);
-  await openBook(f, { welcome: 'keep' });
-  check(
-    await holds(async () => (await welcome(f).count()) === 0, 1500),
-    'book: opened again in the same panel, no animation (TS-ACC-04)',
-  );
-  await closeBook(f);
-  await p.page.close();
-
-  const q = await panel(L, { w: 780, h: 620, colors: 'dark' });
-  await openBook(q.frame, { welcome: 'keep' });
-  // seen and clicked at once, in the page (it lasts 2.5 s: a round trip per step could miss it)
-  const playing = await q.frame.evaluate(() => {
-    const w = document.querySelector('.app-pane[data-app="book"] .mph-welcome');
-    if (w instanceof HTMLElement) w.click();
-    return w !== null;
-  });
-  check(playing, 'book: a new panel — the animation again (TS-ACC-04)');
-  check(
-    await until(async () => (await welcome(q.frame).count()) === 0, 1500),
-    'book: a click ends it at once (TS-ACC-03)',
-  );
-  await pane(q.frame).getByRole('button', { name: 'Paramètres' }).click();
-  const win = q.frame.getByRole('dialog', { name: 'Paramètres' });
-  await win.getByRole('tab', { name: 'Général' }).click();
-  await win.getByRole('switch', { name: 'Animation d’accueil' }).click();
-  await win.getByRole('button', { name: 'Fermer', exact: true }).click();
-  await closeBook(q.frame);
-  await q.page.close();
-
-  const r = await panel(L, { w: 780, h: 620 });
-  await openBook(r.frame, { welcome: 'keep' });
-  check(
-    await holds(async () => (await welcome(r.frame).count()) === 0, 1500),
-    'book: « Animation d’accueil » off — never (TS-ACC-04)',
-  );
-  await r.frame.evaluate(() => {
-    for (const k of Object.keys(localStorage)) if (k.startsWith('slp-book-settings:')) localStorage.removeItem(k);
-  });
-  await closeBook(r.frame);
-  await r.page.close();
-
-  // its picture, the engine's module now in the browser's cache: the book drawn before the welcome gives up on it
-  const d = await panel(L, { w: 780, h: 620, colors: 'dark' });
-  await openBook(d.frame, { welcome: 'keep' });
-  await until(async () => (await d.frame.locator('.mph-welcome:not([data-leaving])').count()) === 0, 900);
-  await shot(d.page, '93-book-welcome-780-dark');
-  await d.page.close();
-}
 
 /** The sample book open in the studio (added to the home first when it is not there). */
 async function openSample(f) {
