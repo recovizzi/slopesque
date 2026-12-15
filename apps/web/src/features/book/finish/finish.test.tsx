@@ -75,6 +75,14 @@ const toOutputs = async (win: HTMLElement) => userEvent.click(within(win).getByR
 const row = (win: HTMLElement, name: RegExp) => within(win).getByRole('button', { name });
 
 describe('1 · Présentation', () => {
+  it('« Fermer » and « Suivant » stay under the scrolling presentation; the outputs have none', async () => {
+    const { win } = await finish();
+    const next = within(win).getByRole('button', { name: 'Suivant' });
+    expect(next.closest('.modal-foot')).not.toBeNull();
+    await userEvent.click(next);
+    expect(win.querySelector('.modal-foot')).toBeNull();
+  });
+
   it('the background and the link’s description change the book', async () => {
     const { win } = await finish();
     await userEvent.click(within(win).getByRole('button', { name: /Uni/ }));
