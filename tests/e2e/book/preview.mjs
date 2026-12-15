@@ -13,7 +13,7 @@ import { check, shot, until } from '../lib.mjs';
 import { openBook, pane, panel, titles } from './setup.mjs';
 import { welcomeOnce } from './welcome.mjs';
 
-const SAMPLE = 'Pipo le petit nuage';
+export const SAMPLE = 'Pipo le petit nuage';
 const OUT = process.env.E2E_BOOK_SCENES ?? path.join(import.meta.dirname, '../shots/book-scenes');
 const BACKGROUNDS = {
   solid: { kind: 'solid', color: '#efe6d6', intensity: 'normal' },
@@ -30,7 +30,7 @@ const dialog = f => f.getByRole('dialog', { name: `Aperçu de « ${SAMPLE} »` }
 const nav = f => pane(f).locator('.mph-page-nav-label').innerText();
 
 /** The sample book open in the studio (added to the home first when it is not there). */
-async function openSample(f) {
+export async function openSample(f) {
   await f.evaluate(() => localStorage.setItem('slp-book-test', '1'));
   const app = pane(f);
   if (await app.locator('.mph-studio').count()) {

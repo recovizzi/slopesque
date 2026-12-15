@@ -7,7 +7,7 @@ import { cardAction, cards, closeToast, pane, titles, toastSays } from './setup.
 import { BOOKS } from './home.mjs';
 
 /** A file chosen through « Nouveau livre ▾ › Importer un projet .mph… ». */
-async function importFile(p, file) {
+export async function importFile(p, file) {
   const f = p.frame,
     app = pane(f);
   await app.getByRole('button', { name: /^Nouveau livre/ }).click();
