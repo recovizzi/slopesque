@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 // The home's welcome animation (F-001 to F-004, TS-ACC-01 to 04): the engine's demo book arriving on its second spread,
 // then the fade into the home, 2.5 s in all; a click, Escape or Enter ends it at once; the engine late, the home without
-// it; « reduce motion »: a fade of 300 ms, the engine not loaded; once in the panel's life. The engine is a stand-in.
+// it; « reduce motion »: a fade of 300 ms, the engine not loaded; once in the panel's life; the engine warmed while the
+// home loads, only when the animation will play with it. The engine is a stand-in.
 import type { EngineOptions } from '@slopesque/book-reader';
 import { act, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -131,5 +132,23 @@ describe('the welcome animation', () => {
     await step(1);
     expect(done).toHaveBeenCalledTimes(1);
     expect(loads).toBe(0);
+  });
+});
+
+describe('the engine warmed while the home loads', () => {
+  it('only when the animation will play with it: on, not yet played, motion not reduced', async () => {
+    vi.resetModules();
+    const fresh = await import('./Welcome');
+    reduce(true);
+    fresh.warmWelcome(true);
+    reduce(false);
+    fresh.warmWelcome(false);
+    expect(loads).toBe(0);
+    fresh.warmWelcome(true);
+    expect(loads).toBe(1);
+    render(<fresh.Welcome onDone={() => {}} />);
+    expect(loads).toBe(2);
+    fresh.warmWelcome(true);
+    expect(loads).toBe(2);
   });
 });
