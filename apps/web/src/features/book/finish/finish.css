@@ -74,6 +74,9 @@
   gap: var(--space-4);
   padding-top: var(--space-5);
 }
+.mph-outputs[hidden] {
+  display: none; /* kept mounted behind the presentation */
+}
 .mph-outputs-back {
   align-self: flex-start;
 }

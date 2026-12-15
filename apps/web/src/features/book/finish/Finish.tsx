@@ -4,7 +4,7 @@
 // and render pipeline, the pending changes written before a file is made, the file saved by its hidden link, the
 // version kept after each output.
 import { useRef, useState } from 'react';
-import { Button, Modal, ModalButtons, Tabs } from '../../../design';
+import { Button, Modal, Tabs } from '../../../design';
 import { EXT_VERSION } from '../../../app/version';
 import { saveAs } from '../../../lib/save-file';
 import type { BookRenders } from '../render';
@@ -35,6 +35,9 @@ export function Finish({ live, store, renders, writable, output, onClose, onPage
   const [step, setStep] = useState<'1' | '2'>(output ? '2' : '1');
   const [open, setOpen] = useState<OutputId | null>(output ?? null);
   const link = useRef<HTMLAnchorElement>(null);
+  // the outputs, once shown, stay mounted behind the presentation: what they make goes on
+  const [outputsSeen, setOutputsSeen] = useState(step === '2');
+  if (step === '2' && !outputsSeen) setOutputsSeen(true);
 
   const ready = async () => {
     if (writable && !(await live.saver.flush())) throw new Error(NOT_SAVED);
@@ -73,7 +76,23 @@ export function Finish({ live, store, renders, writable, output, onClose, onPage
 
   return (
     <Finishing value={ctx}>
-      <Modal title={`Terminer « ${title} »`} onClose={onClose} size="lg" closeButton className="mph-finish">
+      <Modal
+        title={`Terminer « ${title} »`}
+        onClose={onClose}
+        size="lg"
+        closeButton
+        className="mph-finish"
+        buttons={
+          step === '1' ? (
+            <>
+              <Button variant="ghost" onClick={onClose}>
+                Fermer
+              </Button>
+              <Button onClick={() => setStep('2')}>Suivant</Button>
+            </>
+          ) : null
+        }
+      >
         <Tabs
           variant="pills"
           value={step}
@@ -83,15 +102,8 @@ export function Finish({ live, store, renders, writable, output, onClose, onPage
             { id: '2', label: '2 · Sorties' },
           ]}
         />
-        {step === '1' ? <Presentation /> : <Outputs open={open} onOpen={setOpen} />}
-        {step === '1' && (
-          <ModalButtons>
-            <Button variant="ghost" onClick={onClose}>
-              Fermer
-            </Button>
-            <Button onClick={() => setStep('2')}>Suivant</Button>
-          </ModalButtons>
-        )}
+        {step === '1' && <Presentation />}
+        {outputsSeen && <Outputs open={open} onOpen={setOpen} hidden={step !== '2'} />}
         {/* the files saved by the browser (lib/save-file.ts) */}
         <a ref={link} hidden aria-hidden="true" />
       </Modal>

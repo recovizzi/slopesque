@@ -47,12 +47,14 @@ export async function apps({ A, a, b }) {
       (await launcher.getByRole('button', { name: 'Navigateur', exact: true }).isEnabled()) &&
       (await launcher.getByRole('button', { name: 'Stickers et emoji', exact: true }).isEnabled()) &&
       (await launcher.getByRole('button', { name: 'Mon ESN, bientôt' }).isDisabled()) &&
-      (await launcher.getByRole('button', { name: 'Ma Petite Histoire, bientôt' }).isDisabled()) &&
+      (await launcher.getByRole('button', { name: 'Paroles, bientôt' }).isDisabled()) &&
       (await launcher.getByRole('button', { name: 'Paquets de cartes', exact: true }).isEnabled()) &&
       (await launcher.getByRole('button', { name: 'Dessin', exact: true }).isEnabled()) &&
       (await launcher.getByRole('button', { name: 'Propositions', exact: true }).isEnabled()) &&
-      (await launcher.locator('.tag', { hasText: 'Bientôt' }).count()) === 3,
-    'apps: 10 apps in the launcher, the Sondage, the Navigateur, Texte riche, Stickers et emoji, Paquets de cartes, Dessin and Propositions ready, the 3 others « Bientôt » and disabled (Ma Petite Histoire among them)',
+      (await launcher.getByRole('button', { name: 'Ma Petite Histoire', exact: true }).isEnabled()) &&
+      (await launcher.locator('.app-tile:disabled').count()) === 2 &&
+      (await launcher.locator('.tag', { hasText: 'Bientôt' }).count()) === 2,
+    'apps: 10 apps in the launcher, the Sondage, the Navigateur, Texte riche, Stickers et emoji, Paquets de cartes, Dessin, Propositions and Ma Petite Histoire ready, the 2 others (Mon ESN, Paroles) « Bientôt » and disabled',
   );
   check(
     await launcher.evaluate(l => {

@@ -1,7 +1,7 @@
 // « Nouveau livre » (openspec add-book-app, « Nouveau livre »): its title (required), its author (the Paramètres' name,
 // changeable for this book), its format (three tiles at their ratio), its language, its interior pages (even, 4 at
 // least, no maximum; a note above 48), its margins (Écran or Impression), the base of its files' names (from the
-// title until it is changed) — and its cover, blank, at its format with its safe zone.
+// title until it is changed; emptied, from the title again) — and its cover, blank, at its format with its safe zone.
 import {
   createBook,
   DEFAULT_INTERIOR_PAGES,
@@ -15,19 +15,7 @@ import {
   type MarginProfile,
 } from '@slopesque/book';
 import { useState } from 'react';
-import {
-  Button,
-  Field,
-  Modal,
-  ModalButtons,
-  Note,
-  NumberStepper,
-  Segmented,
-  Select,
-  TextInput,
-  cls,
-  cssVars,
-} from '../../../design';
+import { Button, Field, Modal, Note, NumberStepper, Segmented, Select, TextInput, cls, cssVars } from '../../../design';
 import { cleanTitle, TITLE_MAX } from './dialogs';
 import { FormatTiles } from './FormatTiles';
 import { SHAPE_NAMES, sizeOf } from './model';
@@ -98,6 +86,16 @@ export function NewBook({ author: defaultAuthor, busy, onCreate, onCancel }: New
       as="form"
       className="mph-new"
       onClose={onCancel}
+      buttons={
+        <>
+          <Button variant="ghost" onClick={onCancel}>
+            Annuler
+          </Button>
+          <Button type="submit" disabled={busy}>
+            Créer
+          </Button>
+        </>
+      }
       onSubmit={e => {
         e.preventDefault();
         setTried(true);
@@ -165,7 +163,7 @@ export function NewBook({ author: defaultAuthor, busy, onCreate, onCancel }: New
               value={files}
               maxLength={60}
               onChange={e => setSlug(e.target.value)}
-              onBlur={() => setSlug(slug === null ? null : slugFromTitle(slug))}
+              onBlur={() => setSlug(slug === null || !slug.trim() ? null : slugFromTitle(slug))}
             />
           </Field>
         </div>
@@ -176,14 +174,6 @@ export function NewBook({ author: defaultAuthor, busy, onCreate, onCancel }: New
           </span>
         </div>
       </div>
-      <ModalButtons>
-        <Button variant="ghost" onClick={onCancel}>
-          Annuler
-        </Button>
-        <Button type="submit" disabled={busy}>
-          Créer
-        </Button>
-      </ModalButtons>
     </Modal>
   );
 }

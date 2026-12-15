@@ -4,6 +4,7 @@
   margin: 0;
   font-size: var(--text-sm);
   color: var(--muted);
+  overflow-wrap: break-word; /* a long word it quotes (a title, a name) breaks rather than leaves its box */
 }
 .note.pending {
   color: var(--accent);

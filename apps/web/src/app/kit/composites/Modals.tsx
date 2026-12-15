@@ -1,4 +1,4 @@
-// ?kit: Modal (sizes sm, md, lg; a form window and its buttons) and ConfirmDialog (danger, primary, a subject); the
+// ?kit: Modal (sizes sm, md, lg; a form window and its buttons; a tall one, its buttons kept in view) and ConfirmDialog (danger, primary, a subject); the
 // buttons of a window (ModalButtons), on a row, then one under the other where they don't hold on one.
 import { useState } from 'react';
 import { Button, ConfirmDialog, Field, Modal, ModalButtons, TextInput, type ModalSize } from '../../../design';
@@ -7,7 +7,7 @@ import { KitItem } from '../parts';
 export const title = 'Modal, ConfirmDialog';
 export const order = 91;
 
-type Open = ModalSize | 'form' | 'danger' | 'primary' | 'subject' | null;
+type Open = ModalSize | 'form' | 'tall' | 'danger' | 'primary' | 'subject' | null;
 
 export default function Modals() {
   const [open, setOpen] = useState<Open>(null);
@@ -36,6 +36,9 @@ export default function Modals() {
         ))}
         <Button variant="ghost" onClick={() => setOpen('form')}>
           Fenêtre formulaire
+        </Button>
+        <Button variant="ghost" onClick={() => setOpen('tall')}>
+          Fenêtre haute
         </Button>
         <Button variant="danger" onClick={() => setOpen('danger')}>
           Confirmer (danger)
@@ -73,6 +76,34 @@ export default function Modals() {
             </Button>
             <Button type="submit">Enregistrer</Button>
           </ModalButtons>
+        </Modal>
+      )}
+      {open === 'tall' && (
+        <Modal
+          as="form"
+          title="Nouveau salon"
+          size="md"
+          closeButton
+          onClose={close}
+          onSubmit={e => {
+            e.preventDefault();
+            close();
+          }}
+          buttons={
+            <>
+              <Button variant="ghost" onClick={close}>
+                Annuler
+              </Button>
+              <Button type="submit">Créer</Button>
+            </>
+          }
+        >
+          <p className="modal-text">Ses boutons restent visibles sous ce qui défile, même dans un panneau bas.</p>
+          {['Nom', 'Description', 'Mot de passe', 'Thème', 'Langue', 'Fuseau', 'Invités', 'Durée'].map(label => (
+            <Field key={label} label={label}>
+              <TextInput />
+            </Field>
+          ))}
         </Modal>
       )}
       {(open === 'danger' || open === 'primary') && (

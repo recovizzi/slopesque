@@ -1,8 +1,9 @@
-// What the steps of the Ma Petite Histoire suite share: the app opened from the launcher (« Bientôt » in a release: the
-// development build's switch set first), its pane, a book made from the home, a toast waited for, a panel of a size.
+// What the steps of the Ma Petite Histoire suite share: the app opened from the launcher (ready: its tile opens it
+// without the development build's « Bientôt » switch, checked at the first opening, TS-APP-02), its pane, a book made
+// from the home, a toast waited for, a panel of a size.
 import { launch } from '../apps.mjs';
 import { scheme } from '../page.mjs';
-import { quiet, until } from '../lib.mjs';
+import { check, quiet, until } from '../lib.mjs';
 
 export const pane = frame => frame.locator('.app-pane[data-app="book"]');
 export const cards = frame => pane(frame).locator('.mph-book');
@@ -20,10 +21,21 @@ export const welcome = frame => pane(frame).locator('.mph-welcome');
 
 /** Ma Petite Histoire opened (or brought back from the rail), its home or a book shown; its welcome animation, the
  *  first time in a panel, ended by a click (`welcome: 'keep'`: left playing). */
+let readyChecked = false;
+
 export async function openBook(frame, { welcome: keep = 'skip' } = {}) {
-  await frame.evaluate(() => localStorage.setItem('slp-apps-try-soon', '1'));
+  await frame.evaluate(() => localStorage.removeItem('slp-apps-try-soon'));
   await launch(frame, 'Ma Petite Histoire');
-  await pane(frame).locator('.mph-home, .mph-studio').first().waitFor({ timeout: 15000 });
+  const shown = pane(frame).locator('.mph-home, .mph-studio').first();
+  if (!readyChecked) {
+    readyChecked = true;
+    const opened = await shown.waitFor({ timeout: 15000 }).then(
+      () => true,
+      () => false,
+    );
+    check(opened, 'book: its tile opens Ma Petite Histoire, the « Bientôt » apps not asked for (TS-APP-02)');
+  }
+  await shown.waitFor({ timeout: 15000 });
   if (keep === 'keep' || !(await welcome(frame).count())) return;
   await welcome(frame)
     .click({ timeout: 1000 })

@@ -1,7 +1,9 @@
 // A window over the whole panel (`.modal` above `.modal-backdrop`): its title (`<h2>`, and its accessible name), a
 // close button in its head if asked (`.rules-head`), closed by Escape (useEscape: the drawer behind stays open) and
 // by a click on the backdrop. `as="form"`: a window whose buttons submit it. Its buttons: <ModalButtons> (one under
-// the other when they don't hold on a row); a line of text in it: `<p className="modal-text">`.
+// the other when they don't hold on a row) at the end of what it holds, or the `buttons` prop: then they stay under
+// the scrolling body (`.modal-foot`), always in view however low the panel; a line of text in it:
+// `<p className="modal-text">`.
 // size: `sm` (380 px, the default), `md` (440), `lg` (560: the rules of a game, the activities). `tone="glass"`: a
 // window opened from an overlay on the glass (Dessin's), in the glass's colours (`.glass-tone`, glass.css: dark, its
 // text light, its fields, buttons and lists following) and the tone of the interface it is in (GlassTone).
@@ -35,6 +37,8 @@ export interface ModalProps {
   escape?: boolean;
   /** `glass`: opened from an overlay on the glass, in its colours. */
   tone?: 'plain' | 'glass';
+  /** Its buttons (the way back first, the action last), kept in view under the scrolling body: a tall window. */
+  buttons?: ReactNode;
 }
 
 /** The control to focus on opening: the first one outside the head, else the ✕, else the window itself. */
@@ -56,6 +60,7 @@ export function Modal({
   role = 'dialog',
   escape = true,
   tone = 'plain',
+  buttons,
 }: ModalProps) {
   useEscape(onClose, escape);
   const glassTone = useGlassTone();
@@ -70,10 +75,17 @@ export function Modal({
     <h2>{title}</h2>
   );
   const body = (
-    <ScrollArea viewClassName={cls('modal-body', as === 'form' && 'form')}>
-      {head}
-      {children}
-    </ScrollArea>
+    <>
+      <ScrollArea viewClassName={cls('modal-body', as === 'form' && 'form', buttons != null && 'has-foot')}>
+        {head}
+        {children}
+      </ScrollArea>
+      {buttons != null && (
+        <div className="modal-foot">
+          <ModalButtons>{buttons}</ModalButtons>
+        </div>
+      )}
+    </>
   );
   const props = {
     ref: hold,

@@ -2,7 +2,8 @@
 // engine's own book « Ma Petite Histoire » arrives, opens and turns a page, then fades into the home — 2.5 s at most.
 // Once in the panel's life (this module's), never when « Animation d'accueil » is off (its host asks `welcomeDue`).
 // A click, Escape or Enter ends it at once. The engine late (its import, slow): the home is shown without it. « Reduce
-// motion » (lib/motion.ts): a fade of 300 ms, the engine not loaded for it.
+// motion » (lib/motion.ts): a fade of 300 ms, the engine not loaded for it. The app warms the engine while the home
+// loads (`warmWelcome`), so that on a first load it is there in time.
 import type { RenderPreset } from '@slopesque/book';
 import type { BookEngine } from '@slopesque/book-reader';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
@@ -22,6 +23,15 @@ let played = false;
 
 /** Whether the animation plays now: on, and not yet played in this panel. */
 export const welcomeDue = (splash: boolean): boolean => splash && !played;
+
+/** The engine and its demo book (each import made once for the panel's life). */
+const loadWelcome = () => Promise.all([loadReader(), import('@slopesque/book-reader/demo')]);
+
+/** Starts loading the engine and its demo book while the home loads, when the animation will play with them: on, not
+ *  yet played in this panel, motion not reduced. A failure is the animation's own to meet (it shows the home). */
+export function warmWelcome(splash: boolean): void {
+  if (welcomeDue(splash) && !reducedMotion()) void loadWelcome().catch(() => undefined);
+}
 
 /** The demo book, quicker than the reader's arrival: down in 0.6 s without turning on itself, its cover and a page
  *  turned in 0.65 s each. */
@@ -56,7 +66,7 @@ export function Welcome({ onDone }: { onDone(): void }) {
     } else {
       later(WELCOME_WAIT_MS, () => engine === null && go(WELCOME_FADE_MS));
       later(WELCOME_MS - WELCOME_FADE_MS, () => go(WELCOME_FADE_MS));
-      void Promise.all([loadReader(), import('@slopesque/book-reader/demo')])
+      void loadWelcome()
         .then(([reader, demo]) => {
           const c = canvas.current;
           if (gone || !c || !reader.webgl2Available()) return go(WELCOME_FADE_MS);

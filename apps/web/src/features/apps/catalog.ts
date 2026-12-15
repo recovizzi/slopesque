@@ -108,7 +108,7 @@ const DEFS = [
     name: 'Ma Petite Histoire',
     icon: 'book',
     hue: 258,
-    status: 'soon',
+    status: 'ready',
     memory: 'device',
     lost: 'Rien n’est perdu : tes livres restent sur cet appareil.',
     layout: 'fill',

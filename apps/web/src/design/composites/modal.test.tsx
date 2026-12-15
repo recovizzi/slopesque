@@ -136,6 +136,42 @@ describe('Modal', () => {
     await userEvent.keyboard('{Escape}');
     expect(onClose).not.toHaveBeenCalled();
   });
+  test('`buttons`: kept under the scrolling body, in the form, in their order; the body knows it has a foot', async () => {
+    const submit = vi.fn((e: React.FormEvent) => e.preventDefault());
+    render(
+      <Modal
+        title="Nouveau"
+        as="form"
+        onClose={vi.fn()}
+        onSubmit={submit}
+        buttons={
+          <>
+            <Button variant="ghost">Annuler</Button>
+            <Button type="submit">Créer</Button>
+          </>
+        }
+      >
+        <Field label="Titre">
+          <TextInput autoFocus />
+        </Field>
+      </Modal>,
+    );
+    const create = screen.getByRole('button', { name: 'Créer' });
+    const body = document.querySelector('.modal-body')!;
+    expect(body.contains(create)).toBe(false);
+    expect(body.classList.contains('has-foot')).toBe(true);
+    expect(create.closest('.modal-foot > .modal-buttons')).not.toBeNull();
+    expect(create.closest('form')).toBe(screen.getByRole('dialog'));
+    expect([...document.querySelectorAll('.modal-foot button')].map(b => b.textContent)).toEqual(['Annuler', 'Créer']);
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Titre' }));
+    await userEvent.click(create);
+    expect(submit).toHaveBeenCalledTimes(1);
+  });
+  test('without `buttons`: no foot', () => {
+    open();
+    expect(document.querySelector('.modal-foot')).toBeNull();
+    expect(document.querySelector('.modal-body')!.classList.contains('has-foot')).toBe(false);
+  });
   test('Escape closes only the window above: a Floating over the Modal closes, the Modal stays open', async () => {
     const floating = vi.fn();
     const anchor = document.body.appendChild(document.createElement('button'));
