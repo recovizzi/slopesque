@@ -124,6 +124,24 @@ describe('the home', () => {
 });
 
 describe('the new book', () => {
+  it('the files’ name follows the title until changed, and again once emptied', async () => {
+    const onCreate = vi.fn();
+    render(<NewBook author="Léa" onCreate={onCreate} onCancel={() => {}} />);
+    const title = screen.getByRole('textbox', { name: /^Titre/ });
+    const files = screen.getByRole('textbox', { name: /^Nom des fichiers/ });
+    await userEvent.type(title, 'Pipo');
+    await userEvent.clear(files);
+    await userEvent.type(files, 'Mon Livre');
+    await userEvent.tab();
+    expect(files).toHaveProperty('value', 'mon-livre');
+    await userEvent.clear(files);
+    await userEvent.tab();
+    expect(files).toHaveProperty('value', 'pipo');
+    await userEvent.type(title, ' le nuage');
+    expect(files).toHaveProperty('value', 'pipo-le-nuage');
+    await userEvent.click(screen.getByRole('button', { name: 'Créer' }));
+    expect(onCreate.mock.calls[0]?.[0].book.slug).toBe('pipo-le-nuage');
+  });
   it('keeps « Annuler » and « Créer » under its scrolling fields, in view whatever the panel’s height', async () => {
     const onCreate = vi.fn();
     render(<NewBook author="Léa" onCreate={onCreate} onCancel={() => {}} />);
