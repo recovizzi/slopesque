@@ -13,9 +13,21 @@
       "types": "./dist/formats.d.ts",
       "default": "./dist/formats.js"
     },
+    "./page-ids": {
+      "types": "./dist/page/ids.d.ts",
+      "default": "./dist/page/ids.js"
+    },
+    "./sound": {
+      "types": "./dist/sound/index.d.ts",
+      "default": "./dist/sound/index.js"
+    },
     "./fixtures": {
       "types": "./dist/fixtures.d.ts",
       "default": "./dist/fixtures.js"
+    },
+    "./pdf": {
+      "types": "./dist/pdf/index.d.ts",
+      "default": "./dist/pdf/index.js"
     }
   },
   "files": [
@@ -29,6 +41,8 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "jpeg-js": "0.4.4",
+    "pdf-lib": "1.17.1",
     "typescript": "~6.0.3",
     "vitest": "^5.1.1"
   },

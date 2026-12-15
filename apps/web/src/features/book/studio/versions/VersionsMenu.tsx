@@ -1,6 +1,6 @@
 // « Versions ▾ » of the studio's bar (openspec add-book-app, « Enregistrement et versions »; spec F-123): its menu —
-// « Enregistrer une version… » (Ctrl+S, the studio's key), the five latest versions (each opened in reading, or the
-// window of all of them until the 3D preview comes), « Toutes les versions… » — and the two windows it opens, which the
+// « Enregistrer une version… » (Ctrl+S, the studio's key), the five latest versions (each opened in reading: the 3D
+// preview, read only), « Toutes les versions… » — and the two windows it opens, which the
 // studio holds (`window`, so that its Ctrl+S opens the same one). The latest are read each time the menu opens.
 import { useState } from 'react';
 import { Button, Icon, IconButton, MenuButton, MenuItem, MenuSection, useNow } from '../../../../design';
@@ -34,7 +34,6 @@ export function VersionsMenu({ api, title, window, onWindow, onRestored, blocked
       v => setRecent(v.slice(0, RECENT_VERSIONS)),
       () => setRecent([]),
     );
-  const pick = (v: VersionInfo) => (api.read ? api.read(v.id) : onWindow('all'));
   return (
     <>
       <MenuButton
@@ -63,7 +62,7 @@ export function VersionsMenu({ api, title, window, onWindow, onRestored, blocked
             {recent.length > 0 && (
               <MenuSection title="Dernières versions">
                 {recent.map(v => (
-                  <MenuItem key={v.id} icon="clock" onClick={() => (close(), pick(v))}>
+                  <MenuItem key={v.id} icon="clock" onClick={() => (close(), api.read(v.id))}>
                     <span className="mph-version-item">
                       <b className="mph-version-name">{versionName(v)}</b>
                       <span className="mph-version-when">· {versionWhen(Date.parse(v.at), now)}</span>

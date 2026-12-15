@@ -2,7 +2,8 @@
 // in memory, what the stores use of the OPFS (opfs-tree.ts) and nothing else — `getDirectoryHandle`, `getFileHandle`,
 // `removeEntry`, `entries`, `getFile`, `createWritable` (its content put in place at `close()`, dropped by `abort()`).
 // `fs.reads` counts the files read (a test proves a listing opens none); `fs.failWrites` makes every write throw
-// before its `close()` (a full disk: the old file must stay whole).
+// before its `close()` (a full disk: the old file must stay whole). As in a browser, the handle of a file removed
+// since fails to read it (NotFoundError).
 import type { OpfsDir, OpfsFile, OpfsWritable } from './opfs-tree';
 
 const notFound = (name: string) => new DOMException(`${name} not found`, 'NotFoundError');
@@ -18,13 +19,15 @@ export interface FakeOpfs {
 export function fakeOpfs(): FakeOpfs {
   const fs = { reads: 0, failWrites: false };
 
+  const removed = new WeakSet<OpfsDir | OpfsFile>();
+
   function file(): OpfsFile {
     let content = new Blob([]);
-    return {
+    const me: OpfsFile = {
       kind: 'file',
       getFile: () => {
         fs.reads += 1;
-        return Promise.resolve(content);
+        return removed.has(me) ? Promise.reject(notFound('file')) : Promise.resolve(content);
       },
       createWritable: () => {
         let next: Blob | null = new Blob([]);
@@ -47,6 +50,7 @@ export function fakeOpfs(): FakeOpfs {
         return Promise.resolve(out);
       },
     };
+    return me;
   }
 
   function dir(): OpfsDir {
@@ -72,6 +76,7 @@ export function fakeOpfs(): FakeOpfs {
         if (e.kind === 'directory' && !o?.recursive)
           return Promise.reject(new DOMException(`${name} is a folder`, 'InvalidModificationError'));
         entries.delete(name);
+        removed.add(e);
         return Promise.resolve();
       },
       entries: async function* () {

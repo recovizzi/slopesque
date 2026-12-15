@@ -12,7 +12,18 @@ import { MemoryTree } from './memory-tree';
 import { opfsRoot, OpfsTree, type OpfsDir } from './opfs-tree';
 import type { BookStore } from './store';
 
-export type { BookStore, OpenedBook, ReadPage, Reshape, StoreKind, VersionInfo, VersionOrigin } from './store';
+export type {
+  BookStore,
+  OpenedBook,
+  ReadPage,
+  RenderRef,
+  RenderShelf,
+  Reshape,
+  StoreKind,
+  VersionBook,
+  VersionInfo,
+  VersionOrigin,
+} from './store';
 export { asStorageError, MEMORY_ONLY, MPH_ERRORS, STORAGE_ERRORS, StorageError } from './store';
 export { MPH_TYPE } from './mph-zip';
 

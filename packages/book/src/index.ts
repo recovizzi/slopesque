@@ -4,6 +4,8 @@
 //   schema/                  the zod schemas (types inferred): format, page, book, sound, presentation, preset, meta,
 //                            manifest, version; `draw-seam.ts` is the one file that reads the drawing's document
 //   book-rules.ts, page-rules.ts, sound-rules.ts, load.ts   the invariants of spec § 5.4, their repair, loading
+//   sound/                   the ambience timeline, the sounds of a place, the effects' queue, the manifest's sound
+//                            (`@slopesque/book/sound`, without zod: the reader's bundle)
 //   formats.ts               the formats, the margin profiles, the geometry of a page and of a cover, the spine
 //   page-profile.ts, marks.ts the editor's profile of a page, its marks
 //   structure.ts, background.ts pages inserted, copied, removed, moved; a background copied
@@ -18,6 +20,10 @@
 //   page/                    the page of a book (`bookPage`: a single file, an archive, the server) and its build hash
 //   print-check/             the print check of a page: its zones, its alerts and their fixes
 //   cover/                   the spine and the endpapers: their text, colours and small drawings
+//   render/                  what a book is rendered to: each target's box and encoding, the paper under a render, the
+//                            render cache's fingerprints, the pages' words
+//   epub/                    the book as an EPUB 3 in fixed layout: its pages, its XHTML and package document
+//   pdf/                     the streaming PDF writer (`@slopesque/book/pdf`, its own entry: loaded on demand)
 export { PX_PER_MM, mm, px } from './units.js';
 export { newUlid, UlidSchema, ulidTime, type Ulid } from './ids.js';
 export * from './schema/common.js';
@@ -60,6 +66,7 @@ export {
 export { bookIssues, interiorOf, repairBook } from './book-rules.js';
 export { MAX_PAGE_LAYERS, pageIssues, repairPage } from './page-rules.js';
 export { cueOf, cuesUsing, dropPageCue, dropSound, repairSound, soundIssues } from './sound-rules.js';
+export * from './sound/index.js';
 export { loadBook, loadPage, reconcilePages, type Loaded } from './load.js';
 export {
   blankPage,
@@ -84,9 +91,11 @@ export {
 } from './publish-name.js';
 export {
   asRichDoc,
+  drawingText,
   PAGE_FORMAT,
   richLayers,
   richTextOf,
+  type DrawAsset,
   type DrawDocument,
   type Layer,
   type RichLayer,
@@ -184,7 +193,9 @@ export {
   endpaperLook,
   endpaperSizeMm,
   inkOn,
+  endpaperSizePx,
   interiorCount,
+  sheetsOf,
   LIGHT_INK,
   lighten,
   luminance,
@@ -198,6 +209,32 @@ export {
   spineAlert,
   spineDocument,
   spineLayout,
+  spineSizeMm,
+  spineSizePx,
   type EndpaperLook,
   type SpineLayout,
 } from './cover/index.js';
+export {
+  EPUB_LARGE_SIDE,
+  EPUB_SIDE,
+  HD_SIDE,
+  JPEG_QUALITY,
+  LOW_SIDE,
+  pageRenderSpec,
+  PDF_SCREEN_DPI,
+  placeOf,
+  PRINT_QUALITY,
+  RENDER_TARGETS,
+  SCREEN_SIDE,
+  THUMB_SIDE,
+  WEBP_QUALITY,
+  wholeRenderSpec,
+  type PagePlace,
+  type RenderSpec,
+  type RenderTarget,
+  type RenderType,
+} from './render/targets.js';
+export { onPaper } from './render/paper.js';
+export { drawingHash, RENDER_VERSION, renderKey } from './render/fingerprint.js';
+export { pagesText, type PageText } from './render/text.js';
+export * from './epub/index.js';

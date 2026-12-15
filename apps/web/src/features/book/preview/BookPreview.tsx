@@ -1,0 +1,170 @@
+// « Voir le livre » (spec F-101 to F-103b, T-104, T-106, T-109): the open book in 3D over the whole pane, on the page
+// asked, from the render pipeline's pictures. Its host (the studio's bar) keeps it mounted while the book is open: the
+// engine stays loaded, paused while the preview is closed or the app hidden, and goes with its host (its context
+// released). Closing it (Escape — before the panel —, Ctrl+Entrée, Tab on the book, ✕) gives back the page shown;
+// « Éditer cette page » the page under the mouse, else the right one (a version read has none). The book's sound plays
+// while it is open (Sound.tsx). No WebGL 2, or its context not back: the pages side by side (FlatSpread), said once.
+import { sheetsOf, type Book } from '@slopesque/book';
+import type { BookEngine } from '@slopesque/book-reader';
+import { Suspense, use, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { LoadingState, Note, useEscape } from '../../../design';
+import { useAppShown } from '../../apps/api';
+import type { BookRenders } from '../render';
+import { Controls } from './Controls';
+import { FlatSpread } from './FlatSpread';
+import { useFullscreen, useIdle, useShort, useToggleKeys } from './hooks';
+import { pageAt, positionOf } from './places';
+import { loadReader, testMode } from './reader';
+import { PreviewSound, type SoundBytes } from './Sound';
+import { Stage } from './Stage';
+
+export interface BookPreviewProps {
+  /** The open book's pictures (its host makes them, and gives them the book's changes: `edited`). */
+  renders: BookRenders;
+  book: Book;
+  open: boolean;
+  /** The page it opens on (null: the first spread). */
+  page: string | null;
+  /** The pages' thumbnails, shown while their pictures are made. */
+  thumbs?: ReadonlyMap<string, Blob>;
+  /** A sound's bytes (the book's sounds play while the preview is open; none: silent). */
+  sound?: SoundBytes;
+  /** « Éditer cette page »: the page to edit (absent: a version read, nothing to edit). */
+  onEdit?: (pageId: string | null) => void;
+  /** Closed: the page shown (the host's page follows the reader). */
+  onClose(pageId: string | null): void;
+}
+
+const NO_THUMBS: ReadonlyMap<string, Blob> = new Map();
+
+/** What makes a new engine: the book's size and pages, its preset, its pictures' definition. */
+const shapeOf = (b: Book) =>
+  JSON.stringify([b.format, b.cover, sheetsOf(b), b.renderOverrides, b.language, b.presentation.textureQuality]);
+
+export function BookPreview(p: BookPreviewProps) {
+  const [seen, setSeen] = useState(p.open);
+  if (p.open && !seen) setSeen(true);
+  if (!seen) return null;
+  return (
+    <div className="mph-preview" hidden={!p.open} role="dialog" aria-label={`Aperçu de « ${p.book.title} »`}>
+      <Suspense fallback={<LoadingState>Le livre arrive…</LoadingState>}>
+        <Loaded {...p} />
+      </Suspense>
+    </div>
+  );
+}
+
+function Loaded({ renders, book, open, page, thumbs = NO_THUMBS, sound, onEdit, onClose }: BookPreviewProps) {
+  const reader = use(loadReader());
+  const engine = useRef<BookEngine | null>(null);
+  const [made, setMade] = useState<BookEngine | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const side = useRef<'left' | 'right' | null>(null);
+  const [test] = useState(testMode);
+  const [flat, setFlat] = useState<'no' | 'webgl' | 'lost'>(() => (reader.webgl2Available() ? 'no' : 'webgl'));
+  const shown = useAppShown('book');
+  const shape = shapeOf(book);
+  const dims = reader.bookDims(
+    book.format.trimMm,
+    sheetsOf(book),
+    book.cover,
+    reader.resolvePreset(book.renderOverrides).book,
+  );
+  const [at, setAt] = useState({ open, position: positionOf(reader, book, dims, page) });
+  if (at.open !== open) setAt({ open, position: open ? positionOf(reader, book, dims, page) : at.position });
+  const position = Math.min(Math.max(0, at.position), dims.leaves);
+  const label = reader.spreadLabel(book.language, reader.spreadView(dims, position), 2 * sheetsOf(book));
+  const [loading, setLoading] = useState<number | null>(null);
+  const [idle, poke] = useIdle(open);
+  const [short, measure] = useShort();
+  const [fullscreen, toggleFullscreen] = useFullscreen(root);
+
+  const close = () => onClose(pageAt(reader, book, dims, position, null));
+  useEscape(close, open);
+  useToggleKeys(open, close);
+
+  const startAt = useEffectEvent(() => position);
+  useEffect(() => {
+    const e = engine.current;
+    if (!open || !shown) return e?.pause();
+    if (e) {
+      e.resume();
+      e.goTo(startAt());
+    }
+    root.current?.querySelector<HTMLElement>('.mph-preview-canvas, .mph-preview-flat')?.focus();
+  }, [open, shown, shape, flat]);
+
+  useEffect(() => engine.current?.setBackground(book.presentation.background), [book.presentation.background, shape]);
+
+  const go = (step: 1 | -1) => {
+    poke();
+    const e = engine.current;
+    if (flat === 'no' && e) return step > 0 ? e.next() : e.prev();
+    setAt(a => ({ ...a, position: Math.min(Math.max(0, a.position + step), dims.leaves) }));
+  };
+
+  return (
+    <div
+      ref={el => {
+        root.current = el;
+        return measure(el);
+      }}
+      className="mph-preview-body"
+      data-idle={idle || undefined}
+      onPointerMove={poke}
+      onPointerDown={poke}
+      onKeyDown={poke}
+    >
+      {flat === 'no' ? (
+        <Stage
+          key={shape}
+          reader={reader}
+          renders={renders}
+          book={book}
+          thumbs={thumbs}
+          shape={shape}
+          test={test}
+          engineRef={engine}
+          onEngine={setMade}
+          label={`${book.title} · ${label}`}
+          onEvent={ev => {
+            if (ev.type === 'spread') {
+              side.current = null;
+              setAt(a => ({ ...a, position: ev.position }));
+            } else if (ev.type === 'fallback') setFlat('lost');
+          }}
+          onHover={s => {
+            if (s) side.current = s;
+          }}
+          onProgress={setLoading}
+        />
+      ) : (
+        <>
+          <FlatSpread reader={reader} renders={renders} dims={dims} position={position} />
+          <Note tone="pending" className="mph-preview-note">
+            {reader.word(book.language, 'noWebgl')}
+          </Note>
+        </>
+      )}
+      <Controls
+        label={label}
+        loading={flat === 'no' ? loading : null}
+        zoom={flat === 'no'}
+        short={short}
+        fullscreen={fullscreen}
+        first={position <= 0}
+        last={position >= dims.leaves}
+        sound={
+          sound && <PreviewSound reader={reader} engine={made} book={book} open={open} bytes={sound} keys={root} />
+        }
+        onPrev={() => go(-1)}
+        onNext={() => go(1)}
+        onZoomIn={() => engine.current?.zoomIn()}
+        onZoomOut={() => engine.current?.zoomOut()}
+        onFullscreen={toggleFullscreen}
+        {...(onEdit && { onEdit: () => onEdit(pageAt(reader, book, dims, position, side.current)) })}
+        onClose={close}
+      />
+    </div>
+  );
+}

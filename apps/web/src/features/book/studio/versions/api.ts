@@ -13,7 +13,6 @@ export interface VersionsApi {
   /** A version of the current state kept first (the store does it), then the book replaced and reopened. */
   restore(versionId: string): Promise<void>;
   remove(versionId: string): Promise<void>;
-  /** « Ouvrir en lecture » (the 3D preview): null until it comes — the button greyed with the tip « Arrive avec
-   *  l'aperçu. ». */
-  read: ((versionId: string) => void) | null;
+  /** « Ouvrir en lecture »: the version shown in the 3D preview, read only. */
+  read(versionId: string): void;
 }

@@ -100,7 +100,12 @@ export function testApi(e: BookEngine): TestApi {
       e.zoomTo(zoom, p);
       advance(0);
     },
+    setBackground(background) {
+      e.setBackground(background);
+      advance(0);
+    },
     getState: () => engineState(e),
+    getAudio: () => e.audioProbe?.() ?? null,
     async whenIdle() {
       await settleTextures();
       for (let i = 0; i < MAX_IDLE_STEPS && (e.busy() || e.store.pending()); i++) {

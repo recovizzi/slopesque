@@ -1,7 +1,8 @@
 // Ma Petite Histoire over one store of books (openspec add-book-app): the home, or the book open in the studio (kept in
 // the app's memory); the home's windows — a new book, the Paramètres, renaming, a copy at another format, deleting —; the `.mph` imported, the
 // project downloaded (its backup dated), every book saved at once, the automatic backup when a changed book is
-// closed. The store's failures are said in a Toast.
+// closed. The store's failures are said in a Toast. The welcome animation plays over the home, once in the panel's life.
+// The development build adds « Livre d'exemple » (a drawn book, its pages real drawings) to try the studio's preview.
 import { copyTitle, reshapeTo, type BookShape, type BookWithPages } from '@slopesque/book';
 import { lazy, Suspense, useRef, useState } from 'react';
 import { useStore } from '../../app/store';
@@ -17,6 +18,7 @@ import { ReshapeDialog } from './home/ReshapeDialog';
 import { SettingsDialog } from './home/SettingsDialog';
 import { useBookList } from './home/useBookList';
 import { OPEN_BOOK, useLater } from './memory';
+import { Welcome, welcomeDue } from './preview';
 import { saveSettings, useBookSettings } from './settings';
 import { asStorageError, MPH_ERRORS, type BookStore } from './storage';
 
@@ -34,6 +36,7 @@ export function Library({ scope, store }: { scope: string; store: BookStore }) {
   const [open, setOpen] = useAppSlot(OPEN_BOOK);
   const [later, putOff] = useLater();
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [welcome, setWelcome] = useState(() => welcomeDue(settings.splash));
   const [busy, setBusy] = useState(false);
   const now = useNow(60_000);
   const link = useRef<HTMLAnchorElement>(null);
@@ -89,6 +92,12 @@ export function Library({ scope, store }: { scope: string; store: BookStore }) {
     }
   };
 
+  const sample = async () => {
+    const { drawnBook } = await import('@slopesque/book/fixtures');
+    await store.create(drawnBook());
+    said('Le livre d’exemple est arrivé.');
+  };
+
   const saveEvery = async () => {
     const anchor = link.current;
     if (!anchor) return;
@@ -125,8 +134,10 @@ export function Library({ scope, store }: { scope: string; store: BookStore }) {
           onImport={importMph}
           onSettings={() => setDialog({ kind: 'settings' })}
           onAction={act}
+          onSample={__RELEASE__ ? undefined : () => run(sample)}
         />
       )}
+      {welcome && <Welcome onDone={() => setWelcome(false)} />}
       <a ref={link} className="mph-download" hidden aria-hidden="true" tabIndex={-1} />
       {dialog?.kind === 'new' && (
         <NewBook author={settings.author.name} busy={busy} onCreate={create} onCancel={() => setDialog(null)} />

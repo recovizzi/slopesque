@@ -3,7 +3,8 @@
 //     included) and the reader of a downloaded book (`reader.iife.js`) each stay within BUDGET, gzip, as measured by
 //     the package's build (packages/book-reader/dist/reader.json);
 //   - nothing of the book is in the panel's entry chunk: no file the entry (main.tsx) reaches by static imports imports
-//     the engine or three; the book's code is loaded on demand, by a dynamic `import(…)`.
+//     the engine or three; the book's code is loaded on demand, by a dynamic `import(…)`. A stylesheet is no code: the
+//     sound control's (`@slopesque/book-reader/control.css`) loads with every sheet of the panel (app/styles.ts).
 import fs from 'node:fs';
 import path from 'node:path';
 import { lineOf, stripTs } from './source-scan.mjs';
@@ -69,7 +70,7 @@ export function entryChunkProblems(files, read, entry = ENTRY) {
           via.set(target, f);
           queue.push(target);
         }
-      } else if (HEAVY.some(h => spec === h || spec.startsWith(`${h}/`))) {
+      } else if (!spec.endsWith('.css') && HEAVY.some(h => spec === h || spec.startsWith(`${h}/`))) {
         const chain = [];
         for (let at = f; at; at = via.get(at)) chain.unshift(at);
         out.push(

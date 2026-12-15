@@ -4,6 +4,9 @@
 import { MUTE_COMMAND } from '@slopesque/shared/media-wire';
 import { ALL_SITES, TOGGLE_COMMAND } from '@slopesque/shared/panel-wire';
 
+/** The extension pages' policy: WebAssembly may compile, `eval` may not. */
+export const EXTENSION_CSP = "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'";
+
 /** @param {{ name: string, version: string, description: string, release: boolean }} o */
 export function extensionManifest({ name, version, description, release }) {
   return {
@@ -15,8 +18,10 @@ export function extensionManifest({ name, version, description, release }) {
     // no default_popup: the icon injects the floating panel (background.js → panel.js), the popup only as a fallback
     action: { default_title: name, default_icon: { 16: 'icons/16.png', 32: 'icons/32.png' } },
     background: { service_worker: 'background.js' },
-    // explicit: Firefox's MV3 default adds upgrade-insecure-requests, which would block a server without TLS (decision 15)
-    content_security_policy: { extension_pages: "script-src 'self'; object-src 'self'" },
+    // explicit: Firefox's MV3 default adds upgrade-insecure-requests, which would block a server without TLS (decision 15);
+    // 'wasm-unsafe-eval' compiles Ma Petite Histoire's MP3 encoder (LAME's own .wasm, app/lame/: add-book-app, design.md
+    // decision 11; AMO-REVIEW.md) — no install warning, never 'unsafe-eval'
+    content_security_policy: { extension_pages: EXTENSION_CSP },
     // alarms: the icon's badge, counted every 30 s while the panel is closed (no install warning, Chrome nor Firefox);
     // declarativeNetRequestWithHostAccess: the session rule that lets a site refusing frames show in the Navigateur's own
     // frame (apps/web features/browser/bypass.ts; add-browser-app, design.md decision 4) — no warning (Chrome nor

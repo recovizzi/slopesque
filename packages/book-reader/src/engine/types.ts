@@ -1,6 +1,7 @@
 // The engine's surface for its hosts (the studio's preview, the home animation, the reader, the lab): its options,
 // its events, its state.
 import type { Background } from '@slopesque/book';
+import type { AudioSnapshot } from '../audio/types.js';
 import type { EngineBook } from '../book/source.js';
 import type { Quality } from '../quality.js';
 import type { Level } from '../textures/lod.js';
@@ -38,6 +39,10 @@ export type EngineEvent =
   | { type: 'land'; leaf: number; dir: 1 | -1 }
   | { type: 'back'; leaf: number; dir: 1 | -1 }
   | { type: 'quality'; level: Quality }
+  /** The page slots heard changed (the book's sounds): a spread's pages, a portrait page once looked at, a cover. */
+  | { type: 'place'; slots: number[] }
+  /** Test mode: the clock moved (the audio's virtual clock follows it). */
+  | { type: 'time'; now: number }
   /** The rendering paused or resumed: the sound fades out or in over `fadeMs`. */
   | { type: 'pause'; fadeMs: number }
   | { type: 'resume'; fadeMs: number }
@@ -85,6 +90,10 @@ export interface TestApi {
   goToSpread(position: number): void;
   simulateDrag(from: TestPoint, to: TestPoint, steps?: number, release?: boolean): void;
   setZoom(zoom: number, point?: TestPoint): void;
+  /** Another background behind the book (the scenes of the three backgrounds). */
+  setBackground(background: Background): void;
   getState(): EngineState;
   whenIdle(): Promise<void>;
+  /** The book's audio as it is now (its virtual mixer's gains): null without an audio attached. */
+  getAudio(): AudioSnapshot | null;
 }

@@ -8,9 +8,6 @@ import type { VersionInfo } from './api';
 /** The versions the menu shows. */
 export const RECENT_VERSIONS = 5;
 
-/** « Ouvrir en lecture » before the 3D preview comes. */
-export const READ_LATER = 'Arrive avec l’aperçu.';
-
 /** What the window says of each origin (a version made by hand says nothing). */
 export const ORIGIN_LABELS: Readonly<Record<VersionOrigin, string | null>> = {
   manual: null,

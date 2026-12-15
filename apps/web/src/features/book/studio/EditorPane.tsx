@@ -17,13 +17,11 @@ import { pageEdited } from './session/saver';
 import { indexOf, useStudio } from './session/state';
 import { promote } from './session/structure';
 
-export const PREVIEW_SOON = 'Arrive avec l’aperçu.';
-
 export interface EditorPaneProps {
   live: Live;
   assets: BookAssets;
-  /** « Voir le livre » on this page (absent: not yet there). */
-  onPreview?: (pageId: string) => void;
+  /** « Voir le livre » on this page. */
+  onPreview(pageId: string): void;
   say(message: string): void;
 }
 
@@ -104,16 +102,7 @@ function Editing({ live, assets, onPreview, say, id }: EditorPaneProps & { id: s
       faces={faces}
       palette={palette}
       title={<PageTitle live={live} id={id} name={ref?.name ?? slot.page.name} say={say} />}
-      send={
-        <IconButton
-          icon="bookOpen"
-          label="Voir le livre"
-          tone="glass"
-          tip
-          blocked={onPreview ? null : PREVIEW_SOON}
-          onClick={() => onPreview?.(id)}
-        />
-      }
+      send={<IconButton icon="bookOpen" label="Voir le livre" tone="glass" tip onClick={() => onPreview(id)} />}
       writeOnOpen={writeOnOpen}
       onWriting={() => live.s.getState().set({ writeOnOpen: null })}
       onChange={(doc, blobs, past) => {

@@ -1,0 +1,191 @@
+// The downloaded book opened offline (openspec add-book-app, « Le livre en un seul fichier HTML », T-175, T-171;
+// TESTS.md X-H2, X-H3, X-H4, X-H5): one HTML file in `file://`, in Chromium and in Firefox, the network cut — no
+// request at all, no console error; the WebGL canvas draws the cover (the same picture twice, its colour there); a
+// page turns by a drag; the sounds are `data:` addresses the reader decodes. Until the panel downloads the single
+// file, the file is a fixture made the same way: `bookPage` (inline) around the built reader and a manifest whose
+// textures and sound are `data:` addresses (`fixtureHtml`).
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { bookPage } from '@slopesque/book';
+import { fixtureManifest } from '@slopesque/book/fixtures';
+import { COVER_GEOMETRY, coverMarks, spineWidthMm, TRIM_MM } from '@slopesque/book/geometry';
+import pixelmatch from 'pixelmatch';
+import { chromium, firefox } from 'playwright';
+import { PNG } from 'pngjs';
+import { check, ROOT, until } from '../lib.mjs';
+
+const READER = path.join(ROOT, 'packages/book-reader/dist');
+const CACHE = path.join(ROOT, 'tests/e2e/.cache/book');
+/** The cover's colour (the fixture's): an orange no other part of the scene has. */
+const COVER = [224, 96, 42];
+const SIDE = 512;
+
+/** Headless WebGL: Chromium through SwiftShader; Firefox as it is. */
+const BROWSERS = [
+  ['Chromium', chromium, ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']],
+  ['Firefox', firefox, []],
+];
+
+/** A PNG of one colour, a band across it (the interior pages: the turn shows), as a `data:` address. */
+function picture(w, h, rgb, band = null) {
+  const png = new PNG({ width: w, height: h });
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const c = band && Math.abs(y - h / 2) < h / 10 ? band : rgb;
+      png.data.set([...c, 255], (y * w + x) * 4);
+    }
+  return `data:image/png;base64,${PNG.sync.write(png).toString('base64')}`;
+}
+
+const fit = (mm, side = SIDE) => {
+  const k = side / Math.max(mm.w, mm.h);
+  return { w: Math.max(1, Math.round(mm.w * k)), h: Math.max(1, Math.round(mm.h * k)) };
+};
+const texture = (mm, rgb, band) => {
+  const s = fit(mm);
+  const full = picture(s.w, s.h, rgb, band);
+  return { full, low: full, w: s.w, h: s.h };
+};
+
+/** One MPEG-1 Layer III frame of silence (128 kb/s, 44.1 kHz, mono), 38 times: a second, as a `data:` address. */
+function silence() {
+  const frame = Buffer.alloc(417);
+  frame.set([0xff, 0xfb, 0x90, 0xc0]);
+  return `data:audio/mpeg;base64,${Buffer.concat(Array(38).fill(frame)).toString('base64')}`;
+}
+
+/** The fixture single file: the square book, four interior pages, an ambience on page 1; its path. */
+export function fixtureHtml() {
+  const trim = TRIM_MM.square;
+  const sheets = 2;
+  const cover = coverMarks({ trimMm: trim, safeMm: { outer: 5, inner: 8 } }, COVER_GEOMETRY, 'cover-front').surface;
+  const spine = { w: spineWidthMm(sheets, COVER_GEOMETRY), h: trim.h + 2 * COVER_GEOMETRY.overhangMm };
+  const interior = n => texture(trim, [246, 240, 228], n % 2 ? [70, 90, 160] : [60, 140, 90]);
+  const textures = {
+    pages: [texture(cover, COVER), ...[1, 2, 3, 4].map(interior), texture(cover, [40, 70, 150])],
+    spine: texture(spine, [120, 60, 40]),
+    endpapers: [],
+  };
+  const sound = {
+    sounds: [{ id: 'foret', src: silence(), kind: 'ambiance', volume: 0.8 }],
+    cues: [{ pageIndex: 1, ambiance: 'foret', silence: false, effect: null }],
+    crossfadeMs: 2000,
+    duckRatio: 0.6,
+    effectQueueMax: 3,
+    pageTurnSound: false,
+    defaultVolume: 0.6,
+  };
+  const manifest = fixtureManifest(textures, sound);
+  const reader = {
+    code: fs.readFileSync(path.join(READER, 'reader.iife.js'), 'utf8'),
+    css: fs.readFileSync(path.join(READER, 'reader.css'), 'utf8'),
+  };
+  const html = bookPage({ mode: 'inline', manifest, reader, icon: null, links: null }).join('');
+  fs.mkdirSync(CACHE, { recursive: true });
+  const file = path.join(CACHE, 'pipo-hors-ligne.html');
+  fs.writeFileSync(file, html);
+  return file;
+}
+
+/** Two passes of the same book may differ by the engine's adaptive quality (a slow frame on a software GPU, a host
+ *  that pauses): the mean difference of their channels stays small, a picture drawn wrong does not. */
+const MAX_MEAN_DIFFERENCE = 3;
+
+function meanDifference(a, b) {
+  let sum = 0;
+  for (let i = 0; i < a.data.length; i++) sum += Math.abs(a.data[i] - b.data[i]);
+  return sum / a.data.length;
+}
+
+/** The share of the canvas' pixels near the cover's colour (lit, toned: a loose distance). */
+function coverShare(png) {
+  let near = 0;
+  for (let i = 0; i < png.data.length; i += 4) {
+    const [r, g, b] = png.data.subarray(i, i + 3);
+    if (r > 120 && r - g > 50 && r - b > 80) near++;
+  }
+  return near / (png.width * png.height);
+}
+
+/** The book opened from `file` in a browser, offline: what it shows, what it asked of the network. */
+async function open(type, args, file) {
+  const browser = await type.launch({ args });
+  const context = await browser.newContext({ viewport: { width: 900, height: 600 } });
+  const requests = [];
+  const errors = [];
+  context.on('request', r => {
+    if (!/^(file|data|blob):/.test(r.url())) requests.push(r.url());
+  });
+  await context.route(/^(?!file:|data:|blob:)/, route => route.abort());
+  await context.setOffline(true);
+  const page = await context.newPage();
+  page.on('console', m => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', e => errors.push(e.message));
+  const shot = async () => {
+    await page.goto(`${pathToFileURL(file).href}?test=1`);
+    if (!(await until(() => page.evaluate(() => !!window.__MPH_TEST__), 30000))) return null;
+    const quality = await page.evaluate(async () => {
+      await window.__MPH_TEST__.whenIdle();
+      return window.__MPH_TEST__.getState().quality;
+    });
+    return { png: PNG.sync.read(await page.locator('canvas').screenshot()), quality };
+  };
+  return { browser, page, requests, errors, shot };
+}
+
+/** X-H2, X-H3 and X-H5 on `file` in Chromium and Firefox (X-H4: Firefox is the CI's too). */
+export async function offline(file, label = 'the single file') {
+  const html = fs.readFileSync(file, 'utf8');
+  check(
+    html.includes('data:audio/mpeg;base64,') && !/<script[^>]* src=|type="module"/.test(html),
+    `book offline: ${label} — one file, its sounds in data: addresses, no script loaded from elsewhere`,
+  );
+  for (const [name, type, args] of BROWSERS) {
+    const b = await open(type, args, file);
+    const first = await b.shot();
+    const again = await b.shot();
+    if (!first || !again) {
+      check(false, `book offline (${name}): the reader opens in file:// (${b.errors.join(' | ') || 'no test API'})`);
+      await b.browser.close();
+      continue;
+    }
+    const { width, height } = first.png;
+    const apart =
+      pixelmatch(first.png.data, again.png.data, null, width, height, { threshold: 0.1 }) / (width * height);
+    const mean = meanDifference(first.png, again.png);
+    const share = coverShare(first.png);
+    check(
+      share > 0.03 && mean < MAX_MEAN_DIFFERENCE,
+      `book offline (${name}): the canvas draws the cover (${(share * 100).toFixed(1)} % of its colour), the same twice (${mean.toFixed(2)} / 255 on average, ${(apart * 100).toFixed(2)} % of the pixels apart; quality ${first.quality}, then ${again.quality})`,
+    );
+    const turned = await b.page.evaluate(async () => {
+      const api = window.__MPH_TEST__;
+      const before = api.getState();
+      const c = document.querySelector('canvas').getBoundingClientRect();
+      // the closed book: its cover opened from its fore-edge to the left
+      api.simulateDrag({ x: c.width * 0.75, y: c.height / 2 }, { x: c.width * 0.1, y: c.height / 2 }, 20);
+      await api.whenIdle();
+      const after = api.getState();
+      return { from: before.position, to: after.position, label: after.label, audio: after.audio ?? null };
+    });
+    check(
+      turned.to === turned.from + 1,
+      `book offline (${name}): a page turns by a drag (${turned.from} → ${turned.to}, « ${turned.label} »)`,
+    );
+    if (turned.audio === null)
+      console.log(`  (book offline, ${name}: the reader has no sound yet — X-H5's decoding is checked once it has)`);
+    else
+      check(
+        turned.audio.decoded > 0,
+        `book offline (${name}): the sounds decoded from their data: addresses (${turned.audio.decoded})`,
+      );
+    check(
+      b.requests.length === 0 && b.errors.length === 0,
+      `book offline (${name}): no request (${b.requests.join(', ') || 'none'}), no console error (${b.errors.join(' | ') || 'none'})`,
+    );
+    await b.browser.close();
+  }
+}
+
+if (process.argv[1] === import.meta.filename) await offline(fixtureHtml(), 'the fixture single file');

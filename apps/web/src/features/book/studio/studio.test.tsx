@@ -3,8 +3,8 @@
 // « Barre du livre », « Enregistrement et versions »; T-150, T-151): wide, the pages' column, the editor and the
 // properties' column; normal, the strip and the properties in a drawer; low, the strip folded and a note said once;
 // the bar — the title changed in place, the saving state and its failure tried again, « ‹ Page 1 / 4 › » and
-// PageUp / PageDown, « Voir le livre » and « Terminer » waiting for their features —; a page inserted and the
-// structure undone.
+// PageUp / PageDown, « Terminer » waiting for its feature —; a page inserted and the structure undone. « Voir le
+// livre » is preview.test.tsx's.
 import { squareBook } from '@slopesque/book/fixtures';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -14,7 +14,6 @@ import { fakeKit } from '../../draw/editor/test/fake-engine';
 import { resetLater } from '../memory';
 import { MemoryBooks, type BookStore } from '../storage';
 import { make } from '../storage/test-support';
-import { PREVIEW_SOON } from './EditorPane';
 import { READ_ONLY, Studio } from './Studio';
 import { FINISH_SOON, LOW_NOTE } from './StudioView';
 
@@ -29,7 +28,7 @@ const kit = () => fakeKit().kit;
 beforeEach(() => resetLater());
 afterEach(() => cleanup());
 
-async function show(layout: FrameLayout, extra: { onPreview?: () => void; onFinish?: () => void } = {}) {
+async function show(layout: FrameLayout, extra: { onFinish?: () => void } = {}) {
   const b = squareBook();
   store = MemoryBooks.open(`http://s|studio-${++n}`);
   await store.create(b);
@@ -78,7 +77,7 @@ describe('the layouts', () => {
 });
 
 describe('the bar', () => {
-  it('« Voir le livre » and « Terminer » wait for their features; given, they are called', async () => {
+  it('« Terminer » waits for its feature; given, it is called', async () => {
     await show(WIDE);
     const bar = screen.getByRole('region', { name: 'Ma Petite Histoire' });
     const finish = within(bar).getByRole('button', { name: /Terminer/ });
@@ -87,18 +86,14 @@ describe('the bar', () => {
       [...bar.querySelectorAll('[aria-disabled="true"]')].some(
         e => e.getAttribute('data-tip') === reason || e.getAttribute('title')?.endsWith(reason),
       );
-    expect(tipped(PREVIEW_SOON)).toBe(true);
     expect(tipped(FINISH_SOON)).toBe(true);
     cleanup();
-    const onPreview = vi.fn();
     const onFinish = vi.fn();
-    await show(WIDE, { onPreview, onFinish });
+    await show(WIDE, { onFinish });
     await userEvent.click(
       within(screen.getByRole('region', { name: 'Ma Petite Histoire' })).getByRole('button', { name: /Terminer/ }),
     );
     expect(onFinish).toHaveBeenCalled();
-    fireEvent.keyDown(window, { key: 'Enter', ctrlKey: true });
-    expect(onPreview).toHaveBeenCalledTimes(1);
   });
 
   it('« ‹ Page 1 / 4 › », the arrows and PageUp / PageDown change the page', async () => {

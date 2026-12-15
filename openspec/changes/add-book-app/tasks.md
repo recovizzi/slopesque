@@ -150,15 +150,15 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
 - [x] 4.6 [book-reader] Textures et LOD, qualité adaptative, rendu à la demande, perte de contexte, mode test
       (`?test=1`, horloge, graine, `window.__MPH_TEST__`), accessibilité, lecteur de secours 2D, ancre `#page-7`,
       dictionnaire fr / en — Sonnet · T-090…T-112, F-161…F-163, F-009
-- [ ] 4.7 [web] `preview/` : hôte React du canvas, import dynamique, « Voir le livre » (`Ctrl+Entrée`, `Tab` sur la page,
+- [x] 4.7 [web] `preview/` : hôte React du canvas, import dynamique, « Voir le livre » (`Ctrl+Entrée`, `Tab` sur la page,
       Échap), « Éditer cette page », mise à jour d'une page modifiée, moteur gardé en pause, contexte libéré — **Opus** ·
       F-101…F-103b, T-104, T-106, T-109
-- [ ] 4.8 [web] Animation d'accueil (une fois par vie du panneau, passable, réglage) — Sonnet · F-001…F-004
+- [x] 4.8 [web] Animation d'accueil (une fois par vie du panneau, passable, réglage) — Sonnet · F-001…F-004
 - [x] 4.9 [web] `?book-lab` (développement seulement) : Tweakpane, fixtures, `.mph`, préréglages, aides de débogage,
       scénarios — Sonnet · F-104…F-108 (un `.mph` déposé : message d'attente, branché avec 1.7 et le rendu des pages)
 - [x] 4.10 [web] Budget de poids du moteur vérifié par le lint ; rien de MPH dans le morceau d'entrée — Sonnet · T-107,
       T-103, TS-FRT-*
-- [ ] 4.11 [e2e] Scènes du moteur en mode test (couverture fermée, planche 2, page à 50 % depuis le coin haut, zoom ×2,
+- [x] 4.11 [e2e] Scènes du moteur en mode test (couverture fermée, planche 2, page à 50 % depuis le coin haut, zoom ×2,
       tranche, trois fonds ; aperçu du panneau) ; **porte M4** — Sonnet · TS-LEC-*, T-112
 - [ ] 4.12 [docs] **G1** : Rémi essaie `?book-lab` et l'aperçu dans le panneau (tournage, brillance, arrivée, fonds) ;
       ajustements ; préréglage figé ; seuil de fidélité des couleurs (T-133) ; décision sur une bibliothèque de tournage
@@ -166,28 +166,28 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
 
 ## 5. M5 — Sons
 
-- [ ] 5.1 [book] `sound/` : `ambianceAt`, `soundsForSpread`, `enqueueEffect` (frise, « Silence », page de droite en
+- [x] 5.1 [book] `sound/` : `ambianceAt`, `soundsForSpread`, `enqueueEffect` (frise, « Silence », page de droite en
       paysage, file de 3, refus des doublons) ; tests — Sonnet · F-173…F-173e, T-274, TS-SON-*
-- [ ] 5.2 [web] Encodeur : `encode.worker.ts` (fichier), LAME en WebAssembly (`.wasm` séparé, licence, sources) chargé à
+- [x] 5.2 [web] Encodeur : `encode.worker.ts` (fichier), LAME en WebAssembly (`.wasm` séparé, licence, sources) chargé à
       l'import ; décodage, rééchantillonnage, MP3 96 / 64 kb/s ; refus d'un format illisible — Sonnet · T-270, T-273,
       F-170, F-171
-- [ ] 5.3 [extension] CSP `script-src 'self' 'wasm-unsafe-eval'; object-src 'self'` (`tools/build.mjs`) ; note pour la
+- [x] 5.3 [extension] CSP `script-src 'self' 'wasm-unsafe-eval'; object-src 'self'` (`tools/build.mjs`) ; note pour la
       revue AMO — Sonnet · T-279, R-22
-- [ ] 5.4 [book-reader] Moteur audio : contexte et sortie reçus, ambiances en boucle, fondus, atténuation, file, bruit de
+- [x] 5.4 [book-reader] Moteur audio : contexte et sortie reçus, ambiances en boucle, fondus, atténuation, file, bruit de
       page, premier geste, livre fermé, pause quand on ne regarde plus ; horloge audio virtuelle en mode test — **Opus** ·
       T-272, T-275, F-174…F-177, TS-SON-*
-- [ ] 5.5 [book-reader] Commande du son : premier clic qui lance le son, puis jauge au survol, coupure au clic, `M`,
+- [x] 5.5 [book-reader] Commande du son : premier clic qui lance le son, puis jauge au survol, coupure au clic, `M`,
       toucher, volume retenu — Sonnet · F-176, F-176c
 - [ ] 5.6 [web] Onglet Sons : liste, import (fenêtre, type deviné, qualité, progression), frise par planche (dépôt,
       déplacement, « Tout voir »), emplacements de l'onglet Page, ♪ des pages, « Écouter depuis cette page » — **Opus**
       (frise) + Sonnet (liste) · F-175, TS-SON-*
-- [ ] 5.7 [web] Source du lecteur de l'en-tête, sortie unique, un seul son du livre à la fois, `onAway()` — Sonnet ·
+- [x] 5.7 [web] Source du lecteur de l'en-tête, sortie unique, un seul son du livre à la fois, `onAway()` — Sonnet ·
       F-178b, F-178c, T-276
 - [ ] 5.8 [e2e] Suite `book` (sons) et `run` (étapes `sound*`) ; **porte M5** — Sonnet · TS-SON-*
 
 ## 6. M6 — Téléchargements
 
-- [ ] 6.1 [web] Pipeline d'export : les cibles par page (écran 2048 ou 3072 en HD, WebP 0,90 ; EPUB 1600 / 2048 ;
+- [x] 6.1 [web] Pipeline d'export : les cibles par page (écran 2048 ou 3072 en HD, WebP 0,90 ; EPUB 1600 / 2048 ;
       PDF écran ~200 dpi ; impression 1:1 ; couverture ; miniature), cache par empreinte (mémoire et `render-cache/`), tranche et
       gardes rendues — Sonnet (revue Opus) · T-150, T-154, T-156
 - [x] 6.2 [book] `bookPage` (modes `inline` et `files`, échappement testé), hash de construction déterministe (manifeste sans son
@@ -195,14 +195,14 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
       et Open Graph — Sonnet · T-170, T-174, D-11
 - [ ] 6.3 [web] HTML unique (`?raw` du lecteur IIFE, `data:`, `Blob` par morceaux, `save-file.ts`, taille et alerte
       > 30 Mo) et archive site — Sonnet · F-140…F-144, T-170…T-176
-- [ ] 6.4 [book] EPUB : OPF, XHTML (viewport, texte masqué, bouton du son), `nav.xhtml`, épine gauche / droite ; [web]
+- [x] 6.4 [book] EPUB : OPF, XHTML (viewport, texte masqué, bouton du son), `nav.xhtml`, épine gauche / droite ; [web]
       zip `fflate` ; note Kindle — Sonnet · F-180…F-185, T-250…T-255
-- [ ] 6.5 [ci] EPUBCheck dans la CI (`.jar` figé, empreinte) sur les fixtures ; `pnpm check` le saute sans Java — Sonnet ·
+- [x] 6.5 [ci] EPUBCheck dans la CI (`.jar` figé, empreinte) sur les fixtures ; `pnpm check` le saute sans Java — Sonnet ·
       T-253
-- [ ] 6.6 [ci] Le job `e2e` installe aussi Firefox (`playwright install firefox`) ; la suite `book` rejoue X-H2, X-H3 et
+- [x] 6.6 [ci] Le job `e2e` installe aussi Firefox (`playwright install firefox`) ; la suite `book` rejoue X-H2, X-H3 et
       X-H5 sur le HTML téléchargé dans Firefox (`file://`, réseau coupé) ; Safari (iPhone) et Edge restent à la main (TESTS.md §6) —
       Sonnet · T-175, T-171, TS-TEL-04
-- [ ] 6.7 [book] Écrivain PDF en flux dans `packages/book/src/pdf/` (`@slopesque/book/pdf`, sans DOM ; boîtes, JPEG,
+- [x] 6.7 [book] Écrivain PDF en flux dans `packages/book/src/pdf/` (`@slopesque/book/pdf`, sans DOM ; boîtes, JPEG,
       ICC sRGB) ; relecture par `pdf-lib` en test — Sonnet (revue Opus) · D-14, T-260, T-261, T-263
 - [ ] 6.8 [web] PDF écran (pages ou planches), imprimeur (fond perdu, traits de coupe), couverture d'un seul tenant
       (géométrie : **Opus**), rapport d'impression avant, avertissements RVB et texte rasterisé, progression annulable —

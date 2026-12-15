@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { COVER_GEOMETRY, TRIM_MM } from '@slopesque/book/geometry';
 import { DEFAULT_PRESET } from '../preset.js';
-import { dataUriBlob, ManifestError, readManifest, textureMode } from './manifest.js';
+import { dataUriBlob, ManifestError, readManifest, soundBytes, textureMode } from './manifest.js';
 
 /** A manifest of 2 sheets whose textures are `data:` URIs, or paths. */
 function sample(inline: boolean) {
@@ -72,5 +72,44 @@ describe('the manifest read by the reader', () => {
   it('decodes a data URI byte for byte', async () => {
     const b = dataUriBlob('data:application/octet-stream;base64,AAEC/w==');
     expect([...new Uint8Array(await b.arrayBuffer())]).toEqual([0, 1, 2, 255]);
+  });
+});
+
+describe('the sounds of the manifest', () => {
+  const sound = {
+    sounds: [{ id: 'forest', src: 'data:audio/mpeg;base64,SUQz', kind: 'ambiance', volume: 0.8 }],
+    cues: [{ pageIndex: 1, ambiance: 'forest', silence: false, effect: null }],
+    crossfadeMs: 2000,
+    duckRatio: 0.6,
+    effectQueueMax: 3,
+    pageTurnSound: true,
+    defaultVolume: 0.6,
+  };
+  it('a silent book has none; a book’s sounds are read as they are', () => {
+    expect(readManifest(sample(true), null).sound).toBeNull();
+    expect(readManifest({ ...sample(true), sound }, null).sound).toEqual(sound);
+  });
+  it('sounds it can’t read leave the book silent, not broken', () => {
+    const broken = { ...sound, crossfadeMs: '2s' };
+    expect(readManifest({ ...sample(true), sound: broken }, null).sound).toBeNull();
+    expect(readManifest({ ...sample(true), sound: { ...sound, cues: [{}] } }, null).sound).toBeNull();
+  });
+  it('a sound’s bytes: from the file itself, or beside the page', async () => {
+    expect(new Uint8Array(await soundBytes('data:audio/mpeg;base64,SUQz', null))).toEqual(Uint8Array.of(73, 68, 51));
+    const fetched: string[] = [];
+    const fetchStub = (url: string) => {
+      fetched.push(url);
+      return Promise.resolve(
+        new Response(url.endsWith('gone.mp3') ? null : 'mp3', { status: url.endsWith('gone.mp3') ? 404 : 200 }),
+      );
+    };
+    vi.stubGlobal('fetch', fetchStub);
+    try {
+      expect(new TextDecoder().decode(await soundBytes('sounds/a.mp3', 'https://livres.example/pipo/'))).toBe('mp3');
+      await expect(soundBytes('gone.mp3', null)).rejects.toThrow(ManifestError);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(fetched).toEqual(['https://livres.example/pipo/sounds/a.mp3', 'gone.mp3']);
   });
 });

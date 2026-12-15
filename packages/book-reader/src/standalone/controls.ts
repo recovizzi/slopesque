@@ -1,4 +1,5 @@
-// The reader's controls (spec « Commandes du lecteur », F-160): ◀, the page indicator, ▶, zoom − and +, full screen;
+// The reader's controls (spec « Commandes du lecteur », F-160): ◀, the page indicator, ▶, the sound (its own control,
+// audio/control.ts), zoom − and +, full screen;
 // in the book's language; hidden after 3 s without the pointer moving (on a computer), kept while the keyboard is
 // used. No editing, no « Signaler ». Plain DOM: the reader has no React.
 import { word, type Lang } from '../i18n.js';
@@ -50,6 +51,7 @@ export function mountControls(
   lang: Lang,
   a: ControlActions,
   show: { nav: boolean; indicator: boolean },
+  sound: HTMLElement | null = null,
 ): Controls {
   const bar = document.createElement('div');
   bar.className = 'mph-controls';
@@ -65,6 +67,7 @@ export function mountControls(
   if (show.nav) bar.append(button(word(lang, 'previous'), '◀', a.prev));
   if (show.indicator) bar.append(indicator);
   if (show.nav) bar.append(button(word(lang, 'next'), '▶', a.next));
+  if (sound) bar.append(sound);
   bar.append(button(word(lang, 'zoomOut'), '−', a.zoomOut), button(word(lang, 'zoomIn'), '+', a.zoomIn), full);
   root.append(bar);
   const fullChange = () => {

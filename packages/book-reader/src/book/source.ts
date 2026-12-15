@@ -2,6 +2,7 @@
 // its pictures come from. A manifest gives one (`manifest.ts`), the studio another (its pages rasterized), the lab and
 // the demo a third (generated pictures). The engine never reads a book's files itself.
 import type { CoverGeometry, Presentation, RenderPreset } from '@slopesque/book';
+import type { ManifestSound } from '@slopesque/book/sound';
 import type { Lang } from '../i18n.js';
 import type { Level, TextureKey } from '../textures/lod.js';
 
@@ -32,6 +33,8 @@ export interface EngineBook {
   presentation: Presentation;
   preset: RenderPreset;
   source: BookSource;
+  /** Its sounds (the manifest's; absent or null: a silent book). The audio plays them, not the engine. */
+  sound?: ManifestSound | null;
 }
 
 /** The long side of a small texture (spec T-092: every page exists in 512 px). */

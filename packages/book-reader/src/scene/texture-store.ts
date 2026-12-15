@@ -1,7 +1,8 @@
 // The book's pictures on the GPU (spec § 4.10, T-090…T-093): decoded off the main thread (`createImageBitmap`,
 // flipped for WebGL), kept decoded in memory (the small ones always, the full ones while the plan wants them), sent to
 // the GPU one per frame (no stutter), released when the plan drops them. After a lost context, the kept pictures are
-// sent again as they are needed.
+// sent again as they are needed. A picture changed at its source (a page edited in the studio) stays shown until its
+// new one is on the GPU: no blank page while it is made again.
 import { Texture, type WebGLRenderer } from 'three';
 import type { BookSource, Picture } from '../book/source.js';
 import { gpuBytes, type Level, type TextureKey } from '../textures/lod.js';
@@ -24,6 +25,10 @@ export class TextureStore {
   private readonly loading = new Map<string, Promise<void>>();
   private readonly gpu = new Map<TextureKey, OnGpu>();
   private plan = new Map<TextureKey, Level>();
+  /** The textures on the GPU whose source changed: replaced by the first new picture decoded. */
+  private readonly stale = new Set<TextureKey>();
+  /** Each texture's changes at its source: a picture decoded for an older one is not kept. */
+  private readonly changes = new Map<TextureKey, number>();
   private disposed = false;
   /** Bumped when a texture changes (the materials read them again). */
   version = 0;
@@ -46,6 +51,7 @@ export class TextureStore {
       if (!plan.has(key) || (on.level === 'full' && plan.get(key) === 'low')) {
         on.texture.dispose();
         this.gpu.delete(key);
+        this.stale.delete(key);
         this.version++;
       }
     for (const [k, bitmap] of this.kept) {
@@ -68,6 +74,7 @@ export class TextureStore {
     if (this.kept.has(k)) return Promise.resolve();
     const was = this.loading.get(k);
     if (was) return was;
+    const change = this.changes.get(key) ?? 0;
     const job = this.source
       .load(key, level)
       .then(async p => (p ? decode(p) : null))
@@ -75,6 +82,11 @@ export class TextureStore {
       .then(bitmap => {
         this.loading.delete(k);
         if (this.disposed) return bitmap?.close();
+        if ((this.changes.get(key) ?? 0) !== change) {
+          bitmap?.close();
+          if (this.plan.has(key)) void this.fetch(key, level);
+          return;
+        }
         if (level === 'full' && this.plan.get(key) !== 'full') return bitmap?.close();
         this.kept.set(k, bitmap);
         this.changed();
@@ -84,20 +96,22 @@ export class TextureStore {
   }
 
   /** One picture sent to the GPU (the best one the plan wants and memory has); true when one was. */
-  upload(renderer: WebGLRenderer): boolean {
+  upload(renderer: Pick<WebGLRenderer, 'initTexture'>): boolean {
     let best: { key: TextureKey; level: Level; bitmap: ImageBitmap } | null = null;
     for (const [key, level] of this.plan) {
       const on = this.gpu.get(key);
       const full = level === 'full' ? this.kept.get(id(key, 'full')) : undefined;
       const low = this.kept.get(id(key, 'low'));
-      if (full && on?.level !== 'full') best = { key, level: 'full', bitmap: full };
-      else if (!on && low) best = { key, level: 'low', bitmap: low };
+      const stale = this.stale.has(key);
+      if (full && (on?.level !== 'full' || stale)) best = { key, level: 'full', bitmap: full };
+      else if ((!on || stale) && low) best = { key, level: 'low', bitmap: low };
       if (best) break;
     }
     if (!best) return false;
     const texture = pictureSettings(new Texture(best.bitmap), this.anisotropy());
     renderer.initTexture(texture);
     this.gpu.get(best.key)?.texture.dispose();
+    this.stale.delete(best.key);
     this.gpu.set(best.key, { level: best.level, texture, bytes: gpuBytes(best.bitmap.width, best.bitmap.height) });
     this.version++;
     return true;
@@ -107,8 +121,9 @@ export class TextureStore {
   pending(): boolean {
     for (const [key, level] of this.plan) {
       const on = this.gpu.get(key);
-      if (level === 'full' && this.kept.get(id(key, 'full')) && on?.level !== 'full') return true;
-      if (!on && this.kept.get(id(key, 'low'))) return true;
+      const stale = this.stale.has(key);
+      if (level === 'full' && this.kept.get(id(key, 'full')) && (on?.level !== 'full' || stale)) return true;
+      if ((!on || stale) && this.kept.get(id(key, 'low'))) return true;
     }
     return this.loading.size > 0;
   }
@@ -130,15 +145,15 @@ export class TextureStore {
     return Object.fromEntries([...this.gpu].map(([k, on]) => [k, on.level]));
   }
 
-  /** A texture changed at its source (a page edited): dropped, decoded again. */
+  /** A texture changed at its source (a page edited): its pictures decoded again, the one on the GPU kept until the
+   *  first new one replaces it. */
   invalidate(key: TextureKey): void {
+    this.changes.set(key, (this.changes.get(key) ?? 0) + 1);
     for (const level of ['low', 'full'] as const) {
       this.kept.get(id(key, level))?.close();
       this.kept.delete(id(key, level));
     }
-    this.gpu.get(key)?.texture.dispose();
-    this.gpu.delete(key);
-    this.version++;
+    if (this.gpu.has(key)) this.stale.add(key);
     this.setPlan(this.plan);
   }
 
@@ -146,6 +161,7 @@ export class TextureStore {
   contextLost(): void {
     for (const on of this.gpu.values()) on.texture.dispose();
     this.gpu.clear();
+    this.stale.clear();
     this.version++;
   }
 

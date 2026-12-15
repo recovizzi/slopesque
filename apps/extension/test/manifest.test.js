@@ -1,9 +1,10 @@
 // @ts-check
 // The extension's manifest (tools/manifest.mjs): Ma Petite Histoire's storage without the quota (`unlimitedStorage`),
-// its automatic backups' permission asked at first use (`downloads`, optional), the rest as it was.
+// its automatic backups' permission asked at first use (`downloads`, optional), its MP3 encoder's WebAssembly allowed
+// by the policy ('wasm-unsafe-eval', never 'unsafe-eval'), the rest as it was.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { extensionManifest } from '../tools/manifest.mjs';
+import { EXTENSION_CSP, extensionManifest } from '../tools/manifest.mjs';
 
 const manifest = (release = false) =>
   extensionManifest({ name: release ? 'Slopesque' : 'Slopesque (dev)', version: '1.2.3', description: 'x', release });
@@ -23,6 +24,13 @@ describe('the manifest', () => {
     assert.equal(release.browser_specific_settings.gecko.id, 'slopesque@recovizzi');
     assert.deepEqual(release.permissions, dev.permissions);
     assert.equal(release.version, '1.2.3');
-    assert.equal(dev.content_security_policy.extension_pages, "script-src 'self'; object-src 'self'");
+    assert.deepEqual(release.content_security_policy, dev.content_security_policy);
+  });
+
+  it('lets WebAssembly compile (the MP3 encoder of the books), never eval', () => {
+    const csp = manifest().content_security_policy.extension_pages;
+    assert.equal(csp, "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'");
+    assert.equal(csp, EXTENSION_CSP);
+    assert.ok(!/'unsafe-eval'|'unsafe-inline'/.test(csp));
   });
 });

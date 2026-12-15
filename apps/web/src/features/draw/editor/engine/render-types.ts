@@ -20,7 +20,8 @@ export type DrawBlobs = ReadonlyMap<BlobId, Blob>;
 export interface RenderOptions {
   /** The longest side (px); null: the canvas' own size. */
   maxSide: number | null;
-  type: 'image/png' | 'image/webp';
+  /** JPEG: a picture with no transparency (a book's pages for its EPUB and PDF), its background painted. */
+  type: 'image/png' | 'image/webp' | 'image/jpeg';
   quality: number;
   /** An animation's frame (null: the first one). */
   frame: Id | null;

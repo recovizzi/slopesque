@@ -14,6 +14,8 @@ describe("Ma Petite Histoire's boundaries", () => {
         'features/book/export/epub.ts': "import { zipSync } from 'fflate';",
         'features/book/preview/Preview.tsx': "const engine = await import('@slopesque/book-reader');",
         'features/book/export/reader.ts': "import reader from '@slopesque/book-reader/iife?raw';",
+        'features/book/export/pdf.ts':
+          "import type { PdfPage } from '@slopesque/book/pdf';\nconst { pdfWriter } = await import('@slopesque/book/pdf');",
         'features/book/lab/BookLab.tsx': "import { createEngine } from '@slopesque/book-reader';",
         'features/book/raster/rich.ts': "import { toBlob } from 'html-to-image';",
         'features/book/sound/encode.ts':
@@ -22,7 +24,7 @@ describe("Ma Petite Histoire's boundaries", () => {
         'features/apps/registry.ts':
           "const a = () => import('../book/BookApp');\nconst b = () => import('../book/housekeep');",
         'main.tsx': "const lab = await import('./features/book/lab/BookLab');",
-        'app/styles.ts': "import '../features/book/home/home.css';",
+        'app/styles.ts': "import '../features/book/home/home.css';\nimport '@slopesque/book-reader/control.css';",
       }),
     ).toEqual([]);
   });
@@ -36,6 +38,12 @@ describe("Ma Petite Histoire's boundaries", () => {
     expect(p[0]).toMatch(/Studio\.tsx:1: .*three\.js/);
     expect(p[1]).toMatch(/Studio\.tsx:2: .*book-reader/);
     expect(p[2]).toMatch(/draw\/app\/x\.ts:1: .*three/);
+    // the reader's stylesheets only from the one list of stylesheets, never its code
+    const css = check({
+      'app/styles.ts': "import '@slopesque/book-reader';",
+      'features/book/studio/x.ts': "import '@slopesque/book-reader/control.css';",
+    });
+    expect(css).toHaveLength(2);
   });
 
   it('keeps the raster library, fflate and the encoder in their folders', () => {
@@ -85,5 +93,16 @@ describe("Ma Petite Histoire's boundaries", () => {
     });
     expect(p).toHaveLength(4);
     expect(p.every(x => /only its top-level files|its entry/.test(x))).toBe(true);
+  });
+
+  it('loads the PDF writer on demand, from the export only', () => {
+    const p = check({
+      'features/book/export/pdf.ts': "// the PDF\n\nimport { pdfWriter } from '@slopesque/book/pdf';",
+      'features/book/studio/Bar.tsx': "const pdf = await import('@slopesque/book/pdf');",
+      'features/book/export/pdf.test.ts': "import { pdfWriter } from '@slopesque/book/pdf';",
+    });
+    expect(p).toHaveLength(2);
+    expect(p[0]).toMatch(/export\/pdf\.ts:3: .*statically/);
+    expect(p[1]).toMatch(/Bar\.tsx:1: .*export\/'s alone/);
   });
 });

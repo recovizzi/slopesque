@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { manifestFiles, manifestIssues, mapManifestFiles } from './manifest-rules.js';
 import type { BookManifest } from './schema/manifest.js';
+import { fixtureManifest } from './fixtures.js';
 import { manifest } from './test-support.js';
 
 const tex = (n: number) => ({ full: `p${n}`, low: `p${n}-lo`, w: 2048, h: 2048 });
 /** Covers and two interior pages, two sounds. */
 const book = (): BookManifest => ({
   ...manifest(),
+  sheets: 1,
   textures: { pages: [0, 1, 2, 3].map(tex), spine: tex(9), endpapers: [tex(8)] },
   text: [{ pageIndex: 1, plain: 'Il était une fois' }],
   sound: {
@@ -51,6 +53,17 @@ describe('manifestIssues', () => {
     const odd = { ...book(), textures: { ...book().textures, pages: [0, 1, 2].map(tex) } };
     expect(manifestIssues(one)[0]).toMatch(/^textures\.pages : au moins/);
     expect(manifestIssues(odd)[0]).toMatch(/^textures\.pages : un nombre pair/);
+  });
+
+  it('wants its pages two a sheet and the covers (the reader refuses it otherwise)', () => {
+    expect(manifestIssues({ ...book(), sheets: 2 })).toEqual(['textures.pages : 4 pages pour 2 feuillets']);
+  });
+
+  it('the fixture manifest holds together: its sheets from its pages', () => {
+    const pages = [0, 1, 2, 3, 4, 5].map(tex);
+    const m = fixtureManifest({ pages, spine: tex(9), endpapers: [] });
+    expect(m.sheets).toBe(2);
+    expect(manifestIssues(m)).toEqual([]);
   });
 
   it('refuses indices out of the book and cues naming no sound of their kind', () => {

@@ -26,6 +26,12 @@ export interface VersionInfo {
   at: string;
 }
 
+/** A version opened to be read (« Ouvrir en lecture »): its skeleton and its pages, nothing written. */
+export interface VersionBook {
+  book: Book;
+  readPage(pageId: string): Promise<ReadPage>;
+}
+
 /** A copy made otherwise than byte for byte (« Dupliquer vers un autre format »): the skeleton and each page made
  *  again by the model. */
 export interface Reshape {
@@ -33,8 +39,25 @@ export interface Reshape {
   page(page: Page, book: Book): Page;
 }
 
+/** A picture of the render cache: what was rendered (a page's id, `spine`, `endpaper`), for which target, its key
+ *  (the content and the spec: @slopesque/book render/fingerprint.ts) and its type. */
+export interface RenderRef {
+  what: string;
+  target: string;
+  key: string;
+  type: string;
+}
+
+/** The books' render cache (`render-cache/` in a book's folder): derived, never exported nor copied. */
+export interface RenderShelf {
+  read(id: string, r: RenderRef): Promise<Blob | null>;
+  /** Kept only where the book is open here with its lock: false when it was not. */
+  write(id: string, r: RenderRef, blob: Blob): Promise<boolean>;
+}
+
 export interface BookStore {
   readonly kind: StoreKind;
+  readonly renders: RenderShelf;
   /** Every book's summary, from the index alone (made from the books' files the first time), the last edited first. */
   list(): Promise<ProjectMeta[]>;
   /** The index set right against the books' folders (one listing, no file read but those of a book it misses). */
@@ -63,6 +86,8 @@ export interface BookStore {
   versions(id: string): Promise<VersionInfo[]>;
   /** The cover's thumbnail as the version kept it (null: none). */
   versionCover(id: string, versionId: string): Promise<Blob | null>;
+  /** A version as it was, read without restoring it. */
+  readVersion(id: string, versionId: string): Promise<VersionBook>;
   /** The book as it is now, kept as a version (pages unchanged since the last version not copied again). */
   saveVersion(id: string, v: { name: string; origin: VersionOrigin }): Promise<VersionInfo>;
   /** The book made again as the version was (a version of the state before it kept first); its new skeleton. */

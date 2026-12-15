@@ -2,7 +2,8 @@
 // model of draw-boundaries.mjs. The app (features/book/) is one feature; what is heavy or fragile stays in one folder:
 //  1. three.js is never imported by the web app: only @slopesque/book-reader holds it;
 //  2. @slopesque/book-reader only from features/book/preview/ (the 3D preview, a dynamic import), features/book/export/
-//     (the standalone reader as text) and features/book/lab/ (?book-lab);
+//     (the standalone reader as text) and features/book/lab/ (?book-lab) — but its stylesheets, from the one list of
+//     stylesheets (app/styles.ts);
 //  3. the DOM rasterising library only from features/book/raster/;
 //  4. features/book/page/ (the editors' host) imports none of preview/, export/, publish/, storage/;
 //  5. storage/, export/, publish/ are imported through their entry (`index.ts`) only, from outside them — but the
@@ -11,13 +12,18 @@
 //  6. fflate only in features/book/storage/ (the `.mph`) and features/book/export/ (zips, EPUB);
 //  7. the audio encoder (its worker, its .wasm) only in features/book/sound/;
 //  8. outside features/book/, only its top-level files are imported (BookApp.tsx, the registry's entry; the
-//     housekeeping) — and its lab, by the development entry (main.tsx). Stylesheets (app/styles.ts) are left out.
-// The tests may reach inside (rules 2, 4, 5, 8: they mock what the app loads); never for the libraries (1, 3, 6, 7).
+//     housekeeping) — and its lab, by the development entry (main.tsx). Stylesheets (app/styles.ts) are left out;
+//  9. the PDF writer (@slopesque/book/pdf) only from features/book/export/, by a dynamic `import()` (its types
+//     statically): it loads at the first PDF.
+// The tests may reach inside (rules 2, 4, 5, 8: they mock what the app loads); never for the libraries (1, 3, 6, 7, 9).
 import { importsOf } from './draw-boundaries.mjs';
+import { lineOf, stripTs } from './source-scan.mjs';
 
 const BOOK = 'features/book';
 const READER = '@slopesque/book-reader';
 const READER_MAY = ['preview', 'export', 'lab'].map(d => `${BOOK}/${d}`);
+/** The one list of stylesheets: it may take the reader's sheets (no code). */
+const STYLES = 'app/styles.ts';
 /** The libraries that turn DOM into a picture (the rich layers' raster). */
 const RASTER_LIBS = ['html-to-image', 'modern-screenshot', 'dom-to-image', 'dom-to-image-more', 'html2canvas'];
 /** The audio encoders (MP3), their worker and their wasm. */
@@ -28,6 +34,13 @@ const HOUSEKEEP = { file: `${BOOK}/housekeep.ts`, may: `${BOOK}/storage/index-db
 const PAGE = `${BOOK}/page`;
 const PAGE_NEVER = ['preview', 'export', 'publish', 'storage'].map(d => `${BOOK}/${d}`);
 const DEV_ENTRY = { file: 'main.tsx', may: `${BOOK}/lab` };
+const PDF = { spec: '@slopesque/book/pdf', may: `${BOOK}/export` };
+/** The lines of `text` that import the PDF writer's values statically (not its types alone, not `import()`). */
+const STATIC_PDF = /^[ \t]*(?:import|export)(?![ \t]+type\b)[^'";]*?\bfrom[ \t]*['"]@slopesque\/book\/pdf['"]/gm;
+const staticPdfLines = text => {
+  const code = stripTs(text);
+  return [...code.matchAll(STATIC_PDF)].map(m => lineOf(code, m.index));
+};
 
 const within = (target, root) => target === root || target.startsWith(`${root}/`);
 const isTest = f => /\.test\.tsx?$/.test(f);
@@ -47,11 +60,15 @@ export function bookBoundaryProblems(files, read) {
     if (!/\.tsx?$/.test(f)) continue;
     const test = isTest(f),
       inBook = within(f, BOOK);
-    for (const { spec, line, target } of importsOf(f, read(f))) {
+    const text = read(f);
+    if (within(f, PDF.may) && !test)
+      for (const line of staticPdfLines(text))
+        out.push(`${f}:${line}: imports ${PDF.spec} statically: \`await import()\` it (it loads at the first PDF)`);
+    for (const { spec, line, target } of importsOf(f, text)) {
       const where = `${f}:${line}`;
       const pkg = target ? null : packageOf(spec);
       if (pkg === 'three') out.push(`${where}: imports ${spec}: three.js is @slopesque/book-reader's alone`);
-      if (pkg === READER && !test && !READER_MAY.some(d => within(f, d)))
+      if (pkg === READER && !test && !READER_MAY.some(d => within(f, d)) && !(f === STYLES && spec.endsWith('.css')))
         out.push(`${where}: imports ${spec}: only ${READER_MAY.join('/, ')}/ may (the engine loads on demand)`);
       if (pkg && RASTER_LIBS.includes(pkg) && !within(f, `${BOOK}/raster`))
         out.push(`${where}: imports ${spec}: the DOM's raster is ${BOOK}/raster/'s alone`);
@@ -59,6 +76,8 @@ export function bookBoundaryProblems(files, read) {
         out.push(`${where}: imports fflate: only ${BOOK}/storage/ and ${BOOK}/export/ may`);
       if (isEncoder(spec) && (inBook || pkg) && !within(f, `${BOOK}/sound`))
         out.push(`${where}: imports ${spec}: the audio encoder is ${BOOK}/sound/'s alone`);
+      if (spec === PDF.spec && !within(f, PDF.may))
+        out.push(`${where}: imports ${spec}: the PDF writer is ${PDF.may}/'s alone`);
       if (!target || target.endsWith('.css') || test) continue;
       if (within(f, PAGE)) {
         const never = PAGE_NEVER.find(d => within(target, d));

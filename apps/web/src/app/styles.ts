@@ -126,6 +126,8 @@ import '../features/book/studio/studio.css';
 import '../features/book/studio/pages/pages.css';
 import '../features/book/studio/props/props.css';
 import '../features/book/raster/raster.css';
+import '@slopesque/book-reader/control.css';
+import '../features/book/preview/preview.css';
 import '../features/richtext/view/doc.css';
 import '../features/richtext/view/table.css';
 import '../features/richtext/view/book-text.css';
