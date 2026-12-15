@@ -11,6 +11,9 @@ import type { BookStore } from '../storage';
 import { Studio, type StudioProps } from '../studio/Studio';
 import { ORIGIN } from './test-support';
 
+/** « Terminer » loads its chunk at its first opening: a busy machine takes seconds. */
+const LAZY_WINDOW = 8000;
+
 const MB = 1024 * 1024;
 const DAY = 86_400_000;
 const WIDE: FrameLayout = { width: 'wide', low: false };
@@ -44,7 +47,7 @@ export async function openOutputs(store: BookStore, b: BookWithPages, kit: Kit) 
   await screen.findByRole('navigation', { name: 'Pages' });
   const bar = screen.getByRole('region', { name: 'Ma Petite Histoire' });
   await userEvent.click(within(bar).getByRole('button', { name: /Terminer/ }));
-  const win = await screen.findByRole('dialog', { name: /^Terminer/ });
+  const win = await screen.findByRole('dialog', { name: /^Terminer/ }, { timeout: LAZY_WINDOW });
   await userEvent.click(within(win).getByRole('button', { name: 'Suivant' }));
   return win;
 }

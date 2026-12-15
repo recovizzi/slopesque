@@ -18,6 +18,9 @@ import { MemoryBooks, type BookStore } from '../storage';
 import { Studio } from '../studio/Studio';
 import { PDF_WARNINGS } from './PdfOutput';
 
+/** « Terminer » loads its chunk at its first opening: a busy machine takes seconds. */
+const LAZY_WINDOW = 8000;
+
 const MB = 1024 * 1024;
 const made = vi.hoisted(() => ({
   next: null as null | ((f: { blob: Blob; name: string }) => void),
@@ -102,7 +105,7 @@ async function finishPdf() {
   await screen.findByRole('navigation', { name: 'Pages' });
   const bar = screen.getByRole('region', { name: 'Ma Petite Histoire' });
   await userEvent.click(within(bar).getByRole('button', { name: /Terminer/ }));
-  const win = await screen.findByRole('dialog', { name: /^Terminer/ });
+  const win = await screen.findByRole('dialog', { name: /^Terminer/ }, { timeout: LAZY_WINDOW });
   await userEvent.click(within(win).getByRole('button', { name: 'Suivant' }));
   await userEvent.click(within(win).getByRole('button', { name: /^PDF/ }));
   return { b, win, short };
