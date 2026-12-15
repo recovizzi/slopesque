@@ -25,6 +25,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow);
+  overflow-wrap: break-word; /* a player's long word (a title, a name) breaks rather than leaves the window */
 }
 .modal-body {
   padding: var(--space-9);
