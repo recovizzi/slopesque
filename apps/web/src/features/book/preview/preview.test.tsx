@@ -9,12 +9,13 @@ import type { Book } from '@slopesque/book';
 import type { EngineEvent, EngineOptions, TextureKey } from '@slopesque/book-reader';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetApps, useApps } from '../../apps/testing';
 import { BookRenders, type Rasterizer } from '../render';
 import { MemoryBooks } from '../storage';
 import { BookPreview, type BookPreviewProps } from './BookPreview';
 import { Controls, type ControlsProps } from './Controls';
+import { loadReader } from './reader';
 
 const engines: FakeEngine[] = [];
 let webgl = true;
@@ -79,6 +80,9 @@ async function opened(pages = 8) {
   if (!o.ok) throw new Error('not opened');
   return { book: o.book, renders: new BookRenders(store, made.book.id, o.book, raster), made };
 }
+
+// the engine's module (three included) read once before the tests: a busy machine takes seconds to import it
+beforeAll(() => loadReader().then(() => undefined), 30000);
 
 beforeEach(() => {
   engines.length = 0;
