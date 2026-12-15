@@ -115,6 +115,16 @@ describe('the home', () => {
     expect(p.onLater).toHaveBeenCalled();
   });
 
+  it('hands every dropped file to the import, a wrong one too (refused there with its message)', () => {
+    const p = home();
+    const zone = document.querySelector('.mph-home-body')!;
+    for (const name of ['pipo.mph', 'photo.png']) {
+      const file = new File(['x'], name);
+      fireEvent.drop(zone, { dataTransfer: { files: [file], types: ['Files'] } });
+      expect(p.onImport).toHaveBeenLastCalledWith(file);
+    }
+  });
+
   it('says the books are kept in memory only, and the empty home invites to begin', () => {
     home({ kind: 'memory', books: [], bytes: 0 });
     expect(screen.getByText(MEMORY_ONLY)).toBeTruthy();

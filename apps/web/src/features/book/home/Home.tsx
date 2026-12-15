@@ -1,7 +1,8 @@
 // The home of Ma Petite Histoire (openspec add-book-app, « Accueil »): the frame (its name, Paramètres), the tools —
 // the search (`/` or Ctrl+F), « Filtres », « Nouveau livre ▾ » (a new book, or a `.mph` imported) —, the active
 // filters, the backup reminder, the books as cards, the line that says where they are kept and what they weigh; empty:
-// the invitation to make the first one. A `.mph` dropped anywhere on it is imported.
+// the invitation to make the first one. A `.mph` dropped anywhere on it is imported; any other file is handed on too,
+// for its host to say why it is refused.
 import { backupDue, daysSince, type ProjectMeta } from '@slopesque/book';
 import { useRef, useState } from 'react';
 import {
@@ -27,6 +28,8 @@ import { NO_FILTERS, shownBooks, type HomeFilters } from './model';
 import type { ListedBook } from './useBookList';
 
 export const isMph = (f: File) => /\.mph$/i.test(f.name);
+/** Every dropped file goes to `onImport`: a wrong one is refused there, with its message, not ignored. */
+const anyFile = () => true;
 
 export interface HomeProps {
   books: readonly ListedBook[];
@@ -108,7 +111,7 @@ export function Home(p: HomeProps) {
           className="mph-home-body"
           label="Dépose un projet .mph"
           icon="upload"
-          accept={isMph}
+          accept={anyFile}
           onFile={p.onImport}
         >
           <FileInput ref={picker} accept=".mph" onFiles={([f]) => f && p.onImport(f)} />
