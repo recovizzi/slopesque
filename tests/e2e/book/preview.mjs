@@ -30,7 +30,21 @@ const state = f => f.evaluate(() => window.__MPH_TEST__.getState());
 const dialog = f => f.getByRole('dialog', { name: `Aperçu de « ${SAMPLE} »` });
 const nav = f => pane(f).locator('.mph-page-nav-label').innerText();
 
+/** Ma Petite Histoire closed from the rail (asked first): a new panel opens without it, so its welcome plays when
+ *  the test opens it, not when the panel does. */
+async function closeBook(f) {
+  await f.locator('.app-rail').getByRole('button', { name: 'Fermer Ma Petite Histoire' }).click({ force: true });
+  await f.locator('.modal.apps-confirm').getByRole('button', { name: 'Fermer', exact: true }).click();
+  await until(async () => (await f.locator('.app-open .app-bubble[data-flip="book"]').count()) === 0);
+}
+
 async function welcomeOnce(L) {
+  // the app left open by the steps before: closed, in a panel of its own
+  const o = await panel(L, { w: 780, h: 620 });
+  const close = o.frame.locator('.app-rail').getByRole('button', { name: 'Fermer Ma Petite Histoire' });
+  if (await until(async () => (await close.count()) > 0, 3000)) await closeBook(o.frame);
+  await o.page.close();
+
   const p = await panel(L, { w: 780, h: 620 });
   const f = p.frame;
   const t0 = Date.now();
@@ -44,30 +58,34 @@ async function welcomeOnce(L) {
     gone,
     `book: the welcome animation fades into the home (${((Date.now() - t0) / 1000).toFixed(1)} s, the launch included)`,
   );
-  await f
-    .locator('.app-rail')
-    .getByRole('button', { name: /^Salon/ })
-    .click();
-  await f.locator('.app-rail').getByRole('button', { name: 'Fermer Ma Petite Histoire' }).click({ force: true });
+  await closeBook(f);
   await openBook(f, { welcome: 'keep' });
   check(
     await holds(async () => (await welcome(f).count()) === 0, 1500),
     'book: opened again in the same panel, no animation (TS-ACC-04)',
   );
+  await closeBook(f);
   await p.page.close();
 
   const q = await panel(L, { w: 780, h: 620, colors: 'dark' });
   await openBook(q.frame, { welcome: 'keep' });
-  check((await welcome(q.frame).count()) === 1, 'book: a new panel — the animation again (TS-ACC-04)');
-  await welcome(q.frame).click();
+  // seen and clicked at once, in the page (it lasts 2.5 s: a round trip per step could miss it)
+  const playing = await q.frame.evaluate(() => {
+    const w = document.querySelector('.app-pane[data-app="book"] .mph-welcome');
+    if (w instanceof HTMLElement) w.click();
+    return w !== null;
+  });
+  check(playing, 'book: a new panel — the animation again (TS-ACC-04)');
   check(
     await until(async () => (await welcome(q.frame).count()) === 0, 1500),
     'book: a click ends it at once (TS-ACC-03)',
   );
   await pane(q.frame).getByRole('button', { name: 'Paramètres' }).click();
   const win = q.frame.getByRole('dialog', { name: 'Paramètres' });
+  await win.getByRole('tab', { name: 'Général' }).click();
   await win.getByRole('switch', { name: 'Animation d’accueil' }).click();
   await win.getByRole('button', { name: 'Fermer', exact: true }).click();
+  await closeBook(q.frame);
   await q.page.close();
 
   const r = await panel(L, { w: 780, h: 620 });
@@ -138,11 +156,18 @@ export async function preview(L) {
   await openBook(f);
   await openSample(f);
   await openPreview(f, p.page);
+  // the studio's thumbnails first, then each page's picture made, low then full near the spread shown (the engine's
+  // levels of detail keep the far ones low)
+  const full = async () => {
+    const t = (await state(f)).textures;
+    const levels = Object.values(t);
+    return t.spine === 'full' && levels.filter(l => l === 'full').length >= 4 && levels.length >= 6;
+  };
+  const rendered = await until(full, 30000);
   const s = await state(f);
-  const textures = Object.values(s.textures);
   check(
-    s.idle && textures.length > 0 && textures.every(l => l === 'full'),
-    `book: « Voir le livre » — the drawn book’s pages rendered and on the GPU (${textures.length} textures)`,
+    rendered && s.idle,
+    `book: « Voir le livre » — the drawn book’s pages rendered and on the GPU (${JSON.stringify(s.textures)})`,
   );
   console.log(`book: G1 — the preview shows a stored book’s real pages in the panel (${new Date().toISOString()})`);
   // the controls out of the scenes (they fade after 3 s: not a picture of the book)
@@ -188,11 +213,17 @@ async function editAndTab(f, page) {
   await page.keyboard.press('Tab');
   check(await until(async () => (await dialog(f).count()) === 1, 5000), 'book: Tab on the page — « Voir le livre »');
   await idle(f);
-  await goTo(f, 2);
+  // a spread away from the page open (spread n shows pages 2n − 2 and 2n − 1), the mouse on no page: its right one
+  const open = Number(/Page (\d+)/.exec(before)?.[1] ?? 1);
+  const [spread, right] = Math.floor(open / 2) + 1 === 3 ? [1, 1] : [3, 5];
+  await goTo(f, spread);
   await idle(f);
   await page.mouse.move(10, 10);
   await dialog(f).getByRole('button', { name: 'Éditer cette page' }).click();
-  const back = await until(async () => (await dialog(f).count()) === 0 && (await nav(f)) !== before, 5000);
+  const back = await until(
+    async () => (await dialog(f).count()) === 0 && new RegExp(`Page ${right}\\b`).test(await nav(f)),
+    5000,
+  );
   check(back, `book: « Éditer cette page » — the studio on the page aimed at (${before} → ${await nav(f)})`);
 }
 
