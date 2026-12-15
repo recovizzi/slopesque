@@ -243,10 +243,10 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
       Sonnet · F-145g, F-145i, F-007
 - [x] 7.10 [e2e] Suite `book` à deux joueurs : publier sous un nom, le second l'ouvre sans extension, nom pris par un
       autre compte, Retirer → 404 ; aussi `E2E_STACK=1` — Sonnet · T-198, TS-PUB-*
-- [ ] 7.11 [e2e] Recette : parcours O1 (un livre de 12 pages), chasse aux trous complète (TESTS.md §5 : états
+- [x] 7.11 [e2e] Recette : parcours O1 (un livre de 12 pages), chasse aux trous complète (TESTS.md §5 : états
       intermédiaires, 360 à 1280 px, 420 px de haut, plein écran, clair et sombre), mesures de performance — **Opus** ·
       T-216, O1…O6
-- [ ] 7.12 [docs] `CLAUDE.md` (layout), `ARCHITECTURE.md` (section Ma Petite Histoire), `?kit` ; MPH en « prête » ;
+- [x] 7.12 [docs] `CLAUDE.md` (layout), `ARCHITECTURE.md` (section Ma Petite Histoire), `?kit` ; MPH en « prête » ;
       `--min-extension` décidé — Sonnet · SPEC §13
 - [ ] 7.13 [e2e] **Porte M7** : `pnpm check`, `pnpm build`, toutes les suites, tous les tests serveur, `E2E_STACK=1` —
       Sonnet
