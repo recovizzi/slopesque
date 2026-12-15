@@ -117,8 +117,10 @@ export function pickDropped(files: readonly File[], accept: (f: File) => boolean
 export const isImage = (f: File) => f.type.startsWith('image/');
 export const isImageType = (type: string) => type.startsWith('image/');
 const anyType = () => true;
-/** The drags a zone has taken: a zone around it that refuses them leaves their effect alone. */
+/** The drags and drops a zone has taken: a zone around it leaves them alone. */
 const taken = new WeakSet<Event>();
+/** The drops a zone cancelled without taking them (none of their files is its): a zone around it may take them. */
+const refused = new WeakSet<Event>();
 
 export interface FileDropOptions {
   /** The first file taken. */
@@ -162,15 +164,18 @@ export function useFileDrop(o: FileDropOptions) {
     },
     onDrop: (e: DragEvent<HTMLElement>) => {
       if (!enabled || !dragHasFiles(e.dataTransfer.types)) return;
-      e.preventDefault();
       setOver(false);
+      const drop = e.nativeEvent;
+      // taken inside: by a zone, or by a part that takes its own drops (a text being written, its pictures in it)
+      if (taken.has(drop) || (e.defaultPrevented && !refused.has(drop))) return;
+      e.preventDefault();
       const files = [...e.dataTransfer.files];
-      const file = pickDropped(files, accept),
-        all = files.filter(accept);
-      if (!file) return;
+      const file = pickDropped(files, accept);
+      if (!file) return void refused.add(drop);
+      taken.add(drop);
       if (contain) e.stopPropagation();
       onFile?.(file);
-      onFiles?.(all);
+      onFiles?.(files.filter(accept));
     },
   };
   return { over: over && enabled, bind };

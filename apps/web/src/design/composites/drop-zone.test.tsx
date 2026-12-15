@@ -145,4 +145,26 @@ describe('file drop', () => {
     expect(onImage).toHaveBeenCalledWith(png);
     expect(onSound).toHaveBeenCalledTimes(1);
   });
+  test('a drop a part inside took for itself (a text being written) is not taken again', () => {
+    const onFile = vi.fn();
+    render(
+      <DropZone label="Dépose ton image" onFile={onFile}>
+        <div
+          ref={el => {
+            // as ProseMirror does: its own listener, which cancels the drop it puts in its text
+            const own = (e: Event) => e.preventDefault();
+            el?.addEventListener('drop', own);
+            return () => el?.removeEventListener('drop', own);
+          }}
+        >
+          texte
+        </div>
+      </DropZone>,
+    );
+    const png = file('a.png', 'image/png');
+    fireEvent.drop(screen.getByText('texte'), { dataTransfer: { types: ['Files'], files: [png] } });
+    expect(onFile).not.toHaveBeenCalled();
+    fireEvent.drop(screen.getByText('texte').parentElement!, { dataTransfer: { types: ['Files'], files: [png] } });
+    expect(onFile).toHaveBeenCalledWith(png);
+  });
 });

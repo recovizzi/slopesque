@@ -4,7 +4,8 @@
 // image »), `icon`, `enabled`, `contain` (stops the events: a zone inside another one wins), `accept` (an image by
 // default), `acceptType` (the dragged files it shows its hint for, by their type: an image's by default, any with an
 // `accept` of its own; a drag it refuses goes to a zone around it that takes it, like the book's studio around its
-// page's editor), `as` (div, li), `className`, children. CSS custom properties, set on the zone's own class: `--drop-inset`
+// page's editor; a drop a part inside cancelled for itself — a text being written — is left to it), `as` (div,
+// li), `className`, children. CSS custom properties, set on the zone's own class: `--drop-inset`
 // (the hint's distance to the edge: 6px), `--drop-text` (the hint's text size: the zone's). The drop logic is
 // `useFileDrop` (hooks.ts). Sheet: drop-zone.css.
 import type { ReactNode } from 'react';
