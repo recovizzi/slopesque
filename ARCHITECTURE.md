@@ -994,6 +994,17 @@ chargée à la demande par le registre des applications (`features/apps/registry
   progression et un arrêt (`AbortSignal`) qui ne laisse rien. Les pages rendues viennent de la chaîne de rendu.
   EPUBCheck (`scripts/epubcheck.mjs`, version et empreinte figées) valide les EPUB des fixtures dans les tests du
   web ; sans Java, un `pnpm check` local le saute et le dit, la CI jamais.
+- **La publication** (`publish/`, entrée `publish/index.ts`, sortie « Publier en ligne » de « Terminer ») : ce que dit
+  `hello.books` (gardé par `app/store.ts` : domaine, durée, poids, quota ; rien d'écrit dans l'extension) et pourquoi la
+  sortie est grisée (`hosting.ts`) ; le nom de l'adresse plié et jugé par le modèle, puis `book:check-name` après une
+  pause de frappe (`useNameCheck.ts`) ; l'envoi (`flow.ts`) : les fichiers de `export/` `bookFiles`, le poids comparé
+  avant tout, `book:get-ticket`, le manifeste en HTTP (`upload.ts`, `X-Ticket`) qui rend les empreintes manquantes,
+  ces seuls fichiers un par requête, le `commit` (fichiers encore manquants renvoyés, nom pris dit), un ticket expiré
+  redemandé une fois ; annulable, et repris sous l'identifiant du premier ticket (`usePublishing.ts`) ; en ligne,
+  l'état du livre écrit sans « modifié depuis » (`finish.amend`) et une version « Publié le … » ; le partage
+  (`Share.tsx` : lien, `QrCode`, « Envoyer le lien dans le chat » par `insertInChat`) ; « Mes livres en ligne »
+  (`useMyBooks.ts` : `book:list`, « Prolonger », « Retirer… », l'état des livres de l'appareil suivi par
+  `BookStore.setPublish`). Supprimer de l'accueil un livre en ligne le retire d'abord (`withdrawBook`).
 - **Les frontières** (`scripts/book-boundaries.mjs`, contrôle 20 de `check-source`) : `features/book/` n'importe ni
   Fabric, ni paper.js, ni Tiptap ; le moteur de lecture (`@slopesque/book-reader`) seulement depuis `preview/`,
   `export/` et `lab/` (et sa feuille `control.css` par `app/styles.ts`) ; l'encodeur MP3 (son worker, son `.wasm`) seulement dans `sound/` ; fflate seulement dans `storage/` et `export/` ; `page/` n'importe ni l'aperçu, ni l'export,
