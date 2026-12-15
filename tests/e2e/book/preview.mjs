@@ -97,7 +97,15 @@ async function welcomeOnce(L) {
   await r.frame.evaluate(() => {
     for (const k of Object.keys(localStorage)) if (k.startsWith('slp-book-settings:')) localStorage.removeItem(k);
   });
+  await closeBook(r.frame);
   await r.page.close();
+
+  // its picture, the engine's module now in the browser's cache: the book drawn before the welcome gives up on it
+  const d = await panel(L, { w: 780, h: 620, colors: 'dark' });
+  await openBook(d.frame, { welcome: 'keep' });
+  await until(async () => (await d.frame.locator('.mph-welcome:not([data-leaving])').count()) === 0, 900);
+  await shot(d.page, '93-book-welcome-780-dark');
+  await d.page.close();
 }
 
 /** The sample book open in the studio (added to the home first when it is not there). */
@@ -133,6 +141,14 @@ async function openPreview(f, page) {
 async function closed(f, page) {
   await page.keyboard.press('Escape');
   return until(async () => (await dialog(f).count()) === 0 && (await pane(f).locator('.mph-studio').count()) === 1);
+}
+
+/** The mouse over the book: the controls shown (they sleep after 3 s). */
+async function awake(f, page) {
+  const box = await f.locator('.mph-preview:not([hidden]) .mph-preview-canvas').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const head = f.locator('.mph-preview:not([hidden]) .mph-preview-head');
+  await until(() => head.evaluate(e => getComputedStyle(e).opacity === '1'), 2000);
 }
 
 /** The canvas captured twice, the engine left still between: the same pixels (T-111). */
@@ -245,10 +261,13 @@ async function readVersion(f, page) {
   const versions = f.getByRole('dialog', { name: /^Versions de/ });
   await versions.getByRole('button', { name: 'Ouvrir en lecture : Le nuage lu' }).click();
   const read = await until(async () => (await dialog(f).count()) === 1, 15000);
+  await until(async () => Object.values((await state(f)).textures).includes('full'), 15000);
+  await idle(f);
   check(
     read && (await dialog(f).getByRole('button', { name: 'Éditer cette page' }).count()) === 0,
     'book: « Ouvrir en lecture » — the version in the preview, nothing to edit (F-123)',
   );
+  await awake(f, page);
   await shot(page, '93-book-preview-version');
   await page.keyboard.press('Escape');
   check(
@@ -278,7 +297,7 @@ async function screens(L) {
         (await edit.innerText()).trim() === (low ? '' : 'Éditer cette page'),
         `book: « Éditer cette page »${low ? ' as an icon in a low panel' : ' in words'} (${w}×${h})`,
       );
-      await p.page.mouse.move(w / 2, h / 2);
+      await awake(f, p.page);
       await shot(p.page, `93-book-preview-${w}${low ? `x${h}` : ''}-${colors}`);
       await p.page.close();
     }
