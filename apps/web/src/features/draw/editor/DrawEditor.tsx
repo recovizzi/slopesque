@@ -41,6 +41,7 @@ import { useOpenComp } from './levels/useOpenComp';
 import { useRest } from './levels/useRest';
 import { useRichPictures } from './rich/pictures';
 import { closeRich } from './rich/session';
+import { toolRoom } from './overlay/tool-room';
 
 /** Narrower than this: the compact overlay (options above the colours, the layers in a pill). */
 const NARROW = 480;
@@ -148,7 +149,7 @@ function EditorView({
   const stage = useRef<HTMLDivElement>(null);
   const free = useRef<HTMLDivElement>(null);
   const probe = useRef<HTMLSpanElement>(null);
-  const [size, setSize] = useState({ narrow: false, low: false });
+  const [size, setSize] = useState({ narrow: false, low: false, room: null as number | null });
   useCanvas(kit, { stage, free, probe }, onChange);
   useWriting(store, root);
   const session = useToolSession(store, tools);
@@ -163,7 +164,9 @@ function EditorView({
     const el = root.current;
     if (!el) return;
     el.focus({ preventScroll: true });
-    const seen = new ResizeObserver(() => setSize({ narrow: el.clientWidth < NARROW, low: el.clientHeight < LOW }));
+    const seen = new ResizeObserver(() =>
+      setSize({ narrow: el.clientWidth < NARROW, low: el.clientHeight < LOW, room: toolRoom(el) }),
+    );
     seen.observe(el);
     return () => seen.disconnect();
   }, []);
@@ -224,6 +227,7 @@ function EditorView({
             onClose={onClose}
             narrow={size.narrow}
             low={size.low}
+            toolRoom={size.room}
             glass={glass ?? 'dark'}
             onGlassChange={onGlassChange}
             onLayersFolded={onLayersFoldedChange}
