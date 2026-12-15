@@ -4,7 +4,7 @@
 // and render pipeline, the pending changes written before a file is made, the file saved by its hidden link, the
 // version kept after each output.
 import { useRef, useState } from 'react';
-import { Button, Modal, Tabs } from '../../../design';
+import { Button, Modal, ModalButtons, Tabs } from '../../../design';
 import { EXT_VERSION } from '../../../app/version';
 import { saveAs } from '../../../lib/save-file';
 import type { BookRenders } from '../render';
@@ -76,23 +76,7 @@ export function Finish({ live, store, renders, writable, output, onClose, onPage
 
   return (
     <Finishing value={ctx}>
-      <Modal
-        title={`Terminer « ${title} »`}
-        onClose={onClose}
-        size="lg"
-        closeButton
-        className="mph-finish"
-        buttons={
-          step === '1' ? (
-            <>
-              <Button variant="ghost" onClick={onClose}>
-                Fermer
-              </Button>
-              <Button onClick={() => setStep('2')}>Suivant</Button>
-            </>
-          ) : null
-        }
-      >
+      <Modal title={`Terminer « ${title} »`} onClose={onClose} size="lg" closeButton className="mph-finish">
         <Tabs
           variant="pills"
           value={step}
@@ -104,6 +88,14 @@ export function Finish({ live, store, renders, writable, output, onClose, onPage
         />
         {step === '1' && <Presentation />}
         {outputsSeen && <Outputs open={open} onOpen={setOpen} hidden={step !== '2'} />}
+        {step === '1' && (
+          <ModalButtons>
+            <Button variant="ghost" onClick={onClose}>
+              Fermer
+            </Button>
+            <Button onClick={() => setStep('2')}>Suivant</Button>
+          </ModalButtons>
+        )}
         {/* the files saved by the browser (lib/save-file.ts) */}
         <a ref={link} hidden aria-hidden="true" />
       </Modal>
