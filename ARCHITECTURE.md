@@ -372,7 +372,7 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               calque assombri et modal de la visionneuse, sur la zone de son parent), ColorPicker (le sélecteur de
               couleur : carré, teinte, opacité, code hexa ; écrit pour la bibliothèque), Floating (fenêtre près de son bouton : emoji, GIF), Toast /
               Toaster, HoverTip (l'infobulle de la bibliothèque, au survol et au focus : `data-tip`, la date d'un message, une absence ; `data-names`, les noms derrière un compte), PageCard, Panel / PanelHead, List / ListRow (l'aide sous le titre entière, sur autant de lignes qu'il faut), DropZone (un
-              fichier déposé), LoadingState, ImageGrid (une grille d'images à choisir : les
+              fichier déposé ; son indication seulement pour ce qu'elle prend, `acceptType`, une zone autour recevant le reste), LoadingState, ImageGrid (une grille d'images à choisir : les
               stickers du salon), Timer (sur Meter), Countdown / Elapsed (temps restant,
               temps écoulé), RichText, RichInput (le champ d'une ligne dont des morceaux du texte s'affichent en image :
               les emoji du salon dans le champ du chat ; un contenteditable tenu par le composant), Who, ScrollArea (LA zone qui défile : sa barre fine sur le bord, qui grossit

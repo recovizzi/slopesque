@@ -171,6 +171,12 @@ body.kit #app {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
 }
+.kit-drop-in {
+  min-height: 60px;
+  padding: var(--space-4);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
 .kit-drop-on > .drop-hint {
   display: grid;
 }

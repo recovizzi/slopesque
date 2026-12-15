@@ -1,11 +1,19 @@
 // @vitest-environment happy-dom
-// DropZone and useFileDrop: files dropped, images by default.
-import { fireEvent, render, screen } from '@testing-library/react';
+// DropZone and useFileDrop: files dropped, images by default; a drag of files a zone doesn't take refused (no hint) or
+// left to a zone around it that takes it.
+import { createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import { DropZone } from '..';
-import { dragHasFiles, isImage, pickDropped, useFileDrop } from '../hooks';
+import { dragHasFiles, dragTakes, isImage, isImageType, pickDropped, useFileDrop } from '../hooks';
 
 const file = (name: string, type: string) => new File(['x'], name, { type });
+/** A drag of files over `el` telling their types: the effect the zones left, and whether the drag was cancelled. */
+function dragOver(el: Element, files: readonly File[]) {
+  const items = files.map(f => ({ kind: 'file', type: f.type }));
+  const e = createEvent.dragOver(el, { dataTransfer: { types: ['Files'], items, files } });
+  fireEvent(el, e);
+  return { effect: (e as DragEvent).dataTransfer?.dropEffect, cancelled: e.defaultPrevented };
+}
 
 describe('file drop', () => {
   test('pure rules: files only, images by default', () => {
@@ -79,5 +87,62 @@ describe('file drop', () => {
     );
     fireEvent.dragOver(zone, { dataTransfer: { types: ['Files'], files: [] } });
     expect(zone.classList.contains('is-drop')).toBe(false);
+  });
+
+  test('the types a drag tells: one taken, an unknown one maybe, a drag that tells nothing maybe', () => {
+    const f = (type: string) => ({ kind: 'file', type });
+    expect(dragTakes([f('image/png')], isImageType)).toBe(true);
+    expect(dragTakes([f('audio/mpeg')], isImageType)).toBe(false);
+    expect(dragTakes([f('audio/mpeg'), f('image/gif')], isImageType)).toBe(true);
+    expect(dragTakes([f('')], isImageType)).toBe(true);
+    expect(dragTakes([], isImageType)).toBe(true);
+    expect(dragTakes([{ kind: 'string', type: 'text/uri-list' }, f('audio/ogg')], isImageType)).toBe(false);
+  });
+  test('a sound dragged over an image zone: no hint, the drop refused; any file when `accept` is given', () => {
+    const { container, rerender } = render(
+      <DropZone label="Dépose ton image" onFile={() => {}}>
+        x
+      </DropZone>,
+    );
+    const zone = container.firstElementChild as HTMLElement;
+    const mp3 = file('a.mp3', 'audio/mpeg');
+    expect(dragOver(zone, [mp3])).toEqual({ effect: 'none', cancelled: true });
+    expect(zone.classList.contains('is-drop')).toBe(false);
+    expect(dragOver(zone, [file('a.webp', 'image/webp')]).effect).toBe('copy');
+    expect(zone.classList.contains('is-drop')).toBe(true);
+    rerender(
+      <DropZone label="Dépose ton fichier" accept={() => true} onFile={() => {}}>
+        x
+      </DropZone>,
+    );
+    expect(dragOver(zone, [mp3]).effect).toBe('copy');
+    expect(zone.classList.contains('is-drop')).toBe(true);
+  });
+  test('zones inside each other: each shows its hint for what it takes, the drop goes to the one that takes it', () => {
+    const [onImage, onSound] = [vi.fn(), vi.fn()];
+    const isSound = (f: File) => f.type.startsWith('audio/');
+    render(
+      <DropZone label="Dépose ton son" accept={isSound} acceptType={t => t.startsWith('audio/')} onFile={onSound}>
+        <DropZone label="Dépose ton image" onFile={onImage}>
+          <span>page</span>
+        </DropZone>
+      </DropZone>,
+    );
+    const page = screen.getByText('page'),
+      inner = page.parentElement!,
+      outer = inner.parentElement!;
+    const hints = () => [inner, outer].map(z => z.classList.contains('is-drop'));
+    const mp3 = file('a.mp3', 'audio/mpeg'),
+      png = file('a.png', 'image/png');
+    expect(dragOver(page, [mp3]).effect).toBe('copy');
+    expect(hints()).toEqual([false, true]);
+    fireEvent.drop(page, { dataTransfer: { types: ['Files'], files: [mp3] } });
+    expect(onSound).toHaveBeenCalledWith(mp3);
+    expect(onImage).not.toHaveBeenCalled();
+    expect(dragOver(page, [png]).effect).toBe('copy');
+    expect(hints()).toEqual([true, false]);
+    fireEvent.drop(page, { dataTransfer: { types: ['Files'], files: [png] } });
+    expect(onImage).toHaveBeenCalledWith(png);
+    expect(onSound).toHaveBeenCalledTimes(1);
   });
 });

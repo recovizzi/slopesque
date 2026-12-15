@@ -99,11 +99,22 @@ export function useCopy(ms = 1600) {
 /** Whether a drag carries files (and not text or a link). */
 export const dragHasFiles = (types: readonly string[]) => types.includes('Files');
 
+/** Whether a drag carries a file `acceptType` takes, by the types it tells (a file's name is known only at the drop):
+ *  a file of an unknown type might be one, and a drag that tells nothing of its files might carry one. */
+export function dragTakes(items: readonly { kind: string; type: string }[], acceptType: (type: string) => boolean) {
+  const files = items.filter(i => i.kind === 'file');
+  return !files.length || files.some(i => !i.type || acceptType(i.type));
+}
+
 /** The first file of `files` that `accept` takes (an image by default), or undefined. */
 export function pickDropped(files: readonly File[], accept: (f: File) => boolean = isImage): File | undefined {
   return files.find(accept);
 }
 export const isImage = (f: File) => f.type.startsWith('image/');
+export const isImageType = (type: string) => type.startsWith('image/');
+const anyType = () => true;
+/** The drags a zone has taken: a zone around it that refuses them leaves their effect alone. */
+const taken = new WeakSet<Event>();
 
 export interface FileDropOptions {
   /** The first file taken. */
@@ -112,23 +123,33 @@ export interface FileDropOptions {
   onFiles?: (files: File[]) => void;
   /** Which file is taken: an image by default. */
   accept?: (file: File) => boolean;
+  /** Which dragged file the zone takes the drag for (its hint shown), by the type the drag tells: an image's when
+   *  `accept` is the default, else any. A drag it refuses goes on to an outer zone. */
+  acceptType?: (type: string) => boolean;
   /** Off: the drag is ignored (the browser's own behaviour). */
   enabled?: boolean;
   /** Stop the drag events here: an outer drop zone does not see them. */
   contain?: boolean;
 }
 
-/** A file dragged over an element and dropped on it: spread `bind` on the element, show a hint while `over`. */
-export function useFileDrop({ onFile, onFiles, accept = isImage, enabled = true, contain }: FileDropOptions) {
+/** A file dragged over an element and dropped on it: spread `bind` on the element, show a hint while `over`. A drag
+ *  of files the zone doesn't take is refused (no hint, the drop not allowed) unless an outer zone takes it. */
+export function useFileDrop(o: FileDropOptions) {
+  const { onFile, onFiles, accept = isImage, enabled = true, contain } = o;
+  const acceptType = o.acceptType ?? (o.accept ? anyType : isImageType);
   const [over, setOver] = useState(false);
-  const handle = (e: DragEvent<HTMLElement>) => {
-    e.preventDefault();
-    if (contain) e.stopPropagation();
-  };
   const bind = {
     onDragOver: (e: DragEvent<HTMLElement>) => {
       if (!enabled || !dragHasFiles(e.dataTransfer.types)) return;
-      handle(e);
+      // cancelled even when refused: a file dropped where no zone takes it is never opened by the browser
+      e.preventDefault();
+      if (!dragTakes([...(e.dataTransfer.items ?? [])], acceptType)) {
+        // refused here: a zone around it that takes it sets its own effect after this one
+        if (!taken.has(e.nativeEvent)) e.dataTransfer.dropEffect = 'none';
+        return setOver(false);
+      }
+      taken.add(e.nativeEvent);
+      if (contain) e.stopPropagation();
       e.dataTransfer.dropEffect = 'copy';
       setOver(true);
     },
@@ -137,13 +158,15 @@ export function useFileDrop({ onFile, onFiles, accept = isImage, enabled = true,
     },
     onDrop: (e: DragEvent<HTMLElement>) => {
       if (!enabled || !dragHasFiles(e.dataTransfer.types)) return;
-      handle(e);
+      e.preventDefault();
       setOver(false);
       const files = [...e.dataTransfer.files];
       const file = pickDropped(files, accept),
         all = files.filter(accept);
-      if (file) onFile?.(file);
-      if (all.length) onFiles?.(all);
+      if (!file) return;
+      if (contain) e.stopPropagation();
+      onFile?.(file);
+      onFiles?.(all);
     },
   };
   return { over: over && enabled, bind };

@@ -1,4 +1,5 @@
-// ?kit: DropZone (an image dragged over it, shown here as forced states), Thumb (sizes, shapes, with its remove
+// ?kit: DropZone (an image dragged over it, shown here as forced states; a zone of sounds around a zone of images, each
+// hinting only at what it takes), Thumb (sizes, shapes, with its remove
 // button or its arrow back, around an Avatar: the profile photo) and the states of an empty (framed or not) or loading list.
 import { useState } from 'react';
 import { Avatar, Button, DropZone, EmptyState, Icon, LoadingState, Thumb, cls } from '../../../design';
@@ -8,6 +9,8 @@ import { KitItem } from '../parts';
 export const title = 'DropZone, Thumb, EmptyState, LoadingState';
 export const order = 82;
 const none = () => undefined;
+const isSound = (f: File) => f.type.startsWith('audio/');
+const isSoundType = (type: string) => type.startsWith('audio/');
 const PIC =
   "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><rect width='64' height='64' fill='%238b8bf0'/><circle cx='32' cy='32' r='16' fill='%23fff'/></svg>";
 
@@ -36,6 +39,20 @@ export default function Drops() {
         <KitItem label="au survol">
           <DropZone className="kit-drop kit-drop-on" label="Dépose ton image" icon="file" onFile={none}>
             Glisse une image ici.
+          </DropZone>
+        </KitItem>
+        <KitItem label="un son autour, une image dedans">
+          <DropZone
+            className="kit-drop"
+            label="Dépose ton son"
+            icon="music"
+            accept={isSound}
+            acceptType={isSoundType}
+            onFile={none}
+          >
+            <DropZone className="kit-drop-in" label="Dépose ton image" icon="image" onFile={none}>
+              Glisse un son ou une image ici.
+            </DropZone>
           </DropZone>
         </KitItem>
       </div>
