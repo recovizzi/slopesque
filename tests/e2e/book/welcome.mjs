@@ -13,6 +13,24 @@ async function closeBook(f) {
   await until(async () => (await f.locator('.app-open .app-bubble[data-flip="book"]').count()) === 0);
 }
 
+/** The welcomes seen in the panel, as they come and go (in the page: a round trip could miss a short one): marked
+ *  reduced or not, how long each played before its fade. */
+const watchWelcome = frame =>
+  frame.evaluate(() => {
+    const seen = (window.__welcomes = []);
+    let el = null;
+    new MutationObserver(() => {
+      const w = document.querySelector('.mph-welcome');
+      if (w && w !== el) {
+        el = w;
+        seen.push({ at: performance.now(), reduced: w.hasAttribute('data-reduced'), played: null });
+      }
+      const last = seen.at(-1);
+      if (w?.hasAttribute('data-leaving') && last.played === null)
+        last.played = Math.round(performance.now() - last.at);
+    }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-leaving'] });
+  });
+
 export async function welcomeOnce(L) {
   // the app left open by the steps before: closed, in a panel of its own
   const o = await panel(L, { w: 780, h: 620 });
@@ -22,17 +40,19 @@ export async function welcomeOnce(L) {
 
   const p = await panel(L, { w: 780, h: 620 });
   const f = p.frame;
+  await watchWelcome(f);
   const t0 = Date.now();
   await openBook(f, { welcome: 'keep' });
   const over = (await welcome(f).count()) === 1 && (await pane(f).locator('.mph-home').count()) === 1;
   check(over, 'book: the welcome animation plays over the home, already mounted under it (TS-ACC-01)');
-  // the engine late, the welcome gives up at 0.6 s (its fade then); played, it lasts until 2.1 s
-  check(
-    await holds(async () => (await f.locator('.mph-welcome:not([data-leaving])').count()) === 1, 900),
-    'book: on a first load the welcome plays the engine (its chunk warmed while the home loads), not a mere fade',
-  );
   await shot(p.page, '93-book-welcome-780-light');
   const gone = await until(async () => (await welcome(f).count()) === 0, 6000);
+  // the engine late, the welcome gives up at 0.6 s (its fade then); played, it lasts until 2.1 s: timed in the page
+  const played = await f.evaluate(() => window.__welcomes[0]?.played ?? -1);
+  check(
+    played > 1000,
+    `book: on a first load the welcome plays the engine (its chunk warmed while the home loads), not a mere fade (${played} ms before its fade)`,
+  );
   check(
     gone,
     `book: the welcome animation fades into the home (${((Date.now() - t0) / 1000).toFixed(1)} s, the launch included)`,
@@ -82,18 +102,9 @@ export async function welcomeOnce(L) {
   // « réduire les animations »: a short fade, without the engine
   const m = await panel(L, { w: 780, h: 620 });
   await m.page.emulateMedia({ reducedMotion: 'reduce' });
-  // 0.3 s in all: seen as it comes, in the page
-  await m.frame.evaluate(() => {
-    const seen = (window.__welcomes = []);
-    new MutationObserver(() => {
-      const w = document.querySelector('.mph-welcome');
-      if (w && !seen.includes(w)) seen.push(w);
-    }).observe(document.body, { subtree: true, childList: true });
-  });
+  await watchWelcome(m.frame); // 0.3 s in all: seen as it comes, in the page
   await openBook(m.frame, { welcome: 'keep' });
-  const faded = await m.frame.evaluate(
-    () => window.__welcomes.length === 1 && window.__welcomes[0].hasAttribute('data-reduced'),
-  );
+  const faded = await m.frame.evaluate(() => window.__welcomes.length === 1 && window.__welcomes[0].reduced);
   check(
     faded && (await until(async () => (await welcome(m.frame).count()) === 0, 1000)),
     'book: « réduire les animations » — the welcome a short fade, no engine (TS-ACC-03)',
