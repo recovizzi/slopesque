@@ -122,7 +122,8 @@ export class BookRenders {
     return (await this.page(what))?.draw ?? null;
   }
 
-  private async page(pageId: string): Promise<Page | null> {
+  /** A page as it is now (being edited, else as stored); null when it cannot be read. */
+  async page(pageId: string): Promise<Page | null> {
     const live = this.live.get(pageId);
     if (live) return live;
     const r = await this.store.readPage(this.id, pageId);

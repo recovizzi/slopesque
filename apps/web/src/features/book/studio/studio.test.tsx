@@ -3,7 +3,7 @@
 // « Barre du livre », « Enregistrement et versions »; T-150, T-151): wide, the pages' column, the editor and the
 // properties' column; normal, the strip and the properties in a drawer; low, the strip folded and a note said once;
 // the bar — the title changed in place, the saving state and its failure tried again, « ‹ Page 1 / 4 › » and
-// PageUp / PageDown, « Terminer » waiting for its feature —; a page inserted and the structure undone. « Voir le
+// PageUp / PageDown, « Terminer » opening its window (finish/'s tests) —; a page inserted and the structure undone. « Voir le
 // livre » is preview.test.tsx's.
 import { squareBook } from '@slopesque/book/fixtures';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -15,7 +15,12 @@ import { resetLater } from '../memory';
 import { MemoryBooks, type BookStore } from '../storage';
 import { make } from '../storage/test-support';
 import { READ_ONLY, Studio } from './Studio';
-import { FINISH_SOON, LOW_NOTE } from './StudioView';
+import { LOW_NOTE } from './StudioView';
+
+vi.mock('../preview', async importOriginal => ({
+  ...(await importOriginal<typeof import('../preview')>()),
+  BookPreview: () => null,
+}));
 
 const WIDE: FrameLayout = { width: 'wide', low: false };
 const NORMAL: FrameLayout = { width: 'normal', low: false };
@@ -28,11 +33,11 @@ const kit = () => fakeKit().kit;
 beforeEach(() => resetLater());
 afterEach(() => cleanup());
 
-async function show(layout: FrameLayout, extra: { onFinish?: () => void } = {}) {
+async function show(layout: FrameLayout) {
   const b = squareBook();
   store = MemoryBooks.open(`http://s|studio-${++n}`);
   await store.create(b);
-  const r = render(<Studio store={store} id={b.book.id} onBack={() => {}} kit={kit} layout={layout} {...extra} />);
+  const r = render(<Studio store={store} id={b.book.id} onBack={() => {}} kit={kit} layout={layout} />);
   await screen.findByRole('navigation', { name: 'Pages' });
   return { b, ...r };
 }
@@ -77,23 +82,14 @@ describe('the layouts', () => {
 });
 
 describe('the bar', () => {
-  it('« Terminer » waits for its feature; given, it is called', async () => {
+  it('« Terminer » opens the outputs’ window, on its presentation; ✕ closes it', async () => {
     await show(WIDE);
     const bar = screen.getByRole('region', { name: 'Ma Petite Histoire' });
-    const finish = within(bar).getByRole('button', { name: /Terminer/ });
-    expect(finish.hasAttribute('disabled') || finish.getAttribute('aria-disabled') === 'true').toBe(true);
-    const tipped = (reason: string) =>
-      [...bar.querySelectorAll('[aria-disabled="true"]')].some(
-        e => e.getAttribute('data-tip') === reason || e.getAttribute('title')?.endsWith(reason),
-      );
-    expect(tipped(FINISH_SOON)).toBe(true);
-    cleanup();
-    const onFinish = vi.fn();
-    await show(WIDE, { onFinish });
-    await userEvent.click(
-      within(screen.getByRole('region', { name: 'Ma Petite Histoire' })).getByRole('button', { name: /Terminer/ }),
-    );
-    expect(onFinish).toHaveBeenCalled();
+    await userEvent.click(within(bar).getByRole('button', { name: /Terminer/ }));
+    const win = await screen.findByRole('dialog', { name: 'Terminer « Pipo le petit nuage »' });
+    expect(within(win).getByRole('tab', { name: '1 · Présentation', selected: true })).toBeTruthy();
+    await userEvent.click(within(win).getAllByRole('button', { name: 'Fermer' })[0]!);
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: /Terminer/ })).toBeNull());
   });
 
   it('« ‹ Page 1 / 4 › », the arrows and PageUp / PageDown change the page', async () => {

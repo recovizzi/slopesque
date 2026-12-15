@@ -5,6 +5,7 @@
 // thumbnails stay. The undo steps of the last 10 pages visited stay in memory, within a budget of bytes.
 import { pageAssets, spreadOf, spreadsOf, type Book } from '@slopesque/book';
 import { restoreHistory, type BlobId, type Snapshot } from '@slopesque/draw';
+import type { DrawEditorHandle } from '../../../draw/editor';
 import type { BookStore } from '../../storage';
 import { indexOf, stored, type PageSlot, type StudioStore } from './state';
 
@@ -144,6 +145,26 @@ export function goTo(c: StudioCtx, id: string) {
   st.set({ current: id, visited: [id, ...st.visited.filter(v => v !== id)].slice(0, 50), selection: [] });
   trim(c.s);
   void loadPage(c, id).then(() => preload(c));
+}
+
+/** The page's elements `ids` chosen in its editor once it is open there (now, or when it mounts; given up after a
+ *  few seconds). */
+export function chooseOnPage(
+  c: StudioCtx & { editor: { current: DrawEditorHandle | null; page: string | null } },
+  pageId: string,
+  ids: string[],
+) {
+  const pick = () => {
+    const ed = c.editor.current;
+    if (c.editor.page !== pageId || !ed) return false;
+    ed.select(ids);
+    return true;
+  };
+  if (pick()) return;
+  const off = c.s.subscribe(st => {
+    if (st.editorPage === pageId) requestAnimationFrame(() => pick() && off());
+  });
+  setTimeout(off, 5000);
 }
 
 /** The page before or after the open one (PageUp, PageDown, « ‹ 3 / 14 › »). */

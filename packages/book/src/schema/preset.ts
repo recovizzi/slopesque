@@ -118,3 +118,8 @@ export type RenderPreset = z.infer<typeof RenderPresetSchema>;
 /** The author's overrides: any of the preset's top-level groups, whole. */
 export const RenderOverridesSchema = RenderPresetSchema.partial();
 export type RenderOverrides = z.infer<typeof RenderOverridesSchema>;
+
+/** The preset a book is shown with: `base` (the reader's default), its groups replaced by the overrides' ones. */
+export function resolvePreset(base: RenderPreset, overrides: RenderOverrides | null): RenderPreset {
+  return { ...structuredClone(base), ...(overrides ? structuredClone(overrides) : {}) };
+}

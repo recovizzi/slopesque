@@ -1,0 +1,146 @@
+// @vitest-environment happy-dom
+// « Terminer » over a book in memory, opened from the studio's bar (openspec add-book-app, book-export « Terminer »,
+// « Tout se fabrique dans le panneau »; T-104): the presentation changes the book; the five outputs with their weights,
+// the chosen one under the list, in its place when narrow; a download with its progress, stopped by « Annuler »
+// (nothing saved, no version) or saved with its version; the heavy single file said, « Passer en Standard » offered.
+import { squareBook } from '@slopesque/book/fixtures';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { FrameLayout } from '../../../design';
+import { saveAs } from '../../../lib/save-file';
+import { fakeKit } from '../../draw/editor/test/fake-engine';
+import type { MadeFile } from '../export';
+import { resetLater } from '../memory';
+import { MemoryBooks, type BookStore } from '../storage';
+import { Studio } from '../studio/Studio';
+
+const MB = 1024 * 1024;
+const made = vi.hoisted(() => ({ next: null as null | ((f: { blob: Blob; name: string }) => void) }));
+
+vi.mock('../preview', async importOriginal => ({
+  ...(await importOriginal<typeof import('../preview')>()),
+  BookPreview: () => null,
+}));
+vi.mock('../export', async importOriginal => ({
+  ...(await importOriginal<typeof import('../export')>()),
+  makeHtml: (ctx: { signal?: AbortSignal; progress?: (d: number, t: number) => void }) =>
+    new Promise<MadeFile>((resolve, reject) => {
+      ctx.progress?.(2, 8);
+      made.next = resolve;
+      ctx.signal?.addEventListener('abort', () => reject(new DOMException('stopped', 'AbortError')));
+    }),
+}));
+vi.mock('./weights', () => ({
+  useWeigh: () => (q?: 'standard' | 'hd') => ({
+    publish: 3 * MB,
+    html: q === 'hd' ? 40 * MB : 12 * MB,
+    site: 3 * MB,
+    epub: 2 * MB,
+    pdfScreen: 4 * MB,
+    pdfPrint: 9 * MB,
+  }),
+}));
+vi.mock('../../../lib/save-file', () => ({ saveAs: vi.fn() }));
+
+const WIDE: FrameLayout = { width: 'wide', low: false };
+let store: BookStore,
+  n = 0;
+
+beforeEach(() => resetLater());
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.mocked(saveAs).mockClear();
+  made.next = null;
+});
+
+async function finish() {
+  const b = squareBook();
+  store = MemoryBooks.open(`http://s|finish-${++n}`);
+  await store.create(b);
+  render(<Studio store={store} id={b.book.id} onBack={() => {}} kit={() => fakeKit().kit} layout={WIDE} />);
+  await screen.findByRole('navigation', { name: 'Pages' });
+  const bar = screen.getByRole('region', { name: 'Ma Petite Histoire' });
+  await userEvent.click(within(bar).getByRole('button', { name: /Terminer/ }));
+  const win = await screen.findByRole('dialog', { name: /^Terminer/ });
+  return { b, win };
+}
+
+const toOutputs = async (win: HTMLElement) => userEvent.click(within(win).getByRole('button', { name: 'Suivant' }));
+const row = (win: HTMLElement, name: RegExp) => within(win).getByRole('button', { name });
+
+describe('1 · Présentation', () => {
+  it('the background and the link’s description change the book', async () => {
+    const { win } = await finish();
+    await userEvent.click(within(win).getByRole('button', { name: /Uni/ }));
+    expect(within(win).getByRole('group', { name: 'Couleur du fond' })).toBeTruthy();
+    expect(within(win).queryByRole('slider')).toBeNull();
+    await userEvent.click(within(win).getByRole('button', { name: /Neige/ }));
+    expect(within(win).getByRole('slider', { name: /flocons/ })).toBeTruthy();
+    expect(within(win).queryByRole('group', { name: 'Couleur du fond' })).toBeNull();
+    const description = within(win).getByRole('textbox', { name: /Description du lien/ });
+    expect(description.getAttribute('placeholder')).toMatch(/^Un livre/);
+    await userEvent.type(description, 'Un nuage curieux');
+    expect((description as HTMLInputElement).value).toBe('Un nuage curieux');
+  });
+});
+
+describe('2 · Sorties', () => {
+  it('five outputs with their weights; the chosen one opens under the list', async () => {
+    const { win } = await finish();
+    await toOutputs(win);
+    for (const name of [/Publier en ligne/, /HTML/, /EPUB/, /^PDF/, /\.mph/]) expect(row(win, name)).toBeTruthy();
+    expect(row(win, /EPUB/).textContent).toContain('2 Mo');
+    await userEvent.click(row(win, /HTML/));
+    expect(within(win).getByRole('region', { name: /HTML/ })).toBeTruthy();
+    expect(row(win, /EPUB/)).toBeTruthy();
+  });
+
+  it('narrow: the chosen output takes the list’s place, « Toutes les sorties » brings it back', async () => {
+    vi.stubGlobal('matchMedia', (media: string) => ({
+      media,
+      matches: true,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    const { win } = await finish();
+    await toOutputs(win);
+    await userEvent.click(row(win, /EPUB/));
+    expect(within(win).queryByRole('button', { name: /HTML/ })).toBeNull();
+    await userEvent.click(within(win).getByRole('button', { name: 'Toutes les sorties' }));
+    expect(row(win, /HTML/)).toBeTruthy();
+  });
+
+  it('a download: its progress, « Annuler » saves nothing; then saved, and the book kept as a version', async () => {
+    const { b, win } = await finish();
+    await toOutputs(win);
+    await userEvent.click(row(win, /HTML/));
+    const download = within(win).getByRole('button', { name: /Télécharger .*\.html/ });
+    await userEvent.click(download);
+    expect(await within(win).findByText(/Préparation des pages \(2\/8\)/)).toBeTruthy();
+    await userEvent.click(within(win).getByRole('button', { name: 'Annuler' }));
+    await waitFor(() => expect(within(win).queryByText(/Préparation des pages/)).toBeNull());
+    expect(saveAs).not.toHaveBeenCalled();
+
+    await userEvent.click(download);
+    await waitFor(() => expect(made.next).toBeTruthy());
+    made.next!({ blob: new Blob(['<!doctype html>']), name: `${b.book.slug}.html` });
+    expect(await within(win).findByText(new RegExp(`${b.book.slug}\\.html enregistré`))).toBeTruthy();
+    expect(vi.mocked(saveAs).mock.calls[0]![2]).toBe(`${b.book.slug}.html`);
+    await waitFor(async () =>
+      expect((await store.versions(b.book.id)).some(v => v.origin === 'export' && /^HTML du /.test(v.name))).toBe(true),
+    );
+  });
+
+  it('the single file over 30 Mo is said heavy, « Passer en Standard » offered in HD', async () => {
+    const { win } = await finish();
+    await toOutputs(win);
+    await userEvent.click(row(win, /HTML/));
+    expect(within(win).queryByText(/lourd à envoyer/)).toBeNull();
+    await userEvent.click(within(win).getByRole('button', { name: /HD · 3072/ }));
+    expect(within(win).getByText(/lourd à envoyer/)).toBeTruthy();
+    await userEvent.click(within(win).getByRole('button', { name: /Passer en Standard/ }));
+    expect(within(win).queryByText(/lourd à envoyer/)).toBeNull();
+  });
+});

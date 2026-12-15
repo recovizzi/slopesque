@@ -152,6 +152,20 @@ describe('« Voir le livre »', () => {
     expect(onClose).toHaveBeenCalledTimes(4);
   });
 
+  it('inset (« Terminer »): in its host’s box, no bar, Escape left alone; it follows the page asked', async () => {
+    const { book, renders } = await opened();
+    const onClose = vi.fn();
+    const props = { renders, book, open: true, inset: true, onClose };
+    const view = render(<BookPreview {...props} page={null} />);
+    await screen.findByRole('group', { name: `Aperçu de « ${book.title} »` });
+    await waitFor(() => expect(engines).toHaveLength(1));
+    expect(screen.queryByRole('button', { name: 'Fermer l’aperçu' })).toBeNull();
+    await userEvent.keyboard('{Escape}');
+    expect(onClose).not.toHaveBeenCalled();
+    view.rerender(<BookPreview {...props} page={book.pages[0]!.id} />);
+    await waitFor(() => expect(engine().calls.at(-1)).toBe('goTo 0'));
+  });
+
   it('edits the page under the mouse, else the right one', async () => {
     const { onEdit, page } = await shown();
     await waitFor(() => expect(engines).toHaveLength(1));

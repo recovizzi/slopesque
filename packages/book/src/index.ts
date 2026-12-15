@@ -158,7 +158,13 @@ export {
   type ManifestFile,
   type ManifestFileKind,
 } from './manifest-rules.js';
-export { BOOK_PAGE_IDS, bookPage, type BookPageInput, type BookPageLinks } from './page/book-page.js';
+export {
+  BOOK_PAGE_IDS,
+  bookPage,
+  defaultDescription,
+  type BookPageInput,
+  type BookPageLinks,
+} from './page/book-page.js';
 export { bookBuildHash, canonicalJson, sha256Hex } from './page/build-hash.js';
 export { escapeHtml } from './page/escape.js';
 // the print check (print-check/)
@@ -235,6 +241,17 @@ export {
   type RenderType,
 } from './render/targets.js';
 export { onPaper } from './render/paper.js';
+export {
+  BASE64_GROWTH,
+  BYTES_PER_PIXEL,
+  HEAVY_FILE_BYTES,
+  outputWeights,
+  pictureSize,
+  soundsWeight,
+  texturesWeight,
+  type OutputWeights,
+} from './render/estimate.js';
 export { drawingHash, RENDER_VERSION, renderKey } from './render/fingerprint.js';
 export { pagesText, type PageText } from './render/text.js';
 export * from './epub/index.js';
+export { jpegInfo, type JpegInfo } from './pdf/jpeg.js';

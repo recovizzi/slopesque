@@ -32,6 +32,7 @@ function sample(inline: boolean) {
       showNavButtons: true,
       showPageIndicator: true,
       textureQuality: 'standard',
+      description: '',
     },
     preset: DEFAULT_PRESET,
     build: { hash: 'x', extensionVersion: '0.2.0', date: '2026-12-14T00:00:00.000Z' },

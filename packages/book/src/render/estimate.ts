@@ -1,0 +1,96 @@
+// What each output of a book weighs, before it is made (spec F-137, F-143, T-173, F-145e): the pictures counted from
+// their render targets (their size in pixels, a weight per pixel for their encoding), the sounds by their own weight,
+// the reader's code once. An estimate — a page of flat colours weighs less, a photograph more —, shown in the outputs'
+// list, the warning of the single file past 30 MB and the publication's limit before anything is sent.
+import { endpaperSizePx, spineSizePx } from '../cover/documents.js';
+import type { Book } from '../schema/book.js';
+import { pageRenderSpec, placeOf, wholeRenderSpec, type RenderSpec, type RenderTarget } from './targets.js';
+
+/** The weight of a pixel for each target's encoding, in bytes (illustrated pages: WebP 0.90, JPEG 0.90, JPEG 0.95). */
+export const BYTES_PER_PIXEL: Record<RenderTarget, number> = {
+  screen: 0.07,
+  'screen-hd': 0.06,
+  'screen-low': 0.15,
+  thumb: 0.2,
+  epub: 0.14,
+  'epub-large': 0.12,
+  'pdf-screen': 0.14,
+  print: 0.22,
+};
+
+/** A `data:` address in the single file: base64 makes four characters of three bytes. */
+export const BASE64_GROWTH = 4 / 3;
+
+/** The single file is heavy past this (« 42 Mo : lourd à envoyer par courriel. », F-143). */
+export const HEAVY_FILE_BYTES = 30 * 1024 * 1024;
+
+/** The picture's size a spec gives (its box at `maxSide` on its long side, never larger than 1:1). */
+export function pictureSize(spec: Pick<RenderSpec, 'box' | 'maxSide'>): { w: number; h: number } {
+  const { w, h } = spec.box;
+  const k = spec.maxSide === null ? 1 : Math.min(1, spec.maxSide / Math.max(w, h));
+  return { w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)) };
+}
+
+const weight = (spec: RenderSpec) => {
+  const s = pictureSize(spec);
+  return Math.round(s.w * s.h * BYTES_PER_PIXEL[spec.target]);
+};
+
+type Shape = Pick<Book, 'pages' | 'format' | 'cover' | 'sound' | 'presentation'>;
+
+/** The pages of the book for `target`, `which` of them (every page, or the interior ones). */
+function pagesWeight(book: Shape, target: RenderTarget, which: 'all' | 'interior' = 'all'): number {
+  const roles = book.pages.map(p => p.role);
+  let bytes = 0;
+  roles.forEach((role, i) => {
+    if (which === 'interior' && (role === 'cover-front' || role === 'cover-back')) return;
+    bytes += weight(pageRenderSpec(book.format, book.cover, placeOf(roles, i), target));
+  });
+  return bytes;
+}
+
+/** The book's sounds, each file once. */
+export function soundsWeight(book: Pick<Book, 'sound'>): number {
+  const seen = new Map<string, number>();
+  for (const s of book.sound.sounds) seen.set(s.assetId, s.bytes);
+  return [...seen.values()].reduce((a, b) => a + b, 0);
+}
+
+/** The 3D book's textures: each page, the spine and the endpapers, in full and small. */
+export function texturesWeight(book: Shape, quality = book.presentation.textureQuality): number {
+  const full: RenderTarget = quality === 'hd' ? 'screen-hd' : 'screen';
+  const whole = (size: { w: number; h: number }) =>
+    weight(wholeRenderSpec(size, full)) + weight(wholeRenderSpec(size, 'screen-low'));
+  return (
+    pagesWeight(book, full) + pagesWeight(book, 'screen-low') + whole(spineSizePx(book)) + whole(endpaperSizePx(book))
+  );
+}
+
+export interface OutputWeights {
+  /** The files sent to the server (textures and sounds; the server has its reader). */
+  publish: number;
+  /** The single file: everything in base64, and the reader. */
+  html: number;
+  /** The site archive: the files as they are, and the reader. */
+  site: number;
+  epub: number;
+  pdfScreen: number;
+  /** The printer's interior pages. */
+  pdfPrint: number;
+}
+
+/** What each output of the book weighs (`readerBytes`: the reader's code and style sheet; `quality`: the textures'
+ *  definition, the book's by default). */
+export function outputWeights(book: Shape, o: { readerBytes: number; quality?: 'standard' | 'hd' }): OutputWeights {
+  const textures = texturesWeight(book, o.quality),
+    sounds = soundsWeight(book);
+  const files = textures + sounds;
+  return {
+    publish: files,
+    html: Math.round(files * BASE64_GROWTH) + o.readerBytes,
+    site: files + o.readerBytes,
+    epub: pagesWeight(book, 'epub') + sounds,
+    pdfScreen: pagesWeight(book, 'pdf-screen'),
+    pdfPrint: pagesWeight(book, 'print', 'interior'),
+  };
+}

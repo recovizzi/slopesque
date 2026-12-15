@@ -4,10 +4,12 @@
 // released). Closing it (Escape — before the panel —, Ctrl+Entrée, Tab on the book, ✕) gives back the page shown;
 // « Éditer cette page » the page under the mouse, else the right one (a version read has none). The book's sound plays
 // while it is open (Sound.tsx). No WebGL 2, or its context not back: the pages side by side (FlatSpread), said once.
+// `inset`: the same book small inside its host's box (« Terminer »'s live preview of the presentation), without its
+// controls nor its keys, on the page asked as it changes.
 import { sheetsOf, type Book } from '@slopesque/book';
 import type { BookEngine } from '@slopesque/book-reader';
 import { Suspense, use, useEffect, useEffectEvent, useRef, useState } from 'react';
-import { LoadingState, Note, useEscape } from '../../../design';
+import { cls, LoadingState, Note, useEscape } from '../../../design';
 import { useAppShown } from '../../apps/api';
 import type { BookRenders } from '../render';
 import { Controls } from './Controls';
@@ -33,6 +35,8 @@ export interface BookPreviewProps {
   onEdit?: (pageId: string | null) => void;
   /** Closed: the page shown (the host's page follows the reader). */
   onClose(pageId: string | null): void;
+  /** Small, in its host's box: no controls, no keys, the page asked followed. */
+  inset?: boolean;
 }
 
 const NO_THUMBS: ReadonlyMap<string, Blob> = new Map();
@@ -46,7 +50,12 @@ export function BookPreview(p: BookPreviewProps) {
   if (p.open && !seen) setSeen(true);
   if (!seen) return null;
   return (
-    <div className="mph-preview" hidden={!p.open} role="dialog" aria-label={`Aperçu de « ${p.book.title} »`}>
+    <div
+      className={cls('mph-preview', p.inset && 'is-inset')}
+      hidden={!p.open}
+      role={p.inset ? 'group' : 'dialog'}
+      aria-label={`Aperçu de « ${p.book.title} »`}
+    >
       <Suspense fallback={<LoadingState>Le livre arrive…</LoadingState>}>
         <Loaded {...p} />
       </Suspense>
@@ -54,7 +63,7 @@ export function BookPreview(p: BookPreviewProps) {
   );
 }
 
-function Loaded({ renders, book, open, page, thumbs = NO_THUMBS, sound, onEdit, onClose }: BookPreviewProps) {
+function Loaded({ renders, book, open, page, thumbs = NO_THUMBS, sound, onEdit, onClose, inset }: BookPreviewProps) {
   const reader = use(loadReader());
   const engine = useRef<BookEngine | null>(null);
   const [made, setMade] = useState<BookEngine | null>(null);
@@ -70,8 +79,9 @@ function Loaded({ renders, book, open, page, thumbs = NO_THUMBS, sound, onEdit, 
     book.cover,
     reader.resolvePreset(book.renderOverrides).book,
   );
-  const [at, setAt] = useState({ open, position: positionOf(reader, book, dims, page) });
-  if (at.open !== open) setAt({ open, position: open ? positionOf(reader, book, dims, page) : at.position });
+  const [at, setAt] = useState({ open, page, position: positionOf(reader, book, dims, page) });
+  if (at.open !== open || (inset && at.page !== page))
+    setAt({ open, page, position: open ? positionOf(reader, book, dims, page) : at.position });
   const position = Math.min(Math.max(0, at.position), dims.leaves);
   const label = reader.spreadLabel(book.language, reader.spreadView(dims, position), 2 * sheetsOf(book));
   const [loading, setLoading] = useState<number | null>(null);
@@ -80,8 +90,8 @@ function Loaded({ renders, book, open, page, thumbs = NO_THUMBS, sound, onEdit, 
   const [fullscreen, toggleFullscreen] = useFullscreen(root);
 
   const close = () => onClose(pageAt(reader, book, dims, position, null));
-  useEscape(close, open);
-  useToggleKeys(open, close);
+  useEscape(close, open && !inset);
+  useToggleKeys(open && !inset, close);
 
   const startAt = useEffectEvent(() => position);
   useEffect(() => {
@@ -91,8 +101,13 @@ function Loaded({ renders, book, open, page, thumbs = NO_THUMBS, sound, onEdit, 
       e.resume();
       e.goTo(startAt());
     }
-    root.current?.querySelector<HTMLElement>('.mph-preview-canvas, .mph-preview-flat')?.focus();
-  }, [open, shown, shape, flat]);
+    if (!inset) root.current?.querySelector<HTMLElement>('.mph-preview-canvas, .mph-preview-flat')?.focus();
+  }, [open, shown, shape, flat, inset]);
+
+  // inset: the page asked shown as it changes (« Livre fermé », « Livre ouvert »)
+  useEffect(() => {
+    if (inset) engine.current?.goTo(at.position);
+  }, [inset, at.position]);
 
   useEffect(() => engine.current?.setBackground(book.presentation.background), [book.presentation.background, shape]);
 
@@ -146,25 +161,27 @@ function Loaded({ renders, book, open, page, thumbs = NO_THUMBS, sound, onEdit, 
           </Note>
         </>
       )}
-      <Controls
-        label={label}
-        loading={flat === 'no' ? loading : null}
-        zoom={flat === 'no'}
-        short={short}
-        fullscreen={fullscreen}
-        first={position <= 0}
-        last={position >= dims.leaves}
-        sound={
-          sound && <PreviewSound reader={reader} engine={made} book={book} open={open} bytes={sound} keys={root} />
-        }
-        onPrev={() => go(-1)}
-        onNext={() => go(1)}
-        onZoomIn={() => engine.current?.zoomIn()}
-        onZoomOut={() => engine.current?.zoomOut()}
-        onFullscreen={toggleFullscreen}
-        {...(onEdit && { onEdit: () => onEdit(pageAt(reader, book, dims, position, side.current)) })}
-        onClose={close}
-      />
+      {!inset && (
+        <Controls
+          label={label}
+          loading={flat === 'no' ? loading : null}
+          zoom={flat === 'no'}
+          short={short}
+          fullscreen={fullscreen}
+          first={position <= 0}
+          last={position >= dims.leaves}
+          sound={
+            sound && <PreviewSound reader={reader} engine={made} book={book} open={open} bytes={sound} keys={root} />
+          }
+          onPrev={() => go(-1)}
+          onNext={() => go(1)}
+          onZoomIn={() => engine.current?.zoomIn()}
+          onZoomOut={() => engine.current?.zoomOut()}
+          onFullscreen={toggleFullscreen}
+          {...(onEdit && { onEdit: () => onEdit(pageAt(reader, book, dims, position, side.current)) })}
+          onClose={close}
+        />
+      )}
     </div>
   );
 }

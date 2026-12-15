@@ -22,13 +22,14 @@ import { useStudio } from './session/state';
 import type { VersionsApi } from './versions/api';
 import { VersionsMenu } from './versions/VersionsMenu';
 
-export const FINISH_SOON = 'Arrive avec les sorties.';
 export const LOW_NOTE =
   'Le panneau est bas : agrandis-le (son bord) ou passe en plein écran pour voir la page en grand.';
 export const BIG_BOOK =
   'Ce livre a beaucoup de pages : l’export et le premier chargement du livre publié seront plus longs.';
 /** Past this many pages, the big book's banner. */
 export const BIG_BOOK_PAGES = 48;
+/** Why « Terminer » waits in a book read only here. */
+export const READ_ONLY_FINISH = 'Ce livre est ouvert ailleurs : termine-le là-bas.';
 
 export interface StudioViewProps {
   live: Live;
@@ -43,7 +44,8 @@ export interface StudioViewProps {
   onPreview(pageId: string): void;
   /** « Ouvrir en lecture » of a version. */
   onRead(versionId: string): void;
-  onFinish?: () => void;
+  /** « Terminer »: the outputs' window. */
+  onFinish: () => void;
   say(message: string): void;
   /** A layout given (tests, the kit): nothing measured. */
   layout?: FrameLayout;
@@ -172,8 +174,8 @@ export function StudioView(p: StudioViewProps) {
       label: 'Terminer',
       icon: 'send',
       primary: true,
-      blocked: p.onFinish ? null : FINISH_SOON,
-      onClick: () => p.onFinish?.(),
+      blocked: writable ? null : READ_ONLY_FINISH,
+      onClick: p.onFinish,
     },
   ];
 
