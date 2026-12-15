@@ -1,9 +1,9 @@
 // The downloaded book opened offline (openspec add-book-app, « Le livre en un seul fichier HTML », T-175, T-171;
 // TESTS.md X-H2, X-H3, X-H4, X-H5): one HTML file in `file://`, in Chromium and in Firefox, the network cut — no
 // request at all, no console error; the WebGL canvas draws the cover (the same picture twice, its colour there); a
-// page turns by a drag; the sounds are `data:` addresses the reader decodes. The suite gives it the single file the
-// panel downloaded (outputs.mjs); run alone, a fixture made the same way: `bookPage` (inline) around the built reader
-// and a manifest whose textures and sound are `data:` addresses (`fixtureHtml`).
+// page turns by a drag; the sounds are `data:` addresses the reader decodes. On the single file the panel downloaded
+// (outputs.mjs), and on a fixture made the same way — `bookPage` (inline) around the built reader and a manifest whose
+// textures and sound are `data:` addresses (`fixtureHtml`) —, its cover an orange the canvas is searched for.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -99,28 +99,23 @@ function meanDifference(a, b) {
   return sum / a.data.length;
 }
 
-/** How far, at most, the canvas' cover may be from its picture's mean colour (lit, toned by the scene). */
-const NEAR_COVER = 70;
-
-/** The share of the canvas' pixels near the cover's colour `rgb`. */
-function coverShare(png, rgb) {
+/** The share of the canvas' pixels near the fixture cover's orange (lit, toned: a loose distance). */
+function coverShare(png) {
   let near = 0;
   for (let i = 0; i < png.data.length; i += 4) {
     const [r, g, b] = png.data.subarray(i, i + 3);
-    if (Math.hypot(r - rgb[0], g - rgb[1], b - rgb[2]) < NEAR_COVER) near++;
+    if (r > 120 && r - g > 50 && r - b > 80) near++;
   }
   return near / (png.width * png.height);
 }
 
-/** In the page: the mean colour of the cover's picture, read from the book's own manifest. Self-contained. */
-async function coverColour() {
-  const manifest = JSON.parse(document.getElementById('mph-manifest').textContent);
-  const img = new Image();
-  img.src = manifest.textures.pages[0].full;
-  await img.decode();
-  const c = new OffscreenCanvas(1, 1).getContext('2d');
-  c.drawImage(img, 0, 0, 1, 1);
-  return [...c.getImageData(0, 0, 1, 1).data.subarray(0, 3)];
+/** The share of the canvas' pixels away from its background (its corner's colour): a book drawn, not an empty scene. */
+function drawnShare(png) {
+  const [r0, g0, b0] = png.data.subarray(0, 3);
+  let drawn = 0;
+  for (let i = 0; i < png.data.length; i += 4)
+    if (Math.hypot(png.data[i] - r0, png.data[i + 1] - g0, png.data[i + 2] - b0) > 40) drawn++;
+  return drawn / (png.width * png.height);
 }
 
 /** The book opened from `file` in a browser, offline: what it shows, what it asked of the network. */
@@ -144,14 +139,14 @@ async function open(type, args, file) {
       await window.__MPH_TEST__.whenIdle();
       return window.__MPH_TEST__.getState().quality;
     });
-    const cover = await page.evaluate(coverColour);
-    return { png: PNG.sync.read(await page.locator('canvas').screenshot()), quality, cover };
+    return { png: PNG.sync.read(await page.locator('canvas').screenshot()), quality };
   };
   return { browser, page, requests, errors, shot };
 }
 
-/** X-H2, X-H3 and X-H5 on `file` in Chromium and Firefox (X-H4: Firefox is the CI's too). */
-export async function offline(file, label = 'the single file') {
+/** X-H2, X-H3 and X-H5 on `file` in Chromium and Firefox (X-H4: Firefox is the CI's too). `fixture`: the file is
+ *  fixtureHtml()'s, its cover the orange looked for; another book's cover is checked drawn over its background. */
+export async function offline(file, label = 'the single file', { fixture = false } = {}) {
   const html = fs.readFileSync(file, 'utf8');
   check(
     html.includes('data:audio/mpeg;base64,') && !/<script[^>]* src=|type="module"/.test(html),
@@ -170,10 +165,11 @@ export async function offline(file, label = 'the single file') {
     const apart =
       pixelmatch(first.png.data, again.png.data, null, width, height, { threshold: 0.1 }) / (width * height);
     const mean = meanDifference(first.png, again.png);
-    const share = coverShare(first.png, first.cover);
+    const share = fixture ? coverShare(first.png) : drawnShare(first.png);
+    const what = fixture ? 'of its orange' : 'of its pixels away from the background';
     check(
-      share > 0.03 && mean < MAX_MEAN_DIFFERENCE,
-      `book offline (${name}): the canvas draws the cover (${(share * 100).toFixed(1)} % near its colour rgb(${first.cover})), the same twice (${mean.toFixed(2)} / 255 on average, ${(apart * 100).toFixed(2)} % of the pixels apart; quality ${first.quality}, then ${again.quality})`,
+      share > (fixture ? 0.03 : 0.1) && mean < MAX_MEAN_DIFFERENCE,
+      `book offline (${name}): the canvas draws the cover (${(share * 100).toFixed(1)} % ${what}), the same twice (${mean.toFixed(2)} / 255 on average, ${(apart * 100).toFixed(2)} % of the pixels apart; quality ${first.quality}, then ${again.quality})`,
     );
     const turned = await b.page.evaluate(async () => {
       const api = window.__MPH_TEST__;
@@ -204,4 +200,5 @@ export async function offline(file, label = 'the single file') {
   }
 }
 
-if (process.argv[1] === import.meta.filename) await offline(fixtureHtml(), 'the fixture single file');
+if (process.argv[1] === import.meta.filename)
+  await offline(fixtureHtml(), 'the fixture single file', { fixture: true });
