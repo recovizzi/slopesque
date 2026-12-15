@@ -53,10 +53,16 @@ async function soundBook(p) {
   );
 }
 
-/** The book open in its studio, then « Terminer »: its window. */
+/** The book open in its studio (from the home, or from another book's studio), then « Terminer »: its window. */
 export async function openFinish(f, title) {
   const app = pane(f);
-  if (!(await app.locator('.mph-studio').count())) {
+  // the app opened again on the studio of another book (the last one open in the panel before): the home first
+  const studio = app.locator('.mph-studio');
+  if ((await studio.count()) && (await studio.locator('.mph-studio-title').innerText()) !== title) {
+    await app.getByRole('button', { name: 'Retour' }).click();
+    await app.locator('.mph-home').waitFor({ timeout: 10000 });
+  }
+  if (!(await studio.count())) {
     await app.locator('.mph-book-open', { hasText: title }).first().click();
     await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
   }

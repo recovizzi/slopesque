@@ -138,6 +138,10 @@ async function siteArchive(L) {
     await until(async () => /qu’une fois en ligne/.test(await win.innerText())),
     'book recette: « Archive site web » — said to open only once hosted',
   );
+  // the app left on its home for the steps after
+  await p.page.keyboard.press('Escape');
+  await win.waitFor({ state: 'detached', timeout: 5000 });
+  await back(p.frame, SAMPLE);
   await p.page.close();
 }
 
