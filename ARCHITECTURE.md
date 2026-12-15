@@ -956,7 +956,7 @@ chargée à la demande par le registre des applications (`features/apps/registry
   (`packages/book` `render/targets.ts` : écran 2048 ou 3072 en WebP 0,90, EPUB 1600/2048, PDF écran ~200 dpi,
   impression à 300 dpi avec le fond perdu, miniature 256 ; la tranche et les pages de garde sont les petits dessins de
   `cover/`, ceux que l'atelier règle ; `render/paper.ts` : le papier blanc sous une page sans fond), depuis le cache — mémoire (`memory.ts`), puis `render-cache/` du livre — par l'empreinte du
-  dessin et de la cible (`render/fingerprint.ts`), sinon rendue hors écran par le moteur du Dessin
+  dessin et de la cible (`render/render-key.ts`), sinon rendue hors écran par le moteur du Dessin
   (`raster.ts` : `createFabric()`, `still({ box })`, jamais un éditeur monté ; une couche riche au repos = son image),
   une à la fois par ordre d'urgence (`queue.ts` : la planche vue d'abord). Une page éditée (`edited`) est rendue de
   nouveau 500 ms après son dernier changement, en petit puis en grand, et les écouteurs prévenus ; `bookPictures`

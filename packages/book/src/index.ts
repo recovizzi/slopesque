@@ -277,7 +277,7 @@ export {
   texturesWeight,
   type OutputWeights,
 } from './render/estimate.js';
-export { drawingHash, RENDER_VERSION, renderKey } from './render/fingerprint.js';
+export { drawingHash, RENDER_VERSION, renderKey } from './render/render-key.js';
 export { pagesText, type PageText } from './render/text.js';
 export * from './epub/index.js';
 export { jpegInfo, type JpegInfo } from './pdf/jpeg.js';

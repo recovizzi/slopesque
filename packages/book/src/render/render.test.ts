@@ -10,7 +10,7 @@ import { px } from '../units.js';
 import type { Book } from '../schema/book.js';
 import { endpaperDocument, spineDocument, spineSizePx } from '../cover/documents.js';
 import { onPaper } from './paper.js';
-import { drawingHash, renderKey } from './fingerprint.js';
+import { drawingHash, renderKey } from './render-key.js';
 import { pageRenderSpec, placeOf, RENDER_TARGETS, wholeRenderSpec } from './targets.js';
 import { pagesText } from './text.js';
 

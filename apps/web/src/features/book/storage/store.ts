@@ -40,7 +40,7 @@ export interface Reshape {
 }
 
 /** A picture of the render cache: what was rendered (a page's id, `spine`, `endpaper`), for which target, its key
- *  (the content and the spec: @slopesque/book render/fingerprint.ts) and its type. */
+ *  (the content and the spec: @slopesque/book render/render-key.ts) and its type. */
 export interface RenderRef {
   what: string;
   target: string;
