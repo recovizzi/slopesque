@@ -259,6 +259,9 @@ export class TreeBooks implements BookStore {
   backedUp(id: string) {
     return this.amend(id, b => ({ ...b, backup: { lastAt: new Date(this.now()).toISOString() } }));
   }
+  setPublish(id: string, publish: Book['publish']) {
+    return this.amend(id, b => ({ ...b, publish }));
+  }
 
   private async mustRead(id: string): Promise<Book> {
     const b = await this.skeleton(id);

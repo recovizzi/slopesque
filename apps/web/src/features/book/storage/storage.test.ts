@@ -147,6 +147,24 @@ describe.each(KINDS)('the books in %s', kind => {
     expect((await made.store.backedUp(b.book.id)).backupAt).toBe(new Date(T0 + 9000).toISOString());
   });
 
+  it('sets its online copy without changing the book', async () => {
+    const { made } = await make(kind);
+    const b = newBook();
+    const before = await made.store.create(b);
+    const publish = {
+      bookId: '0b6f3c1e-2d4a-4f5b-9c8d-7e6f5a4b3c2d',
+      name: 'pipo-le-nuage',
+      lastAt: new Date(T0 + 1000).toISOString(),
+      lastBuildHash: 'a'.repeat(64),
+      expiresAt: new Date(T0 + 30 * 86_400_000).toISOString(),
+    };
+    made.clock.now = T0 + 5000;
+    const meta = await made.store.setPublish(b.book.id, publish);
+    expect(meta.publish).toMatchObject({ state: 'published', bookId: publish.bookId, name: 'pipo-le-nuage' });
+    expect(meta.updatedAt).toBe(before.updatedAt);
+    expect((await made.store.setPublish(b.book.id, null)).publish.state).toBe('draft');
+  });
+
   it('duplicates a book under a new id, with its pages and assets, never published', async () => {
     const { made } = await make(kind);
     const b = newBook();
