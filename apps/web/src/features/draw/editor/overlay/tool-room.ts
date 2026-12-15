@@ -7,7 +7,10 @@ export function toolRoom(el: HTMLElement): number | null {
   const column = el.querySelector('.draw-tools'),
     button = column?.querySelector('button');
   const item = button?.getBoundingClientRect().height ?? 0;
-  const bottom = Math.min(...[...el.querySelectorAll('.draw-bottom > *')].map(b => b.getBoundingClientRect().top));
+  const shown = [...el.querySelectorAll('.draw-bottom > *')]
+    .map(b => b.getBoundingClientRect())
+    .filter(r => r.height > 0);
+  const bottom = Math.min(...shown.map(r => r.top)); // a part not shown (no options for the tool) has no box
   if (!column || !item || !Number.isFinite(bottom)) return null;
   const gap = item / 4; // the column's padding and the space above the colours
   return Math.floor((bottom - column.getBoundingClientRect().top - gap) / item);

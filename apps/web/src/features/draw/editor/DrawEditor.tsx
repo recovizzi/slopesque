@@ -168,6 +168,9 @@ function EditorView({
       setSize({ narrow: el.clientWidth < NARROW, low: el.clientHeight < LOW, room: toolRoom(el) }),
     );
     seen.observe(el);
+    // the bottom row grows with the tool's options: the tool column's room measured again
+    const bottom = el.querySelector('.draw-bottom');
+    if (bottom) seen.observe(bottom);
     return () => seen.disconnect();
   }, []);
 

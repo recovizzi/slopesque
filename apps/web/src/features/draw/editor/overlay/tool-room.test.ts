@@ -47,6 +47,8 @@ describe('toolRoom', () => {
     box(a, 260, 36);
     box(b, 230, 36); // the options above the colours (narrow)
     expect(toolRoom(ed)).toBe(6); // (230 − 50 − 7) / 28
+    box(b, 0, 0); // no options for this tool: not shown, no box
+    expect(toolRoom(ed)).toBe(7); // (260 − 50 − 7) / 28
   });
 
   it('is null without a layout', () => {
