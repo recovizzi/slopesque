@@ -1,6 +1,8 @@
 // The files in the origin private file system (OPFS), under `book/<scope>/` (openspec add-book-app, book-storage): the
 // books' first home, the same for the panel on every site. A file is written by `createWritable()` — a swap file the
-// browser puts in its place at `close()`, so an interrupted write leaves the old file whole. Only what the stores use
+// browser puts in its place at `close()`, so an interrupted write leaves the old file whole. Another panel may remove
+// a file while this one reads the book (a thumbnail replaced, a page's old files swept): a file gone between its
+// listing and its reading is missing, never an error. Only what the stores use
 // of the OPFS is typed here (the test's fake has just that: fake-opfs.ts).
 import { parts, split, type FileTree } from './tree';
 
@@ -78,7 +80,7 @@ export class OpfsTree implements FileTree {
 
   async read(path: string) {
     const f = await this.file(path);
-    return f ? f.getFile() : null;
+    return f ? gotten(f) : null;
   }
 
   async write(path: string, data: Blob) {
@@ -101,9 +103,13 @@ export class OpfsTree implements FileTree {
   async remove(path: string) {
     const f = await this.file(path);
     if (!f) return 0;
-    const size = (await f.getFile()).size;
+    const size = (await gotten(f))?.size ?? 0;
     const { dir, name } = split(path);
-    await (await this.dir(dir, false))?.removeEntry(name);
+    try {
+      await (await this.dir(dir, false))?.removeEntry(name);
+    } catch (e) {
+      if (!missing(e)) throw e;
+    }
     return size;
   }
 
@@ -131,8 +137,23 @@ export class OpfsTree implements FileTree {
   }
 }
 
+/** A file's content, null when it was removed since its handle was taken. */
+async function gotten(f: OpfsFile): Promise<Blob | null> {
+  try {
+    return await f.getFile();
+  } catch (e) {
+    if (missing(e)) return null;
+    throw e;
+  }
+}
+
+/** A folder's bytes; what is removed while they are counted counts for nothing. */
 async function sizeOf(d: OpfsDir): Promise<number> {
   let n = 0;
-  for await (const [, h] of d.entries()) n += h.kind === 'file' ? (await h.getFile()).size : await sizeOf(h);
+  try {
+    for await (const [, h] of d.entries()) n += h.kind === 'file' ? ((await gotten(h))?.size ?? 0) : await sizeOf(h);
+  } catch (e) {
+    if (!missing(e)) throw e;
+  }
   return n;
 }
