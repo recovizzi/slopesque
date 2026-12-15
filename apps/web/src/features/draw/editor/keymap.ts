@@ -82,6 +82,9 @@ const nudgeWords = (p: EditorProfile, far: boolean) => {
   const n = (far ? p.nudge.far : p.nudge.step) / unit.px;
   return { n, text: `${n.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} ${UNIT_WORDS[unit.name].short}` };
 };
+/** The arrows' move in a sentence of the help: « d’un pixel (Maj : de 10 px) », « d’un millimètre (Maj : de 10 mm) ». */
+export const nudgeMove = (p: EditorProfile) =>
+  `${nudgeLabel(p).replace(/^Déplacer /, '')} (Maj : de ${nudgeWords(p, true).text})`;
 const nudgeKeys = (p: EditorProfile) => `Flèches (Maj : ${nudgeWords(p, true).text})`;
 const nudgeLabel = (p: EditorProfile) => {
   const step = nudgeWords(p, false);

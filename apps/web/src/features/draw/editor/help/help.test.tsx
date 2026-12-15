@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The help: its sections follow the profile (the tools of the registry, the parts it has), the shortcuts are generated
 // from the registry and the editor's commands and held to what the editor does with a key, the examples are drawn.
-import { render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { FULL_PROFILE, type EditorProfile } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
 import { commandFor } from '../keys';
@@ -147,6 +147,9 @@ describe('the shortcuts', () => {
     const w = open(book);
     expect(w.getByText('Flèches (Maj : 10 mm)')).toBeTruthy();
     expect(w.getByText('Déplacer d’un millimètre')).toBeTruthy();
+    expect(w.getByText(/Les flèches déplacent d’un millimètre \(Maj : de 10 mm\)\./)).toBeTruthy();
+    cleanup();
+    expect(open(FULL_PROFILE).getByText(/Les flèches déplacent d’un pixel \(Maj : de 10 px\)\./)).toBeTruthy();
   });
 
   test('Ctrl+S only when the host saves', () => {

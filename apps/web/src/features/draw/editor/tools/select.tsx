@@ -5,12 +5,18 @@
 // (rich/RichOptions.tsx: « Texte riche », « Écrire »…) when the profile and the host write rich texts.
 import { setLockRatio } from '@slopesque/draw';
 import { IconButton } from '../../../../design';
+import { nudgeMove } from '../keymap';
 import { EvolveButton } from '../motion/EvolveItem';
 import { WholeMotionChip } from '../motion/WholeMotionItem';
 import { RichOptions } from '../rich/RichOptions';
 import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import type { OptionsProps } from './option-parts';
 import { defineTool } from './types';
+
+/** The arrows' step in the help, in the profile's unit (a book's page: millimetres). */
+function NudgeMove() {
+  return nudgeMove(useEditor(s => s.profile));
+}
 
 function SelectOptions({ compact }: OptionsProps) {
   const store = useEditorStore();
@@ -57,8 +63,8 @@ export const selectTool = defineTool({
           en les glissant, on les tourne par la poignée du dessus (Maj : par pas de 15°), on les agrandit par les coins.
         </p>
         <p>
-          Les flèches déplacent d’un pixel (Maj : de 10). Suppr supprime, Ctrl+D duplique. Une image garde ses
-          proportions tant qu’elles sont bloquées ; un calque verrouillé ne bouge pas.
+          Les flèches déplacent <NudgeMove />. Suppr supprime, Ctrl+D duplique. Une image garde ses proportions tant
+          qu’elles sont bloquées ; un calque verrouillé ne bouge pas.
         </p>
       </>
     ),
