@@ -4,6 +4,7 @@ import postgres from 'postgres';
 import { ENV, type Env } from '../config/config.module.js';
 import * as schema from './schema.js';
 import { runMigrations } from './migrate.js';
+import { startupStep } from '../startup.js';
 
 export const DB = Symbol('DB');
 export const SQL = Symbol('SQL');
@@ -19,14 +20,14 @@ export type Db = PostgresJsDatabase<typeof schema>;
       useFactory: async (env: Env) => {
         const sql = postgres(env.DATABASE_URL, { max: 10, onnotice: () => {} });
         try {
-          await sql`select 1`;
+          await startupStep('Postgres (DATABASE_URL)', () => sql`select 1`);
         } catch (e) {
           console.error(
             `Postgres injoignable (${(e as Error).message}) : le serveur ne peut pas démarrer sans sa base.`,
           );
           process.exit(1);
         }
-        await runMigrations(env.DATABASE_URL);
+        await startupStep('les migrations de la base', () => runMigrations(env.DATABASE_URL));
         return sql;
       },
     },

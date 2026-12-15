@@ -3,6 +3,7 @@
 import { Inject, Injectable, Logger, type OnApplicationShutdown, type OnModuleInit } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import { ENV, type Env } from '../config/config.module.js';
+import { startupStep } from '../startup.js';
 
 const SWEEP_MS = 60_000;
 
@@ -30,7 +31,8 @@ export class CacheService implements OnModuleInit, OnApplicationShutdown {
     });
     this.redis.on('error', () => {}); // the state says it; no log flood while it's down
     try {
-      await this.redis.connect();
+      const redis = this.redis;
+      await startupStep('Redis (REDIS_URL)', () => redis.connect());
       this.log.log('connecté');
     } catch (e) {
       this.log.warn(`injoignable (${(e as Error).message}) : pas de cache, limites en mémoire, nouvel essai en fond`);

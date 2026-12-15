@@ -35,6 +35,8 @@ export class StorageService {
             forcePathStyle: true,
             credentials: { accessKeyId: env.S3_ACCESS_KEY, secretAccessKey: env.S3_SECRET_KEY }, // gitleaks:allow (read from the environment)
             maxAttempts: 2,
+            // a RustFS that takes the connection and never answers is « down », not a start that hangs
+            requestHandler: { connectionTimeout: 5_000, requestTimeout: 15_000 },
           })
         : null;
   }

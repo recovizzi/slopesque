@@ -2,6 +2,7 @@
 // Under an advisory lock: two servers (or a server and the console) starting together don't migrate twice.
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Logger } from '@nestjs/common';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import postgres from 'postgres';
@@ -13,7 +14,13 @@ const LOCK = 7_272_741;
 export async function runMigrations(url: string) {
   const one = postgres(url, { max: 1, onnotice: () => {} });
   try {
-    await one`select pg_advisory_lock(${LOCK})`;
+    const [free] = await one<{ ok: boolean }[]>`select pg_try_advisory_lock(${LOCK}) as ok`;
+    if (!free?.ok) {
+      new Logger('Migrations').warn(
+        'une autre instance (un serveur, ou `pnpm db:migrate`) migre cette base : attente de son verrou',
+      );
+      await one`select pg_advisory_lock(${LOCK})`;
+    }
     await migrate(drizzle(one), { migrationsFolder: MIGRATIONS });
     await one`select pg_advisory_unlock(${LOCK})`;
   } finally {

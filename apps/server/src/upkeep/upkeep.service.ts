@@ -3,6 +3,7 @@
 // retention's pass at start and every hour.
 import { Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
 import { HOUR } from '@slopesque/shared';
+import { startupStep } from '../startup.js';
 import { StorageService } from '../storage/storage.service.js';
 import { Retention } from './retention.service.js';
 
@@ -20,7 +21,7 @@ export class Upkeep implements OnApplicationBootstrap, OnModuleDestroy {
   ) {}
 
   async onApplicationBootstrap() {
-    if (await this.storage.start()) {
+    if (await startupStep('RustFS (S3_ENDPOINT)', () => this.storage.start())) {
       this.timers.push(setTimeout(() => void this.storage.watch(), FIRST_WATCH_MS).unref());
       this.timers.push(setInterval(() => void this.storage.watch(), HOUR).unref());
     }
