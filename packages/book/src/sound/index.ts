@@ -11,4 +11,4 @@ export {
   type Span,
 } from './timeline.js';
 export { EMPTY_QUEUE, enqueueEffect, nextEffect, type EffectQueue } from './queue.js';
-export { manifestSound } from './manifest.js';
+export { manifestSound, slotCues } from './manifest.js';

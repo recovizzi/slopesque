@@ -937,7 +937,12 @@ chargée à la demande par le registre des applications (`features/apps/registry
   dispose la barre du livre (`bar.tsx`, versions `versions/`) et le corps selon les gabarits d'`AppFrame` (large :
   colonnes des pages et des propriétés ; normal et étroit : bande et tiroir ; bas : la bande repliée) ; `pages/` (la
   liste par planches, son menu, le déplacement), `props/` (Page · Livre · Sons, l'élément choisi, le fond),
-  `EditorPane.tsx` (un éditeur à la fois, une `key` par page), `actions.ts` (ce que l'atelier change d'une page : par la
+  `sounds/` (l'onglet Sons et les sons de l'onglet Page : la liste des sons, leur écoute et leur « ⋯ », la fenêtre
+  d'import — lecture, type deviné, qualité, compression dans le worker de l'encodeur, annulable ; aussi « Remplacer »
+  et « Qualité » —, la frise par planche — ce qu'elle montre vient de `friezeOf` de `packages/book`, un repère posé en
+  choisissant un son puis en touchant une page, ou porté par le pointeur (`drag.ts`), déplacé par ← →, retiré par ✕ ou
+  Suppr —, les deux emplacements et « On entend » de l'onglet Page ; chaque changement passe par les règles du plan,
+  `sound-edit.ts` de `packages/book`), `EditorPane.tsx` (un éditeur à la fois, une `key` par page), `actions.ts` (ce que l'atelier change d'une page : par la
   poignée de l'éditeur quand elle est ouverte, dans son contenu sinon), `cover/` (tranche, gardes). « Voir le livre »
   (le bouton de la barre, celui du coin de la page, Ctrl+Entrée, Tab sur la page) ouvre l'aperçu sur la page ouverte
   (`Preview.tsx`) ; la fermeture revient sur la page montrée, « Éditer cette page » sur la page visée. Ses images
@@ -971,7 +976,9 @@ chargée à la demande par le registre des applications (`features/apps/registry
   `.mph` et ce livre dessiné par le même pipeline.
 - **Les sons** : la frise est pure (`packages/book/src/sound/`, sans zod par `@slopesque/book/sound` : l'ambiance
   d'une page, « Silence » compris, les sons d'une planche — en paysage la page de droite l'emporte —, la file de 3
-  effets sans doublon, le `ManifestSound` d'un livre) ; le moteur les joue (`packages/book-reader/src/audio/` :
+  effets sans doublon, le `ManifestSound` d'un livre ; pour l'atelier, `sound-edit.ts` — un repère posé, déplacé,
+  retiré, un son ajouté ou changé, jamais contre l'invariant 8 — et `sound-frieze.ts` — ce que montrent la frise et
+  l'onglet Page) ; le moteur les joue (`packages/book-reader/src/audio/` :
   `attachAudio` reçoit le contexte et la sortie de l'hôte — `bookOutput()` dans le panneau, sur `lib/sound-output.ts`
   — ou crée le sien dans le lecteur autonome ; une voix par ambiance en boucle et ses fondus, le bus des ambiances
   atténué pendant un effet, le bruit de page ; rien avant le premier geste ; la pause quand plus personne ne regarde ;

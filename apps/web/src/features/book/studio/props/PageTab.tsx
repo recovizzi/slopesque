@@ -1,6 +1,6 @@
 // The properties' Page tab (openspec add-book-app, book-app « Propriétés de la page, du livre et des sons », « Fond de
 // page », « Contrôle d'impression »; spec F-054, F-056, F-058, F-090…F-099): the page's name, its background, its
-// sounds (D-SOUND's slot), its print check — each risk in a sentence, choosing an alert chooses its element, a fix
+// sounds (sounds/PageSounds.tsx, given by the pane), its print check — each risk in a sentence, choosing an alert chooses its element, a fix
 // proposed —, the print marks shown or not, then the chosen element; for a cover, its spine and endpapers.
 import { applyPrintFix, backgroundOf, printCheck, printZones, type PrintAlert } from '@slopesque/book';
 import { useState, type ReactNode } from 'react';
@@ -18,7 +18,7 @@ import type { BookAssets } from '../assets';
 export interface PageTabProps {
   live: Live;
   assets: BookAssets;
-  /** The page's sounds (D-SOUND's part, when it comes). */
+  /** The page's sounds (their slots, what is heard there). */
   sounds?: ReactNode;
   say(message: string): void;
   /** The name's field focused at once (« Renommer la page »). */

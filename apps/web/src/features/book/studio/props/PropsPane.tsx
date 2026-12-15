@@ -1,11 +1,13 @@
 // The properties (openspec add-book-app, book-app « Propriétés de la page, du livre et des sons »; spec F-054, F-067):
 // three tabs, Page · Livre · Sons; in the wide studio a column on the right, in the normal and narrow ones a drawer on
-// the right, closed by Échap or ✕. The Sons tab is the sounds' (D-SOUND): until they come, a clean slot.
-import { useEffect, type ReactNode } from 'react';
-import { Drawer, DrawerBody, EmptyState, IconButton, ScrollArea, Tabs, cls } from '../../../../design';
+// the right, closed by Échap or ✕. The Sons tab and the page's sounds in the Page tab are in sounds/.
+import { useEffect } from 'react';
+import { Drawer, DrawerBody, IconButton, ScrollArea, Tabs, cls } from '../../../../design';
 import type { BookAssets } from '../assets';
 import type { Live } from '../session/live';
 import { useStudio, type PropsTab } from '../session/state';
+import { PageSounds } from '../sounds/PageSounds';
+import { SoundsTab } from '../sounds/SoundsTab';
 import { BookTab } from './BookTab';
 import { PageTab } from './PageTab';
 
@@ -21,31 +23,34 @@ export interface PropsPaneProps {
   /** A column (wide), or a drawer. */
   column: boolean;
   say(message: string): void;
-  /** The sounds' parts, when they come: the Sons tab, and the page's sounds in the Page tab. */
-  sounds?: { tab: ReactNode; page: ReactNode };
+  /** « Écouter depuis cette page »: the preview on that page's spread. */
+  onPreview(pageId: string): void;
 }
 
-function Body({ live, assets, say, sounds }: Omit<PropsPaneProps, 'column'>) {
+function Body({ live, assets, say, onPreview }: Omit<PropsPaneProps, 'column'>) {
   const tab = useStudio(s => s.propsTab);
   const naming = useStudio(s => s.naming);
   return (
     <>
       <Tabs tabs={TABS} value={tab} onChange={t => live.s.getState().set({ propsTab: t })} className="mph-props-tabs" />
       <div className="mph-props-body" role="tabpanel" aria-label={TABS.find(t => t.id === tab)?.label}>
-        {tab === 'page' && <PageTab live={live} assets={assets} say={say} naming={naming} sounds={sounds?.page} />}
+        {tab === 'page' && (
+          <PageTab
+            live={live}
+            assets={assets}
+            say={say}
+            naming={naming}
+            sounds={<PageSounds live={live} onPreview={onPreview} />}
+          />
+        )}
         {tab === 'book' && <BookTab live={live} assets={assets} say={say} />}
-        {tab === 'sounds' &&
-          (sounds?.tab ?? (
-            <EmptyState icon="music" className="mph-sounds-soon">
-              Les sons du livre arrivent bientôt ici.
-            </EmptyState>
-          ))}
+        {tab === 'sounds' && <SoundsTab live={live} assets={assets} say={say} onPreview={onPreview} />}
       </div>
     </>
   );
 }
 
-export function PropsPane({ live, assets, column, say, sounds }: PropsPaneProps) {
+export function PropsPane({ live, assets, column, say, onPreview }: PropsPaneProps) {
   const open = useStudio(s => s.propsOpen);
   const close = () => live.s.getState().set({ propsOpen: false, naming: false });
   useEffect(() => {
@@ -61,7 +66,7 @@ export function PropsPane({ live, assets, column, say, sounds }: PropsPaneProps)
     addEventListener('keydown', key, true);
     return () => removeEventListener('keydown', key, true);
   }, [column, open, live]);
-  const body = <Body live={live} assets={assets} say={say} sounds={sounds} />;
+  const body = <Body live={live} assets={assets} say={say} onPreview={onPreview} />;
   if (column)
     return (
       <aside className="mph-props is-column" aria-label="Propriétés">

@@ -4,6 +4,7 @@
 //   schema/                  the zod schemas (types inferred): format, page, book, sound, presentation, preset, meta,
 //                            manifest, version; `draw-seam.ts` is the one file that reads the drawing's document
 //   book-rules.ts, page-rules.ts, sound-rules.ts, load.ts   the invariants of spec § 5.4, their repair, loading
+//   sound-edit.ts, sound-frieze.ts   the studio's changes to the sound plan, what its frieze and Page tab show
 //   sound/                   the ambience timeline, the sounds of a place, the effects' queue, the manifest's sound
 //                            (`@slopesque/book/sound`, without zod: the reader's bundle)
 //   formats.ts               the formats, the margin profiles, the geometry of a page and of a cover, the spine
@@ -67,6 +68,22 @@ export { bookIssues, interiorOf, repairBook } from './book-rules.js';
 export { MAX_PAGE_LAYERS, pageIssues, repairPage } from './page-rules.js';
 export { cueOf, cuesUsing, dropPageCue, dropSound, repairSound, soundIssues } from './sound-rules.js';
 export * from './sound/index.js';
+export {
+  addSound,
+  changeSound,
+  clearMark,
+  markOf,
+  moveMark,
+  putMark,
+  SILENCE,
+  soundsBytes,
+  SOUNDS_HEAVY_BYTES,
+  trackOf,
+  type SoundChange,
+  type SoundMark,
+  type SoundTrack,
+} from './sound-edit.js';
+export { friezeOf, hearingAt, type FriezePage, type FriezeSpread, type PageHearing } from './sound-frieze.js';
 export { loadBook, loadPage, reconcilePages, type Loaded } from './load.js';
 export {
   blankPage,

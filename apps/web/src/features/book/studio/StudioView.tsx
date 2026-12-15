@@ -7,7 +7,7 @@
 // make the panel bigger. « ⊞ » shows every page over the editor. PageUp / PageDown change the page, Ctrl+S keeps a
 // version, Ctrl+Entrée — or Tab with the focus on the page — shows the book.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { AppFrame, Button, Note, cls, type AppFrameAction, type FrameLayout } from '../../../design';
+import { AppFrame, Button, Note, cls, useFileDrop, type AppFrameAction, type FrameLayout } from '../../../design';
 import { useSeen } from '../memory';
 import { togglesPreview } from '../preview';
 import type { BookStore } from '../storage';
@@ -19,6 +19,8 @@ import { PropsPane } from './props/PropsPane';
 import type { Live } from './session/live';
 import { step } from './session/pages';
 import { useStudio } from './session/state';
+import { askImport, isSoundFile } from './sounds/import';
+import { ImportSound } from './sounds/ImportSound';
 import type { VersionsApi } from './versions/api';
 import { VersionsMenu } from './versions/VersionsMenu';
 
@@ -88,6 +90,12 @@ export function StudioView(p: StudioViewProps) {
   const [lowSeen, seeLow] = useSeen('studio-low');
   const [bigSeen, seeBig] = useSeen(`studio-big:${book.id}`);
   const [full, toggleFull] = useFullscreen();
+  // a sound file dropped anywhere on the studio: the window that brings it in
+  const soundDrop = useFileDrop({
+    enabled: writable,
+    accept: isSoundFile,
+    onFile: file => askImport(live, { kind: 'new', file }),
+  });
   const set = live.s.getState().set;
   const { onPreview, onRead } = p;
 
@@ -181,7 +189,7 @@ export function StudioView(p: StudioViewProps) {
   const body = (layout: FrameLayout) => {
     const wide = layout.width === 'wide';
     return (
-      <div className={cls('mph-studio-body', `is-${layout.width}`, layout.low && 'is-low')}>
+      <div className={cls('mph-studio-body', `is-${layout.width}`, layout.low && 'is-low')} {...soundDrop.bind}>
         {p.notes}
         {layout.low && !lowSeen && (
           <Note className="mph-studio-note mph-low-note">
@@ -208,10 +216,11 @@ export function StudioView(p: StudioViewProps) {
             <EditorPane live={live} assets={assets} say={say} onPreview={onPreview} />
             {grid && <PageList live={live} shape="grid" onGrid={setGrid} onRename={rename} say={say} />}
           </div>
-          {wide && <PropsPane live={live} assets={assets} column say={say} />}
+          {wide && <PropsPane live={live} assets={assets} column say={say} onPreview={onPreview} />}
         </div>
         {!wide && !layout.low && <PageList live={live} shape="strip" onGrid={setGrid} onRename={rename} say={say} />}
-        {!wide && <PropsPane live={live} assets={assets} column={false} say={say} />}
+        {!wide && <PropsPane live={live} assets={assets} column={false} say={say} onPreview={onPreview} />}
+        <ImportSound live={live} assets={assets} say={say} />
       </div>
     );
   };

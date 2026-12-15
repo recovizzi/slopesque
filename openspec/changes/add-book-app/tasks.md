@@ -178,12 +178,12 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
       T-272, T-275, F-174…F-177, TS-SON-*
 - [x] 5.5 [book-reader] Commande du son : premier clic qui lance le son, puis jauge au survol, coupure au clic, `M`,
       toucher, volume retenu — Sonnet · F-176, F-176c
-- [ ] 5.6 [web] Onglet Sons : liste, import (fenêtre, type deviné, qualité, progression), frise par planche (dépôt,
+- [x] 5.6 [web] Onglet Sons : liste, import (fenêtre, type deviné, qualité, progression), frise par planche (dépôt,
       déplacement, « Tout voir »), emplacements de l'onglet Page, ♪ des pages, « Écouter depuis cette page » — **Opus**
       (frise) + Sonnet (liste) · F-175, TS-SON-*
 - [x] 5.7 [web] Source du lecteur de l'en-tête, sortie unique, un seul son du livre à la fois, `onAway()` — Sonnet ·
       F-178b, F-178c, T-276
-- [ ] 5.8 [e2e] Suite `book` (sons) et `run` (étapes `sound*`) ; **porte M5** — Sonnet · TS-SON-*
+- [x] 5.8 [e2e] Suite `book` (sons) et `run` (étapes `sound*`) ; **porte M5** — Sonnet · TS-SON-*
 
 ## 6. M6 — Téléchargements
 
