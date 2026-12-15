@@ -124,6 +124,15 @@ describe('the home', () => {
 });
 
 describe('the new book', () => {
+  it('keeps « Annuler » and « Créer » under its scrolling fields, in view whatever the panel’s height', async () => {
+    const onCreate = vi.fn();
+    render(<NewBook author="Léa" onCreate={onCreate} onCancel={() => {}} />);
+    const create = screen.getByRole('button', { name: 'Créer' });
+    expect(document.querySelector('.modal-body')?.contains(create)).toBe(false);
+    expect(create.closest('.modal-foot')).not.toBeNull();
+    await userEvent.type(screen.getByRole('textbox', { name: /^Titre/ }), 'Pipo{Enter}');
+    expect(onCreate).toHaveBeenCalledTimes(1);
+  });
   it('keeps the interior pages even and 4 at least, with no maximum, and notes a big book', async () => {
     const onCreate = vi.fn();
     render(<NewBook author="Léa" onCreate={onCreate} onCancel={() => {}} />);
