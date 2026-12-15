@@ -11,7 +11,7 @@ import type { BookStore } from '../storage';
 import { Studio, type StudioProps } from '../studio/Studio';
 import { ORIGIN } from './test-support';
 
-/** « Terminer » loads its chunk at its first opening: a busy machine takes seconds. */
+/** « Terminer » shown (its chunk loaded before: test-chunks.ts), on a busy machine. */
 const LAZY_WINDOW = 8000;
 
 const MB = 1024 * 1024;

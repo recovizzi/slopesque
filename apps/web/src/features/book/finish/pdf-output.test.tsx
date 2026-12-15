@@ -17,9 +17,11 @@ import { resetLater } from '../memory';
 import { MemoryBooks, type BookStore } from '../storage';
 import { Studio } from '../studio/Studio';
 import { PDF_WARNINGS } from './PdfOutput';
+import { loadChunksFirst } from '../test-chunks';
 
-/** « Terminer » loads its chunk at its first opening: a busy machine takes seconds. */
+/** « Terminer » shown (its chunk loaded before: test-chunks.ts), on a busy machine. */
 const LAZY_WINDOW = 8000;
+loadChunksFirst();
 
 const MB = 1024 * 1024;
 const made = vi.hoisted(() => ({

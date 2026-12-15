@@ -21,6 +21,7 @@ import { NO_ACCOUNT, NO_SERVER } from './hosting';
 import { BOOK_ID, builtBook, fakeFetch, fakeServer, type FakeServer } from './test-support';
 import { connected, HOSTING, onlineBook, openOutputs, openPublish } from './test-studio';
 import { NO_ANSWER } from './words';
+import { loadChunksFirst } from '../test-chunks';
 
 const MB = 1024 * 1024;
 const kit = () => fakeKit().kit;
@@ -75,6 +76,8 @@ const retype = async (out: HTMLElement, text: string) => {
   await userEvent.clear(field(out));
   await userEvent.type(field(out), text);
 };
+
+loadChunksFirst();
 
 describe('« Publier en ligne » greyed', { timeout: 20_000 }, () => {
   it('says why under its row; the downloads stay; the help says the days', async () => {

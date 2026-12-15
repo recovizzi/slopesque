@@ -16,6 +16,7 @@ import { MemoryBooks, type BookStore } from '../storage';
 import { make } from '../storage/test-support';
 import { READ_ONLY, Studio } from './Studio';
 import { LOW_NOTE } from './StudioView';
+import { loadChunksFirst } from '../test-chunks';
 
 vi.mock('../preview', async importOriginal => ({
   ...(await importOriginal<typeof import('../preview')>()),
@@ -44,6 +45,8 @@ async function show(layout: FrameLayout) {
 
 const navLabel = () => screen.getByTitle('Toutes les pages').textContent;
 const lists = () => screen.queryAllByRole('region', { name: 'Pages' });
+
+loadChunksFirst();
 
 describe('the layouts', () => {
   it('wide: the pages in a column, the editor, the properties in a column (no « Propriétés » button)', async () => {
