@@ -60,6 +60,12 @@ export interface EditorLimits {
   inkStrokes: number;
 }
 
+/** A length the help writes the arrows' move in: its name and how many document px it is. */
+export interface NudgeUnit {
+  name: 'px' | 'mm';
+  px: number;
+}
+
 export interface EditorProfile {
   tools: readonly ToolId[];
   limits: EditorLimits;
@@ -74,8 +80,8 @@ export interface EditorProfile {
   imports: { paste: boolean; drop: boolean; svg: boolean; animated: boolean };
   grid: boolean;
   help: boolean;
-  /** The arrows' move (document px): a press, and a press with Maj. */
-  nudge: { step: number; far: number };
+  /** The arrows' move (document px): a press, and a press with Maj; `unit`: the length the help says them in. */
+  nudge: { step: number; far: number; unit: NudgeUnit };
   /** The rich text layer (its writing, the conversions to and from a text; its fitting and vertical alignment
    *  offered or not); null: none — a rich layer received shows by its picture, moves and turns like any layer. */
   rich: { fit: boolean; valign: boolean } | null;
@@ -121,7 +127,7 @@ export const FULL_PROFILE: EditorProfile = {
   imports: { paste: true, drop: true, svg: true, animated: true },
   grid: true,
   help: true,
-  nudge: { step: 1, far: 10 },
+  nudge: { step: 1, far: 10, unit: { name: 'px', px: 1 } },
   rich: null,
 };
 

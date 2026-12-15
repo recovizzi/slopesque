@@ -133,6 +133,22 @@ describe('the shortcuts', () => {
     expect(rows(BARE)).not.toContain('Ctrl+E');
   });
 
+  test('the arrows’ step in the profile’s unit: Dessin’s pixel, a book’s millimetre, a step of several', () => {
+    const arrows = (p: EditorProfile) =>
+      shortcutGroups(p, toolsFor(p))
+        .flatMap(g => g.rows)
+        .find(r => r.keys.startsWith('Flèches'));
+    expect(arrows(FULL_PROFILE)).toEqual({ keys: 'Flèches (Maj : 10 px)', label: 'Déplacer d’un pixel' });
+    const mm = 300 / 25.4;
+    const book = { ...FULL_PROFILE, nudge: { step: mm, far: 10 * mm, unit: { name: 'mm' as const, px: mm } } };
+    expect(arrows(book)).toEqual({ keys: 'Flèches (Maj : 10 mm)', label: 'Déplacer d’un millimètre' });
+    const two = { ...FULL_PROFILE, nudge: { step: 2, far: 25, unit: { name: 'px' as const, px: 1 } } };
+    expect(arrows(two)).toEqual({ keys: 'Flèches (Maj : 25 px)', label: 'Déplacer de 2 px' });
+    const w = open(book);
+    expect(w.getByText('Flèches (Maj : 10 mm)')).toBeTruthy();
+    expect(w.getByText('Déplacer d’un millimètre')).toBeTruthy();
+  });
+
   test('Ctrl+S only when the host saves', () => {
     expect(rows(FULL_PROFILE)).not.toContain('Ctrl+S');
     expect(shortcutGroups(FULL_PROFILE, toolsFor(FULL_PROFILE), true).flatMap(g => g.rows.map(r => r.keys))).toContain(
@@ -154,7 +170,10 @@ describe('the shortcuts', () => {
             shiftKey: b.shift === true,
             altKey: b.mods === 'alt',
           };
-          expect(commandFor(e, tools), `${r.keys}: ${key}`).not.toBeNull();
+          expect(
+            commandFor(e, tools),
+            `${typeof r.label === 'string' ? r.label : r.label(FULL_PROFILE)}: ${key}`,
+          ).not.toBeNull();
         }
   });
 

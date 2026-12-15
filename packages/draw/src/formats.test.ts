@@ -38,7 +38,7 @@ describe('profile', () => {
     expect(TOOL_IDS).toHaveLength(13);
     expect(FULL_PROFILE.formats).toEqual(FORMAT_KEYS.filter(k => k !== 'fixed'));
     expect(FULL_PROFILE.formats).toBe(DRAW_FORMATS);
-    expect(FULL_PROFILE.nudge).toEqual({ step: 1, far: 10 });
+    expect(FULL_PROFILE.nudge).toEqual({ step: 1, far: 10, unit: { name: 'px', px: 1 } });
     expect(FULL_PROFILE.rich).toBeNull();
     expect([...FULL_PROFILE.effects].sort()).toEqual(['blur', 'glass', 'gradient', 'grain', 'shadow']);
     expect(FULL_PROFILE.limits).toEqual({
