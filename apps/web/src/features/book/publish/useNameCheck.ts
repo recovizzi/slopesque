@@ -2,11 +2,12 @@
 // F-145j, T-195b, TS-PUB-03, TS-PUB-04): folded and judged here first by the model (too short, too long, reserved: no
 // question to the server), then asked to the server after a pause in the typing (`book:check-name`, 30 a minute:
 // free, or taken by a book online — my own book's name is free for it). A refusal of the server (too many checks, no
-// connection) is said and asked again a little later, the field still usable.
+// connection) is said and asked again a little later, the field still usable — at once when the connection comes back.
 import { checkPublishName } from '@slopesque/book';
 import type { BookNameReason } from '@slopesque/shared';
 import { useEffect, useState } from 'react';
 import { request } from '../../../app/net';
+import { useStore } from '../../../app/store';
 import { NAME_REASONS } from './words';
 
 export type NameCheck =
@@ -31,6 +32,8 @@ export function useNameCheck(typed: string, bookId: string | null): { check: Nam
   const [round, setRound] = useState(0);
   const name = local.name;
   const ask = local.ok;
+  // the connection back: asked again at once (offline, the server is asked anyway: its refusal says why)
+  const online = useStore(s => s.conn === 'ok');
   useEffect(() => {
     if (!ask) return;
     let live = true,
@@ -50,7 +53,7 @@ export function useNameCheck(typed: string, bookId: string | null): { check: Nam
       clearTimeout(pause);
       clearTimeout(again);
     };
-  }, [ask, name, bookId, round]);
+  }, [ask, name, bookId, round, online]);
   const recheck = () => setRound(n => n + 1);
   if (!local.ok) return { check: { kind: 'refused', name, reason: NAME_REASONS[local.reason] }, recheck };
   const fresh = answer?.name === name && answer.round === round;

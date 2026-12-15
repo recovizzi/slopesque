@@ -12,6 +12,7 @@ import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useStore } from '../../../app/store';
+import { OFFLINE } from '../../../lib/text';
 import { answerTo, resetNet, sent } from '../../../testing/net';
 import { fakeKit } from '../../draw/editor/test/fake-engine';
 import { resetLater } from '../memory';
@@ -118,6 +119,19 @@ describe('the name of the address', { timeout: 20_000 }, () => {
     expect(await within(out).findByText('Libre')).toBeTruthy();
     expect(within(out).getByText('pipo-lou-l-ete ·')).toBeTruthy();
     expect(sent.at(-1)).toEqual({ ev: 'book:check-name', body: { name: 'pipo-lou-l-ete', bookId: null } });
+  });
+
+  it('checks the name again as soon as the connection comes back', async () => {
+    answerTo('book:check-name', () => ({ ok: false, error: OFFLINE }));
+    const out = await openPublish(store, squareBook(), kit);
+    act(() => useStore.setState({ conn: 'reconnecting' }));
+    expect(await within(out).findByText(OFFLINE)).toBeTruthy();
+    expect(within(out).getByText(NO_SERVER)).toBeTruthy();
+    expect(publishButton(out).getAttribute('aria-disabled')).toBe('true');
+    answerTo('book:check-name', b => ({ ok: true, value: { ok: true, name: (b as { name: string }).name } }));
+    act(() => useStore.setState({ conn: 'ok' }));
+    expect(await within(out).findByText('Libre')).toBeTruthy();
+    expect(publishButton(out).getAttribute('aria-disabled')).not.toBe('true');
   });
 
   it('says the server’s refusal of a check and keeps the field', async () => {
