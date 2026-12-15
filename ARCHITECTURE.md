@@ -935,7 +935,7 @@ chargée à la demande par le registre des applications (`features/apps/registry
   `thumb`, par le moteur de l'atelier dont les images sont déjà décodées ; le seul chemin des miniatures, gardées par
   le magasin à l'empreinte de leur page et lues par la liste des pages, l'accueil, les versions et l'aperçu ; à
   l'ouverture d'un livre modifiable, les pages dont la miniature ne montre pas le contenu — le panneau fermé avant
-  qu'elle soit faite, un livre fait ailleurs — sont lues une à une en tâche de fond et rattrapées). `StudioView.tsx`
+  qu'elle soit faite, un livre fait ailleurs — sont lues une à une en tâche de fond et rattrapées, écrites sans rien dire ni dater le livre). `StudioView.tsx`
   dispose la barre du livre (`bar.tsx`, versions `versions/`) et le corps selon les gabarits d'`AppFrame` (large :
   colonnes des pages et des propriétés ; normal et étroit : bande et tiroir ; bas : la bande repliée) ; `pages/` (la
   liste par planches, son menu, le déplacement), `props/` (Page · Livre · Sons, l'élément choisi, le fond),
