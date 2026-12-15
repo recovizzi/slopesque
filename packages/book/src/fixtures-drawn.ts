@@ -30,6 +30,18 @@ const STORY = [
 ];
 const PAPERS = ['#fff6e8ff', '#dff1ffff', '#eaf7e4ff', '#fff0f3ff'];
 
+/** A sentence broken into lines of about `width` characters (a text layer breaks its lines only where told). */
+const lines = (text: string, width: number) =>
+  text
+    .split(' ')
+    .reduce<string[]>((out, word) => {
+      const last = out.at(-1);
+      if (last !== undefined && last.length + 1 + word.length <= width) out[out.length - 1] = `${last} ${word}`;
+      else out.push(word);
+      return out;
+    }, [])
+    .join('\n');
+
 type Doc = DrawDocument;
 const at = (r: Rect, u: number, v: number) => ({ x: px(r.x + r.w * u), y: px(r.y + r.h * v) });
 
@@ -83,12 +95,18 @@ function coverPage(page: Page, b: BookWithPages['book'], back: boolean): Page {
     if (back)
       return [
         ...cloud(doc, at(face, 0.5, 0.35), 0.7),
-        words(doc, 'Une histoire douce à lire le soir.', 110, at(face, 0.5, 0.7), { width: px(face.w * 0.7) }),
+        words(doc, lines('Une histoire douce à lire le soir.', 24), 110, at(face, 0.5, 0.7), {
+          width: px(face.w * 0.7),
+        }),
       ];
     return [
       shape(doc, 'ellipse', px(70), px(70), '#ffd35cff', at(face, 0.8, 0.2)),
       ...cloud(doc, at(face, 0.45, 0.42), 1.4),
-      words(doc, b.title, 230, at(face, 0.5, 0.72), { font: 'fredoka', colour: '#ffffffff', width: px(face.w * 0.85) }),
+      words(doc, lines(b.title, 14), 230, at(face, 0.5, 0.72), {
+        font: 'fredoka',
+        colour: '#ffffffff',
+        width: px(face.w * 0.85),
+      }),
       words(doc, b.author, 120, at(face, 0.5, 0.86), { colour: '#24456bff' }),
     ];
   });
@@ -122,7 +140,7 @@ function interiorPage(page: Page, b: BookWithPages['book'], n: number): Page {
     const label = words(doc, String(n), 70, at(t, n % 2 ? 0.92 : 0.08, 0.95), { colour: '#8a8296ff' });
     if (n % 2 === 1)
       return [
-        words(doc, text, 140, at(t, 0.5, 0.45), { font: 'lora', width: px(t.w * 0.72) }),
+        words(doc, lines(text, 22), 140, at(t, 0.5, 0.45), { font: 'lora', width: px(t.w * 0.72) }),
         shape(doc, 'star', 160, 160, '#ffcf4dff', at(t, 0.85, 0.85)),
         label,
       ];
