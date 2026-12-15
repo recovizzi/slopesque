@@ -992,6 +992,19 @@ chargée à la demande par le registre des applications (`features/apps/registry
   l'image de la cible `print` sur la `BleedBox` ; couverture d'un seul tenant, `cover/print-cover.ts` — ;
   `export/pdf.ts` l'importe à la demande, `export/pdf-outputs.ts` en fait les trois fichiers). Un fichier est fait de morceaux de `Blob` (`export/parts.ts`), avec sa
   progression et un arrêt (`AbortSignal`) qui ne laisse rien. Les pages rendues viennent de la chaîne de rendu.
+  Le cœur commun au HTML, à l'archive du site et à la publication : `export/build.ts` `buildBook` fait une fois les
+  fichiers d'un livre — ses textures (pleine et 512 px, par page, tranche et gardes), ses sons, chacun nommé par son
+  SHA-256 —, son manifeste (`BookManifest`, validé) et son empreinte de build (`bookBuildHash`) ; `export/html.ts` en
+  fait le fichier HTML unique (le lecteur IIFE en `?raw` par `reader-files.ts`, les fichiers en `data:`) ou l'archive
+  du site (`bookPage` en mode `files`, zippée) ; `export/outputs.ts` relie chaque sortie à la chaîne de rendu. Les
+  poids annoncés avant de fabriquer sont estimés par `packages/book` (`render/estimate.ts`, `outputWeights`).
+- **« Terminer »** (`finish/`, chargé à la demande par l'atelier) : une fenêtre en deux étapes, « 1 · Présentation »
+  (le fond, ses réglages, l'ouverture, les boutons, la description du lien, à côté du livre en petit, vivant :
+  `BookPreview` en `inset`) et « 2 · Sorties » (`Outputs.tsx` : les cinq sorties, leur poids estimé, celle choisie
+  sous la liste ou à sa place sous 600 px). Elle donne aux sorties ce qu'elles lisent (`context.ts` : la session, le
+  magasin, la chaîne de rendu, les changements écrits avant de fabriquer, le fichier enregistré, `amend` qui note une
+  sauvegarde ou une publication sans rendre le livre « modifié depuis ») ; `making.ts` fabrique un fichier avec sa
+  progression, son « Annuler » et une version gardée par sortie (« EPUB du 14 déc. »).
   EPUBCheck (`scripts/epubcheck.mjs`, version et empreinte figées) valide les EPUB des fixtures dans les tests du
   web ; sans Java, un `pnpm check` local le saute et le dit, la CI jamais.
 - **La publication** (`publish/`, entrée `publish/index.ts`, sortie « Publier en ligne » de « Terminer ») : ce que dit
