@@ -3,7 +3,8 @@
 // « Publier de nouveau »: the former name taken again while it is free); online, or changed since (its copy shared,
 // « Republier », « Prolonger », « Retirer… ») —; while it goes, its progress with « Annuler »; a failure said with
 // « Réessayer »; the weight and the quota said before anything is sent; then « Mes livres en ligne ». Greyed with its
-// reason when the publication cannot be opened (hosting.ts).
+// reason when the publication cannot be opened (hosting.ts); a connection lost on the way leaves an upload going (its
+// files go over HTTP), its actions waiting for the server.
 import { publishStateOf, type Presentation } from '@slopesque/book';
 import { BOOK_ERRORS, bookQuotaError, bookWeightError, type BookHosting } from '@slopesque/shared';
 import { useState } from 'react';
@@ -43,7 +44,7 @@ function Progress({ run, onCancel }: { run: PublishRun; onCancel(): void }) {
   );
 }
 
-function Publication({ hosting, weigh }: { hosting: BookHosting; weigh: Weigh }) {
+function Publication({ hosting, weigh, reason }: { hosting: BookHosting; weigh: Weigh; reason: string | null }) {
   const finish = useFinish();
   const book = useStudio(s => s.book);
   // the clock of the minute, read again after « Prolonger » or « Retirer… » (the copy's end is then this instant)
@@ -64,7 +65,7 @@ function Publication({ hosting, weigh }: { hosting: BookHosting; weigh: Weigh })
   const known = mine?.some(b => b.bookId === book.publish?.bookId) ?? false;
   const quota = mine && !known && mine.length >= hosting.bookLimit ? bookQuotaError(hosting.bookLimit) : null;
   const asking = state === 'draft' || state === 'expired' || pub.turn !== null;
-  const blocked = heavy ?? quota ?? (asking && check.kind !== 'free' ? NAME_FIRST : null);
+  const blocked = reason ?? heavy ?? quota ?? (asking && check.kind !== 'free' ? NAME_FIRST : null);
   const setQuality = (q: Presentation['textureQuality']) =>
     setBook(finish.live, { presentation: { ...book.presentation, textureQuality: q } });
   const failed = pub.run.kind === 'failed' ? pub.run : null;
@@ -72,6 +73,7 @@ function Publication({ hosting, weigh }: { hosting: BookHosting; weigh: Weigh })
 
   return (
     <div className="mph-out-body mph-publish">
+      {reason && <Note tone="pending">{reason}</Note>}
       {pub.busy ? (
         <Progress run={pub.run} onCancel={pub.cancel} />
       ) : (
@@ -85,7 +87,7 @@ function Publication({ hosting, weigh }: { hosting: BookHosting; weigh: Weigh })
               hosting={hosting}
               entry={mine?.find(b => b.bookId === copy.bookId) ?? null}
               count={mine?.length ?? null}
-              blocked={heavy}
+              blocked={reason ?? heavy}
               onRepublish={() => pub.publish(copy.name)}
               onExtend={() => after(my.extend(copy.bookId))}
               onRemove={() => after(my.remove(copy.bookId))}
@@ -161,11 +163,11 @@ function Publication({ hosting, weigh }: { hosting: BookHosting; weigh: Weigh })
 export function PublishOutput({ weigh }: { weigh: Weigh }) {
   const reason = usePublishReason();
   const hosting = useBookHosting();
-  if (reason !== null || !hosting)
+  if (!hosting)
     return (
       <div className="mph-out-body">
         <Note tone="pending">{reason ?? BOOK_ERRORS.off}</Note>
       </div>
     );
-  return <Publication hosting={hosting} weigh={weigh} />;
+  return <Publication hosting={hosting} weigh={weigh} reason={reason} />;
 }

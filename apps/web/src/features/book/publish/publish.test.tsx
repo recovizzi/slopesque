@@ -169,6 +169,18 @@ describe('publishing', { timeout: 20_000 }, () => {
     expect(server.tickets.map(t => t.bookId)).toEqual([null, BOOK_ID]);
   });
 
+  it('goes on when the connection is lost during the upload (its files go over HTTP)', async () => {
+    const out = await openPublish(store, squareBook(), kit);
+    await within(out).findByText('Libre');
+    const held = server.holdNext();
+    await userEvent.click(publishButton(out));
+    await within(out).findByText(/^Envoi/);
+    act(() => useStore.setState({ conn: 'reconnecting' }));
+    expect(within(out).getByText(NO_SERVER)).toBeTruthy();
+    held.release();
+    expect(await within(out).findByText(/^En ligne jusqu’au/)).toBeTruthy();
+  });
+
   it('a cut on the way: said with « Réessayer », which sends only what the server still misses', async () => {
     const out = await openPublish(store, squareBook(), kit);
     await within(out).findByText('Libre');
