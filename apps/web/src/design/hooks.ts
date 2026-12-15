@@ -24,6 +24,10 @@ const onEscapeKey = (e: KeyboardEvent) => {
   top.current();
 };
 
+/** Whether a piece that closes on Escape (useEscape) is open: a layer under it that reads the key before it (in the
+ *  capture phase, to come before a part that would take it) leaves the key to it. */
+export const escapeTaken = () => escapes.length > 0;
+
 /** Calls `onClose` on Escape while `on`, when it is the piece opened last of those that listen (and no listener of
  *  the document handled the key before): the one below, the drawer or the panel behind stay open. */
 export function useEscape(onClose: () => void, on = true) {
