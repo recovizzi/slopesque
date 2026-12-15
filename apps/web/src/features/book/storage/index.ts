@@ -20,6 +20,7 @@ export type {
   RenderShelf,
   Reshape,
   StoreKind,
+  VersionBook,
   VersionInfo,
   VersionOrigin,
 } from './store';

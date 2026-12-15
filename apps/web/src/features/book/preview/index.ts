@@ -3,5 +3,4 @@
 // it (its types aside).
 export { BookPreview, type BookPreviewProps } from './BookPreview';
 export { togglesPreview } from './keys';
-export { StoredPreview, type StoredPreviewProps } from './StoredPreview';
 export { Welcome, welcomeDue } from './Welcome';

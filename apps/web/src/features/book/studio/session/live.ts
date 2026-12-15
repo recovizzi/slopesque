@@ -41,7 +41,7 @@ export function openSession(o: OpenAt): Live {
     { ...(o.delay !== undefined && { delay: o.delay }), onWritten: p => thumbs?.written(p) },
   );
   const x: Session = { s, store: o.store, saver };
-  thumbs = createThumbs(x, o.kit.renderer);
+  thumbs = createThumbs(x, o.kit.renderer, { pictures: o.thumbs });
   const live: Live = {
     ...x,
     kit: o.kit,

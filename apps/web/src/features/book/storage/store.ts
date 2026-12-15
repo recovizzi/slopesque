@@ -26,6 +26,12 @@ export interface VersionInfo {
   at: string;
 }
 
+/** A version opened to be read (« Ouvrir en lecture »): its skeleton and its pages, nothing written. */
+export interface VersionBook {
+  book: Book;
+  readPage(pageId: string): Promise<ReadPage>;
+}
+
 /** A copy made otherwise than byte for byte (« Dupliquer vers un autre format »): the skeleton and each page made
  *  again by the model. */
 export interface Reshape {
@@ -80,6 +86,8 @@ export interface BookStore {
   versions(id: string): Promise<VersionInfo[]>;
   /** The cover's thumbnail as the version kept it (null: none). */
   versionCover(id: string, versionId: string): Promise<Blob | null>;
+  /** A version as it was, read without restoring it. */
+  readVersion(id: string, versionId: string): Promise<VersionBook>;
   /** The book as it is now, kept as a version (pages unchanged since the last version not copied again). */
   saveVersion(id: string, v: { name: string; origin: VersionOrigin }): Promise<VersionInfo>;
   /** The book made again as the version was (a version of the state before it kept first); its new skeleton. */

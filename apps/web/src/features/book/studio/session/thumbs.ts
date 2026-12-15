@@ -25,6 +25,8 @@ export const thumbSpec = (book: Book, index: number) =>
   );
 
 export interface Thumbs {
+  /** The newest thumbnail of each page (the preview shows it while a page's picture is made). */
+  readonly pictures: ReadonlyMap<string, Blob>;
   /** The page just written: its thumbnail made again when its content is not the one it shows. */
   written(page: Page): void;
   dispose(): void;
@@ -33,9 +35,10 @@ export interface Thumbs {
 export function createThumbs(
   x: Session,
   renderer: Pick<EngineKit['renderer'], 'still'>,
-  o: { delay?: number } = {},
+  o: { delay?: number; pictures?: ReadonlyMap<string, Blob> } = {},
 ): Thumbs {
   const delay = o.delay ?? THUMB_DELAY;
+  const pictures = new Map(o.pictures);
   const wanted = new Map<string, string>(); // page → its content's fingerprint
   let running = false;
   let closed = false;
@@ -50,6 +53,7 @@ export function createThumbs(
     const blob = await renderer.still(slot.page.draw, slot.blobs, { maxSide, type, quality, box, frame: null });
     if (closed) return;
     await x.store.putThumb(st.id, pageId, hash, blob);
+    pictures.set(pageId, blob);
     const now = x.s.getState();
     const thumbs = new Map(now.thumbs);
     const old = thumbs.get(pageId);
@@ -91,6 +95,7 @@ export function createThumbs(
   }
 
   return {
+    pictures,
     written: page => {
       if (closed) return;
       const ref = x.s.getState().book.pages.find(p => p.id === page.id);

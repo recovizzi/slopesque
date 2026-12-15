@@ -1,6 +1,6 @@
 // The versions of a book (openspec add-book-app, « Enregistrement et versions »; spec F-121…F-124): « + Enregistrer une
 // version maintenant » (named by its date), then one row per version, the newest first — its cover as it was, its name,
-// when, where it comes from —, each with « Ouvrir en lecture » (the 3D preview, greyed until it comes), « Restaurer »
+// when, where it comes from —, each with « Ouvrir en lecture » (the 3D preview, read only), « Restaurer »
 // (confirmed: the state now is kept as a version first) and « Supprimer » (confirmed). A failure is said in a Toast.
 import { useEffect, useState } from 'react';
 import { useStore } from '../../../../app/store';
@@ -18,7 +18,7 @@ import {
 } from '../../../../design';
 import { asStorageError } from '../../storage';
 import type { VersionInfo, VersionsApi } from './api';
-import { defaultVersionName, READ_LATER, versionLine, versionName } from './model';
+import { defaultVersionName, versionLine, versionName } from './model';
 import { VersionCover } from './VersionCover';
 
 export const VERSIONS_NOTE =
@@ -104,9 +104,8 @@ export function VersionsDialog({ api, title, onRestored, onClose }: VersionsDial
                       size="sm"
                       label={`Ouvrir en lecture : ${name}`}
                       tip
-                      title={api.read ? 'Ouvrir en lecture' : READ_LATER}
-                      blocked={api.read ? null : READ_LATER}
-                      onClick={() => api.read?.(v.id)}
+                      title="Ouvrir en lecture"
+                      onClick={() => api.read(v.id)}
                     />
                     <IconButton
                       icon="reset"

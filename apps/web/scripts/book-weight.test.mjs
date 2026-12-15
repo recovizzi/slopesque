@@ -26,10 +26,11 @@ describe("the book's weight", () => {
 });
 
 describe("the panel's entry chunk", () => {
-  it('accepts the book loaded on demand, and a type-only import', () => {
+  it('accepts the book loaded on demand, a type-only import and a stylesheet', () => {
     expect(
       check({
-        'main.tsx': "import { App } from './app/App';\nconst lab = await import('./features/book/lab/BookLab');",
+        'main.tsx':
+          "import { App } from './app/App';\nimport '@slopesque/book-reader/control.css';\nconst lab = await import('./features/book/lab/BookLab');",
         'app/App.tsx': "import type { BookEngine } from '@slopesque/book-reader';\nexport const App = 1;",
         'features/book/lab/BookLab.tsx': "import { BookEngine } from '@slopesque/book-reader';",
       }),

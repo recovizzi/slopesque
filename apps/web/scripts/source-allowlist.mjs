@@ -257,6 +257,9 @@ export const RAW_SCROLL = {
 
 /** A class a stylesheet selects that no source writes (check 19, orphan-classes.mjs): { stylesheet: { class: why } }. */
 export const ORPHAN_CLASSES = {
+  'features/book/preview/preview.css': {
+    'mph-sound-icon': "the speaker of the reader's sound control, built by @slopesque/book-reader (mountSoundControl)",
+  },
   'features/cards/coinche/coinche.css': {
     t1: "a watcher's view of the second team, built as `t${team}` (model.ts seatTeam): a prefix without a dash",
   },

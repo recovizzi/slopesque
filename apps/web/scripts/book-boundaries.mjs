@@ -2,7 +2,8 @@
 // model of draw-boundaries.mjs. The app (features/book/) is one feature; what is heavy or fragile stays in one folder:
 //  1. three.js is never imported by the web app: only @slopesque/book-reader holds it;
 //  2. @slopesque/book-reader only from features/book/preview/ (the 3D preview, a dynamic import), features/book/export/
-//     (the standalone reader as text) and features/book/lab/ (?book-lab);
+//     (the standalone reader as text) and features/book/lab/ (?book-lab) — but its stylesheets, from the one list of
+//     stylesheets (app/styles.ts);
 //  3. the DOM rasterising library only from features/book/raster/;
 //  4. features/book/page/ (the editors' host) imports none of preview/, export/, publish/, storage/;
 //  5. storage/, export/, publish/ are imported through their entry (`index.ts`) only, from outside them — but the
@@ -21,6 +22,8 @@ import { lineOf, stripTs } from './source-scan.mjs';
 const BOOK = 'features/book';
 const READER = '@slopesque/book-reader';
 const READER_MAY = ['preview', 'export', 'lab'].map(d => `${BOOK}/${d}`);
+/** The one list of stylesheets: it may take the reader's sheets (no code). */
+const STYLES = 'app/styles.ts';
 /** The libraries that turn DOM into a picture (the rich layers' raster). */
 const RASTER_LIBS = ['html-to-image', 'modern-screenshot', 'dom-to-image', 'dom-to-image-more', 'html2canvas'];
 /** The audio encoders (MP3), their worker and their wasm. */
@@ -65,7 +68,7 @@ export function bookBoundaryProblems(files, read) {
       const where = `${f}:${line}`;
       const pkg = target ? null : packageOf(spec);
       if (pkg === 'three') out.push(`${where}: imports ${spec}: three.js is @slopesque/book-reader's alone`);
-      if (pkg === READER && !test && !READER_MAY.some(d => within(f, d)))
+      if (pkg === READER && !test && !READER_MAY.some(d => within(f, d)) && !(f === STYLES && spec.endsWith('.css')))
         out.push(`${where}: imports ${spec}: only ${READER_MAY.join('/, ')}/ may (the engine loads on demand)`);
       if (pkg && RASTER_LIBS.includes(pkg) && !within(f, `${BOOK}/raster`))
         out.push(`${where}: imports ${spec}: the DOM's raster is ${BOOK}/raster/'s alone`);

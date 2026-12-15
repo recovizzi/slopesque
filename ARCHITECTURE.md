@@ -914,7 +914,7 @@ chargée à la demande par le registre des applications (`features/apps/registry
   `slp-book:<portée>`) tient les `ProjectMeta` : l'accueil ne lit aucun livre, l'index se refait depuis les fichiers
   s'il manque. `TreeBooks` (`books.ts`, contrat `BookStore` de `store.ts`) : créer, ouvrir (verrou `navigator.locks`
   par livre, `lock.ts` : un second panneau l'ouvre en lecture seule), pages et médias écrits par l'empreinte, versions
-  (`versions.ts`), ménage des médias qu'aucune page ne cite (`sweep.ts`), `.mph` (`mph-zip.ts`, fflate sans worker :
+  (`versions.ts` ; `readVersion` lit une version entière, son squelette et ses pages, pour la lire), ménage des médias qu'aucune page ne cite (`sweep.ts`), `.mph` (`mph-zip.ts`, fflate sans worker :
   la CSP). Ses erreurs sont des `StorageError` à phrase française.
 - **L'application** : `BookApp.tsx` → `Library.tsx` (l'accueil ou le livre ouvert, gardé dans la mémoire de
   l'application : `memory.ts`) ; `home/` (l'accueil, ses cartes, filtres, « Nouveau livre », Paramètres),
@@ -939,7 +939,11 @@ chargée à la demande par le registre des applications (`features/apps/registry
   liste par planches, son menu, le déplacement), `props/` (Page · Livre · Sons, l'élément choisi, le fond),
   `EditorPane.tsx` (un éditeur à la fois, une `key` par page), `actions.ts` (ce que l'atelier change d'une page : par la
   poignée de l'éditeur quand elle est ouverte, dans son contenu sinon), `cover/` (tranche, gardes). « Voir le livre »
-  et « Terminer » sont des crochets de `Studio` (`onPreview`, `onFinish`), bloqués avec leur raison tant qu'absents.
+  (le bouton de la barre, celui du coin de la page, Ctrl+Entrée, Tab sur la page) ouvre l'aperçu sur la page ouverte
+  (`Preview.tsx`) ; la fermeture revient sur la page montrée, « Éditer cette page » sur la page visée. Ses images
+  viennent d'un `BookRenders` de l'atelier, prévenu de chaque page changée (`session/renders.ts`), ses miniatures de
+  `thumbs.ts`. « Ouvrir en lecture » d'une version la montre de même, en lecture seule (sans « Éditer cette page »),
+  par un pipeline à elle sur les pages de la version, puis la fenêtre des versions revient.
 - **Le rendu des pages** (`render/`, entrée `render/index.ts`, pour l'aperçu, les miniatures et chaque export) :
   `BookRenders` (`renders.ts`) donne l'image d'une page, de la tranche ou des pages de garde pour une cible
   (`packages/book` `render/targets.ts` : écran 2048 ou 3072 en WebP 0,90, EPUB 1600/2048, PDF écran ~200 dpi,
@@ -952,15 +956,18 @@ chargée à la demande par le registre des applications (`features/apps/registry
   sert un export page par page.
 - **L'aperçu et l'animation d'accueil** (`preview/`, seuls hôtes du moteur 3D, `@slopesque/book-reader` importé à la
   demande : `reader.ts`) : `BookPreview` (« Voir le livre », sur tout le volet ; ses props : le livre, ses images
-  `BookRenders`, ouvert ou non, la page, `onEdit`, `onClose`, `extra` pour le son) garde son moteur chargé et en pause
+  `BookRenders`, ouvert ou non, la page, les miniatures, les octets des sons, `onEdit` — absent : rien à éditer —,
+  `onClose`) garde son moteur chargé et en pause
   entre deux ouvertures, en refait un quand la forme du livre change (`Stage.tsx`, une toile par moteur) ; les textures
   viennent du pipeline (`source.ts` : la miniature d'abord, puis l'image), une page modifiée remplace sa texture ;
   sans WebGL 2, les pages côte à côte (`FlatSpread.tsx`). Échap le ferme avant le panneau, Ctrl+Entrée et Tab sur le
-  livre aussi (`keys.ts`, `hooks.ts` : attrapés en premier et marqués traités). `Welcome.tsx` : l'animation d'accueil,
+  livre aussi (`keys.ts`, `hooks.ts` : attrapés en premier et marqués traités). Le son (`Sound.tsx`) : le moteur audio
+  attaché au moteur (`attachAudio`, sur la sortie `bookOutput()`, sans reprise au retour), lancé à l'ouverture, libéré
+  à la fermeture ; sa commande (`mountSoundControl`, `@slopesque/book-reader/control.css` dans `app/styles.ts`) dans
+  l'en-tête de l'aperçu ; la source du lecteur de l'en-tête par `useBookSound`. `Welcome.tsx` : l'animation d'accueil,
   le livre de démonstration du moteur, une fois par vie du panneau, au-dessus de l'accueil déjà monté. Le mode test du
   moteur (`window.__MPH_TEST__`) : la version de développement seulement, demandé par `slp-book-test` dans
-  `localStorage`. En développement, la carte d'un livre offre « Voir le livre » (`StoredPreview.tsx`) et « Nouveau
-  livre ▾ » un « Livre d'exemple » (un livre dessiné, `@slopesque/book/fixtures`) ; le labo (`?book-lab`) ouvre un
+  `localStorage`. En développement, « Nouveau livre ▾ » offre un « Livre d'exemple » (un livre dessiné, `@slopesque/book/fixtures`) ; le labo (`?book-lab`) ouvre un
   `.mph` et ce livre dessiné par le même pipeline.
 - **Les sons** : la frise est pure (`packages/book/src/sound/`, sans zod par `@slopesque/book/sound` : l'ambiance
   d'une page, « Silence » compris, les sons d'une planche — en paysage la page de droite l'emporte —, la file de 3
@@ -987,7 +994,7 @@ chargée à la demande par le registre des applications (`features/apps/registry
   web ; sans Java, un `pnpm check` local le saute et le dit, la CI jamais.
 - **Les frontières** (`scripts/book-boundaries.mjs`, contrôle 20 de `check-source`) : `features/book/` n'importe ni
   Fabric, ni paper.js, ni Tiptap ; le moteur de lecture (`@slopesque/book-reader`) seulement depuis `preview/`,
-  `export/` et `lab/` ; l'encodeur MP3 (son worker, son `.wasm`) seulement dans `sound/` ; fflate seulement dans `storage/` et `export/` ; `page/` n'importe ni l'aperçu, ni l'export,
+  `export/` et `lab/` (et sa feuille `control.css` par `app/styles.ts`) ; l'encodeur MP3 (son worker, son `.wasm`) seulement dans `sound/` ; fflate seulement dans `storage/` et `export/` ; `page/` n'importe ni l'aperçu, ni l'export,
   ni la publication, ni le stockage ; `storage/`, `export/`, `publish/` s'importent par leur `index.ts` ; hors du
   dossier, seulement ses fichiers de premier niveau ; l'écrivain PDF seulement depuis `export/`, par un `import()`.
 

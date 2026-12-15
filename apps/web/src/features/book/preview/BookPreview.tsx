@@ -2,11 +2,11 @@
 // asked, from the render pipeline's pictures. Its host (the studio's bar) keeps it mounted while the book is open: the
 // engine stays loaded, paused while the preview is closed or the app hidden, and goes with its host (its context
 // released). Closing it (Escape — before the panel —, Ctrl+Entrée, Tab on the book, ✕) gives back the page shown;
-// « Éditer cette page » the page under the mouse, else the right one. No WebGL 2, or its context not back: the
-// pages side by side (FlatSpread), said once.
+// « Éditer cette page » the page under the mouse, else the right one (a version read has none). The book's sound plays
+// while it is open (Sound.tsx). No WebGL 2, or its context not back: the pages side by side (FlatSpread), said once.
 import { sheetsOf, type Book } from '@slopesque/book';
 import type { BookEngine } from '@slopesque/book-reader';
-import { Suspense, use, useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
+import { Suspense, use, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { LoadingState, Note, useEscape } from '../../../design';
 import { useAppShown } from '../../apps/api';
 import type { BookRenders } from '../render';
@@ -15,6 +15,7 @@ import { FlatSpread } from './FlatSpread';
 import { useFullscreen, useIdle, useShort, useToggleKeys } from './hooks';
 import { pageAt, positionOf } from './places';
 import { loadReader, testMode } from './reader';
+import { PreviewSound, type SoundBytes } from './Sound';
 import { Stage } from './Stage';
 
 export interface BookPreviewProps {
@@ -26,9 +27,10 @@ export interface BookPreviewProps {
   page: string | null;
   /** The pages' thumbnails, shown while their pictures are made. */
   thumbs?: ReadonlyMap<string, Blob>;
-  /** The host's own controls in the bar (the sound). */
-  extra?: ReactNode;
-  onEdit(pageId: string | null): void;
+  /** A sound's bytes (the book's sounds play while the preview is open; none: silent). */
+  sound?: SoundBytes;
+  /** « Éditer cette page »: the page to edit (absent: a version read, nothing to edit). */
+  onEdit?: (pageId: string | null) => void;
   /** Closed: the page shown (the host's page follows the reader). */
   onClose(pageId: string | null): void;
 }
@@ -52,9 +54,10 @@ export function BookPreview(p: BookPreviewProps) {
   );
 }
 
-function Loaded({ renders, book, open, page, thumbs = NO_THUMBS, extra, onEdit, onClose }: BookPreviewProps) {
+function Loaded({ renders, book, open, page, thumbs = NO_THUMBS, sound, onEdit, onClose }: BookPreviewProps) {
   const reader = use(loadReader());
   const engine = useRef<BookEngine | null>(null);
+  const [made, setMade] = useState<BookEngine | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const side = useRef<'left' | 'right' | null>(null);
   const [test] = useState(testMode);
@@ -122,6 +125,7 @@ function Loaded({ renders, book, open, page, thumbs = NO_THUMBS, extra, onEdit, 
           shape={shape}
           test={test}
           engineRef={engine}
+          onEngine={setMade}
           label={`${book.title} · ${label}`}
           onEvent={ev => {
             if (ev.type === 'spread') {
@@ -150,13 +154,15 @@ function Loaded({ renders, book, open, page, thumbs = NO_THUMBS, extra, onEdit, 
         fullscreen={fullscreen}
         first={position <= 0}
         last={position >= dims.leaves}
-        extra={extra}
+        sound={
+          sound && <PreviewSound reader={reader} engine={made} book={book} open={open} bytes={sound} keys={root} />
+        }
         onPrev={() => go(-1)}
         onNext={() => go(1)}
         onZoomIn={() => engine.current?.zoomIn()}
         onZoomOut={() => engine.current?.zoomOut()}
         onFullscreen={toggleFullscreen}
-        onEdit={() => onEdit(pageAt(reader, book, dims, position, side.current))}
+        {...(onEdit && { onEdit: () => onEdit(pageAt(reader, book, dims, position, side.current)) })}
         onClose={close}
       />
     </div>

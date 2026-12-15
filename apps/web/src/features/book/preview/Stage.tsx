@@ -21,6 +21,8 @@ export interface StageProps {
   test: boolean;
   /** Where the engine is kept for its host's buttons. */
   engineRef: RefObject<BookEngine | null>;
+  /** The engine made, or gone (null). */
+  onEngine?: (e: BookEngine | null) => void;
   label: string;
   onEvent(e: EngineEvent): void;
   onHover(side: 'left' | 'right' | null): void;
@@ -45,6 +47,7 @@ export function Stage({
   shape,
   test,
   engineRef,
+  onEngine,
   label,
   onEvent,
   onHover,
@@ -54,6 +57,7 @@ export function Stage({
   const told = useEffectEvent(onEvent);
   const progress = useEffectEvent(onProgress);
   const thumbsNow = useEffectEvent(() => thumbs);
+  const engineMade = useEffectEvent((e: BookEngine | null) => onEngine?.(e));
 
   // before the engine: a new engine reads the book as it is now; pages moved, their places shown again
   useEffect(() => {
@@ -90,10 +94,12 @@ export function Stage({
     });
     const e = made;
     engineRef.current = e;
+    engineMade(e);
     const off = [e.on(ev => told(ev)), renders.on(what => keysOf(renders.book, what).forEach(k => e.invalidate(k)))];
     return () => {
       off.forEach(f => f());
       if (engineRef.current === e) engineRef.current = null;
+      engineMade(null);
       e.dispose();
     };
   }, [reader, renders, shape, test, engineRef]);

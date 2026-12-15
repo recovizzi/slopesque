@@ -5,14 +5,15 @@
 // on the left, the page's editor, the properties in a column on the right; normal and narrow, the editor over a strip
 // of pages, the properties in a drawer; low (< 460 px high), the strip folded into « ‹ 3 / 14 › » and a note, once, to
 // make the panel bigger. « ⊞ » shows every page over the editor. PageUp / PageDown change the page, Ctrl+S keeps a
-// version, Ctrl+Entrée shows the book.
+// version, Ctrl+Entrée — or Tab with the focus on the page — shows the book.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AppFrame, Button, Note, cls, type AppFrameAction, type FrameLayout } from '../../../design';
 import { useSeen } from '../memory';
+import { togglesPreview } from '../preview';
 import type { BookStore } from '../storage';
 import type { BookAssets } from './assets';
 import { BookTitle, PageNav, SaveStatus } from './bar';
-import { EditorPane, PREVIEW_SOON } from './EditorPane';
+import { EditorPane } from './EditorPane';
 import { PageList } from './pages/PageList';
 import { PropsPane } from './props/PropsPane';
 import type { Live } from './session/live';
@@ -38,11 +39,24 @@ export interface StudioViewProps {
   onBack(): void;
   /** A version restored: the book opened again. */
   onRestored(): void;
-  onPreview?: (pageId: string) => void;
+  /** « Voir le livre » on a page. */
+  onPreview(pageId: string): void;
+  /** « Ouvrir en lecture » of a version. */
+  onRead(versionId: string): void;
   onFinish?: () => void;
   say(message: string): void;
   /** A layout given (tests, the kit): nothing measured. */
   layout?: FrameLayout;
+}
+
+/** What takes Tab for itself: a control, a field, a text, anything with a role. */
+const CONTROL = 'button, a[href], input, textarea, select, [contenteditable="true"], [contenteditable=""], [role]';
+
+/** Whether the focus is on the page itself (the editor's drawing, not one of its controls): Tab there shows the book. */
+function onThePage(target: Element): boolean {
+  const pane = target.closest('.mph-editor-pane');
+  for (let el: Element | null = target; el && el !== pane; el = el.parentElement) if (el.matches(CONTROL)) return false;
+  return pane !== null;
 }
 
 /** Whether the key comes from a place that types (a field, a text being written). */
@@ -75,7 +89,7 @@ export function StudioView(p: StudioViewProps) {
   const [bigSeen, seeBig] = useSeen(`studio-big:${book.id}`);
   const [full, toggleFull] = useFullscreen();
   const set = live.s.getState().set;
-  const { onPreview } = p;
+  const { onPreview, onRead } = p;
 
   const api = useMemo<VersionsApi>(
     () => ({
@@ -90,9 +104,12 @@ export function StudioView(p: StudioViewProps) {
         await store.restore(book.id, v);
       },
       remove: v => store.removeVersion(book.id, v),
-      read: null,
+      read: v => {
+        set({ versions: null });
+        onRead(v);
+      },
     }),
-    [store, book.id, live],
+    [store, book.id, live, set, onRead],
   );
 
   useEffect(() => {
@@ -102,7 +119,7 @@ export function StudioView(p: StudioViewProps) {
       if (ctrl && e.key.toLowerCase() === 's') {
         e.preventDefault();
         if (writable) set({ versions: 'save' });
-      } else if (ctrl && e.key === 'Enter' && onPreview) {
+      } else if (togglesPreview(e, e.target instanceof Element && onThePage(e.target))) {
         e.preventDefault();
         onPreview(live.s.getState().current);
       } else if ((e.key === 'PageUp' || e.key === 'PageDown') && !typing(e)) {
@@ -131,8 +148,7 @@ export function StudioView(p: StudioViewProps) {
       label: 'Voir le livre',
       icon: 'bookOpen',
       labelFrom: 'wide',
-      blocked: onPreview ? null : PREVIEW_SOON,
-      onClick: () => onPreview?.(current),
+      onClick: () => onPreview(current),
     },
     ...(layout.width === 'wide'
       ? []
@@ -189,7 +205,7 @@ export function StudioView(p: StudioViewProps) {
         <div className="mph-studio-main">
           {wide && <PageList live={live} shape="column" onRename={rename} say={say} />}
           <div className="mph-editor-pane">
-            <EditorPane live={live} assets={assets} say={say} {...(onPreview && { onPreview })} />
+            <EditorPane live={live} assets={assets} say={say} onPreview={onPreview} />
             {grid && <PageList live={live} shape="grid" onGrid={setGrid} onRename={rename} say={say} />}
           </div>
           {wide && <PropsPane live={live} assets={assets} column say={say} />}

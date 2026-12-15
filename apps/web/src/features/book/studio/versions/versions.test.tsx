@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The versions' views over a fake studio (TS-VER-01, TS-VER-03): « Versions ▾ » and its five latest, « Enregistrer une
-// version » (a name or the date, Enter, never twice), the window — rows, « Ouvrir en lecture » greyed until the preview
-// comes, « Restaurer » and « Supprimer » confirmed, « maintenant » —, the covers' object URLs revoked, a failure said.
+// version » (a name or the date, Enter, never twice), the window — rows, « Ouvrir en lecture », « Restaurer » and
+// « Supprimer » confirmed, « maintenant » —, the covers' object URLs revoked, a failure said.
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -9,7 +9,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useStore } from '../../../../app/store';
 import { StorageError } from '../../storage';
 import type { VersionInfo, VersionsApi } from './api';
-import { READ_LATER } from './model';
 import { SaveVersionDialog } from './SaveVersionDialog';
 import { VersionsDialog } from './VersionsDialog';
 import { VersionsMenu, type VersionsWindow } from './VersionsMenu';
@@ -40,7 +39,7 @@ function fakeApi(o: Partial<VersionsApi> = {}) {
       );
       return Promise.resolve();
     }),
-    read: null,
+    read: vi.fn(),
     ...o,
   };
   return api;
@@ -68,7 +67,7 @@ describe('« Versions ▾ »', () => {
     expect(await screen.findByRole('dialog', { name: 'Versions de « Pipo »' })).toBeTruthy();
   });
 
-  it('a latest version opens in reading when the preview is there, else the window', async () => {
+  it('a latest version opens in reading', async () => {
     const read = vi.fn();
     render(<Host api={fakeApi({ read })} />);
     await userEvent.click(screen.getByRole('button', { name: /Versions/ }));
@@ -123,14 +122,15 @@ describe('the window of the versions', () => {
     return onRestored;
   };
 
-  it('shows each version: its cover, its name, when and where from; reading greyed until the preview', async () => {
-    open(fakeApi());
+  it('shows each version: its cover, its name, when and where from; « Ouvrir en lecture » reads it', async () => {
+    const api = fakeApi();
+    open(api);
     const row = (await screen.findByText('Publié')).closest('li');
     if (!row) throw new Error('no row');
     expect(row.textContent).toContain('· publiée');
     const read = within(row).getByRole('button', { name: 'Ouvrir en lecture : Publié' });
-    expect(read.getAttribute('aria-disabled')).toBe('true');
-    expect(read.getAttribute('data-tip')).toBe(READ_LATER);
+    await userEvent.click(read);
+    expect(api.read).toHaveBeenCalledWith('v1');
     expect(screen.getByText(/Restaurer garde d’abord l’état actuel en version/)).toBeTruthy();
   });
 

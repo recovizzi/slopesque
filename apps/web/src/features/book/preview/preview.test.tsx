@@ -249,7 +249,7 @@ describe('its controls', () => {
     onClose: () => {},
   };
   it('say « Éditer cette page » in words, as an icon in a short pane; a meter while pictures come', () => {
-    const view = render(<Controls {...props} extra={<button type="button">Son</button>} />);
+    const view = render(<Controls {...props} sound={<button type="button">Son</button>} />);
     expect(screen.getByRole('button', { name: 'Éditer cette page' }).textContent).toBe('Éditer cette page');
     expect(screen.getByRole('meter', { name: 'Pages en préparation' })).toBeTruthy();
     expect(screen.getByRole('toolbar', { name: 'Lecture' }).textContent).toContain('Son');
@@ -257,5 +257,12 @@ describe('its controls', () => {
     expect(screen.getByRole('button', { name: 'Éditer cette page' }).textContent).toBe('');
     expect(screen.queryByRole('meter')).toBeNull();
     expect(screen.getByRole('button', { name: 'Quitter le plein écran' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('a version read: nothing to edit, no « Éditer cette page »', () => {
+    const { onEdit: _, ...reading } = props;
+    render(<Controls {...reading} />);
+    expect(screen.queryByRole('button', { name: 'Éditer cette page' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Fermer l’aperçu' })).toBeTruthy();
   });
 });

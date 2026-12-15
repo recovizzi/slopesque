@@ -1,16 +1,18 @@
 // « Voir le livre » and the welcome animation (F-001 to F-004, F-101 to F-103, T-110, T-111, TS-ACC-01/03/04,
 // TS-LEC-17 to 25). The welcome: over the home already there, gone within 2.5 s; not again when the app is opened
 // again in the same panel; again in a new panel, ended by a click; never once « Animation d'accueil » is off. The
-// preview of a drawn book (« Livre d'exemple », the development build's) from its card, the engine in its test mode:
-// its real pages rendered, the scenes of the engine — the closed cover, spread 2, a page lifted halfway from its top
-// corner, the zoom ×2, the spine, the three backgrounds — each drawn twice the same, pixel for pixel; Escape closes the
-// preview, not the panel. Then the preview's screens in light and dark, at 360, 780 and 1280 px, and in a low panel.
+// preview of a drawn book (« Livre d'exemple », the development build's) from its studio by Ctrl+Entrée, the engine in
+// its test mode: its real pages rendered, the scenes of the engine — the closed cover, spread 2, a page lifted halfway
+// from its top corner, the zoom ×2, the spine, the three backgrounds — each drawn twice the same, pixel for pixel;
+// Escape closes the preview, not the panel: the studio again. Tab on the page opens it, « Éditer cette page » comes
+// back on the page aimed at; a version « Ouvrir en lecture », read only. Then the preview's screens in light and dark,
+// at 360, 780 and 1280 px, and in a low panel.
 import fs from 'node:fs';
 import path from 'node:path';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 import { check, holds, shot, until } from '../lib.mjs';
-import { cardAction, cards, openBook, pane, panel, titles, welcome } from './setup.mjs';
+import { openBook, pane, panel, titles, welcome } from './setup.mjs';
 
 const SAMPLE = 'Pipo le petit nuage';
 const OUT = process.env.E2E_BOOK_SCENES ?? path.join(import.meta.dirname, '../shots/book-scenes');
@@ -25,6 +27,8 @@ const goTo = (f, position) => f.evaluate(n => window.__MPH_TEST__.goToSpread(n),
 const drag = (f, from, to) => f.evaluate(([a, b]) => window.__MPH_TEST__.simulateDrag(a, b, 12, false), [from, to]);
 const idle = f => f.evaluate(() => window.__MPH_TEST__.whenIdle());
 const state = f => f.evaluate(() => window.__MPH_TEST__.getState());
+const dialog = f => f.getByRole('dialog', { name: `Aperçu de « ${SAMPLE} »` });
+const nav = f => pane(f).locator('.mph-page-nav-label').innerText();
 
 async function welcomeOnce(L) {
   const p = await panel(L, { w: 780, h: 620 });
@@ -78,11 +82,15 @@ async function welcomeOnce(L) {
   await r.page.close();
 }
 
-/** The sample book's preview opened from its card, its pictures all on the GPU. */
-async function openPreview(f) {
+/** The sample book open in the studio (added to the home first when it is not there). */
+async function openSample(f) {
   await f.evaluate(() => localStorage.setItem('slp-book-test', '1'));
+  const app = pane(f);
+  if (await app.locator('.mph-studio').count()) {
+    await app.getByRole('button', { name: 'Retour' }).click();
+    await app.locator('.mph-home').waitFor({ timeout: 10000 });
+  }
   if (!(await titles(f)).includes(SAMPLE)) {
-    const app = pane(f);
     const first = app.getByRole('button', { name: 'Livre d’exemple' });
     if (await first.count()) await first.click();
     else {
@@ -91,10 +99,22 @@ async function openPreview(f) {
     }
     await until(async () => (await titles(f)).includes(SAMPLE), 10000);
   }
-  await cardAction(f, SAMPLE, 'Voir le livre');
-  await f.getByRole('dialog', { name: `Aperçu de « ${SAMPLE} »` }).waitFor({ timeout: 15000 });
+  await app.locator('.mph-book-open', { hasText: SAMPLE }).click();
+  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+}
+
+/** « Voir le livre » by Ctrl+Entrée in the studio, its pictures all on the GPU. */
+async function openPreview(f, page) {
+  await page.keyboard.press('Control+Enter');
+  await dialog(f).waitFor({ timeout: 15000 });
   await until(() => f.evaluate(() => Boolean(window.__MPH_TEST__)), 15000);
   await idle(f);
+}
+
+/** Escape: the preview hidden, the studio under it. */
+async function closed(f, page) {
+  await page.keyboard.press('Escape');
+  return until(async () => (await dialog(f).count()) === 0 && (await pane(f).locator('.mph-studio').count()) === 1);
 }
 
 /** The canvas captured twice, the engine left still between: the same pixels (T-111). */
@@ -116,7 +136,8 @@ export async function preview(L) {
   const p = await panel(L, { w: 780, h: 620 });
   const f = p.frame;
   await openBook(f);
-  await openPreview(f);
+  await openSample(f);
+  await openPreview(f, p.page);
   const s = await state(f);
   const textures = Object.values(s.textures);
   check(
@@ -151,14 +172,59 @@ export async function preview(L) {
     check((await state(f)).background === kind, `book: the background « ${kind} »`);
   }
 
-  await p.page.keyboard.press('Escape');
-  check(
-    await until(async () => (await f.locator('.mph-preview').count()) === 0, 3000),
-    'book: Escape closes the preview, the panel stays (F-103)',
-  );
-  check((await cards(f).count()) > 0, 'book: the home again under it');
+  check(await closed(f, p.page), 'book: Escape closes the preview, the panel stays: the studio again (F-103)');
+  await f.addStyleTag({ content: '.mph-preview-head, .mph-preview-foot { visibility: visible; }' });
+  await editAndTab(f, p.page);
+  await readVersion(f, p.page);
   await p.page.close();
   await screens(L);
+}
+
+/** Tab on the page opens the preview; « Éditer cette page » on spread 2 comes back to its page (F-101, F-102). */
+async function editAndTab(f, page) {
+  const app = pane(f);
+  const before = await nav(f);
+  await app.locator('.mph-editor-pane .draw-editor').focus();
+  await page.keyboard.press('Tab');
+  check(await until(async () => (await dialog(f).count()) === 1, 5000), 'book: Tab on the page — « Voir le livre »');
+  await idle(f);
+  await goTo(f, 2);
+  await idle(f);
+  await page.mouse.move(10, 10);
+  await dialog(f).getByRole('button', { name: 'Éditer cette page' }).click();
+  const back = await until(async () => (await dialog(f).count()) === 0 && (await nav(f)) !== before, 5000);
+  check(back, `book: « Éditer cette page » — the studio on the page aimed at (${before} → ${await nav(f)})`);
+}
+
+/** A version saved, then « Ouvrir en lecture »: the preview with nothing to edit; Escape, the versions again (F-123). */
+async function readVersion(f, page) {
+  const app = pane(f);
+  await app
+    .locator('.mph-editor-pane')
+    .click({ position: { x: 5, y: 5 } })
+    .catch(() => {});
+  await page.keyboard.press('Control+s');
+  const save = f.getByRole('dialog', { name: 'Enregistrer une version' });
+  await save.waitFor({ timeout: 8000 });
+  await save.getByRole('textbox').fill('Le nuage lu');
+  await save.getByRole('button', { name: 'Enregistrer' }).click();
+  await save.waitFor({ state: 'detached', timeout: 10000 });
+  await app.getByRole('button', { name: /^Versions/ }).click();
+  await f.getByRole('menuitem', { name: 'Toutes les versions…' }).click();
+  const versions = f.getByRole('dialog', { name: /^Versions de/ });
+  await versions.getByRole('button', { name: 'Ouvrir en lecture : Le nuage lu' }).click();
+  const read = await until(async () => (await dialog(f).count()) === 1, 15000);
+  check(
+    read && (await dialog(f).getByRole('button', { name: 'Éditer cette page' }).count()) === 0,
+    'book: « Ouvrir en lecture » — the version in the preview, nothing to edit (F-123)',
+  );
+  await shot(page, '93-book-preview-version');
+  await page.keyboard.press('Escape');
+  check(
+    await until(async () => (await dialog(f).count()) === 0 && (await versions.count()) === 1, 5000),
+    'book: the version closed — the versions’ window again',
+  );
+  await versions.getByRole('button', { name: 'Fermer' }).first().click();
 }
 
 const SIZES = [
@@ -174,7 +240,8 @@ async function screens(L) {
       const p = await panel(L, { w, h, colors });
       const f = p.frame;
       await openBook(f);
-      await openPreview(f);
+      await openSample(f);
+      await openPreview(f, p.page);
       const edit = f.getByRole('button', { name: 'Éditer cette page' });
       check(
         (await edit.innerText()).trim() === (low ? '' : 'Éditer cette page'),

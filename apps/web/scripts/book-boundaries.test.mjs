@@ -24,7 +24,7 @@ describe("Ma Petite Histoire's boundaries", () => {
         'features/apps/registry.ts':
           "const a = () => import('../book/BookApp');\nconst b = () => import('../book/housekeep');",
         'main.tsx': "const lab = await import('./features/book/lab/BookLab');",
-        'app/styles.ts': "import '../features/book/home/home.css';",
+        'app/styles.ts': "import '../features/book/home/home.css';\nimport '@slopesque/book-reader/control.css';",
       }),
     ).toEqual([]);
   });
@@ -38,6 +38,12 @@ describe("Ma Petite Histoire's boundaries", () => {
     expect(p[0]).toMatch(/Studio\.tsx:1: .*three\.js/);
     expect(p[1]).toMatch(/Studio\.tsx:2: .*book-reader/);
     expect(p[2]).toMatch(/draw\/app\/x\.ts:1: .*three/);
+    // the reader's stylesheets only from the one list of stylesheets, never its code
+    const css = check({
+      'app/styles.ts': "import '@slopesque/book-reader';",
+      'features/book/studio/x.ts': "import '@slopesque/book-reader/control.css';",
+    });
+    expect(css).toHaveLength(2);
   });
 
   it('keeps the raster library, fflate and the encoder in their folders', () => {

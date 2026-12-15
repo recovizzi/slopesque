@@ -19,8 +19,7 @@ import { formatBytes } from '../../../lib/bytes';
 import { editedAgo, pagesLabel, publishBadge, SHAPE_NAMES } from './model';
 import type { ListedBook } from './useBookList';
 
-/** `preview`: « Voir le livre », the development build's only (until the studio's bar opens it). */
-export type CardAction = 'open' | 'preview' | 'rename' | 'duplicate' | 'reshape' | 'save' | 'delete';
+export type CardAction = 'open' | 'rename' | 'duplicate' | 'reshape' | 'save' | 'delete';
 
 export const SHAPE_ICONS: Record<BookShape, IconName> = {
   square: 'formatSquare',
@@ -40,11 +39,6 @@ function Items({ book, act }: { book: ListedBook; act: (a: CardAction) => void }
       <MenuItem icon="bookOpen" onClick={() => act('open')}>
         Ouvrir
       </MenuItem>
-      {!__RELEASE__ && (
-        <MenuItem icon="spreads" onClick={() => act('preview')}>
-          Voir le livre
-        </MenuItem>
-      )}
       <MenuItem icon="pencil" onClick={() => act('rename')}>
         Renommer…
       </MenuItem>

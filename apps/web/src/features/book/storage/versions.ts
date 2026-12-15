@@ -6,6 +6,7 @@
 import {
   BOOK_FILE,
   loadBook,
+  loadPage,
   newUlid,
   pagePath,
   PAGES_DIR,
@@ -15,7 +16,7 @@ import {
 } from '@slopesque/book';
 import { jsonBlob, type BookFiles } from './files';
 import { sha256 } from './hash';
-import { StorageError, type VersionInfo, type VersionOrigin } from './store';
+import { StorageError, type ReadPage, type VersionBook, type VersionInfo, type VersionOrigin } from './store';
 
 export const VERSIONS_DIR = 'versions';
 const VERSION_FILE = 'version.json';
@@ -73,6 +74,23 @@ export async function saveVersion(
 /** The cover's thumbnail as the version kept it. */
 export const versionCover = (files: BookFiles, id: string, versionId: string) =>
   files.tree.read(files.path(id, `${dirOf(versionId)}/${COVER}`));
+
+/** A version as it was, to be read without restoring it: its skeleton (the book's own id), each page from the version
+ *  whose folder holds it. */
+export async function readVersion(files: BookFiles, id: string, versionId: string): Promise<VersionBook> {
+  const v = (await readVersions(files, id)).find(x => x.id === versionId);
+  const loaded = v ? loadBook(await files.json(files.path(id, `${dirOf(v.id)}/${BOOK_FILE}`))) : null;
+  if (!v || !loaded?.ok) throw new StorageError('gone', 'Cette version n’existe plus.');
+  const book: Book = { ...loaded.value, id };
+  const readPage = async (pageId: string): Promise<ReadPage> => {
+    const at = v.pages[pageId];
+    const raw = at ? await files.json(files.path(id, `${dirOf(at.in)}/${pagePath(pageId)}`)) : undefined;
+    if (raw === undefined) return { ok: false, issues: [`${versionId}/${pagePath(pageId)}: missing`] };
+    const r = loadPage(raw, book);
+    return r.ok ? { ok: true, page: r.value } : r;
+  };
+  return { book, readPage };
+}
 
 /** The book made again as the version was: the state before kept first as a version (« Avant … »), each page that
  *  differs written, the pages the version has not removed, its skeleton written last — with the book's own id,

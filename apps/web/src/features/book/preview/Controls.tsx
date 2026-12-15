@@ -1,6 +1,6 @@
 // The preview's controls (spec F-102, F-103, F-152, the mockup « Voir le livre », DESIGN § 4.8): at the top right
-// « Éditer cette page » and « Fermer »; at the bottom the reader's glass bar — ◀, where the reader is, ▶, the sound
-// (given by its host), the zoom (the 3D book only), the full screen — and a thin meter while pictures come. A short pane
+// « Éditer cette page » (not for a version read) and « Fermer »; at the bottom the reader's glass bar — ◀, where the
+// reader is, ▶, the sound (the book has some), the zoom (the 3D book only), the full screen — and a thin meter while pictures come. A short pane
 // (under 460 px): « Éditer cette page » as an icon. They fade after 3 s without the mouse, unless the focus is in them
 // (preview.css).
 import type { ReactNode } from 'react';
@@ -17,14 +17,15 @@ export interface ControlsProps {
   fullscreen: boolean;
   first: boolean;
   last: boolean;
-  /** The host's own controls (the sound). */
-  extra?: ReactNode;
+  /** The book's sound control (none: the book has no sound). */
+  sound?: ReactNode;
   onPrev(): void;
   onNext(): void;
   onZoomIn(): void;
   onZoomOut(): void;
   onFullscreen(): void;
-  onEdit(): void;
+  /** « Éditer cette page » (absent: a version read, nothing to edit). */
+  onEdit?: () => void;
   onClose(): void;
 }
 
@@ -34,13 +35,14 @@ export function Controls(p: ControlsProps) {
   return (
     <>
       <div className="mph-preview-head">
-        {p.short ? (
-          <IconButton icon="pencil" label="Éditer cette page" {...round} onClick={p.onEdit} />
-        ) : (
-          <Button tone="glass" variant="ghost" icon="pencil" onClick={p.onEdit}>
-            Éditer cette page
-          </Button>
-        )}
+        {p.onEdit &&
+          (p.short ? (
+            <IconButton icon="pencil" label="Éditer cette page" {...round} onClick={p.onEdit} />
+          ) : (
+            <Button tone="glass" variant="ghost" icon="pencil" onClick={p.onEdit}>
+              Éditer cette page
+            </Button>
+          ))}
         <IconButton icon="close" label="Fermer l’aperçu" {...round} onClick={p.onClose} />
       </div>
       <div className="mph-preview-foot">
@@ -67,7 +69,7 @@ export function Controls(p: ControlsProps) {
             blocked={p.last ? 'Fin du livre' : null}
             onClick={p.onNext}
           />
-          {p.extra}
+          {p.sound}
           {p.zoom && (
             <>
               <IconButton icon="zoomOut" label="Dézoomer" {...round} onClick={p.onZoomOut} />

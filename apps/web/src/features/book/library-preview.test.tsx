@@ -1,9 +1,8 @@
 // @vitest-environment happy-dom
 // The home and the engine (F-001 to F-004, F-101): the welcome animation over the home already there, once in the
 // panel's life, never when « Animation d'accueil » is off; in the development build, « Livre d'exemple » adds a drawn
-// book, and « Voir le livre » on its card shows it — the pages side by side where WebGL is missing, as here —, the
-// book's lock given back on closing.
-import { act, render, screen, waitFor } from '@testing-library/react';
+// book (the studio's « Voir le livre » shows it: no card of the home does).
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useStore } from '../../app/store';
@@ -53,7 +52,7 @@ describe('the home and the engine', () => {
     expect(welcome()).toBeNull();
   });
 
-  it('adds a drawn book and shows it, its lock given back on closing', async () => {
+  it('adds a drawn book, from the empty home and from « Nouveau livre ▾ »; no card shows the book itself', async () => {
     saveSettings(scope, { splash: false });
     show();
     await userEvent.click(await screen.findByRole('button', { name: 'Livre d’exemple' }));
@@ -64,18 +63,7 @@ describe('the home and the engine', () => {
       expect(screen.getAllByText('Pipo le petit nuage', { selector: '.mph-book-title' })).toHaveLength(2),
     );
     await userEvent.click(screen.getAllByRole('button', { name: 'Actions : Pipo le petit nuage' })[0]!);
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Voir le livre' }));
-    expect(await screen.findByRole('dialog', { name: 'Aperçu de « Pipo le petit nuage »' })).toBeTruthy();
-    expect(await screen.findByText('La 3D n’est pas disponible ici : lecture en pages simples.')).toBeTruthy();
-    expect(document.querySelector('.mph-preview-where')?.textContent).toMatch(/1 \/ 8$/);
-    await userEvent.click(screen.getByRole('button', { name: 'Fermer l’aperçu' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    await act(async () => {
-      for (const { id } of await store.list()) {
-        const again = await store.open(id);
-        expect(again.ok && again.writable).toBe(true);
-        store.close(id);
-      }
-    });
+    expect(screen.getByRole('menuitem', { name: 'Ouvrir' })).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: 'Voir le livre' })).toBeNull();
   });
 });

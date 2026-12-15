@@ -106,6 +106,34 @@
   translate: -50% 0;
 }
 
+/* the reader's own sound control (@slopesque/book-reader control.css, mounted by Sound.tsx) in the glass bar: its
+   speaker the size and shape of the bar's round buttons, its states in the panel's colours */
+.mph-preview-sound {
+  --mph-sound-on: var(--accent);
+  --mph-sound-muted: var(--danger);
+  --mph-glass: color-mix(in srgb, var(--glass-tint) var(--glass-opacity), transparent);
+  --mph-ink: var(--glass-ink);
+  --mph-focus: var(--accent);
+  display: inline-flex;
+}
+.mph-preview-sound .mph-sound-icon {
+  width: calc(var(--control-overlay) - 2 * var(--space-1) - 2px);
+  height: calc(var(--control-overlay) - 2 * var(--space-1) - 2px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.mph-preview-sound .mph-sound-icon:hover {
+  background: color-mix(in srgb, var(--glass-tint), var(--glass-ink) var(--glass-hover-share));
+}
+.mph-preview-sound .mph-sound-icon:focus-visible {
+  outline: 2px solid var(--glass-ink);
+  outline-offset: 2px;
+}
+
 /* ——— the welcome animation: the engine's own book arriving, over the home ——— */
 .mph-welcome {
   position: absolute;
