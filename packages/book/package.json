@@ -13,6 +13,10 @@
       "types": "./dist/formats.d.ts",
       "default": "./dist/formats.js"
     },
+    "./page-ids": {
+      "types": "./dist/page/ids.d.ts",
+      "default": "./dist/page/ids.js"
+    },
     "./sound": {
       "types": "./dist/sound/index.d.ts",
       "default": "./dist/sound/index.js"

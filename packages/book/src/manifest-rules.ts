@@ -1,5 +1,6 @@
 // What a manifest holds besides its schema (T-193): its files (each texture and sound, where it is referenced) and
-// its coherence — indices within the pages, cues naming sounds of their kind. The server refuses a manifest with an
+// its coherence — its pages two a sheet and the covers (what the reader checks too), indices within the pages, cues
+// naming sounds of their kind. The server refuses a manifest with an
 // issue; the panel checks its own before sending anything.
 import type { BookManifest, TextureRef } from './schema/manifest.js';
 
@@ -46,6 +47,7 @@ export function manifestIssues(m: BookManifest): string[] {
   const pages = m.textures.pages.length;
   if (pages < 2) issues.push('textures.pages : au moins la couverture et la quatrième de couverture');
   else if ((pages - 2) % 2) issues.push('textures.pages : un nombre pair de pages intérieures');
+  else if (pages !== 2 * m.sheets + 2) issues.push(`textures.pages : ${pages} pages pour ${m.sheets} feuillets`);
   m.text.forEach((t, i) => {
     if (t.pageIndex >= pages) issues.push(`text.${i}.pageIndex : aucune page ${t.pageIndex}`);
   });

@@ -8,10 +8,9 @@
 import type { Language } from '../schema/common.js';
 import type { BookManifest } from '../schema/manifest.js';
 import { escapeHtml, scriptCode, scriptJsonParts, styleCode } from './escape.js';
+import { BOOK_PAGE_IDS } from './ids.js';
 
-/** The id of the element the reader opens the book in, of the inline manifest, and the meta naming the manifest's
- *  address: the page's contract with the reader. */
-export const BOOK_PAGE_IDS = { root: 'mph-book', manifest: 'mph-manifest' } as const;
+export { BOOK_PAGE_IDS };
 
 /** An absolute address of the page and of its preview picture (1200 × 630), for link previews (F-136). */
 export interface BookPageLinks {

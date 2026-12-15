@@ -76,7 +76,7 @@ export function fixtureHtml() {
     pageTurnSound: false,
     defaultVolume: 0.6,
   };
-  const manifest = { ...fixtureManifest(textures, sound), sheets };
+  const manifest = fixtureManifest(textures, sound);
   const reader = {
     code: fs.readFileSync(path.join(READER, 'reader.iife.js'), 'utf8'),
     css: fs.readFileSync(path.join(READER, 'reader.css'), 'utf8'),

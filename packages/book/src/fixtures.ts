@@ -134,7 +134,8 @@ export const FIXTURE_PRESET: RenderPreset = {
   quality: { default: 'high', mobileDefault: 'medium', panelDefault: 'medium', frameBudgetMs: 20 },
 };
 
-/** The manifest of the square book around these textures and sounds (no sound: `null`). */
+/** The manifest of the square book around these textures and sounds (no sound: `null`): its sheets from its pages
+ *  (the covers and two pages a sheet, as the reader checks). */
 export function fixtureManifest(textures: BookManifest['textures'], sound: BookManifest['sound'] = null): BookManifest {
   const { book } = squareBook();
   return {
@@ -144,7 +145,7 @@ export function fixtureManifest(textures: BookManifest['textures'], sound: BookM
     lang: book.language,
     format: book.format,
     cover: book.cover,
-    sheets: Math.max(1, Math.ceil(textures.pages.length / 2)),
+    sheets: Math.max(1, Math.ceil((textures.pages.length - 2) / 2)),
     textures,
     sound,
     text: [{ pageIndex: 1, plain: 'Tout là-haut, au-dessus des toits…' }],

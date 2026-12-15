@@ -1,6 +1,6 @@
 // The reader of a downloaded or published book (a classic script: it runs from `file://`). The page `bookPage`
-// writes holds the manifest in `<script type="application/json" id="mph-manifest">` (else `manifest.json` next to
-// it) and, optionally, the reader's place `#mph-reader`. The reader reads the manifest, sets the page's language and
+// writes holds the manifest in `<script type="application/json" id="mph-manifest">` (else the address of its
+// `<meta name="mph-manifest">`, else `manifest.json` next to it) and the reader's place `#mph-book` (page.ts). The reader reads the manifest, sets the page's language and
 // title, mounts the engine (or the 2D reader without WebGL 2), its controls, its sound, the hidden text of the pages,
 // and keeps the address `#page-N` up to date. `?test=1`: the test mode.
 import './reader.css';
@@ -16,12 +16,13 @@ import { webgl2Available } from '../support.js';
 import { mountControls } from './controls.js';
 import { placeOf } from '../engine/place.js';
 import { mountFlatReader } from './flat-reader.js';
+import { manifestSource, readerHost } from './page.js';
 import { flatHost, mountReaderSound, type ReaderSound } from './sound.js';
 
 async function manifest(): Promise<unknown> {
-  const inline = document.getElementById('mph-manifest');
-  if (inline?.textContent) return JSON.parse(inline.textContent);
-  const r = await fetch(new URL('manifest.json', document.baseURI));
+  const from = manifestSource(document);
+  if ('inline' in from) return JSON.parse(from.inline);
+  const r = await fetch(from.url);
   return r.json();
 }
 
@@ -45,7 +46,7 @@ function element<K extends keyof HTMLElementTagNameMap>(
 function start(book: EngineBook): void {
   document.documentElement.lang = book.lang;
   document.title = book.title;
-  const host = document.getElementById('mph-reader') ?? document.body;
+  const host = readerHost(document);
   const root = element('div', 'mph-root', host);
   const d = bookDims(book.trimMm, book.sheets, book.cover, book.preset.book);
   const params = new URLSearchParams(location.search);
