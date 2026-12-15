@@ -6,8 +6,8 @@
 // has no room for in it; the site archive said to need hosting.
 import { check, until } from '../lib.mjs';
 import { overflows } from '../page.mjs';
-import { chooseOutput, openFinish, SOUND_BOOK } from './outputs.mjs';
-import { openSample } from './preview.mjs';
+import { chooseOutput, openFinish } from './outputs.mjs';
+import { openSample, SAMPLE } from './preview.mjs';
 import { back, create, newBookWindow, openBook, pane, panel } from './setup.mjs';
 
 const LONG = 'Anticonstitutionnellement'.repeat(5).slice(0, 120);
@@ -22,6 +22,11 @@ const inView = el =>
 async function newBook(L) {
   const p = await panel(L, { w: 780, h: 420 });
   await openBook(p.frame);
+  const app = pane(p.frame);
+  if (await app.locator('.mph-studio').count()) {
+    await app.getByRole('button', { name: 'Retour' }).click();
+    await app.locator('.mph-home').waitFor({ timeout: 10000 });
+  }
   const dialog = await newBookWindow(p.frame);
   check(
     await inView(dialog.getByRole('button', { name: 'Créer' })),
@@ -111,7 +116,8 @@ async function lowTools(L) {
 async function siteArchive(L) {
   const p = await panel(L, { w: 780, h: 720 });
   await openBook(p.frame);
-  const win = await openFinish(p.frame, SOUND_BOOK);
+  await openSample(p.frame);
+  const win = await openFinish(p.frame, SAMPLE);
   await win.getByRole('button', { name: 'Suivant' }).click();
   await chooseOutput(win, 'Télécharger le livre \\(HTML\\)');
   await win.getByRole('button', { name: 'Archive site web' }).click();

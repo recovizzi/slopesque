@@ -1,6 +1,6 @@
 // The welcome animation (F-001 to F-004, TS-ACC-01/03/04): over the home already there, gone within 2.5 s; not again
 // when the app is opened again in the same panel; again in a new panel, ended by a click; never once « Animation
-// d'accueil » is off; its picture in a dark panel. Each panel closes the app before it goes, so that the next one does
+// d'accueil » is off; a short fade without the engine when motion is reduced; its picture in a dark panel. Each panel closes the app before it goes, so that the next one does
 // not open it by itself (its welcome would be over before the test looks).
 import { check, holds, shot, until } from '../lib.mjs';
 import { openBook, pane, panel, welcome } from './setup.mjs';
@@ -26,7 +26,10 @@ export async function welcomeOnce(L) {
   await openBook(f, { welcome: 'keep' });
   const over = (await welcome(f).count()) === 1 && (await pane(f).locator('.mph-home').count()) === 1;
   check(over, 'book: the welcome animation plays over the home, already mounted under it (TS-ACC-01)');
-  await until(async () => (await f.locator('.mph-welcome canvas').count()) === 1, 2000);
+  check(
+    await until(async () => (await f.locator('.mph-welcome canvas').count()) === 1, 2000),
+    'book: on a first load the welcome plays the engine (its chunk warmed while the home loads), not a mere fade',
+  );
   await shot(p.page, '93-book-welcome-780-light');
   const gone = await until(async () => (await welcome(f).count()) === 0, 6000);
   check(
@@ -74,6 +77,18 @@ export async function welcomeOnce(L) {
   });
   await closeBook(r.frame);
   await r.page.close();
+
+  // « réduire les animations »: a short fade, without the engine
+  const m = await panel(L, { w: 780, h: 620 });
+  await m.page.emulateMedia({ reducedMotion: 'reduce' });
+  await openBook(m.frame, { welcome: 'keep' });
+  const faded = await holds(async () => (await m.frame.locator('.mph-welcome canvas').count()) === 0, 600);
+  check(
+    faded && (await until(async () => (await welcome(m.frame).count()) === 0, 1500)),
+    'book: « réduire les animations » — the welcome a short fade, no engine (TS-ACC-03)',
+  );
+  await closeBook(m.frame);
+  await m.page.close();
 
   // its picture, the engine's module now in the browser's cache: the book drawn before the welcome gives up on it
   const d = await panel(L, { w: 780, h: 620, colors: 'dark' });
