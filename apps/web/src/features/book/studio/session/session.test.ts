@@ -162,4 +162,42 @@ describe('the thumbnails', () => {
     ]);
     thumbs.dispose();
   });
+
+  it('at the opening, a page whose thumbnail is behind its content is caught up, read without being kept', async () => {
+    const first = await open();
+    const id = first.b.pages[3].id;
+    const slot = (await loadPage(first.x, id))!;
+    pageEdited(first.s, id, setBackground(slot.page.draw, '#abcdefff'), slot.blobs, []);
+    await first.x.saver.flush(); // written, the panel closed before its thumbnail was made
+    const o = await first.store.open(first.b.book.id);
+    if (!o.ok) throw new Error('not opened');
+    const s = createStudio({ store: first.store, book: o.book, writable: true, thumbs: o.thumbs });
+    const x = { s, store: first.store, saver: createSaver({ s, store: first.store }, { delay: 0 }) };
+    const still = vi.fn(() => Promise.resolve(new Blob(['t'], { type: 'image/webp' })));
+    const thumbs = createThumbs(x, { still }, { delay: 0 });
+    await thumbs.catchUp();
+    expect(still).toHaveBeenCalledTimes(1); // the blank pages show their content already
+    expect(s.getState().thumbs.has(id)).toBe(true);
+    expect(s.getState().slots.size).toBe(0);
+    await x.saver.flush();
+    const again = await first.store.open(first.b.book.id);
+    expect(again.ok && again.thumbs.has(id)).toBe(true);
+    still.mockClear();
+    const next = createThumbs(x, { still }, { delay: 0 });
+    await next.catchUp();
+    expect(still).not.toHaveBeenCalled();
+  });
+
+  it('closed, it stops catching up', async () => {
+    const { x, b, s } = await open();
+    const id = b.pages[1].id;
+    const slot = (await loadPage(x, id))!;
+    pageEdited(s, id, setBackground(slot.page.draw, '#abcdefff'), slot.blobs, []);
+    await x.saver.flush();
+    const still = vi.fn(() => Promise.resolve(new Blob(['t'], { type: 'image/webp' })));
+    const thumbs = createThumbs(x, { still }, { delay: 0 });
+    thumbs.dispose();
+    await thumbs.catchUp();
+    expect(still).not.toHaveBeenCalled();
+  });
 });

@@ -3,14 +3,18 @@
 // board, 256 px, WebP: @slopesque/book render/targets.ts) drawn off screen by the studio's renderer, whose pictures are
 // already decoded —, kept by the store for that content (`thumbHash`), shown at once by the page list, the home's card,
 // the versions and the preview while a page's picture is made. One at a time; the page open waits a little more (it
-// changes at each stroke).
-import { pageRenderSpec, placeOf, type Book, type Page } from '@slopesque/book';
+// changes at each stroke). At the opening, the pages whose thumbnail does not show their content (the panel closed
+// before it was made, a book made elsewhere) are read one after the other in the background and caught up.
+import { pageAssets, pageRenderSpec, placeOf, type Book, type Page } from '@slopesque/book';
+import type { BlobId, DrawDocument } from '@slopesque/draw';
 import type { EngineKit } from '../../../draw/editor';
 import type { Session } from './structure';
 import { indexOf } from './state';
 
 /** How long the page open waits after a writing before its thumbnail is made. */
 export const THUMB_DELAY = 1500;
+/** The pause between two pages caught up at the opening (the editor keeps the hand). */
+export const CATCH_UP_PAUSE = 100;
 
 /** What the thumbnail of the page at `index` shows, and its size and encoding. */
 export const thumbSpec = (book: Book, index: number) =>
@@ -24,11 +28,19 @@ export const thumbSpec = (book: Book, index: number) =>
     'thumb',
   );
 
+/** What a thumbnail is drawn from: a page and its pictures. */
+interface Source {
+  page: { draw: DrawDocument; contentHash: string };
+  blobs: ReadonlyMap<BlobId, Blob>;
+}
+
 export interface Thumbs {
   /** The newest thumbnail of each page (the preview shows it while a page's picture is made). */
   readonly pictures: ReadonlyMap<string, Blob>;
   /** The page just written: its thumbnail made again when its content is not the one it shows. */
   written(page: Page): void;
+  /** Every page whose thumbnail is missing or older than its content: its thumbnail made, one page at a time. */
+  catchUp(): Promise<void>;
   dispose(): void;
 }
 
@@ -43,14 +55,25 @@ export function createThumbs(
   let running = false;
   let closed = false;
   let timer: ReturnType<typeof setTimeout> | null = null;
+  const idle: (() => void)[] = [];
 
-  async function make(pageId: string, hash: string) {
+  /** The waiters told once nothing is made nor wanted. */
+  function settle() {
+    if (!running && !wanted.size) for (const f of idle.splice(0)) f();
+  }
+  const whenIdle = () =>
+    new Promise<void>(r => {
+      idle.push(r);
+      settle();
+    });
+
+  async function make(pageId: string, hash: string, source?: Source) {
     const st = x.s.getState();
     const at = indexOf(st.book, pageId);
-    const slot = st.slots.get(pageId);
-    if (at < 0 || !slot || st.book.pages[at].thumbHash === hash) return;
+    const from = source ?? st.slots.get(pageId);
+    if (at < 0 || !from || st.book.pages[at].thumbHash === hash) return;
     const { maxSide, type, quality, box } = thumbSpec(st.book, at);
-    const blob = await renderer.still(slot.page.draw, slot.blobs, { maxSide, type, quality, box, frame: null });
+    const blob = await renderer.still(from.page.draw, from.blobs, { maxSide, type, quality, box, frame: null });
     if (closed) return;
     await x.store.putThumb(st.id, pageId, hash, blob);
     pictures.set(pageId, blob);
@@ -91,6 +114,45 @@ export function createThumbs(
     } finally {
       running = false;
       next();
+      settle();
+    }
+  }
+
+  /** The page `id` as it is kept: from memory when it is loaded, else read (null: it does not read back). */
+  async function source(id: string): Promise<Source | null> {
+    const st = x.s.getState();
+    const slot = st.slots.get(id);
+    if (slot) return slot;
+    const r = await x.store.readPage(st.id, id);
+    if (!r.ok) return null;
+    const blobs = new Map<BlobId, Blob>();
+    for (const b of pageAssets(r.page)) {
+      const blob = await x.store.asset(st.id, b);
+      if (blob) blobs.set(b, blob);
+    }
+    return { page: r.page, blobs };
+  }
+
+  async function catchUp() {
+    for (const { id } of x.s.getState().book.pages) {
+      await whenIdle();
+      if (closed) return;
+      const ref = x.s.getState().book.pages.find(p => p.id === id);
+      const from = ref && (await source(id).catch(() => null));
+      while (running && !closed) await whenIdle();
+      if (closed) return;
+      if (!ref || !from || from.page.contentHash === ref.thumbHash) continue;
+      running = true;
+      try {
+        await make(id, from.page.contentHash, from);
+      } catch (e) {
+        console.warn('A page’s thumbnail was not made', e);
+      } finally {
+        running = false;
+        next();
+        settle();
+      }
+      await new Promise(r => setTimeout(r, CATCH_UP_PAUSE));
     }
   }
 
@@ -107,9 +169,11 @@ export function createThumbs(
       }
       next();
     },
+    catchUp,
     dispose: () => {
       closed = true;
       if (timer) clearTimeout(timer);
+      for (const f of idle.splice(0)) f();
     },
   };
 }
