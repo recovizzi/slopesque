@@ -2,7 +2,7 @@
 // The studio's properties and what they change (openspec add-book-app, book-app « Propriétés de la page, du livre et
 // des sons », « Fond de page », « Calque texte riche et modèle « page texte » »; T-150, T-152): a background colour on
 // the page (in its content when no editor is on it), given to the whole book; « Changer en page texte » once; the
-// book's author and text size; the Sons tab's slot; the chosen element moved, made opaque or locked by the editor's
+// book's author and text size; the Sons tab; the chosen element moved, made opaque or locked by the editor's
 // handle, in millimetres from the finished page.
 import { squareBook } from '@slopesque/book/fixtures';
 import { backgroundOf, PX_PER_MM, trimBoxPx } from '@slopesque/book';
@@ -104,7 +104,7 @@ describe('the pane', () => {
     const assets = bookAssets(o.store, o.b.book.id);
     render(
       <StudioProvider value={o.live.s}>
-        <PropsPane live={o.live} assets={assets} column say={() => {}} />
+        <PropsPane live={o.live} assets={assets} column say={() => {}} onPreview={() => {}} />
       </StudioProvider>,
     );
     return o;
@@ -122,7 +122,7 @@ describe('the pane', () => {
     expect(b.pages.slice(1, -1).filter(p => colourOf(live, p.id) === '#c4e6fbff').length).toBeGreaterThan(1);
   });
 
-  it('Livre: the author and the text size; Sons: the slot for the sounds', async () => {
+  it('Livre: the author and the text size; Sons: the book’s sounds and the frieze', async () => {
     const { live } = await show();
     await userEvent.click(screen.getByRole('tab', { name: 'Livre' }));
     const author = screen.getByRole('textbox', { name: /Auteur/ });
@@ -130,7 +130,8 @@ describe('the pane', () => {
     await userEvent.type(author, 'Léa{Enter}');
     await waitFor(() => expect(live.s.getState().book.author).toBe('Léa'));
     await userEvent.click(screen.getByRole('tab', { name: 'Sons' }));
-    expect(screen.getByText('Les sons du livre arrivent bientôt ici.')).toBeTruthy();
+    expect(screen.getByText(/Aucun son pour l’instant/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Tout voir' })).toBeTruthy();
   });
 });
 

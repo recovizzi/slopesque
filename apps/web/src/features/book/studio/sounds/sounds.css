@@ -1,0 +1,300 @@
+/* Ma Petite Histoire, the studio's sounds (openspec add-book-app, « Poser les sons sur les pages », « Sons d'un
+   livre »): the list of the book's sounds — each with its colour as a handle —, the frieze of the pages by spread with
+   its two tracks (an ambience in its sound's colour, « Silence » hatched, nothing yet in grey, the left page that the
+   right one beats in landscape in dashes; a flag where a cue starts; an effect's dot), the page's slots in the Page tab,
+   the import window, the ghost of what is carried. Its geometry named here; colours from the tokens, a sound's from
+   the code (--mph-fz-colour, a hue of the wheel), a page's ratio from the book (--mph-page-ratio). */
+.mph-sounds-tab {
+  --mph-fz-page: 40px; /* a page of the frieze */
+  --mph-fz-track: 14px; /* the height of a track */
+  --mph-fz-mark: 14px; /* a flag, a dot */
+  --mph-fz-handle: 24px; /* a sound's handle in the list */
+  --mph-fz-legend-top: 52px; /* the legend's first line, level with the ambience track */
+  --mph-fz-colour: var(--muted);
+  --mph-fz-none: color-mix(in srgb, var(--muted) 22%, transparent); /* a page before the first ambience */
+  --mph-fz-hatch: var(--muted); /* « Silence » */
+  --mph-fz-ink: var(--on-color); /* a flag on its colour */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* the buttons without a look of their own (Pressable) */
+.mph-sound-handle,
+.mph-fz-thumb,
+.mph-fz-mark,
+.mph-fz-remove {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  user-select: none;
+}
+
+/* the list */
+.mph-sounds {
+  --list-row-pad: var(--space-3) var(--space-4);
+  --list-row-gap: var(--space-4);
+}
+.mph-sound-handle {
+  display: grid;
+  place-items: center;
+  width: var(--mph-fz-handle);
+  height: var(--mph-fz-handle);
+  border-radius: 50%;
+  touch-action: none;
+  cursor: grab;
+}
+.mph-sound-handle[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+}
+.mph-sound-handle:disabled {
+  cursor: default;
+}
+.mph-sound-dot {
+  display: block;
+  width: var(--mph-fz-mark);
+  height: var(--mph-fz-mark);
+  border-radius: 50%;
+  background: var(--mph-fz-colour);
+}
+.mph-sound-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.mph-sound-actions {
+  display: inline-flex;
+  align-items: center;
+}
+.mph-sounds-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.mph-sounds-total {
+  color: var(--muted);
+  white-space: nowrap;
+  font-size: var(--text-sm);
+}
+
+/* the frieze */
+.mph-fz-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.mph-fz-title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-md);
+}
+.mph-fz-silence {
+  touch-action: none;
+}
+.mph-frieze {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.mph-fz-legend {
+  display: grid;
+  grid-auto-rows: var(--mph-fz-track);
+  gap: var(--space-2);
+  padding-top: calc(var(--mph-fz-legend-top) + var(--space-2));
+  color: var(--muted);
+  font-size: var(--text-2xs);
+  line-height: var(--mph-fz-track);
+}
+.mph-frieze.is-all {
+  grid-template-columns: minmax(0, 1fr);
+}
+.mph-frieze.is-all .mph-fz-legend {
+  display: none;
+}
+.mph-fz-scroll {
+  min-width: 0;
+}
+.mph-frieze.is-all .mph-fz-scroll {
+  max-height: 60vh;
+}
+.mph-fz-list {
+  display: flex;
+  gap: var(--space-4);
+  padding-bottom: var(--space-3);
+}
+.mph-frieze.is-all .mph-fz-list {
+  flex-wrap: wrap;
+}
+.mph-fz-spread {
+  display: flex;
+}
+.mph-fz-armed {
+  grid-column: 1 / -1;
+}
+.mph-fz-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: var(--mph-fz-page);
+}
+.mph-fz-thumb {
+  display: grid;
+  place-items: end center;
+  height: var(--mph-fz-legend-top);
+  cursor: pointer;
+}
+.mph-fz-thumb img,
+.mph-fz-blank {
+  display: block;
+  width: 100%;
+  max-height: 100%;
+  aspect-ratio: var(--mph-page-ratio);
+  object-fit: cover;
+  background: var(--pure-white);
+  box-shadow: 0 0 0 1px var(--border);
+}
+.mph-fz-page.is-current .mph-fz-thumb img,
+.mph-fz-page.is-current .mph-fz-blank {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.mph-fz-page.is-armed .mph-fz-thumb {
+  cursor: copy;
+}
+.mph-fz-page.is-armed .mph-fz-thumb:hover img,
+.mph-fz-page.is-armed .mph-fz-thumb:hover .mph-fz-blank {
+  outline: 2px dashed var(--accent);
+}
+.mph-fz-amb,
+.mph-fz-fx {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--mph-fz-track);
+}
+.mph-fz-amb {
+  background: var(--mph-fz-colour);
+}
+.mph-fz-amb.is-none {
+  background: var(--mph-fz-none);
+}
+.mph-fz-amb.is-silence {
+  background: repeating-linear-gradient(135deg, var(--mph-fz-hatch) 0 2px, transparent 2px 5px);
+}
+.mph-fz-amb.is-shadowed {
+  background: repeating-linear-gradient(90deg, var(--mph-fz-colour) 0 4px, transparent 4px 7px);
+}
+.mph-fz-amb.is-start {
+  border-radius: var(--radius-xs) 0 0 var(--radius-xs);
+}
+.mph-fz-fx {
+  justify-content: center;
+}
+.mph-fz-amb.is-over,
+.mph-fz-fx.is-over {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.mph-fz-label {
+  color: var(--muted);
+  font-size: var(--text-2xs);
+  text-align: center;
+}
+
+/* a mark: carried, moved, taken off */
+.mph-fz-mark-box {
+  position: relative;
+  display: flex;
+}
+.mph-fz-mark {
+  display: grid;
+  place-items: center;
+  width: var(--mph-fz-mark);
+  height: var(--mph-fz-mark);
+  border-radius: var(--radius-xs);
+  background: var(--mph-fz-colour);
+  color: var(--mph-fz-ink);
+  box-shadow: 0 0 0 1px var(--surface);
+  touch-action: none;
+  cursor: grab;
+}
+.mph-fz-mark.is-silence {
+  background: var(--surface);
+  color: var(--text);
+}
+.mph-fz-mark.is-effect {
+  border-radius: 50%;
+}
+.mph-fz-mark:disabled {
+  cursor: default;
+}
+.mph-fz-mark[aria-pressed='true'],
+.mph-fz-mark:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.mph-fz-remove {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  z-index: var(--z-raised);
+  display: none;
+  place-items: center;
+  width: var(--mph-fz-mark);
+  height: var(--mph-fz-mark);
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+.mph-fz-mark-box.is-chosen .mph-fz-remove,
+.mph-fz-mark-box:focus-within .mph-fz-remove {
+  display: grid;
+}
+@media (hover: hover) {
+  .mph-fz-mark-box:hover .mph-fz-remove {
+    display: grid;
+  }
+}
+
+/* what is carried, under the pointer (in <body>) */
+.mph-fz-ghost {
+  position: fixed;
+  left: var(--mph-ghost-x);
+  top: var(--mph-ghost-y);
+  z-index: var(--z-pop);
+  padding: var(--space-1) var(--space-4);
+  translate: -50% -130%;
+  border-radius: var(--radius-pill);
+  background: var(--mph-fz-colour, var(--muted));
+  color: var(--on-color);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* the page's slots (Page tab) */
+.mph-page-sounds {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.mph-page-sounds-slots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+/* the import window */
+.mph-sound-import-file {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}

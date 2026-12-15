@@ -9,6 +9,7 @@ import type { BlobId, Id, Snapshot } from '@slopesque/draw';
 import { createContext, useContext } from 'react';
 import { createStore, useStore, type StoreApi } from 'zustand';
 import type { BookStore } from '../../storage';
+import type { SoundImport } from '../sounds/import';
 
 /** A page in memory: its content, the blobs its drawing and its kept steps name, the editor's undo steps (older
  *  first: given back when it is opened again), and whether it waits to be written. */
@@ -65,6 +66,8 @@ export interface StudioState {
   naming: boolean;
   /** The versions' window open (« Enregistrer une version… », « Toutes les versions… »). */
   versions: 'save' | 'all' | null;
+  /** The window bringing a sound in (`n`: one per opening). */
+  soundImport: { n: number; what: SoundImport } | null;
   /** The page the editor is mounted on (its handle in the session's `editor`), null while none. */
   editorPage: string | null;
   /** The page open changed outside its editor (a background applied to it, a version restored): mounted again. */
@@ -120,6 +123,7 @@ export function createStudio(init: StudioInit): StudioStore {
     editorPage: null,
     naming: false,
     versions: null,
+    soundImport: null,
     set: patch => set(patch),
   }));
 }

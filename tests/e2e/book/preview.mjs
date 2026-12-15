@@ -30,7 +30,7 @@ const dialog = f => f.getByRole('dialog', { name: `Aperçu de « ${SAMPLE} »` }
 const nav = f => pane(f).locator('.mph-page-nav-label').innerText();
 
 /** The sample book open in the studio (added to the home first when it is not there). */
-async function openSample(f) {
+export async function openSample(f) {
   await f.evaluate(() => localStorage.setItem('slp-book-test', '1'));
   const app = pane(f);
   if (await app.locator('.mph-studio').count()) {

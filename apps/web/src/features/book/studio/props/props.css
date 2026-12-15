@@ -47,9 +47,6 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--space-3);
 }
-.mph-sounds-soon {
-  padding-block: var(--space-6);
-}
 .mph-swatches {
   display: flex;
   flex-wrap: wrap;
