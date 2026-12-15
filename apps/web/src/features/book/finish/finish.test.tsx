@@ -148,6 +148,32 @@ describe('2 · Sorties', () => {
     expect(within(win).queryByText(/lourd à envoyer/)).toBeNull();
   });
 
+  it('a download goes on while another output or the presentation is looked at; it stops when the window closes', async () => {
+    const { b, win } = await finish();
+    await toOutputs(win);
+    await userEvent.click(row(win, /HTML/));
+    await userEvent.click(within(win).getByRole('button', { name: /Télécharger .*\.html/ }));
+    expect(await within(win).findByText(/Préparation des pages \(2\/8\)/)).toBeTruthy();
+    const job = made.next;
+    await userEvent.click(row(win, /EPUB/));
+    await userEvent.click(within(win).getByRole('tab', { name: '1 · Présentation' }));
+    await userEvent.click(within(win).getByRole('tab', { name: '2 · Sorties' }));
+    await userEvent.click(row(win, /HTML/));
+    expect(within(win).getByText(/Préparation des pages \(2\/8\)/)).toBeTruthy();
+    expect(within(win).getByRole('button', { name: /Télécharger .*\.html/ })).toHaveProperty('disabled', true);
+    job!({ blob: new Blob(['<!doctype html>']), name: `${b.book.slug}.html` });
+    expect(await within(win).findByText(new RegExp(`${b.book.slug}\\.html enregistré`))).toBeTruthy();
+    expect(saveAs).toHaveBeenCalledTimes(1);
+
+    await userEvent.click(within(win).getByRole('button', { name: /Télécharger .*\.html/ }));
+    await waitFor(() => expect(made.next).not.toBe(job));
+    const second = made.next;
+    await userEvent.click(within(win).getByRole('button', { name: 'Fermer' }));
+    second!({ blob: new Blob(['<!doctype html>']), name: `${b.book.slug}.html` });
+    await new Promise(r => setTimeout(r, 50));
+    expect(saveAs).toHaveBeenCalledTimes(1);
+  });
+
   it('the site archive says it opens only once hosted, not from the file', async () => {
     const { b, win } = await finish();
     await toOutputs(win);
