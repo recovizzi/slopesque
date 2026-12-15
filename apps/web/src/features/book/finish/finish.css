@@ -136,3 +136,69 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* « PDF »: the print report (each risk a line on its page, its gravity on its edge), the printer's parts, the line
+   that unfolds on RGB colours and the text as an image */
+.mph-pdf-heading {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.mph-pdf-risk {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--warn);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+.mph-pdf-risk.is-danger {
+  border-left-color: var(--danger);
+}
+.mph-pdf-risk:hover {
+  border-color: var(--muted);
+}
+.mph-pdf-risk.is-warn:hover {
+  border-left-color: var(--warn);
+}
+.mph-pdf-risk.is-danger:hover {
+  border-left-color: var(--danger);
+}
+.mph-pdf-risk:focus-visible {
+  outline: none;
+  box-shadow: var(--ring-focus);
+}
+.mph-pdf-risk-page {
+  min-width: var(--space-6);
+  font-weight: 700;
+}
+.mph-pdf-risk-text {
+  flex: 1;
+  min-width: 0;
+}
+.mph-pdf-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.mph-pdf-warnings {
+  font-size: var(--text-sm);
+}
+.mph-pdf-warnings-summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+.mph-pdf-warnings[open] .mph-pdf-warnings-summary {
+  margin-bottom: var(--space-2);
+}
+.mph-pdf-warnings .mph-out-small + .mph-out-small {
+  margin-top: var(--space-1);
+}

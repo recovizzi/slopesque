@@ -987,8 +987,10 @@ chargée à la demande par le registre des applications (`features/apps/registry
   cadre et la taille de leur image, leurs mots cachés et leurs sons, puis XHTML, `nav.xhtml`, `package.opf` ;
   `export/epub.ts` le zippe par fflate au fil des pages rendues, `mimetype` d'abord, non compressé), le PDF
   (`packages/book/src/pdf/`, entrée `@slopesque/book/pdf` : l'écrivain en flux, une page écrite puis lâchée avant la
-  suivante, boîtes `MediaBox ⊇ BleedBox ⊇ TrimBox`, JPEG passés tels quels, profil sRGB écrit d'après la norme ;
-  `export/pdf.ts` l'importe à la demande). Un fichier est fait de morceaux de `Blob` (`export/parts.ts`), avec sa
+  suivante, boîtes `MediaBox ⊇ BleedBox ⊇ TrimBox`, JPEG passés tels quels, profil sRGB écrit d'après la norme ; les
+  pages des trois PDF planifiées avant le rendu par `pdf/layout.ts` — écran, page à page ou en planches ; imprimeur,
+  l'image de la cible `print` sur la `BleedBox` ; couverture d'un seul tenant, `cover/print-cover.ts` — ;
+  `export/pdf.ts` l'importe à la demande, `export/pdf-outputs.ts` en fait les trois fichiers). Un fichier est fait de morceaux de `Blob` (`export/parts.ts`), avec sa
   progression et un arrêt (`AbortSignal`) qui ne laisse rien. Les pages rendues viennent de la chaîne de rendu.
   EPUBCheck (`scripts/epubcheck.mjs`, version et empreinte figées) valide les EPUB des fixtures dans les tests du
   web ; sans Java, un `pnpm check` local le saute et le dit, la CI jamais.
