@@ -32,8 +32,10 @@ Spec : F-009, F-045, F-020, F-022.
 ### Requirement: Animation d'accueil
 À l'ouverture de l'application, une animation du moteur 3D SHALL montrer un livre de démonstration qui s'ouvre et tourne
 une page, puis un fondu vers l'accueil, en 2,5 s au plus. Elle MUST être jouée au plus une fois par vie du panneau, se
-passer par un clic, Échap ou Entrée, ne jamais retarder l'accueil (prêt dessous, affiché sans attendre un moteur lent),
-devenir un fondu de 300 ms sous « réduire les animations », et se couper par le réglage « Animation d'accueil ».
+passer par un clic, Échap ou Entrée, ne jamais retarder l'accueil (prêt dessous, affiché sans attendre un moteur lent :
+600 ms au plus, puis l'accueil — au premier chargement, souvent un court fondu ; choix par défaut, à confirmer par Rémi,
+Q6-05), devenir un fondu de 300 ms sans moteur sous « réduire les animations », et se couper par le réglage « Animation
+d'accueil ».
 Spec : F-001, F-002, F-003, F-004, F-022.
 
 #### Scenario: Passer l'animation
@@ -108,8 +110,9 @@ titre (obligatoire), auteur (pré-rempli par les Paramètres), nombre de pages i
 moins, sans maximum, par le sélecteur de nombre de la bibliothèque), profil de marges (« Écran » par défaut : 5 mm à
 l'extérieur, 8 mm côté reliure ; « Impression » : 10 / 13 mm) et langue du livre. Au-delà de 48 pages, une note MUST
 prévenir que l'export et le premier chargement du livre publié seront plus longs. Le format d'un livre MUST être figé ;
-le profil de marges et la langue restent modifiables. Le titre donne le **slug** (minuscules, sans accents, tirets),
-qui nomme les fichiers téléchargés et propose le nom de l'adresse en ligne.
+le profil de marges et la langue restent modifiables. Le titre donne le **slug** (minuscules, sans accents, tirets), qui
+nomme les fichiers téléchargés et propose le nom de l'adresse en ligne ; le champ « Nom des fichiers » de la fenêtre
+suit le titre tant qu'on ne l'a pas changé.
 Spec : F-040, F-041, F-042, F-042b, F-043, F-045, F-049b.
 
 #### Scenario: Créer un livre
@@ -123,8 +126,8 @@ Spec : F-040, F-041, F-042, F-042b, F-043, F-045, F-049b.
 ### Requirement: Dupliquer vers un autre format
 « Dupliquer vers un autre format » SHALL créer un nouveau livre au format choisi : chaque page est remise en proportion
 (centres des calques en proportion, tailles gardées), le calque de fond recouvre la nouvelle page, la zone principale de
-texte est replacée aux marges et réajustée, et chaque page MUST porter une alerte « à vérifier ». Le livre d'origine
-reste intact.
+texte est replacée aux marges et réajustée, et chaque page MUST porter une alerte « à vérifier ». Le nouveau livre ne
+garde pas l'historique d'annulation des pages. Le livre d'origine reste intact.
 Spec : F-044.
 
 #### Scenario: Du carré au paysage
@@ -136,9 +139,10 @@ L'atelier SHALL tenir dans le volet de l'application, du panneau le plus petit (
 gabarits choisis sur la place réelle : **large** (≥ 900 px : pages à gauche, éditeur, propriétés à droite), **normal**
 (600–900 px : éditeur et bande des pages en bas, propriétés en tiroir à droite ouvert par « ☰ »), **étroit** (< 600 px :
 comme normal, barre du livre resserrée, actions rares dans « ⋯ ») et **bas** (< 460 px de haut : bande des pages repliée
-dans « ‹ 3 / 14 › »). Un panneau bas MUST proposer **une fois** de l'agrandir. Un bouton « Plein écran » MUST mettre
-l'atelier sur tout l'écran (Échap en sort d'abord) ; le panneau reste redimensionnable. Il n'y a **pas** d'ouverture dans
-un onglet. À 360 px, chaque élément MUST rester dans l'atelier.
+dans « ‹ 3 / 12 › »). Un panneau bas MUST proposer **une fois** de l'agrandir (fermée par « Compris », la note revient à
+la prochaine ouverture du panneau). Un bouton « Plein écran » MUST mettre l'atelier sur tout l'écran (Échap en sort
+d'abord) ; le panneau reste redimensionnable. Il n'y a **pas** d'ouverture dans un onglet. À 360 px, chaque élément MUST
+rester dans l'atelier.
 Spec : F-059b, F-059c, F-059e, F-059d, F-054, R-18.
 
 #### Scenario: Le panneau par défaut
@@ -147,7 +151,7 @@ Spec : F-059b, F-059c, F-059e, F-059d, F-054, R-18.
 
 #### Scenario: Panneau bas
 - **WHEN** le panneau fait 420 px de haut
-- **THEN** la bande des pages est repliée dans « ‹ 3 / 14 › » et une note propose une fois d'agrandir le panneau
+- **THEN** la bande des pages est repliée dans « ‹ 3 / 12 › » et une note propose une fois d'agrandir le panneau
 
 #### Scenario: Redimensionner en éditant
 - **WHEN** Léa élargit le panneau de 600 à 1000 px pendant qu'elle écrit
@@ -155,10 +159,13 @@ Spec : F-059b, F-059c, F-059e, F-059d, F-054, R-18.
 
 ### Requirement: Barre du livre
 La barre du livre SHALL porter : « ‹ » (retour à l'accueil), le titre (un clic le renomme) avec l'état d'enregistrement
-(« Enregistré », « Enregistrement… », « Échec — Réessayer »), « ‹ 3 / 14 › », « Versions ▾ », « Voir le livre »,
-« Plein écran » et « Terminer » (bouton principal) ; en étroit, les actions rares passent dans « ⋯ ». Elle MUST être
-aux couleurs du panneau, hors du verre de l'éditeur. Le ✕ de l'éditeur du Dessin MUST être caché dans l'atelier ; le
-titre de l'éditeur MUST devenir le nom de la page avec son menu « ▾ ».
+(« Enregistré », « Enregistrement… », « Échec — Réessayer »), « ‹ 3 / 12 › » (la page parmi les pages intérieures ;
+« C1 », « C4 » pour les couvertures), « Versions ▾ », « Voir le livre », « Plein écran » et « Terminer » (bouton
+principal) ; en étroit, les actions rares passent dans « ⋯ ». Elle MUST être aux couleurs du panneau, hors du verre de
+l'éditeur. Le ✕ de l'éditeur du Dessin MUST être caché dans l'atelier ; le titre de l'éditeur MUST devenir le nom de la
+page avec son menu « ▾ ». Sous 480 px de large, le Dessin cache son titre (son comportement, gardé) : le menu de la page
+s'ouvre alors par la bande des pages (choix par défaut, à confirmer par Rémi, Q6-01). Sur un livre en lecture seule,
+« Terminer » MUST être bloqué avec sa raison.
 Spec : F-059h, F-058, F-059g, F-059.
 
 #### Scenario: Échec d'enregistrement
@@ -168,11 +175,13 @@ Spec : F-059h, F-058, F-059g, F-059.
 ### Requirement: Liste des pages
 L'atelier SHALL montrer les pages en miniatures **groupées par planche** (la couverture seule à droite, puis 2|3, 4|5…,
 la quatrième seule à gauche), le numéro sous chaque page, la page ouverte cerclée, les pastilles ♪ (un son posé) et du
-contrôle d'impression (orange, rouge), la page blanche ajoutée en pointillés. Les pages MUST se réordonner par
-glisser-déposer, une par une. En large, la liste est une colonne ; en normal et étroit, une bande qui défile avec la page
-ouverte au centre, et « ⊞ » ouvre la grille des pages sur tout le volet. Le menu d'une page (clic droit, appui long,
-« ⋯ ») MUST offrir : Ouvrir, Dupliquer, Insérer une page avant / après (vierge ou page texte), Supprimer, Appliquer le
-fond à la planche / au livre. `PageUp` / `PageDown` changent de page.
+contrôle d'impression (orange, rouge), la page blanche ajoutée en pointillés. Les pages MUST se réordonner une par une,
+par glisser-déposer à la souris ou au stylet et au clavier par `Alt+←` / `Alt+→` ; au doigt, glisser fait défiler la
+bande et l'appui long ouvre le menu de la page (choix par défaut, à confirmer par Rémi, Q6-03). En large, la liste est
+une colonne ; en normal et étroit, une bande qui défile avec la page ouverte au centre, et « ⊞ » ouvre la grille des
+pages sur tout le volet. Le menu d'une page (clic droit, appui long, « ⋯ ») MUST offrir : Ouvrir, Dupliquer, Insérer une
+page avant / après (vierge ou page texte), Supprimer, Appliquer le fond à la planche / au livre. Supprimer une page MUST
+se faire sans confirmation (elle s'annule). `PageUp` / `PageDown` changent de page.
 Spec : F-052, F-053, F-055, F-065, F-066.
 
 #### Scenario: Réordonner
@@ -187,8 +196,9 @@ Spec : F-052, F-053, F-055, F-065, F-066.
 Le livre SHALL commencer par la **couverture** et finir par la **quatrième de couverture**, avec un nombre pair de pages
 intérieures (impaires à droite, paires à gauche ; la page 1 face à la garde avant). Chaque page MUST avoir un nom (par
 défaut « Page 3 », « Couverture »). Le livre MUST avoir ses propriétés : titre, auteur, langue, profil de marges, slug,
-police et couleur de texte par défaut, gardes, tranche. La structure (ajout, suppression, ordre des pages) MUST avoir son
-propre historique d'annulation, en mémoire.
+police et couleur de texte par défaut (un nouveau livre : Patrick Hand, 18 pt, `#222222`, 10 pt au moins), gardes,
+tranche. La structure (ajout, suppression, ordre des pages) MUST avoir son propre historique d'annulation, en mémoire ;
+annuler un changement de structure MUST rouvrir la page qui était ouverte avant lui.
 Spec : F-061, F-065, F-066, F-067, F-053, F-088.
 
 #### Scenario: Annuler une suppression de page
@@ -199,15 +209,21 @@ Spec : F-061, F-065, F-066, F-067, F-053, F-088.
 La couverture et la quatrième SHALL habiller un **carton** plus grand que les pages : leur surface de travail MUST
 couvrir la face du carton (page + 3,5 mm de débord) et les **rabats** de 15 mm, avec les repères du bord du carton, du
 pli des rabats, de la **charnière** de 8 mm (« charnière : rien d'important ici ») et de la zone de sécurité. Les
-propriétés de la couverture MUST régler la **tranche** (automatique : titre et auteur en texte vertical, couleur du
-carton, largeur calculée « 7 mm pour 14 pages » ; ou texte et couleur choisis ; titre réduit puis tronqué avec une
-alerte sous 6 mm) et les **gardes** (auto : couleur éclaircie du fond de couverture ; couleur ; image). L'image de fond
-de couverture MUST NOT se prolonger sur la tranche.
+propriétés de la couverture MUST régler la **tranche** (automatique : titre et auteur en texte vertical, de bas en haut
+pour un livre en français, de haut en bas pour un livre en anglais, couleur du carton, largeur calculée « 7 mm pour 14
+pages » = 2 × carton de 2,5 mm + max(1,5 mm, feuilles × 0,12 mm) + 0,5 mm de jeu ; ou texte et couleur choisis ; titre
+réduit puis tronqué avec une alerte sous 6 mm — la géométrie par défaut ne descend jamais sous 7 mm : la règle ne joue
+que pour une géométrie de couverture plus fine) et les **gardes** (auto : couleur éclaircie du fond de couverture ;
+couleur ; image). L'image de fond de couverture MUST NOT se prolonger sur la tranche.
 Spec : F-061, F-062, F-063, F-064, F-068, F-069, F-069b.
 
 #### Scenario: Une tranche trop fine
-- **WHEN** un livre de 4 pages a une tranche plus fine que 6 mm
+- **WHEN** la tranche d'un livre est plus fine que 6 mm (une géométrie de couverture plus fine que celle par défaut)
 - **THEN** le titre de la tranche est réduit puis tronqué, et une alerte le dit
+
+#### Scenario: La plus fine des tranches par défaut
+- **WHEN** Léa crée un livre de 4 pages intérieures
+- **THEN** sa tranche fait 7 mm et aucune alerte n'apparaît
 
 ### Requirement: L'éditeur de page est le Dessin au profil livre
 Chaque page SHALL être un document du Dessin, édité par le vrai éditeur du Dessin monté avec le profil « page de
@@ -344,13 +360,15 @@ Spec : F-071e, F-088, F-055, T-158c.
 - **THEN** la dernière modification de la page 2 est annulée
 
 ### Requirement: Texte d'un livre
-Le texte d'un calque `rich` SHALL offrir : paragraphes, deux niveaux de titre, gras, italique, souligné, barré, **couleur
-du texte** (palette du livre et libre), **surlignage**, alignement à gauche, centré, à droite et **justifié**, **taille**
-(échelle en points), **police**, **interligne**, listes, citation, séparateur, saut de ligne, images dans le texte et
-**alignement vertical** de la boîte (haut, centre, bas). Il MUST NOT offrir : mentions, emoji du salon (l'emoji Unicode
-tapé reste), GIF, stickers du salon, cases à cocher, code, tableaux, liens, titre de document, « Envoyer », ni la limite
-de 10 000 caractères du chat. Le collage MUST garder la structure (paragraphes, gras, italique) et retirer ce que le livre
-n'a pas ; une image collée entre dans le texte.
+Le texte d'un calque `rich` SHALL offrir : paragraphes, deux niveaux de titre, gras, italique, souligné, barré,
+**couleur du texte** (palette du livre et libre), **surlignage**, alignement à gauche, centré, à droite et **justifié**,
+**taille** (échelle en points), **police**, **interligne**, listes, citation, séparateur, saut de ligne, images dans le
+texte et **alignement vertical** de la boîte (haut, centre, bas), dans ces bornes : 20 images au plus, tailles de 4 à
+400 pt, interligne de 0,8 à 3. « Police » vient juste après « Style du paragraphe » ; dans un volet bas, « Taille » et
+« Interligne » passent dans « Plus d'outils ». Il MUST NOT offrir : mentions, emoji du salon (l'emoji Unicode tapé
+reste ; aucune suggestion ne s'ouvre après `:`), GIF, stickers du salon, cases à cocher, code, tableaux, liens, titre de
+document, « Envoyer », ni la limite de 10 000 caractères du chat. Le collage MUST garder la structure (paragraphes,
+gras, italique) et retirer ce que le livre n'a pas ; une image collée entre dans le texte.
 Spec : F-072, F-072b, F-076, F-078.
 
 #### Scenario: Coller depuis un site
@@ -375,10 +393,11 @@ Spec : F-073, F-074, F-079, T-131.
 
 ### Requirement: Ajustement automatique du texte
 Quand le texte dépasse sa boîte, sa taille SHALL être réduite (toutes les tailles du bloc dans la même proportion)
-jusqu'à ce qu'il tienne ; la taille choisie reste la taille demandée et MUST remonter quand on retire du texte. Pendant
-l'écriture, une note MUST dire « Taille réduite à 82 % pour tenir ». Sous **10 pt**, le texte continue de rétrécir mais
-une alerte MUST dire « Texte trop petit pour un jeune lecteur » et la page prend une pastille orange. Le résultat MUST
-être le même dans l'éditeur et dans tous les rendus.
+jusqu'à ce qu'il tienne ; la taille choisie reste la taille demandée et MUST remonter quand on retire du texte. Les
+images placées dans le texte gardent leur taille : une grande image peut pousser le texte jusqu'à sa taille minimale
+(choix par défaut, à confirmer par Rémi, Q6-02). Pendant l'écriture, une note MUST dire « Taille réduite à 82 % pour
+tenir ». Sous **10 pt**, le texte continue de rétrécir mais une alerte MUST dire « Texte trop petit pour un jeune
+lecteur » et la page prend une pastille orange. Le résultat MUST être le même dans l'éditeur et dans tous les rendus.
 Spec : F-077, T-157.
 
 #### Scenario: Trop de texte
@@ -404,8 +423,8 @@ Spec : D-13, T-151, T-159, F-071.
 ### Requirement: Polices du livre
 Le texte d'un livre SHALL pouvoir employer les polices fournies (les 10 du Dessin et Andika, Atkinson Hyperlegible,
 Lexend, Nunito, Baloo 2, Playpen Sans, chargées à la demande) et des **polices importées** (`.woff2`, `.ttf`, `.otf`),
-gardées avec le livre et voyageant dans le `.mph` ; à l'import, une note MUST dire que la licence de la police est à la
-charge de l'auteur. Aucune police système ni distante.
+gardées avec le livre et voyageant dans le `.mph`, nommées par le nom de leur fichier, en graisse 400 ; à l'import, une
+note MUST dire que la licence de la police est à la charge de l'auteur. Aucune police système ni distante.
 Spec : T-160, T-161, F-072.
 
 #### Scenario: Importer une police
@@ -413,14 +432,16 @@ Spec : T-160, T-161, F-072.
 - **THEN** le titre s'affiche dans cette police ; un ami qui importe le `.mph` la retrouve
 
 ### Requirement: Contrôle d'impression
-Chaque page SHALL être contrôlée pour l'impression, sans jamais bloquer l'écran, l'EPUB ni la publication : (a) un
-texte, ou un calque marqué « important » (par défaut pour les textes, pas pour les images), qui entre dans la zone de
-sécurité ; (b) un élément qui touche le bord sans aller jusqu'au bout du fond perdu ; (c) une image sous 300 dpi à sa
-taille d'impression (forte sous 200 dpi) ; (d) un élément dans la charnière d'une couverture ; (e) un trait de moins de
-0,25 pt. La liste des pages MUST montrer une pastille (orange, rouge) ; l'onglet Page MUST dire chaque risque en une
-phrase avec sa correction (« Étendre jusqu'au fond perdu », « Rentrer dans la zone de sécurité », « Réduire l'image ») ;
-choisir une alerte choisit l'élément. Un livre en profil Écran MUST rappeler, avant le PDF imprimeur, que ses marges sont
-réduites.
+Chaque page SHALL être contrôlée pour l'impression, sans jamais bloquer l'écran, l'EPUB ni la publication : (a) un texte
+(toujours important) ou un calque marqué « important » (pas par défaut pour les images) qui entre dans la zone de
+sécurité, une alerte rouge ; (b) un élément qui touche le bord haut, bas ou extérieur sans aller jusqu'au bout du fond
+perdu (jamais le côté reliure, qui n'a pas de fond perdu à l'impression) ; (c) une image sous 300 dpi à sa taille
+d'impression (forte sous 200 dpi) ; (d) un élément dans la charnière d'une couverture, que la correction rentre dans la
+zone de sécurité ; (e) un trait de moins de 0,25 pt. La liste des pages MUST montrer une pastille (orange, rouge) ;
+l'onglet Page MUST dire chaque risque en une phrase avec sa correction (« Étendre jusqu'au fond perdu », « Rentrer dans
+la zone de sécurité », « Réduire l'image ») ; choisir une alerte choisit l'élément. Un livre en profil Écran MUST
+rappeler, avant le PDF imprimeur, que ses marges sont réduites. Les pages d'un livre enregistré avant la marque « à
+vérifier » sont lues comme vérifiées.
 Spec : F-097, F-098, F-095.
 
 #### Scenario: Une image trop petite
@@ -447,9 +468,10 @@ Spec : F-054, F-067.
 L'atelier SHALL enregistrer automatiquement 1 s après la dernière modification et quand le panneau se cache ou se
 décharge, une page à la fois. « Versions ▾ » MUST offrir « Enregistrer une version… » (nom facultatif, aussi `Ctrl+S`),
 les 5 dernières et « Toutes les versions… » ; une version est aussi créée à chaque export et à chaque publication
-(« Publié le 14 déc. »). La fenêtre des versions MUST montrer pour chacune sa miniature, son nom, sa date et son origine,
-et offrir « Restaurer » (qui enregistre d'abord l'état courant), « Ouvrir en lecture » (dans l'aperçu 3D, sans
-restaurer) et « Supprimer ». Une version ne recopie ni les images ni les pages inchangées.
+(« Publié le 14 déc. »). La fenêtre des versions MUST montrer pour chacune sa miniature, son nom, sa date et son
+origine, et offrir « Restaurer » (qui enregistre d'abord l'état courant), « Ouvrir en lecture » (dans l'aperçu 3D, sans
+restaurer ; l'aperçu fermé, la fenêtre des versions se rouvre) et « Supprimer ». Une version ne recopie ni les images ni
+les pages inchangées.
 Spec : F-120, F-121, F-122, F-123, F-124.
 
 #### Scenario: Restaurer une version
@@ -465,8 +487,9 @@ Un livre SHALL pouvoir avoir autant de pages qu'on veut sans ralentir l'atelier 
 **aussitôt** (squelette et miniatures d'abord, la page ouverte et sa voisine de planche ensuite) ; les autres pages se
 chargent à la demande et en tâche de fond (les planches voisines d'abord) ; aucun geste n'est bloqué par un chargement
 (une page pas encore chargée montre sa miniature et un indicateur discret) ; les pages éloignées et non modifiées sont
-déchargées, leurs miniatures restent ; l'historique gardé en mémoire est borné en octets. Au-delà de 48 pages, un bandeau
-informe que l'export et le premier chargement du livre publié seront plus longs.
+déchargées, leurs miniatures restent ; l'historique gardé en mémoire est borné en octets (avec la page : 10 pas dans 16
+Mo). Au-delà de 48 pages, un bandeau informe que l'export et le premier chargement du livre publié seront plus longs
+(fermé par « Compris », il revient à la prochaine ouverture du panneau).
 Spec : F-046, F-047, F-048, F-049b.
 
 #### Scenario: Un livre de 120 pages
@@ -478,11 +501,11 @@ Spec : F-046, F-047, F-048, F-049b.
 en plein écran), ouvert sur la planche de la page éditée. Il s'ouvre et se ferme par `Ctrl+Entrée` partout, par `Tab`
 **seulement** quand le focus est sur la page (jamais dans un champ, sur un bouton ou dans un texte) et par le bouton. Le
 passage MUST être instantané (le moteur reste chargé, rendu en pause, textures calculées en fond pendant l'édition et
-gardées ; livre visible en moins de 300 ms pour 24 pages, une page dont la texture n'est pas prête montrée d'abord par sa
-miniature, la planche visible d'abord) ; Échap ferme l'aperçu avant le panneau. Toutes les interactions du lecteur
-y marchent, plus « Éditer cette page » qui revient à l'atelier sur la page visée ; fermer l'aperçu revient sur la page
+gardées ; livre visible en moins de 300 ms pour 24 pages, une page dont la texture n'est pas prête montrée d'abord par
+sa miniature, la planche visible d'abord) ; Échap ferme l'aperçu avant le panneau. Toutes les interactions du lecteur y
+marchent, plus « Éditer cette page » qui revient à l'atelier sur la page visée ; fermer l'aperçu revient sur la page
 affichée. Une page modifiée MUST être re-rendue seule, en tâche de fond, au plus toutes les 500 ms, en basse définition
-d'abord. Sans WebGL : « La 3D n'est pas disponible ici : lecture en pages simples. »
+d'abord. Sans WebGL : « La 3D n'est pas disponible ici : lecture en pages simples. », sans son.
 Spec : F-101, F-102, F-103, F-103b, F-162, F-178.
 
 #### Scenario: Aller-retour
@@ -513,7 +536,8 @@ densité), avec un aperçu vivant ; les options de lecture (livre fermé ou ouve
 page) ; le rappel du bruit de page et du volume de départ ; les métadonnées de partage (titre, description, image tirée
 de la couverture). **Sorties** : une liste de cinq (icône, nom, une ligne d'aide, taille estimée) — Publier en ligne,
 Télécharger le livre (HTML), Livre numérique (EPUB), PDF (écran ou imprimeur), Projet à partager (.mph) — la choisie
-s'ouvrant dessous (à 360 px, elle remplace la liste, « ‹ Sorties »). Chaque sortie MUST créer une version.
+s'ouvrant dessous (à 360 px, elle remplace la liste, « ‹ Sorties »). Chaque sortie MUST créer une version ; une
+publication ou une sauvegarde `.mph` MUST NOT marquer le livre modifié.
 Spec : F-130, F-131, F-132, F-133, F-134, F-135, F-136, F-137.
 
 #### Scenario: Choisir la neige
@@ -529,9 +553,10 @@ Un livre SHALL pouvoir avoir plusieurs sons, importés depuis un fichier (MP3, M
 l'atelier, chacun de type **ambiance** (en boucle) ou **bruitage** (une fois), deviné par la durée (plus de 20 s :
 ambiance) et modifiable. Chaque son MUST être compressé **dans le panneau** en **MP3** (normale 96 kb/s stéréo ou légère
 64 kb/s mono), sans envoi réseau, avec une barre de progression ; l'encodeur n'est chargé qu'à l'import d'un son. Un
-fichier que le navigateur ne sait pas décoder MUST être refusé avec un message clair. Réglages par son : nom, qualité,
-volume relatif ; taille de chaque son et total affichés ; au-delà de 15 Mo de sons, une alerte (sans blocage) ; durée
-conseillée : ambiance 5 min, bruitage 15 s.
+fichier que le navigateur ne sait pas décoder, ou un son de plus de **15 minutes** (« Ce son dure plus de 15 minutes :
+coupe-le avant de l'importer. »), MUST être refusé avec un message clair. Réglages par son : nom, qualité (« Qualité… »
+recompresse depuis le MP3 gardé, une note le dit), volume relatif ; taille de chaque son et total affichés ; au-delà de
+15 Mo (15 × 1 024 × 1 024 octets) de sons, une alerte (sans blocage) ; durée conseillée : ambiance 5 min, bruitage 15 s.
 Spec : F-170, F-171, T-270, T-271, T-273.
 
 #### Scenario: Importer une ambiance
@@ -549,11 +574,13 @@ durée, taille, écoute, « ⋯ » : Renommer, Qualité, Volume relatif, Remplac
 pages le portent) et la **frise des pages** groupées par planche, avec une piste d'ambiance (la portion couverte par
 chaque ambiance, un drapeau à son début, les silences hachurés ; en paysage, la portion gauche d'une planche à deux
 ambiances en pointillés, « En paysage, la page de droite l'emporte ») et une piste de bruitages. On dépose un son ou
-« Silence » en le glissant, ou en le choisissant puis en touchant une page ; un repère se déplace en glissant et se
-retire par ✕ ou Suppr. Un gros livre MUST faire défiler la frise, la planche ouverte au centre, avec « Tout voir ».
-L'onglet Page MUST montrer les deux emplacements et « On entend : Forêt (depuis la page 2) » ; les pages qui portent un
-son ont ♪ dans la liste ; « Écouter depuis cette page » ouvre l'aperçu sur la planche. Supprimer une page retire son
-repère ; supprimer un son retire ses repères.
+« Silence » en le glissant, ou en le choisissant puis en touchant une page (une pose par choix) ; un repère se déplace
+en glissant et se retire par ✕ ou Suppr. Un gros livre MUST faire défiler la frise, la planche ouverte au centre, avec
+« Tout voir ». L'onglet Page MUST montrer les deux emplacements et « On entend : Forêt (depuis la page 2) » ; les pages
+qui portent un son ont ♪ dans la liste ; « Écouter depuis cette page » ouvre l'aperçu sur la planche. Supprimer une page
+retire son repère ; supprimer un son retire ses repères. Le fondu enchaîné entre deux ambiances se règle de 0 à 5 s par
+pas de 0,5 s. Les changements de sons ne s'annulent pas (Annuler couvre les pages et la structure ; choix par défaut, à
+confirmer par Rémi, Q6-04).
 Spec : F-172, F-173, F-175, F-178.
 
 #### Scenario: Une ambiance jusqu'au prochain repère
@@ -567,8 +594,9 @@ Spec : F-172, F-173, F-175, F-178.
 
 ### Requirement: Un seul son du livre à la fois
 Le panneau SHALL ne jouer qu'**un** son du livre à la fois : écouter un son de la liste MUST couper l'aperçu, et ouvrir
-l'aperçu MUST couper l'écoute. Quand le panneau se cache ou que Léa passe à une autre application, le son du livre
-s'éteint en fondu et se met en pause ; il reprend par le bouton lecture.
+l'aperçu MUST couper l'écoute ; le son qui perd son tour reste en pause dans le lecteur de l'en-tête. Quand le panneau
+se cache ou que Léa passe à une autre application, le son du livre s'éteint en fondu et se met en pause ; il reprend par
+le bouton lecture.
 Spec : F-178b, F-177, T-276.
 
 #### Scenario: Écouter pendant l'aperçu

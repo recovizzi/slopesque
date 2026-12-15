@@ -5,10 +5,11 @@ Les livres SHALL être gardés **sur l'appareil, dans l'extension** : leurs fich
 privé de l'origine), sous `book/<portée>/projects/<id>/` — `book.json` (le squelette : ordre et noms des pages,
 réglages, sons ; sans le contenu des pages), `pages/<id>.json` (**une page par fichier**), `assets/<empreinte>.<ext>`
 (images, sons, polices, images des calques texte riche ; jamais réécrits), `thumbs/` (miniatures de 256 px),
-`render-cache/` (régénérable) et `versions/` — et un **index** dans IndexedDB (un résumé par livre : titre, auteur,
-format, page en cours, nombre de pages, poids, date de sauvegarde, miniature, état de publication), reconstructible en
-relisant les `book.json`. Enregistrer une page MUST n'écrire que son fichier, puis `book.json` en dernier ; chaque
-écriture d'un fichier MUST être atomique. Aucun livre n'est jamais gardé sur le serveur (seuls les livres publiés y vont).
+`render-cache/` (régénérable) et `versions/<id>/` (une version par dossier) — et un **index** dans IndexedDB (un résumé
+par livre : titre, auteur, format, page en cours, nombre de pages, poids, date de sauvegarde, miniature, état de
+publication), reconstructible en relisant les `book.json`. Enregistrer une page MUST n'écrire que son fichier, puis
+`book.json` en dernier ; chaque écriture d'un fichier MUST être atomique. Aucun livre n'est jamais gardé sur le serveur
+(seuls les livres publiés y vont).
 Spec : D-10, T-134, T-130, F-049, F-125, T-139.
 
 #### Scenario: Modifier une page d'un gros livre
@@ -111,7 +112,9 @@ l'active dans Paramètres › Stockage, **automatiques** dans `Téléchargements
 d'un livre remplacé à chaque fois, sans fenêtre d'enregistrement), à la fermeture d'un livre modifié et à chaque version
 nommée. La permission « téléchargements » MUST être **facultative**, demandée au premier usage ; refusée, la sauvegarde
 automatique reste coupée et le dit. Un **rappel** MUST apparaître sur un livre jamais sauvegardé hors de l'extension
-depuis 30 jours ; les Paramètres montrent la date de la dernière sauvegarde de chaque livre.
+depuis 30 jours ; les Paramètres montrent la date de la dernière sauvegarde de chaque livre et offrent **« Tout
+sauvegarder maintenant (.mph) »** (un fichier par livre ; avec la sauvegarde automatique, il remplace les fichiers du
+dossier). Une sauvegarde `.mph` MUST NOT marquer le livre modifié.
 Spec : F-127, F-024, T-136.
 
 #### Scenario: Activer la sauvegarde automatique

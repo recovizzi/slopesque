@@ -36,13 +36,15 @@ Spec : F-145f, F-006, F-008, T-184.
 Quand la publication est impossible, la sortie « Publier en ligne » MUST être grisée avec **sa raison dessous** (règle
 5), les autres sorties restant utilisables : pas de domaine des livres configuré (« Ce serveur ne publie pas de livres.
 Tu peux toujours les télécharger. ») ; stockage du serveur absent ou injoignable (« Publication indisponible pour le
-moment. ») ; place du serveur à 98 % (« Le serveur est plein pour le moment. Tu peux toujours télécharger ton livre. ») ; quota du
-compte (« Tu as déjà 5 livres en ligne : retires-en un, ou attends qu'il expire. ») ; livre trop lourd (« 72 Mo, 60 au
-plus : baisse la définition des textures ou des sons. ») ; pas de connexion au serveur (« Pas de connexion au
-serveur. Tu peux toujours télécharger ton livre. ») ; compte sans droit (« Pour publier, ton compte doit être membre
-d'un salon. ») ; nom pris pendant l'envoi (« Ce nom vient d'être pris : choisis-en un autre. »). L'atelier MUST
-continuer de fonctionner pendant une reconnexion ; seule la publication attend le serveur. Une raison connue seulement
-du serveur (stockage, place, quota) MUST s'afficher au plus tard à la demande du ticket, sans envoi de fichier.
+moment. ») ; place du serveur à 98 % (« Le serveur est plein pour le moment. Tu peux toujours télécharger ton
+livre. ») ; quota du compte (« Tu as déjà 5 livres en ligne : retires-en un, ou attends qu'il expire. ») ; livre trop
+lourd (« 72 Mo, 60 au plus : baisse la définition des textures ou des sons. ») ; pas de connexion au serveur (« Pas de
+connexion au serveur. Tu peux toujours télécharger ton livre. ») ; compte sans droit (« Pour publier, ton compte doit
+être membre d'un salon. ») ; nom pris pendant l'envoi (« Ce nom vient d'être pris : choisis-en un autre. »). L'atelier
+MUST continuer de fonctionner pendant une reconnexion ; seule la publication attend le serveur. Une raison connue
+seulement du serveur (stockage, place, quota) MUST s'afficher au plus tard à la demande du ticket, sans envoi de
+fichier. Le quota et le poids, que le panneau connaît (`hello.books`, « Mes livres en ligne », l'estimation du livre),
+MUST bloquer **dans** la sortie : elle s'ouvre, « Publier » y est grisé avec la raison.
 Spec : F-145d, F-145f, F-006, T-195c, R-06.
 
 #### Scenario: Serveur sans domaine des livres
@@ -74,12 +76,14 @@ Spec : T-196, F-145d, F-145e, T-173, R-13, R-15.
 - **THEN** la republication est acceptée
 
 ### Requirement: Ticket de publication par le WebSocket
-Une publication SHALL commencer par une demande de **ticket** sur le WebSocket (`book:get-ticket` : le livre s'il a
-déjà été publié par ce compte, le nom, le poids, le nombre de fichiers). Le serveur MUST y vérifier :
-la publication activée, le droit du compte, le stockage joignable, la place sous 98 %, les limites, le propriétaire du
-livre, le nom valide et libre ; il MUST rendre un ticket valable **15 minutes, pour un livre et un compte**. Le code du
-compte MUST NOT passer dans une requête HTTP ; une requête HTTP sans ticket valide MUST être refusée **sans que
-son corps soit lu**.
+Une publication SHALL commencer par une demande de **ticket** sur le WebSocket (`book:get-ticket { bookId, name, bytes,
+fileCount }` : le livre s'il a déjà été publié par ce compte, le nom, le poids, le nombre de fichiers). Le serveur MUST
+y vérifier : la publication activée, le droit du compte, le stockage joignable, la place sous 98 %, les limites, le
+propriétaire du livre, le nom valide et libre ; il MUST rendre un ticket valable **15 minutes, pour un livre et un
+compte** (`{ ok: true, ticket, bookId, name, url }`, `url` : l'adresse des routes HTTP de l'envoi). Un nom qui ne peut
+pas être pris MUST être rendu comme une valeur, `{ ok: false, name, reason }`, comme le dit `book:check-name` ; les
+autres refus sont des erreurs avec leur texte. Le code du compte MUST NOT passer dans une requête HTTP ; une requête
+HTTP sans ticket valide MUST être refusée **sans que son corps soit lu**.
 Spec : T-184, F-145f.
 
 #### Scenario: Ticket expiré
@@ -88,11 +92,13 @@ Spec : T-184, F-145f.
 
 ### Requirement: Envoi par HTTP, seuls les fichiers manquants
 Le manifeste et les fichiers SHALL passer par HTTP avec l'en-tête `X-Ticket` (le WebSocket refuse les gros messages) :
-le manifeste d'abord (JSON, 2 Mo au plus), auquel le serveur MUST répondre la liste des empreintes (SHA-256) qu'il n'a
-pas encore pour ce livre ; puis **un fichier par requête** (10 Mo au plus), dont l'empreinte du corps MUST être celle de
-l'adresse et figurer dans le manifeste ; enfin la validation (`commit`). Une republication MUST n'envoyer que les
-fichiers **changés** depuis la version en ligne. Les fichiers d'un envoi abandonné MUST rester disponibles 1 heure pour
-une reprise, puis être balayés.
+le manifeste d'abord (JSON, 2 Mo au plus, qui nomme chaque fichier par son SHA-256 nu, réécrit `f/<sha256>.webp` ou
+`.mp3` par le serveur), auquel le serveur MUST répondre la liste des empreintes qu'il n'a pas encore pour ce livre ;
+puis **un fichier par requête** (10 Mo au plus), dont l'empreinte du corps MUST être celle de l'adresse et figurer dans
+le manifeste ; enfin la validation (`commit`), qui rend le livre en ligne, `{ reason: 'taken' }` ou `{ reason:
+'missing', missing }`. Une republication MUST n'envoyer que les fichiers **changés** depuis la version en ligne. Les
+fichiers d'un envoi abandonné MUST rester disponibles 1 heure (`BOOKS_UPLOAD_KEEP_MS`, que seuls les tests changent)
+pour une reprise, puis être balayés. Les instants du protocole (publication, fin) sont en millisecondes.
 Spec : T-184, F-145e, T-185.
 
 #### Scenario: Republier après une page changée
@@ -307,12 +313,13 @@ Spec : F-145c.
 **« Retirer… »** SHALL demander confirmation (« Le lien ne marchera plus. ») puis retirer le livre **tout de suite** :
 le serveur MUST supprimer sa ligne et ses fichiers, et son adresse MUST répondre « Ce livre n'est plus en ligne. ».
 Supprimer un projet en ligne de l'accueil MUST aussi le retirer, après la confirmation qui le dit (« Il sera aussi
-retiré de `<domaine des livres>`. »). Le nom MUST être libre aussitôt.
+retiré de `<domaine des livres>`. »). Le nom MUST être libre aussitôt. L'intention du protocole est `book:unpublish`.
 Spec : F-149b, F-017, T-184.
 
 #### Scenario: Retirer
 - **WHEN** Léa confirme « Retirer… » pour « pipo-le-petit-nuage »
-- **THEN** Hugo, qui recharge la page, lit « Ce livre n'est plus en ligne. Les livres publiés restent 30 jours. »
+- **THEN** Hugo, qui recharge la page, lit « Ce livre n'est plus en ligne. Les livres publiés restent 30 jours. » ; la
+  fiche du livre de Léa dit « Hors ligne depuis le … » avec « Publier de nouveau »
 
 #### Scenario: Supprimer le projet
 - **WHEN** Léa supprime de l'accueil le projet d'un livre en ligne et confirme
@@ -397,7 +404,8 @@ Spec : T-187, T-191, T-196, F-163, T-190, R-15.
 
 ### Requirement: Livre qui n'est plus en ligne
 Un nom inconnu, un livre retiré ou un livre **expiré**, même avant le ménage horaire, SHALL répondre une page 404 en
-français : « Ce livre n'est plus en ligne. Les livres publiés restent 30 jours. ». Quand le stockage des livres est
+français : « Ce livre n'est plus en ligne. Les livres publiés restent 30 jours. » ; tout autre chemin inconnu de l'hôte
+des livres (un fichier absent d'un livre en ligne, compris) MUST répondre la même page. Quand le stockage des livres est
 injoignable, la page d'un livre MUST répondre 503 avec « Livre momentanément indisponible. Réessaie plus tard. », le
 reste du serveur continuant.
 Spec : F-164b, T-186, T-197.
@@ -440,9 +448,11 @@ Spec : T-187, T-199.
 - **THEN** le navigateur refuse, par `frame-ancestors 'none'`
 
 ### Requirement: La publication annoncée par le serveur
-Le message `hello` SHALL porter un champ **requis et nullable** `books` : `{ origin, ttlDays, maxBytes, perAccount }`
-quand la publication est activée, `null` quand `BOOKS_PUBLIC_URL` manque. Le panneau MUST en tirer le domaine affiché,
-la durée, la limite de poids et le quota, sans aucune valeur écrite dans le code de l'extension.
+Le message `hello` SHALL porter un champ **requis et nullable** `books` :
+`{ origin, lifetimeDays, maxBytes, bookLimit }` (l'origine des livres, leur durée en jours, le poids d'un livre en
+octets, les livres en ligne par compte) quand la publication est activée, `null` quand `BOOKS_PUBLIC_URL` manque. Le
+panneau MUST en tirer le domaine affiché, la durée, la limite de poids et le quota, sans aucune valeur écrite dans le
+code de l'extension.
 Spec : T-188, F-145d.
 
 #### Scenario: Publication désactivée

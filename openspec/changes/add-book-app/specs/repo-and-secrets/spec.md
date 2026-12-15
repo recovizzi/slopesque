@@ -3,8 +3,9 @@
 ### Requirement: Configuration des livres publiés
 Le schéma de l'environnement (`packages/shared`) SHALL accepter `BOOKS_PUBLIC_URL` (l'origine des livres ; vide :
 publication désactivée), `S3_BUCKET_BOOKS` (défaut `slopesque-books`), `BOOKS_TTL_DAYS` (30), `BOOKS_MAX_MB` (60) et
-`BOOKS_PER_ACCOUNT` (5), chacune documentée dans `.env.example`. Au démarrage, le serveur MUST refuser de démarrer, avec
-un message par variable fautive : une `BOOKS_PUBLIC_URL` qui porte un chemin ; un hôte égal à celui de `PUBLIC_URL`
+`BOOKS_PER_ACCOUNT` (5), chacune documentée dans `.env.example`, et `BOOKS_UPLOAD_KEEP_MS` (une heure : l'attente des
+fichiers d'un envoi abandonné), que seuls les tests changent. Au démarrage, le serveur MUST refuser de démarrer, avec un
+message par variable fautive : une `BOOKS_PUBLIC_URL` qui porte un chemin ; un hôte égal à celui de `PUBLIC_URL`
 (« BOOKS_PUBLIC_URL doit être un autre domaine que PUBLIC_URL ») ; une adresse `http` en production sans
 `ALLOW_INSECURE`. `.env.example` MUST donner des valeurs de développement seulement : `BOOKS_PUBLIC_URL` sur
 `http://127.0.0.1:<port du serveur>` quand `PUBLIC_URL` est sur `http://localhost:<port du serveur>`, deux origines sur
@@ -29,12 +30,13 @@ Spec : T-188, T-194.
 Le domaine des livres SHALL se mettre en ligne par l'outil de déploiement, **toujours avec un seul port public** :
 `infra/Caddyfile.template` MUST gagner un second bloc de site, écrit seulement quand le domaine des livres est donné,
 qui renvoie vers le même serveur et refuse tout sauf `GET` et `HEAD` (405), avec un corps limité ; Caddy obtient seul
-son certificat. `pnpm deploy:prod --books` MUST ajouter `BOOKS_PUBLIC_URL` au `.env` de la machine s'il manque (pris
-de `PROD_BOOKS_URL` dans le `.env` local), réécrire le site Caddy avec les deux blocs (validé, et remis comme avant en
-cas d'échec) et redémarrer le serveur ; `--check` MUST montrer aussi le bloc des livres ; `--dry-run` MUST montrer ce
-qui serait fait. Les tests des outils (faux docker) MUST couvrir l'option. Les actions de l'utilisateur (entrée DNS du
-domaine des livres vers la machine, `PROD_BOOKS_URL` dans son `.env`, `pnpm deploy:prod --books` la première fois)
-MUST être dans `MANQUES.md` ; `ADMIN.md` et `RELEASE.md` MUST avoir une section « Livres publiés ».
+son certificat. `pnpm deploy:prod --books` (avec `--init` sur une machine neuve ; `--init` seul n'écrit pas le bloc des
+livres) MUST ajouter `BOOKS_PUBLIC_URL` au `.env` de la machine s'il manque (pris de `PROD_BOOKS_URL` dans le `.env`
+local), réécrire le site Caddy avec les deux blocs (validé, et remis comme avant en cas d'échec) et redémarrer le
+serveur ; `--check` MUST montrer aussi le bloc des livres ; `--dry-run` MUST montrer ce qui serait fait. Les tests des
+outils (faux docker) MUST couvrir l'option. Les actions de l'utilisateur (entrée DNS du domaine des livres vers la
+machine, `PROD_BOOKS_URL` dans son `.env`, `pnpm deploy:prod --books` la première fois) MUST être dans `MANQUES.md` ;
+`ADMIN.md` et `RELEASE.md` MUST avoir une section « Livres publiés ».
 Spec : T-194, R-06.
 
 #### Scenario: Ajouter le domaine des livres

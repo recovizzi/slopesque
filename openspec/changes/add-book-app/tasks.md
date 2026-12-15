@@ -46,8 +46,9 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
       T-132, T-137, F-019, TS-STO-*
 - [x] 1.7 [web] `.mph` : export (zip `fflate`, sans versions), import validé (nouvel id, publication remise à zéro),
       aller-retour identique — Sonnet · F-144b, TS-STO-*
-- [ ] 1.8 [extension] Manifeste : `unlimitedStorage`, `downloads` facultative ; `persist()` sous Firefox dans
-      `background.js` ; essais OPFS rejoués sur Firefox ≥ 148 — Sonnet · T-136, R-23
+- [x] 1.8 [extension] Manifeste : `unlimitedStorage`, `downloads` facultative ; `persist()` sous Firefox dans
+      `background.js` ; essais OPFS sur Firefox ≥ 148 : un test manuel de Rémi (TESTS.md §6, recette 7.14), aucun
+      Firefox ≥ 148 ne tournant ici — Sonnet · T-136, R-23
 - [x] 1.9 [web] `design/` : sélecteur de nombre (`role="spinbutton"`, pas, bornes) — `?kit`, test, baril — Sonnet ·
       F-009b, TS-ACC-*
 - [x] 1.10 [web] `design/` : menu contextuel (clic droit, appui long, `Maj+F10`, gardé dans le panneau, Échap) — `?kit`,
@@ -89,7 +90,8 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
 - [x] 2.6 [web] `DrawEditor` : greffon `rich` (niveau « Texte » comme une composition, tout l'habillage remplacé) et prop
       `history` (boutons et `Ctrl+Z` contextuels, une séance = un pas) — **Opus** · T-158c, F-071b, F-071e, TS-RIC-*
 - [x] 2.7 [web] Texte riche : `DocEditorProfile` (`dialect`, `parts` dont `history: false`), `DocBox` (outils dans un
-      conteneur de l'hôte, poignée `undo`/`redo`/`can`), `convert.ts` par dialecte, styles du livre (`TextStyleKit`) —
+      conteneur de l'hôte, poignée `undo`/`redo`/`can`), `convert.ts` par dialecte, styles du livre (une marque `textStyle`
+      à nous, attributs `data-`, plutôt que `TextStyleKit` : design.md §17) —
       **Opus** · T-158b, T-158c, F-072, F-072b
 - [x] 2.8 [web] `BookDocView` et `fitScale` dans l'entrée légère ; menu « Police » de l'application Texte riche et rendu
       dans `DocView` (Propositions inchangé) — Sonnet · T-157, T-161b
@@ -130,7 +132,7 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
 - [x] 3.12 [web] Dupliquer vers un autre format (`reframe`, fond recouvert, zone principale réajustée, alertes) — Sonnet ·
       F-044
 - [x] 3.13 [e2e] Suite `book` : atelier aux quatre gabarits, pages, mode texte riche (entrer, écrire, Annuler contextuel,
-      « Terminé », sticker par-dessus), couvertures, contrôle d'impression, versions ; chasse aux trous de l'atelier
+      « Terminé », un trait par-dessus), couvertures, contrôle d'impression, versions ; chasse aux trous de l'atelier
       (TESTS.md §5) ; **porte M3** — Sonnet · TS-ATL-*, TS-RIC-*, T-216
 
 ## 4. M4 — Moteur 3D et porte G1
@@ -162,7 +164,8 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
       tranche, trois fonds ; aperçu du panneau) ; **porte M4** — Sonnet · TS-LEC-*, T-112
 - [ ] 4.12 [docs] **G1** : Rémi essaie `?book-lab` et l'aperçu dans le panneau (tournage, brillance, arrivée, fonds) ;
       ajustements ; préréglage figé ; seuil de fidélité des couleurs (T-133) ; décision sur une bibliothèque de tournage
-      (critères de Rémi) — Opus
+      (critères de Rémi) ; ses points ouverts sont les questions Q6-06 à Q6-12 de `.ai-docs/apps-011/QUESTIONS-6.md`
+      (sens de rotation du livre fermé, tournage, brillance, arrivée, fonds, bibliothèque, seuil ΔE) — Opus
 
 ## 5. M5 — Sons
 
@@ -247,5 +250,6 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
       `--min-extension` décidé — Sonnet · SPEC §13
 - [ ] 7.13 [e2e] **Porte M7** : `pnpm check`, `pnpm build`, toutes les suites, tous les tests serveur, `E2E_STACK=1` —
       Sonnet
-- [ ] 7.14 [docs] **Validation de Rémi** : tests manuels (TESTS.md §6) et revue complète de l'interface ; puis fusion de
-      `feat/book-app` dans `main` ; ARCH-005 peut commencer — Opus (orchestrateur)
+- [ ] 7.14 [docs] **Validation de Rémi** : tests manuels (TESTS.md §6), revue complète de l'interface et réponses au
+      lot 6 (`.ai-docs/apps-011/QUESTIONS-6.md`, les choix par défaut du développement, reportés ensuite dans ce
+      changement) ; puis fusion de `feat/book-app` dans `main` ; ARCH-005 peut commencer — Opus (orchestrateur)
