@@ -11,6 +11,7 @@ import {
   movePage,
   promoteFiller,
   removePage,
+  repairSound,
   spreadPages,
   withMainText,
   type Book,
@@ -163,7 +164,9 @@ async function swap(x: Session, from: 'undo' | 'redo') {
   );
   const now = x.s.getState();
   if (!back || now.book !== st.book || now[from] !== st[from]) return false;
-  const book: Book = { ...now.book, pages: [...step.pages], sound: { ...now.book.sound, cues: step.cues } };
+  // the cues as they were, less those of a sound deleted since
+  const sound = repairSound({ ...now.book.sound, cues: step.cues }, ids);
+  const book: Book = { ...now.book, pages: [...step.pages], sound };
   const other: StructureStep = {
     pages: now.book.pages,
     slots: back,
