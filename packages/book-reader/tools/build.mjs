@@ -19,26 +19,47 @@ const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
 const watch = process.argv.includes('--watch');
 
-/** @type {import('vite').InlineConfig} */
-const common = {
+/** Which build is writing (`busy`) and which has written at least once (`done`): `reader.json` describes both outputs, so
+ *  it is written only when neither is being written (in watch mode the two builds run side by side, and a rebuild empties
+ *  `dist/esm/` while the other one may be closing). */
+const state = { esm: { busy: false, done: false }, iife: { busy: false, done: false } };
+
+/** @returns {import('vite').Plugin} */
+function describeWhenSettled(/** @type {'esm' | 'iife'} */ name) {
+  return {
+    name: 'mph-describe',
+    buildStart() {
+      state[name].busy = true;
+    },
+    closeBundle() {
+      state[name].busy = false;
+      state[name].done = true;
+      if (Object.values(state).some(s => s.busy || !s.done)) return;
+      try {
+        describe();
+      } catch (e) {
+        const reason = e instanceof Error ? (e.stack ?? e.message) : String(e);
+        console.error(`[book-reader] reader.json not written: ${reason}`);
+        if (!watch) throw e;
+        console.error('[book-reader] it is written again at the next rebuild.');
+      }
+    },
+  };
+}
+
+/** @returns {import('vite').InlineConfig} */
+const common = (/** @type {'esm' | 'iife'} */ name) => ({
   configFile: false,
   root,
   logLevel: 'warn',
   publicDir: false,
   define: { 'process.env.NODE_ENV': '"production"' },
-  plugins: [
-    {
-      name: 'mph-describe',
-      closeBundle() {
-        if (fs.existsSync(path.join(dist, 'reader.iife.js')) && fs.existsSync(path.join(dist, 'esm'))) describe();
-      },
-    },
-  ],
-};
+  plugins: [describeWhenSettled(name)],
+});
 
 async function esm() {
   await build({
-    ...common,
+    ...common('esm'),
     build: {
       outDir: path.join(dist, 'esm'),
       emptyOutDir: true,
@@ -60,7 +81,7 @@ async function esm() {
 
 async function iife() {
   await build({
-    ...common,
+    ...common('iife'),
     build: {
       outDir: dist,
       emptyOutDir: false,
