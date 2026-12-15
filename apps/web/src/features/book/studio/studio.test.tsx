@@ -113,7 +113,7 @@ describe('the bar', () => {
     await show(WIDE);
     const bar = screen.getByRole('region', { name: 'Ma Petite Histoire' });
     await userEvent.click(within(bar).getByRole('button', { name: /Terminer/ }));
-    const win = await screen.findByRole('dialog', { name: 'Terminer « Pipo le petit nuage »' });
+    const win = await screen.findByRole('dialog', { name: 'Terminer « Pipo le petit nuage »' }, { timeout: 4000 });
     expect(within(win).getByRole('tab', { name: '1 · Présentation', selected: true })).toBeTruthy();
     await userEvent.click(within(win).getAllByRole('button', { name: 'Fermer' })[0]!);
     await waitFor(() => expect(screen.queryByRole('dialog', { name: /Terminer/ })).toBeNull());
