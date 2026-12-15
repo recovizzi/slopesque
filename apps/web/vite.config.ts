@@ -25,7 +25,9 @@ export default defineConfig({
     __RELEASE__: JSON.stringify(process.env.SLOPESQUE_RELEASE === '1'),
   },
   plugins: [react()],
-  server: { port: 23173, strictPort: true },
+  // WEB_PORT: another port, for a second checkout's `pnpm dev` beside the first (its server then on .env's PORT, and
+  // VITE_SERVER_URL pointing at it)
+  server: { port: Number(process.env.WEB_PORT) || 23173, strictPort: true },
   test: {
     setupFiles: ['./src/test-setup.ts'],
     sequence: { hooks: 'list' },

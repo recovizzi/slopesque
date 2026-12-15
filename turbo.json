@@ -51,6 +51,7 @@
     },
     "dev": {
       "dependsOn": ["^build"],
+      "passThroughEnv": ["WEB_PORT", "VITE_SERVER_URL"],
       "cache": false,
       "persistent": true
     }
