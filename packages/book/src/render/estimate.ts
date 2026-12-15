@@ -38,12 +38,13 @@ const weight = (spec: RenderSpec) => {
 
 type Shape = Pick<Book, 'pages' | 'format' | 'cover' | 'sound' | 'presentation'>;
 
-/** The pages of the book for `target`, `which` of them (every page, or the interior ones). */
-function pagesWeight(book: Shape, target: RenderTarget, which: 'all' | 'interior' = 'all'): number {
+/** The pages of the book for `target`, `which` of them (every page, the interior ones, the covers). */
+function pagesWeight(book: Shape, target: RenderTarget, which: 'all' | 'interior' | 'covers' = 'all'): number {
   const roles = book.pages.map(p => p.role);
   let bytes = 0;
   roles.forEach((role, i) => {
-    if (which === 'interior' && (role === 'cover-front' || role === 'cover-back')) return;
+    const cover = role === 'cover-front' || role === 'cover-back';
+    if ((which === 'interior' && cover) || (which === 'covers' && !cover)) return;
     bytes += weight(pageRenderSpec(book.format, book.cover, placeOf(roles, i), target));
   });
   return bytes;
@@ -77,6 +78,8 @@ export interface OutputWeights {
   pdfScreen: number;
   /** The printer's interior pages. */
   pdfPrint: number;
+  /** The printer's cover: the two covers' whole surfaces and the spine. */
+  pdfCover: number;
 }
 
 /** What each output of the book weighs (`readerBytes`: the reader's code and style sheet; `quality`: the textures'
@@ -92,5 +95,6 @@ export function outputWeights(book: Shape, o: { readerBytes: number; quality?: '
     epub: pagesWeight(book, 'epub') + sounds,
     pdfScreen: pagesWeight(book, 'pdf-screen'),
     pdfPrint: pagesWeight(book, 'print', 'interior'),
+    pdfCover: pagesWeight(book, 'print', 'covers') + weight(wholeRenderSpec(spineSizePx(book), 'print')),
   };
 }

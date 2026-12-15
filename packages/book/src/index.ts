@@ -19,7 +19,7 @@
 //   manifest-rules.ts        a manifest's files and coherence (checked by the server before it publishes)
 //   page/                    the page of a book (`bookPage`: a single file, an archive, the server) and its build hash
 //   print-check/             the print check of a page: its zones, its alerts and their fixes
-//   cover/                   the spine and the endpapers: their text, colours and small drawings
+//   cover/                   the spine and the endpapers: their text, colours and small drawings; the printer's cover
 //   render/                  what a book is rendered to: each target's box and encoding, the paper under a render, the
 //                            render cache's fingerprints, the pages' words
 //   epub/                    the book as an EPUB 3 in fixed layout: its pages, its XHTML and package document
@@ -219,6 +219,14 @@ export {
   spineSizePx,
   type EndpaperLook,
   type SpineLayout,
+  coverSpineMm,
+  coverTemplate,
+  PRINT_BOARD_RANGE_MM,
+  PRINT_PAPER_MM,
+  PRINT_PAPER_RANGE_MM,
+  type CoverPart,
+  type CoverPrintOptions,
+  type CoverTemplate,
 } from './cover/index.js';
 export {
   EPUB_LARGE_SIDE,
@@ -229,6 +237,7 @@ export {
   pageRenderSpec,
   PDF_SCREEN_DPI,
   placeOf,
+  printBoxMm,
   PRINT_QUALITY,
   RENDER_TARGETS,
   SCREEN_SIDE,

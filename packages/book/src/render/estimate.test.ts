@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { spineSizePx } from '../cover/documents.js';
 import { book, sound } from '../test-support.js';
-import { BASE64_GROWTH, outputWeights, pictureSize, soundsWeight, texturesWeight } from './estimate.js';
+import {
+  BASE64_GROWTH,
+  BYTES_PER_PIXEL,
+  outputWeights,
+  pictureSize,
+  soundsWeight,
+  texturesWeight,
+} from './estimate.js';
+import { pageRenderSpec } from './targets.js';
 
 describe('pictureSize', () => {
   it('scales the box to its long side, never past 1:1', () => {
@@ -19,6 +28,15 @@ describe('outputWeights (F-137, F-143, T-173)', () => {
     expect(w.site).toBe(w.publish + 200_000);
     for (const x of Object.values(w)) expect(x).toBeGreaterThan(100_000);
     expect(w.pdfPrint).toBeGreaterThan(w.pdfScreen);
+  });
+
+  it('weighs the printer’s cover: its two covers’ whole surfaces and the spine, at 300 dpi (F-193)', () => {
+    const b = book();
+    const w = outputWeights(b, { readerBytes: 0 });
+    const coverPx = pictureSize(pageRenderSpec(b.format, b.cover, { role: 'cover-front' }, 'print'));
+    const spinePx = spineSizePx(b);
+    const bytes = (2 * coverPx.w * coverPx.h + spinePx.w * spinePx.h) * BYTES_PER_PIXEL.print;
+    expect(Math.abs(w.pdfCover - bytes)).toBeLessThan(3);
   });
 
   it('weighs more in HD', () => {
