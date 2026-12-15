@@ -363,7 +363,7 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               couchée : clic, glissé, molette, flèches ; la valeur en rouge si le son est coupé), Equalizer (les barres
               du son qui joue)
   composites/ plusieurs primitives et un comportement : Field, Note, EmptyState, Choice, Segmented, Tabs, Modal,
-              ConfirmDialog, ModalButtons (les boutons d'une fenêtre, empilés à l'étroit), InputGroup (un champ et son préfixe), Slider,
+              ConfirmDialog, ModalButtons (les boutons d'une fenêtre, empilés à l'étroit ; ou la prop `buttons` de Modal : sous le corps qui défile, toujours visibles), InputGroup (un champ et son préfixe), Slider,
               Sortable (`useSortable`, `SortHandle` : une liste qu'on réordonne), Drawer / DrawerBody / DrawerHeading (un tiroir ouvert
               par sa prop `open`, son corps qui défile, un titre et son trait), Popover / FloatingMenu / Menu / MenuItem / MenuSection (ses sections titrées ; un choix dans un
               menu : Segmented `menu`), UnitInput (un nombre et son unité qui bascule : s ⇄ images), NumberStepper (un nombre entier, « − » et « + », `role="spinbutton"`, pas et bornes : `lib/number-step.ts`), SearchField (la recherche d'une liste : Effacer, Échap, raccourci ; `lib/search.ts`), ContextMenu (le menu d'un élément : clic droit, appui long, Maj+F10), AppFrame (le cadre plein panneau d'une application : barre qui replie ses actions dans « ⋯ », gabarit mesuré), RichSelect (une liste
@@ -933,7 +933,9 @@ chargée à la demande par le registre des applications (`features/apps/registry
   squelette ; ses pas d'annulation gardés dans une limite d'octets), la structure et son historique (`structure.ts` :
   insérer, copier, retirer, déplacer, annuler), les miniatures faites hors de la vue (`thumbs.ts` : la cible de rendu
   `thumb`, par le moteur de l'atelier dont les images sont déjà décodées ; le seul chemin des miniatures, gardées par
-  le magasin à l'empreinte de leur page et lues par la liste des pages, l'accueil, les versions et l'aperçu). `StudioView.tsx`
+  le magasin à l'empreinte de leur page et lues par la liste des pages, l'accueil, les versions et l'aperçu ; à
+  l'ouverture d'un livre modifiable, les pages dont la miniature ne montre pas le contenu — le panneau fermé avant
+  qu'elle soit faite, un livre fait ailleurs — sont lues une à une en tâche de fond et rattrapées). `StudioView.tsx`
   dispose la barre du livre (`bar.tsx`, versions `versions/`) et le corps selon les gabarits d'`AppFrame` (large :
   colonnes des pages et des propriétés ; normal et étroit : bande et tiroir ; bas : la bande repliée) ; `pages/` (la
   liste par planches, son menu, le déplacement), `props/` (Page · Livre · Sons, l'élément choisi, le fond),
