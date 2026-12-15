@@ -24,6 +24,11 @@
   gap: var(--space-2);
   padding-inline: var(--space-3);
 }
+/* the layer's name gives up its room first, before a button of the bar is squeezed */
+.draw-editor.is-narrow .draw-option-name {
+  flex-shrink: 1000;
+  min-width: 3ch;
+}
 .draw-editor.is-narrow .draw-option-label {
   display: none;
 }
