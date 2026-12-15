@@ -26,8 +26,9 @@ export async function welcomeOnce(L) {
   await openBook(f, { welcome: 'keep' });
   const over = (await welcome(f).count()) === 1 && (await pane(f).locator('.mph-home').count()) === 1;
   check(over, 'book: the welcome animation plays over the home, already mounted under it (TS-ACC-01)');
+  // the engine late, the welcome gives up at 0.6 s (its fade then); played, it lasts until 2.1 s
   check(
-    await until(async () => (await f.locator('.mph-welcome canvas').count()) === 1, 2000),
+    await holds(async () => (await f.locator('.mph-welcome:not([data-leaving])').count()) === 1, 900),
     'book: on a first load the welcome plays the engine (its chunk warmed while the home loads), not a mere fade',
   );
   await shot(p.page, '93-book-welcome-780-light');
@@ -81,10 +82,20 @@ export async function welcomeOnce(L) {
   // « réduire les animations »: a short fade, without the engine
   const m = await panel(L, { w: 780, h: 620 });
   await m.page.emulateMedia({ reducedMotion: 'reduce' });
+  // 0.3 s in all: seen as it comes, in the page
+  await m.frame.evaluate(() => {
+    const seen = (window.__welcomes = []);
+    new MutationObserver(() => {
+      const w = document.querySelector('.mph-welcome');
+      if (w && !seen.includes(w)) seen.push(w);
+    }).observe(document.body, { subtree: true, childList: true });
+  });
   await openBook(m.frame, { welcome: 'keep' });
-  const faded = await holds(async () => (await m.frame.locator('.mph-welcome canvas').count()) === 0, 600);
+  const faded = await m.frame.evaluate(
+    () => window.__welcomes.length === 1 && window.__welcomes[0].hasAttribute('data-reduced'),
+  );
   check(
-    faded && (await until(async () => (await welcome(m.frame).count()) === 0, 1500)),
+    faded && (await until(async () => (await welcome(m.frame).count()) === 0, 1000)),
     'book: « réduire les animations » — the welcome a short fade, no engine (TS-ACC-03)',
   );
   await closeBook(m.frame);
