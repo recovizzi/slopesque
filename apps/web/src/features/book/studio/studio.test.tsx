@@ -17,6 +17,7 @@ import { make } from '../storage/test-support';
 import { READ_ONLY, Studio } from './Studio';
 import { LOW_NOTE } from './StudioView';
 import { loadChunksFirst } from '../test-chunks';
+import { thumbsCaughtUp } from './test-support';
 
 vi.mock('../preview', async importOriginal => ({
   ...(await importOriginal<typeof import('../preview')>()),
@@ -40,6 +41,7 @@ async function show(layout: FrameLayout) {
   await store.create(b);
   const r = render(<Studio store={store} id={b.book.id} onBack={() => {}} kit={kit} layout={layout} />);
   await screen.findByRole('navigation', { name: 'Pages' });
+  await thumbsCaughtUp();
   return { b, ...r };
 }
 

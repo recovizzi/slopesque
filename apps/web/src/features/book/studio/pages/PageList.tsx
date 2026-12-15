@@ -42,6 +42,7 @@ function StructureHistory({ live }: { live: Live }) {
 export function PageList({ live, shape, onGrid, onRename, say }: PageListProps) {
   const book = useStudio(s => s.book);
   const current = useStudio(s => s.current);
+  const busy = useStudio(s => s.thumbsBusy);
   const thumbs = useStudio(s => s.thumbs);
   const loading = useStudio(s => s.loading);
   const writable = useStudio(s => s.writable);
@@ -85,6 +86,7 @@ export function PageList({ live, shape, onGrid, onRename, say }: PageListProps) 
     <section
       className={cls('mph-pages', `is-${shape}`)}
       aria-label="Pages"
+      aria-busy={busy || undefined}
       style={cssVars({ 'mph-page-ratio': `${book.format.trimMm.w} / ${book.format.trimMm.h}` })}
     >
       {shape !== 'strip' && (

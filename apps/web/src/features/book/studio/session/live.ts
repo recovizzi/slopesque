@@ -68,6 +68,7 @@ export function openSession(o: OpenAt): Live {
   // the page open first, its spread and its neighbours next
   void loadPage(x, s.getState().current)
     .then(() => preload(x))
-    .then(() => (o.writable ? thumbs?.catchUp() : undefined));
+    .then(() => (o.writable ? thumbs?.catchUp() : undefined))
+    .finally(() => s.getState().set({ thumbsBusy: false }));
   return live;
 }

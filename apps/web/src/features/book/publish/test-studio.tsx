@@ -10,6 +10,7 @@ import { account } from '../../../testing/room';
 import type { BookStore } from '../storage';
 import { Studio, type StudioProps } from '../studio/Studio';
 import { ORIGIN } from './test-support';
+import { thumbsCaughtUp } from '../studio/test-support';
 
 /** « Terminer » shown (its chunk loaded before: test-chunks.ts), on a busy machine. */
 const LAZY_WINDOW = 8000;
@@ -45,6 +46,7 @@ export async function openOutputs(store: BookStore, b: BookWithPages, kit: Kit) 
   await store.create(b);
   render(<Studio store={store} id={b.book.id} onBack={() => {}} kit={kit} layout={WIDE} />);
   await screen.findByRole('navigation', { name: 'Pages' });
+  await thumbsCaughtUp();
   const bar = screen.getByRole('region', { name: 'Ma Petite Histoire' });
   await userEvent.click(within(bar).getByRole('button', { name: /Terminer/ }));
   const win = await screen.findByRole('dialog', { name: /^Terminer/ }, { timeout: LAZY_WINDOW });

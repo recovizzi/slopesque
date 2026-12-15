@@ -198,6 +198,27 @@ describe('the thumbnails', () => {
     expect(first.thumbHash).toBe(await drawingHash(b.pages[1].draw));
   });
 
+  it('thumbnails caught up are written without a word, the book not dated by them (« modifié depuis » kept)', async () => {
+    const { x, s, store, b } = await open(drawnBook());
+    const [before] = await store.list();
+    const said: string[] = [];
+    const off = s.subscribe(st => void said.push(st.save.kind));
+    await createThumbs(
+      x,
+      { still: () => Promise.resolve(new Blob(['t'], { type: 'image/webp' })) },
+      { delay: 0 },
+    ).catchUp();
+    await x.saver.flush();
+    off();
+    expect(said.filter(k => k !== 'saved')).toEqual([]);
+    expect(s.getState().thumbsDirty).toBe(false);
+    const [after] = await store.list();
+    expect(after?.updatedAt).toBe(before?.updatedAt);
+    const again = await store.open(b.book.id);
+    expect(again.ok && b.pages.every(p => again.thumbs.has(p.id))).toBe(true);
+    expect(again.ok && again.book.lastEditedPageId).toBe(b.book.lastEditedPageId);
+  });
+
   it('closed, it stops catching up', async () => {
     const { x, b, s } = await open();
     const id = b.pages[1].id;

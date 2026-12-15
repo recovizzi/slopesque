@@ -17,6 +17,7 @@ import { MemoryBooks, type BookStore } from '../storage';
 import { feedRenders } from './session/renders';
 import { createStudio } from './session/state';
 import { Studio } from './Studio';
+import { thumbsCaughtUp } from './test-support';
 
 const shown: BookPreviewProps[] = [];
 
@@ -57,6 +58,7 @@ async function show() {
   await store.create(b);
   render(<Studio store={store} id={b.book.id} onBack={() => {}} kit={() => fakeKit().kit} layout={WIDE} />);
   await screen.findByRole('navigation', { name: 'Pages' });
+  await thumbsCaughtUp();
   return b;
 }
 

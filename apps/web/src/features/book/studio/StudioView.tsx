@@ -98,6 +98,7 @@ export function StudioView(p: StudioViewProps) {
   const writable = useStudio(s => s.writable);
   const versions = useStudio(s => s.versions);
   const current = useStudio(s => s.current);
+  const thumbsBusy = useStudio(s => s.thumbsBusy);
   const [grid, setGrid] = useState(false);
   // the grid of the pages over the editor: closed by Échap, before what is under it
   useEscape(() => setGrid(false), grid);
@@ -227,7 +228,7 @@ export function StudioView(p: StudioViewProps) {
             </Button>
           </Note>
         )}
-        <div className="mph-studio-main">
+        <div className="mph-studio-main" data-thumbs={thumbsBusy ? 'busy' : 'ready'}>
           {wide && <PageList live={live} shape="column" onRename={rename} say={say} />}
           <div className="mph-editor-pane">
             <EditorPane live={live} assets={assets} say={say} onPreview={onPreview} />

@@ -51,6 +51,10 @@ export interface StudioState {
   visited: readonly string[];
   /** The skeleton waits to be written. */
   bookDirty: boolean;
+  /** The thumbnails behind their pages are being caught up (from the opening of a writable book). */
+  thumbsBusy: boolean;
+  /** Only thumbnails caught up changed the skeleton: written without a date, the book not edited by them. */
+  thumbsDirty: boolean;
   save: SaveState;
   undo: readonly StructureStep[];
   redo: readonly StructureStep[];
@@ -110,6 +114,8 @@ export function createStudio(init: StudioInit): StudioStore {
     current,
     visited: [current],
     bookDirty: false,
+    thumbsDirty: false,
+    thumbsBusy: init.writable,
     save: { kind: 'saved' },
     undo: [],
     redo: [],

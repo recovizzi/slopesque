@@ -14,8 +14,6 @@ import { indexOf } from './state';
 
 /** How long the page open waits after a writing before its thumbnail is made. */
 export const THUMB_DELAY = 1500;
-/** The pause between two pages caught up at the opening (the editor keeps the hand). */
-export const CATCH_UP_PAUSE = 100;
 
 /** What the thumbnail of the page at `index` shows, and its size and encoding. */
 export const thumbSpec = (book: Book, index: number) =>
@@ -86,9 +84,10 @@ export function createThumbs(
     now.set({
       thumbs,
       book: { ...now.book, pages: now.book.pages.map(p => (p.id === pageId ? { ...p, thumbHash: hash } : p)) },
-      bookDirty: true,
+      // caught up (a source given): the book not edited by it
+      ...(source ? { thumbsDirty: true } : { bookDirty: true }),
     });
-    x.saver.touch();
+    if (!source) x.saver.touch();
   }
 
   function next() {
@@ -157,8 +156,10 @@ export function createThumbs(
         next();
         settle();
       }
-      await new Promise(r => setTimeout(r, CATCH_UP_PAUSE));
+      await new Promise(r => setTimeout(r)); // the events waiting (the player's) handled between two pages
     }
+    // the thumbnails made written with the skeleton at once, quietly (the book not dated by them)
+    if (!closed && x.s.getState().thumbsDirty) await x.saver.flush();
   }
 
   return {
