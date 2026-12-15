@@ -54,21 +54,23 @@ export function BookTitle({ live }: { live: Live }) {
 export function SaveStatus({ live }: { live: Live }) {
   const save = useStudio(s => s.save);
   const writable = useStudio(s => s.writable);
-  if (!writable) return <span className="mph-save">Lecture seule</span>;
-  if (save.kind === 'failed')
-    return (
-      <Pressable
-        className="mph-save is-failed"
-        data-urgent
-        title={save.message}
-        onClick={() => void live.saver.flush()}
-      >
-        {SAVE_FAILED}
-      </Pressable>
-    );
+  // one live region whatever the state: a failure that turns the state into a button is said too
   return (
-    <span className="mph-save" role="status">
-      {save.kind === 'saving' ? SAVING : SAVED}
+    <span role="status">
+      {!writable ? (
+        <span className="mph-save">Lecture seule</span>
+      ) : save.kind === 'failed' ? (
+        <Pressable
+          className="mph-save is-failed"
+          data-urgent
+          title={save.message}
+          onClick={() => void live.saver.flush()}
+        >
+          {SAVE_FAILED}
+        </Pressable>
+      ) : (
+        <span className="mph-save">{save.kind === 'saving' ? SAVING : SAVED}</span>
+      )}
     </span>
   );
 }

@@ -65,6 +65,7 @@ async function writeAll(c: StudioCtx, gone: Set<string>, o: Required<SaverOption
   const have = stored(s);
   const id = s.getState().id;
   let wrote = s.getState().bookDirty;
+  const thumbs = s.getState().thumbsDirty;
   for (const [pageId, slot] of s.getState().slots) {
     const ref = s.getState().book.pages.find(p => p.id === pageId);
     if (!slot.dirty || !ref) continue;
@@ -83,13 +84,18 @@ async function writeAll(c: StudioCtx, gone: Set<string>, o: Required<SaverOption
       st.slots.get(pageId) === slot ? new Map(st.slots).set(pageId, { ...slot, page: w.page, dirty: false }) : st.slots;
     st.set({ book: withRef(st.book, w.page), slots });
   }
-  if (!wrote && !gone.size) return;
+  const edited = wrote || gone.size > 0;
+  if (!edited && !thumbs) return;
   const base = s.getState().book;
-  const skeleton: Book = { ...base, lastEditedPageId: s.getState().current, updatedAt: o.now().toISOString() };
+  // thumbnails alone: the book not edited (its date, its page last edited, « modifié depuis » its publication kept)
+  const skeleton: Book = edited
+    ? { ...base, lastEditedPageId: s.getState().current, updatedAt: o.now().toISOString() }
+    : base;
   await store.writeBook(id, skeleton);
   const after = s.getState();
   // a change of the skeleton while it was written: written by the next round
-  after.set(after.book === base ? { book: skeleton, bookDirty: false } : { bookDirty: true });
+  if (after.book === base) after.set({ book: skeleton, bookDirty: false, thumbsDirty: false });
+  else if (edited) after.set({ bookDirty: true });
   for (const pageId of [...gone]) {
     if (skeleton.pages.some(p => p.id === pageId)) continue;
     await store.removePage(id, pageId);
@@ -97,10 +103,13 @@ async function writeAll(c: StudioCtx, gone: Set<string>, o: Required<SaverOption
   }
 }
 
+/** What the player changed waits to be written. */
 const waiting = (s: StudioStore) => {
   const st = s.getState();
   return st.bookDirty || [...st.slots.values()].some(x => x.dirty);
 };
+/** Thumbnails caught up wait, and nothing else: written without a word. */
+const quietOnly = (s: StudioStore, gone: Set<string>) => s.getState().thumbsDirty && !waiting(s) && !gone.size;
 
 export interface SaverOptions {
   delay?: number;
@@ -125,16 +134,18 @@ export function createSaver(c: StudioCtx, given: SaverOptions = {}): Saver {
     if (timer) clearTimeout(timer);
     timer = null;
     chain = chain.then(async () => {
-      if (!s.getState().writable || (!waiting(s) && !gone.size)) return true;
-      s.getState().set({ save: { kind: 'saving' } });
+      if (!s.getState().writable || (!waiting(s) && !gone.size && !s.getState().thumbsDirty)) return true;
+      const quiet = quietOnly(s, gone);
+      if (!quiet) s.getState().set({ save: { kind: 'saving' } });
       try {
         await writeAll(c, gone, o);
-        if (!closed) s.getState().set({ save: waiting(s) ? { kind: 'saving' } : { kind: 'saved' } });
-        if (waiting(s) && !closed) schedule();
+        if (!closed && !quiet) s.getState().set({ save: waiting(s) ? { kind: 'saving' } : { kind: 'saved' } });
+        if ((waiting(s) || s.getState().thumbsDirty) && !closed) schedule();
         return true;
       } catch (e) {
-        s.getState().set({ save: { kind: 'failed', message: asStorageError(e).message } });
-        return false;
+        // thumbnails alone: tried again with the next write, nothing said
+        if (!quiet) s.getState().set({ save: { kind: 'failed', message: asStorageError(e).message } });
+        return quiet;
       }
     });
     return chain;

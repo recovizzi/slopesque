@@ -23,6 +23,6 @@ export const BOOK_PAGE_PROFILE: EditorProfile = {
   animation: null,
   comp: null,
   imports: { ...FULL_PROFILE.imports, animated: false },
-  nudge: { step: px(1), far: px(10) },
+  nudge: { step: px(1), far: px(10), unit: { name: 'mm', px: px(1) } },
   rich: { fit: true, valign: true },
 };

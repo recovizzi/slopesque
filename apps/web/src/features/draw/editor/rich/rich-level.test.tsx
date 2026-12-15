@@ -3,7 +3,7 @@
 // by a double click, Entrée or « Écrire »; the drawing's chrome gone, the trail and « Terminé » in its place; the
 // box's changes ONE step when the writing ends (none when nothing changed), by « Terminé », Échap or a click beside
 // it; the layer hidden on the canvas meanwhile; the picture made by the host laid without a step; a text made rich
-// and back. Without the profile's `rich` or the host's plug-in, none of it.
+// and back; in a compact bar, its options behind « ⋯ ». Without the profile's `rich` or the host's plug-in, none of it.
 import {
   FULL_PROFILE,
   makeRich,
@@ -13,13 +13,15 @@ import {
   type EditorProfile,
   type RichLayer,
 } from '@slopesque/draw';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { RichBoxProps, RichPlugin } from '../host';
-import { plus, withRects } from '../test/docs';
+import { EditorContext } from '../store/context';
+import { plus, storeOf, withRects } from '../test/docs';
 import { fakeKit } from '../test/fake-engine';
 import type { DrawEditorHandle } from '../types';
+import { RichOptions } from './RichOptions';
 
 const fake = vi.hoisted(() => ({ current: null as ReturnType<typeof import('../test/fake-engine').fakeKit> | null }));
 vi.mock('../fabric', () => ({ createFabric: () => fake.current!.kit }));
@@ -218,6 +220,25 @@ describe('the conversions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Terminé' }));
     fireEvent.click(screen.getByRole('button', { name: 'Texte simple' }));
     expect(doc().layers[1]).toMatchObject({ id: text.id, kind: 'text', text: 'Bonne nuit', font: 'lora' });
+  });
+});
+
+describe('in a compact bar (a narrow panel)', () => {
+  test('« Écrire » stays in the bar; the vertical alignment and « Texte simple » behind its « ⋯ »', () => {
+    const made = withRich();
+    const store = storeOf(made.document, RICH_PROFILE);
+    store.setState({ host: { ...store.getState().host, rich: plugin() } });
+    render(
+      <EditorContext value={store}>
+        <RichOptions one={made.rich} compact />
+      </EditorContext>,
+    );
+    expect(screen.getByRole('button', { name: 'Écrire' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Texte simple' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Autres réglages' }));
+    const more = screen.getByRole('group', { name: 'Autres réglages' });
+    expect(within(more).getByRole('button', { name: 'Texte simple' })).toBeTruthy();
+    expect(within(more).getByRole('button', { name: 'Au milieu' })).toBeTruthy();
   });
 });
 

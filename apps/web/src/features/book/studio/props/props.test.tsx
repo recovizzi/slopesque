@@ -110,6 +110,25 @@ describe('the pane', () => {
     return o;
   };
 
+  it('Page: a page that does not read back is said so, never read forever', async () => {
+    const store = MemoryBooks.open(`http://s|props-${++n}`);
+    const b = squareBook();
+    await store.create(b);
+    const o = await store.open(b.book.id);
+    if (!o.ok) throw new Error('not opened');
+    vi.spyOn(store, 'readPage').mockRejectedValue(new Error('fichier abîmé'));
+    const live = openSession({ store, book: o.book, writable: true, thumbs: o.thumbs, kit: fakeKit().kit, delay: 0 });
+    sessions.push(live);
+    await waitFor(() => expect(live.s.getState().broken.has(live.s.getState().current)).toBe(true));
+    render(
+      <StudioProvider value={live.s}>
+        <PropsPane live={live} assets={bookAssets(store, b.book.id)} column say={() => {}} onPreview={() => {}} />
+      </StudioProvider>,
+    );
+    expect(screen.getByText(/Cette page ne se lit pas/)).toBeTruthy();
+    expect(screen.queryByText('Lecture de la page…')).toBeNull();
+  });
+
   it('Page: a swatch colours the page open; « À tout le livre » gives it to every page', async () => {
     const { live, b } = await show();
     const fond = await screen.findByRole('group', { name: 'Couleur du fond' });

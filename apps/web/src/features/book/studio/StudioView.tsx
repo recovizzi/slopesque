@@ -4,10 +4,20 @@
 // « ⋯ » when narrow) — and under it, by the room there is (AppFrame's layouts): wide (≥ 900 px), the pages in a column
 // on the left, the page's editor, the properties in a column on the right; normal and narrow, the editor over a strip
 // of pages, the properties in a drawer; low (< 460 px high), the strip folded into « ‹ 3 / 14 › » and a note, once, to
-// make the panel bigger. « ⊞ » shows every page over the editor. PageUp / PageDown change the page, Ctrl+S keeps a
-// version, Ctrl+Entrée — or Tab with the focus on the page — shows the book.
+// make the panel bigger. « ⊞ » shows every page over the editor (Échap closes it). A sound file dropped anywhere on
+// it opens the import window. PageUp / PageDown change the page, Ctrl+S keeps a version, Ctrl+Entrée — or Tab with the
+// focus on the page — shows the book.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { AppFrame, Button, Note, cls, useFileDrop, type AppFrameAction, type FrameLayout } from '../../../design';
+import {
+  AppFrame,
+  Button,
+  DropZone,
+  Note,
+  cls,
+  useEscape,
+  type AppFrameAction,
+  type FrameLayout,
+} from '../../../design';
 import { useSeen } from '../memory';
 import { togglesPreview } from '../preview';
 import type { BookStore } from '../storage';
@@ -19,7 +29,7 @@ import { PropsPane } from './props/PropsPane';
 import type { Live } from './session/live';
 import { step } from './session/pages';
 import { useStudio } from './session/state';
-import { askImport, isSoundFile } from './sounds/import';
+import { askImport, isSoundFile, isSoundType } from './sounds/import';
 import { ImportSound } from './sounds/ImportSound';
 import type { VersionsApi } from './versions/api';
 import { VersionsMenu } from './versions/VersionsMenu';
@@ -88,16 +98,13 @@ export function StudioView(p: StudioViewProps) {
   const writable = useStudio(s => s.writable);
   const versions = useStudio(s => s.versions);
   const current = useStudio(s => s.current);
+  const thumbsBusy = useStudio(s => s.thumbsBusy);
   const [grid, setGrid] = useState(false);
+  // the grid of the pages over the editor: closed by Échap, before what is under it
+  useEscape(() => setGrid(false), grid);
   const [lowSeen, seeLow] = useSeen('studio-low');
   const [bigSeen, seeBig] = useSeen(`studio-big:${book.id}`);
   const [full, toggleFull] = useFullscreen();
-  // a sound file dropped anywhere on the studio: the window that brings it in
-  const soundDrop = useFileDrop({
-    enabled: writable,
-    accept: isSoundFile,
-    onFile: file => askImport(live, { kind: 'new', file }),
-  });
   const set = live.s.getState().set;
   const { onPreview, onRead } = p;
 
@@ -191,7 +198,16 @@ export function StudioView(p: StudioViewProps) {
   const body = (layout: FrameLayout) => {
     const wide = layout.width === 'wide';
     return (
-      <div className={cls('mph-studio-body', `is-${layout.width}`, layout.low && 'is-low')} {...soundDrop.bind}>
+      // a sound file dropped anywhere on the studio, the page too: the window that brings it in
+      <DropZone
+        className={cls('mph-studio-body', `is-${layout.width}`, layout.low && 'is-low')}
+        label="Dépose ton son"
+        icon="music"
+        enabled={writable}
+        accept={isSoundFile}
+        acceptType={isSoundType}
+        onFile={file => askImport(live, { kind: 'new', file })}
+      >
         {p.notes}
         {layout.low && !lowSeen && (
           <Note className="mph-studio-note mph-low-note">
@@ -212,7 +228,7 @@ export function StudioView(p: StudioViewProps) {
             </Button>
           </Note>
         )}
-        <div className="mph-studio-main">
+        <div className="mph-studio-main" data-thumbs={thumbsBusy ? 'busy' : 'ready'}>
           {wide && <PageList live={live} shape="column" onRename={rename} say={say} />}
           <div className="mph-editor-pane">
             <EditorPane live={live} assets={assets} say={say} onPreview={onPreview} />
@@ -223,7 +239,7 @@ export function StudioView(p: StudioViewProps) {
         {!wide && !layout.low && <PageList live={live} shape="strip" onGrid={setGrid} onRename={rename} say={say} />}
         {!wide && <PropsPane live={live} assets={assets} column={false} say={say} onPreview={onPreview} />}
         <ImportSound live={live} assets={assets} say={say} />
-      </div>
+      </DropZone>
     );
   };
   return (

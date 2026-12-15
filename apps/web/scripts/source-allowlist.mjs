@@ -173,6 +173,8 @@ export const LAYOUT_VALUES = {};
 
 /** An export of design/index.ts the ?kit page does not show: { export: why }. */
 export const NO_KIT = {
+  escapeTaken:
+    'a function, no view: the book studio’s drawer of properties, which reads Escape first, leaves it to a piece open over it (tested)',
   useCopy: 'a hook, no view: the key badge and the code box show its answer (tested)',
   useDismiss: 'a hook, no view: Popover, Menu and a Poll choice’s stickers close with it (tested)',
   useEscape:

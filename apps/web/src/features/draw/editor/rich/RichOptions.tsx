@@ -1,14 +1,15 @@
 // The rich text in the options of Sélection (spec draw-app « Calque texte riche »), when the profile and the host
 // write rich texts: a plain text chosen, « Texte riche » (it becomes one, then is written); a rich text chosen,
 // « Écrire » (its « Texte » level), its vertical alignment (the profile's `rich.valign`) and « Texte simple » (asked
-// first when the plain text would lose something: several styles, a list, a picture).
+// first when the plain text would lose something: several styles, a list, a picture); in a compact bar (a narrow
+// panel) the last two behind its « ⋯ », « Écrire » left in the bar.
 import { editRich, plainLoses, type Layer, type VAlign } from '@slopesque/draw';
 import { Button } from '../../../../design';
 import { askEditor } from '../store/ask';
 import { useEditor, useEditorStore } from '../store/context';
 import { frameDoc } from '../store/levels';
 import type { EditorStore } from '../store/state';
-import { OptionChoice } from '../tools/option-parts';
+import { OptionChoice, OptionsMore } from '../tools/option-parts';
 import { makePlain, makeRich, openRich, writesRich } from './session';
 
 const VALIGNS = [
@@ -54,18 +55,24 @@ export function RichOptions({ one, compact }: { one: Layer; compact: boolean }) 
       <Button size="xs" icon="pencil" onClick={() => openRich(store, one.id)}>
         Écrire
       </Button>
-      {valign && (
-        <OptionChoice
-          label="Alignement vertical"
-          value={one.valign}
-          choices={VALIGNS}
-          compact={compact}
-          onChange={setValign}
-        />
-      )}
-      <Button size="xs" variant="ghost" tone="glass" onClick={() => void toPlainAsked(store, one.id)}>
-        Texte simple
-      </Button>
+      <OptionsMore compact={compact}>
+        {() => (
+          <>
+            {valign && (
+              <OptionChoice
+                label="Alignement vertical"
+                value={one.valign}
+                choices={VALIGNS}
+                compact={false}
+                onChange={setValign}
+              />
+            )}
+            <Button size="xs" variant="ghost" tone="glass" onClick={() => void toPlainAsked(store, one.id)}>
+              Texte simple
+            </Button>
+          </>
+        )}
+      </OptionsMore>
     </>
   );
 }

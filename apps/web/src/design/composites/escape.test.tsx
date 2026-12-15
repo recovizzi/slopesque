@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { Button, Popover } from '..';
-import { useEscape } from '../hooks';
+import { escapeTaken, useEscape } from '../hooks';
 
 describe('Escape: one rule for what is layered', () => {
   const stage = (onPanel: () => void, children: ReactNode) => {
@@ -29,6 +29,22 @@ describe('Escape: one rule for what is layered', () => {
     await userEvent.keyboard('{Escape}');
     expect(onPanel).not.toHaveBeenCalled();
     off();
+  });
+  test('escapeTaken: whether a piece that takes Escape is open, for a layer that reads the key before it', () => {
+    expect(escapeTaken()).toBe(false);
+    const { rerender, unmount } = render(
+      <Popover trigger={<Button>Ajouter</Button>} open onClose={vi.fn()}>
+        <p>dedans</p>
+      </Popover>,
+    );
+    expect(escapeTaken()).toBe(true);
+    rerender(
+      <Popover trigger={<Button>Ajouter</Button>} open={false} onClose={vi.fn()}>
+        <p>dedans</p>
+      </Popover>,
+    );
+    expect(escapeTaken()).toBe(false);
+    unmount();
   });
   test('with nothing open, Escape reaches the shell', async () => {
     const onPanel = vi.fn();

@@ -1,4 +1,4 @@
-// End-to-end, Ma Petite Histoire (openspec add-book-app): Léa opens it from the launcher (the development build), makes
+// End-to-end, Ma Petite Histoire (openspec add-book-app): Léa opens it from the launcher (ready: no switch), makes
 // her first book, then two more; searches (« / », Ctrl+F) and filters them; sets her author's name in the Paramètres
 // (the next new book takes it); downloads a book as a `.mph` and imports it back, a file that is no `.mph` refused;
 // closes the panel and opens it again (the books, the book left open, kept on the device); works in the studio (pages,
@@ -7,8 +7,9 @@
 // low panel; turns the automatic backup on; sees the welcome animation and the preview of a drawn book, the 3D engine's
 // scenes in its test mode; imports sounds, puts them on pages and hears them in the preview; finishes a book with a
 // sound (« Terminer »: its presentation, its five outputs, each file read back by its structure) and opens the single
-// file it downloaded in `file://`, offline, in Chromium and Firefox; publishes it, a browser without the extension
-// reading it, Hugo (another account) finding its name taken, then withdraws it (404). The steps are in book/.
+// file it downloaded in `file://`, offline, in Chromium and Firefox; goes through what the acceptance run found
+// (book/recette.mjs); publishes it, a browser without the extension reading it, Hugo (another account) finding its
+// name taken, then withdraws it (404). The steps are in book/.
 import { player, startServer } from './lib.mjs';
 import { createRoom, enter, finish } from './room.mjs';
 import { firstBooks } from './book/home.mjs';
@@ -24,6 +25,7 @@ import { fixtureHtml, offline } from './book/offline.mjs';
 import { outputs } from './book/outputs.mjs';
 import { outputScreens } from './book/outputs-screens.mjs';
 import { publish } from './book/publish.mjs';
+import { recette } from './book/recette.mjs';
 
 await startServer();
 const key = createRoom('Ma Petite Histoire (e2e)');
@@ -44,6 +46,7 @@ await sounds(L);
 await offline(fixtureHtml(), 'the fixture single file', { fixture: true });
 await offline(await outputs(L), 'the downloaded single file');
 await outputScreens(L);
+await recette(L);
 const H = await player('light');
 await enter(H, 'Hugo', key);
 await publish(L, H);

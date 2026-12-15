@@ -1,6 +1,7 @@
 // A book open in the studio (openspec add-book-app, book-app « Atelier »): its session (state.ts), its writing
 // (saver.ts), its thumbnails (thumbs.ts), the kit the page's editor draws with — one for the successive pages, its
 // pictures decoded once, its renderer making the thumbnails off screen —, the editor's handle while a page is open.
+// Once the open page and its neighbours are read, the thumbnails behind their content are caught up (a writable book).
 // Closing writes what waits, then lets the thumbnails, the kit and the addresses go.
 import type { Book } from '@slopesque/book';
 import type { DrawEditorHandle, EngineKit } from '../../../draw/editor';
@@ -65,6 +66,9 @@ export function openSession(o: OpenAt): Live {
     },
   };
   // the page open first, its spread and its neighbours next
-  void loadPage(x, s.getState().current).then(() => preload(x));
+  void loadPage(x, s.getState().current)
+    .then(() => preload(x))
+    .then(() => (o.writable ? thumbs?.catchUp() : undefined))
+    .finally(() => s.getState().set({ thumbsBusy: false }));
   return live;
 }

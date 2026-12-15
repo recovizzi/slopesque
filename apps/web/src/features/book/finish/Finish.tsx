@@ -35,6 +35,9 @@ export function Finish({ live, store, renders, writable, output, onClose, onPage
   const [step, setStep] = useState<'1' | '2'>(output ? '2' : '1');
   const [open, setOpen] = useState<OutputId | null>(output ?? null);
   const link = useRef<HTMLAnchorElement>(null);
+  // the outputs, once shown, stay mounted behind the presentation: what they make goes on
+  const [outputsSeen, setOutputsSeen] = useState(step === '2');
+  if (step === '2' && !outputsSeen) setOutputsSeen(true);
 
   const ready = async () => {
     if (writable && !(await live.saver.flush())) throw new Error(NOT_SAVED);
@@ -83,7 +86,8 @@ export function Finish({ live, store, renders, writable, output, onClose, onPage
             { id: '2', label: '2 · Sorties' },
           ]}
         />
-        {step === '1' ? <Presentation /> : <Outputs open={open} onOpen={setOpen} />}
+        {step === '1' && <Presentation />}
+        {outputsSeen && <Outputs open={open} onOpen={setOpen} hidden={step !== '2'} />}
         {step === '1' && (
           <ModalButtons>
             <Button variant="ghost" onClick={onClose}>

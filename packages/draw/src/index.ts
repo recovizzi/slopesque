@@ -96,6 +96,7 @@ export {
   type EditorProfile,
   FULL_PROFILE,
   MAX_SIDE,
+  type NudgeUnit,
   PROJECT_BYTES,
   type ToolId,
 } from './profile.js';

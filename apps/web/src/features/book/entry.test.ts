@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-// Ma Petite Histoire in the applications mode: its line of the catalogue, « Bientôt » until it is ready (openable in the
-// development build when the device asks); its entry and housekeeping are the registry's (apps/registry.test.ts).
+// Ma Petite Histoire in the applications mode: its line of the catalogue, ready (openable by everyone, the device asking
+// for the « Bientôt » apps or not); its entry and housekeeping are the registry's (apps/registry.test.ts).
 import { afterEach, describe, expect, it } from 'vitest';
 import { appOf, openable } from '../apps/catalog';
 
@@ -13,7 +13,7 @@ describe('Ma Petite Histoire, an app', () => {
       name: 'Ma Petite Histoire',
       icon: 'book',
       hue: 258,
-      status: 'soon',
+      status: 'ready',
       memory: 'device',
       lost: 'Rien n’est perdu : tes livres restent sur cet appareil.',
       layout: 'fill',
@@ -21,9 +21,8 @@ describe('Ma Petite Histoire, an app', () => {
     });
   });
 
-  it('opens only where « Bientôt » apps may (the development build, the device asking)', () => {
-    expect(openable('book')).toBe(false);
-    localStorage.setItem('slp-apps-try-soon', '1');
+  it('opens without the « Bientôt » apps asked', () => {
+    expect(localStorage.getItem('slp-apps-try-soon')).toBeNull();
     expect(openable('book')).toBe(true);
   });
 });

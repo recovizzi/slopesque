@@ -2,7 +2,9 @@
 // (EPUB), PDF, Projet à partager (.mph) —, each a row with its icon, its name, a line of help and its estimated weight;
 // the chosen one opens under the list. Narrow (the window over the whole pane), the open output takes the list's place,
 // « ‹ Toutes les sorties » to come back. The publication greyed when it cannot be (its reason under it, rule 5): the
-// downloads stay.
+// downloads stay. An output once opened stays mounted, hidden while another is shown (and the whole step while the
+// presentation is: Finish.tsx): a file being made or a publication going on goes on, its choices kept; the window
+// closed stops them.
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button, Choice, cls, Icon, Note, useMedia, type IconName } from '../../../design';
 import { formatBytes } from '../../../lib/bytes';
@@ -84,8 +86,17 @@ function useProjectBytes(): number | null {
   return bytes;
 }
 
-export function Outputs({ open, onOpen }: { open: OutputId | null; onOpen(id: OutputId | null): void }) {
+export interface OutputsProps {
+  open: OutputId | null;
+  onOpen(id: OutputId | null): void;
+  /** The presentation shown instead: kept mounted, hidden. */
+  hidden?: boolean;
+}
+
+export function Outputs({ open, onOpen, hidden = false }: OutputsProps) {
   const weigh = useWeigh();
+  const [opened, setOpened] = useState<readonly OutputId[]>(open ? [open] : []);
+  if (open && !opened.includes(open)) setOpened([...opened, open]);
   const narrow = useMedia(NARROW);
   const unpublishable = usePublishReason();
   const publishHelp = usePublishHelp();
@@ -101,7 +112,7 @@ export function Outputs({ open, onOpen }: { open: OutputId | null; onOpen(id: Ou
   const chosen = OUTPUTS.find(o => o.id === open) ?? null;
   const rows = narrow && chosen ? [chosen] : OUTPUTS;
   return (
-    <div className={cls('mph-outputs', chosen && 'has-open')}>
+    <div className={cls('mph-outputs', chosen && 'has-open')} hidden={hidden}>
       {narrow && chosen && (
         <Button variant="ghost" size="sm" icon="chevronLeft" className="mph-outputs-back" onClick={() => onOpen(null)}>
           Toutes les sorties
@@ -132,11 +143,11 @@ export function Outputs({ open, onOpen }: { open: OutputId | null; onOpen(id: Ou
           );
         })}
       </div>
-      {chosen && (
-        <section className="mph-output-open" aria-label={chosen.name}>
-          {chosen.body(weigh)}
+      {OUTPUTS.filter(o => opened.includes(o.id)).map(o => (
+        <section key={o.id} className="mph-output-open" aria-label={o.name} hidden={o !== chosen}>
+          {o.body(weigh)}
         </section>
-      )}
+      ))}
       {!chosen && (
         <Note size="sm" className="mph-outputs-note">
           Chaque sortie garde une version du livre (« Publié le 14 déc. », « EPUB du 14 déc. »).

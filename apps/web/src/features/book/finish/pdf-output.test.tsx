@@ -17,9 +17,12 @@ import { resetLater } from '../memory';
 import { MemoryBooks, type BookStore } from '../storage';
 import { Studio } from '../studio/Studio';
 import { PDF_WARNINGS } from './PdfOutput';
+import { loadChunksFirst } from '../test-chunks';
+import { thumbsCaughtUp } from '../studio/test-support';
 
-/** « Terminer » loads its chunk at its first opening: a busy machine takes seconds. */
+/** « Terminer » shown (its chunk loaded before: test-chunks.ts), on a busy machine. */
 const LAZY_WINDOW = 8000;
+loadChunksFirst();
 
 const MB = 1024 * 1024;
 const made = vi.hoisted(() => ({
@@ -103,6 +106,7 @@ async function finishPdf() {
   await store.create(b);
   render(<Studio store={store} id={b.book.id} onBack={() => {}} kit={() => fakeKit().kit} layout={WIDE} />);
   await screen.findByRole('navigation', { name: 'Pages' });
+  await thumbsCaughtUp();
   const bar = screen.getByRole('region', { name: 'Ma Petite Histoire' });
   await userEvent.click(within(bar).getByRole('button', { name: /Terminer/ }));
   const win = await screen.findByRole('dialog', { name: /^Terminer/ }, { timeout: LAZY_WINDOW });

@@ -38,7 +38,7 @@ describe('the profile of a page', () => {
     expect(BOOK_PAGE_PROFILE.comp).toBeNull();
     expect(BOOK_PAGE_PROFILE.imports.animated).toBe(false);
     expect(BOOK_PAGE_PROFILE.limits.layers).toBe(10);
-    expect(BOOK_PAGE_PROFILE.nudge).toEqual({ step: px(1), far: px(10) });
+    expect(BOOK_PAGE_PROFILE.nudge).toEqual({ step: px(1), far: px(10), unit: { name: 'mm', px: px(1) } });
     expect(BOOK_PAGE_PROFILE.rich).toEqual({ fit: true, valign: true });
   });
 });

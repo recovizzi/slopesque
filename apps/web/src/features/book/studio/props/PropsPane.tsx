@@ -2,7 +2,7 @@
 // three tabs, Page · Livre · Sons; in the wide studio a column on the right, in the normal and narrow ones a drawer on
 // the right, closed by Échap or ✕. The Sons tab and the page's sounds in the Page tab are in sounds/.
 import { useEffect } from 'react';
-import { Drawer, DrawerBody, IconButton, ScrollArea, Tabs, cls } from '../../../../design';
+import { Drawer, DrawerBody, IconButton, ScrollArea, Tabs, cls, escapeTaken } from '../../../../design';
 import type { BookAssets } from '../assets';
 import type { Live } from '../session/live';
 import { useStudio, type PropsTab } from '../session/state';
@@ -55,9 +55,9 @@ export function PropsPane({ live, assets, column, say, onPreview }: PropsPanePro
   const close = () => live.s.getState().set({ propsOpen: false, naming: false });
   useEffect(() => {
     if (column || !open) return;
-    // before the editor's own Échap (caught first), unless a menu or a window over it is the one to close
+    // before the editor's own Échap (caught first), unless a menu, a popover or a window over it is the one to close
     const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (e.key !== 'Escape' || e.defaultPrevented || escapeTaken()) return;
       if (e.target instanceof Element && e.target.closest('[role="menu"], [role="listbox"], [role="dialog"]')) return;
       e.preventDefault();
       e.stopPropagation();

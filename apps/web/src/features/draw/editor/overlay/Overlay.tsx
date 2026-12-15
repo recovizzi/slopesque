@@ -31,6 +31,8 @@ export interface OverlayProps {
   onClose?: () => void;
   narrow: boolean;
   low: boolean;
+  /** The buttons the tool column has room for (tool-room.ts; null: all). */
+  toolRoom?: number | null;
   /** The glass's tone, and the theme button's request for the other (absent: no button). */
   glass: GlassTone;
   onGlassChange?(tone: GlassTone): void;
@@ -46,6 +48,7 @@ export function Overlay({
   onClose,
   narrow,
   low,
+  toolRoom = null,
   glass,
   onGlassChange,
   onLayersFolded,
@@ -64,7 +67,7 @@ export function Overlay({
   return (
     <>
       <TopBar title={title} onClose={onClose} glass={glass} onGlassChange={onGlassChange} narrow={narrow} />
-      <ToolColumn tools={tools} />
+      <ToolColumn tools={tools} room={toolRoom} />
       <MotionParts compact={narrow || low} />
       <LimitNote />
       <div className="draw-bottom">

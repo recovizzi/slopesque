@@ -37,9 +37,12 @@ export interface Bind {
   command: Command | ((e: KeyLike, key: string) => Command);
 }
 
+/** A row's words: fixed, or said from the profile (the arrows' step in its unit). */
+export type Words = string | ((p: EditorProfile) => string);
+
 export interface KeyRow {
-  keys: string;
-  label: string;
+  keys: Words;
+  label: Words;
   /** What the editor does with this row's keys (absent: a gesture, or a key another part reads). */
   binds?: readonly Bind[];
   when?(p: EditorProfile): boolean;
@@ -71,6 +74,22 @@ const nudge = (e: KeyLike, k: string): Command => {
   return { kind: 'nudge', dx: dx! * n, dy: dy! * n };
 };
 const frames = (command: FrameCommand): Command => ({ kind: 'frames', command });
+
+const UNIT_WORDS = { px: { short: 'px', one: 'un pixel' }, mm: { short: 'mm', one: 'un millimètre' } } as const;
+/** The arrows' move in the profile's unit: one press (`far`: with Maj), as the help writes it. */
+const nudgeWords = (p: EditorProfile, far: boolean) => {
+  const { unit } = p.nudge;
+  const n = (far ? p.nudge.far : p.nudge.step) / unit.px;
+  return { n, text: `${n.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} ${UNIT_WORDS[unit.name].short}` };
+};
+/** The arrows' move in a sentence of the help: « d’un pixel (Maj : de 10 px) », « d’un millimètre (Maj : de 10 mm) ». */
+export const nudgeMove = (p: EditorProfile) =>
+  `${nudgeLabel(p).replace(/^Déplacer /, '')} (Maj : de ${nudgeWords(p, true).text})`;
+const nudgeKeys = (p: EditorProfile) => `Flèches (Maj : ${nudgeWords(p, true).text})`;
+const nudgeLabel = (p: EditorProfile) => {
+  const step = nudgeWords(p, false);
+  return Math.abs(step.n - 1) < 0.05 ? `Déplacer d’${UNIT_WORDS[p.nudge.unit.name].one}` : `Déplacer de ${step.text}`;
+};
 
 export const KEYMAP: readonly { title: string; rows: readonly KeyRow[] }[] = [
   {
@@ -127,8 +146,8 @@ export const KEYMAP: readonly { title: string; rows: readonly KeyRow[] }[] = [
         binds: [mod('d', { kind: 'duplicate' }), plain(['Delete', 'Backspace'], { kind: 'delete' })],
       },
       {
-        keys: 'Flèches (Maj : 10 px)',
-        label: 'Déplacer d’un pixel',
+        keys: nudgeKeys,
+        label: nudgeLabel,
         binds: [plain(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'], nudge)],
       },
       {

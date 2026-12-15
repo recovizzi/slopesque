@@ -4,7 +4,7 @@
 // proposed —, the print marks shown or not, then the chosen element; for a cover, its spine and endpapers.
 import { applyPrintFix, backgroundOf, printCheck, printZones, type PrintAlert } from '@slopesque/book';
 import { useState, type ReactNode } from 'react';
-import { Field, LoadingState, TextInput } from '../../../../design';
+import { Field, LoadingState, Note, TextInput } from '../../../../design';
 import { PrintCheckSection } from '../../print-check/PrintCheckSection';
 import { CoverProps } from '../cover/CoverProps';
 import { changeDraw, setImportant, setPageColour, setPageImage } from '../actions';
@@ -57,8 +57,15 @@ export function PageTab({ live, assets, sounds, say, naming }: PageTabProps) {
   const index = indexOf(book, id);
   const ref = book.pages[index];
   const mounted = useStudio(s => s.editorPage === s.current);
+  const broken = useStudio(s => s.broken.get(s.current));
   if (!ref) return null;
-  if (!slot) return <LoadingState>Lecture de la page…</LoadingState>;
+  if (!slot)
+    return broken ? (
+      // in red, said once: the page itself already says it aloud
+      <Note tone="danger">Cette page ne se lit pas : {broken}</Note>
+    ) : (
+      <LoadingState>Lecture de la page…</LoadingState>
+    );
   const { page } = slot;
   const alerts = printCheck(page, book);
   const editor = mounted ? live.editor.current : null;

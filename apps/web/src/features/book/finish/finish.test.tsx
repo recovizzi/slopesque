@@ -14,9 +14,13 @@ import type { MadeFile } from '../export';
 import { resetLater } from '../memory';
 import { MemoryBooks, type BookStore } from '../storage';
 import { Studio } from '../studio/Studio';
+import { SITE_NOTE } from './HtmlOutput';
+import { loadChunksFirst } from '../test-chunks';
+import { thumbsCaughtUp } from '../studio/test-support';
 
-/** « Terminer » loads its chunk at its first opening: a busy machine takes seconds. */
+/** « Terminer » shown (its chunk loaded before: test-chunks.ts), on a busy machine. */
 const LAZY_WINDOW = 8000;
+loadChunksFirst();
 
 const MB = 1024 * 1024;
 const made = vi.hoisted(() => ({ next: null as null | ((f: { blob: Blob; name: string }) => void) }));
@@ -64,6 +68,7 @@ async function finish() {
   await store.create(b);
   render(<Studio store={store} id={b.book.id} onBack={() => {}} kit={() => fakeKit().kit} layout={WIDE} />);
   await screen.findByRole('navigation', { name: 'Pages' });
+  await thumbsCaughtUp();
   const bar = screen.getByRole('region', { name: 'Ma Petite Histoire' });
   await userEvent.click(within(bar).getByRole('button', { name: /Terminer/ }));
   const win = await screen.findByRole('dialog', { name: /^Terminer/ }, { timeout: LAZY_WINDOW });
@@ -145,5 +150,41 @@ describe('2 · Sorties', () => {
     expect(within(win).getByText(/lourd à envoyer/)).toBeTruthy();
     await userEvent.click(within(win).getByRole('button', { name: /Passer en Standard/ }));
     expect(within(win).queryByText(/lourd à envoyer/)).toBeNull();
+  });
+
+  it('a download goes on while another output or the presentation is looked at; it stops when the window closes', async () => {
+    const { b, win } = await finish();
+    await toOutputs(win);
+    await userEvent.click(row(win, /HTML/));
+    await userEvent.click(within(win).getByRole('button', { name: /Télécharger .*\.html/ }));
+    expect(await within(win).findByText(/Préparation des pages \(2\/8\)/)).toBeTruthy();
+    const job = made.next;
+    await userEvent.click(row(win, /EPUB/));
+    await userEvent.click(within(win).getByRole('tab', { name: '1 · Présentation' }));
+    await userEvent.click(within(win).getByRole('tab', { name: '2 · Sorties' }));
+    await userEvent.click(row(win, /HTML/));
+    expect(within(win).getByText(/Préparation des pages \(2\/8\)/)).toBeTruthy();
+    expect(within(win).getByRole('button', { name: /Télécharger .*\.html/ })).toHaveProperty('disabled', true);
+    job!({ blob: new Blob(['<!doctype html>']), name: `${b.book.slug}.html` });
+    expect(await within(win).findByText(new RegExp(`${b.book.slug}\\.html enregistré`))).toBeTruthy();
+    expect(saveAs).toHaveBeenCalledTimes(1);
+
+    await userEvent.click(within(win).getByRole('button', { name: /Télécharger .*\.html/ }));
+    await waitFor(() => expect(made.next).not.toBe(job));
+    const second = made.next;
+    await userEvent.click(within(win).getByRole('button', { name: 'Fermer' }));
+    second!({ blob: new Blob(['<!doctype html>']), name: `${b.book.slug}.html` });
+    await new Promise(r => setTimeout(r, 50));
+    expect(saveAs).toHaveBeenCalledTimes(1);
+  });
+
+  it('the site archive says it opens only once hosted, not from the file', async () => {
+    const { b, win } = await finish();
+    await toOutputs(win);
+    await userEvent.click(row(win, /HTML/));
+    expect(within(win).queryByText(SITE_NOTE)).toBeNull();
+    await userEvent.click(within(win).getByRole('button', { name: 'Archive site web' }));
+    expect(within(win).getByText(SITE_NOTE)).toBeTruthy();
+    expect(within(win).getByRole('button', { name: `Télécharger ${b.book.slug}-site.zip` })).toBeTruthy();
   });
 });

@@ -152,7 +152,7 @@ describe('the frame and the handle', () => {
 
 describe('the profile’s arrows', () => {
   test('a step and a far step of its own', () => {
-    const profile = { ...FULL_PROFILE, nudge: { step: 2, far: 25 } };
+    const profile = { ...FULL_PROFILE, nudge: { step: 2, far: 25, unit: { name: 'px' as const, px: 1 } } };
     const document = withRects(1);
     const layer = document.layers[0]!;
     const { root, choose, doc } = mount({ profile, document });

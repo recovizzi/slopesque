@@ -35,7 +35,7 @@ const BASE: RunStyle = { font: 'andika', size: 16, colour: INK, bold: false, ita
 export const HOST_PROFILE: EditorProfile = {
   ...FULL_PROFILE,
   formats: ['fixed'],
-  nudge: { step: 2, far: 20 },
+  nudge: { step: 2, far: 20, unit: { name: 'px', px: 1 } },
   rich: { fit: true, valign: true },
 };
 

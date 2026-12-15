@@ -12,6 +12,7 @@ import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useStore } from '../../../app/store';
+import { OFFLINE } from '../../../lib/text';
 import { answerTo, resetNet, sent } from '../../../testing/net';
 import { fakeKit } from '../../draw/editor/test/fake-engine';
 import { resetLater } from '../memory';
@@ -20,6 +21,7 @@ import { NO_ACCOUNT, NO_SERVER } from './hosting';
 import { BOOK_ID, builtBook, fakeFetch, fakeServer, type FakeServer } from './test-support';
 import { connected, HOSTING, onlineBook, openOutputs, openPublish } from './test-studio';
 import { NO_ANSWER } from './words';
+import { loadChunksFirst } from '../test-chunks';
 
 const MB = 1024 * 1024;
 const kit = () => fakeKit().kit;
@@ -75,6 +77,8 @@ const retype = async (out: HTMLElement, text: string) => {
   await userEvent.type(field(out), text);
 };
 
+loadChunksFirst();
+
 describe('« Publier en ligne » greyed', { timeout: 20_000 }, () => {
   it('says why under its row; the downloads stay; the help says the days', async () => {
     useStore.setState({ conn: 'reconnecting' });
@@ -118,6 +122,19 @@ describe('the name of the address', { timeout: 20_000 }, () => {
     expect(await within(out).findByText('Libre')).toBeTruthy();
     expect(within(out).getByText('pipo-lou-l-ete ·')).toBeTruthy();
     expect(sent.at(-1)).toEqual({ ev: 'book:check-name', body: { name: 'pipo-lou-l-ete', bookId: null } });
+  });
+
+  it('checks the name again as soon as the connection comes back', async () => {
+    answerTo('book:check-name', () => ({ ok: false, error: OFFLINE }));
+    const out = await openPublish(store, squareBook(), kit);
+    act(() => useStore.setState({ conn: 'reconnecting' }));
+    expect(await within(out).findByText(OFFLINE)).toBeTruthy();
+    expect(within(out).getByText(NO_SERVER)).toBeTruthy();
+    expect(publishButton(out).getAttribute('aria-disabled')).toBe('true');
+    answerTo('book:check-name', b => ({ ok: true, value: { ok: true, name: (b as { name: string }).name } }));
+    act(() => useStore.setState({ conn: 'ok' }));
+    expect(await within(out).findByText('Libre')).toBeTruthy();
+    expect(publishButton(out).getAttribute('aria-disabled')).not.toBe('true');
   });
 
   it('says the server’s refusal of a check and keeps the field', async () => {

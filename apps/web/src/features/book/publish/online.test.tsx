@@ -16,6 +16,7 @@ import { resetLater } from '../memory';
 import { MemoryBooks, type BookStore } from '../storage';
 import { BOOK_ID, builtBook, fakeFetch, fakeServer, ORIGIN, type FakeServer } from './test-support';
 import { connected, onlineBook, openPublish } from './test-studio';
+import { loadChunksFirst } from '../test-chunks';
 
 const DAY = 86_400_000;
 const kit = () => fakeKit().kit;
@@ -71,6 +72,8 @@ const mineOf = (b: BookWithPages) => {
   const url = `${ORIGIN}/${p.name}/`;
   return onlineBook({ bookId: BOOK_ID, name: p.name, title: b.book.title, url, expiresAt: Date.parse(p.expiresAt) });
 };
+
+loadChunksFirst();
 
 describe('a book online', { timeout: 20_000 }, () => {
   it('shares its address: read only, copied, opened, as a QR code, written in the chat’s field', async () => {

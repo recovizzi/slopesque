@@ -98,9 +98,11 @@
   border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
 }
 .menu-section-title {
+  max-width: 36ch; /* a long title (a book's: 120 letters) wraps instead of widening the menu past the panel */
   margin: 0;
   padding: var(--space-2) var(--space-5) var(--space-1);
   font-size: var(--text-xs);
   font-weight: 600;
   color: var(--muted);
+  overflow-wrap: anywhere;
 }

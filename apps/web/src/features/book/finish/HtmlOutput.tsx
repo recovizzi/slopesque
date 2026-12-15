@@ -1,6 +1,7 @@
 // « Télécharger le livre (HTML) » (spec F-140…F-144, T-173): the pages' definition (Standard 2048 px, HD 3072 px: the
 // book's own setting), the single file's estimated weight — past 30 MB the warning and « Passer en Standard » —, then
-// `<slug>.html`; or the site archive (`<slug>-site.zip`) to host it oneself.
+// `<slug>.html`; or the site archive (`<slug>-site.zip`) to host it oneself — it reads its pages by `fetch`, so it
+// opens only once hosted, never from the file itself: said under the choice.
 import { HEAVY_FILE_BYTES, type Presentation } from '@slopesque/book';
 import { useState } from 'react';
 import { Button, Field, Note, Segmented } from '../../../design';
@@ -17,6 +18,9 @@ type Quality = Presentation['textureQuality'];
 
 /** « 42 Mo : lourd à envoyer par courriel ou par message. ». */
 export const heavyWords = (bytes: number) => `${formatBytes(bytes)} : lourd à envoyer par courriel ou par message.`;
+
+export const SITE_NOTE =
+  'Le même livre en dossier, à héberger sur ton propre site : il ne s’ouvre qu’une fois en ligne, pas d’un double clic.';
 
 export function HtmlOutput({ weigh }: { weigh: Weigh }) {
   const finish = useFinish();
@@ -67,7 +71,7 @@ export function HtmlOutput({ weigh }: { weigh: Weigh }) {
           ]}
         />
       </Field>
-      {site && <p className="mph-out-small">Le même livre en dossier, à héberger sur ton propre site.</p>}
+      {site && <p className="mph-out-small">{SITE_NOTE}</p>}
       <MakingLine state={state} onCancel={cancel} />
       <div className="mph-out-actions">
         <Button

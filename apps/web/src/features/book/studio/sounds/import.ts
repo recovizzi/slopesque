@@ -38,9 +38,11 @@ export function nameOfFile(name: string): string {
   return bare ? bare[0].toLocaleUpperCase('fr-FR') + bare.slice(1) : 'Son';
 }
 
+/** A dragged file a sound may come from, by the type the drag tells (its name is known only at the drop). */
+export const isSoundType = (type: string) => type.startsWith('audio/');
+
 /** The files a sound may come from: the types the browser names, or their extensions when it names none. */
-export const isSoundFile = (f: File) =>
-  f.type.startsWith('audio/') || /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i.test(f.name);
+export const isSoundFile = (f: File) => isSoundType(f.type) || /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i.test(f.name);
 
 export interface Made {
   name: string;

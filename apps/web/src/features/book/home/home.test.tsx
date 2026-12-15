@@ -115,6 +115,16 @@ describe('the home', () => {
     expect(p.onLater).toHaveBeenCalled();
   });
 
+  it('hands every dropped file to the import, a wrong one too (refused there with its message)', () => {
+    const p = home();
+    const zone = document.querySelector('.mph-home-body')!;
+    for (const name of ['pipo.mph', 'photo.png']) {
+      const file = new File(['x'], name);
+      fireEvent.drop(zone, { dataTransfer: { files: [file], types: ['Files'] } });
+      expect(p.onImport).toHaveBeenLastCalledWith(file);
+    }
+  });
+
   it('says the books are kept in memory only, and the empty home invites to begin', () => {
     home({ kind: 'memory', books: [], bytes: 0 });
     expect(screen.getByText(MEMORY_ONLY)).toBeTruthy();
@@ -124,6 +134,33 @@ describe('the home', () => {
 });
 
 describe('the new book', () => {
+  it('the files’ name follows the title until changed, and again once emptied', async () => {
+    const onCreate = vi.fn();
+    render(<NewBook author="Léa" onCreate={onCreate} onCancel={() => {}} />);
+    const title = screen.getByRole('textbox', { name: /^Titre/ });
+    const files = screen.getByRole('textbox', { name: /^Nom des fichiers/ });
+    await userEvent.type(title, 'Pipo');
+    await userEvent.clear(files);
+    await userEvent.type(files, 'Mon Livre');
+    await userEvent.tab();
+    expect(files).toHaveProperty('value', 'mon-livre');
+    await userEvent.clear(files);
+    await userEvent.tab();
+    expect(files).toHaveProperty('value', 'pipo');
+    await userEvent.type(title, ' le nuage');
+    expect(files).toHaveProperty('value', 'pipo-le-nuage');
+    await userEvent.click(screen.getByRole('button', { name: 'Créer' }));
+    expect(onCreate.mock.calls[0]?.[0].book.slug).toBe('pipo-le-nuage');
+  });
+  it('keeps « Annuler » and « Créer » under its scrolling fields, in view whatever the panel’s height', async () => {
+    const onCreate = vi.fn();
+    render(<NewBook author="Léa" onCreate={onCreate} onCancel={() => {}} />);
+    const create = screen.getByRole('button', { name: 'Créer' });
+    expect(document.querySelector('.modal-body')?.contains(create)).toBe(false);
+    expect(create.closest('.modal-foot')).not.toBeNull();
+    await userEvent.type(screen.getByRole('textbox', { name: /^Titre/ }), 'Pipo{Enter}');
+    expect(onCreate).toHaveBeenCalledTimes(1);
+  });
   it('keeps the interior pages even and 4 at least, with no maximum, and notes a big book', async () => {
     const onCreate = vi.fn();
     render(<NewBook author="Léa" onCreate={onCreate} onCancel={() => {}} />);

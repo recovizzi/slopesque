@@ -15,6 +15,7 @@ import { Library } from './Library';
 import { resetLater } from './memory';
 import { resetSettings } from './settings';
 import { MemoryBooks, MPH_ERRORS, type BookStore } from './storage';
+import { loadChunksFirst } from './test-chunks';
 
 vi.mock('../draw/editor/fabric', async () => {
   const { fakeKit } = await import('../draw/editor/test/fake-engine');
@@ -35,8 +36,9 @@ beforeEach(() => {
   useStore.setState({ toasts: [] });
 });
 
-/** The studio's first opening loads its chunk (the editors). */
+/** The studio opened (its chunk loaded before: test-chunks.ts), on a busy machine. */
 const OPENING = 8000;
+loadChunksFirst();
 const show = () => render(<Library scope={scope} store={store} />);
 const toasts = () => useStore.getState().toasts.map(t => t.message);
 

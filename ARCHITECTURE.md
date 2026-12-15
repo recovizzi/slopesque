@@ -363,7 +363,7 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               couchée : clic, glissé, molette, flèches ; la valeur en rouge si le son est coupé), Equalizer (les barres
               du son qui joue)
   composites/ plusieurs primitives et un comportement : Field, Note, EmptyState, Choice, Segmented, Tabs, Modal,
-              ConfirmDialog, ModalButtons (les boutons d'une fenêtre, empilés à l'étroit), InputGroup (un champ et son préfixe), Slider,
+              ConfirmDialog, ModalButtons (les boutons d'une fenêtre, empilés à l'étroit ; ou la prop `buttons` de Modal : sous le corps qui défile, toujours visibles), InputGroup (un champ et son préfixe), Slider,
               Sortable (`useSortable`, `SortHandle` : une liste qu'on réordonne), Drawer / DrawerBody / DrawerHeading (un tiroir ouvert
               par sa prop `open`, son corps qui défile, un titre et son trait), Popover / FloatingMenu / Menu / MenuItem / MenuSection (ses sections titrées ; un choix dans un
               menu : Segmented `menu`), UnitInput (un nombre et son unité qui bascule : s ⇄ images), NumberStepper (un nombre entier, « − » et « + », `role="spinbutton"`, pas et bornes : `lib/number-step.ts`), SearchField (la recherche d'une liste : Effacer, Échap, raccourci ; `lib/search.ts`), ContextMenu (le menu d'un élément : clic droit, appui long, Maj+F10), AppFrame (le cadre plein panneau d'une application : barre qui replie ses actions dans « ⋯ », gabarit mesuré), RichSelect (une liste
@@ -372,7 +372,7 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               calque assombri et modal de la visionneuse, sur la zone de son parent), ColorPicker (le sélecteur de
               couleur : carré, teinte, opacité, code hexa ; écrit pour la bibliothèque), Floating (fenêtre près de son bouton : emoji, GIF), Toast /
               Toaster, HoverTip (l'infobulle de la bibliothèque, au survol et au focus : `data-tip`, la date d'un message, une absence ; `data-names`, les noms derrière un compte), PageCard, Panel / PanelHead, List / ListRow (l'aide sous le titre entière, sur autant de lignes qu'il faut), DropZone (un
-              fichier déposé), LoadingState, ImageGrid (une grille d'images à choisir : les
+              fichier déposé ; son indication seulement pour ce qu'elle prend, `acceptType`, une zone autour recevant le reste), LoadingState, ImageGrid (une grille d'images à choisir : les
               stickers du salon), Timer (sur Meter), Countdown / Elapsed (temps restant,
               temps écoulé), RichText, RichInput (le champ d'une ligne dont des morceaux du texte s'affichent en image :
               les emoji du salon dans le champ du chat ; un contenteditable tenu par le composant), Who, ScrollArea (LA zone qui défile : sa barre fine sur le bord, qui grossit
@@ -933,7 +933,9 @@ chargée à la demande par le registre des applications (`features/apps/registry
   squelette ; ses pas d'annulation gardés dans une limite d'octets), la structure et son historique (`structure.ts` :
   insérer, copier, retirer, déplacer, annuler), les miniatures faites hors de la vue (`thumbs.ts` : la cible de rendu
   `thumb`, par le moteur de l'atelier dont les images sont déjà décodées ; le seul chemin des miniatures, gardées par
-  le magasin à l'empreinte de leur page et lues par la liste des pages, l'accueil, les versions et l'aperçu). `StudioView.tsx`
+  le magasin à l'empreinte de leur page et lues par la liste des pages, l'accueil, les versions et l'aperçu ; à
+  l'ouverture d'un livre modifiable, les pages dont la miniature ne montre pas le contenu — le panneau fermé avant
+  qu'elle soit faite, un livre fait ailleurs — sont lues une à une en tâche de fond et rattrapées, écrites sans rien dire ni dater le livre). `StudioView.tsx`
   dispose la barre du livre (`bar.tsx`, versions `versions/`) et le corps selon les gabarits d'`AppFrame` (large :
   colonnes des pages et des propriétés ; normal et étroit : bande et tiroir ; bas : la bande repliée) ; `pages/` (la
   liste par planches, son menu, le déplacement), `props/` (Page · Livre · Sons, l'élément choisi, le fond),

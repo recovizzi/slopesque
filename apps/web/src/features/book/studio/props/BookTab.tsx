@@ -34,6 +34,7 @@ import type { Live } from '../session/live';
 import { loadPage } from '../session/pages';
 import { useStudio } from '../session/state';
 import { setBook } from '../session/structure';
+import { BookFacts } from './BookFacts';
 
 const LANGUAGES = [
   { value: 'fr', label: 'Français' },
@@ -92,7 +93,14 @@ async function adjustAll(live: Live, before: BookFormat) {
   return n;
 }
 
-export function BookTab({ live, assets, say }: { live: Live; assets: BookAssets; say(m: string): void }) {
+export function BookTab(p: { live: Live; assets: BookAssets; say(m: string): void }) {
+  const writable = useStudio(s => s.writable);
+  const book = useStudio(s => s.book);
+  // a book read only here: said, never a field that would seem to change it
+  return writable ? <BookFields {...p} /> : <BookFacts book={book} />;
+}
+
+function BookFields({ live, assets, say }: { live: Live; assets: BookAssets; say(m: string): void }) {
   const book = useStudio(s => s.book);
   const coverColour = useStudio(s => s.slots.get(s.book.pages[0].id)?.page.draw.canvas.background ?? null);
   const [before, setBefore] = useState<BookFormat | null>(null);
