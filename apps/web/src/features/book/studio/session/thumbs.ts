@@ -4,8 +4,9 @@
 // already decoded —, kept by the store for that content (`thumbHash`), shown at once by the page list, the home's card,
 // the versions and the preview while a page's picture is made. One at a time; the page open waits a little more (it
 // changes at each stroke). At the opening, the pages whose thumbnail does not show their content (the panel closed
-// before it was made, a book made elsewhere) are read one after the other in the background and caught up.
-import { pageAssets, pageRenderSpec, placeOf, type Book, type Page } from '@slopesque/book';
+// before it was made, a book made elsewhere, a page never written) are read one after the other in the background and
+// caught up.
+import { drawingHash, EMPTY_HASH, pageAssets, pageRenderSpec, placeOf, type Book, type Page } from '@slopesque/book';
 import type { BlobId, DrawDocument } from '@slopesque/draw';
 import type { EngineKit } from '../../../draw/editor';
 import type { Session } from './structure';
@@ -141,10 +142,14 @@ export function createThumbs(
       const from = ref && (await source(id).catch(() => null));
       while (running && !closed) await whenIdle();
       if (closed) return;
-      if (!ref || !from || from.page.contentHash === ref.thumbHash) continue;
+      if (!ref || !from) continue;
+      // a page never written has no fingerprint yet (a new book's, the sample's): its drawing's is computed
+      const hash = from.page.contentHash === EMPTY_HASH ? await drawingHash(from.page.draw) : from.page.contentHash;
+      if (closed) return;
+      if (hash === ref.thumbHash) continue;
       running = true;
       try {
-        await make(id, from.page.contentHash, from);
+        await make(id, hash, from);
       } catch (e) {
         console.warn('A page’s thumbnail was not made', e);
       } finally {

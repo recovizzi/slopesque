@@ -4,7 +4,8 @@
 // an edit written a second later — its pictures once, its undo steps with it, the skeleton after it —, a failure said
 // and tried again; pages inserted, copied, removed, moved and the structure undone with their content; a background
 // given to the spread; the thumbnails made again for a new content.
-import { bigBook, squareBook } from '@slopesque/book/fixtures';
+import { drawingHash } from '@slopesque/book';
+import { bigBook, drawnBook, squareBook } from '@slopesque/book/fixtures';
 import { setBackground, type Snapshot } from '@slopesque/draw';
 import { describe, expect, it, vi } from 'vitest';
 import { make, picture, withPicture } from '../../storage/test-support';
@@ -176,8 +177,8 @@ describe('the thumbnails', () => {
     const still = vi.fn(() => Promise.resolve(new Blob(['t'], { type: 'image/webp' })));
     const thumbs = createThumbs(x, { still }, { delay: 0 });
     await thumbs.catchUp();
-    expect(still).toHaveBeenCalledTimes(1); // the blank pages show their content already
-    expect(s.getState().thumbs.has(id)).toBe(true);
+    expect(still).toHaveBeenCalledTimes(o.book.pages.length); // the pages never written too, once
+    expect(o.book.pages.every(p => s.getState().thumbs.has(p.id))).toBe(true);
     expect(s.getState().slots.size).toBe(0);
     await x.saver.flush();
     const again = await first.store.open(first.b.book.id);
@@ -186,6 +187,15 @@ describe('the thumbnails', () => {
     const next = createThumbs(x, { still }, { delay: 0 });
     await next.catchUp();
     expect(still).not.toHaveBeenCalled();
+  });
+
+  it('the pages of a book made elsewhere, never written (the sample), get their thumbnail by their drawing', async () => {
+    const { x, s, b } = await open(drawnBook());
+    const still = vi.fn(() => Promise.resolve(new Blob(['t'], { type: 'image/webp' })));
+    await createThumbs(x, { still }, { delay: 0 }).catchUp();
+    expect(still).toHaveBeenCalledTimes(b.pages.length);
+    const [, first] = s.getState().book.pages;
+    expect(first.thumbHash).toBe(await drawingHash(b.pages[1].draw));
   });
 
   it('closed, it stops catching up', async () => {
