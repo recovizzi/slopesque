@@ -4,7 +4,7 @@
 // never written; a sound dragged over the page says « Dépose ton son », never the editor's « Dépose ton image »; the
 // pages' grid closed by Échap, the studio left open; in a 360 × 420 panel the editor's « ⋯ » in reach, the tools it
 // has no room for in it; the site archive said to need hosting.
-import { check, until } from '../lib.mjs';
+import { check, shot, until } from '../lib.mjs';
 import { overflows } from '../page.mjs';
 import { chooseOutput, openFinish } from './outputs.mjs';
 import { openSample, SAMPLE } from './preview.mjs';
@@ -43,21 +43,27 @@ async function newBook(L) {
   await p.page.close();
 }
 
-/** A file of `type` dragged over the page's editor: which hints show. */
-const dragOver = (f, type, name) =>
-  f.evaluate(
-    ([t, n]) => {
-      const stage = document.querySelector('.mph-editor-pane .draw-stage');
-      const dt = new DataTransfer();
-      dt.items.add(new File([new Uint8Array(64)], n, { type: t }));
-      stage.dispatchEvent(new DragEvent('dragenter', { dataTransfer: dt, bubbles: true, cancelable: true }));
-      stage.dispatchEvent(new DragEvent('dragover', { dataTransfer: dt, bubbles: true, cancelable: true }));
-      const hints = [...document.querySelectorAll('.is-drop > .drop-hint')].map(h => h.textContent.trim());
-      stage.dispatchEvent(new DragEvent('dragleave', { dataTransfer: dt, bubbles: true, cancelable: true }));
-      return hints;
-    },
-    [type, name],
-  );
+/** A file of `type` dragged over the page's editor: the hints shown while it is over (then it leaves). */
+async function dragOver(f, type, name) {
+  const send = kind =>
+    f.evaluate(
+      ([k, t, n]) => {
+        const stage = document.querySelector('.mph-editor-pane .draw-stage');
+        const dt = new DataTransfer();
+        dt.items.add(new File([new Uint8Array(64)], n, { type: t }));
+        stage.dispatchEvent(new DragEvent(k, { dataTransfer: dt, bubbles: true, cancelable: true }));
+      },
+      [kind, type, name],
+    );
+  const hints = () => f.locator('.is-drop > .drop-hint').allInnerTexts();
+  await send('dragenter');
+  await send('dragover');
+  await until(async () => (await hints()).length > 0, 2000);
+  const shown = (await hints()).map(h => h.trim());
+  await send('dragleave');
+  await until(async () => (await hints()).length === 0, 2000);
+  return shown;
+}
 
 async function sample(L) {
   const p = await panel(L, { w: 780, h: 620 });
@@ -80,10 +86,15 @@ async function sample(L) {
   await app.getByRole('button', { name: 'Toutes les pages' }).click();
   const grid = app.locator('.mph-pages.is-grid');
   await grid.waitFor({ timeout: 5000 });
+  // the pointer off « ⊞ »: its tip shown under it would take the first Échap (the tip's own rule)
+  await grid.hover({ position: { x: 10, y: 10 } });
+  await until(async () => (await f.locator('.tip[role="tooltip"]:visible').count()) === 0, 2000);
   await p.page.keyboard.press('Escape');
+  const closed = await until(async () => (await grid.count()) === 0);
+  const studio = await app.locator('.mph-studio').count();
   check(
-    (await until(async () => (await grid.count()) === 0)) && (await app.locator('.mph-studio').count()) === 1,
-    'book recette: « ⊞ » then Échap — the grid closed, the studio still open',
+    closed && studio === 1,
+    `book recette: « ⊞ » then Échap — the grid closed, the studio still open (${closed}, ${studio})`,
   );
   await p.page.close();
 }
@@ -105,10 +116,12 @@ async function lowTools(L) {
     'book recette: at 360 × 420 the editor’s « Plus d’outils » in reach, above the colours',
   );
   await more.click();
+  const menu = (await p.frame.getByRole('menu').innerText()).replace(/\s+/g, ' ');
   check(
-    (await p.frame.getByRole('menuitem', { name: /^Texte/ }).count()) === 1,
-    'book recette: at 360 × 420 the tools without room in « Plus d’outils » (Texte)',
+    /Texte/.test(menu) && /Gomme/.test(menu),
+    `book recette: at 360 × 420 the tools without room in « Plus d’outils » (${menu})`,
   );
+  await shot(p.page, '97-book-recette-low-tools');
   await p.page.keyboard.press('Escape');
   await p.page.close();
 }
