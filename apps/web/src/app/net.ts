@@ -29,7 +29,13 @@ export function connect() {
   });
   setSocket(s);
   s.on('hello', async h => {
-    set({ account: h.account, insecure: h.insecure, clockSkew: h.serverTime - Date.now(), versions: h.server });
+    set({
+      account: h.account,
+      insecure: h.insecure,
+      clockSkew: h.serverTime - Date.now(),
+      versions: h.server,
+      books: h.books,
+    });
     const key = useStore.getState().device.roomKey;
     if (key) await join(key, true); // « Reconnexion… » stays until the room is joined again (nothing sent before)
     set({ conn: 'ok' });
