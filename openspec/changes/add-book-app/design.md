@@ -29,8 +29,9 @@ d'architecture, avec leur raison et l'alternative rejetée (§ cités : ceux de 
 réglages, invariants (§5.4), conversions mm ↔ px (`PX_PER_MM = 300 / 25,4`), repères, contrôle d'impression, frise et
 file des sons, règles du nom d'adresse, gabarit `bookPage`, EPUB, écrivain PDF, arbre du `.mph`. Sans DOM ni React ni
 three ; dépend de `draw`, `shared`, zod. `packages/book-reader` (`@slopesque/book-reader`) : le moteur three.js **et** le
-lecteur autonome (entrée IIFE), sans React ni zod ni `draw`, des types de `book` seulement ; sorties ESM (l'atelier) et
-IIFE (fichiers et serveur). `apps/web/src/features/book/` : `BookApp.tsx` (entrée de premier niveau), `home/`,
+lecteur autonome (entrée IIFE), sans React ni `draw` ; de `book`, il importe des fonctions pures (préréglage validé,
+frise et file des sons, géométrie, identifiants de la page : §17) ; sorties ESM (l'atelier) et IIFE (fichiers et
+serveur, sans Zod). `apps/web/src/features/book/` : `BookApp.tsx` (entrée de premier niveau), `home/`,
 `studio/`, `page/` (hôte des éditeurs), `raster/`, `preview/`, `sound/`, `storage/`, `export/`, `publish/`, `lab/`.
 `apps/server/src/books/`. Sens : `engines` ← `shared` ← `draw` ← `book` ← `apps/*` ; `book-reader` → `three`.
 
@@ -130,8 +131,8 @@ three.js (WebGL 2, MIT), cœur TypeScript sans React, un petit hôte React dans 
 `curl.ts` et une copie GLSL injectée dans `MeshStandardMaterial`, testées équivalentes (1e-3 cm). Post-process par les
 modules de three.js (bloom, SMAA, sortie ; vignette et grain dans une passe à nous). Chargement en trois niveaux : MPH
 sans three ; le moteur à la première animation ou au premier aperçu, gardé (rendu en pause) ; le reste (capture,
-zip, encodeur, PDF, lecteur IIFE en texte) à la demande. Budgets : morceau du moteur ≤ 250 Ko gzip (vérifié par le
-lint, fixé à M4), textures ≤ 128 Mo dans le panneau (GPU partagé avec la page), contexte libéré en quittant. Mode test
+zip, encodeur, PDF, lecteur IIFE en texte) à la demande. Budgets : l'entrée du moteur et le lecteur autonome ≤ 250 000 octets gzip chacun,
+three.js et ce qu'ils importent de `book` compris (vérifié par le lint, contrôle 21), textures ≤ 128 Mo dans le panneau (GPU partagé avec la page), contexte libéré en quittant. Mode test
 déterministe (`?test=1`, horloge virtuelle, graine fixe, `window.__MPH_TEST__`). Préréglage par défaut versionné
 (`presets/default.json`), figé après la porte **G1**.
 
@@ -160,7 +161,8 @@ JPEG avec le texte masqué pour l'accessibilité, sons MP3 avec un bouton lectur
 compressé) ; EPUBCheck (Java, `.jar` figé) dans la CI seulement. PDF : un écrivain à nous, pur, dans
 `packages/book/src/pdf/` (`@slopesque/book/pdf`, importé à la demande par `features/book/export/`, qui lui passe les
 pages en JPEG une à une) (≈ 200 lignes : une image JPEG
-par page, `MediaBox ⊇ BleedBox ⊇ TrimBox`, profil ICC sRGB), qui **écrit en flux** vers des `Blob` (une page à 300 dpi
+par page, `MediaBox ⊇ BleedBox ⊇ TrimBox`, le fond perdu en haut, en bas et au bord extérieur seulement — côté reliure,
+`BleedBox` = `TrimBox` —, profil ICC sRGB), qui **écrit en flux** vers des `Blob` (une page à 300 dpi
 encodée puis libérée) ; `pdf-lib` reste une dépendance de test (relecture des boîtes). Rejeté : `pdf-lib` à l'exécution
 (plus publié depuis 2021, tout en mémoire) ; PDF/X-4 et texte vectoriel (pistes futures).
 
@@ -191,8 +193,9 @@ une ligne expirée qui le porte). Service : le même Nest, le même port ; un mi
 (hôte des livres : seulement les routes des livres ; hôte de l'API : jamais elles) ; CSP stricte sans `unsafe-inline`,
 `noindex`, `nosniff`, aucun cookie. Rétention : une étape `books` dans `Retention.pass()` (heure, démarrage,
 `purge:run`). Configuration : `BOOKS_PUBLIC_URL` (vide = publication désactivée), `S3_BUCKET_BOOKS`, `BOOKS_TTL_DAYS`,
-`BOOKS_MAX_MB`, `BOOKS_PER_ACCOUNT` ; `hello.books` requis et nullable. Déploiement : un 2ᵉ bloc Caddy, `pnpm
-deploy:prod --books`, toujours un seul port public.
+`BOOKS_MAX_MB`, `BOOKS_PER_ACCOUNT` ; `hello.books = { origin, lifetimeDays, maxBytes, bookLimit }`, requis et
+nullable. Déploiement : un 2ᵉ bloc Caddy, `pnpm deploy:prod --books` (avec `--init` sur une machine neuve : `--init`
+seul n'écrit pas le bloc des livres), toujours un seul port public. Les noms du fil : §17.
 
 Raison : un seul conteneur, aucun DNS ni Caddy en développement (`http://127.0.0.1:<port>` contre
 `http://localhost:<port>`), le domaine jamais dans le dépôt. Rejeté : le nom comme clé des fichiers (renommer = recopier)
@@ -266,6 +269,76 @@ que par un agent à la fois ; chaque agent qui lance le serveur prend sa base et
 Chaque jalon se termine vert (`pnpm check`, `pnpm build`, toutes les suites e2e) et commité ; `tasks.md` est coché par
 la tâche qui fait.
 
+### 17. Choix du développement (2026-12-15)
+
+Des choix conventionnels pris pendant le développement, décidés ici (SPEC v0.8 : exigences marquées « (développement,
+2026-12-15) ») ; ceux que seul Rémi peut trancher sont dans « Open Questions ».
+
+- **Modèle** (`packages/book`) : tranche de l'atelier et de la 3D = 2 × carton (2,5 mm) + max(1,5 mm, feuilles ×
+  0,12 mm) + 0,5 mm de jeu, soit 7 mm au moins (14 pages → 7 mm) ; face du carton (W + 3,5) × (H + 7) mm et rabats de
+  15 mm (carré : surface de 234,5 × 253 mm). Le dos du PDF couverture est celui de l'imprimeur : feuilles × papier
+  (0,1 mm, de 0,05 à 0,5) + 2 × carton (2,5 mm, de 0,5 à 5). Une page vierge porte l'empreinte « 64 zéros » jusqu'à
+  son premier enregistrement. Un nouveau livre : Patrick Hand 18 pt, `#222222`, 10 pt au moins, 12 pages intérieures,
+  profil Écran, langue `fr`, fond de présentation étoilé (densité 0,5, discret). Manifeste : pages = 2 × feuillets + 2.
+- **Bibliothèque** : `SearchField` — le premier Échap efface (consommé), le second, champ vide, rend le focus à ce qui
+  l'avait avant le raccourci et passe à la pièce dessous ; `NumberStepper` ramène au pas et aux bornes quand le champ
+  perd le focus ou sur Entrée ; `AppFrame` — chaque action dit la largeur d'où son libellé paraît (`labelFrom`) et celle
+  où elle passe dans « ⋯ » (`fold`) ; son corps défile de lui-même, sauf `scroll={false}` (l'atelier pose ses volets).
+- **Dessin** : la police d'un texte est une chaîne `TextFont` (une clé de `FONT_KEYS`, ou `book:<famille>` pour une
+  police importée du livre), convertie en `FontRef` de `@slopesque/shared` vers le texte riche ; un calque `rich` peut
+  évoluer par sa transformation et son opacité seulement ; `editRich` écrit aussi dans un calque verrouillé (le verrou
+  fige la place, pas le texte).
+- **Texte riche** : la marque `textStyle` est à nous, avec ses propres attributs `data-` (pas le `TextStyleKit` de
+  Tiptap : aucun style CSS collé n'entre, F-078) ; `DocParts` gagne `fonts` et `drawEdit` ; `DocProfile.upload` peut
+  être `null`. `BookDoc` : 20 images au plus, tailles de 4 à 400 pt, interligne de 0,8 à 3 ; pas de suggestion d'émoji
+  par `:` dans un livre ; « Police » juste après « Style du paragraphe » ; « Taille » et « Interligne » passent dans
+  « Plus d'outils » quand le volet est bas.
+- **Moteur** : tone mapping `Neutral` par défaut (AgX, ACES et les autres au choix dans le Lab) ; la feuille prise
+  trouvée sur des rectangles calculés, sans maillage invisible ; le double clic retarde le clic simple de 260 ms ;
+  textures sans fond perdu (format fini ; couverture : sa surface entière) ; contrat du lecteur autonome : le manifeste
+  dans `<script type="application/json" id="mph-manifest">`, les identifiants de la page dans
+  `@slopesque/book/page-ids` ; budget de 250 000 octets gzip pour l'entrée du moteur (three.js et ce qu'elle importe de
+  `@slopesque/book` compris, Zod du préréglage aussi) et pour le lecteur autonome ; un GPU très lent ralentit le
+  mouvement (pas d'une image plafonné à 50 ms) au lieu de sauter.
+- **Atelier** : supprimer une page ne demande rien (elle s'annule) ; la note du panneau bas et le bandeau des gros livres
+  se ferment par « Compris » pour la vie du panneau et reviennent à sa prochaine ouverture ; une police importée prend
+  le nom de son fichier, graisse 400 ; la zone principale d'une page texte est verrouillée par défaut ; l'historique
+  gardé avec une page : 10 pas dans 16 Mo ; le compteur compte les pages intérieures (« Page 1 / 12 ») ; annuler un
+  changement de structure rouvre la page ouverte avant lui. Contrôle d'impression : les textes toujours « importants » ;
+  l'alerte de zone de sécurité en ton `danger` ; la règle du fond perdu sur les bords haut, bas et extérieur seulement ;
+  la correction de la charnière rentre l'élément dans la zone de sécurité ; les pages d'un livre enregistré avant la
+  marque « à vérifier » sont lues comme vérifiées ; « Dupliquer vers un autre format » ne garde pas l'historique des
+  pages.
+- **Rendu** : le texte de la tranche se lit de bas en haut en français, de haut en bas en anglais (usage des éditeurs) ;
+  JPEG 0,90 (imprimeur 0,95), miniatures WebP 0,80 ; le cache des rendus sur l'appareil n'est écrit que par le panneau
+  qui tient le verrou du livre.
+- **Aperçu et versions** : pas de son dans l'aperçu à plat (sans WebGL) ; après « Ouvrir en lecture » d'une version, la
+  fenêtre des versions se rouvre ; « Livre d'exemple » reste sur l'accueil, en développement seulement.
+- **Sons** : gain = volume² (la courbe de Slopesque) ; un son de plus de 15 min est refusé à l'import ; le volume du
+  lecteur est gardé par livre sous `mph-sound:<titre>|<auteur>` ; un son du livre qui perd son tour reste en pause dans
+  le lecteur de l'en-tête ; le bruit de page est un MP3 synthétisé de 3,7 Ko ; la note AMO est
+  `apps/extension/AMO-REVIEW.md`, liée depuis `RELEASE.md` ; « Qualité… » recompresse depuis le MP3 gardé (une note le
+  dit) ; « choisir puis toucher une page » pose une fois ; le fondu enchaîné se règle de 0 à 5 s par pas de 0,5 s.
+- **Sorties** : la quatrième à gauche ; « Fin » de la table de l'EPUB mène à la quatrième ; le bouton son de l'EPUB dans
+  le coin bas extérieur, à la marge × 0,85 (12 mm au plus), seulement avec JavaScript ; `dc:identifier` =
+  `urn:x-mph:<ulid>` ; l'intention de sortie `/GTS_PDFX` sans se dire PDF/X ; l'image de couverture de l'EPUB = la face
+  du carton ; PDF imprimeur : fond perdu en haut, en bas et au bord extérieur, `BleedBox` = `TrimBox` côté reliure ; PDF
+  écran en planches : n/2 + 3 pages pour n pages intérieures ; l'archive site doit être hébergée (elle lit
+  `manifest.json` par `fetch`, refusé en `file://` par Chrome), l'interface le dit. « Terminer » est bloqué sur un livre
+  en lecture seule ; une publication ou une sauvegarde `.mph` ne marque pas le livre modifié ; après « Retirer », la
+  fiche dit « Hors ligne depuis… » avec « Publier de nouveau » ; le quota et le poids bloquent dans la sortie, certains
+  refus ne se savent qu'au ticket ; « Vérifier avec le profil Impression » montre le rapport sans changer le livre.
+- **Serveur** : `hello.books = { origin, lifetimeDays, maxBytes, bookLimit }` ; `book:get-ticket { bookId, name, bytes,
+  fileCount }` rend `{ ok: true, ticket, bookId, name, url }` ; un refus de nom est une valeur `{ ok: false, name,
+  reason }` (`book:check-name`, ticket) ; le `commit` rend le livre en ligne (`BookOnline`), `{ reason: 'taken' }` ou
+  `{ reason: 'missing', missing }` ; les instants en millisecondes ; le manifeste envoyé nomme ses fichiers par leur
+  SHA-256 nu, réécrits `f/<sha256>.webp|mp3` par le serveur ; les fichiers d'un envoi abandonné attendent
+  `BOOKS_UPLOAD_KEEP_MS` (1 h ; changé par les tests seulement) ; tout chemin inconnu de l'hôte des livres répond la même
+  page 404 ; l'intention reste `book:unpublish`.
+- **Application** : « Tout sauvegarder maintenant (.mph) » dans les Paramètres (la maquette le montrait) ; « Nom des
+  fichiers » de « Nouveau livre » suit le titre tant qu'on ne l'a pas changé ; les versions sous `versions/<id>/` ;
+  avec la sauvegarde automatique, « Tout sauvegarder » écrase les fichiers du dossier.
+
 ## Risks / Trade-offs
 
 - **Les extensions cassent Dessin, Texte riche ou Propositions** (R-05) → tout derrière un champ de profil ou une prop
@@ -306,3 +379,19 @@ la tâche qui fait.
 - Déploiement : `BOOKS_PUBLIC_URL` absent = publication désactivée avec son message ; le domaine des livres se met en
   place par `pnpm deploy:prod --books` quand Rémi a créé son DNS.
 - MPH en « Bientôt » jusqu'à M7 ; fusion dans `main` après la validation de Rémi ; ARCH-005 ensuite.
+
+## Open Questions
+
+Les choix par défaut que seul Rémi peut confirmer, et les points ouverts de G1 (tâche 4.12), sont rassemblés dans
+`.ai-docs/apps-011/QUESTIONS-6.md` (lot 6) ; le code fait aujourd'hui l'option ⭐ de chacun. Ils se tranchent à la
+validation (7.14) ; une réponse différente passe d'abord par ce changement.
+
+- **Q6-01** Sous 480 px, le Dessin cache son titre : le menu de page « Page 3 ▾ » disparaît (on change de page par la
+  barre et la bande).
+- **Q6-02** Les images dans le texte ne rétrécissent pas avec l'ajustement automatique.
+- **Q6-03** Les pages ne se réordonnent pas au doigt (souris, stylet, `Alt+←/→`).
+- **Q6-04** Les changements de sons ne s'annulent pas.
+- **Q6-05** L'animation d'accueil attend le moteur 600 ms au plus (au premier chargement, souvent un court fondu).
+- **Q6-06** Le livre fermé pivote dans le sens du doigt (glisser à droite montre la tranche).
+- **Q6-07 à Q6-12** (G1) : la sensation du tournage, la brillance, l'arrivée, les fonds, une bibliothèque de tournage
+  ou la nôtre, le seuil de fidélité des couleurs.

@@ -1,17 +1,18 @@
 ## MODIFIED Requirements
 
 ### Requirement: Éditeur réutilisable par profil
-L'éditeur du Texte riche SHALL être un composant que plusieurs applications montent, configuré par un profil : le
-titre facultatif ou obligatoire, l'usage des images envoyées, les mentions spéciales (`@everyone`, `@activity`)
-permises ou non, les mots de l'action principale et de l'aperçu, le **dialecte** du document (`chat` ou `book`) et les
-**parties** offertes (mentions, emoji du salon, GIF, stickers, tableaux, cases à cocher, code, liens, styles du livre,
-Annuler / Rétablir). Son hôte MUST dire où il garde son brouillon, fournir son action (l'envoi est le sien) et peut poser
-un bandeau. L'application Texte riche MUST le monter avec un profil qui garde son comportement (titre facultatif, images
-du chat, mentions spéciales, « Envoyer dans le chat », plus le choix de la police) ; l'application Propositions avec le
-sien (titre obligatoire, images des propositions, sans mentions spéciales, « Publier »), inchangé ; Ma Petite Histoire
-avec le profil « livre » (dialecte `book`, sans titre, sans action, sans mentions, emoji du salon, GIF, stickers,
-tableaux, cases, code, liens, ni Annuler / Rétablir, avec les styles du livre). L'éditeur MUST NOT importer un de ses
-hôtes.
+L'éditeur du Texte riche SHALL être un composant que plusieurs applications montent, configuré par un profil : le titre
+facultatif ou obligatoire, l'usage des images envoyées, les mentions spéciales (`@everyone`, `@activity`) permises ou
+non, les mots de l'action principale et de l'aperçu, le **dialecte** du document (`chat` ou `book`) et les **parties**
+offertes (mentions, emoji du salon, GIF, stickers, tableaux, cases à cocher, code, liens, styles du livre, polices,
+modification d'une image dans le Dessin, Annuler / Rétablir) ; un profil peut n'avoir aucun usage d'images envoyées
+(`upload: null` : celui du livre, dont les images restent sur l'appareil). Son hôte MUST dire où il garde son brouillon,
+fournir son action (l'envoi est le sien) et peut poser un bandeau. L'application Texte riche MUST le monter avec un
+profil qui garde son comportement (titre facultatif, images du chat, mentions spéciales, « Envoyer dans le chat », plus
+le choix de la police) ; l'application Propositions avec le sien (titre obligatoire, images des propositions, sans
+mentions spéciales, « Publier »), inchangé ; Ma Petite Histoire avec le profil « livre » (dialecte `book`, sans titre,
+sans action, sans mentions, emoji du salon, GIF, stickers, tableaux, cases, code, liens, ni Annuler / Rétablir, avec les
+styles du livre). L'éditeur MUST NOT importer un de ses hôtes.
 Spec : T-158b, T-158c, F-071, F-072b.
 
 #### Scenario: Texte riche inchangé
@@ -49,10 +50,12 @@ Spec : T-161b, T-161.
 
 ### Requirement: Dialecte « livre » du document
 Le document SHALL avoir un dialecte **« livre »** (`BookDoc`) : le document du Texte riche plus une marque de style
-(couleur, police — fournie ou du livre —, taille en points), le surlignage, l'interligne et l'alignement justifié sur les
-blocs, et des images désignées par l'empreinte d'un fichier du livre ; sans mentions, emoji du salon, GIF, stickers,
-tableaux, cases, code ni liens. Le serveur et le chat MUST NOT recevoir ce dialecte. Le texte brut d'un document du
-dialecte (pour l'accessibilité et la recherche) MUST se tirer par la même fonction que celui du chat, étendue.
+(couleur, police — fournie ou du livre —, taille en points ; une marque à nous, avec ses propres attributs `data-`, et
+non le jeu de styles de Tiptap : aucun style CSS collé n'y entre), le surlignage, l'interligne et l'alignement justifié
+sur les blocs, et des images désignées par l'empreinte d'un fichier du livre ; sans mentions, emoji du salon, GIF,
+stickers, tableaux, cases, code ni liens ; dans ces bornes : 20 images au plus, tailles de 4 à 400 pt, interligne de 0,8
+à 3. Le serveur et le chat MUST NOT recevoir ce dialecte. Le texte brut d'un document du dialecte (pour l'accessibilité
+et la recherche) MUST se tirer par la même fonction que celui du chat, étendue.
 Spec : T-158b, F-072, F-183.
 
 #### Scenario: Le texte d'une page

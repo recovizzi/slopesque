@@ -1,13 +1,15 @@
 ## ADDED Requirements
 
 ### Requirement: Un seul moteur pour le lecteur et l'aperçu
-Le livre en 3D SHALL être affiché par **un seul moteur**, le paquet `@slopesque/book-reader` : du TypeScript sans React
-ni Zod, sur three.js (WebGL 2). Il MUST avoir deux sorties construites depuis le même code : une sortie **ESM** pour
-l'application (aperçu, animation d'accueil, `?book-lab`) et une sortie **IIFE** pour le livre téléchargé et le livre
-publié. Dans l'application, le canvas MUST être rendu par React (`features/book/preview/`) et donné au moteur, qui ne
-construit aucun élément de la page de Slopesque. Tout ce que le lecteur sait faire (tourner, zoomer, faire pivoter le
-livre fermé, son et volume) MUST marcher de la même façon dans l'aperçu de l'application. Le moteur MUST n'utiliser
-ni `eval`, ni WebAssembly, ni worker `blob:` ; un worker éventuel est un fichier du paquet.
+Le livre en 3D SHALL être affiché par **un seul moteur**, le paquet `@slopesque/book-reader` : du TypeScript sans React,
+sur three.js (WebGL 2), qui importe de `@slopesque/book` des fonctions pures (préréglage validé, frise et file des sons,
+géométrie, identifiants de la page) ; Zod, qui valide le préréglage, n'entre que dans la sortie ESM, jamais dans le
+lecteur autonome. Il MUST avoir deux sorties construites depuis le même code : une sortie **ESM** pour l'application
+(aperçu, animation d'accueil, `?book-lab`) et une sortie **IIFE** pour le livre téléchargé et le livre publié. Dans
+l'application, le canvas MUST être rendu par React (`features/book/preview/`) et donné au moteur, qui ne construit aucun
+élément de la page de Slopesque. Tout ce que le lecteur sait faire (tourner, zoomer, faire pivoter le livre fermé, son
+et volume) MUST marcher de la même façon dans l'aperçu de l'application. Le moteur MUST n'utiliser ni `eval`, ni
+WebAssembly, ni worker `blob:` ; un worker éventuel est un fichier du paquet.
 Spec : D-01, D-02, F-103, F-150, F-178, T-108, T-109.
 
 #### Scenario: Le même livre dans l'aperçu et dans le fichier
@@ -20,11 +22,12 @@ Spec : D-01, D-02, F-103, F-150, F-178, T-108, T-109.
 - **THEN** le moteur démarre sans aucune erreur de politique dans la console, dans Chrome comme dans Firefox
 
 ### Requirement: Chargement du moteur en trois niveaux
-Le moteur SHALL se charger en trois niveaux : (1) le morceau de l'application, à son ouverture, **sans** three.js ;
-(2) le moteur, importé à la **première** animation d'accueil ou au premier aperçu, puis gardé (rendu en pause pendant
-l'édition) ; (3) ce qui ne sert qu'à l'export, chargé à la demande. Le démarrage du panneau MUST ne charger rien de l'application. Le morceau du moteur MUST tenir dans un **budget de poids** (250 Ko gzip au plus, three.js
-compris, importé par morceaux choisis) vérifié par le `lint` du web, et le morceau d'entrée du panneau MUST rester
-inchangé.
+Le moteur SHALL se charger en trois niveaux : (1) le morceau de l'application, à son ouverture, **sans** three.js ; (2)
+le moteur, importé à la **première** animation d'accueil ou au premier aperçu, puis gardé (rendu en pause pendant
+l'édition) ; (3) ce qui ne sert qu'à l'export, chargé à la demande. Le démarrage du panneau MUST ne charger rien de
+l'application. L'entrée du moteur (avec ce qu'elle importe : three.js par morceaux choisis et `@slopesque/book`) et le
+lecteur autonome MUST tenir chacun dans un **budget de poids** de 250 000 octets gzip, vérifié par le `lint` du web, et
+le morceau d'entrée du panneau MUST rester inchangé.
 Spec : T-103, T-104, T-107, F-103b.
 
 #### Scenario: Ouvrir l'atelier ne charge pas la 3D
@@ -66,10 +69,12 @@ Spec : T-106, F-103b.
 
 ### Requirement: Lecture du manifeste
 Le lecteur SHALL lire le livre dans son **manifeste** (titre, auteur, langue, format, textures, texte, présentation,
-sons, préréglage résolu, empreinte de construction). Il MUST lire toute version de manifeste de sa plage
-`[min, max]`, une ancienne version montée à la lecture. Il MUST reconnaître seul son mode : textures en `data:` (fichier
-unique) ou chemins de fichiers (archive site, livre publié). Tout texte du livre (titre, auteur, texte d'accessibilité)
-MUST être posé par `textContent`, jamais interprété comme du HTML.
+sons, préréglage résolu, empreinte de construction). Il MUST lire toute version de manifeste de sa plage `[min, max]`,
+une ancienne version montée à la lecture. Il MUST reconnaître seul son mode : textures en `data:` (fichier unique) ou
+chemins de fichiers (archive site, livre publié). Le contrat de la page est fixe : le manifeste dans `<script
+type="application/json" id="mph-manifest">`, les identifiants des éléments de la page partagés par le gabarit et le
+lecteur (`@slopesque/book/page-ids`). Tout texte du livre (titre, auteur, texte d'accessibilité) MUST être posé par
+`textContent`, jamais interprété comme du HTML.
 Spec : T-172, T-192, T-193.
 
 #### Scenario: Un titre piégé
@@ -103,10 +108,10 @@ Spec : F-157, T-005, T-006, T-007.
 ### Requirement: Matériaux et lumière
 Le moteur SHALL rendre une couverture **plus brillante** que les pages (effet pelliculé, léger grain de carton généré,
 reflet qui se déplace quand le livre pivote), des pages mates, des gardes et des chants mats, sous une lumière générée
-par le code (aucun fichier d'environnement embarqué). Il MUST dessiner dans le shader : l'ombre de la page qui tourne sur
-la page du dessous, l'ombre du côté creux de la courbure, et une ombre de gouttière près de la reliure. Les couleurs
-MUST rester fidèles à celles de l'atelier (textures et sortie en sRGB, tone mapping réglable) : une page de couleurs
-connues, rendue en mode test, reste dans l'écart de couleur fixé à la porte G1.
+par le code (aucun fichier d'environnement embarqué). Il MUST dessiner dans le shader : l'ombre de la page qui tourne
+sur la page du dessous, l'ombre du côté creux de la courbure, et une ombre de gouttière près de la reliure. Les couleurs
+MUST rester fidèles à celles de l'atelier (textures et sortie en sRGB, tone mapping réglable, `Neutral` par défaut) :
+une page de couleurs connues, rendue en mode test, reste dans l'écart de couleur fixé à la porte G1.
 Spec : T-010, T-011, T-012, T-013, T-014, T-015, T-016, T-017, T-018, T-133.
 
 #### Scenario: Le reflet de la couverture
@@ -184,9 +189,9 @@ Spec : F-154, T-023, T-036, T-037, T-038, T-039.
 L'interaction SHALL être une **machine à états explicite** (un fichier, transitions typées, testées une à une) :
 arrivée, repos, glisser, relâche, soulèvement, rotation du livre fermé, retour face, zoom, panoramique. La saisie MUST
 passer par les Pointer Events seuls (souris, tactile, stylet), avec capture du pointeur pendant un glisser. La feuille
-prise MUST être trouvée sur deux rectangles plats invisibles (page gauche, page droite), pas sur le maillage déformé.
-Sous 6 px (souris) ou 10 px (tactile) de déplacement, un geste MUST compter comme un clic. Pendant l'arrivée, la saisie
-MUST être bloquée, sauf le clic qui l'accélère.
+prise MUST être trouvée sur deux rectangles plats (page gauche, page droite), calculés et jamais dessinés, pas sur le
+maillage déformé. Sous 6 px (souris) ou 10 px (tactile) de déplacement, un geste MUST compter comme un clic. Pendant
+l'arrivée, la saisie MUST être bloquée, sauf le clic qui l'accélère.
 Spec : T-040, T-041, T-042, T-044.
 
 #### Scenario: Un petit tremblement
@@ -200,8 +205,9 @@ Spec : T-040, T-041, T-042, T-044.
 ### Requirement: Zoom et panoramique
 On SHALL zoomer à la molette et au pincement à deux doigts, de **×1 à ×3**, centré sur le pointeur (ou le milieu du
 pincement), la caméra s'approchant en douceur. Zoomé, glisser MUST déplacer la vue au lieu de tourner la page, le livre
-gardant toujours au moins 40 % de l'écran. Un double-clic ou un double-tap MUST basculer entre ×1 et ×2 au point visé.
-Un deuxième doigt posé pendant un tournage MUST annuler le tournage (la page revient) et passer au zoom.
+gardant toujours au moins 40 % de l'écran. Un double-clic ou un double-tap MUST basculer entre ×1 et ×2 au point visé ;
+pour le reconnaître, un clic simple attend 260 ms avant de tourner la page. Un deuxième doigt posé pendant un tournage
+MUST annuler le tournage (la page revient) et passer au zoom.
 Spec : F-155, F-156, T-043, T-051, T-052.
 
 #### Scenario: Zoom à la molette
@@ -218,14 +224,15 @@ Spec : F-155, F-156, T-043, T-051, T-052.
 
 ### Requirement: Livre fermé : rotation et tranche
 Livre fermé, sur sa couverture ou sur sa quatrième, glisser horizontalement SHALL faire **pivoter le livre** (pas la
-caméra) autour de son axe vertical, sur 360°, avec inertie ; glisser verticalement MUST l'incliner de ±25° au plus. On
-MUST pouvoir voir la **tranche** et son titre. Relâché à moins de 30° de sa face, le livre MUST revenir doucement face à
-la caméra. Ouvrir le livre (tirer le bord droit de la couverture, ou un clic) MUST d'abord le remettre face à la
-caméra.
+caméra) autour de son axe vertical, sur 360°, avec inertie, dans le sens du doigt (glisser vers la droite fait venir le
+dos face à soi ; choix par défaut, à confirmer par Rémi à G1, Q6-06) ; glisser verticalement MUST l'incliner de ±25° au
+plus. On MUST pouvoir voir la **tranche** et son titre. Relâché à moins de 30° de sa face, le livre MUST revenir
+doucement face à la caméra. Ouvrir le livre (tirer le bord droit de la couverture, ou un clic) MUST d'abord le remettre
+face à la caméra.
 Spec : F-157, F-158, F-159, T-053.
 
 #### Scenario: Voir la tranche
-- **WHEN** Max glisse vers la gauche sur le livre fermé jusqu'à un quart de tour et relâche
+- **WHEN** Max glisse vers la droite sur le livre fermé jusqu'à un quart de tour et relâche
 - **THEN** la tranche fait face, titre lisible, et le livre y reste
 
 #### Scenario: Retour face
@@ -338,11 +345,12 @@ Spec : D-15, T-080, T-081, T-082, T-083.
 - **THEN** les étoiles et le reflet de la couverture brillent, le texte des pages reste net
 
 ### Requirement: Textures et niveaux de détail
-Les pages SHALL être des textures WebP (qualité 0,90), côté long **2048 px** (3072 en HD), filtrées avec mipmaps et filtrage anisotrope
-(4 au moins quand l'appareil le permet). Toutes les pages MUST exister en **512 px**, chargées au démarrage ; seules la
-planche visible et ses voisines (±1) MUST être en pleine définition, les autres libérées. Chaque image MUST être
-décodée hors du fil principal (`createImageBitmap`) et envoyée au GPU une à la fois, sans saccade. Une planche qui
-arrive MUST s'afficher d'abord en 512 px, puis en pleine définition.
+Les pages SHALL être des textures WebP (qualité 0,90) du format fini, sans fond perdu (une couverture : sa surface
+entière), côté long **2048 px** (3072 en HD), filtrées avec mipmaps et filtrage anisotrope (4 au moins quand l'appareil
+le permet). Toutes les pages MUST exister en **512 px**, chargées au démarrage ; seules la planche visible et ses
+voisines (±1) MUST être en pleine définition, les autres libérées. Chaque image MUST être décodée hors du fil principal
+(`createImageBitmap`) et envoyée au GPU une à la fois, sans saccade. Une planche qui arrive MUST s'afficher d'abord en
+512 px, puis en pleine définition.
 Spec : T-090, T-091, T-092, T-093.
 
 #### Scenario: Aller loin dans le livre
@@ -354,13 +362,14 @@ Spec : T-090, T-091, T-092, T-093.
 - **THEN** la mémoire de textures revient à son niveau de départ
 
 ### Requirement: Qualité adaptative et rendu à la demande
-Le moteur SHALL avoir trois niveaux de qualité (haute, moyenne, basse : post-process, densité de pixels, subdivision
-des feuilles, fonds simplifiés), choisis au départ selon l'appareil (mobile : moyenne) ; si le temps d'image moyen
-dépasse 20 ms pendant 2 s, il MUST descendre d'un niveau, sans jamais remonter seul dans la session. Quand rien ne bouge
-(fond figé, aucune page en mouvement), la boucle de rendu MUST s'arrêter ; avec un fond animé, 30 images par seconde
-MUST suffire au repos. Le rendu MUST être en pause pendant l'édition dans l'atelier. Le but : 60 images/s sur un
-portable moyen avec 2 feuilles en mouvement, 30 au moins sur un téléphone moyen. Dans la CI (rendu logiciel), la
-qualité basse MUST tenir 30 images par seconde pendant un tournage scripté dans le panneau.
+Le moteur SHALL avoir trois niveaux de qualité (haute, moyenne, basse : post-process, densité de pixels, subdivision des
+feuilles, fonds simplifiés), choisis au départ selon l'appareil (mobile : moyenne) ; si le temps d'image moyen dépasse
+20 ms pendant 2 s, il MUST descendre d'un niveau, sans jamais remonter seul dans la session. Sur un GPU très lent, le
+pas d'une image MUST être plafonné à 50 ms : le mouvement ralentit au lieu de sauter. Quand rien ne bouge (fond figé,
+aucune page en mouvement), la boucle de rendu MUST s'arrêter ; avec un fond animé, 30 images par seconde MUST suffire au
+repos. Le rendu MUST être en pause pendant l'édition dans l'atelier. Le but : 60 images/s sur un portable moyen avec 2
+feuilles en mouvement, 30 au moins sur un téléphone moyen. Dans la CI (rendu logiciel), la qualité basse MUST tenir 30
+images par seconde pendant un tournage scripté dans le panneau.
 Spec : T-023, T-100, T-101, T-102, T-221, F-103b.
 
 #### Scenario: Un appareil lent
@@ -550,8 +559,9 @@ Spec : F-173e, T-274.
 - **THEN** « Forêt » joue ; « Pluie » monte en fondu quand il passe à la page 7
 
 ### Requirement: Bruit de page
-Le lecteur SHALL embarquer un **bruit de page** (un froissement de papier d'environ 20 Ko) que l'auteur active par livre
-(désactivé par défaut). Activé, il MUST jouer à **chaque tournage**, hors de la file des bruitages et sans l'atténuer.
+Le lecteur SHALL embarquer un **bruit de page** (un froissement de papier synthétisé, un MP3 de 3,7 Ko) que l'auteur
+active par livre (désactivé par défaut). Activé, il MUST jouer à **chaque tournage**, hors de la file des bruitages et
+sans l'atténuer.
 Spec : F-174.
 
 #### Scenario: Le froissement
@@ -568,15 +578,16 @@ Spec : F-176b.
 - **THEN** « Bonne nuit » joue une fois
 
 ### Requirement: Commande du son
-Le lecteur SHALL avoir **une** commande du son, comme le haut-parleur du lecteur de l'en-tête de Slopesque : **survoler**
-l'icône du son (ou lui donner le focus au clavier) MUST dérouler la **jauge verticale du volume** du livre ; un **clic**
-sur l'icône MUST **couper ou rétablir** le son ; l'icône MUST suivre l'état (barrée si coupé ou à 0, une onde sous 50 %,
-deux au-dessus) ; `M` MUST couper quand le lecteur a le focus. Au toucher : un premier appui ouvre la jauge, un appui
-sur l'icône jauge ouverte coupe. Il n'y a **qu'un seul réglage de volume** du livre ; son volume de départ est celui
-choisi par l'auteur, et le volume choisi par le lecteur MUST être retenu (`localStorage`, sans erreur s'il manque).
-Tant que le son n'a pas encore démarré (premier geste, voir « Le son après un premier geste »), le premier clic sur
-l'icône MUST **lancer** le son au lieu de le couper ; ensuite, l'icône suit la règle ci-dessus. Cette commande est en
-DOM simple, sans React.
+Le lecteur SHALL avoir **une** commande du son, comme le haut-parleur du lecteur de l'en-tête de Slopesque :
+**survoler** l'icône du son (ou lui donner le focus au clavier) MUST dérouler la **jauge verticale du volume** du
+livre ; un **clic** sur l'icône MUST **couper ou rétablir** le son ; l'icône MUST suivre l'état (barrée si coupé ou à 0,
+une onde sous 50 %, deux au-dessus) ; `M` MUST couper quand le lecteur a le focus. Au toucher : un premier appui ouvre
+la jauge, un appui sur l'icône jauge ouverte coupe. Il n'y a **qu'un seul réglage de volume** du livre ; son volume de
+départ est celui choisi par l'auteur, et le volume choisi par le lecteur MUST être retenu par livre (`localStorage`, clé
+`mph-sound:<titre>|<auteur>`, sans erreur s'il manque). Le gain suit la courbe de Slopesque : volume au carré. Tant que
+le son n'a pas encore démarré (premier geste, voir « Le son après un premier geste »), le premier clic sur l'icône MUST
+**lancer** le son au lieu de le couper ; ensuite, l'icône suit la règle ci-dessus. Cette commande est en DOM simple,
+sans React.
 Spec : F-176, F-176c.
 
 #### Scenario: Le premier clic lance le son

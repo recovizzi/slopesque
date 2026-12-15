@@ -21,10 +21,11 @@ Spec : T-186, F-145b, F-125, F-149b.
 ### Requirement: Ménage des livres dans la purge horaire
 La purge planifiée (chaque heure, au démarrage du serveur, et `purge:run`) MUST gagner une étape des livres : supprimer
 les livres expirés et leurs fichiers, et **balayer les fichiers du compartiment des livres qu'aucun livre ne référence
-depuis plus d'une heure** (envois abandonnés, fichiers remplacés par une republication, livres d'un compte supprimé).
-Elle MUST écrire dans le journal du serveur et dans la sortie de `purge:run` ce qu'elle a supprimé (« 2 livre(s)
-expiré(s) supprimé(s), 41 Mo libérés »), rester idempotente et pouvoir reprendre après une interruption. Un envoi en
-cours depuis moins d'une heure MUST NOT perdre ses fichiers.
+depuis plus d'une heure** (`BOOKS_UPLOAD_KEEP_MS`, une heure par défaut, que seuls les tests changent ; envois
+abandonnés, fichiers remplacés par une republication, livres d'un compte supprimé). Elle MUST écrire dans le journal du
+serveur et dans la sortie de `purge:run` ce qu'elle a supprimé (« 2 livre(s) expiré(s) supprimé(s), 41 Mo libérés »),
+rester idempotente et pouvoir reprendre après une interruption. Un envoi en cours depuis moins d'une heure MUST NOT
+perdre ses fichiers.
 Spec : T-186, T-185, T-195c.
 
 #### Scenario: Envoi abandonné

@@ -14,9 +14,9 @@ Spec : F-009b, F-018.
 
 ### Requirement: Sélecteur de nombre
 La bibliothèque SHALL avoir un **sélecteur de nombre** : un champ numérique avec « − » et « + », un minimum, un maximum
-facultatif, un pas (2 pour un nombre pair), la valeur ramenée dans les bornes et au pas quand le champ perd le focus,
-avec une phrase qui le dit ; flèches haut et bas, Page haut et bas ; `role="spinbutton"` et ses valeurs lues par un
-lecteur d'écran.
+facultatif, un pas (2 pour un nombre pair), le texte tapé gardé tel quel puis la valeur ramenée dans les bornes et au
+pas quand le champ perd le focus ou sur Entrée, avec une phrase qui le dit ; flèches haut et bas, Page haut et bas ;
+`role="spinbutton"` et ses valeurs lues par un lecteur d'écran.
 Spec : F-009b, F-042.
 
 #### Scenario: Un nombre impair
@@ -40,9 +40,10 @@ Spec : F-009b, F-017, F-052.
 
 ### Requirement: Cadre plein panneau
 La bibliothèque SHALL avoir un **cadre d'application plein panneau** : une barre en haut (retour, titre tronqué, actions
-qui passent dans « ⋯ » quand la place manque), un corps qui prend toute la place restante et gère son défilement, et des
-gabarits lus sur la place réelle (large, normal, étroit, bas) donnés à son contenu. Il MUST tenir à 360 × 420 px sans
-débordement horizontal.
+qui passent dans « ⋯ » quand la place manque — chaque action dit à partir de quelle largeur son libellé s'écrit et
+jusqu'à quel gabarit, étroit ou normal, elle passe dans « ⋯ »), un corps qui prend toute la place restante et défile de
+lui-même (sauf quand l'application pose ses propres volets), et des gabarits lus sur la place réelle (large, normal,
+étroit, bas) donnés à son contenu. Il MUST tenir à 360 × 420 px sans débordement horizontal.
 Spec : F-009b, F-059b, F-059h.
 
 #### Scenario: Les actions replient
@@ -51,8 +52,9 @@ Spec : F-009b, F-059b, F-059h.
 
 ### Requirement: Champ de recherche
 La bibliothèque SHALL avoir un **champ de recherche** commun : l'icône loupe, le bouton « Effacer » quand il a du texte,
-Échap qui l'efface puis rend le focus, un raccourci donné par l'hôte (`/` ou `Ctrl+F`) pour y entrer, et une recherche
-sans casse ni accents offerte par une fonction de `lib/`.
+Échap qui l'efface (le premier Échap est consommé : la fenêtre dessous reste ouverte) puis, le champ vide, rend le focus
+à ce qui l'avait avant le raccourci et passe à la pièce dessous, un raccourci donné par l'hôte (`/` ou `Ctrl+F`) pour y
+entrer, et une recherche sans casse ni accents offerte par une fonction de `lib/`.
 Spec : F-009b, F-012, F-014.
 
 #### Scenario: Effacer

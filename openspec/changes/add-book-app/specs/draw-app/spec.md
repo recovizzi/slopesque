@@ -31,13 +31,14 @@ Spec : T-158, F-080, F-084, F-071d.
   `draw` passe sans changement
 
 ### Requirement: Texte et polices
-L'outil **Texte** (T) SHALL poser, d'un clic, un texte écrit sur place, à la **couleur secondaire** ; double-clic sur
-un texte le rouvre. Ses options : la police, la taille, gras, italique, l'alignement. **Seize polices** embarquées
+L'outil **Texte** (T) SHALL poser, d'un clic, un texte écrit sur place, à la **couleur secondaire** ; double-clic sur un
+texte le rouvre. Ses options : la police, la taille, gras, italique, l'alignement. **Seize polices** embarquées
 (libres : OFL, Apache 2.0 pour Permanent Marker), **les manuscrites en tête** : Caveat, Patrick Hand, Pacifico,
 Permanent Marker, puis Inter, Lora, Playfair Display, Bebas Neue, Fredoka, JetBrains Mono, et les six polices lisibles
 pour les enfants : Andika, Atkinson Hyperlegible, Lexend, Nunito, Baloo 2, Playpen Sans ; la liste MUST montrer chaque
 nom dans sa police. Les polices MUST être chargées à la demande, avant de peindre, jamais toutes au démarrage ; chacune
-vit avec sa licence.
+vit avec sa licence. La police d'un texte est gardée comme une chaîne : la clé d'une police fournie, ou `book:<famille>`
+pour une police importée par un hôte (un livre), convertie par l'hôte vers la police du texte riche.
 Spec : T-160, T-161, R-25.
 
 #### Scenario: Écrire à la main
@@ -69,11 +70,13 @@ Spec : T-158, F-081, F-091, R-21.
 ### Requirement: Calque texte riche dans le document
 Le document SHALL connaître un genre de calque **`rich`** : une boîte (largeur, hauteur) qui porte un document de texte
 du dialecte « livre », son alignement vertical, son ajustement (actif, échelle) et l'image qui le montre au repos
-(calculée par l'hôte, avec la clé de son contenu). Ses opérations pures MUST être : écrire, convertir un texte simple en
-texte riche et inversement (avec perte, dite), redimensionner la boîte (le texte se replie, la taille demandée reste) et
-poser l'image. Le moteur MUST dessiner un calque `rich` par son image, sans rien savoir du texte riche ; l'éditeur du
-Dessin MUST NOT importer l'éditeur du Texte riche (seul l'hôte relie les deux). Un profil sans calque texte riche (celui
-du Dessin) n'offre ni conversion ni écriture riche, mais montre un calque `rich` reçu par son image.
+(calculée par l'hôte, avec la clé de son contenu). Ses opérations pures MUST être : écrire (aussi dans un calque
+verrouillé : le verrou fige la place, pas le texte), convertir un texte simple en texte riche et inversement (avec
+perte, dite), redimensionner la boîte (le texte se replie, la taille demandée reste) et poser l'image. Un calque `rich`
+ne peut évoluer que par sa transformation et son opacité. Le moteur MUST dessiner un calque `rich` par son image, sans
+rien savoir du texte riche ; l'éditeur du Dessin MUST NOT importer l'éditeur du Texte riche (seul l'hôte relie les
+deux). Un profil sans calque texte riche (celui du Dessin) n'offre ni conversion ni écriture riche, mais montre un
+calque `rich` reçu par son image.
 Spec : T-158, F-071c, D-13, F-071d.
 
 #### Scenario: Convertir un texte simple
@@ -99,8 +102,9 @@ L'éditeur SHALL accepter des props **facultatives**, sans effet quand l'hôte n
 et zones peints sur le canevas interactif seulement, aux couleurs des jetons du thème, aimantés, jamais rendus), une
 section de l'hôte dans le **menu d'un calque**, un écouteur de la **sélection**, une **fermeture** facultative (sans
 elle, pas de ✕), un **titre** qui peut porter un menu, et une **poignée** qui lit la sélection et applique une opération
-du modèle comme un geste (un pas d'annulation). Le profil MUST pouvoir régler le **pas des flèches** (Dessin : 1 et 10 px ;
-page de livre : 1 et 10 mm).
+du modèle comme un geste (un pas d'annulation). Le profil MUST pouvoir régler le **pas des flèches** (Dessin : 1 et 10
+px ; page de livre : 1 et 10 mm), et l'aide des raccourcis MUST dire le pas du profil (« Flèches (Maj : 10 mm) » pour
+une page de livre).
 Spec : T-158, F-057, F-085, F-086, F-054, F-059g.
 
 #### Scenario: Un repère aimanté

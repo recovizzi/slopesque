@@ -9,9 +9,10 @@ adresse publique. La spec a d'abord été écrite pour une application indépend
 « le but est de réutiliser tous les blocs existants, notamment de design, pour conserver un projet propre, moderne et
 maintenable » ; une version indépendante pourra venir plus tard.
 
-La spec détaillée fait référence pour le développement : `.ai-docs/apps-011/SPEC.md` **v0.7** (hors du dépôt, non
+La spec détaillée fait référence pour le développement : `.ai-docs/apps-011/SPEC.md` **v0.8** (hors du dépôt, non
 versionnée ; ses identifiants `F-`, `T-`, `D-`, `R-` sont cités en dernière ligne de chaque exigence de ce changement),
-avec les réponses du lot 5 (`.ai-docs/apps-011/QUESTIONS-5.md`), les études du code (`.ai-docs/apps-011/research/`), les
+avec les réponses du lot 5 (`.ai-docs/apps-011/QUESTIONS-5.md`), les choix à confirmer du lot 6
+(`.ai-docs/apps-011/QUESTIONS-6.md`, design « Open Questions »), les études du code (`.ai-docs/apps-011/research/`), les
 maquettes validées et figées (`.ai-docs/apps-011/mockups/`) et les scénarios de test (`.ai-docs/apps-011/TESTS.md`).
 **Ce changement fait foi** : une décision nouvelle passe d'abord par lui (règle 1), la spec suit.
 
