@@ -6,7 +6,7 @@
 import { cueOf, pageLabel, type Book } from '@slopesque/book';
 import type { ReactNode } from 'react';
 import { ContextMenu, Icon, Pressable, cls } from '../../../../design';
-import { PrintDot } from '../../print-check/PrintDot';
+import { alertsLabel, PrintDot } from '../../print-check/PrintDot';
 import type { PageDrag } from './drag';
 
 export interface PageThumbProps {
@@ -26,6 +26,9 @@ export function PageThumb({ book, index, src, current, loading, drag, movable, o
   const label = pageLabel(book.pages, index);
   const sound = cueOf(book.sound, ref.id) !== null;
   const name = ref.role === 'filler' ? `${ref.name} (ajoutée pour un nombre pair)` : ref.name;
+  const alerts = ref.printAlerts.warn + ref.printAlerts.danger;
+  // what its dots and its tag show, said too: the button's name hides what is inside it
+  const said = [name, label, sound && 'un son posé', alerts > 0 && alertsLabel(alerts), ref.review && 'à vérifier'];
   return (
     <ContextMenu label={`Page ${label}`} items={menu}>
       <Pressable
@@ -39,7 +42,7 @@ export function PageThumb({ book, index, src, current, loading, drag, movable, o
         data-index={index}
         data-page={ref.id}
         aria-current={current ? 'page' : undefined}
-        aria-label={`${name}, ${label}`}
+        aria-label={said.filter(Boolean).join(', ')}
         onClick={onOpen}
         {...drag.props(index, movable)}
       >

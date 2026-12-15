@@ -127,10 +127,15 @@ export function EditorPane(p: EditorPaneProps) {
   const writable = useStudio(s => s.writable);
   const thumb = useStudio(s => s.thumbs.get(s.current));
   const trim = useStudio(s => s.book.format.trimMm);
+  const name = useStudio(s => s.book.pages.find(r => r.id === s.current)?.name ?? '');
   if (writable && loaded) return <Editing key={`${id}:${generation}`} {...p} id={id} />;
   return (
     <div className="mph-page-still" style={cssVars({ 'mph-page-ratio': `${trim.w} / ${trim.h}` })}>
-      {thumb ? <img src={thumb} alt="" className="mph-page-still-img" /> : <span className="mph-page-still-blank" />}
+      {thumb ? (
+        <img src={thumb} alt={name} className="mph-page-still-img" />
+      ) : (
+        <span className="mph-page-still-blank" role="img" aria-label={name} />
+      )}
       {broken ? (
         <p className="mph-page-broken" role="alert">
           Cette page ne se lit pas : {broken}

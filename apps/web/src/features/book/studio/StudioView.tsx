@@ -4,10 +4,20 @@
 // « ⋯ » when narrow) — and under it, by the room there is (AppFrame's layouts): wide (≥ 900 px), the pages in a column
 // on the left, the page's editor, the properties in a column on the right; normal and narrow, the editor over a strip
 // of pages, the properties in a drawer; low (< 460 px high), the strip folded into « ‹ 3 / 14 › » and a note, once, to
-// make the panel bigger. « ⊞ » shows every page over the editor. PageUp / PageDown change the page, Ctrl+S keeps a
-// version, Ctrl+Entrée — or Tab with the focus on the page — shows the book.
+// make the panel bigger. « ⊞ » shows every page over the editor (Échap closes it). A sound file dropped anywhere on
+// it opens the import window. PageUp / PageDown change the page, Ctrl+S keeps a version, Ctrl+Entrée — or Tab with the
+// focus on the page — shows the book.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { AppFrame, Button, DropZone, Note, cls, type AppFrameAction, type FrameLayout } from '../../../design';
+import {
+  AppFrame,
+  Button,
+  DropZone,
+  Note,
+  cls,
+  useEscape,
+  type AppFrameAction,
+  type FrameLayout,
+} from '../../../design';
 import { useSeen } from '../memory';
 import { togglesPreview } from '../preview';
 import type { BookStore } from '../storage';
@@ -89,6 +99,8 @@ export function StudioView(p: StudioViewProps) {
   const versions = useStudio(s => s.versions);
   const current = useStudio(s => s.current);
   const [grid, setGrid] = useState(false);
+  // the grid of the pages over the editor: closed by Échap, before what is under it
+  useEscape(() => setGrid(false), grid);
   const [lowSeen, seeLow] = useSeen('studio-low');
   const [bigSeen, seeBig] = useSeen(`studio-big:${book.id}`);
   const [full, toggleFull] = useFullscreen();
