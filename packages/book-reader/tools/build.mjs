@@ -7,7 +7,9 @@
 //                      `/_/reader-<hash>.js`), the manifest versions it reads, the gzip sizes (the web's weight check,
 //                      apps/web/scripts/book-weight.mjs): the reader, each ESM file, and each ESM entry with the files
 //                      it imports statically (what loading it costs)
-// `--watch` rebuilds on change (with `tsc --watch` for the types).
+// `--watch` (`pnpm dev`): `tsc --watch` for the types, and both builds again once the sources or a workspace package
+// they bundle (its dist) stop changing for QUIET_MS; a build that fails on a half-written package is made again at the
+// next write. The ESM entries are built aside then swapped in: the web's dev server never finds `dist/esm/` empty.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -19,54 +21,27 @@ const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
 const watch = process.argv.includes('--watch');
 
-/** Which build is writing (`busy`) and which has written at least once (`done`): `reader.json` describes both outputs, so
- *  it is written only when neither is being written (in watch mode the two builds run side by side, and a rebuild empties
- *  `dist/esm/` while the other one may be closing). */
-const state = { esm: { busy: false, done: false }, iife: { busy: false, done: false } };
-
-/** @returns {import('vite').Plugin} */
-function describeWhenSettled(/** @type {'esm' | 'iife'} */ name) {
-  return {
-    name: 'mph-describe',
-    buildStart() {
-      state[name].busy = true;
-    },
-    closeBundle() {
-      state[name].busy = false;
-      state[name].done = true;
-      if (Object.values(state).some(s => s.busy || !s.done)) return;
-      try {
-        describe();
-      } catch (e) {
-        const reason = e instanceof Error ? (e.stack ?? e.message) : String(e);
-        console.error(`[book-reader] reader.json not written: ${reason}`);
-        if (!watch) throw e;
-        console.error('[book-reader] it is written again at the next rebuild.');
-      }
-    },
-  };
-}
-
 /** @returns {import('vite').InlineConfig} */
-const common = (/** @type {'esm' | 'iife'} */ name) => ({
+const common = () => ({
   configFile: false,
   root,
-  logLevel: 'warn',
+  logLevel: /** @type {const} */ ('warn'),
   publicDir: false,
   define: { 'process.env.NODE_ENV': '"production"' },
-  plugins: [describeWhenSettled(name)],
 });
 
 async function esm() {
+  const next = path.join(dist, 'esm.next'),
+    out = path.join(dist, 'esm'),
+    old = path.join(dist, 'esm.old');
   await build({
-    ...common('esm'),
+    ...common(),
     build: {
-      outDir: path.join(dist, 'esm'),
+      outDir: next,
       emptyOutDir: true,
       minify: true,
       sourcemap: false,
       target: 'es2022',
-      watch: watch ? {} : null,
       lib: {
         entry: {
           index: path.join(root, 'src/index.ts'),
@@ -77,18 +52,21 @@ async function esm() {
       },
     },
   });
+  fs.rmSync(old, { recursive: true, force: true });
+  if (fs.existsSync(out)) fs.renameSync(out, old);
+  fs.renameSync(next, out);
+  fs.rmSync(old, { recursive: true, force: true });
 }
 
 async function iife() {
   await build({
-    ...common('iife'),
+    ...common(),
     build: {
       outDir: dist,
       emptyOutDir: false,
       minify: true,
       sourcemap: false,
       target: 'es2020',
-      watch: watch ? {} : null,
       lib: {
         entry: path.join(root, 'src/standalone/main.ts'),
         formats: ['iife'],
@@ -141,14 +119,62 @@ function describe() {
   fs.writeFileSync(path.join(dist, 'reader.json'), `${JSON.stringify(info, null, 2)}\n`);
 }
 
+async function buildAll() {
+  await esm();
+  await iife();
+  describe();
+}
+
 if (watch) {
   spawn('tsc', ['-p', 'tsconfig.build.json', '--watch', '--preserveWatchOutput'], {
     cwd: root,
     stdio: 'inherit',
     shell: true,
   });
-  await Promise.all([esm(), iife()]);
-} else {
-  await esm();
-  await iife();
-}
+  const QUIET_MS = 1500;
+  let running = false,
+    again = false;
+  /** @type {NodeJS.Timeout | undefined} */
+  let quiet;
+  const schedule = () => {
+    clearTimeout(quiet);
+    quiet = setTimeout(() => void rebuild(), QUIET_MS);
+  };
+  const rebuild = async () => {
+    if (running) return void (again = true);
+    running = true;
+    try {
+      await buildAll();
+      console.log(`[book-reader] built (${new Date().toLocaleTimeString()})`);
+    } catch (e) {
+      const reason = e instanceof Error ? e.message.split('\n').slice(0, 4).join('\n') : String(e);
+      console.error(`[book-reader] build failed, made again at the next change:\n${reason}`);
+    }
+    running = false;
+    if (again) {
+      again = false;
+      schedule();
+    }
+  };
+  // the sources, and the dist of every workspace package the builds bundle
+  const bundled = new Set();
+  (function add(/** @type {string} */ dir) {
+    const { dependencies = {} } = /** @type {{ dependencies?: Record<string, string> }} */ (
+      JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'))
+    );
+    for (const name of Object.keys(dependencies).filter(n => n.startsWith('@slopesque/'))) {
+      const real = fs.realpathSync(path.join(dir, 'node_modules', name));
+      if (!bundled.has(real)) {
+        bundled.add(real);
+        add(real);
+      }
+    }
+  })(root);
+  for (const dir of [path.join(root, 'src'), ...[...bundled].map(p => path.join(p, 'dist'))])
+    try {
+      fs.watch(dir, { recursive: true }, schedule);
+    } catch {
+      console.error(`[book-reader] ${dir} not watched: build that package first (pnpm dev builds them all)`);
+    }
+  schedule();
+} else await buildAll();
