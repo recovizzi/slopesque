@@ -8,6 +8,7 @@
 //   reader-files.ts   the reader's script and style sheet as text, and its fingerprint
 //   epub.ts           the EPUB, zipped by fflate as its pages come
 //   pdf.ts            a PDF, by the streaming writer of @slopesque/book/pdf (loaded at the first PDF)
+//   pdf-outputs.ts    the screen PDF, the printer's interior pages, the printer's cover
 //   parts.ts          a file made of Blob parts, never one array of the whole
 //   words.ts          what the EPUB output says of the reading apps and of Kindle
 export { buildBook, BuildError, type BookFile, type BuildJob, type BuiltBook } from './build';
@@ -16,5 +17,6 @@ export { base64, dataUri, HTML_TYPE, singleHtml, siteArchive, sitePath, ZIP_TYPE
 export { READER_BYTES, readerFiles, type ReaderFiles } from './reader-files';
 export { EPUB_TYPE, EpubError, makeEpub, type EpubJob, type EpubPicture } from './epub';
 export { makePdf, PDF_TYPE, type PdfJob } from './pdf';
+export { makeCoverPdf, makePrintPdf, makeScreenPdf, type CoverPdfOptions } from './pdf-outputs';
 export { BlobParts } from './parts';
 export { EPUB_READERS, EPUB_WORDS } from './words';
