@@ -14,6 +14,7 @@ import type { MadeFile } from '../export';
 import { resetLater } from '../memory';
 import { MemoryBooks, type BookStore } from '../storage';
 import { Studio } from '../studio/Studio';
+import { SITE_NOTE } from './HtmlOutput';
 
 /** « Terminer » loads its chunk at its first opening: a busy machine takes seconds. */
 const LAZY_WINDOW = 8000;
@@ -145,5 +146,15 @@ describe('2 · Sorties', () => {
     expect(within(win).getByText(/lourd à envoyer/)).toBeTruthy();
     await userEvent.click(within(win).getByRole('button', { name: /Passer en Standard/ }));
     expect(within(win).queryByText(/lourd à envoyer/)).toBeNull();
+  });
+
+  it('the site archive says it opens only once hosted, not from the file', async () => {
+    const { b, win } = await finish();
+    await toOutputs(win);
+    await userEvent.click(row(win, /HTML/));
+    expect(within(win).queryByText(SITE_NOTE)).toBeNull();
+    await userEvent.click(within(win).getByRole('button', { name: 'Archive site web' }));
+    expect(within(win).getByText(SITE_NOTE)).toBeTruthy();
+    expect(within(win).getByRole('button', { name: `Télécharger ${b.book.slug}-site.zip` })).toBeTruthy();
   });
 });
