@@ -248,7 +248,7 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
       T-216, O1…O6
 - [x] 7.12 [docs] `CLAUDE.md` (layout), `ARCHITECTURE.md` (section Ma Petite Histoire), `?kit` ; MPH en « prête » ;
       `--min-extension` décidé — Sonnet · SPEC §13
-- [ ] 7.13 [e2e] **Porte M7** : `pnpm check`, `pnpm build`, toutes les suites, tous les tests serveur, `E2E_STACK=1` —
+- [x] 7.13 [e2e] **Porte M7** : `pnpm check`, `pnpm build`, toutes les suites, tous les tests serveur, `E2E_STACK=1` —
       Sonnet
 - [ ] 7.14 [docs] **Validation de Rémi** : tests manuels (TESTS.md §6), revue complète de l'interface et réponses au
       lot 6 (`.ai-docs/apps-011/QUESTIONS-6.md`, les choix par défaut du développement, reportés ensuite dans ce
