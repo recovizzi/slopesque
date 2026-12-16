@@ -5,7 +5,6 @@
 // author's), its spine and endpapers.
 import {
   adjustMainText,
-  bookAlerts,
   makeFormat,
   slugFromTitle,
   TEXT_SWATCHES,
@@ -35,8 +34,7 @@ import { CoverProps } from '../cover/CoverProps';
 import type { Live } from '../session/live';
 import { loadPage } from '../session/pages';
 import { useStudio } from '../session/state';
-import { fillSheets, setBook } from '../session/structure';
-import { BindingAlerts } from '../../print-check/BindingAlerts';
+import { setBook } from '../session/structure';
 import { BindingSection } from './BindingSection';
 import { BookFacts } from './BookFacts';
 
@@ -173,10 +171,7 @@ function BookFields({ live, assets, say }: { live: Live; assets: BookAssets; say
           Ajuster les textes aux marges…
         </Button>
       )}
-      <BindingSection
-        live={live}
-        alerts={<BindingAlerts alerts={bookAlerts(book)} onFill={() => void fillSheets(live)} />}
-      />
+      <BindingSection live={live} />
       <h3 className="mph-props-heading">Texte</h3>
       <div className="mph-props-row">
         <Field label="Police">

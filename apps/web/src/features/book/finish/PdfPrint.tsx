@@ -1,11 +1,12 @@
 // « PDF » › Imprimeur (spec F-192, F-193; « Rapport d'impression avant le PDF imprimeur », « PDF couverture
-// imprimeur »): the print report first — the book's binding lines and their fix, then each page's risks —, then the
+// imprimeur »): the print report first — the book's binding lines and their fixes, then each page's risks —, then the
 // interior pages (300 dpi, the bleed, the trim marks if wanted) and, apart, the cover (PdfCover.tsx).
 import { bookAlerts } from '@slopesque/book';
 import { useState } from 'react';
 import { Button, Checkbox, Stack } from '../../../design';
 import { formatBytes } from '../../../lib/bytes';
 import { makePrintPdf } from '../export';
+import { rebind } from '../studio/session/binding';
 import { fillSheets } from '../studio/session/structure';
 import { useStudio } from '../studio/session/state';
 import { useFinish } from './context';
@@ -27,7 +28,11 @@ export function PdfPrint({ weigh, busy, make }: { weigh: Weigh; busy: boolean; m
       <PrintReport
         report={report}
         binding={bookAlerts(book)}
-        onFill={finish.writable ? () => void fillSheets(finish.live) : null}
+        fix={
+          finish.writable
+            ? { fill: () => void fillSheets(finish.live), rebind: b => void rebind(finish.live, b) }
+            : null
+        }
         profile={book.format.marginProfile}
         printMargins={printMargins}
         onPrintMargins={setPrintMargins}

@@ -1,14 +1,17 @@
-// The PDF downloads made from the render pipeline (F-191…F-193b, T-264, TESTS.md X-P1, X-P3, X-P4, X-P7): each picture
-// asked for its target, one at a time, the pages and their boxes as planned, the cover's spine in its colour, a soft
-// book's cover in two pages without a spine, the progress after each picture, the stop between two. The pages are rendered by a stand-in (a small JPEG); the files'
-// structure is read back by pdf-lib in packages/book (layout.test.ts), the boxes here from the file's text.
+// The PDF downloads made from the render pipeline (F-191…F-193b, T-264, TESTS.md X-P1, X-P3, X-P4, X-P7; R2B-01,
+// R2B-02): each picture asked for its target, one at a time, the pages and their boxes as planned, the cover's spine
+// in its colour, a stapled book's cover in two pages without a spine and a perfect bound one's with it, the garde
+// clipped edge to edge, the progress after each picture, the stop between two. The pages are rendered by a stand-in (a
+// small JPEG); the files' structure is read back by pdf-lib in packages/book (layout.test.ts), the boxes here from the
+// file's text.
 import {
   coverTemplate,
-  endpaperLook,
+  perfectSpineMm,
   rebindBook,
   rebindPage,
   sheetCount,
   spineLayout,
+  type Binding,
   type RenderSpec,
 } from '@slopesque/book';
 import { drawnBook } from '@slopesque/book/fixtures';
@@ -20,17 +23,18 @@ import type { OutputContext } from './outputs';
 import { makeCoverPdf, makePrintPdf, makeScreenPdf } from './pdf-outputs';
 import { flatJpeg } from './test-support';
 
-const SOFT = { kind: 'softcover', finish: 'print' } as const;
+const SOFT: Binding = { kind: 'softcover', finish: 'print' };
+const PERFECT: Binding = { kind: 'perfectbound', finish: 'print' };
 
-/** The drawn book, hard bound or (`soft`) not: its covers laid as pages. */
-function drawn(interior: number, soft: boolean) {
+/** The drawn book, hard bound or bound `binding`: a soft one's covers laid as pages. */
+function drawn(interior: number, binding: Binding | null) {
   const made = drawnBook('square', interior);
-  if (!soft) return made;
-  return { book: rebindBook(made.book, SOFT), pages: made.pages.map(p => rebindPage(p, made.book, SOFT)) };
+  if (!binding) return made;
+  return { book: rebindBook(made.book, binding), pages: made.pages.map(p => rebindPage(p, made.book, binding)) };
 }
 
 let n = 0;
-async function opened(interior = 4, soft = false) {
+async function opened(interior = 4, binding: Binding | null = null) {
   const asked: { doc: number; spec: RenderSpec }[] = [];
   const raster: Rasterizer = {
     still: async (doc, _blobs, spec) => {
@@ -40,7 +44,7 @@ async function opened(interior = 4, soft = false) {
     release: () => {},
   };
   const store = MemoryBooks.open(`test-pdf-${++n}`);
-  const made = drawn(interior, soft);
+  const made = drawn(interior, binding);
   await store.create(made);
   const o = await store.open(made.book.id);
   if (!o.ok) throw new Error('not opened');
@@ -154,12 +158,12 @@ describe('the printer’s cover', () => {
   });
 });
 
-describe('a soft book’s printer’s PDFs (F-193b)', () => {
-  const rgbOf = (hex: string) =>
-    [1, 3, 5].map(i => String(Math.round((parseInt(hex.slice(i, i + 2), 16) / 255) * 1e4) / 1e4)).join(' ');
+const rgbOf = (hex: string) =>
+  [1, 3, 5].map(i => String(Math.round((parseInt(hex.slice(i, i + 2), 16) / 255) * 1e4) / 1e4)).join(' ');
 
+describe('a soft book’s printer’s PDFs (F-193b)', () => {
   it('its cover: two pages, TrimBox 2W × H, BleedBox 2W + 6 × H + 6, no spine (X-P4)', async () => {
-    const { made, ctx, asked, renders } = await opened(24, true);
+    const { made, ctx, asked, renders } = await opened(24, SOFT);
     const file = await makeCoverPdf(ctx, { paperMm: 0.15, boardMm: 2, marks: false });
     expect(file.name).toBe(`${made.book.slug}-couverture.pdf`);
     const [media, bleed, trim] = await Promise.all(
@@ -180,13 +184,13 @@ describe('a soft book’s printer’s PDFs (F-193b)', () => {
     const pictures = [made.pages.at(-1)!.id, made.pages[0]!.id, ENDPAPER];
     expect(asked.map(a => a.spec.box)).toEqual(pictures.map(what => renders.spec(what, 'print')!.box));
     expect((await textOf(file.blob)).match(/ Do Q/g)).toHaveLength(4);
-    // the inner faces' colour under them, over the bleed
-    const inside = endpaperLook(made.book, made.pages[0]!.draw.canvas.background).color;
-    expect(await textOf(file.blob)).toContain(`/CS0 cs ${rgbOf(inside)} sc`);
+    // the garde edge to edge, its bleed too, each half clipped at the fold; no colour under it
+    expect((await textOf(file.blob)).match(/ re W n /g)).toHaveLength(2);
+    expect(await textOf(file.blob)).not.toContain('/CS0 cs');
   });
 
   it('its cover’s marks: the cut and the fold, in their room', async () => {
-    const { ctx } = await opened(4, true);
+    const { ctx } = await opened(4, SOFT);
     const file = await makeCoverPdf(ctx, { paperMm: 0.1, boardMm: 2.5, marks: true });
     const media = await boxes(file.blob, 'MediaBox');
     media.forEach(m => close(m.w, 2 * 216 + 6 + 2 * MARK_ROOM_MM));
@@ -194,9 +198,26 @@ describe('a soft book’s printer’s PDFs (F-193b)', () => {
   });
 
   it('its interior pages: the printer’s PDF unchanged, a page an interior page', async () => {
-    const { ctx, asked } = await opened(8, true);
+    const { ctx, asked } = await opened(8, SOFT);
     const file = await makePrintPdf(ctx, { marks: false });
     expect(await boxes(file.blob, 'TrimBox')).toHaveLength(8);
     expect(asked.map(a => a.spec.target)).toEqual(Array(8).fill('print'));
+  });
+});
+
+describe('a perfect bound book’s printer’s cover (R2B-02)', () => {
+  it('two pages, its spine between the covers on its colour, the garde clipped short of the glue', async () => {
+    const { made, ctx, asked, renders } = await opened(24, PERFECT);
+    const file = await makeCoverPdf(ctx, { paperMm: 0.06, boardMm: 2, marks: false });
+    const trim = await boxes(file.blob, 'TrimBox');
+    expect(trim).toHaveLength(2);
+    for (const t of trim) close(t.w, 2 * 216 + perfectSpineMm(24));
+    const pictures = [SPINE, made.pages.at(-1)!.id, made.pages[0]!.id, ENDPAPER];
+    expect(asked.map(a => a.spec.box)).toEqual(pictures.map(what => renders.spec(what, 'print')!.box));
+    const text = await textOf(file.blob);
+    expect(text.match(/ Do Q/g)).toHaveLength(5);
+    expect(text.match(/ re W n /g)).toHaveLength(2);
+    const spine = spineLayout(made.book, made.pages[0]!.draw.canvas.background).color;
+    expect(text).toContain(`/CS0 cs ${rgbOf(spine)} sc`);
   });
 });

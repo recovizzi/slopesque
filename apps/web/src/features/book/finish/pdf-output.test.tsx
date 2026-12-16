@@ -3,7 +3,8 @@
 // avant le PDF imprimeur »; TS-TEL-08, TS-TEL-10, TS-IMP-07): Écran or Imprimeur; the print report first, a click on
 // a risk closing the window on its page; the Écran margins recalled, the Impression ones offered, the book unchanged;
 // the line on RGB colours and the text as an image; the cover's spine from the printer's figures; a file's progress,
-// « Annuler » (nothing saved), the version kept after it; a soft book's binding line and its fix, its cover's section.
+// « Annuler » (nothing saved), the version kept after it; a soft book's binding line and its fix, its cover's section;
+// a perfect bound book's cover with its spine from the printer's paper, a thin one's fix back to stapled.
 import { createBook, makeFormat, px, type BookWithPages } from '@slopesque/book';
 import { squareBook } from '@slopesque/book/fixtures';
 import { addLayer, FULL_PROFILE, makeShape } from '@slopesque/draw';
@@ -26,6 +27,7 @@ const LAZY_WINDOW = 8000;
 loadChunksFirst();
 
 const MB = 1024 * 1024;
+const PERFECT = { kind: 'perfectbound', finish: 'paper' } as const;
 const made = vi.hoisted(() => ({
   next: null as null | ((f: { blob: Blob; name: string }) => void),
   asked: [] as { what: string; options: unknown }[],
@@ -252,5 +254,31 @@ describe('« PDF » › Imprimeur of a soft book (F-065b, F-193b)', () => {
     await userEvent.click(within(cover).getByRole('button', { name: /Couverture \(1,5 Mo\)/ }));
     await waitFor(() => expect(made.asked).toHaveLength(1));
     expect(made.asked[0]).toEqual({ what: 'cover', options: { paperMm: 0.1, boardMm: 2.5, marks: false } });
+  });
+});
+
+describe('« PDF » › Imprimeur of a perfect bound book (R2B-02)', () => {
+  const perfect = (interiorPages: number) =>
+    createBook({ title: 'Recueil', author: 'Léa', shape: 'square', interiorPages, binding: PERFECT });
+  it('its cover: the spine from the paper by page; too thin, « Passer en non relié (agrafé) » in one click', async () => {
+    const win = await finishOn(perfect(12));
+    await printer(win);
+    const report = within(win).getByRole('region', { name: 'Rapport d’impression' });
+    expect(await within(report).findByText(/^Moins de 32 pages intérieures/)).toBeTruthy();
+    const cover = within(win).getByRole('region', { name: 'Couverture' });
+    expect(
+      within(cover).getByText(/Dos de 1,32 mm pour 12 pages \(12 × 0,06 mm \+ 0,6 mm de couverture\)/),
+    ).toBeTruthy();
+    const paper = within(cover).getByRole('textbox', { name: 'Papier (mm par page)' });
+    await userEvent.clear(paper);
+    await userEvent.type(paper, '0,1');
+    expect(within(cover).getByText(/Dos de 1,8 mm pour 12 pages/)).toBeTruthy();
+    await userEvent.click(within(cover).getByRole('button', { name: /Couverture \(1,5 Mo\)/ }));
+    await waitFor(() => expect(made.asked).toHaveLength(1));
+    expect(made.asked[0]).toEqual({ what: 'cover', options: { paperMm: 0.1, boardMm: 2.5, marks: true } });
+    made.next!({ blob: new Blob(['%PDF-1.7']), name: 'recueil-couverture.pdf' });
+    await userEvent.click(within(report).getByRole('button', { name: 'Passer en non relié (agrafé)' }));
+    await waitFor(() => expect(within(report).queryByText(/^Moins de 32/)).toBeNull());
+    expect(await within(win).findByText(/décalage des feuilles d’un livre agrafé/)).toBeTruthy();
   });
 });
