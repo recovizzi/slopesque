@@ -8,7 +8,8 @@ import { softBook, squareBook, fixtureManifest } from './fixtures.js';
 import { manifestFiles, manifestIssues } from './manifest-rules.js';
 import { pageMarks, trimBoxPx } from './marks.js';
 import { printZones } from './print-check/zones.js';
-import { outputWeights } from './render/estimate.js';
+import { endpaperSizePx } from './cover/documents.js';
+import { BYTES_PER_PIXEL, outputWeights, pictureSize } from './render/estimate.js';
 import { pageRenderSpec, placeOf, printBoxMm } from './render/targets.js';
 import { BookManifestSchema, MANIFEST_VERSION, upgradeManifest } from './schema/manifest.js';
 import { manifest } from './test-support.js';
@@ -64,10 +65,13 @@ describe('a soft cover’s geometry', () => {
     expect(endpaperSizeMm(book)).toEqual(book.format.trimMm);
     expect(endpaperSizeMm(hard).w).toBeGreaterThan(hard.format.trimMm.w - 1);
   });
-  it('weighs no spine, and lighter printed covers (no wrap)', () => {
+  it('weighs no spine; its printer’s cover the covers (no wrap) and their inner faces', () => {
     const soft = outputWeights(book, { readerBytes: 0 });
     const was = outputWeights(hard, { readerBytes: 0 });
-    expect(soft.pdfCover).toBeLessThan(was.pdfCover);
+    const print = (i: number) => pictureSize(pageRenderSpec(book.format, book, placeOf(roles, i), 'print'));
+    const inside = endpaperSizePx(book);
+    const pixels = [print(0), print(last), inside, inside].reduce((n, s) => n + s.w * s.h, 0);
+    expect(Math.abs(soft.pdfCover - pixels * BYTES_PER_PIXEL.print)).toBeLessThan(3);
     expect(soft.pdfPrint).toBe(was.pdfPrint);
   });
 });

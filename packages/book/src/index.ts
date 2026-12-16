@@ -20,7 +20,7 @@
 //   mph.ts                   the files of a book's project (`.mph` and the device's folder), read into a new book
 //   manifest-rules.ts        a manifest's files and coherence (checked by the server before it publishes)
 //   page/                    the page of a book (`bookPage`: a single file, an archive, the server) and its build hash
-//   print-check/             the print check of a page: its zones, its alerts and their fixes
+//   print-check/             the print check of a page: its zones, its alerts and their fixes; the book's binding lines
 //   cover/                   the spine and the endpapers: their text, colours and small drawings; the printer's cover
 //   render/                  what a book is rendered to: each target's box and encoding, the paper under a render, the
 //                            render cache's fingerprints, the pages' words
@@ -220,6 +220,7 @@ export {
   type PrintZones,
   type Side,
 } from './print-check/index.js';
+export { bookAlerts, fillLabel, type BookAlert } from './print-check/index.js';
 // the spine and the endpapers (cover/)
 export {
   DARK_INK,

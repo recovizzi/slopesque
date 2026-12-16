@@ -62,6 +62,11 @@ export function soundsWeight(book: Pick<Book, 'sound'>): number {
 const spineWeight = (book: Shape, target: RenderTarget) =>
   isSoft(book) ? 0 : weight(wholeRenderSpec(spineSizePx(book), target));
 
+/** What the printer's cover holds besides the covers: a hard cover's spine, a soft cover's inner faces (the endpaper's
+ *  picture on each). */
+const coverInsideWeight = (book: Shape) =>
+  isSoft(book) ? 2 * weight(wholeRenderSpec(endpaperSizePx(book), 'print')) : spineWeight(book, 'print');
+
 /** The 3D book's textures: each page, the spine (a hard cover's) and the endpapers, in full and small. */
 export function texturesWeight(book: Shape, quality = book.presentation.textureQuality): number {
   const full: RenderTarget = quality === 'hd' ? 'screen-hd' : 'screen';
@@ -87,7 +92,7 @@ export interface OutputWeights {
   pdfScreen: number;
   /** The printer's interior pages. */
   pdfPrint: number;
-  /** The printer's cover: the two covers' whole surfaces and the spine (a hard cover's). */
+  /** The printer's cover: the two covers' print pictures, and a hard cover's spine or a soft cover's two inner faces. */
   pdfCover: number;
 }
 
@@ -104,6 +109,6 @@ export function outputWeights(book: Shape, o: { readerBytes: number; quality?: '
     epub: pagesWeight(book, 'epub') + sounds,
     pdfScreen: pagesWeight(book, 'pdf-screen'),
     pdfPrint: pagesWeight(book, 'print', 'interior'),
-    pdfCover: pagesWeight(book, 'print', 'covers') + spineWeight(book, 'print'),
+    pdfCover: pagesWeight(book, 'print', 'covers') + coverInsideWeight(book),
   };
 }
