@@ -1,10 +1,12 @@
 // The texture store when a page changes at its source (spec F-102): the old picture stays on the GPU until the new one
-// replaces it (no blank page), and a picture decoded for an older content is never kept. Node: decoding and the GPU
-// are stand-ins (`createImageBitmap` gives a sized object, the renderer does nothing).
+// replaces it (no blank page), and a picture decoded for an older content is never kept; when the plan wants a picture
+// smaller, the same; the book's dressing kept for its life (never sent again). Node: decoding and the GPU are
+// stand-ins (`createImageBitmap` gives a sized object, the renderer does nothing).
 import type { WebGLRenderer } from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { BookSource, Picture } from '../book/source.js';
-import type { Level, TextureKey } from '../textures/lod.js';
+import { dims } from '../test-support.js';
+import { gpuBytes, keptDressing, lodPlan, type Level, type TextureKey } from '../textures/lod.js';
 import { TextureStore } from './texture-store.js';
 
 interface Fake {
@@ -86,5 +88,46 @@ describe('a texture changed at its source', () => {
     await tick();
     while (store.upload(renderer));
     expect(shown(store, 'p2')).toBe('v2');
+  });
+});
+
+describe('the plan moving with the reading', () => {
+  it('a full picture wanted small stays drawn until the small one replaces it: never a placeholder', async () => {
+    const { book } = source();
+    const store = new TextureStore(book, () => 4, () => {});
+    store.setPlan(new Map([['p0', 'full']]));
+    await tick();
+    while (store.upload(renderer));
+    const full = store.get('p0');
+    store.setPlan(new Map([['p0', 'low']]));
+    expect(store.get('p0')).toBe(full);
+    await tick();
+    while (store.upload(renderer));
+    expect(store.levels()).toEqual({ p0: 'low' });
+    expect(store.get('p0')).not.toBe(full);
+  });
+
+  it('read to the end and back: the covers, the spine and the endpapers are never sent again', async () => {
+    const d = dims(12);
+    const { book } = source();
+    const store = new TextureStore(book, () => 4, () => {});
+    const bytes = (k: TextureKey, l: Level) => {
+      const s = book.size(k, l);
+      return s ? gpuBytes(s.w, s.h) : 0;
+    };
+    const kept = keptDressing(d, 256 * 1024 * 1024, bytes);
+    expect(kept).toEqual(['p0', `p${2 * 12 + 1}`, 'spine', 'endpaper-front', 'endpaper-back']);
+    const read = async (p: number) => {
+      store.setPlan(lodPlan(d, p, 256 * 1024 * 1024, bytes, kept));
+      await tick();
+      while (store.upload(renderer));
+    };
+    await read(0);
+    const first = store.ids();
+    const positions = [...Array(d.leaves + 1).keys()];
+    for (const p of [...positions, ...positions.reverse()]) {
+      await read(p);
+      for (const k of kept) expect(store.ids()[k], `${k} at ${p}`).toBe(first[k]);
+    }
   });
 });

@@ -1,8 +1,8 @@
 // The book's pictures on the GPU (spec § 4.10, T-090…T-093): decoded off the main thread (`createImageBitmap`,
 // flipped for WebGL), kept decoded in memory (the small ones always, the full ones while the plan wants them), sent to
 // the GPU one per frame (no stutter), released when the plan drops them. After a lost context, the kept pictures are
-// sent again as they are needed. A picture changed at its source (a page edited in the studio) stays shown until its
-// new one is on the GPU: no blank page while it is made again.
+// sent again as they are needed. A picture changed at its source (a page edited in the studio), or one the plan wants
+// smaller now, stays shown until its replacement is on the GPU: never a placeholder in between.
 import { Texture, type WebGLRenderer } from 'three';
 import type { BookSource, Picture } from '../book/source.js';
 import { gpuBytes, type Level, type TextureKey } from '../textures/lod.js';
@@ -46,14 +46,14 @@ export class TextureStore {
       void this.fetch(key, 'low');
       if (level === 'full') void this.fetch(key, 'full');
     }
-    // full pictures no longer wanted: off the GPU, out of memory
+    // pictures no longer wanted: off the GPU; a full one wanted small stays until the small one replaces it
     for (const [key, on] of this.gpu)
-      if (!plan.has(key) || (on.level === 'full' && plan.get(key) === 'low')) {
+      if (!plan.has(key)) {
         on.texture.dispose();
         this.gpu.delete(key);
         this.stale.delete(key);
         this.version++;
-      }
+      } else if (on.level === 'full' && plan.get(key) === 'low') this.stale.add(key);
     for (const [k, bitmap] of this.kept) {
       const [key, level] = k.split('@') as [TextureKey, Level];
       if (level === 'full' && plan.get(key) !== 'full') {
@@ -138,6 +138,11 @@ export class TextureStore {
     let n = 0;
     for (const on of this.gpu.values()) n += on.bytes;
     return n;
+  }
+
+  /** The identity of each texture on the GPU, by key (the tests: a texture sent again gets another). */
+  ids(): Record<string, number> {
+    return Object.fromEntries([...this.gpu].map(([k, on]) => [k, on.texture.id]));
   }
 
   /** What is on the GPU, by key (the lab's view and the tests). */

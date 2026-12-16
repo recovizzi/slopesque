@@ -1,7 +1,10 @@
 // The levels of detail of the textures (spec § 4.10, T-090…T-093), pure: which texture is on the GPU, and in which
 // definition, for the spread shown. Every texture exists in 512 px (decoded at the start, kept off the GPU when far);
-// the spread shown and its neighbours (±1) are in full definition; then the small ones nearest first; all within the
-// budget of GPU memory (a texture and its mipmaps: 4/3 of its pixels × 4 bytes). The rest is released.
+// the spread shown is in full definition, then the book's dressing — its covers (their wrap shows inside the boards at
+// every spread), its spine, its endpapers — kept in full for the book's life, each when it fits beside the largest
+// spread (the same choice at every position: never released, never sent again), then the neighbours (±1), then the
+// small ones nearest first; all within the budget of GPU memory (a texture and its mipmaps: 4/3 of its pixels × 4
+// bytes). The rest is released.
 import { coverBackSlot, coverFrontSlot, spreadView, type BookDims } from '../book/layout.js';
 
 export type Level = 'low' | 'full';
@@ -24,18 +27,48 @@ export function texturesOf(d: BookDims, position: number): TextureKey[] {
   return keys;
 }
 
+/** The book's dressing, in the order it is kept: its covers, its spine, its endpapers. */
+export const dressing = (d: BookDims): TextureKey[] => [
+  pageKey(coverFrontSlot),
+  pageKey(coverBackSlot(d)),
+  'spine',
+  'endpaper-front',
+  'endpaper-back',
+];
+
+/** The dressing kept in full for the book's life: each piece that fits, with those before it, beside the largest
+ *  spread in full. */
+export function keptDressing(
+  d: BookDims,
+  budgetBytes: number,
+  bytesOf: (key: TextureKey, level: Level) => number,
+): TextureKey[] {
+  const spreads = Array.from({ length: d.leaves + 1 }, (_, p) => texturesOf(d, p));
+  let used = Math.max(...spreads.map(keys => keys.reduce((n, k) => n + bytesOf(k, 'full'), 0)));
+  const kept: TextureKey[] = [];
+  for (const k of dressing(d)) {
+    const cost = bytesOf(k, 'full');
+    if (used + cost > budgetBytes) continue;
+    kept.push(k);
+    used += cost;
+  }
+  return kept;
+}
+
 /** Every texture of the book. */
 export function allTextures(d: BookDims): TextureKey[] {
   const pages = Array.from({ length: 2 * d.sheets + 2 }, (_, i) => pageKey(i));
   return [...pages, 'spine', 'endpaper-front', 'endpaper-back'];
 }
 
-/** The plan for a position (and the leaves turning toward the next ones): each texture's level on the GPU. */
+/** The plan for a position (and the leaves turning toward the next ones): each texture's level on the GPU. `kept`:
+ *  the dressing kept in full (`keptDressing`, the same for every position). */
 export function lodPlan(
   d: BookDims,
   position: number,
   budgetBytes: number,
   bytesOf: (key: TextureKey, level: Level) => number,
+  kept: readonly TextureKey[] = keptDressing(d, budgetBytes, bytesOf),
 ): Map<TextureKey, Level> {
   const plan = new Map<TextureKey, Level>();
   let used = 0;
@@ -49,8 +82,11 @@ export function lodPlan(
     return true;
   };
   const near = [position, position + 1, position - 1].filter(p => p >= 0 && p <= d.leaves);
-  // the spread shown first: its small textures, so that it always shows; then the full ones, nearest first
+  // the spread shown first: its small textures, so that it always shows, then its full ones; the dressing kept; the
+  // neighbours' full ones
   for (const k of texturesOf(d, position)) put(k, 'low');
+  for (const k of texturesOf(d, position)) put(k, 'full');
+  for (const k of kept) put(k, 'full');
   for (const p of near) for (const k of texturesOf(d, p)) put(k, 'full');
   put('spine', 'full');
   // the small ones, by distance
