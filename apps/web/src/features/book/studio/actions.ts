@@ -88,7 +88,7 @@ export async function setPageImage(live: Live, id: string, file: Blob): Promise<
 /** What « Faire de cette page une page texte » did: made, refused by the model, or the page unread. */
 export type TextPageResult = 'made' | TextPageRefusal | 'unread';
 
-/** « Faire de cette page une page texte » (the model's makeTextPage): the main text on top of the page's layers, its
+/** « Faire de cette page une page texte » (the model's makeTextPage): the main text under the page's layers, its
  *  drawing one step of the page's history (through the editor when it is open there), the page's main text and
  *  important layers with it; a blank page added at the end becomes a page like the others; opened to be written, as
  *  a page made as a text page. */

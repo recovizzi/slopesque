@@ -1,6 +1,7 @@
 // « Faire de cette page une page texte » (openspec add-book-app, « Calque texte riche et modèle « page texte » »):
-// a page drawn on gets the main text a page made as a text page has, on top of its layers, all kept; a cover, a text
-// page or a full page stay as they are; the drawing's step undone, the page is no text page, redone it is one again.
+// a page drawn on gets the main text a page made as a text page has, under its layers (all kept, the drawing over the
+// text; a pinned background stays under it); a cover, a text page or a full page stay as they are; the drawing's step
+// undone, the page is no text page, redone it is one again.
 import { describe, expect, it } from 'vitest';
 import { createBook } from './create.js';
 import { MAX_PAGE_LAYERS, pageIssues } from './page-rules.js';
@@ -13,20 +14,30 @@ const made = () => {
 };
 
 describe('making a page a « Page texte »', () => {
-  it('its layers kept under the main text, as on a page made as a text page', () => {
+  it('its layers kept over the main text, as on a page made as a text page', () => {
     const { book, pages, drawn } = made();
     const r = makeTextPage(drawn, book.format, 1);
     if (!r.ok) throw new Error(r.reason);
     const { page } = r;
-    expect(page.draw.layers.slice(0, -1)).toEqual(drawn.draw.layers);
+    expect(page.draw.layers.slice(1)).toEqual(drawn.draw.layers);
     const born = withMainText(pages[1], book.format, 1);
-    const [main, model] = [page.draw.layers.at(-1)!, born.draw.layers.at(-1)!];
+    const [main, model] = [page.draw.layers[0], born.draw.layers[0]];
     expect({ ...main, id: '', name: '' }).toEqual({ ...model, id: '', name: '' });
     expect(page.mainText).toBe(main.id);
     expect(page.important).toEqual([main.id]);
     expect(isTextPage(page)).toBe(true);
     expect(isTextPage(drawn)).toBe(false);
     expect(pageIssues(page, book)).toEqual([]);
+  });
+
+  it('a pinned background stays under the main text, the other layers over it', () => {
+    const { book, drawn } = made();
+    const [first, ...rest] = drawn.draw.layers;
+    const pinned = { ...drawn, draw: { ...drawn.draw, layers: [{ ...first, pin: 'bottom' as const }, ...rest] } };
+    const r = makeTextPage(pinned, book.format, 1);
+    if (!r.ok) throw new Error(r.reason);
+    const ids = r.page.draw.layers.map(l => l.id);
+    expect(ids).toEqual([first.id, r.page.mainText, ...rest.map(l => l.id)]);
   });
 
   it('refused for a cover, a text page, a page without room for a layer', () => {

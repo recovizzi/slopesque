@@ -68,7 +68,7 @@ describe('the actions', () => {
     expect(apply).toHaveBeenCalledWith(expect.any(Function), { gesture: 'page-colour' });
   });
 
-  it('« Faire de cette page une page texte »: its layers kept under a main text, to be written at once; not twice', async () => {
+  it('« Faire de cette page une page texte »: its layers kept over a main text, to be written at once; not twice', async () => {
     const { live, b } = await open();
     const id = b.pages[1].id;
     await loadPage(live, id);
@@ -77,8 +77,8 @@ describe('the actions', () => {
     expect(before).toHaveLength(1);
     expect(await makeTextPage(live, id)).toBe('made');
     const page = live.s.getState().slots.get(id)!.page;
-    expect(page.draw.layers.slice(0, before.length)).toEqual(before);
-    expect(page.draw.layers.at(-1)).toMatchObject({ id: page.mainText, kind: 'rich' });
+    expect(page.draw.layers.slice(1)).toEqual(before);
+    expect(page.draw.layers[0]).toMatchObject({ id: page.mainText, kind: 'rich' });
     expect(page.important).toContain(page.mainText);
     expect(live.s.getState().writeOnOpen).toBe(id);
     expect(await makeTextPage(live, id)).toBe('already');
