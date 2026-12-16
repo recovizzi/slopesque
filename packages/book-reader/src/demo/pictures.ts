@@ -40,7 +40,6 @@ export const CHART: readonly { hex: string; x: number; y: number }[] = [
 /** The chart's background: white paper. */
 export const CHART_PAPER = '#ffffff';
 
-
 function canvas(w: number, h: number): { c: OffscreenCanvas; g: Ctx } {
   const c = new OffscreenCanvas(w, h);
   const g = c.getContext('2d');

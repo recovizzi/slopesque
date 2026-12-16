@@ -46,7 +46,15 @@ function readAround(e: BookEngine, x: number, y: number): Rgb {
   const { h, dpr } = e.stage.size;
   const side = 2 * RADIUS + 1;
   const px = new Uint8Array(side * side * 4);
-  gl.readPixels(Math.round(x * dpr) - RADIUS, Math.round((h - y) * dpr) - RADIUS, side, side, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  gl.readPixels(
+    Math.round(x * dpr) - RADIUS,
+    Math.round((h - y) * dpr) - RADIUS,
+    side,
+    side,
+    gl.RGBA,
+    gl.UNSIGNED_BYTE,
+    px,
+  );
   const sum = [0, 0, 0];
   for (let i = 0; i < px.length; i += 4) for (let c = 0; c < 3; c++) sum[c]! += px[i + c]!;
   const n = side * side;

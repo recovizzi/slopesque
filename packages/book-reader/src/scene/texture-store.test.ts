@@ -94,7 +94,11 @@ describe('a texture changed at its source', () => {
 describe('the plan moving with the reading', () => {
   it('a full picture wanted small stays drawn until the small one replaces it: never a placeholder', async () => {
     const { book } = source();
-    const store = new TextureStore(book, () => 4, () => {});
+    const store = new TextureStore(
+      book,
+      () => 4,
+      () => {},
+    );
     store.setPlan(new Map([['p0', 'full']]));
     await tick();
     while (store.upload(renderer));
@@ -110,7 +114,11 @@ describe('the plan moving with the reading', () => {
   it('read to the end and back: the covers, the spine and the endpapers are never sent again', async () => {
     const d = dims(12);
     const { book } = source();
-    const store = new TextureStore(book, () => 4, () => {});
+    const store = new TextureStore(
+      book,
+      () => 4,
+      () => {},
+    );
     const bytes = (k: TextureKey, l: Level) => {
       const s = book.size(k, l);
       return s ? gpuBytes(s.w, s.h) : 0;

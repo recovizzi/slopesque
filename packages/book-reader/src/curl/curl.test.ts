@@ -102,7 +102,12 @@ describe('the curl', () => {
   it('starts without a jump: a pointer on the grab point leaves the sheet flat, the edge rises as it moves', () => {
     const G = v2(W, H / 2);
     for (const row of grid(base(G, G))) for (const p of row) expect(Math.abs(p.z)).toBeLessThan(1e-12);
-    const top = (d: number) => Math.max(...grid(base(G, v2(W - d, H / 2))).flat().map(p => p.z));
+    const top = (d: number) =>
+      Math.max(
+        ...grid(base(G, v2(W - d, H / 2)))
+          .flat()
+          .map(p => p.z),
+      );
     expect(top(1e-5)).toBeLessThan(0.005);
     expect(top(1e-3)).toBeLessThan(0.03);
     expect(top(1e-3)).toBeLessThan(top(0.1));
@@ -126,7 +131,9 @@ describe('the curl', () => {
       for (let k = 1; k <= 400; k++) {
         const t = k * 0.05;
         const now = grid(base(G, v2(G.x - t, G.y + slant * t * Math.min(1, t / (0.25 * W))))).flat();
-        const moved = Math.max(...now.map((p, i) => Math.hypot(p.x - before[i]!.x, p.y - before[i]!.y, p.z - before[i]!.z)));
+        const moved = Math.max(
+          ...now.map((p, i) => Math.hypot(p.x - before[i]!.x, p.y - before[i]!.y, p.z - before[i]!.z)),
+        );
         // 0.5 mm of pointer: no point of the sheet moves 5 mm (the rising edge, the far corner on its lever)
         expect(moved).toBeLessThan(0.5);
         before = now;
