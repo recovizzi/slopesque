@@ -145,17 +145,26 @@ export function spineWidthMm(sheets: number, cover: CoverGeometry): number {
   return 2 * cover.boardMm + Math.max(MIN_BLOCK_MM, sheets * SHEET_MM) + SPINE_GAP_MM;
 }
 
-/** « Dos carré collé », as printers make it: an interior page's thickness (one side of a leaf of offset paper), the
- *  cover's (once on each side of the block), the fewest interior pages a glued spine holds, and the narrowest spine
- *  that takes a title (below, the spine stays plain). */
-export const PERFECT_PAGE_MM = 0.06;
-export const PERFECT_COVER_MM = 0.3;
+/** « Dos carré collé », as printers make it (the sources: the change's research on perfect binding): an interior
+ *  page's thickness (half the sheet's: the same paper whatever the binding), the cover's (both sides of the block),
+ *  the fewest interior pages a glued spine holds, the narrowest spine that takes a title (below, it stays plain) and
+ *  its text's margin on each edge, the comfort scores on the covers along the spine (nothing important there), and the
+ *  glue's band on each side of the spine on the back of the cover sheet (left blank in print). */
+export const PERFECT_PAGE_MM = SHEET_MM / 2;
+export const PERFECT_COVER_MM = 0.6;
 export const PERFECT_MIN_PAGES = 32;
-export const SPINE_TEXT_MIN_MM = 6;
+export const SPINE_TEXT_MIN_MM = 5;
+export const SPINE_TEXT_MARGIN_MM = 1.5;
+export const PERFECT_HINGE_MM = 6;
+export const PERFECT_GLUE_MM = 4.5;
 
-/** A perfect bound book's spine (mm): its interior pages' thickness and the cover's, around the block. */
+/** A perfect bound book's spine (mm): its interior pages' thickness and the cover's around the block. */
 export const perfectSpineMm = (interiorPages: number): number =>
-  Math.round((Math.max(0, interiorPages) * PERFECT_PAGE_MM + 2 * PERFECT_COVER_MM) * 100) / 100;
+  Math.max(0, interiorPages) * PERFECT_PAGE_MM + PERFECT_COVER_MM;
+
+/** The fewest interior pages whose perfect bound spine takes a title. */
+export const spineTextMinPages = (): number =>
+  Math.ceil((SPINE_TEXT_MIN_MM - PERFECT_COVER_MM) / PERFECT_PAGE_MM - 1e-9);
 
 /** The sheets of a book of `interiorPages` interior pages. */
 export const sheetCount = (interiorPages: number): number => Math.ceil(interiorPages / 2);

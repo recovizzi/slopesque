@@ -18,6 +18,7 @@ import {
   sheetCount,
   spineSideOf,
   SPINE_TEXT_MIN_MM,
+  spineTextMinPages,
   spineWidthMm,
   TRIM_MM,
 } from './formats.js';
@@ -145,10 +146,14 @@ describe('the bindings’ predicates', () => {
     expect(isSoft({ binding: PERFECT })).toBe(true);
     expect(hasSpine({ binding: STAPLED })).toBe(false);
   });
-  it('gives a perfect bound spine from its interior pages and its cover', () => {
-    expect(perfectSpineMm(0)).toBeCloseTo(2 * PERFECT_COVER_MM, 9);
-    expect(perfectSpineMm(100)).toBeCloseTo(100 * PERFECT_PAGE_MM + 2 * PERFECT_COVER_MM, 9);
-    expect(perfectSpineMm(200)).toBeGreaterThan(perfectSpineMm(100));
-    expect(perfectSpineMm(PERFECT_MIN_PAGES)).toBeLessThan(SPINE_TEXT_MIN_MM);
+  it('gives a perfect bound spine from its interior pages and its cover (the research’s examples)', () => {
+    const spines = [24, 32, 64, 74, 100, 200].map(n => Math.round(perfectSpineMm(n) * 100) / 100);
+    expect(spines).toEqual([2.04, 2.52, 4.44, 5.04, 6.6, 12.6]);
+    expect(perfectSpineMm(0)).toBeCloseTo(PERFECT_COVER_MM, 9);
+    expect(PERFECT_PAGE_MM).toBeCloseTo(0.06, 9);
+    expect([PERFECT_MIN_PAGES, SPINE_TEXT_MIN_MM]).toEqual([32, 5]);
+    expect(spineTextMinPages()).toBe(74);
+    expect(perfectSpineMm(spineTextMinPages())).toBeGreaterThanOrEqual(SPINE_TEXT_MIN_MM);
+    expect(perfectSpineMm(spineTextMinPages() - 2)).toBeLessThan(SPINE_TEXT_MIN_MM);
   });
 });
