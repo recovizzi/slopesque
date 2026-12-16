@@ -106,7 +106,7 @@ export function sheetMaterial(
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>\nuniform sampler2D uBack;\nuniform float uBackDarken;\nuniform float uCurlShadow;\nuniform float uDim;\nuniform float uReceive;\nuniform float uCurl;\nvarying vec2 vMphRest;\nvarying vec2 vMphPlane;\nvarying float vMphHollow;`,
+        `#include <common>\nuniform sampler2D uBack;\nuniform float uBackDarken;\nuniform float uCurlShadow;\nuniform float uDim;\nuniform float uReceive;\nuniform float uCurl;\nuniform float uSide;\nvarying vec2 vMphRest;\nvarying vec2 vMphPlane;\nvarying float vMphHollow;`,
       )
       .replace(
         '#include <map_fragment>',
@@ -116,7 +116,8 @@ diffuseColor *= mphPaper;
 #endif
 if (!gl_FrontFacing) diffuseColor.rgb *= 1.0 - uBackDarken;
 diffuseColor.rgb *= mphGutter(vMphRest.x);
-diffuseColor.rgb *= 1.0 - uCurlShadow * vMphHollow;
+// the hollow of the curl: its inner face only (the face up at rest: the recto turning forward, the verso back)
+if (gl_FrontFacing == (uSide > 0.0)) diffuseColor.rgb *= 1.0 - uCurlShadow * vMphHollow;
 diffuseColor.rgb *= 1.0 - mphTurnShadow(vMphPlane) * uReceive * (1.0 - uCurl);
 diffuseColor.rgb *= 1.0 - uDim;`,
       )
@@ -150,8 +151,8 @@ export function grainTexture(seed = 7, size = 128): DataTexture {
   return t;
 }
 
-/** The cover's laminated board: gloss, grain, the hinge's groove along the spine; in the glow pass, only its
- *  highlights. `hinge`: the groove's distance from the binding (cm); `glossy`: false on the spine. */
+/** The cover's laminated board: gloss, grain, the hinge's groove along the spine; black in the glow pass, as the whole
+ *  book (only the backgrounds' particles glow). `hinge`: the groove's distance from the binding (cm). */
 export function coverMaterial(
   shared: SharedUniforms,
   preset: RenderPreset,
@@ -201,10 +202,7 @@ if (vMphLocal.z > 0.5 && abs(mphG) < 1.0) {
 float mphV = (vMphLocal.x - uHinge) / 0.2;
 if (vMphLocal.z > 0.5) diffuseColor.rgb *= 1.0 - 0.12 * exp(-mphV * mphV);`,
       )
-      .replace(
-        '#include <opaque_fragment>',
-        'if (uGlowPass > 0.5) outgoingLight = max(outgoingLight - totalDiffuse - vec3(0.45), vec3(0.0));\n#include <opaque_fragment>',
-      );
+      .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${glowEnd}`);
   };
   return m;
 }

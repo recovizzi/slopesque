@@ -59,12 +59,11 @@ export class Stage {
     this.shadow = contactShadow(this.shared.uGlowPass);
     this.scene.add(this.backdrop.group, this.shadow, this.lights.group);
     this.post = createPost(this.renderer, this.scene, this.camera, this.shared.uGlowPass);
-    prepareEnvironment(this.lights, this.renderer, this.scene);
   }
 
   /** The preset's light and post-process, for a quality; `grain`: off in test mode. */
   tune(preset: RenderPreset, q: QualitySpec, grain: boolean, seed: number): void {
-    tuneLights(this.lights, this.scene, preset.lights);
+    tuneLights(this.lights, this.renderer, this.scene, preset.lights);
     this.renderer.toneMapping = TONE[preset.post.toneMapping];
     this.renderer.toneMappingExposure = preset.post.exposure;
     this.camera.fov = preset.camera.fovDeg;
@@ -111,7 +110,8 @@ export class Stage {
 
   /** After a lost context came back: the prefiltered environment again (the rest is sent again lazily). */
   restored(): void {
-    prepareEnvironment(this.lights, this.renderer, this.scene);
+    const key = this.lights.envKey;
+    if (key) prepareEnvironment(this.lights, this.renderer, this.scene, key);
   }
 
   dispose(): void {

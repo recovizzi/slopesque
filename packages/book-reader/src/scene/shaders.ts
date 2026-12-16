@@ -1,6 +1,6 @@
 // The shader pieces the book's materials share (spec § 4.3): the shadow of the turning page on the pages below (T-015),
-// the gutter's shadow (T-017), the glow pass (only what shines is drawn: the cover's highlights, the stars, the flakes;
-// the rest black) and the focus of portrait reading (the other page dimmed).
+// soft at every edge, the gutter's shadow (T-017), the glow pass (only what shines is drawn: the stars, the flakes; the
+// book black) and the focus of portrait reading (the other page dimmed).
 import type { IUniform } from 'three';
 
 /** Uniforms shared by every material of the book (one object each: set once, every material sees it). */
@@ -69,12 +69,12 @@ float mphTurnShadow(vec2 q) {
   if (f.x >= 0.0) {
     // the page it leaves: the curl hangs over the fold, its shadow fades away from it
     float reach = uTurnR + 2.0 + 4.0 * lift;
-    return uTurnShadow * lift * (1.0 - smoothstep(-0.2, reach, s)) * step(-0.4, s);
+    return uTurnShadow * lift * (1.0 - smoothstep(-0.2, reach, s)) * smoothstep(-1.2, -0.2, s);
   }
   // the page it reaches: past the edge of the flipped part (the sheet mirrored across s = πR/2)
   vec2 m = f - uTurnN * (2.0 * s - 3.141592653589793 * uTurnR);
   float out_ = m.x - uTurnW;
-  return uTurnShadow * lift * 0.8 * (1.0 - smoothstep(0.0, 2.5 + 3.0 * lift, out_)) * step(0.0, out_);
+  return uTurnShadow * lift * 0.8 * (1.0 - smoothstep(0.0, 2.5 + 3.0 * lift, out_)) * smoothstep(-0.8, 0.0, out_);
 }
 
 // the gutter's shadow: darker near the binding (x in cm from it)

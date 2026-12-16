@@ -22,8 +22,8 @@
     "blockSettleMs": 150
   },
   "materials": {
-    "cover": { "roughness": 0.45, "clearcoat": 1, "clearcoatRoughness": 0.12, "grain": 0.25 },
-    "paper": { "roughness": 0.92, "backDarken": 0.03 },
+    "cover": { "roughness": 0.45, "clearcoat": 1, "clearcoatRoughness": 0.12, "grain": 0.1 },
+    "paper": { "roughness": 0.92, "backDarken": 0 },
     "edges": { "roughness": 0.85 },
     "gutterShadow": 0.18,
     "turnShadow": 0.35,
@@ -44,11 +44,11 @@
     "hoverMs": 200,
     "landing": 0.1
   },
-  "lights": { "envIntensity": 0.9, "key": { "intensity": 1.6, "azimuthDeg": -35, "elevationDeg": 55 }, "rim": 0.35 },
+  "lights": { "envIntensity": 0.62, "key": { "intensity": 2.1, "azimuthDeg": -35, "elevationDeg": 55 }, "rim": 0 },
   "post": {
     "bloom": { "intensity": 0.35, "threshold": 0.85, "radius": 0.6 },
-    "vignette": 0.25,
-    "grain": 0.03,
+    "vignette": 0.15,
+    "grain": 0,
     "toneMapping": "Neutral",
     "exposure": 1,
     "ao": false
