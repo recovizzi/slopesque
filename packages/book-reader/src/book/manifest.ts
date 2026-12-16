@@ -2,14 +2,16 @@
 // checked it with `BookManifestSchema`; the reader checks what it uses and refuses a version out of its range. The
 // textures are `data:` URIs (the single file) or paths (the site archive, the published book), told apart by
 // themselves. Order of `textures.pages`: the front cover's surface, the interior pages 1…2n, the back cover's.
-// `endpapers`: none (plain paper), one (both), or the front one then the back one.
+// `endpapers`: none (plain paper), one (both), or the front one then the back one (a soft cover's insides). Version 2
+// says the binding; a version 1 is a hard bound book's; a soft cover's has no board (`cover`) nor spine (null).
 import type { BookManifest, TextureRef } from '@slopesque/book';
+import { COVER_GEOMETRY } from '@slopesque/book/geometry';
 import type { ManifestSound } from '@slopesque/book/sound';
 import type { Level, TextureKey } from '../textures/lod.js';
-import { lowSize, type BookSource, type EngineBook, type Picture } from './source.js';
+import { HARDCOVER, lowSize, type BookSource, type EngineBinding, type EngineBook, type Picture } from './source.js';
 
 /** The manifest versions this reader reads (an older one is brought up to date as it is read). */
-export const MANIFEST_VERSIONS = { min: 1, max: 1 } as const;
+export const MANIFEST_VERSIONS = { min: 1, max: 2 } as const;
 
 export class ManifestError extends Error {}
 
@@ -37,7 +39,7 @@ export function textureMode(ref: string): 'inline' | 'path' {
 /** The keys of a manifest's textures. */
 function refOf(m: BookManifest, key: TextureKey): TextureRef | null {
   const t = m.textures;
-  if (key === 'spine') return t.spine;
+  if (key === 'spine') return t.spine ?? null;
   if (key === 'endpaper-front') return t.endpapers[0] ?? null;
   if (key === 'endpaper-back') return t.endpapers[1] ?? t.endpapers[0] ?? null;
   return t.pages[Number(key.slice(1))] ?? null;
@@ -89,9 +91,17 @@ function soundOf(v: unknown): ManifestSound | null {
   return sounds && cues ? (v as ManifestSound) : null;
 }
 
-/** Older manifests brought up to the current version (none yet: the range starts at 1). */
+/** The binding a manifest says (a hard cover, or a soft one and its finish). */
+function bindingOf(v: unknown): EngineBinding {
+  if (isObject(v) && v.kind === 'hardcover') return HARDCOVER;
+  if (isObject(v) && v.kind === 'softcover' && (v.finish === 'print' || v.finish === 'paper'))
+    return { kind: 'softcover', finish: v.finish };
+  throw new ManifestError('Manifeste incomplet : binding');
+}
+
+/** Older manifests brought up to the current version: a version 1 is a hard bound book's. */
 function upgrade(raw: Record<string, unknown>): Record<string, unknown> {
-  return raw;
+  return raw.manifestVersion === 1 ? { ...raw, manifestVersion: 2, binding: { kind: 'hardcover' } } : raw;
 }
 
 function check(m: Record<string, unknown>): asserts m is Record<string, unknown> & BookManifest {
@@ -103,10 +113,17 @@ function check(m: Record<string, unknown>): asserts m is Record<string, unknown>
   if (m.lang !== 'fr' && m.lang !== 'en') fail('lang');
   const format = m.format;
   if (!isObject(format) || !isObject(format.trimMm)) fail('format');
-  if (!isObject(m.cover)) fail('cover');
+  if (!isObject(m.binding)) fail('binding');
+  if (m.cover !== null && !isObject(m.cover)) fail('cover');
   if (typeof m.sheets !== 'number' || m.sheets < 1) fail('sheets');
   const t = m.textures;
-  if (!isObject(t) || !Array.isArray(t.pages) || !isObject(t.spine) || !Array.isArray(t.endpapers)) fail('textures');
+  if (
+    !isObject(t) ||
+    !Array.isArray(t.pages) ||
+    (t.spine !== null && !isObject(t.spine)) ||
+    !Array.isArray(t.endpapers)
+  )
+    fail('textures');
   else if (t.pages.length !== 2 * (m.sheets as number) + 2) fail('textures.pages');
   if (!Array.isArray(m.text)) fail('text');
   if (!isObject(m.presentation)) fail('presentation');
@@ -126,7 +143,8 @@ export function readManifest(raw: unknown, base: string | null, load?: (url: str
     author: m.author,
     lang: m.lang,
     trimMm: m.format.trimMm,
-    cover: m.cover,
+    binding: bindingOf(m.binding),
+    cover: m.cover ?? COVER_GEOMETRY,
     sheets: m.sheets,
     text: m.text,
     presentation: m.presentation,

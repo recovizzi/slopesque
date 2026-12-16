@@ -240,7 +240,7 @@ export class Reading {
         } else if (e.leaf === 0 && e.dir === 1) this.start = 0;
       }
     }
-    this.rotation = stepRotation(this.rotation, ms, this.preset.rotation, this.opts.reduced);
+    this.rotation = stepRotation(this.rotation, ms, this.preset.rotation, this.opts.reduced, !this.d.soft);
     if (!this.pendingOpen && this.closed && onBackCover(this.rotation)) this.turnOver();
     if (this.pendingOpen && rotationIdle(this.rotation) && !turnedAway(this.rotation)) {
       this.flipper = flip.requestTurn(this.flipper, this.settings, this.pendingOpen);

@@ -5,13 +5,21 @@
 // its verso), the back board (leaf n + 1). A leaf lies on the right or, turned, on the left. The book's position is
 // the number of leaves on the left: 0 closed on its cover, 1 the first spread (front endpaper | page 1), …, n + 1 the
 // last spread (page 2n | back endpaper), n + 2 closed on its back cover.
+//
+// A soft cover (« non relié », a magazine): the covers are leaves like the sheets, the page's size, a little heavier,
+// curled like them; no board, no overhang, no spine (its width is the block's and the two covers'). The back cover
+// lies on the ground, the front one on the block; their insides take the endpapers' places.
 import type { CoverGeometry, RenderPreset } from '@slopesque/book';
+import { HARDCOVER, type EngineBinding } from './source.js';
 
 export interface BookDims {
+  /** A soft cover: its covers are leaves that curl (no board, no spine). */
+  soft: boolean;
   /** The page. */
   W: number;
   H: number;
-  /** The board: overhang, thickness, corner radius, size; the hinge's groove. */
+  /** The board: overhang, thickness, corner radius, size; the hinge's groove (a soft cover: none, its leaf's
+   *  thickness, the page's size). */
   o: number;
   tc: number;
   rc: number;
@@ -32,20 +40,39 @@ export interface BookDims {
   wrapEdge: number;
 }
 
-/** The dimensions of a book of this trim size and this many sheets, from the preset. */
+/** The dimensions of a book of this trim size, this many sheets and this binding, from the preset. */
 export function bookDims(
   trimMm: { w: number; h: number },
   sheets: number,
   cover: CoverGeometry,
   b: RenderPreset['book'],
+  binding: EngineBinding = HARDCOVER,
 ): BookDims {
   const W = trimMm.w / 10;
   const H = trimMm.h / 10;
   const n = Math.max(1, sheets);
   const ts = Math.max(b.sheetThicknessCm, b.minBlockCm / n);
   const block = n * ts;
+  if (binding.kind === 'softcover') {
+    const tc = Math.max(ts, b.softCoverCm);
+    const flat = { o: 0, rc: 0, boardW: W, boardH: H, hinge: 0, wrap: 0, wrapEdge: 0 };
+    return {
+      soft: true,
+      W,
+      H,
+      tc,
+      ts,
+      sheets: n,
+      leaves: n + 2,
+      block,
+      spine: 2 * tc + block,
+      pivot: tc + block / 2,
+      ...flat,
+    };
+  }
   const tc = b.boardThicknessCm;
   return {
+    soft: false,
     W,
     H,
     o: b.overhangCm,
@@ -68,6 +95,9 @@ export function bookDims(
 export type LeafKind = 'front' | 'sheet' | 'back';
 export const leafKind = (d: BookDims, leaf: number): LeafKind =>
   leaf === 0 ? 'front' : leaf === d.leaves - 1 ? 'back' : 'sheet';
+
+/** A leaf that curls when it turns: a sheet, or a soft cover (a board turns rigid). */
+export const leafCurls = (d: BookDims, leaf: number): boolean => d.soft || leafKind(d, leaf) === 'sheet';
 
 /** A leaf's width in its own frame (a board overhangs the page). */
 export const leafWidth = (d: BookDims, leaf: number): number => (leafKind(d, leaf) === 'sheet' ? d.W : d.boardW);

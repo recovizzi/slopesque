@@ -1,11 +1,10 @@
-// The book's materials (spec § 4.3, T-010…T-018): the pages (matte paper, curled in the vertex shader, recto and verso
-// two textures of one material chosen by the facing, T-035), the cover (laminated board: clearcoat, a generated grain,
-// the hinge's groove), the endpapers and the edges (matte), the blocks' paper edge (fine lines). Each patches three's
-// physical lighting by `onBeforeCompile`, so the light stays the engine's.
+// The book's materials (spec § 4.3, T-010…T-018): the cover (laminated board: clearcoat, a generated grain, the
+// hinge's groove), the endpapers and the edges (matte), the blocks' paper edge (fine lines); the leaves that curl —
+// the pages, a soft cover — in `sheet-material.ts`. Each patches three's physical lighting by `onBeforeCompile`, so
+// the light stays the engine's.
 import {
   Color,
   DataTexture,
-  DoubleSide,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   RepeatWrapping,
@@ -16,33 +15,16 @@ import {
   type WebGLProgramParametersWithUniforms,
 } from 'three';
 import type { RenderPreset } from '@slopesque/book';
-import { CURL_FUNCTIONS, CURL_UNIFORMS } from '../curl/curl-glsl.js';
 import { seeded } from '../math.js';
 import { REVEAL_GLSL, SHARED_GLSL, type SharedUniforms } from './shaders.js';
 
-/** The uniforms of one sheet (T-033) and its pictures. */
-export interface SheetUniforms {
-  [name: string]: IUniform;
-  uG: IUniform<[number, number]>;
-  uT: IUniform<[number, number]>;
-  uR: IUniform<number>;
-  uLiftTurn: IUniform<[number, number]>;
-  uSide: IUniform<number>;
-  uSize: IUniform<[number, number]>;
-  uCurl: IUniform<number>;
-  uBack: IUniform<Texture | null>;
-  uBackDarken: IUniform<number>;
-  uCurlShadow: IUniform<number>;
-  uDim: IUniform<number>;
-  /** 0 for the sheet that casts the turn's shadow (it does not fall on itself). */
-  uReceive: IUniform<number>;
-}
-
-const glowEnd = /* glsl */ `
+/** The book black in the glow pass (only the backgrounds' particles glow). */
+export const GLOW_END = /* glsl */ `
 if (uGlowPass > 0.5) gl_FragColor.rgb = vec3(0.0);
 `;
 
-const withShared = (shader: WebGLProgramParametersWithUniforms, shared: SharedUniforms) => {
+/** The shared uniforms and the reveal's fade put into a book's shader. */
+export const withShared = (shader: WebGLProgramParametersWithUniforms, shared: SharedUniforms) => {
   Object.assign(shader.uniforms, shared);
   shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${SHARED_GLSL}`);
   shader.fragmentShader = shader.fragmentShader
@@ -58,72 +40,6 @@ export class MphMaterial<U extends Record<string, IUniform>> extends MeshStandar
   ) {
     super(params);
   }
-}
-
-/** A sheet's material: the curl, recto / verso, the shadows of the gutter, of the curl's hollow and of a turning page. */
-export function sheetMaterial(
-  shared: SharedUniforms,
-  preset: RenderPreset,
-  size: [number, number],
-): MphMaterial<SheetUniforms> {
-  const uniforms: SheetUniforms = {
-    uG: { value: [size[0], size[1] / 2] },
-    uT: { value: [size[0], size[1] / 2] },
-    uR: { value: 0 },
-    uLiftTurn: { value: [1, 0] },
-    uSide: { value: 1 },
-    uSize: { value: size },
-    uCurl: { value: 0 },
-    uBack: { value: null },
-    uBackDarken: { value: preset.materials.paper.backDarken },
-    uCurlShadow: { value: preset.materials.curlShadow },
-    uDim: { value: 0 },
-    uReceive: { value: 1 },
-  };
-  const m = new MphMaterial(uniforms, {
-    color: 0xffffff,
-    roughness: preset.materials.paper.roughness,
-    metalness: 0,
-    side: DoubleSide,
-  });
-  m.customProgramCacheKey = () => 'mph-sheet';
-  m.onBeforeCompile = shader => {
-    withShared(shader, shared);
-    Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        `#include <common>\n${CURL_UNIFORMS}\n${CURL_FUNCTIONS}\nvarying vec2 vMphRest;\nvarying vec2 vMphPlane;\nvarying float vMphHollow;`,
-      )
-      .replace(
-        '#include <beginnormal_vertex>',
-        `vec3 mphNormal;\nvec3 mphPos = mphCurl(position.xy, mphNormal);\nvec3 objectNormal = mphNormal;\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3(tangent.xyz);\n#endif`,
-      )
-      .replace(
-        '#include <begin_vertex>',
-        `vec3 transformed = mphPos;\nvMphRest = position.xy;\nvMphPlane = vec2(mphPos.x, mphPos.y - uSize.y * 0.5);\nvMphHollow = uCurl > 0.5 ? clamp(mphPos.z / max(0.001, 2.0 * uR + 0.001), 0.0, 1.0) * (1.0 - abs(mphNormal.z)) : 0.0;`,
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        `#include <common>\nuniform sampler2D uBack;\nuniform float uBackDarken;\nuniform float uCurlShadow;\nuniform float uDim;\nuniform float uReceive;\nuniform float uCurl;\nuniform float uSide;\nvarying vec2 vMphRest;\nvarying vec2 vMphPlane;\nvarying float vMphHollow;`,
-      )
-      .replace(
-        '#include <map_fragment>',
-        `#ifdef USE_MAP
-vec4 mphPaper = gl_FrontFacing ? texture2D(map, vMapUv) : texture2D(uBack, vec2(1.0 - vMapUv.x, vMapUv.y));
-diffuseColor *= mphPaper;
-#endif
-if (!gl_FrontFacing) diffuseColor.rgb *= 1.0 - uBackDarken;
-diffuseColor.rgb *= mphGutter(vMphRest.x);
-// the hollow of the curl: its inner face only (the face up at rest: the recto turning forward, the verso back)
-if (gl_FrontFacing == (uSide > 0.0)) diffuseColor.rgb *= 1.0 - uCurlShadow * vMphHollow;
-diffuseColor.rgb *= 1.0 - mphTurnShadow(vMphPlane) * uReceive * (1.0 - uCurl);
-diffuseColor.rgb *= 1.0 - uDim;`,
-      )
-      .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${glowEnd}`);
-  };
-  return m;
 }
 
 /** The procedural grain of the board (a soft normal map, no file): small bumps, seeded. */
@@ -159,16 +75,8 @@ export function coverMaterial(
   grain: Texture,
   hinge: number,
 ): MeshPhysicalMaterial {
-  const c = preset.materials.cover;
-  const m = new MeshPhysicalMaterial({
-    color: 0xffffff,
-    roughness: c.roughness,
-    metalness: 0,
-    clearcoat: c.clearcoat,
-    clearcoatRoughness: c.clearcoatRoughness,
-    normalMap: grain,
-  });
-  m.normalScale.setScalar(c.grain);
+  const m = new MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, normalMap: grain });
+  tuneCover(m, preset);
   const uniforms = { uHinge: { value: hinge } };
   m.userData = { uniforms };
   m.customProgramCacheKey = () => 'mph-cover';
@@ -202,9 +110,18 @@ if (vMphLocal.z > 0.5 && abs(mphG) < 1.0) {
 float mphV = (vMphLocal.x - uHinge) / 0.2;
 if (vMphLocal.z > 0.5) diffuseColor.rgb *= 1.0 - 0.12 * exp(-mphV * mphV);`,
       )
-      .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${glowEnd}`);
+      .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${GLOW_END}`);
   };
   return m;
+}
+
+/** A board's laminate set from the preset (the lab changes it live). */
+export function tuneCover(m: MeshPhysicalMaterial, preset: RenderPreset): void {
+  const c = preset.materials.cover;
+  m.roughness = c.roughness;
+  m.clearcoat = c.clearcoat;
+  m.clearcoatRoughness = c.clearcoatRoughness;
+  m.normalScale.setScalar(c.grain);
 }
 
 /** Matte paper: endpapers (they receive the turning page's shadow) and edges; a plain colour when no picture. */
@@ -232,7 +149,7 @@ export function paperMaterial(
         '#include <map_fragment>',
         `#include <map_fragment>\n${receives ? 'diffuseColor.rgb *= mphGutter(vMphPlane.x) * (1.0 - mphTurnShadow(vMphPlane));' : ''}\ndiffuseColor.rgb *= 1.0 - uDim;`,
       )
-      .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${glowEnd}`);
+      .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${GLOW_END}`);
   };
   return m;
 }
@@ -255,7 +172,7 @@ export function blockMaterial(shared: SharedUniforms, roughness: number, sheetCm
         '#include <map_fragment>',
         `#include <map_fragment>\nfloat mphLine = abs(fract(vMphZ / uSheet) - 0.5) * 2.0;\ndiffuseColor.rgb *= 0.9 + 0.1 * smoothstep(0.0, 0.6, mphLine);`,
       )
-      .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${glowEnd}`);
+      .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${GLOW_END}`);
   };
   return m;
 }

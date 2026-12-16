@@ -2,7 +2,7 @@
 // its events, its state.
 import type { Background } from '@slopesque/book';
 import type { AudioSnapshot } from '../audio/types.js';
-import type { EngineBook } from '../book/source.js';
+import type { EngineBinding, EngineBook } from '../book/source.js';
 import type { Quality } from '../quality.js';
 import type { Level } from '../textures/lod.js';
 
@@ -60,6 +60,8 @@ export interface ScreenRect {
 }
 
 export interface EngineState {
+  /** The book's binding (a soft cover: its covers curl, no spine). */
+  binding: EngineBinding;
   /** Leaves on the left at rest; the spread shown; the cover it is closed on. */
   left: number;
   position: number;

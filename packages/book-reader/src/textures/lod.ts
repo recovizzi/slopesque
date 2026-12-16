@@ -4,7 +4,8 @@
 // every spread), its spine, its endpapers — kept in full for the book's life, each when it fits beside the largest
 // spread (the same choice at every position: never released, never sent again), then the neighbours (±1), then the
 // small ones nearest first; all within the budget of GPU memory (a texture and its mipmaps: 4/3 of its pixels × 4
-// bytes). The rest is released.
+// bytes). The rest is released. A soft cover has no spine: its dressing is its two covers (leaves seen closed, and
+// while they turn) and their insides (the first and the last spreads), kept the same way.
 import { coverBackSlot, coverFrontSlot, spreadView, type BookDims } from '../book/layout.js';
 
 export type Level = 'low' | 'full';
@@ -20,18 +21,21 @@ export const gpuBytes = (w: number, h: number): number => Math.ceil((w * h * 4 *
 /** The textures a position shows: its pages, its endpapers, the cover it is closed on (and the other, if turned). */
 export function texturesOf(d: BookDims, position: number): TextureKey[] {
   const v = spreadView(d, position);
-  if (v.closed) return [pageKey(coverFrontSlot), pageKey(coverBackSlot(d)), 'spine'];
+  if (v.closed) return [pageKey(coverFrontSlot), pageKey(coverBackSlot(d)), ...spineOf(d)];
   const keys: TextureKey[] = [];
   keys.push(v.left === null ? 'endpaper-front' : pageKey(v.left));
   keys.push(v.right === null ? 'endpaper-back' : pageKey(v.right));
   return keys;
 }
 
-/** The book's dressing, in the order it is kept: its covers, its spine, its endpapers. */
+/** The spine's texture: none for a soft cover. */
+const spineOf = (d: BookDims): TextureKey[] => (d.soft ? [] : ['spine']);
+
+/** The book's dressing, in the order it is kept: its covers, its spine, its endpapers (a soft cover's insides). */
 export const dressing = (d: BookDims): TextureKey[] => [
   pageKey(coverFrontSlot),
   pageKey(coverBackSlot(d)),
-  'spine',
+  ...spineOf(d),
   'endpaper-front',
   'endpaper-back',
 ];
@@ -58,7 +62,7 @@ export function keptDressing(
 /** Every texture of the book. */
 export function allTextures(d: BookDims): TextureKey[] {
   const pages = Array.from({ length: 2 * d.sheets + 2 }, (_, i) => pageKey(i));
-  return [...pages, 'spine', 'endpaper-front', 'endpaper-back'];
+  return [...pages, ...spineOf(d), 'endpaper-front', 'endpaper-back'];
 }
 
 /** The plan for a position (and the leaves turning toward the next ones): each texture's level on the GPU. `kept`:
@@ -88,7 +92,7 @@ export function lodPlan(
   for (const k of texturesOf(d, position)) put(k, 'full');
   for (const k of kept) put(k, 'full');
   for (const p of near) for (const k of texturesOf(d, p)) put(k, 'full');
-  put('spine', 'full');
+  for (const k of spineOf(d)) put(k, 'full');
   // the small ones, by distance
   for (let r = 0; r <= d.leaves; r++)
     for (const p of [position - r, position + r])

@@ -48,7 +48,7 @@ function start(book: EngineBook): void {
   document.title = book.title;
   const host = readerHost(document);
   const root = element('div', 'mph-root', host);
-  const d = bookDims(book.trimMm, book.sheets, book.cover, book.preset.book);
+  const d = bookDims(book.trimMm, book.sheets, book.cover, book.preset.book, book.binding);
   const params = new URLSearchParams(location.search);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const first = anchored(d) ?? (book.presentation.startClosed ? 0 : 1);

@@ -70,12 +70,12 @@ export abstract class EngineCore {
     this.seed = o.seed ?? (this.test ? 1 : Math.floor(Math.random() * 1e9));
     this.preset = o.book.preset;
     this.background = o.book.presentation.background;
-    this.dims = bookDims(o.book.trimMm, o.book.sheets, o.book.cover, this.preset.book);
+    this.dims = bookDims(o.book.trimMm, o.book.sheets, o.book.cover, this.preset.book, o.book.binding);
     const level = o.quality ?? initialQuality(this.preset.quality, { panel: !!o.panel, mobile: !!o.mobile });
     this.governor = newGovernor(level);
     this.segments = segmentsFor(level, this.preset.curl.segments);
     this.stage = new Stage(o.canvas, this.test);
-    this.meshes = buildBook(this.dims, this.stage.shared, this.preset, this.segments);
+    this.meshes = buildBook(this.dims, o.book.binding, this.stage.shared, this.preset, this.segments);
     this.stage.scene.add(this.meshes.root);
     const start = o.start ?? (o.book.presentation.startClosed ? 0 : 1);
     this.reading = new Reading(this.dims, this.preset, { start, reduced: this.reduced });

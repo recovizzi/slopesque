@@ -64,10 +64,24 @@ describe('the manifest read by the reader', () => {
   });
 
   it('refuses a version out of its range and a manifest without what it needs', () => {
-    expect(() => readManifest({ ...sample(true), manifestVersion: 2 }, null)).toThrow(ManifestError);
+    expect(() => readManifest({ ...sample(true), manifestVersion: 3 }, null)).toThrow(ManifestError);
     const broken = { ...sample(true), textures: { pages: [], spine: {}, endpapers: [] } };
     expect(() => readManifest(broken, null)).toThrow(/textures/);
     expect(() => readManifest('<img src=x>', null)).toThrow(ManifestError);
+  });
+
+  it('reads the binding: a version 1 (an older book) a hard cover; a soft cover, its finish, no board nor spine', async () => {
+    expect(readManifest(sample(true), null).binding).toEqual({ kind: 'hardcover' });
+    const hard = { ...sample(true), manifestVersion: 2, binding: { kind: 'hardcover' } };
+    expect(readManifest(hard, null).binding).toEqual({ kind: 'hardcover' });
+    const m = { ...sample(true), manifestVersion: 2 };
+    const textures = { ...m.textures, spine: null };
+    const b = readManifest({ ...m, binding: { kind: 'softcover', finish: 'paper' }, cover: null, textures }, null);
+    expect(b.binding).toEqual({ kind: 'softcover', finish: 'paper' });
+    expect(b.source.size('spine', 'full')).toBeNull();
+    expect(await b.source.load('spine', 'full')).toBeNull();
+    for (const binding of [{ kind: 'softcover', finish: 'gloss' }, { kind: 'softcover' }, 'soft', null, undefined])
+      expect(() => readManifest({ ...m, binding }, null)).toThrow(/binding/);
   });
 
   it('decodes a data URI byte for byte', async () => {

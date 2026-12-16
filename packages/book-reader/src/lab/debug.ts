@@ -1,10 +1,11 @@
-// The lab's debugging helpers (F-107): the sheets' grid (wireframe), the turning page's fold axis, its grab point and
+// The lab's debugging helpers (F-107): the grid of the leaves that curl (wireframe), the turning page's fold axis, its grab point and
 // pointer, the proxies the pointer is tested on (hit boxes). Lines in the book's frame, drawn over it.
 import { BufferGeometry, Float32BufferAttribute, LineBasicMaterial, LineSegments, type Object3D } from 'three';
 import { curlFrame, curlParams, minCurlRadius } from '../curl/curl.js';
 import { leafSize } from '../book/layout.js';
 import { proxies } from '../engine/picking.js';
 import type { BookEngine } from '../engine/engine.js';
+import { curledLeaves } from '../scene/book-mesh.js';
 
 export interface DebugFlags {
   wireframe: boolean;
@@ -27,7 +28,7 @@ export class DebugLayer {
 
   set(flags: Partial<DebugFlags>): void {
     this.flags = { ...this.flags, ...flags };
-    for (const s of this.engine.meshes.sheets) s.material.wireframe = this.flags.wireframe;
+    for (const [, s] of curledLeaves(this.engine.meshes)) s.material.wireframe = this.flags.wireframe;
     this.engine.wake();
   }
 

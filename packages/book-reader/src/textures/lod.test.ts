@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { lowSize } from '../book/source.js';
-import { dims } from '../test-support.js';
-import { dressing, gpuBytes, keptDressing, lodPlan, texturesOf, type Level, type TextureKey } from './lod.js';
+import { dims, softDims } from '../test-support.js';
+import {
+  allTextures,
+  dressing,
+  gpuBytes,
+  keptDressing,
+  lodPlan,
+  texturesOf,
+  type Level,
+  type TextureKey,
+} from './lod.js';
 
 const MB = 1024 * 1024;
 const bytes = (_: TextureKey, l: Level) =>
@@ -51,5 +60,20 @@ describe('the textures’ levels of detail', () => {
     const start = used(lodPlan(d, 1, 256 * MB, bytes));
     expect(used(lodPlan(d, 51, 256 * MB, bytes))).toBeLessThanOrEqual(256 * MB);
     expect(used(lodPlan(d, 1, 256 * MB, bytes))).toBe(start);
+  });
+
+  it('a soft cover: no spine anywhere; its covers and their insides kept the same way', () => {
+    const d = softDims(12);
+    expect(texturesOf(d, 0)).toEqual(['p0', `p${2 * 12 + 1}`]);
+    expect(dressing(d)).toEqual(['p0', `p${2 * 12 + 1}`, 'endpaper-front', 'endpaper-back']);
+    expect(allTextures(d)).not.toContain('spine');
+    const kept = keptDressing(d, 256 * MB, bytes);
+    expect(kept).toEqual(dressing(d));
+    for (let p = 0; p <= d.leaves; p++) {
+      const plan = lodPlan(d, p, 256 * MB, bytes, kept);
+      expect(plan.has('spine'), `spine at ${p}`).toBe(false);
+      for (const k of kept) expect(plan.get(k), `${k} at ${p}`).toBe('full');
+    }
+    expect(lodPlan(d, 5, 1024 * MB, bytes).size).toBe(2 * 12 + 2 + 2);
   });
 });

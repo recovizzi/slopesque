@@ -1,5 +1,6 @@
 // The book's textures put on its materials: a sheet shows two pages (recto `map`, verso `uBack`), a board its cover's
-// surface, an endpaper its paper, the spine its strip. A texture not there yet is replaced by a plain one (paper, the
+// surface, an endpaper its paper, the spine its strip; a soft cover's leaf its outside and its inside (the front
+// cover: the cover then the front endpaper; the back cover: the back endpaper then the cover). A texture not there yet is replaced by a plain one (paper, the
 // cover's colour) so that no material changes its program when the picture arrives.
 import { DataTexture, RGBAFormat, SRGBColorSpace, type Texture } from 'three';
 import { coverBackSlot, coverFrontSlot } from '../book/layout.js';
@@ -43,9 +44,21 @@ export function bindTextures(b: BookMeshes, get: (key: TextureKey) => Texture | 
     set(mesh.material, get(pageKey(2 * i + 1)) ?? p.paper);
     mesh.material.mph.uBack.value = get(pageKey(2 * i + 2)) ?? p.paper;
   });
-  set(b.front.board.material, get(pageKey(coverFrontSlot)) ?? p.cover);
-  set(b.back.board.material, get(pageKey(coverBackSlot(d))) ?? p.cover);
-  set(b.front.endpaper.material, get('endpaper-front') ?? p.endpaper);
-  set(b.back.endpaper.material, get('endpaper-back') ?? p.endpaper);
-  set(b.spine.material, get('spine') ?? p.cover);
+  const front = get(pageKey(coverFrontSlot)) ?? p.cover;
+  const back = get(pageKey(coverBackSlot(d))) ?? p.cover;
+  const inFront = get('endpaper-front') ?? p.endpaper;
+  const inBack = get('endpaper-back') ?? p.endpaper;
+  const c = b.covers;
+  if (c.kind === 'soft') {
+    set(c.front.material, front);
+    c.front.material.mph.uBack.value = inFront;
+    set(c.back.material, inBack);
+    c.back.material.mph.uBack.value = back;
+    return;
+  }
+  set(c.front.board.material, front);
+  set(c.back.board.material, back);
+  set(c.front.endpaper.material, inFront);
+  set(c.back.endpaper.material, inBack);
+  set(c.spine.material, get('spine') ?? p.cover);
 }

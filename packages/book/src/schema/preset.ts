@@ -11,6 +11,22 @@ const count = z.number().int().min(0);
 /** A range of counts, `[min, max]`: the density 0 → 1 of a background picks in it. */
 const countRange = z.tuple([count, count]);
 
+/** A soft cover's surface: its roughness, its clear coat's (the sheen) and its paper's grain (a normal map's depth). */
+const SoftFinishSchema = z.strictObject({
+  roughness: UnitSchema,
+  clearcoat: UnitSchema,
+  clearcoatRoughness: UnitSchema,
+  grain: UnitSchema,
+});
+export type SoftFinish = z.infer<typeof SoftFinishSchema>;
+
+/** The soft cover's values for the presets saved before them (the reader's default preset says the same). */
+export const SOFT_COVER_CM = 0.02;
+export const SOFT_COVER_FINISHES: { print: SoftFinish; paper: SoftFinish } = {
+  print: { roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.3, grain: 0.02 },
+  paper: { roughness: 0.92, clearcoat: 0, clearcoatRoughness: 0.5, grain: 0.06 },
+};
+
 export const RenderPresetSchema = z.strictObject({
   presetVersion: z.literal(1),
   camera: z.strictObject({
@@ -35,6 +51,8 @@ export const RenderPresetSchema = z.strictObject({
     hingeCm: nonNegative,
     spineGapCm: nonNegative,
     blockSettleMs: PositiveSchema,
+    /** A soft cover's thickness (a leaf like the pages, of a heavier paper). Default for the presets saved before. */
+    softCoverCm: PositiveSchema.default(SOFT_COVER_CM),
   }),
   materials: z.strictObject({
     cover: z.strictObject({
@@ -46,6 +64,11 @@ export const RenderPresetSchema = z.strictObject({
     paper: z.strictObject({ roughness: UnitSchema, backDarken: UnitSchema }),
     /** The endpapers and the edges of the paper and of the boards. */
     edges: z.strictObject({ roughness: UnitSchema }),
+    /** A soft cover's two finishes: « impression » (a printed cover's light sheen) and « papier » (matte, the pages'
+     *  grain). Defaults for the presets saved before them. */
+    softCover: z
+      .strictObject({ print: SoftFinishSchema, paper: SoftFinishSchema })
+      .default(() => structuredClone(SOFT_COVER_FINISHES)),
     /** Shadows drawn by the pages' shader: the gutter, the turning page on the one below, the hollow of the curl. */
     gutterShadow: UnitSchema,
     turnShadow: UnitSchema,
@@ -98,7 +121,7 @@ export const RenderPresetSchema = z.strictObject({
     fadeMs: PositiveSchema,
   }),
   /** The closed book turned by hand; let go within `faceSnapDeg` of a view on an axis (its cover, its spine, its back
-   *  cover), it settles on that view. */
+   *  cover; a soft cover has no spine's view), it settles on that view. */
   rotation: z.strictObject({
     maxTiltDeg: degrees,
     inertiaHalfLifeMs: PositiveSchema,

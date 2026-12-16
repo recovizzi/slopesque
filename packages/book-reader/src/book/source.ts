@@ -21,11 +21,19 @@ export interface BookSource {
   size(key: TextureKey, level: Level): PictureSize | null;
 }
 
+/** How the book is bound (as `Book.binding`): a hard cover — boards, overhang, spine — or a soft one like a
+ *  magazine's, its covers leaves that bend like the pages, printed (a light sheen) or of paper (matte). */
+export type EngineBinding = { kind: 'hardcover' } | { kind: 'softcover'; finish: 'print' | 'paper' };
+
+export const HARDCOVER: EngineBinding = { kind: 'hardcover' };
+
 export interface EngineBook {
   title: string;
   author: string;
   lang: Lang;
   trimMm: { w: number; h: number };
+  binding: EngineBinding;
+  /** A hard cover's board and the wrap its cover textures were drawn with (a soft cover's textures are its face). */
   cover: CoverGeometry;
   sheets: number;
   /** The pages' text for assistive technology, by page slot (1…2n the interior pages). */
