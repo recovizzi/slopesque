@@ -1,7 +1,8 @@
 // The page's editor (openspec add-book-app, « L'éditeur de page est le Dessin au profil livre », « Mode texte riche »,
 // « Insérer », « Contrôle d'impression »), at 780 and 360 px: the theme button, the Texte riche's bar on the same glass
 // as the drawing's, both switched together; « Insérer »: an image covering the page, the room's stickers (none: how to
-// add some), an emoji at the centre; a background picture whose print alert has its fix, applied. The shots `R1-*`.
+// add some), an emoji at the centre; a background picture whose print alert has its fix, applied; the page written,
+// reopened with its layers. The shots `R1-*`.
 import { check, shot, until } from '../lib.mjs';
 import { png } from '../page.mjs';
 import { create, newBookWindow, openBook, pane, panel } from './setup.mjs';
@@ -11,6 +12,9 @@ export const TITLE = 'Mon imagier';
 const editor = app => app.locator('.mph-studio .draw-editor');
 const toneOf = app => editor(app).getAttribute('data-glass');
 const themeButton = app => app.getByRole('button', { name: /^Interface (sombre|givrée) — passer/ });
+/** The number of the page open (« Page 2 / 14 », « 2 / 14 » when narrow). */
+const pageOpen = async app => Number((await app.getByTitle('Toutes les pages').innerText()).match(/\d+/)?.[0]);
+const saved = app => until(async () => (await app.locator('.mph-save').innerText()) === 'Enregistré', 20000);
 /** The page's layers, by the layers' count (« 2/10 »: in its panel, its folded title or its pill). */
 const layerCount = async app => Number((await app.locator('.draw-count').first().innerText()).split('/')[0]);
 
@@ -20,6 +24,12 @@ async function chooseTool(f, app, label) {
   if (await button.isVisible().catch(() => false)) return button.click();
   await app.getByRole('button', { name: 'Plus d’outils' }).click();
   await f.getByRole('menuitem', { name: new RegExp(`^${label}`) }).click();
+}
+
+/** The app's home, from a book's studio when the app reopened on one. */
+async function home(app) {
+  if (await app.locator('.mph-studio').count()) await app.getByRole('button', { name: 'Retour' }).first().click();
+  await app.locator('.mph-home').waitFor({ timeout: 15000 });
 }
 
 /** The editor's tone set to `tone` by its button (from wherever it is). */
@@ -140,6 +150,7 @@ async function background(p, app, w) {
 }
 
 export async function pageEditor(L) {
+  const left = new Map();
   for (const { w, h } of [
     { w: 780, h: 620 },
     { w: 360, h: 640 },
@@ -147,6 +158,7 @@ export async function pageEditor(L) {
     const p = await panel(L, { w, h });
     await openBook(p.frame);
     const app = pane(p.frame);
+    await home(app);
     if (w === 780) await create(p.frame, await newBookWindow(p.frame), TITLE, 'Carré');
     else await app.locator('.mph-book-open', { hasText: TITLE }).first().click();
     await editor(app).waitFor({ timeout: 20000 });
@@ -154,15 +166,25 @@ export async function pageEditor(L) {
     await theme(p, app, w);
     await insert(p, app, w);
     if (w === 780) await background(p, app, w);
+    // written before the panel closes (a picture's write takes a moment)
+    check(await saved(app), `book page editor (${w} px): the page written — « Enregistré »`);
+    left.set(await pageOpen(app), await layerCount(app));
     await app.getByRole('button', { name: 'Retour' }).click();
+    await app.locator('.mph-home').waitFor({ timeout: 15000 });
     await p.page.close();
   }
   // the dark theme of the panel: the editor keeps its own tone, its button the same
   const d = await panel(L, { w: 780, h: 620, colors: 'dark' });
   await openBook(d.frame);
   const app = pane(d.frame);
+  await home(app);
   await app.locator('.mph-book-open', { hasText: TITLE }).first().click();
   await editor(app).waitFor({ timeout: 20000 });
+  const page = await pageOpen(app);
+  check(
+    await until(async () => (await layerCount(app)) === left.get(page), 10000),
+    `book page editor: page ${page} reopened — its ${left.get(page)} layers kept (the pictures inserted, the background)`,
+  );
   await d.page.mouse.move(5, 5);
   await setTone(app, 'frost');
   await shot(d.page, 'R1-03-page-light-780-app-dark');
