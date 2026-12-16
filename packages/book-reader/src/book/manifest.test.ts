@@ -84,6 +84,17 @@ describe('the manifest read by the reader', () => {
       expect(() => readManifest({ ...m, binding }, null)).toThrow(/binding/);
   });
 
+  it('gives a preset saved before the soft cover and the staples their groups’ defaults', () => {
+    const { softCover: _c, staples: _s, ...older } = DEFAULT_PRESET;
+    const b = readManifest({ ...sample(true), preset: older }, null);
+    expect(b.preset.softCover).toEqual(DEFAULT_PRESET.softCover);
+    expect(b.preset.staples).toEqual(DEFAULT_PRESET.staples);
+    const own = { ...DEFAULT_PRESET.staples, count: 3 };
+    expect(readManifest({ ...sample(true), preset: { ...DEFAULT_PRESET, staples: own } }, null).preset.staples).toEqual(
+      own,
+    );
+  });
+
   it('decodes a data URI byte for byte', async () => {
     const b = dataUriBlob('data:application/octet-stream;base64,AAEC/w==');
     expect([...new Uint8Array(await b.arrayBuffer())]).toEqual([0, 1, 2, 255]);

@@ -1,8 +1,8 @@
 // The book's objects (spec § 4.2.2, T-006), and them only: its covers — a hard cover's two boards (rounded, the cover
 // wrapped over their edges, an endpaper glued inside) and the spine joining them, or a soft cover's two leaves (the
 // sheets' plane, curled like them, in their finish) —, the sheets (one plane shared, curled by each material), the
-// two blocks of pages. The contact shadow lies outside, on the ground (scene/contact-shadow.ts). `poseBook` places
-// them for the leaves' state (scene/book-pose.ts).
+// two blocks of pages, a stapled book's staples (scene/staples.ts). The contact shadow lies outside, on the ground
+// (scene/contact-shadow.ts). `poseBook` places them for the leaves' state (scene/book-pose.ts).
 import {
   BoxGeometry,
   BufferGeometry,
@@ -31,6 +31,7 @@ import {
   type SoftCoverMaterial,
   type SoftFinishName,
 } from './sheet-material.js';
+import { buildStaples, disposeStaples, tuneStaples, type StapleMeshes } from './staples.js';
 
 export const SPINE_STEPS = 12;
 
@@ -58,6 +59,8 @@ export interface BookMeshes {
   covers: Covers;
   blocks: { left: Mesh<BoxGeometry, MeshStandardMaterial>; right: Mesh<BoxGeometry, MeshStandardMaterial> };
   sheets: SheetMesh[];
+  /** A stapled book's staples (none for another binding). */
+  staples: StapleMeshes | null;
   sheetGeometry: PlaneGeometry;
   grain: Texture;
   dims: BookDims;
@@ -191,12 +194,15 @@ export function buildBook(
   });
   const covers = coversOf(d, binding, shared, preset, geometry, grain);
   content.add(...coverObjects(covers), left, right, ...sheets);
+  const staples = d.stapled ? buildStaples(d, shared, preset) : null;
+  if (staples) content.add(staples.root);
   return {
     root,
     content,
     covers,
     blocks: { left, right },
     sheets,
+    staples,
     sheetGeometry: geometry,
     grain,
     dims: d,
@@ -217,6 +223,7 @@ export function tuneBook(b: BookMeshes, preset: RenderPreset): void {
   const c = b.covers;
   if (c.kind === 'soft') for (const m of [c.front, c.back]) tuneSoftCover(m.material, preset, c.finish);
   else for (const m of [c.front.board, c.back.board, c.spine]) tuneCover(m.material, preset);
+  if (b.staples) tuneStaples(b.staples, b.dims, preset);
 }
 
 /** Everything the book holds on the GPU, but the pictures (the texture store owns them). */
@@ -240,4 +247,5 @@ export function disposeBook(b: BookMeshes): void {
     m.material.dispose();
   }
   for (const s of b.sheets) s.material.dispose();
+  if (b.staples) disposeStaples(b.staples);
 }

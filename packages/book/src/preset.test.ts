@@ -1,6 +1,6 @@
 // The render preset read back: a preset saved before a setting existed takes that setting's default.
 import { describe, expect, it } from 'vitest';
-import { RenderOverridesSchema, RenderPresetSchema, resolvePreset, SOFT_COVER } from './schema/preset.js';
+import { RenderOverridesSchema, RenderPresetSchema, resolvePreset, SOFT_COVER, STAPLES } from './schema/preset.js';
 import { PRESET } from './test-support.js';
 
 describe('render preset, older', () => {
@@ -20,5 +20,17 @@ describe('render preset, older', () => {
     const own = { ...SOFT_COVER, stiffness: 2 };
     expect(RenderOverridesSchema.parse({ softCover: own }).softCover).toEqual(own);
     expect(resolvePreset(PRESET, { softCover: own }).softCover.stiffness).toBe(2);
+  });
+
+  it('reads a preset saved before the staples: their group by default; an override changes it whole', () => {
+    const { staples: _s, ...older } = PRESET;
+    const read = RenderPresetSchema.parse(older);
+    expect(read.staples).toEqual(STAPLES);
+    expect(read.staples).not.toBe(STAPLES);
+    expect([STAPLES.count, STAPLES.inset]).toEqual([2, 0.25]);
+    expect('staples' in RenderOverridesSchema.parse({ curl: PRESET.curl })).toBe(false);
+    const three = { ...STAPLES, count: 3 };
+    expect(resolvePreset(PRESET, { staples: three }).staples.count).toBe(3);
+    expect(RenderOverridesSchema.safeParse({ staples: { ...STAPLES, color: 'silver' } }).success).toBe(false);
   });
 });

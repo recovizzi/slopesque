@@ -4,7 +4,7 @@
 // smoothly); the book's dressing (covers, spine, endpapers; a soft cover: no spine) never sent again through the
 // turns; the closed book let go near its back cover or its face, settling on it, a page then turned at once by its
 // edge; near its spine's view, a hard cover settles on it, a soft one (no spine) stays turned; a soft cover curls as
-// it turns, like a page.
+// it turns, like a page; a stapled book's staples at the centre spread and on the closed book's fold.
 import { chromium } from 'playwright';
 import { check } from '../lib.mjs';
 import { buildKit, KIT_DIST, serveDist } from '../visual/kit-build.mjs';
@@ -214,6 +214,30 @@ async function softCurl(page) {
   check(curl === 1 && s.position === 1, `book lab (soft): its cover curls as it turns, like a page (curl ${curl})`);
 }
 
+/** A stapled book's staples (R2B-03): their legs in the gutter of the centre spread only, their crowns on the closed
+ *  book's fold; a book of another binding has none. */
+async function staples(page, stapled) {
+  const seen = async n => {
+    await api(page, p => window.__MPH_TEST__.goToSpread(p), n);
+    await idle(page);
+    return api(page, () => {
+      const s = window.bookLab.engine().meshes.staples;
+      return s && { inside: s.inside.visible, outside: s.outside.visible, count: s.crowns.length };
+    });
+  };
+  const centre = await api(page, () => Math.floor(window.bookLab.engine().dims.sheets / 2) + 1);
+  const [mid, near, closed] = [await seen(centre), await seen(centre - 1), await seen(0)];
+  const kind = (await state(page)).binding.kind;
+  if (!stapled) {
+    check(mid === null, `book lab (${kind}): no staples`);
+    return;
+  }
+  check(
+    mid?.count === 2 && mid.inside && !mid.outside && !near.inside && closed.outside && !closed.inside,
+    `book lab (${kind}): two staples, their legs at the centre spread (${centre}) only, their crowns on the closed book's fold`,
+  );
+}
+
 /** Every check on the book shown (`soft`: a soft cover). */
 async function checks(page, soft) {
   await idle(page);
@@ -224,6 +248,7 @@ async function checks(page, soft) {
   await heldPage(page);
   await dressing(page, soft);
   await rotation(page, soft);
+  await staples(page, binding.kind === 'softcover');
   if (soft) await softCurl(page);
 }
 

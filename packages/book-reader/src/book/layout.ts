@@ -15,6 +15,8 @@ import { HARDCOVER, type EngineBinding, type EngineBook } from './source.js';
 export interface BookDims {
   /** A soft cover: its covers are leaves that curl (no board, no spine). */
   soft: boolean;
+  /** Stapled at its fold (a soft cover folded around its sheets: staples, no glued spine). */
+  stapled: boolean;
   /** The page. */
   W: number;
   H: number;
@@ -60,6 +62,7 @@ export function bookDims(
     const flat = { o: 0, rc: 0, boardW: W, boardH: H, hinge: 0, wrap: 0, wrapEdge: 0 };
     return {
       soft: true,
+      stapled: true,
       W,
       H,
       tc,
@@ -75,6 +78,7 @@ export function bookDims(
   const tc = b.boardThicknessCm;
   return {
     soft: false,
+    stapled: false,
     W,
     H,
     o: b.overhangCm,

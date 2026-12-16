@@ -1,5 +1,5 @@
-// The lab's live settings (F-104): every number of the render preset in a Tweakpane, one folder per group, on a copy
-// of the preset; each change gives the engine a new preset (the book's dimensions need a new book: `rebuild`).
+// The lab's live settings (F-104): every number and colour of the render preset in a Tweakpane, one folder per group,
+// on a copy of the preset; each change gives the engine a new preset (the book's dimensions need a new book).
 import { Pane, type FolderApi } from 'tweakpane';
 import type { RenderPreset } from '@slopesque/book';
 
@@ -17,6 +17,7 @@ const ORDER = [
   'curl',
   'materials',
   'softCover',
+  'staples',
   'lights',
   'post',
   'camera',
@@ -26,6 +27,9 @@ const ORDER = [
   'book',
   'quality',
 ];
+
+/** A colour of the preset (`#rrggbb`): Tweakpane's colour picker. */
+const isColour = (v: unknown): v is string => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
 
 /** A number's slider: units 0…1, degrees, milliseconds; free otherwise. */
 function range(key: string, value: number): { min?: number; max?: number; step?: number } {
@@ -54,7 +58,7 @@ function cell(list: unknown[], i: number): { v: number } {
 function bind(folder: FolderApi, obj: Node, onChange: () => void): void {
   for (const [key, value] of Object.entries(obj)) {
     if (typeof value === 'number') folder.addBinding(obj, key, range(key, value)).on('change', onChange);
-    else if (typeof value === 'boolean') folder.addBinding(obj, key).on('change', onChange);
+    else if (typeof value === 'boolean' || isColour(value)) folder.addBinding(obj, key).on('change', onChange);
     else if (typeof value === 'string' && OPTIONS[key])
       folder
         .addBinding(obj, key, { options: Object.fromEntries(OPTIONS[key].map(o => [o, o])) })

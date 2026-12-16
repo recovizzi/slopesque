@@ -114,6 +114,16 @@ export const FIXTURE_PRESET: RenderPreset = {
     print: { roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.3, grain: 0.02 },
     paper: { roughness: 0.92, clearcoat: 0, clearcoatRoughness: 0.5, grain: 0.06 },
   },
+  staples: {
+    count: 2,
+    inset: 0.25,
+    lengthCm: 1.2,
+    wireCm: 0.07,
+    color: '#c5c9cf',
+    roughness: 0.3,
+    shine: 2,
+    shadow: 0.5,
+  },
   curl: {
     radiusRatio: 0.12,
     liftRatio: 0.18,

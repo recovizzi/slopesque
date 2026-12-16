@@ -4,10 +4,11 @@
 // themselves. Order of `textures.pages`: the front cover's surface, the interior pages 1…2n, the back cover's.
 // `endpapers`: none (plain paper), one (both), or the front one then the back one (a soft cover's insides). Version 2
 // says the binding; a version 1 is a hard bound book's; a soft cover's has no board (`cover`) nor spine (null).
-import type { BookManifest, TextureRef } from '@slopesque/book';
+import type { BookManifest, RenderPreset, TextureRef } from '@slopesque/book';
 import { COVER_GEOMETRY } from '@slopesque/book/geometry';
 import type { ManifestSound } from '@slopesque/book/sound';
 import type { Level, TextureKey } from '../textures/lod.js';
+import { DEFAULT_PRESET } from '../preset.js';
 import { HARDCOVER, lowSize, type BookSource, type EngineBinding, type EngineBook, type Picture } from './source.js';
 
 /** The manifest versions this reader reads (an older one is brought up to date as it is read). */
@@ -130,6 +131,13 @@ function check(m: Record<string, unknown>): asserts m is Record<string, unknown>
   if (!isObject(m.preset)) fail('preset');
 }
 
+/** The preset a manifest carries, its groups newer than it given their defaults (the soft cover's, the staples'). */
+const presetOf = (p: Partial<RenderPreset> & Omit<RenderPreset, 'softCover' | 'staples'>): RenderPreset => ({
+  ...p,
+  softCover: p.softCover ?? structuredClone(DEFAULT_PRESET.softCover),
+  staples: p.staples ?? structuredClone(DEFAULT_PRESET.staples),
+});
+
 /** A manifest (parsed JSON) read into the engine's book. */
 export function readManifest(raw: unknown, base: string | null, load?: (url: string) => Promise<Blob>): EngineBook {
   if (!isObject(raw)) throw new ManifestError('Manifeste illisible');
@@ -148,7 +156,7 @@ export function readManifest(raw: unknown, base: string | null, load?: (url: str
     sheets: m.sheets,
     text: m.text,
     presentation: m.presentation,
-    preset: m.preset,
+    preset: presetOf(m.preset),
     source: manifestSource(m, base, load),
     sound: soundOf(m.sound),
   };

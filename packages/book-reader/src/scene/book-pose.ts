@@ -1,14 +1,15 @@
 // The book placed for the leaves' state (T-007): a resting sheet on the top of its block, the others hidden under it;
 // a turning sheet curled, its base going from its block to the other; the boards turned about the spine (rigid,
 // T-024); the spine bowed between them; a soft cover's leaves curled like the sheets, on the ground under their block
-// or on its top when the book is closed on them; the blocks at their shown heights (they settle in 150 ms after a
-// turn); the turning page's shadow given to the pages below.
+// or on its top when the book is closed on them; a stapled book's staples at its fold; the blocks at their shown
+// heights (they settle in 150 ms after a turn); the turning page's shadow given to the pages below.
 import type { RenderPreset } from '@slopesque/book';
 import { leafCurls, leafKind, leafWidth, restZ, type BookDims } from '../book/layout.js';
 import { curlFrame, curlParams, liftAngle, minCurlRadius } from '../curl/curl.js';
 import { clamp, lerp, smoothstep } from '../math.js';
 import { turnProgress, type Flipper, type Turn } from '../turns/flipper.js';
 import { curledLeaves, SPINE_STEPS, type BookMeshes } from './book-mesh.js';
+import { poseStaples } from './staples.js';
 import type { SharedUniforms } from './shaders.js';
 
 export interface Pose {
@@ -127,6 +128,7 @@ export function poseBook(b: BookMeshes, shared: SharedUniforms, pose: Pose): voi
   };
   block(b.blocks.left, pose.shown.left, -1);
   block(b.blocks.right, pose.shown.right, 1);
+  if (b.staples) poseStaples(b.staples, d, f, pose.target);
 
   // the turning page's shadow on the pages at rest
   const caster = [...f.turns].reverse().find(t => leafCurls(d, t.leaf));
