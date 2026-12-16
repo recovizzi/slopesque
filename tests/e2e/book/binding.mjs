@@ -1,26 +1,42 @@
-// The binding (openspec add-book-app, round r2; spec D-17, F-040b, F-069c, F-193b): Léa makes a « Non relié » book —
-// « Nouveau livre » with the binding and the finish, light and dark, 780 and 360 px —, finds it in Livre › Reliure
-// (no « Tranche », « Intérieur de la couverture »), opens its front cover (a page's marks), then exports it: the
-// printer's interior pages, the cover PDF in two spreads without a spine (2W × H trimmed, 3 mm of bleed), and the
-// single HTML whose manifest says the binding, with neither board nor spine.
+// The binding (openspec add-book-app, rounds r2 and r2b; spec D-17, F-040b, F-069c, F-193b; R2B-01, R2B-04): Léa makes
+// a « Non relié (agrafé) » book of 14 pages — « Nouveau livre » with the binding and the finish, light and dark, 780
+// and 360 px, the pages left as typed (no grid of 4 while making it) —, finds it in Livre › Reliure (no « Tranche »,
+// « Intérieur de la couverture », no print line), opens its front cover (a page's marks) and colours it, then exports
+// it: the print report says the × 4 (printing only) with its fix, the printer's interior pages, the cover PDF in two
+// spreads without a spine (2W × H trimmed, 3 mm of bleed; its inside the garde edge to edge), and the single HTML whose
+// manifest says the binding, with neither board nor spine. « Dos carré collé »: book/perfect.mjs.
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import { check, shot, until } from '../lib.mjs';
+import path from 'node:path';
+import { check, OUT, shot, until } from '../lib.mjs';
 import { readHtml, readPdf } from './files.mjs';
 import { chooseOutput, download, openFinish } from './outputs.mjs';
 import { newBookWindow, openBook, pane, panel } from './setup.mjs';
 
-const TITLE = 'Le petit journal';
+export const TITLE = 'Le petit journal';
+/** Its interior pages: not a multiple of 4 (the print report's advice). */
+const PAGES = 14;
 const SIZES = [
   { w: 780, h: 620 },
   { w: 360, h: 620 },
 ];
 /** The square book's finished size and the bleed (mm). */
-const TRIM = 216,
+export const TRIM = 216,
   BLEED = 3;
-const near = (a, b) => Math.abs(a - b) < 0.05;
+export const near = (a, b) => Math.abs(a - b) < 0.05;
+
+/** The page `n` (from 1) of a PDF as a picture beside the screenshots (`name`.png), when pdftoppm is there. */
+export function pdfShot(file, n, name) {
+  try {
+    const base = path.join(OUT, name);
+    execFileSync('pdftoppm', ['-r', '40', '-png', '-f', String(n), '-l', String(n), '-singlefile', file, base]);
+  } catch {
+    console.log(`(no picture of ${name}: pdftoppm missing)`);
+  }
+}
 
 /** The app on its home (the studio of the book left open: « Retour »). */
-async function home(f) {
+export async function home(f) {
   await openBook(f);
   const app = pane(f);
   if (await app.locator('.mph-studio').count()) await app.getByRole('button', { name: 'Retour' }).click();
@@ -39,11 +55,11 @@ async function softWindow(f) {
   return dialog;
 }
 
-/** The properties' Livre tab, from the drawer when the panel has no column for them. */
-async function bookTab(app) {
+/** The properties' tab `tab` (Livre, Page), from the drawer when the panel has no column for them. */
+export async function propsTab(app, tab = 'Livre') {
   const open = app.getByRole('button', { name: 'Propriétés' });
   if (await open.count()) await open.click();
-  await app.getByRole('tab', { name: 'Livre' }).click();
+  await app.getByRole('tab', { name: tab }).click();
   return app.locator('.mph-props.is-open, .mph-props.is-column').first();
 }
 
@@ -54,27 +70,33 @@ async function screens(L) {
       const p = await panel(L, { w, h, colors });
       const f = p.frame,
         app = pane(f);
-      const name = what => `R2-04-${what}-${colors}-${w}`;
+      const name = what => `R2B-04-${what}-${colors}-${w}`;
       await home(f);
       const made = (await app.locator('.mph-book-title', { hasText: TITLE }).count()) > 0;
       const dialog = await softWindow(f);
       await shot(p.page, name('newbook'));
       if (made) await dialog.getByRole('button', { name: 'Annuler' }).click();
       else {
+        const pages = dialog.getByRole('spinbutton', { name: 'Pages intérieures' });
+        await pages.fill(String(PAGES));
+        await pages.press('Enter');
         check(
-          (await dialog.getByRole('spinbutton', { name: 'Pages intérieures' }).inputValue()) === '12',
-          'book binding: « Non relié » keeps 12 interior pages (a multiple of 4)',
+          (await pages.inputValue()) === String(PAGES),
+          `book binding: « Non relié (agrafé) » keeps ${PAGES} interior pages as typed (no grid of 4)`,
         );
         await dialog.getByRole('button', { name: 'Créer', exact: true }).click();
         await app.locator('.mph-studio .mph-editor-pane').waitFor({ timeout: 15000 });
       }
       if (made) await app.locator('.mph-book-open', { hasText: TITLE }).first().click();
       await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
-      const props = await bookTab(app);
+      const props = await propsTab(app);
       const text = await props.innerText();
       check(
-        /Non relié/.test(text) && /Intérieur de la couverture/.test(text) && !/Tranche/.test(text),
-        `book binding: Livre › Reliure says « Non relié », the endpapers are the cover's inside, no spine (${w} px, ${colors})`,
+        /Non relié \(agrafé\)/.test(text) &&
+          /Intérieur de la couverture/.test(text) &&
+          !/Tranche/.test(text) &&
+          !/il manque|par 4|Ajouter \d+ page/.test(text),
+        `book binding: Livre › Reliure says « Non relié (agrafé) », the endpapers are the cover's inside, no spine, no print line (${w} px, ${colors})`,
       );
       await shot(p.page, name('settings'));
       await p.page.keyboard.press('Escape');
@@ -83,7 +105,16 @@ async function screens(L) {
         await until(async () => (await app.locator('.mph-thumb.is-current[data-index="0"]').count()) === 1, 5000),
         `book binding: the front cover open, edited like a page (${w} px, ${colors})`,
       );
-      await shot(p.page, name('cover'));
+      const page = await propsTab(app, 'Page');
+      // a coloured cover: the garde (auto) its colour lightened, seen in the cover PDF's inside
+      if (!made)
+        await page
+          .getByRole('group', { name: 'Couleur du fond' })
+          .getByRole('button', { name: 'Couleur #c4e6fb' })
+          .click();
+      await page.getByRole('heading', { name: 'Intérieur de la couverture' }).scrollIntoViewIfNeeded();
+      await shot(p.page, `R2B-01-garde-${colors}-${w}`);
+      await p.page.keyboard.press('Escape');
       await p.page.close();
     }
 }
@@ -96,10 +127,21 @@ async function exports(L) {
   await win.getByRole('button', { name: 'Suivant' }).click();
   await chooseOutput(win, 'PDF');
   await win.getByRole('button', { name: 'Imprimeur', exact: true }).click();
+  const report = win.getByRole('region', { name: 'Rapport d’impression' });
+  check(
+    await until(async () => /il manque 2 pages intérieures/.test(await report.innerText()), 10000),
+    'book binding: the print report says the × 4, for printing (R2B-04)',
+  );
+  check((await report.getByRole('button', { name: 'Ajouter 2 pages' }).count()) === 1, 'book binding: its fix offered');
+  await shot(p.page, 'R2B-04-print-check-light-780');
   const print = await readPdf(await download(p, win, /^Pages intérieures/));
-  check(print.pages.length === 12, `book binding: the printer's interior PDF — 12 pages (${print.pages.length})`);
-  await shot(p.page, 'R2-04-pdf-print-light-780');
-  const cover = await readPdf(await download(p, win, /^Couverture \(/));
+  check(
+    print.pages.length === PAGES,
+    `book binding: the printer's interior PDF — ${PAGES} pages (${print.pages.length})`,
+  );
+  const coverFile = await download(p, win, /^Couverture \(/);
+  const cover = await readPdf(coverFile);
+  pdfShot(coverFile, 2, 'R2B-01-pdf-inside-softcover');
   const ok = cover.pages.every(
     b =>
       near(b.trim.w, 2 * TRIM) &&
@@ -119,8 +161,8 @@ async function exports(L) {
     `book binding: the single HTML's manifest says the binding (${JSON.stringify(m?.binding)})`,
   );
   check(
-    m.cover === null && m.textures.spine === null && m.textures.pages.length === 14,
-    'book binding: the manifest of a soft book — no board, no spine, its 14 pages',
+    m.cover === null && m.textures.spine === null && m.textures.pages.length === PAGES + 2,
+    `book binding: the manifest of a stapled book — no board, no spine, its ${PAGES + 2} pages`,
   );
   fs.rmSync(file, { force: true });
   await p.page.close();

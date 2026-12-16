@@ -118,6 +118,11 @@ export async function buildBook(job: BuildJob): Promise<BuiltBook> {
     sounds.set(s.id, await keep(blob, 'audio'));
     step();
   }
+  // What the reader takes of the binding: `binding` (its kind, a soft cover's finish); `cover`, the board's geometry,
+  // null for both soft bindings; `textures.spine`, a hard or perfect bound book's spine (perfect bound: as wide as
+  // `perfectSpineMm` of its interior pages, as long as the page), null for a stapled one; `textures.endpapers[0]`,
+  // the endpapers' picture — a hard cover's board less its reveal; a soft cover's garde at the finished page's size
+  // and ratio, laid edge to edge over the whole inside of each cover leaf, no rim of the outside showing.
   const content: Omit<BookManifest, 'build'> = {
     manifestVersion: MANIFEST_VERSION,
     title: book.title,

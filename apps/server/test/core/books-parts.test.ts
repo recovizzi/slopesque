@@ -96,8 +96,26 @@ describe('a manifest sent for publication', () => {
     const bare = { ...manifest(), textures: { ...manifest().textures, spine: null } };
     expect(read(bare)).toEqual({
       ok: false,
-      error: 'Manifeste invalide (textures.spine : manquant pour un livre relié).',
+      error: 'Manifeste invalide (textures.spine : manquant pour un livre avec un dos).',
     });
+  });
+
+  it('reads a perfect bound book’s, with its spine and no board; refuses it with a board or without its spine', () => {
+    const textures = { pages: [0, 1, 2, 3].map(texture), spine: texture(4), endpapers: [] };
+    const perfect = fixtureManifest(textures, null, 'perfectbound');
+    const r = read(perfect);
+    expect(r.ok && r.manifest.binding).toEqual({ kind: 'perfectbound', finish: 'paper' });
+    expect(r.ok && r.manifest.cover).toBeNull();
+    expect(r.ok && r.files.size).toBe(10);
+    expect(read({ ...perfect, cover: manifest().cover })).toEqual({
+      ok: false,
+      error: 'Manifeste invalide (cover : une couverture souple n’a pas de carton).',
+    });
+    expect(read({ ...perfect, textures: { ...textures, spine: null } })).toEqual({
+      ok: false,
+      error: 'Manifeste invalide (textures.spine : manquant pour un livre avec un dos).',
+    });
+    expect(read({ ...perfect, binding: { kind: 'perfectbound', finish: 'gloss' } }).ok).toBe(false);
   });
 
   it('refuses a version the reader does not read, an address instead of a fingerprint, one file of two kinds', () => {
