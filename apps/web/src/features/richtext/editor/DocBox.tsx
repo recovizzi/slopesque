@@ -6,7 +6,8 @@
 // the device). The automatic fitting measures the text after each change, each new box and each font loaded
 // (fit.ts) and says its scale (`onFit`). The handle drives its history (the host's own Annuler / Rétablir: F-071e),
 // keeps its draft now and gives it. Every window it opens goes through the Floating's portal (design.md § 15); a
-// picture's bar keeps its size under the zoom (`zoom`).
+// picture's bar keeps its size under the zoom (`zoom`). In a host's glass interface (a book's page, in the Dessin's
+// editor), its bar wears the glass (`tone`): the host's tone, light or dark, so both show one theme.
 import { EditorContent } from '@tiptap/react';
 import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { createPortal } from 'react-dom';
@@ -47,6 +48,8 @@ export interface DocBoxProps<K extends DocDialect = 'book'> {
   room: EditorRoom;
   /** Where its bar goes; null while the host has none yet (no bar). */
   tools: HTMLElement | null;
+  /** Its bar's tone: `glass` in a host's glass interface (its tone, `data-glass`, read from there); default `plain`. */
+  tone?: 'plain' | 'glass';
   look: BookLook;
   box: BoxGeometry;
   /** The text's place in its box, chosen in the bar's alignments (absent: not offered). */
@@ -141,6 +144,7 @@ function DocBoxBody<K extends DocDialect>(p: DocBoxProps<K>) {
             <Tools
               editor={editor}
               short={short}
+              tone={p.tone}
               onLink={() => setLinking(true)}
               extras={{ bookFonts: p.bookFonts, palette: p.palette, place }}
             />
