@@ -39,12 +39,19 @@
   --glass-edge: color-mix(in srgb, var(--glass-ink) 16%, transparent); /* its inner border */
   --glass-highlight: transparent; /* the lit line along its top edge */
   --glass-scheme: dark; /* color-scheme of what is on it */
+  /* the statuses as an ink on the glass (a menu's « Supprimer », a full count): the theme's red and amber are too dark
+     on the dark glass, too light on the frost — 4,5:1 on its opaque tint (a menu, a window), the warn on its
+     translucent one over a white drawing too */
+  --glass-danger: #ff9ea1;
+  --glass-warn: #ffe4a8;
   /* the frost tone: a light tint, a dark ink (research/frost.md: ≥ 6:1 on a white and a black drawing) */
   --frost-tint: #f7f7f9;
   --frost-ink: #16161a;
   --frost-muted: #3c3c46;
   --frost-edge: rgb(0 0 0 / 0.14);
   --frost-highlight: rgb(255 255 255 / 0.6);
+  --frost-danger: #941b20; /* 4,5:1 on the frost even over a black drawing */
+  --frost-warn: #6b4000;
   --ok: #1f9d55; /* yes, given, strong */
   --ok-text: #2c8a4b; /* a success said in a line */
   --warn: #d88a00; /* medium (a code's strength) */
@@ -206,6 +213,8 @@
   --glass-edge: var(--frost-edge);
   --glass-highlight: var(--frost-highlight);
   --glass-scheme: light;
+  --glass-danger: var(--frost-danger);
+  --glass-warn: var(--frost-warn);
 }
 /* the system asks for less transparency or more contrast: the glass is opaque and blurs nothing, in both tones */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {

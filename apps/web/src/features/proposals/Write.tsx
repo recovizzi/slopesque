@@ -2,8 +2,10 @@
 // riche's editor (DocEditor) mounted with the proposition profile, in the app's place — its head « ‹ Propositions » and
 // « Nouvelle proposition » —, its draft kept on the device, one per room. « Publier » sends it (`proposal:post`); an edit
 // opened (`editing`) has the banner « Modifier ta proposition · … », « Annuler » and « Enregistrer » (`proposal:edit`)
-// and its own draft, the one being written waiting aside.
+// and its own draft, the one being written waiting aside. Its bar on the glass, in the device's tone (the editors' one
+// preference: app/glass.ts), its theme button there, as in Texte riche.
 import { useRef, useState } from 'react';
+import { useDeviceGlass } from '../../app/glass';
 import { request } from '../../app/net';
 import { Button, ConfirmDialog } from '../../design';
 import { sameDoc, sendDoc, useRoomForEditor } from '../richtext';
@@ -23,6 +25,7 @@ export function Write({ editing, onClose }: Props) {
   const editor = useRef<DocEditorHandle>(null);
   const [busy, setBusy] = useState(false);
   const editorRoom = useRoomForEditor();
+  const tone = useDeviceGlass();
   const [asking, setAsking] = useState(false);
   const changed = () => !!editing && !(editor.current && sameDoc(editor.current.final().doc, editing.original));
 
@@ -70,6 +73,7 @@ export function Write({ editing, onClose }: Props) {
         draft={editing ? EDIT_DRAFT : DRAFT}
         room={editorRoom}
         handle={editor}
+        {...tone}
         action={{ editing: !!editing, block: null, busy, run: () => void send() }}
         banner={
           editing

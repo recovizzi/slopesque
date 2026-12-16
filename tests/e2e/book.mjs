@@ -14,7 +14,8 @@
 // controls over the text and « ✓ Terminé » in reach, light and dark (book/text-tools.mjs);
 // publishes it, a browser without the extension reading it, Hugo (another account) finding its
 // name taken, then withdraws it (404); last, in a book of her own, the page's editor (its theme, the rich text's bar
-// on the same glass, « Insérer », a background's print fix). The steps are in book/.
+// on the same glass, « Insérer », a background's print fix), and the contrast of every text and icon on its glass,
+// measured in both tones and both themes (book/contrast.mjs). The steps are in book/.
 import { player, startServer } from './lib.mjs';
 import { createRoom, enter, finish } from './room.mjs';
 import { firstBooks } from './book/home.mjs';
@@ -36,6 +37,7 @@ import { outputScreens } from './book/outputs-screens.mjs';
 import { publish } from './book/publish.mjs';
 import { recette } from './book/recette.mjs';
 import { textTools } from './book/text-tools.mjs';
+import { glassContrast } from './book/contrast.mjs';
 
 await startServer();
 const key = createRoom('Ma Petite Histoire (e2e)');
@@ -65,5 +67,6 @@ const H = await player('light');
 await enter(H, 'Hugo', key);
 await publish(L, H);
 await pageEditor(L);
+await glassContrast(L);
 
 await finish(L, H);

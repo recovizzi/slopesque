@@ -8,10 +8,18 @@
 // a book's size and spacing (two settings: each its row with its value, opening its panel as a submenu) and the
 // history behind « ⋯ », whose menu scrolls to its end at any height; lower still, the bar goes on in a second column
 // (Toolbar `wrap`): every tool in reach. A profile without the history (a book's: its host's buttons drive it) shows
-// Annuler / Rétablir nowhere.
+// Annuler / Rétablir nowhere. Last, the theme button of a host that lets the person choose the glass's tone.
 import { useEditorState, type Editor } from '@tiptap/react';
 import { useRef } from 'react';
-import { FileInput, IconButton, MenuItem, Toolbar, type IconName } from '../../../design';
+import {
+  FileInput,
+  GlassToneButton,
+  IconButton,
+  MenuItem,
+  Toolbar,
+  type GlassToneButtonProps,
+  type IconName,
+} from '../../../design';
 import { RICH_DOC_LIMITS, TOO_MANY_TABLES } from '@slopesque/shared';
 import { alignAt } from './align';
 import { ColourTool } from './ColourTool';
@@ -37,11 +45,13 @@ interface Props {
   short: boolean;
   onLink: () => void;
   extras?: ToolsExtras;
-  /** `glass`: in a host's glass interface (DocBox's `tone`). */
+  /** `glass`: in a host's glass interface (DocBox's `tone`, DocEditor's `glass`). */
   tone?: 'plain' | 'glass';
+  /** The theme button at the bar's end (DocEditor's `glass` and `onGlassChange`); absent: none. */
+  theme?: Pick<GlassToneButtonProps, 'value' | 'onChange'>;
 }
 
-export function Tools({ editor, short, onLink, extras = {}, tone = 'plain' }: Props) {
+export function Tools({ editor, short, onLink, extras = {}, tone = 'plain', theme }: Props) {
   const { parts, dialect } = useWriting();
   const styles = parts.styles && dialect === 'book';
   const base = styles ? extras.base : undefined;
@@ -188,6 +198,7 @@ export function Tools({ editor, short, onLink, extras = {}, tone = 'plain' }: Pr
       ) : (
         parts.history && history
       )}
+      {theme && <GlassToneButton {...theme} size="sm" />}
       <FileInput ref={file} accept="image/*" multiple onFiles={f => void addImages(editor, f)} />
     </Toolbar>
   );

@@ -10,6 +10,7 @@
 // rename that fails, are said too.
 import { useEffect, useRef, useState } from 'react';
 import { type BlobId, type DrawDocument, type Snapshot } from '@slopesque/draw';
+import { useDeviceGlass } from '../../../app/glass';
 import { useStore } from '../../../app/store';
 import type { ReturnPath } from '../../apps/open';
 import { DrawEditor, type DrawEditorHandle } from '../editor';
@@ -42,7 +43,7 @@ export function ProjectEditor({ store, editing, onClose }: ProjectEditorProps) {
   const { meta, doc, past, blobs, thumbless } = editing;
   const handle = useRef<DrawEditorHandle>(null);
   const [name, setName] = useState(meta.name);
-  const glass = useStore(s => s.device.glass);
+  const tone = useDeviceGlass();
   const layersFolded = useStore(s => s.device.layersFolded);
   const setDevice = useStore(s => s.setDevice);
   const fail = (message: string) => useStore.getState().fail(message);
@@ -103,8 +104,7 @@ export function ProjectEditor({ store, editing, onClose }: ProjectEditorProps) {
           />
         }
         send={<ExportButton handle={handle} name={name} back={editing.back} />}
-        glass={glass}
-        onGlassChange={tone => setDevice({ glass: tone })}
+        {...tone}
         layersFolded={layersFolded}
         onLayersFoldedChange={folded => setDevice({ layersFolded: folded })}
         handle={handle}

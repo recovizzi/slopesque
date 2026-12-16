@@ -1,15 +1,17 @@
 /* The glass surface (`.glass`: IconButton tone="glass", Toolbar tone="glass", a ghost Button tone="glass", Glass): a
-   lightened ink (the token --glass-tint), translucent over the page blurred behind it, light text and icons, the same
+   tint (the token --glass-tint), translucent over the page blurred behind it, its own ink for text and icons, the same
    in both themes (it lies over a dark backdrop or a picture: the image viewer's controls, info box and reply bar;
-   Dessin's overlay). A browser without backdrop-filter shows it opaque.
+   Dessin's overlay). Its tone (tokens.css): dark (a lightened ink, light text and icons) or frost (`data-glass`: a
+   light tint, dark text and icons). A browser without backdrop-filter shows it opaque.
    The glass's colours (openspec ui-library, « Contrôles sur le verre »), one rule for every piece: the glass, and what
    opens from it without being it (`.glass-tone`: a Menu or a Modal tone="glass", a Floating opened from a button on
-   the glass — Floating.tsx), redefine the theme's tokens for what they hold, as a dark theme of their own whatever the
-   page's: --text and --muted light, --surface the glass's ink made opaque (a Menu, a window, a Segmented, a field's
-   addon on it), --surface-2, --bg and --border light and translucent (a hover, a field, a line), the accent's mixes
-   on that ink, native controls dark (color-scheme), and a pressed toggle (--pressed-bg, --pressed-ink: IconButton
-   pressed) in the accent with its --accent-text icon, as the active tool. A Menu's tick is an accent disc there (the
-   accent alone is too dark on the glass in the light theme). Its focus ring is light.
+   the glass — Floating.tsx), redefine the theme's tokens for what they hold, as a theme of their own — the tone's —
+   whatever the page's: --text and --muted in the tone's ink, --surface the glass's tint made opaque (a Menu, a window,
+   a Segmented, a field's addon on it), --surface-2, --bg and --border in its ink, translucent (a hover, a field, a
+   line), the accent's mixes on that tint, the statuses' inks (--danger, --warn: the tone's own), native controls in
+   its scheme (color-scheme), and a pressed toggle (--pressed-bg, --pressed-ink: IconButton pressed) in the accent with
+   its --accent-text icon, as the active tool. A Menu's tick is an accent disc there (the accent alone is too dark on
+   the dark glass). Its focus ring is in its ink.
    An open menu or window lifts its glass above the other glass (z-index --z-pop).
    Custom properties: --glass-opacity (the share of its tint, 82%: hardened from 72% so that its text holds 4.5:1 over a pure white drawing; 100% = opaque). */
 .glass,
@@ -26,6 +28,8 @@
   --accent-line: color-mix(in srgb, var(--accent) 60%, var(--glass-ink));
   --pressed-bg: var(--accent);
   --pressed-ink: var(--accent-text);
+  --danger: var(--glass-danger);
+  --warn: var(--glass-warn);
 }
 .glass-tone {
   color: var(--text);

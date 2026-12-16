@@ -72,7 +72,7 @@ export { Elapsed, type ElapsedProps } from './composites/Elapsed';
 export { EmptyState, type EmptyStateProps } from './composites/EmptyState';
 export { Field, type FieldProps } from './composites/Field';
 export { Floating, type FloatingProps } from './composites/Floating';
-export { GlassToneProvider, type GlassTone } from './composites/GlassTone';
+export { GlassToneButton, GlassToneProvider, type GlassTone, type GlassToneButtonProps } from './composites/GlassTone';
 export { HoverTip } from './composites/HoverTip';
 export { ImageGrid, type ImageGridItem, type ImageGridProps } from './composites/ImageGrid';
 export { InputGroup, type InputGroupProps } from './composites/InputGroup';

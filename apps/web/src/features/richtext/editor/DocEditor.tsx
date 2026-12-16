@@ -3,11 +3,13 @@
 // Its layout fills the host's pane: the host's banner, the tools (a vertical bar) left of the page
 // — the title, optional or required, and the text, scrolling —, the footer and its main action, greyed with its reason
 // (the host's own first, then the draft's and the profile's title rule). The host sends: it reads the draft by the
-// handle. Tiptap lives only here (the hosts' chunks).
+// handle. A host that gives a tone (`glass`: the device's, as Dessin's) has the bar on the glass, its root wearing the
+// tone (`data-glass`, shared with what the bar opens: GlassToneProvider), and its theme button at the bar's end.
+// Tiptap lives only here (the hosts' chunks).
 import { EditorContent } from '@tiptap/react';
 import { useImperativeHandle, useState } from 'react';
 import { docChars, RICH_DOC_LIMITS } from '@slopesque/shared';
-import { ScrollArea, TextInput } from '../../../design';
+import { GlassToneProvider, ScrollArea, TextInput } from '../../../design';
 import { SuggestionList } from '../../pickers/Suggestions';
 import { blockReason, isBlank } from '../model';
 import { openPreview } from '../reader/store';
@@ -28,18 +30,19 @@ import { useSuggest } from './useSuggest';
 export function DocEditor(props: DocEditorProps) {
   const { profile } = props;
   const [writing] = useState(() => ({ dialect: profile.dialect, parts: partsOf(profile) }));
+  const body = <DocEditorBody {...props} />;
   return (
     <EditorRoomProvider value={props.room}>
       <WritingProvider value={writing}>
         <PicksProvider>
-          <DocEditorBody {...props} />
+          {props.glass ? <GlassToneProvider tone={props.glass}>{body}</GlassToneProvider> : body}
         </PicksProvider>
       </WritingProvider>
     </EditorRoomProvider>
   );
 }
 
-function DocEditorBody({ profile, draft, action, banner, handle }: DocEditorProps) {
+function DocEditorBody({ profile, draft, action, banner, handle, glass, onGlassChange }: DocEditorProps) {
   const suggest = useSuggest(profile.mentions.specials);
   const [linking, setLinking] = useState(false);
   const d = useDocEditor(draft, profile, suggest.bridge, () => setLinking(true));
@@ -74,10 +77,16 @@ function DocEditorBody({ profile, draft, action, banner, handle }: DocEditorProp
   const label = TITLE_LABEL[profile.title];
 
   return (
-    <div className="rt-app">
+    <div className="rt-app" data-glass={glass}>
       {banner?.({ draft: d.final(), reason })}
       <div className="rt-body" ref={side}>
-        <Tools editor={d.editor} short={short} onLink={() => setLinking(true)} />
+        <Tools
+          editor={d.editor}
+          short={short}
+          onLink={() => setLinking(true)}
+          tone={glass ? 'glass' : 'plain'}
+          theme={glass && onGlassChange ? { value: glass, onChange: onGlassChange } : undefined}
+        />
         <ScrollArea className="rt-scroll" viewClassName="rt-page">
           <TextInput
             className="rt-title-input"

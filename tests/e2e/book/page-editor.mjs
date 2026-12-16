@@ -9,7 +9,7 @@ import { create, newBookWindow, openBook, pane, panel } from './setup.mjs';
 
 export const TITLE = 'Mon imagier';
 
-const editor = app => app.locator('.mph-studio .draw-editor');
+export const editor = app => app.locator('.mph-studio .draw-editor');
 const toneOf = app => editor(app).getAttribute('data-glass');
 const themeButton = app => app.getByRole('button', { name: /^Interface (sombre|givrée) — passer/ });
 /** The number of the page open (« Page 2 / 14 », « 2 / 14 » when narrow). */
@@ -19,7 +19,7 @@ const saved = app => until(async () => (await app.locator('.mph-save').innerText
 const layerCount = async app => Number((await app.locator('.draw-count').first().innerText()).split('/')[0]);
 
 /** A tool of the column, or of its « Plus d'outils » when the column has no room for it. */
-async function chooseTool(f, app, label) {
+export async function chooseTool(f, app, label) {
   const button = app.getByRole('button', { name: new RegExp(`^${label} \\(`) });
   if (await button.isVisible().catch(() => false)) return button.click();
   await app.getByRole('button', { name: 'Plus d’outils' }).click();
@@ -27,13 +27,13 @@ async function chooseTool(f, app, label) {
 }
 
 /** The app's home, from a book's studio when the app reopened on one. */
-async function home(app) {
+export async function home(app) {
   if (await app.locator('.mph-studio').count()) await app.getByRole('button', { name: 'Retour' }).first().click();
   await app.locator('.mph-home').waitFor({ timeout: 15000 });
 }
 
 /** The editor's tone set to `tone` by its button (from wherever it is). */
-async function setTone(app, tone) {
+export async function setTone(app, tone) {
   if ((await toneOf(app)) !== tone) await themeButton(app).click();
   return until(async () => (await toneOf(app)) === tone);
 }
