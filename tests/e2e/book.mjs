@@ -5,7 +5,8 @@
 // a text page written, a background, a cover, a version; normal and low panels) and its holes (other sizes, extreme
 // titles, Échap, the same book in two panels); and every screen in light and dark, at 360, 780 and 1280 px, and in a
 // low panel; turns the automatic backup on; sees the welcome animation and the preview of a drawn book, the 3D engine's
-// scenes in its test mode; imports sounds, puts them on pages and hears them in the preview; finishes a book with a
+// scenes in its test mode, and the engine in its lab (colours, a page held by hand, the dressing kept, the closed book
+// settling after a turn); imports sounds, puts them on pages and hears them in the preview; finishes a book with a
 // sound (« Terminer »: its presentation, its five outputs, each file read back by its structure) and opens the single
 // file it downloaded in `file://`, offline, in Chromium and Firefox; goes through what the acceptance run found
 // (book/recette.mjs); publishes it, a browser without the extension reading it, Hugo (another account) finding its
@@ -20,6 +21,7 @@ import { studio } from './book/studio.mjs';
 import { edges } from './book/edges.mjs';
 import { autoBackup, manifest } from './book/backups.mjs';
 import { preview } from './book/preview.mjs';
+import { lab } from './book/lab.mjs';
 import { sounds } from './book/sound.mjs';
 import { fixtureHtml, offline } from './book/offline.mjs';
 import { outputs } from './book/outputs.mjs';
@@ -42,6 +44,7 @@ await edges(L);
 await sizes(L);
 await autoBackup(L);
 await preview(L);
+await lab();
 await sounds(L);
 await offline(fixtureHtml(), 'the fixture single file', { fixture: true });
 await offline(await outputs(L), 'the downloaded single file');
