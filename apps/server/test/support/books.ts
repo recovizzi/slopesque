@@ -63,7 +63,7 @@ export async function smallBook({
             pageTurnSound: true,
             defaultVolume: 0.8,
           },
-      soft,
+      soft ? 'softcover' : 'hardcover',
     ),
   };
 }
