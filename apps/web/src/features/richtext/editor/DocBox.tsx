@@ -142,7 +142,7 @@ function DocBoxBody<K extends DocDialect>(p: DocBoxProps<K>) {
               editor={editor}
               short={short}
               onLink={() => setLinking(true)}
-              extras={{ bookFonts: p.bookFonts, palette: p.palette, place }}
+              extras={{ base: p.look, bookFonts: p.bookFonts, palette: p.palette, place }}
             />
           </div>,
           p.tools,
