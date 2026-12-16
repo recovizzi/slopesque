@@ -9,7 +9,8 @@
 // sound (« Terminer »: its presentation, its five outputs, each file read back by its structure) and opens the single
 // file it downloaded in `file://`, offline, in Chromium and Firefox; goes through what the acceptance run found
 // (book/recette.mjs); publishes it, a browser without the extension reading it, Hugo (another account) finding its
-// name taken, then withdraws it (404). The steps are in book/.
+// name taken, then withdraws it (404); last, in a book of her own, the page's editor (its theme, the rich text's bar
+// on the same glass, « Insérer », a background's print fix). The steps are in book/.
 import { player, startServer } from './lib.mjs';
 import { createRoom, enter, finish } from './room.mjs';
 import { firstBooks } from './book/home.mjs';
@@ -17,6 +18,7 @@ import { settings } from './book/settings.mjs';
 import { mphRoundTrip } from './book/mph.mjs';
 import { kept, sizes } from './book/sizes.mjs';
 import { studio } from './book/studio.mjs';
+import { pageEditor } from './book/page-editor.mjs';
 import { edges } from './book/edges.mjs';
 import { autoBackup, manifest } from './book/backups.mjs';
 import { preview } from './book/preview.mjs';
@@ -50,5 +52,6 @@ await recette(L);
 const H = await player('light');
 await enter(H, 'Hugo', key);
 await publish(L, H);
+await pageEditor(L);
 
 await finish(L, H);
