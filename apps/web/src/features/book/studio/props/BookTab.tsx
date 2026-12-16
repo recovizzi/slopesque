@@ -1,7 +1,8 @@
 // The properties' Livre tab (openspec add-book-app, book-app « Structure du livre », « Polices du livre », « Calque
-// texte riche et modèle « page texte » »; spec F-042b, F-067, F-072, F-078): the book's title, author, language,
-// margin profile (changing it offers to lay the main texts again at the new margins, never by itself), its text's font,
-// size and colour by default, its imported fonts (their licence is the author's), its spine and endpapers.
+// texte riche et modèle « page texte » »; spec F-042b, F-067, F-069d, F-072, F-078): the book's title, author,
+// language, margin profile (changing it offers to lay the main texts again at the new margins, never by itself), its
+// binding (BindingSection), its text's font, size and colour by default, its imported fonts (their licence is the
+// author's), its spine and endpapers.
 import {
   adjustMainText,
   makeFormat,
@@ -34,6 +35,7 @@ import type { Live } from '../session/live';
 import { loadPage } from '../session/pages';
 import { useStudio } from '../session/state';
 import { setBook } from '../session/structure';
+import { BindingSection } from './BindingSection';
 import { BookFacts } from './BookFacts';
 
 const LANGUAGES = [
@@ -169,6 +171,7 @@ function BookFields({ live, assets, say }: { live: Live; assets: BookAssets; say
           Ajuster les textes aux marges…
         </Button>
       )}
+      <BindingSection live={live} />
       <h3 className="mph-props-heading">Texte</h3>
       <div className="mph-props-row">
         <Field label="Police">

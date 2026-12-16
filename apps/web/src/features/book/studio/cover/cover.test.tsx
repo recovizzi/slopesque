@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 // The cover's properties (TS-COU-03): the spine auto (« Titre et auteur ») or mine (its text, its colour, back to the
 // cover's), its line « 7 mm pour 4 pages · couleur du fond », the alert of a thin spine; the endpapers auto, a colour
-// (from the auto one), an image chosen through the file chooser and kept by the studio.
+// (from the auto one), an image chosen through the file chooser and kept by the studio. A book not bound (F-062b): no
+// « Tranche », its endpapers the inside of its soft cover.
 import { lighten, type Book } from '@slopesque/book';
-import { squareBook } from '@slopesque/book/fixtures';
+import { softBook, squareBook } from '@slopesque/book/fixtures';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -106,5 +107,22 @@ describe('« Gardes »', () => {
     fireEvent.change(input, { target: { files: [new File(['x'], 'm.png', { type: 'image/png' })] } });
     await waitFor(() => expect(pressed('Gardes')).toBe('Auto'));
     expect(onPatch).not.toHaveBeenCalled();
+  });
+});
+
+describe('a book not bound', () => {
+  it('has no « Tranche » — no width, no alert — and calls its endpapers the inside of its cover', async () => {
+    const onPatch = vi.fn();
+    const b = softBook().book;
+    render(<Host start={{ ...b, cover: { ...b.cover, boardMm: 1 } }} onPatch={onPatch} />);
+    expect(screen.queryByText('Tranche')).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Tranche' })).toBeNull();
+    expect(screen.queryByText(/mm pour 4 pages/)).toBeNull();
+    expect(screen.queryByText(/trop fine/)).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Intérieur de la couverture' })).toBeTruthy();
+    expect(pressed('Intérieur de la couverture')).toBe('Auto');
+    await userEvent.click(screen.getByRole('button', { name: 'Couleur' }));
+    expect(onPatch).toHaveBeenLastCalledWith({ endpapers: { mode: 'color', color: lighten('#2a6fdb', 0.6) } });
+    expect(screen.getByRole('group', { name: 'Couleur de l’intérieur de la couverture' })).toBeTruthy();
   });
 });
