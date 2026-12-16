@@ -161,7 +161,7 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: publishing a book', () => {
     });
     // a texture that is a PNG, a sound that is a picture: refused by their bytes, whatever their name says
     const m = book.manifest;
-    const spine = { ...m.textures.spine, full: sha256(png) };
+    const spine = { ...m.textures.spine!, full: sha256(png) };
     await sendManifest(t.url, t.ticket, { ...m, textures: { ...m.textures, spine } });
     expect((await sendFile(t.url, t.ticket, sha256(png), png)).answer).toEqual({
       ok: false,
