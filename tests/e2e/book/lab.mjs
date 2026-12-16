@@ -1,8 +1,10 @@
 // The 3D engine in its lab (`?book-lab&test=1`, the kit build served from the disk: no server, no extension), in its
-// test mode: the known colours' page within the colour threshold; a page held by hand (taken only in its outer half,
-// still within its dead zone, flat when pulled outward, following the hand smoothly); the book's dressing (covers,
-// spine, endpapers) never sent again through the turns; the closed book let go near its back cover or its face,
-// settling on it, a page then turned at once by its edge.
+// test mode, a hard cover then a soft one (« non relié »): the known colours' page within the colour threshold; a page
+// held by hand (taken only in its outer half, still within its dead zone, flat when pulled outward, following the hand
+// smoothly); the book's dressing (covers, spine, endpapers; a soft cover: no spine) never sent again through the
+// turns; the closed book let go near its back cover or its face, settling on it, a page then turned at once by its
+// edge; near its spine's view, a hard cover settles on it, a soft one (no spine) stays turned; a soft cover curls as
+// it turns, like a page.
 import { chromium } from 'playwright';
 import { check } from '../lib.mjs';
 import { buildKit, KIT_DIST, serveDist } from '../visual/kit-build.mjs';
@@ -73,7 +75,7 @@ async function colours(page) {
   const c = await api(page, () => window.bookLab.colourCheck());
   check(
     c !== null && c.mean <= MAX_MEAN,
-    `book lab: the known colours' page, mean ΔE2000 ${c?.mean.toFixed(2)} ≤ ${MAX_MEAN} (max ${c?.max.toFixed(2)})`,
+    `book lab: the known colours' page (${(await state(page)).binding.kind}), mean ΔE2000 ${c?.mean.toFixed(2)} ≤ ${MAX_MEAN} (max ${c?.max.toFixed(2)})`,
   );
   await idle(page);
 }
@@ -116,13 +118,14 @@ async function heldPage(page) {
   );
 }
 
-async function dressing(page) {
+async function dressing(page, soft) {
   const kept = s =>
     Object.fromEntries(
       ['p0', 'spine', 'endpaper-front', 'endpaper-back']
         .filter(k => s.textures[k] === 'full')
         .map(k => [k, s.textureIds[k]]),
     );
+  const spines = [];
   await api(page, () => window.__MPH_TEST__.goToSpread(1));
   await idle(page);
   const before = kept(await state(page));
@@ -134,13 +137,15 @@ async function dressing(page) {
   for (const p of [3, 6, 0, 1]) {
     await api(page, n => window.__MPH_TEST__.goToSpread(n), p);
     await idle(page);
+    spines.push('spine' in (await state(page)).textures);
   }
   const after = kept(await state(page));
   const same = JSON.stringify(before) === JSON.stringify(during) && JSON.stringify(before) === JSON.stringify(after);
   check(
     Object.keys(before).length >= 2 && same,
-    `book lab: the dressing (${Object.keys(before).join(', ')}) kept in full, never sent again through the turns`,
+    `book lab (${soft ? 'soft' : 'hard'}): the dressing (${Object.keys(before).join(', ')}) kept in full, never sent again through the turns`,
   );
+  if (soft) check(!spines.some(Boolean), 'book lab (soft): no spine’s texture at any position');
 }
 
 /** The closed book turned by `px` from its middle, held still, let go. */
@@ -156,19 +161,30 @@ async function turnClosed(page, px) {
   return state(page);
 }
 
-async function rotation(page) {
+async function rotation(page, soft) {
+  const tag = soft ? 'soft' : 'hard';
+  // 72° from its face: near the spine's view of a hard cover; a soft cover has none
+  const side = await turnClosed(page, 160);
+  const quarter = Math.abs(Math.abs(side.rotation.yaw) - Math.PI / 2) < 1e-9;
+  check(
+    soft ? !quarter && Math.abs(side.rotation.yaw) > 1.1 : quarter,
+    `book lab (${tag}): let go 72° from its face, ${soft ? 'no spine’s view: it stays turned' : 'it settles on its spine’s view'} (yaw ${side.rotation.yaw.toFixed(3)})`,
+  );
   const near = await turnClosed(page, 40);
   check(
     near.closed === 'front' && near.rotation.yaw === 0 && near.rotation.pitch === 0,
-    `book lab: let go 18° from its face, the closed book faces the camera (yaw ${near.rotation.yaw})`,
+    `book lab (${tag}): let go 18° from its face, the closed book faces the camera (yaw ${near.rotation.yaw})`,
   );
   const far = await turnClosed(page, 100);
-  check(Math.abs(far.rotation.yaw) > 0.7, `book lab: let go 45° from its face, it stays (yaw ${far.rotation.yaw})`);
+  check(
+    Math.abs(far.rotation.yaw) > 0.7,
+    `book lab (${tag}): let go 45° from its face, it stays (yaw ${far.rotation.yaw})`,
+  );
 
   const back = await turnClosed(page, 370);
   check(
     back.closed === 'back' && back.rotation.yaw === 0,
-    `book lab: let go near its back cover, the closed book lies on it (closed « ${back.closed} »)`,
+    `book lab (${tag}): let go near its back cover, the closed book lies on it (closed « ${back.closed} »)`,
   );
   const b = await api(page, () => window.labHand.closedBook());
   const width = b.x1 - b.x0;
@@ -178,8 +194,37 @@ async function rotation(page) {
   const opened = await state(page);
   check(
     opened.closed === null && opened.position < back.position,
-    `book lab: its back cover opened at once by its edge (${back.position} → ${opened.position})`,
+    `book lab (${tag}): its back cover opened at once by its edge (${back.position} → ${opened.position})`,
   );
+}
+
+/** A soft cover's leaf curled as it turns, like a page (the engine's own material, read in the page). */
+async function softCurl(page) {
+  await api(page, () => window.__MPH_TEST__.goToSpread(0));
+  await idle(page);
+  const curl = await api(page, () => {
+    const e = window.bookLab.engine();
+    e.next();
+    window.__MPH_TEST__.advance(400);
+    const c = e.meshes.covers;
+    return c.kind === 'soft' ? c.front.material.mph.uCurl.value : null;
+  });
+  await idle(page);
+  const s = await state(page);
+  check(curl === 1 && s.position === 1, `book lab (soft): its cover curls as it turns, like a page (curl ${curl})`);
+}
+
+/** Every check on the book shown (`soft`: a soft cover). */
+async function checks(page, soft) {
+  await idle(page);
+  await page.evaluate(POINTER);
+  const binding = (await state(page)).binding;
+  check(binding.kind === (soft ? 'softcover' : 'hardcover'), `book lab: the book shown is ${binding.kind}`);
+  await colours(page);
+  await heldPage(page);
+  await dressing(page, soft);
+  await rotation(page, soft);
+  if (soft) await softCurl(page);
 }
 
 export async function lab() {
@@ -192,12 +237,10 @@ export async function lab() {
   await serveDist(page, KIT_DIST, ORIGIN);
   await page.goto(`${ORIGIN}/index.html?book-lab&test=1&theme=light&shape=square&bg=solid&pages=12`);
   await page.waitForFunction(() => window.__MPH_TEST__ && window.bookLab, null, { timeout: 120000 });
-  await idle(page);
-  await page.evaluate(POINTER);
-  await colours(page);
-  await heldPage(page);
-  await dressing(page);
-  await rotation(page);
+  await checks(page, false);
+  await api(page, () => window.bookLab.open({ binding: { kind: 'softcover', finish: 'print' } }));
+  await page.waitForFunction(() => window.__MPH_TEST__?.getState().binding.kind === 'softcover');
+  await checks(page, true);
   check(errors.length === 0, `book lab: no error in the page${errors.length ? ` (${errors.join(' · ')})` : ''}`);
   await browser.close();
 }
