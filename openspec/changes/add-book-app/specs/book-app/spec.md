@@ -116,9 +116,10 @@ champs : format (trois tuiles au bon ratio : carré 21,6 × 21,6 cm, portrait 20
 titre (obligatoire), auteur (pré-rempli par les Paramètres), nombre de pages intérieures (12 par défaut, pair, 4 au
 moins, sans maximum, par le sélecteur de nombre de la bibliothèque), profil de marges (« Écran » par défaut : 5 mm à
 l'extérieur, 8 mm côté reliure ; « Impression » : 10 / 13 mm), langue du livre et **reliure** (« Relié » par défaut ;
-« Non relié » avec la finition de sa couverture : « Reliure d'un livre »). Pour un livre non relié, le sélecteur de
-pages MUST avancer par **4** (4 au moins, 12 par défaut), avec une ligne d'aide qui dit pourquoi (un livre agrafé se
-plie par feuilles de 4 pages), et l'aperçu de la couverture n'a pas de débord. Au-delà de 48 pages, une note MUST
+« Non relié (agrafé) » ou « Dos carré collé », avec la finition de leur couverture : « Reliure d'un livre »). Le
+sélecteur de pages MUST avancer par **2** pour toute reliure (round r2b, Q7-04 A : le pas de 4 du round r2 en non
+relié est retiré ; le multiple de 4 n'est conseillé que dans le chemin d'impression), sans ligne d'aide sur les feuilles
+ni alerte d'impression ; l'aperçu de la couverture d'une reliure souple n'a pas de débord. Au-delà de 48 pages, une note MUST
 prévenir que l'export et le premier chargement du livre publié seront plus longs. Le format d'un livre MUST être figé ;
 le profil de marges et la langue restent modifiables. Le titre donne le **slug** (minuscules, sans accents, tirets), qui
 nomme les fichiers téléchargés et propose le nom de l'adresse en ligne ; le champ « Nom des fichiers » de la fenêtre
@@ -134,9 +135,13 @@ Spec : F-040, F-040b, F-041, F-042, F-042b, F-043, F-045, F-049b, F-065b.
 - **THEN** le sélecteur ramène à un nombre pair (14) et le dit
 
 #### Scenario: Un livre non relié
-- **WHEN** Léa choisit « Non relié », garde la finition « Impression » et saisit 14 pages
-- **THEN** le sélecteur ramène à 16 (par 4) et le dit ; l'aperçu montre une couverture de la taille d'une page, sans
-  débord
+- **WHEN** Léa choisit « Non relié (agrafé) », garde la finition « Impression » et saisit 14 pages
+- **THEN** le livre est créé avec 14 pages, sans remarque sur les pages par 4 ; l'aperçu montre une couverture de la
+  taille d'une page, sans débord
+
+#### Scenario: Un livre en dos carré collé
+- **WHEN** Léa choisit « Dos carré collé », la finition « Papier », et saisit 80 pages
+- **THEN** le livre est créé en dos carré collé, finition « Papier », avec 80 pages intérieures et un dos de 5,4 mm
 
 ### Requirement: Dupliquer vers un autre format
 « Dupliquer vers un autre format » SHALL créer un nouveau livre au format choisi : chaque page est remise en proportion
@@ -265,14 +270,19 @@ pour un livre en français, de haut en bas pour un livre en anglais, couleur du 
 pages » = 2 × carton de 2,5 mm + max(1,5 mm, feuilles × 0,12 mm) + 0,5 mm de jeu ; ou texte et couleur choisis ; titre
 réduit puis tronqué avec une alerte sous 6 mm — la géométrie par défaut ne descend jamais sous 7 mm : la règle ne joue
 que pour une géométrie de couverture plus fine) et les **gardes** (auto : couleur éclaircie du fond de couverture ;
-couleur ; image). L'image de fond de couverture MUST NOT se prolonger sur la tranche. D'un livre **non relié**, la
-couverture et la quatrième SHALL être des **pages souples** (« Reliure d'un livre ») : leur surface de travail MUST être
-celle d'une page (format fini et 3 mm de fond perdu sur les quatre bords), avec les repères d'une page (format fini, fond
-perdu, zone de sécurité du profil de marges, côté du pli) et sans bord du carton, rabats, charnière ni débord ;
-l'encart **Tranche** n'est pas montré (ses réglages restent dans le livre) ; les faces intérieures de la couverture
-souple (2ᵉ et 3ᵉ de couverture) MUST être générées comme les gardes (auto, couleur, image), sous le nom « Intérieur de la
-couverture », sans bande de rabat (choix par défaut, à confirmer : Q7-01).
-Spec : F-061, F-062, F-062b, F-063, F-064, F-068, F-069, F-069b, F-069c.
+couleur ; image). L'image de fond de couverture MUST NOT se prolonger sur la tranche. D'une reliure **souple** (« Non
+relié (agrafé) » et « Dos carré collé »), la couverture et la quatrième SHALL être des **pages souples** (« Reliure d'un
+livre ») : leur surface de travail MUST être celle d'une page (format fini et 3 mm de fond perdu sur les quatre bords),
+avec les repères d'une page (format fini, fond perdu, zone de sécurité du profil de marges, côté du pli) et sans bord du
+carton, rabats ni débord ; en dos carré collé, une **charnière** de 6 mm le long du dos s'y ajoute (« charnière : rien
+d'important ici », le rainage des imprimeurs). L'encart **Tranche** MUST se montrer pour un livre relié ou en dos carré
+collé, jamais pour un livre agrafé (ses réglages restent dans le livre). Les faces intérieures d'une couverture souple
+(2ᵉ et 3ᵉ de couverture) MUST être une **garde** (round r2b, Q7-01 A : « c'est bien une garde ») réglée comme celles du
+relié (auto, couleur, image), dans le même encart **« Gardes »** (sa ligne d'aide en souple : « Imprimées au dos de la
+feuille de couverture, bord à bord » ; le round r2 l'appelait « Intérieur de la couverture ») ; elle MUST couvrir
+**tout le dos de la feuille de couverture, bord à bord**, fond perdu compris, sans rabat ni liseré de l'extérieur (une
+image la couvre, proportions gardées).
+Spec : F-061, F-062, F-062b, F-062c, F-063, F-064, F-068, F-069, F-069b, F-069c, F-069e.
 
 #### Scenario: Une tranche trop fine
 - **WHEN** la tranche d'un livre est plus fine que 6 mm (une géométrie de couverture plus fine que celle par défaut)
@@ -283,31 +293,64 @@ Spec : F-061, F-062, F-062b, F-063, F-064, F-068, F-069, F-069b, F-069c.
 - **THEN** sa tranche fait 7 mm et aucune alerte n'apparaît
 
 #### Scenario: La couverture d'un livre non relié
-- **WHEN** Léa ouvre la couverture d'un livre non relié
+- **WHEN** Léa ouvre la couverture d'un livre agrafé
 - **THEN** la planche a la taille d'une page avec son fond perdu, les repères d'une page et aucun rabat ni charnière ;
-  les propriétés n'ont pas d'encart « Tranche » et proposent « Intérieur de la couverture »
+  les propriétés n'ont pas d'encart « Tranche » et proposent « Gardes », imprimées au dos de la feuille, bord à bord
+
+#### Scenario: Une garde en image sur une couverture souple
+- **WHEN** Léa choisit une image pour les gardes d'un livre en dos carré collé
+- **THEN** l'image couvre toute la face intérieure de la couverture et de la quatrième, jusqu'au bout du fond perdu,
+  sans bande de la couleur de l'extérieur
+
+### Requirement: Le dos d'un livre en dos carré collé
+Le dos d'un livre en **dos carré collé** SHALL avoir la largeur que les imprimeurs calculent : **0,06 mm par page
+intérieure + 0,6 mm** de couverture (`perfectSpineMm`, un seul bloc de constantes de `@slopesque/book` ; sources et
+raisons : `.ai-docs/apps-011/work/round-r2/dos-carre-colle.md`), sans arrondi, sur la hauteur du format fini ;
+l'encart Tranche MUST la dire (« 5,4 mm pour 80 pages »). Du contenu (« Titre · Auteur » en auto, ou le texte choisi)
+MUST ne s'y écrire qu'**à partir de 5 mm** de dos, son corps tenu à 1,5 mm au moins de chaque bord ; **en dessous**, le
+dos MUST rester **uni** (sa couleur seule : celle du fond de la couverture en auto, ou la couleur choisie), partout où il
+est rendu (éditeur, PDF, textures du livre 3D), et l'encart MUST dire pourquoi : « Dos trop fin pour du texte : 4,4 mm,
+il faut au moins 5 mm (≈ 74 pages). » ; les réglages du texte restent, grisés, et reprennent dès que le dos atteint
+5 mm. Ce message MUST être le seul : ni pastille, ni bandeau. Le relié garde sa règle (tranche fine sous 6 mm).
+Spec : F-069e, F-063, F-064, D-17.
+
+#### Scenario: Un dos trop fin pour du texte
+- **WHEN** Léa ouvre l'encart Tranche d'un livre de 64 pages en dos carré collé
+- **THEN** l'encart dit « Dos trop fin pour du texte : 4,4 mm, il faut au moins 5 mm (≈ 74 pages). » et le dos est uni,
+  de la couleur de la couverture
+
+#### Scenario: Le texte revient
+- **WHEN** Léa ajoute 12 pages à ce livre (76 pages, dos de 5,16 mm)
+- **THEN** le titre et l'auteur s'écrivent sur le dos, sans message
 
 ### Requirement: Reliure d'un livre
-Chaque livre SHALL avoir une **reliure** : **« Relié »** (la couverture cartonnée, avec débord, rabats, charnière et
-tranche : le livre d'avant, et le choix par défaut) ou **« Non relié »** (souple, comme un magazine ou un journal : ni
-carton, ni débord, ni effet rigide, ni tranche ; la couverture et la quatrième se plient comme les pages), avec, pour
-un livre non relié, la **finition** de sa couverture et de sa quatrième : **« Impression »** (un léger brillant
-d'impression, par défaut) ou **« Papier »** (mat, le grain du papier des pages). La reliure MUST se choisir dans «
-Nouveau livre » et se changer dans Propriétés › Livre. Changer la reliure d'un livre MUST être **un pas de l'historique
-de la structure** (il s'annule, sans confirmation) ; une note MUST dire ce qui change (les repères des couvertures, la
-tranche, la règle des pages par 4) ; les deux couvertures prennent la marque « à vérifier ». Le changement MUST NOT
+Chaque livre SHALL avoir une **reliure** parmi trois : **« Relié »** (la couverture cartonnée, avec débord, rabats,
+charnière et tranche : le livre d'avant, et le choix par défaut), **« Non relié (agrafé) »** (souple, comme un magazine
+ou un journal, agrafé au pli : ni carton, ni débord, ni effet rigide, ni tranche ; la couverture et la quatrième se
+plient comme les pages) ou **« Dos carré collé »** (round r2b, Q7-02 B : la même couverture souple, **avec un dos plat
+collé** dont la largeur suit le nombre de pages : « Le dos d'un livre en dos carré collé »), avec, pour les deux
+reliures souples, la **finition** de leur couverture et de leur quatrième : **« Impression »** (un léger brillant
+d'impression, par défaut) ou **« Papier »** (mat, le grain du papier des pages). Le code MUST demander à
+`@slopesque/book` ce qu'une reliure implique, par trois prédicats, et ne jamais comparer son genre ailleurs : `isSoft`
+(couvertures souples : agrafé et dos carré collé), `isStapled` (agrafé seulement) et `hasSpine` (relié et dos carré
+collé). La reliure MUST se choisir dans « Nouveau livre » et se changer dans Propriétés › Livre. Changer la reliure
+d'un livre MUST être **un pas de l'historique de la structure** (il s'annule, sans confirmation) ; une note MUST dire ce
+qui change (les repères des couvertures, la tranche ou le dos) ; les deux couvertures prennent la marque « à
+vérifier » quand leur surface change (pas entre les deux reliures souples, qui ont la même ; la finition y est
+gardée). Le changement MUST NOT
 perdre de contenu : les documents des deux couvertures changent de taille (le carton et ses rabats ↔ une page et son
 fond perdu) sans qu'aucun calque ne bouge par rapport au format fini (ce qui sort de la planche est voilé, gardé), et les
 réglages de la tranche et de la géométrie du carton restent dans le livre : revenir à l'autre reliure rend exactement
 le livre d'avant. Un livre enregistré avant la reliure MUST s'ouvrir **relié**. La reliure suit le livre partout : une
 version garde la sienne, « Dupliquer » et « Dupliquer vers un autre format » la gardent, un `.mph` la porte. La
-miniature de la couverture (accueil, liste des pages, versions) MUST montrer sa face visible : pour un livre non relié,
-la page de couverture au ratio du format. Un livre non relié est **agrafé** pour l'impression : son nombre de pages
-intérieures doit être un **multiple de 4** (« Contrôle d'impression »).
-Spec : F-040b, F-069c, F-069d, F-065b, D-17, F-016, F-123.
+miniature de la couverture (accueil, liste des pages, versions) MUST montrer sa face visible : pour une reliure souple,
+la page de couverture au ratio du format. Un livre agrafé se plie par feuilles de 4 pages : son nombre de pages
+intérieures est un **multiple de 4** pour l'imprimeur, un conseil du seul chemin d'impression (« Rapport d'impression
+avant le PDF imprimeur » ; round r2b, Q7-04 A), jamais une gêne dans l'atelier.
+Spec : F-040b, F-069c, F-069d, F-069e, F-065b, D-17, F-016, F-123.
 
 #### Scenario: Passer en non relié puis annuler
-- **WHEN** Léa passe un livre relié de 12 pages en « Non relié » dans Propriétés › Livre, puis tape `Ctrl+Z` dans la
+- **WHEN** Léa passe un livre relié de 12 pages en « Non relié (agrafé) » dans Propriétés › Livre, puis tape `Ctrl+Z` dans la
   liste des pages
 - **THEN** la couverture devient une page souple avec ses repères de page et une note dit ce qui a changé ; `Ctrl+Z` rend
   le livre relié, sa couverture, ses rabats et sa tranche tels qu'avant
@@ -317,6 +360,11 @@ Spec : F-040b, F-069c, F-069d, F-065b, D-17, F-016, F-123.
   en relié
 - **THEN** chaque calque de la couverture est exactement à sa place d'avant ; en non relié, ce qui dépassait la page
   était voilé, pas effacé
+
+#### Scenario: D'agrafé à dos carré collé
+- **WHEN** Léa passe un livre agrafé de 80 pages, finition « Papier », en « Dos carré collé »
+- **THEN** aucun calque des couvertures ne bouge et elles ne prennent pas la marque « à vérifier » ; la finition reste
+  « Papier » ; l'encart Tranche apparaît avec un dos de 5,4 mm ; `Ctrl+Z` rend le livre agrafé
 
 #### Scenario: Un livre d'avant la reliure
 - **WHEN** Léa ouvre un livre enregistré avant le round r2, ou importe un `.mph` de cette époque
@@ -331,7 +379,8 @@ Texte, Pot, Pipette, Zone floue, Main, Loupe ; effets, mixage et combinaisons) *
 des calques avec, dans le « ⋯ » d'un calque, une section « Livre » (« Important pour l'impression », « Mettre en fond »,
 « Remplir la page ») ; l'aide adaptée au profil. Les flèches MUST déplacer de 1 mm (10 mm avec `Maj`). Ce qui dépasse la
 planche MUST être voilé en édition ; tout ce qui sort du format fini est coupé au rendu écran. Les repères (format
-fini, fond perdu, zone de sécurité, côté reliure ; charnière et rabats pour la couverture d'un livre relié) MUST être peints en
+fini, fond perdu, zone de sécurité, côté reliure ; charnière et rabats pour la couverture d'un livre relié ; charnière
+de 6 mm pour celle d'un dos carré collé) MUST être peints en
 édition seulement, aimantés, et jamais rendus ; « Repères d'impression » dans le menu de la grille les masque.
 Spec : F-050, F-080, F-081, F-082, F-084, F-085, F-086, F-087, F-057, F-095, F-096, F-089.
 
@@ -352,9 +401,10 @@ L'éditeur de page SHALL avoir un outil **Insérer** qui offre trois choix : **I
 **Sticker** et **Émoji** (les sélecteurs de stickers et d'émoji de l'application, les mêmes que dans le chat, par leurs
 surfaces publiques). Un sticker ou un émoji MUST arriver **au centre de la page** en un calque, redimensionnable et
 tournable comme tout calque. Une image MUST arriver au centre, **ses proportions gardées**, agrandie ou réduite pour
-**couvrir la zone disponible du canevas** (la page et son fond perdu, comme « Remplir la page » : lecture à confirmer),
-en calque ordinaire (pas en fond). Ce qui est inséré MUST être gardé dans les fichiers du livre (aucune référence à un
-média du serveur) et compter dans la limite des 10 calques. Une insertion est un pas d'annulation.
+**couvrir la zone disponible du canevas** (la page et son fond perdu, comme « Remplir la page » ; Q7-09 A, confirmé par
+Rémi), en calque ordinaire (pas en fond). Ce qui est inséré MUST être gardé dans les fichiers du livre (aucune référence
+à un média du serveur) et compter dans la limite des 10 calques. Une insertion est un pas d'annulation. C'est l'outil
+**partagé** de l'éditeur du Dessin (round r2b, R2B-06) : l'application Dessin a le même (« Outil Insérer », `draw-app`).
 Spec : F-084, F-084b, F-085c, T-158.
 
 #### Scenario: Un sticker au centre
@@ -396,8 +446,8 @@ une palette par défaut pour enfants et la saisie hexadécimale) ou une **image 
 bas** (rien ne passe dessous, verrouillable, déplacé, tourné et redimensionné comme les autres). « Remplir la page » MUST
 couvrir le format fini et le fond perdu. « Appliquer à la planche » et « Appliquer à tout le livre » MUST copier le fond.
 Le fond de la couverture et de la quatrième règle celui du carton. L'image de fond MUST offrir la même **correction en un
-bouton** qu'un calque image, par le même code (lecture à confirmer : les corrections du contrôle d'impression, comme
-« Étendre jusqu'au fond perdu » ou « Réduire l'image »).
+bouton** qu'un calque image, par le même code (les corrections du contrôle d'impression, comme « Étendre jusqu'au fond
+perdu » ou « Réduire l'image » ; Q7-10 A, confirmé par Rémi).
 Spec : F-060, F-090, F-091, F-092, F-093, F-097.
 
 #### Scenario: Un fond pour tout le livre
@@ -422,8 +472,11 @@ un calque `rich` « zone principale » aux marges (étroite, normale, large, sel
 qui change de côté entre gauche et droite), important pour l'impression, verrouillé en place, et ouvrir directement le
 mode texte riche ; « Ajuster la zone aux marges » la replace. Sur une page qui a déjà des calques, « Faire de cette page
 une page texte » MUST **ajouter** la zone principale **sans retirer ni changer** aucun calque : la zone se pose aux
-marges, au-dessus des calques existants (sa place dans la pile : à confirmer), dans la limite des 10 calques (au-delà,
-le message du Dessin) ; un seul pas d'annulation. La boîte d'un calque `rich` MUST se manipuler comme une **zone** : ses
+marges, **sous les calques existants**, juste au-dessus du fond (le calque épinglé en bas ; tout en bas s'il n'y en a
+pas) : le dessin reste par-dessus le texte (round r2b, Q7-07 B ; au round r1, elle se posait au-dessus), dans la limite
+des 10 calques (au-delà, le message du Dessin) ; un seul pas d'annulation. Une zone recouverte par un dessin MUST rester
+atteignable par le panneau des calques (la choisir, puis l'ouvrir en mode texte riche) ; le clic sur le canevas prend
+toujours le calque du dessus. La boîte d'un calque `rich` MUST se manipuler comme une **zone** : ses
 poignées changent la boîte, le texte se replie, sa taille reste celle choisie. Changer le profil de marges MUST proposer
 d'ajuster les zones principales (page par page ou tout le livre) sans les déplacer d'office.
 Spec : F-070, F-071, F-071c, F-075, F-077b, F-042b, F-089.
@@ -434,8 +487,13 @@ Spec : F-070, F-071, F-071c, F-075, F-077b, F-042b, F-089.
 
 #### Scenario: Une page dessinée devient une page texte
 - **WHEN** la page 6 porte un fond et trois calques dessinés, et Léa choisit « Faire de cette page une page texte »
-- **THEN** la zone de texte s'ajoute aux marges, les trois calques et le fond restent tels quels, et le mode texte riche
-  s'ouvre ; un Annuler retire la zone seule
+- **THEN** la zone de texte s'ajoute aux marges, juste au-dessus du fond et sous les trois calques, qui restent tels
+  quels et par-dessus le texte ; le mode texte riche s'ouvre ; un Annuler retire la zone seule
+
+#### Scenario: Reprendre un texte sous un dessin
+- **WHEN** Léa a fermé le mode texte riche de cette page et veut corriger le texte, recouvert en partie par un dessin
+- **THEN** elle choisit la zone principale dans le panneau des calques et l'ouvre en mode texte riche ; un clic sur le
+  dessin, lui, choisit le dessin
 
 #### Scenario: Agrandir la boîte
 - **WHEN** Léa élargit la boîte d'un calque `rich` par sa poignée
@@ -475,7 +533,7 @@ L'éditeur de page SHALL avoir un **ton** (sombre ou givré, ceux du Dessin) que
 Dessin, montré dans l'atelier comme dans l'application Dessin. Le mode texte riche (la boîte et la barre du Texte riche)
 MUST toujours montrer le **même ton** que le Dessin, et un changement fait depuis l'un MUST valoir pour l'autre, dans les
 deux sens ; l'hôte tient ce ton et le donne aux deux éditeurs. Le ton vaut pour l'interface du canevas (l'éditeur :
-dessin et texte riche), pas pour la barre du livre, qui garde le thème de Slopesque (lecture à confirmer : Q7-06) ; la
+dessin et texte riche), pas pour la barre du livre, qui garde le thème de Slopesque (Q7-06 A, confirmé par Rémi) ; la
 page reste sur son vrai fond. Le ton est une préférence de l'appareil, **la même** que celle de l'application Dessin et
 de l'application Texte riche (sombre par défaut) : un changement fait dans l'une vaut pour les autres (round r2). Dans le
 ton **givré**, le texte et les icônes de toutes les surfaces de l'éditeur (outils, barres, panneaux, menu de titre,
@@ -596,15 +654,20 @@ Chaque page SHALL être contrôlée pour l'impression, sans jamais bloquer l'éc
 (toujours important) ou un calque marqué « important » (pas par défaut pour les images) qui entre dans la zone de
 sécurité, une alerte rouge ; (b) un élément qui touche le bord haut, bas ou extérieur sans aller jusqu'au bout du fond
 perdu (jamais le côté reliure, qui n'a pas de fond perdu à l'impression) ; (c) une image sous 300 dpi à sa taille
-d'impression (forte sous 200 dpi) ; (d) un élément dans la charnière d'une couverture d'un livre **relié**, que la
-correction rentre dans la zone de sécurité ; (e) un trait de moins de 0,25 pt. D'un livre **non relié**, la couverture
-et la quatrième MUST être contrôlées comme des pages ((a), (b), (c), (e) ; pas de charnière), et le livre MUST avoir
-deux lignes à lui, informatives : un nombre de pages intérieures qui n'est pas un **multiple de 4** (« Un livre agrafé
-se plie par feuilles de 4 pages : il en manque 2. », avec la correction **« Ajouter 2 pages »**, deux pages blanches
-ajoutées à la fin, un pas de l'historique de la structure ; choix par défaut, à confirmer : Q7-04) et, au-delà de **64**
-pages intérieures, un livre trop épais pour être agrafé (« Un imprimeur proposera plutôt un dos carré collé. » ; choix
-par défaut, à confirmer : Q7-02). Ces lignes MUST se voir dans Propriétés › Livre, sous la reliure, et dans le rapport
-avant le PDF imprimeur. La liste des pages MUST montrer une pastille (orange, rouge) ;
+d'impression (forte sous 200 dpi) ; (d) un élément dans la charnière d'une couverture d'un livre **relié** (8 mm) ou
+en **dos carré collé** (6 mm), que la correction rentre dans la zone de sécurité ; (e) un trait de moins de 0,25 pt.
+D'une reliure **souple**, la couverture et la quatrième MUST être contrôlées comme des pages ((a), (b), (c), (e), et
+(d) en dos carré collé seulement). Le livre MUST avoir des **lignes à lui**, des conseils pour l'imprimeur : agrafé, un
+nombre de pages intérieures qui n'est pas un **multiple de 4** (« Un livre agrafé se plie par feuilles de 4 pages : il
+en manque 2. », avec la correction **« Ajouter 2 pages »**, deux pages blanches ajoutées à la fin, un pas de
+l'historique de la structure ; Q7-04 A) et, au-delà de **64** pages intérieures, un livre trop épais pour être agrafé
+(« Un imprimeur proposera plutôt un dos carré collé. », avec **« Passer en dos carré collé »**, la finition gardée, un
+pas de l'historique de la structure ; Q7-02 B) ; en dos carré collé, moins de **32** pages intérieures (« Trop peu de
+pages pour un dos carré collé : 24 pages, il en faut au moins 32. », sans correction). Ces lignes MUST ne se voir que
+dans le **chemin d'impression** — le rapport avant le PDF imprimeur et avant le PDF couverture —, ignorables, jamais
+bloquantes, et MUST NOT déranger l'édition : ni pastille, ni bandeau, ni ligne dans Propriétés › Livre (round r2b,
+Q7-04 A : « ce warning n'est cohérent que si on souhaite imprimer ce livre » ; le round r2 les montrait aussi sous la
+reliure). La liste des pages MUST montrer une pastille (orange, rouge) pour les contrôles des pages ;
 l'onglet Page MUST dire chaque risque en une phrase avec sa correction (« Étendre jusqu'au fond perdu », « Rentrer dans
 la zone de sécurité », « Réduire l'image ») ; choisir une alerte choisit l'élément. Un livre en profil Écran MUST
 rappeler, avant le PDF imprimeur, que ses marges sont réduites. Les pages d'un livre enregistré avant la marque « à
@@ -616,13 +679,28 @@ Spec : F-097, F-097b, F-098, F-095, F-065b.
 - **THEN** la page prend une pastille rouge ; l'alerte dit la résolution et propose « Réduire l'image »
 
 #### Scenario: Un livre agrafé de 14 pages
-- **WHEN** un livre non relié a 14 pages intérieures
-- **THEN** Propriétés › Livre dit qu'il manque 2 pages pour un livre agrafé ; « Ajouter 2 pages » en ajoute deux
-  blanches à la fin et la ligne disparaît ; Annuler les retire
+- **WHEN** un livre agrafé a 14 pages intérieures et Léa l'édite
+- **THEN** ni la liste des pages, ni Propriétés › Livre, ni l'atelier ne parlent des pages par 4
+- **WHEN** Léa choisit le PDF imprimeur
+- **THEN** le rapport dit qu'il manque 2 pages pour un livre agrafé ; « Ajouter 2 pages » en ajoute deux blanches à la
+  fin et la ligne disparaît ; Annuler les retire ; Léa peut aussi fabriquer le PDF sans rien changer
+
+#### Scenario: Un livre agrafé trop épais
+- **WHEN** le rapport d'impression d'un livre agrafé de 80 pages dit qu'il est trop épais et Léa clique « Passer en dos
+  carré collé »
+- **THEN** le livre passe en dos carré collé, la finition gardée, la ligne disparaît ; Annuler rend le livre agrafé
+
+#### Scenario: Un dos carré collé trop mince
+- **WHEN** Léa choisit le PDF couverture d'un livre de 24 pages en dos carré collé
+- **THEN** le rapport dit qu'il faut au moins 32 pages pour un dos carré collé ; rien n'est bloqué
 
 #### Scenario: Pas de charnière sans carton
-- **WHEN** un calque de la couverture d'un livre non relié est à 4 mm du côté du pli
+- **WHEN** un calque de la couverture d'un livre agrafé est à 4 mm du côté du pli
 - **THEN** aucune alerte de charnière ; l'alerte de zone de sécurité du côté reliure s'applique, comme sur une page
+
+#### Scenario: La charnière d'un dos carré collé
+- **WHEN** un titre de la couverture d'un livre en dos carré collé est à 4 mm du dos
+- **THEN** l'alerte de charnière le dit (6 mm), avec la correction qui le rentre dans la zone de sécurité
 
 #### Scenario: Une limite exacte
 - **WHEN** un texte important est à 10 mm du bord en profil Impression
@@ -631,8 +709,10 @@ Spec : F-097, F-097b, F-098, F-095, F-065b.
 ### Requirement: Propriétés de la page, du livre et des sons
 Les propriétés SHALL avoir trois onglets **Page · Livre · Sons**. *Page* : nom, fond, sons de la page, contrôle
 d'impression, puis l'élément choisi (position et taille en mm, rotation, opacité, verrouillage, ordre, « Important pour
-l'impression »), appliqués par la poignée de l'éditeur. *Livre* : titre, auteur, langue, marges, **reliure** (et sa finition),
-police et couleur par défaut, gardes (ou « Intérieur de la couverture » d'un livre non relié), tranche (relié seulement). *Sons* : la liste et la frise des sons. En large, une colonne à droite ; en normal et étroit, un
+l'impression »), appliqués par la poignée de l'éditeur. *Livre* : titre, auteur, langue, marges, **reliure** (une des
+trois, et la finition des deux souples ; sans ligne d'impression sous elle : « Contrôle d'impression »), police et
+couleur par défaut, gardes (au dos de la feuille de couverture, bord à bord, en souple), tranche (relié et dos carré
+collé). *Sons* : la liste et la frise des sons. En large, une colonne à droite ; en normal et étroit, un
 tiroir à droite fermé par Échap ou ✕.
 Spec : F-054, F-067.
 
@@ -696,8 +776,9 @@ Spec : F-101, F-102, F-103, F-103b, F-162, F-178.
 ### Requirement: Page de réglage du rendu
 Le développement SHALL avoir une page `?book-lab` (dans `pnpm dev` et le kit seulement, **absente de l'extension**) :
 réglages en direct de tout le rendu 3D (lumières, matériaux, post-process, courbure, caméra, arrivée, fonds), un livre
-d'exemple (carré, portrait, paysage, chacun relié ou non relié) ou un `.mph` choisi par fichier, une bascule de la
-**reliure** et de la **finition** de la couverture souple, des **préréglages** JSON (le préréglage par
+d'exemple (carré, portrait, paysage, chacun dans les trois reliures) ou un `.mph` choisi par fichier, une bascule de la
+**reliure** (relié, agrafé, dos carré collé ; les agrafes visibles en agrafé) et de la **finition** de la couverture
+souple, des **préréglages** JSON (le préréglage par
 défaut versionné dans le dépôt, une surcharge par livre gardée dans le projet, « Copier le JSON »), des aides de débogage
 (images/s, mémoire GPU estimée, fil de fer, axe du pli, point d'accroche) et des scénarios rejouables pour les preuves et
 l'e2e. Elle sert à la porte de validation du rendu.
@@ -759,7 +840,8 @@ qui portent un son ont ♪ dans la liste ; « Écouter depuis cette page » ouvr
 retire son repère ; supprimer un son retire ses repères. Le fondu enchaîné entre deux ambiances se règle de 0 à 5 s par
 pas de 0,5 s. Les changements de sons MUST entrer dans l'**historique de la structure** (Q6-04 B, réponse de Rémi du
 2026-12-16) : importer, renommer, poser un son sur une page, le déplacer, le retirer, régler le fondu, supprimer un son
-(et, lecture à confirmer, régler la qualité ou le volume relatif, « Remplacer ») — chacun un pas que `Ctrl+Z` (ou
+et aussi régler la qualité ou le volume relatif, « Remplacer » (Q7-12 A, confirmé par Rémi ; il n'a pas encore essayé
+le son) — chacun un pas que `Ctrl+Z` (ou
 Annuler de la structure) défait et que `Ctrl+Maj+Z` ou `Ctrl+Y` refait ; la confirmation de la suppression d'un son
 reste.
 Spec : F-172, F-173, F-175, F-178.

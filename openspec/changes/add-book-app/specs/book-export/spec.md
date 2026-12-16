@@ -23,13 +23,15 @@ Chaque page SHALL être rendue par le moteur du Dessin, sans monter d'éditeur, 
 une couverture : la face du carton ; côté long 1600 px, ou 2048 en option, en JPEG qualité 0,90), **PDF écran** (format
 fini, environ 200 dpi, en JPEG qualité 0,90), **impression** (format fini plus le fond perdu de 3 mm sur les bords haut,
 bas et extérieur, à l'échelle 1:1 du document, soit 300 dpi, en JPEG qualité 0,95), **couverture** (d'un livre relié :
-la surface entière, rabats compris ; d'un livre non relié, la couverture et la quatrième sont rendues comme des pages,
-vers les mêmes cibles qu'une page) et **miniature** (256 px, en WebP qualité 0,80). Les textures de l'écran n'ont pas de fond perdu. Le
+la surface entière, rabats compris ; d'une reliure souple — agrafé ou dos carré collé —, la couverture et la quatrième
+sont rendues comme des pages, vers les mêmes cibles qu'une page) et **miniature** (256 px, en WebP qualité 0,80). Les textures de l'écran n'ont pas de fond perdu. Le
 bord extérieur du fond perdu MUST dépendre de la place de la page (gauche ou droite). La tranche et les gardes MUST être
 rendues de la même façon, depuis de petits documents construits par des fonctions pures. Les repères d'édition,
 sélections et poignées MUST ne jamais apparaître dans un rendu. Chaque page est une image fixe : un livre n'a pas
-d'animation. Un livre non relié n'a pas de tranche : aucun document ni aucune image de tranche n'est fait.
-Spec : T-090, T-091, T-152, T-153, T-154, T-156, T-252, F-191, F-069c.
+d'animation. Un livre agrafé n'a pas de tranche : aucun document ni aucune image de tranche n'est fait ; un livre en
+dos carré collé a la sienne, de la largeur de son dos (« Le dos d'un livre en dos carré collé », `book-app`), unie sous
+5 mm. Les gardes d'une reliure souple MUST être rendues bord à bord, fond perdu compris.
+Spec : T-090, T-091, T-152, T-153, T-154, T-156, T-252, F-191, F-069c, F-069e, F-062c.
 
 #### Scenario: Une page de gauche pour l'imprimeur
 - **WHEN** la page 6 (à gauche) d'un livre carré de 21,6 cm est rendue pour l'impression
@@ -176,7 +178,7 @@ livre, couverture et quatrième comprises, chacune déclarée à gauche ou à dr
 applications montrent les planches (la couverture à droite, la quatrième à gauche) ; une table des matières minimale
 (couverture, début, « Fin » qui mène à la quatrième) ; les métadonnées (titre, auteur, **langue du livre**, date,
 identifiant `urn:x-mph:<identifiant du livre>`) ; l'image de couverture déclarée, la face du carton de la couverture
-(d'un livre non relié : sa page de couverture, au format fini). L'EPUB ne dit pas la reliure : seule l'image de
+(d'une reliure souple : sa page de couverture, au format fini). L'EPUB ne dit pas la reliure : seule l'image de
 couverture change. Le
 fichier `mimetype` MUST être le premier, non compressé. Chaque page MUST être son image en pleine taille, en **JPEG
 qualité 90** (PNG s'il y a de la transparence), **1600 px** de côté long par défaut (2048 en option).
@@ -254,7 +256,7 @@ Spec : F-190, D-14, T-260, T-264, F-179.
 
 ### Requirement: PDF écran
 Le **PDF écran** SHALL avoir une page PDF par page du livre, couverture et quatrième comprises, au format fini, images
-autour de 200 dpi, léger, pour lire ou partager (une couverture : la face de son carton ; d'un livre non relié, sa
+autour de 200 dpi, léger, pour lire ou partager (une couverture : la face de son carton ; d'une reliure souple, sa
 page). L'option « planches » MUST mettre les planches du livre ouvert sur des pages PDF : la couverture seule, la page 1 face à la garde, 2 | 3, …, la
 dernière page face à la garde, la quatrième seule, soit **n/2 + 3** pages PDF pour n pages intérieures.
 Spec : F-191.
@@ -283,9 +285,12 @@ Avant de fabriquer le PDF imprimeur, la sortie SHALL montrer le **rapport comple
 à vérifier ») ; un clic sur une alerte MUST ouvrir la page et choisir l'élément en cause. Le rapport MUST ne rien
 bloquer. Si le livre est en profil de marges **Écran**, il MUST rappeler que les marges sont réduites et proposer de
 vérifier avec le profil Impression : « Vérifier avec le profil Impression » montre le rapport calculé avec ses marges,
-sans rien changer au livre. D'un livre non relié, le rapport MUST commencer par les lignes du livre agrafé (pages
-intérieures qui ne sont pas un multiple de 4, avec « Ajouter 2 pages » ; livre trop épais pour être agrafé).
-Spec : F-192, F-097, F-097b, F-098, F-065b.
+sans rien changer au livre. Le rapport MUST commencer par les **lignes du livre** (« Contrôle d'impression »,
+`book-app`) : agrafé, des pages intérieures qui ne sont pas un multiple de 4 (avec « Ajouter 2 pages ») et un livre
+trop épais pour être agrafé (avec « Passer en dos carré collé ») ; dos carré collé, moins de 32 pages. C'est le seul
+endroit, avec le rapport du PDF couverture (le même, montré avant de le fabriquer), où ces conseils se montrent ; ils
+s'ignorent (round r2b, Q7-04 A).
+Spec : F-192, F-097, F-097b, F-097c, F-098, F-065b.
 
 #### Scenario: Deux pages à vérifier
 - **WHEN** Léa choisit le PDF imprimeur et que les pages 4 et 9 ont du texte dans la zone de sécurité
@@ -308,9 +313,10 @@ Spec : F-193, T-262.
 - **THEN** le dos est plus large de 12 × l'épaisseur d'une feuille, le reste du gabarit inchangé
 
 ### Requirement: PDF couverture d'un livre non relié
-Le **PDF couverture** d'un livre **non relié** (agrafé) SHALL être un fichier à part de **deux pages**, sans dos : la
-page 1 est l'**extérieur** à plat [quatrième | couverture], la page 2 l'**intérieur** [intérieur de la couverture |
-intérieur de la quatrième] (2ᵉ et 3ᵉ de couverture). Chaque page MUST avoir une `TrimBox` de 2 × la largeur de page sur
+Le **PDF couverture** d'un livre **agrafé** SHALL être un fichier à part de **deux pages**, sans dos : la
+page 1 est l'**extérieur** à plat [quatrième | couverture], la page 2 l'**intérieur** [garde de la couverture | garde
+de la quatrième] (2ᵉ et 3ᵉ de couverture), la garde imprimée **bord à bord**, fond perdu compris (round r2b, Q7-01 A).
+Chaque page MUST avoir une `TrimBox` de 2 × la largeur de page sur
 sa hauteur et une `BleedBox` plus grande de 3 mm en haut, en bas et aux deux bords extérieurs, sans fond perdu au pli du
 milieu ; un repère du pli et les traits de coupe sont en option, hors du fond perdu. Ni épaisseur de papier, ni carton,
 ni largeur de dos ne se saisissent. L'interface MUST dire que le gabarit est générique (l'imprimeur gère le décalage
@@ -326,6 +332,32 @@ Spec : F-193b, T-262, T-261.
 #### Scenario: Plus de pages, la même couverture
 - **WHEN** Léa passe son livre non relié de 12 à 24 pages et refait le PDF couverture
 - **THEN** les deux pages du PDF couverture gardent leurs dimensions : aucun dos ne s'élargit
+
+#### Scenario: La garde bord à bord
+- **WHEN** les gardes d'un livre agrafé sont une image et Léa fait le PDF couverture
+- **THEN** la page 2 est couverte par l'image jusqu'au bord de sa `BleedBox`, sans bande de la couleur de l'extérieur
+
+### Requirement: PDF couverture d'un livre en dos carré collé
+Le **PDF couverture** d'un livre en **dos carré collé** SHALL être un fichier à part de **deux pages**, **avec le dos** :
+la page 1 est l'**extérieur** [quatrième | dos | couverture], la page 2 l'**intérieur** [garde de la couverture | bande
+de colle | garde de la quatrième]. Chaque page MUST avoir une `TrimBox` de (2 × la largeur de page + la largeur du dos)
+sur la hauteur de page et une `BleedBox` plus grande de 3 mm sur les quatre bords ; des repères de pli aux deux bords du
+dos et les traits de coupe sont en option, hors du fond perdu. Le dos MUST avoir la largeur de `perfectSpineMm` (celle
+de l'éditeur : aucune épaisseur ne se saisit) et le rendu de la tranche (son texte, ou uni sous 5 mm). La garde MUST
+être imprimée bord à bord, sauf la **bande de colle** — le dos et 4,5 mm de chaque côté —, laissée **blanche** (la
+colle tient mal sur l'encre). L'interface MUST dire la largeur du dos prise (« Dos : 5,4 mm pour 80 pages, papier de
+0,06 mm par page ») et que le gabarit est générique, à vérifier avec celui de son imprimeur. Un test MUST relire le PDF
+et vérifier ses deux pages, leurs boîtes, la largeur du dos et la bande de colle.
+Spec : F-193c, F-069e, F-062c, T-262, T-261.
+
+#### Scenario: La couverture d'un dos carré collé carré
+- **WHEN** le test relit le PDF couverture d'un livre carré de 21,6 cm de 80 pages en dos carré collé
+- **THEN** il a deux pages, chacune d'une `TrimBox` de 437,4 × 216 mm et d'une `BleedBox` de 443,4 × 222 mm ; le dos
+  fait 5,4 mm au milieu de la page 1 ; au milieu de la page 2, une bande blanche de 14,4 mm
+
+#### Scenario: Un livre plus épais, un dos plus large
+- **WHEN** Léa passe ce livre de 80 à 100 pages et refait le PDF couverture
+- **THEN** le dos fait 6,6 mm et la `TrimBox` 438,6 mm de large ; la couverture et la quatrième ne changent pas
 
 ### Requirement: Couleurs et avertissements des PDF
 Les PDF SHALL être en **sRGB**, avec un profil ICC sRGB libre de diffusion déclaré comme intention de sortie

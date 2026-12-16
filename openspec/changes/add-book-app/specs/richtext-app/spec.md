@@ -87,8 +87,8 @@ défiler jusqu'à sa **dernière entrée** à toute hauteur de son conteneur (42
 **réglage** MUST NOT y être une liste de valeurs entassée : **« Taille »** ouvre un **sous-menu** dont la première ligne
 est la **valeur actuelle**, affichée et modifiable directement (une valeur précise, dans les bornes du dialecte : de 4 à
 400 pt pour un livre), au-dessus des **tailles recommandées** (la liste d'aujourd'hui), qui défilent ; choisir ou saisir
-une valeur l'applique à la sélection. Les autres réglages du menu (l'interligne d'abord) MUST prendre la même forme
-(lesquels : à confirmer) ; ses actions restent des entrées simples. Le Texte riche et Propositions, qui n'ont pas ces
+une valeur l'applique à la sélection. Les autres réglages du menu MUST prendre la même forme : « Interligne »
+(Q7-08 A, confirmé par Rémi) ; ses actions restent des entrées simples. Le Texte riche et Propositions, qui n'ont pas ces
 réglages, ne changent pas, sauf le défilement du menu.
 Spec : F-072, T-158b.
 
@@ -104,7 +104,7 @@ Spec : F-072, T-158b.
 L'éditeur du Texte riche SHALL porter le **ton de verre** que son hôte lui donne (sombre ou givré, la même pièce que le
 Dessin : `GlassToneProvider` et ses jetons) sur sa barre, son « ⋯ », ses sous-menus et les sélecteurs qu'il ouvre ; le
 document écrit reste sur son vrai fond. L'application **Texte riche** MUST donner ce ton avec le **bouton de ton** du
-Dessin, et **Propositions** aussi (choix par défaut, à confirmer : Q7-05 — la même pièce dans les deux) : la préférence
+Dessin, et **Propositions** aussi (Q7-05 A, confirmé par Rémi — la même pièce dans les deux) : la préférence
 est celle de l'appareil, **la même** que celle du Dessin et de Ma Petite Histoire (sombre par défaut) ; un changement
 fait dans l'une vaut pour les autres. Rien n'est copié : le bouton, le ton et la préférence sont ceux que le Dessin et
 Ma Petite Histoire utilisent déjà. Dans le ton givré, le texte et les icônes de ces surfaces MUST être sombres, dans le

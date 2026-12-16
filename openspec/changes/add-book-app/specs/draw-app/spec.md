@@ -6,8 +6,8 @@ côté, historique —, ses formats, l'animation et l'**évolution**, la **compo
 booléens, les effets, les imports, la grille, l'aide, le **pas des flèches** et le **calque texte riche**), qui ne
 montre que ce que son profil permet ; ses sorties sont celles de son hôte, qui lui donne aussi le **ton de son
 interface** (sombre ou givrée) et, s'il le permet, le moyen de le changer, et l'état **replié** du panneau des calques
-(gardé s'il le veut). Dessin l'utilise avec le profil complet, le ton et le panneau replié gardés sur l'appareil ; dans
-ce profil, le calque texte riche est coupé. Ma Petite Histoire le monte comme **second hôte**, avec le profil « page de
+(gardé s'il le veut). Dessin l'utilise avec le profil complet (l'outil **Insérer** compris, round r2b), le ton et le
+panneau replié gardés sur l'appareil ; dans ce profil, le calque texte riche est coupé. Ma Petite Histoire le monte comme **second hôte**, avec le profil « page de
 livre » (format fixe donné par l'hôte, sans animation ni composition, sans « Toile et format », flèches au millimètre,
 calque texte riche permis, outil **Insérer**), le ton avec son bouton (le ton partagé avec le mode texte riche de
 l'hôte), et les props facultatives que seul un hôte qui les donne reçoit (repères, menu de calque, niveau texte,
@@ -173,19 +173,29 @@ Spec : F-083.
 - **THEN** la page reçoit un calque fixe qui montre la première image de la composition
 
 ### Requirement: Outil Insérer
-Un profil SHALL pouvoir offrir un outil **Insérer** (le profil « page de livre » l'offre ; le profil du Dessin ne l'offre
-pas : l'application Dessin ne change pas). Il ouvre les choix **Image** (l'import d'image de l'éditeur), **Sticker** et
-**Émoji** ; les sélecteurs de sticker et d'émoji sont donnés par l'hôte (l'éditeur n'importe aucune autre
-fonctionnalité) et, sans eux, ces choix n'apparaissent pas. Un sticker ou un émoji MUST devenir un calque au centre de
-la page, redimensionnable comme tout calque ; une image MUST arriver au centre, ses proportions gardées, couvrant la zone
-disponible du canevas (l'opération « couvrir une boîte » sur la boîte que donne l'hôte). Une insertion MUST compter dans
-la limite de calques du profil et faire un pas d'annulation.
+Un profil SHALL pouvoir offrir un outil **Insérer** : le profil « page de livre » et le **profil du Dessin** l'offrent
+(round r2b, Q7-09 A + « l'ajouter aussi à dessin […] avec le même fonctionnement » ; au round r1, l'application Dessin
+ne l'avait pas). C'est **un seul outil** de l'éditeur, au registre des outils, jamais une copie par hôte. Il ouvre les
+choix **Image** (l'import d'image de l'éditeur), **Sticker** et **Émoji** ; les sélecteurs de sticker et d'émoji sont
+donnés par l'hôte, par des props de l'éditeur (l'éditeur n'importe ni `app/` ni une autre fonctionnalité :
+`draw-boundaries`, `feature-imports`) et, sans eux, ces choix n'apparaissent pas ; l'application Dessin donne les mêmes
+sélecteurs que MPH. Un sticker ou un émoji MUST devenir un calque au centre, redimensionnable comme tout calque, son
+grand côté au tiers du petit côté du canevas (un émoji en calque image, net à sa taille) ; une image MUST arriver au
+centre, ses proportions gardées, couvrant la zone disponible du canevas (l'opération « couvrir une boîte » sur la boîte
+que donne l'hôte : dans MPH, la page et son fond perdu ; dans le Dessin, la toile du projet). Ce qui est inséré MUST
+être gardé dans le projet (aucune référence à un média du serveur). Une insertion MUST compter dans la limite de calques
+du profil et faire un pas d'annulation. Le Dessin garde son import d'image tel quel.
 Spec : T-158, F-084, F-084b, F-091.
 
 #### Scenario: Un émoji inséré
 - **WHEN** dans une page de livre, Léa choisit Insérer › Émoji puis 🐸
 - **THEN** un calque de la grenouille est posé au centre de la page ; ses poignées le redimensionnent ; Annuler le retire
 
-#### Scenario: Pas d'outil Insérer dans Dessin
-- **WHEN** Léa ouvre un projet dans l'application Dessin
-- **THEN** la colonne d'outils n'a pas « Insérer » ; l'import d'image reste le sien
+#### Scenario: Insérer dans Dessin
+- **WHEN** Léa ouvre un projet dans l'application Dessin et choisit Insérer › Sticker puis un sticker du salon
+- **THEN** le sticker est posé au centre de la toile en un calque, ses poignées le redimensionnent, Annuler le retire ;
+  l'import d'image du Dessin reste le sien
+
+#### Scenario: Une image qui couvre la toile du Dessin
+- **WHEN** dans l'application Dessin, sur une toile de 1080 × 1350, Léa choisit Insérer › Image et une photo 4:3
+- **THEN** la photo est centrée, ses proportions gardées, et couvre toute la toile

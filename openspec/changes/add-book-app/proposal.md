@@ -13,7 +13,7 @@ La spec détaillée fait référence pour le développement : `.ai-docs/apps-011
 versionnée ; ses identifiants `F-`, `T-`, `D-`, `R-` sont cités en dernière ligne de chaque exigence de ce changement),
 avec les réponses du lot 5 (`.ai-docs/apps-011/QUESTIONS-5.md`), celles du lot 6 et les retours de test de Rémi
 (`.ai-docs/apps-011/QUESTIONS-6.md`, « Réponses » ; design §18), le second retour de Rémi et le lot 7 (round r2,
-design §19, `.ai-docs/apps-011/QUESTIONS-7.md`), les études du code (`.ai-docs/apps-011/research/`), les
+design §19, `.ai-docs/apps-011/QUESTIONS-7.md` ; ses réponses : round r2b, design §19b), les études du code (`.ai-docs/apps-011/research/`), les
 maquettes validées et figées (`.ai-docs/apps-011/mockups/`) et les scénarios de test (`.ai-docs/apps-011/TESTS.md`).
 **Ce changement fait foi** : une décision nouvelle passe d'abord par lui (règle 1), la spec suit.
 
@@ -168,7 +168,7 @@ design §19) :
 54. **Le ton dans le Texte riche** (R2-03) : « le thème comme tu l'as fait dans dessin et mph peut être rajouté à
     l'identique dans rich text pour profiter des développements déjà faits » : l'application Texte riche reçoit le
     **même bouton de ton**, la même pièce et la même préférence de l'appareil que le Dessin et MPH ; Propositions, qui
-    monte le même éditeur, aussi (choix par défaut, à confirmer : Q7-05).
+    monte le même éditeur, aussi (Q7-05 A, confirmé par Rémi).
 55. **La reliure** (R2-04, nouveau) : chaque livre est **relié** (la couverture cartonnée d'aujourd'hui, par défaut) ou
     **non relié** (« même la couverture est souple, comme un magasin ou un journal ») : pas de couverture dure, donc ni
     débord du carton, ni effet rigide, ni tranche ; la couverture et la quatrième se plient comme les pages ; leur
@@ -176,6 +176,39 @@ design §19) :
     oubli de ma part que tu vas repérer » : l'inventaire de tout ce que la reliure touche est le design §19 ; les vrais
     choix sont le lot 7 (`QUESTIONS-7.md`, Q7-01 à Q7-05, l'option ⭐ appliquée en attendant), avec les confirmations
     du round r1 qui restaient (Q7-06 à Q7-15).
+
+**Lot 7 et round r2b** (réponses de Rémi du 2026-12-16 au soir, ses mots dans `QUESTIONS-7.md`, « Réponses » ; le
+round r2b de `tasks.md` §10 les applique, `R2B-01` à `R2B-06` ; design §19b ; les valeurs d'impression et leurs
+sources : `.ai-docs/apps-011/work/round-r2/dos-carre-colle.md`) :
+
+56. Q7-01 **A, nuancé** (R2B-01) — l'intérieur d'une couverture souple « c'est bien une garde mais la couverture ne
+    déborde pas sur ce dernier » : une **garde** (auto, une couleur ou une image, comme celles d'un livre relié) qui
+    couvre **tout le dos de la feuille de couverture, bord à bord**, sans rabat ni liseré de l'extérieur ; pour toute
+    reliure souple (agrafée et dos carré collé) : modèle, PDF couverture (imprimée au dos de la feuille), livre 3D.
+57. Q7-02 **B** (R2B-02) — une **troisième reliure, « Dos carré collé »** : une couverture souple (ni carton ni débord,
+    elle se plie comme les pages, finition « Impression » ou « Papier ») **avec un dos plat collé**. Sa largeur suit le
+    nombre de pages intérieures × l'épaisseur du papier, plus la couverture, comme les imprimeurs la calculent ; du
+    contenu (titre, auteur) ne s'y écrit qu'**au-delà d'une largeur minimale**, en dessous le dos reste uni (la couleur
+    de la couverture) et l'éditeur de la couverture dit pourquoi. Les valeurs viennent des usages des imprimeurs
+    (KDP, Lulu, IngramSpark, EPFL, Flyeralarm, BoD) : **0,06 mm par page + 0,6 mm** de couverture, **32 pages** au
+    moins (alerte du contrôle d'impression en dessous), **texte au dos à partir de 5 mm** (≈ 74 pages), 1,5 mm de marge
+    de chaque côté du texte. Le livre agrafé trop épais (plus de 64 pages) renvoie vers elle.
+58. Q7-03 **B** (R2B-03) — deux **agrafes métalliques** au pli du livre agrafé, visibles au milieu du livre ouvert et sur
+    le dos du livre fermé, « pour ajouter simplement un côté réaliste ».
+59. Q7-04 **A, nuancé** (R2B-04) — le « multiple de 4 » n'est un conseil que **pour imprimer** : il vit dans le chemin
+    d'impression (le rapport avant le PDF imprimeur et le PDF couverture), ignorable, jamais bloquant, et **ne dérange
+    jamais l'édition** : ni pastille, ni bandeau, ni ligne dans Propriétés › Livre, ni pas de 4 dans « Nouveau livre ».
+    Même règle pour l'alerte du dos carré collé trop mince (moins de 32 pages).
+60. Q7-05 **A**, Q7-06 **A**, Q7-08 **A**, Q7-10 **A**, Q7-11 **A**, Q7-14 **A**, Q7-15 **A** — confirmés tels que le code
+    les fait (le bouton de ton dans Propositions ; le ton partagé de l'appareil ; « Taille » et « Interligne » en
+    sous-menus ; la correction du fond ; le « ⋯ » d'une page ; la prise de la page ; le recentrage à 25°). Q7-12 **A** :
+    tout s'annule dans les sons (Rémi n'a pas encore essayé le son : il reste dans ses essais). Q7-13 **A** : la lumière
+    simplifiée gardée, l'affinage plus tard dans `?book-lab` avec les préréglages.
+61. Q7-07 **B** (R2B-05) — « En faire une page de texte » pose la zone de texte principale **sous les calques
+    existants** (le dessin reste par-dessus le texte), juste au-dessus du fond.
+62. Q7-09 **A + ajout** (R2B-06) — l'outil **Insérer** (image, sticker, émoji) arrive aussi dans l'application
+    **Dessin**, « avec le même fonctionnement » : **un seul outil**, offert par le profil de l'éditeur, ce que l'hôte
+    fournit (sélecteurs, envoi d'image) passant par le profil ou une prop.
 
 ## What Changes
 
@@ -219,6 +252,12 @@ design §19) :
   version 2 et `.mph` en version 2 (un livre d'avant devient relié), manifeste en version 2, couverture souple éditée
   comme une page, contrôle d'impression et PDF couverture du livre agrafé, couverture souple qui se plie dans le moteur,
   Lab et préréglages.
+- **Round r2b** (réponses de Rémi au lot 7, `R2B-01` à `R2B-06`) : la garde bord à bord des couvertures souples ; une
+  troisième reliure **« Dos carré collé »** (`{ kind: 'perfectbound'; finish }`, dans la version 2 du livre et du
+  manifeste, jamais publiée : pas de nouvelle version), son dos calculé, son texte au-delà de 5 mm, son PDF couverture
+  avec dos, son livre 3D au dos plat ; les prédicats `isSoft`, `isStapled`, `hasSpine` ; deux agrafes dans le livre
+  agrafé ; les conseils d'impression (multiple de 4, livre trop épais, trop mince) dans le seul chemin d'impression ; la
+  zone principale d'une page texte sous les calques ; l'outil Insérer partagé par le Dessin.
 
 ## Choix par défaut
 
@@ -262,9 +301,10 @@ Décidés sans question (`QUESTIONS-5.md`, « Ce que l'étude a tranché »), pr
 - Pistes : PDF/X-4, texte vectoriel dans le PDF, textures compressées KTX2, collaboration, ligne de chat propre aux
   livres, variante Kindle.
 - ARCH-005 : après MPH, hors de ce changement.
-- **Reliure** (round r2) : une troisième reliure « dos carré collé » (souple avec un dos), des agrafes dessinées dans le
-  livre 3D, l'intérieur de la couverture souple en vraies pages à composer — tant que le lot 7 ne les demande pas
-  (Q7-01 à Q7-03).
+- **Reliure** : l'intérieur de la couverture souple en vraies pages à composer (Q7-01 B, non retenue : c'est une garde) ;
+  une épaisseur de papier ou un grammage à choisir (le dos carré collé prend la valeur commune des imprimeurs) ; ~~une
+  troisième reliure « dos carré collé » et des agrafes dans le livre 3D~~ (demandées par Rémi au lot 7, Q7-02 B et
+  Q7-03 B : round r2b).
 
 ## Impact
 
@@ -274,7 +314,7 @@ Décidés sans question (`QUESTIONS-5.md`, « Ce que l'étude a tranché »), pr
 - **Paquets** : `packages/book` et `packages/book-reader` (nouveaux) ; `packages/draw` (document v3, calque `rich`,
   opérations, profil, polices) ; `packages/shared` (`BookDoc`, marque `font` du chat, environnement `BOOKS_*`,
   protocole `book:*`, `hello.books`, limites) ; `packages/book` en version 2 au round r2 (reliure, manifeste v2, `.mph`
-  v2).
+  v2), la troisième reliure du round r2b dans cette même version 2.
 - **Web** : `features/book/` ; `features/draw/editor/` et `features/richtext/` (extensions derrière le profil et des
   props facultatives) ; `features/apps/` (catalogue, registre) ; `design/` (pièces, icônes, `QrCode`) ; `lib/`
   (`keep-picture.ts`, `audioContext()` de la sortie du son) ; `main.tsx` (`?book-lab`) ; `scripts/` (frontière) ; au

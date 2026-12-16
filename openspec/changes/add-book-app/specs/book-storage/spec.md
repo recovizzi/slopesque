@@ -91,7 +91,8 @@ Spec : T-131, T-132, T-133b, F-124.
 ### Requirement: Le projet en un fichier .mph
 Un livre SHALL pouvoir sortir de l'extension dans un fichier **`.mph`** : un zip qui contient `mph.json` (la version
 du format et celle de l'extension), `book.json`, `pages/<id>.json`, `assets/` et `thumbs/`, **sans les versions**. Le
-format est en **version 2** depuis la reliure (round r2 : son `book.json` porte la reliure) : un `.mph` de version 1
+format est en **version 2** depuis la reliure (round r2 : son `book.json` porte la reliure ; le dos carré collé du
+round r2b dans la même version) : un `.mph` de version 1
 MUST s'importer, comme un livre **relié** ; un `.mph` plus récent que l'extension MUST être refusé avec le message qui
 le dit (« fait avec une version plus récente »). Il
 MUST se télécharger depuis le menu d'une carte, la sortie « Projet à partager (.mph) » de Terminer, et la sauvegarde.
@@ -112,6 +113,10 @@ Spec : F-017, F-144b, F-127, T-138, D-17.
 #### Scenario: Un livre non relié partagé
 - **WHEN** Léa télécharge un livre non relié à la finition « Papier » en `.mph` et Hugo l'importe
 - **THEN** le livre de Hugo est non relié, à la finition « Papier »
+
+#### Scenario: Un livre en dos carré collé partagé
+- **WHEN** Léa télécharge un livre de 80 pages en dos carré collé, avec une image pour gardes, en `.mph`, et Hugo l'importe
+- **THEN** le livre de Hugo est en dos carré collé, ses gardes et le texte de son dos identiques
 
 #### Scenario: Un fichier abîmé
 - **WHEN** Hugo importe un `.mph` dont une page manque

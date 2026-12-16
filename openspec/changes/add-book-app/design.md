@@ -360,7 +360,7 @@ Rémi a essayé `feat/book-app` à `ba7e6ce9` (le Lab et l'extension marchent) e
   l'application Dessin (sombre par défaut) : à confirmer.
   Rejeté : un ton imposé (l'écart que Rémi a vu).
 - **L'outil Insérer (R1-08).** Un outil du **profil** de l'éditeur, offert par `BOOK_PAGE_PROFILE` seulement (le profil
-  du Dessin ne l'a pas : l'application Dessin ne change pas). Il ouvre trois choix : **Image** (l'import d'image du
+  du Dessin ne l'a pas : l'application Dessin ne change pas ; **round r2b** : le Dessin l'offre aussi, §19b). Il ouvre trois choix : **Image** (l'import d'image du
   Dessin), **Sticker** et **Émoji** (les sélecteurs existants de l'application, par leurs surfaces publiques). L'éditeur
   n'importe aucune autre fonctionnalité (`draw-boundaries`) : les sélecteurs de sticker et d'émoji lui sont donnés par
   l'hôte (prop facultative ; sans elle, ces choix n'apparaissent pas). Un sticker ou un émoji devient un **calque au
@@ -408,7 +408,7 @@ Rémi a essayé `feat/book-app` à `ba7e6ce9` (le Lab et l'extension marchent) e
   bouton d'envoi à l'éditeur) ; le décalage de l'interface au changement de page, un bogue dont la cause est cherchée et
   prouvée par un e2e (R1-04) ; « Faire de cette page une page texte », une opération pure de `packages/book` qui ajoute
   la zone principale aux marges, au-dessus des calques existants, sans en retirer (R1-05 ; la place dans la pile : à
-  confirmer) ; le fond au survol de « ‹ » « › » corrigé à sa source (R1-06) ; « Plus d'outils » qui défile et ses
+  confirmer — **round r2b**, Q7-07 B : sous les calques, juste au-dessus du fond, §19b) ; le fond au survol de « ‹ » « › » corrigé à sa source (R1-06) ; « Plus d'outils » qui défile et ses
   sous-menus de réglage (R1-07) ; la correction de l'image de fond par le code des calques image (R1-09 : lecture de « la
   correction en un bouton » — celles du contrôle d'impression, F-097 — à confirmer) ; l'icône des Paramètres (R1-10) ;
   le glisser des pages au doigt (R1-11) ; les sons dans l'historique de la structure (R1-12 : un changement de sons est
@@ -468,14 +468,16 @@ les vrais choix sont le lot 7 (`.ai-docs/apps-011/QUESTIONS-7.md`, l'option ⭐ 
 - **Ce que « non relié » veut dire partout** (l'inventaire complet, section par section de `SPEC.md`, avec ce qui est
   tranché ici et ce qui va au lot 7 : `.ai-docs/apps-011/work/round-r2/binding-inventory.md`) :
   - *Atelier* : « Reliure » dans « Nouveau livre » (« Relié » par défaut ; « Non relié » avec sa finition, « Impression »
-    par défaut ; le sélecteur de pages avance par 4) et dans Propriétés › Livre ; les couvertures s'éditent **comme
+    par défaut ; le sélecteur de pages avance par 4 — **round r2b** : par 2, §19b) et dans Propriétés › Livre ; les couvertures s'éditent **comme
     une page** (repères de page : format fini, fond perdu, zone de sécurité, côté du pli ; ni bord du carton, ni rabats,
     ni charnière) ; l'encart « Tranche » disparaît (ses valeurs restent) ; l'intérieur de la couverture souple est généré
-    comme les gardes, sous le nom « Intérieur de la couverture » (Q7-01) ; les miniatures de la couverture sont sa page.
+    comme les gardes, sous le nom « Intérieur de la couverture » (Q7-01 ; **round r2b** : une garde bord à bord, encart
+    « Gardes », §19b) ; les miniatures de la couverture sont sa page.
   - *Impression* : un livre souple est **agrafé** (piqûre à cheval) : la règle de la charnière ne vaut que relié ; les
     couvertures sont contrôlées comme des pages ; une ligne du livre demande un nombre de pages intérieures **multiple de
     4** (informative, avec la correction « Ajouter 2 pages », Q7-04) et prévient au-delà de **64** pages intérieures
-    (Q7-02). Le **PDF couverture** d'un livre souple a deux pages sans dos : l'extérieur [quatrième | couverture] et
+    (Q7-02) ; **round r2b** : ces lignes ne se montrent que dans le rapport d'impression, et la seconde propose le dos
+    carré collé (§19b). Le **PDF couverture** d'un livre souple a deux pages sans dos : l'extérieur [quatrième | couverture] et
     l'intérieur [2ᵉ | 3ᵉ de couverture], chacune de 2 W × H plus 3 mm de fond perdu sur ses quatre bords extérieurs
     (aucun au pli), repère du pli en option ; ni épaisseur de papier ni carton à saisir. Le PDF imprimeur (pages
     intérieures) et le PDF écran ne changent pas, sinon que la couverture y est sa page.
@@ -485,7 +487,7 @@ les vrais choix sont le lot 7 (`.ai-docs/apps-011/QUESTIONS-7.md`, l'option ⭐ 
   - *Moteur* : ni plats, ni débord, ni charnière, ni tranche ; la couverture et la quatrième sont des **feuilles** de la
     taille d'une page, un peu plus lourdes (préréglage), qui se **courbent avec le même modèle** que les pages (prise
     dans la moitié extérieure, zone morte, lissage) ; les blocs de pages posés au sol ; le côté du dos est le pli des
-    feuilles, sans agrafes (Q7-03). Finition « Impression » : un léger brillant d'impression (vernis faible) ; « Papier »
+    feuilles, sans agrafes (Q7-03 ; **round r2b** : deux agrafes, §19b). Finition « Impression » : un léger brillant d'impression (vernis faible) ; « Papier »
     : mat, le grain du papier des pages ; valeurs dans un groupe `softCover` du préréglage (des valeurs par défaut pour les
     préréglages enregistrés avant), réglées avec Rémi à G1. Livre fermé : aucune vue de tranche ni titre sur le bord ;
     la rotation montre la couverture, le bord des feuilles, la quatrième ; le recentrage de R1-17 ne se pose que sur la
@@ -500,6 +502,100 @@ les vrais choix sont le lot 7 (`.ai-docs/apps-011/QUESTIONS-7.md`, l'option ⭐ 
   EPUB, opération de reliure, fixtures), `features/book` (réglages, éditeur de couverture, sorties, publication, la
   correspondance vers le moteur), le serveur si la publication le demande. R2-BIND-ENGINE : `packages/book-reader`
   (moteur, Lab, lecteur autonome, valeurs du préréglage) et ses tests. R2-THEME : R2-01 à R2-03.
+
+### 19b. Round r2b : les réponses de Rémi au lot 7 (2026-12-16)
+
+Rémi a répondu au lot 7 (proposal, décisions 56 à 62 ; ses mots : `.ai-docs/apps-011/QUESTIONS-7.md`, « Réponses »).
+Quatre réponses changent ce que le round r2 a fait ; la liste est le round r2b de `tasks.md` (§10, `R2B-01` à
+`R2B-06`). Les valeurs d'impression et leurs sources : `.ai-docs/apps-011/work/round-r2/dos-carre-colle.md`.
+
+- **Trois reliures, trois prédicats (R2B-02).** `Binding` gagne un troisième membre, **dans la version 2** du livre, du
+  `.mph` et du manifeste (aucune n'a été publiée : ni `BOOK_VERSION` ni version de manifeste nouvelle) :
+  `{ kind: 'hardcover' } | { kind: 'softcover'; finish: 'print' | 'paper' } | { kind: 'perfectbound'; finish: 'print' |
+  'paper' }`. Libellés : « Relié », « Non relié (agrafé) », « Dos carré collé ». Personne ne compare `kind` hors de
+  `packages/book` : trois prédicats exportés par `@slopesque/book` le disent — `isSoft(b)` (ni carton ni débord, les
+  couvertures se plient : agrafé **et** dos carré collé ; le sens d'avant, élargi), `isStapled(b)` (agrafé seulement :
+  multiple de 4, agrafes, plus de 64 pages) et `hasSpine(b)` (relié et dos carré collé : un dos, une tranche décorée).
+  Les deux reliures souples ont la même couverture : passer de l'une à l'autre ne touche aucun dessin (même surface de
+  page) et garde la finition ; vers ou depuis le relié, l'opération de reliure du round r2 (aller-retour exact). `cover`
+  (la géométrie du carton) est ignorée des deux souples ; `spine` (texte et couleur de la tranche) sert au relié et au
+  dos carré collé. Le manifeste porte la reliure à trois valeurs : `cover` non `null` seulement en relié,
+  `textures.spine` non `null` si et seulement si `hasSpine` ; `EngineBinding` (`packages/book-reader`) reprend l'union ;
+  un manifeste sans reliure (v1) est relié. Rejeté : une quatrième clé « dos » sur `softcover` (le dos carré collé n'est
+  pas une option de l'agrafé : il n'a ni ses pages par 4 ni ses agrafes).
+- **Le dos du dos carré collé.** Un seul bloc de constantes de `packages/book` (`binding.ts`), lu par l'éditeur, le
+  contrôle d'impression, les PDF et le moteur : `PERFECT_PAGE_MM` = 0,06 mm par page (la feuille de 0,12 mm du relié,
+  `SHEET_MM` / 2 : un livre a le même papier quelle que soit sa reliure), `PERFECT_COVER_MM` = 0,6 mm (les deux côtés de
+  la feuille de couverture), `perfectSpineMm(n)` = n × 0,06 + 0,6 mm, non arrondi (80 pages → 5,4 mm), `PERFECT_MIN_PAGES`
+  = 32, `SPINE_TEXT_MIN_MM` = 5, `SPINE_TEXT_MARGIN_MM` = 1,5, `PERFECT_HINGE_MM` = 6, `PERFECT_GLUE_MM` = 4,5 (sources
+  et raisons : la note de recherche). Le dos mesure `perfectSpineMm` × la hauteur du format fini (pas de débord). Il se
+  règle dans l'encart **Tranche** des propriétés de la couverture, comme en relié (« 5,4 mm pour 80 pages » ; auto :
+  « Titre · Auteur » sur la couleur de fond de la couverture ; ou texte et couleur choisis). **À partir de 5 mm**, le
+  texte s'écrit, son corps tenu entre deux marges de 1,5 mm (`min(SPINE_EM × largeur, largeur − 3 mm)`) ; **en dessous**,
+  le dos est **uni** (sa couleur seule, rendue ainsi partout : éditeur, PDF, textures du moteur) et l'encart le dit :
+  « Dos trop fin pour du texte : 4,4 mm, il faut au moins 5 mm (≈ 74 pages). » ; les réglages du texte restent (grisés)
+  et reviennent quand le livre grossit. L'alerte de la tranche fine du relié (sous 6 mm) ne change pas. Les repères des
+  couvertures d'un dos carré collé sont ceux d'une page, plus une **charnière** de 6 mm le long du dos (le rainage de
+  confort des imprimeurs : rien d'important), que le contrôle d'impression vérifie comme celle du relié.
+- **La garde des couvertures souples (R2B-01).** L'intérieur d'une couverture souple (2ᵉ et 3ᵉ de couverture) est une
+  **garde**, réglée comme celles du relié (auto : la couleur éclaircie du fond de couverture ; une couleur ; une image),
+  dans l'encart **« Gardes »** des propriétés (le même nom pour les trois reliures ; en souple, sa ligne d'aide :
+  « Imprimées au dos de la feuille de couverture, bord à bord ») ; le round r2 l'appelait « Intérieur de la couverture ».
+  Elle couvre **tout le dos de la feuille, bord à bord** : ni rabat, ni liseré de l'extérieur rabattu, une image
+  couvrant (proportions gardées) la face entière et son fond perdu. Le PDF couverture l'imprime au dos de la feuille ; en
+  dos carré collé, la **bande de colle** (le dos + 4,5 mm de chaque côté) y reste blanche (la colle tient mal sur
+  l'encre). Le moteur la plaque sur toute la face intérieure des feuilles de couverture, sans bord de l'extérieur ; la
+  bande de colle n'y est pas dessinée (le bloc la cache).
+- **Le PDF couverture du dos carré collé.** Deux pages, comme l'agrafé, mais **avec le dos** : page 1, l'extérieur
+  [quatrième | dos | couverture] ; page 2, l'intérieur [garde de la couverture | bande de colle | garde de la quatrième].
+  Chaque page : `TrimBox` = (2 × largeur + dos) × hauteur, `BleedBox` plus grande de 3 mm sur les quatre bords ; repères
+  de pli aux deux bords du dos et traits de coupe en option, hors du fond perdu. Le dos est `perfectSpineMm` : aucune
+  épaisseur ne se saisit (le dessin du dos tomberait à côté) ; l'interface dit la largeur prise (« Dos : 5,4 mm pour 80
+  pages, papier de 0,06 mm par page ») et que le gabarit est générique, à vérifier avec celui de son imprimeur. Exemple :
+  carré de 21,6 cm, 80 pages → `TrimBox` 437,4 × 216 mm, `BleedBox` 443,4 × 222 mm.
+- **Les conseils d'impression dans le seul chemin d'impression (R2B-04).** Les lignes du **livre** (pas celles des
+  pages) ne se montrent que dans le **rapport du contrôle d'impression**, avant le PDF imprimeur et avant le PDF
+  couverture : agrafé, un nombre de pages intérieures qui n'est pas un multiple de 4 (« Ajouter N pages ») et plus de 64
+  pages (« Un imprimeur proposera plutôt un dos carré collé. », avec **« Passer en dos carré collé »**, la finition
+  gardée, un pas de l'historique de la structure) ; dos carré collé, moins de 32 pages (« Trop peu de pages pour un dos
+  carré collé : 24 pages, il en faut au moins 32. », sans correction). Toutes s'ignorent ; aucune ne bloque. Le round r2
+  les montrait aussi dans Propriétés › Livre, sous la reliure, et faisait avancer « Nouveau livre » par 4 en non relié :
+  **retiré** (aucune pastille, aucun bandeau, aucune ligne dans l'atelier ; le sélecteur de pages avance par 2 pour toute
+  reliure). Les contrôles des pages (zone de sécurité, fond perdu, résolution, charnière, trait fin) et leurs pastilles
+  ne changent pas.
+- **Les agrafes (R2B-03).** Le livre agrafé (`isStapled`) a deux agrafes métalliques au pli, à ¼ et ¾ de la hauteur :
+  à l'intérieur, leur dos visible au milieu du livre ouvert (la planche centrale), à l'extérieur, leurs pattes le long du
+  pli du livre fermé. Une géométrie fine et bon marché (fil plié), un métal au léger reflet, ombrée ; valeurs dans un
+  groupe `staples` du préréglage (nombre, positions, longueur, section, couleur, brillance), réglées avec Rémi dans
+  `?book-lab`. Ni le relié ni le dos carré collé n'en ont. Le ΔE2000 des pages n'en dépend pas.
+- **Le livre 3D en dos carré collé.** Les feuilles de couverture souples du round r2 (mêmes finitions, même pli) autour
+  d'un **dos plat collé** de `perfectSpineMm` : le bloc est collé au dos, les pages s'ouvrent un peu moins à plat près de
+  la gouttière qu'en agrafé (une petite différence crédible) ; la tranche porte sa texture (unie sous 5 mm) ; livre
+  fermé, la vue du dos revient, et le recentrage de R1-17 se pose sur la couverture, le dos ou la quatrième (25°) ;
+  l'arrivée montre le dos. Le Lab bascule entre les trois reliures et a un exemple en dos carré collé ; ΔE2000 ≤ 6 pour
+  les trois.
+- **La zone principale sous les calques (R2B-05).** « En faire une page de texte » pose la zone principale **juste
+  au-dessus du fond** (le calque épinglé en bas ; tout en bas s'il n'y en a pas), **sous** tous les autres calques : le
+  dessin reste par-dessus le texte. Un seul pas d'annulation, rien d'autre ne bouge. Le clic sur le canevas prend le
+  calque du dessus, comme toujours ; la zone recouverte s'atteint par le **panneau des calques** (la choisir, puis
+  l'ouvrir en mode texte riche) — le mode texte riche, lui, l'ouvre directement après la conversion. Une page texte
+  nouvelle (ajoutée par « Insérer une page texte ») ne change pas : elle n'a que son fond et sa zone.
+- **L'outil Insérer partagé (R2B-06).** L'outil du round r1 devient un outil de l'éditeur que **tout profil peut
+  offrir** : le profil du Dessin l'offre aussi. Un seul outil, au registre des outils ; ce que l'hôte fournit (les
+  sélecteurs de sticker et d'émoji, par leurs surfaces publiques) entre par des props de l'éditeur, comme dans MPH ;
+  l'éditeur n'importe ni `app/` ni une autre fonctionnalité (`draw-boundaries`, `feature-imports` : `CROSS_IMPORTS` ne
+  grandit pas). Même comportement : un sticker ou un émoji au centre, en calque redimensionnable, son grand côté au tiers
+  du petit côté du canevas ; une image au centre, ses proportions gardées, couvrant la toile du projet (dans MPH, la page
+  et son fond perdu). Ce qui est inséré est gardé dans le projet (aucune référence à un média du serveur), compte dans la
+  limite de calques et fait un pas d'annulation. Le Dessin garde aussi son import d'image.
+- **Confirmé sans changement** : Q7-05 (le bouton de ton dans Propositions), Q7-06 (le ton partagé), Q7-08 (les
+  sous-menus), Q7-10 (la correction du fond), Q7-11 (le « ⋯ » d'une page), Q7-12 (tout s'annule dans les sons ; le son
+  reste dans les essais de Rémi), Q7-13 (la lumière ; l'affinage plus tard dans le Lab), Q7-14 (la prise de la page),
+  Q7-15 (le recentrage à 25°, les deux tranches).
+- **Qui fait quoi.** R2B-SPEC : la recherche, ce changement, `SPEC.md` v1.1. R2B-BIND : R2B-01 (modèle, éditeur de
+  couverture, PDF, EPUB et HTML), R2B-02 sauf le moteur, R2B-04 (`packages/book`, `features/book`,
+  `apps/server/src/books`). R2B-ENGINE : le moteur de R2B-01 et R2B-02, R2B-03 (`packages/book-reader`). R2B-EDIT :
+  R2B-05 et R2B-06 (`features/book`, `features/draw`).
 
 ## Risks / Trade-offs
 
@@ -538,6 +634,8 @@ les vrais choix sont le lot 7 (`.ai-docs/apps-011/QUESTIONS-7.md`, l'option ⭐ 
 - Round r2 : un livre (`book.json`) monte en v2 à la lecture (relié) et n'est réécrit qu'à son prochain enregistrement ; un
   `.mph` v1 s'importe ; un manifeste v1 (livre téléchargé ou publié avant) se lit relié, par le lecteur autonome comme par
   le serveur.
+- Round r2b : la troisième reliure entre dans la même version 2 (ni livre, ni `.mph`, ni manifeste ne changent de
+  numéro : la v2 n'a jamais été publiée) ; un livre ou un manifeste v2 du round r2 se lit tel quel.
 - Le protocole change (`hello.books`, `book:*`, marque `font` du chat) : selon la règle du dépôt, `--min-extension` au
   besoin, décidé à la release qui fait passer MPH en « prête ».
 - Migration de base : tables `books` et `book_files` (Drizzle), appliquée au démarrage.
@@ -548,20 +646,28 @@ les vrais choix sont le lot 7 (`.ai-docs/apps-011/QUESTIONS-7.md`, l'option ⭐ 
 ## Open Questions
 
 Le lot 6 (`.ai-docs/apps-011/QUESTIONS-6.md`) est **tranché** le 2026-12-16 (proposal, décisions 39 à 51) ; le round r1
-(`tasks.md` §8) l'applique. Le **lot 7** (`.ai-docs/apps-011/QUESTIONS-7.md`, round r2) rassemble ce qui reste ; sans
-réponse, l'option ⭐ s'applique (c'est ce que le code fait) :
+(`tasks.md` §8) l'applique. Le **lot 7** (`.ai-docs/apps-011/QUESTIONS-7.md`) est **tranché** le 2026-12-16 au soir
+(proposal, décisions 56 à 62) ; le round r2b (`tasks.md` §10, design §19b) l'applique. Restent ouverts : les valeurs du
+rendu et des agrafes, réglées avec Rémi dans `?book-lab` (G1) ; les choix que le round r2b prend sans question (le nom
+« Gardes » pour l'intérieur d'une couverture souple, la bande de colle blanche, la charnière de 6 mm du dos carré
+collé, l'alerte sans correction sous 32 pages : `work/CONFIRM.md`).
 
-- **La reliure** (§19) : l'intérieur de la couverture souple généré ou en vraies pages (Q7-01) ; un gros livre non
-  relié, une alerte ou une troisième reliure « dos carré collé » (Q7-02) ; des agrafes dans le livre 3D (Q7-03) ; le
-  multiple de 4, conseillé ou imposé (Q7-04) ; le bouton de ton aussi dans Propositions (Q7-05).
-- **Les confirmations du round r1** (Q7-06 à Q7-15), chacune avec la valeur que le code a prise : le ton du canevas et
-  la barre du livre au thème de Slopesque (R1-03) ; la zone principale au-dessus des calques (R1-05) ; « Taille » et
+Le lot 7 demandait (réponses de Rémi entre parenthèses) :
+
+- **La reliure** (§19) : l'intérieur de la couverture souple généré ou en vraies pages (Q7-01 : A, une garde bord à
+  bord) ; un gros livre non relié, une alerte ou une troisième reliure « dos carré collé » (Q7-02 : B) ; des agrafes
+  dans le livre 3D (Q7-03 : B) ; le multiple de 4, conseillé ou imposé (Q7-04 : A, dans le chemin d'impression
+  seulement) ; le bouton de ton aussi dans Propositions (Q7-05 : A).
+- **Les confirmations du round r1** (Q7-06 à Q7-15, toutes **A** sauf Q7-07 **B** et Q7-09 **A** + l'outil dans le
+  Dessin), chacune avec la valeur que le code a prise : le ton du canevas et
+  la barre du livre au thème de Slopesque (R1-03) ; la zone principale au-dessus des calques (R1-05 ; Q7-07 B : en
+  dessous, round r2b) ; « Taille » et
   « Interligne » en sous-menus (R1-07) ; ce que couvre une image insérée, la taille d'un sticker ou d'un émoji, l'émoji
   en image (R1-08) ; la correction en un bouton du fond (R1-09) ; le « ⋯ » d'une page au doigt (R1-11) ; ce qui entre
   dans l'historique des sons (R1-12) ; la lumière simplifiée (R1-14) ; la zone morte, le suivi et la prise (R1-15) ; le
   seuil du recentrage et le côté des pages (R1-17).
 
-Avant le round r2, restaient :
+Avant le round r2, restaient (la question du round r1 « à confirmer » ci-dessous est tranchée par le lot 7) :
 
 - **G1** (tâche 4.12) : les préréglages du rendu (tournage, brillance, lumière) se règlent avec Rémi dans `?book-lab`
   après le round r1, puis `presets/default.json` est figé.

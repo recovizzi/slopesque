@@ -70,7 +70,8 @@ Spec : T-106, F-103b.
 ### Requirement: Lecture du manifeste
 Le lecteur SHALL lire le livre dans son **manifeste** (titre, auteur, langue, format, **reliure**, textures, texte,
 présentation, sons, préréglage résolu, empreinte de construction). Depuis sa version 2, le manifeste porte la reliure
-(relié, ou non relié avec sa finition) ; un manifeste de version 1 MUST se lire comme un livre **relié**, pour que les
+(relié ; agrafé ou dos carré collé, avec leur finition — le dos carré collé entre dans la même version 2, round r2b) ;
+un manifeste de version 1 MUST se lire comme un livre **relié**, pour que les
 livres déjà téléchargés ou publiés marchent toujours. Il MUST lire toute version de manifeste de sa plage `[min, max]`,
 une ancienne version montée à la lecture. Il MUST reconnaître seul son mode : textures en `data:` (fichier unique) ou
 chemins de fichiers (archive site, livre publié). Le contrat de la page est fixe : le manifeste dans `<script
@@ -99,12 +100,15 @@ faces, deux **blocs de pages** dont l'épaisseur suit le nombre de feuilles de c
 au sol. La largeur de la tranche MUST croître avec le nombre de feuilles. Une feuille au repos MUST être posée sur
 son bloc ; pendant un tournage, sa base MUST passer de la hauteur du bloc droit à celle du bloc gauche, les blocs
 changeant d'épaisseur à la fin du tournage (150 ms) ; les pages sont centrées verticalement sur le carton. La scène MUST
-compter ces objets et eux seuls (pas d'ombre portée plein écran par défaut). Un livre **non relié** MUST n'avoir ni
+compter ces objets et eux seuls (pas d'ombre portée plein écran par défaut). Un livre **agrafé** MUST n'avoir ni
 plats, ni débord, ni charnière, ni tranche : sa couverture et sa quatrième sont des **feuilles** de la taille d'une page
-(« Couvertures souples »), les blocs de pages sont posés au sol, et le côté du dos est le pli des feuilles, sans agrafes
-(choix par défaut, à confirmer : Q7-03). Chaque face de page est une **image fixe** : un livre n'a pas d'animation dans
-ses pages.
-Spec : F-157, T-005, T-005b, T-006, T-007.
+(« Couvertures souples »), les blocs de pages sont posés au sol, et le côté du dos est le pli des feuilles, tenu par
+**deux agrafes** (« Les agrafes du livre agrafé » ; round r2b, Q7-03 B). Un livre en **dos carré collé** MUST avoir les
+mêmes feuilles de couverture souples, sans plats ni débord, autour d'un **dos plat collé** de la largeur de
+`perfectSpineMm` (`@slopesque/book`) qui porte la texture de sa tranche ; son bloc est collé au dos : ses pages
+s'ouvrent un peu moins à plat près de la gouttière qu'en agrafé, sans agrafes. Chaque face de page est une **image
+fixe** : un livre n'a pas d'animation dans ses pages.
+Spec : F-157, T-005, T-005b, T-005c, T-006, T-007.
 
 #### Scenario: Un livre plus épais
 - **WHEN** Léa passe son livre de 12 à 48 pages intérieures et rouvre l'aperçu
@@ -114,13 +118,35 @@ Spec : F-157, T-005, T-005b, T-006, T-007.
 - **WHEN** Max ouvre l'aperçu d'un livre non relié de 12 pages
 - **THEN** aucune feuille ne dépasse des autres, il n'y a ni carton ni tranche, et le livre est plus mince qu'en relié
 
+#### Scenario: Un dos carré collé
+- **WHEN** Max ouvre l'aperçu d'un livre de 80 pages en dos carré collé, puis le fait pivoter jusqu'au dos
+- **THEN** aucune feuille ne dépasse, il n'y a pas de carton, et le dos plat de 5,4 mm montre le titre ; à 64 pages, le
+  dos est uni
+
 #### Scenario: Ouvert au milieu
 - **WHEN** le livre de 24 pages est ouvert sur la planche du milieu
 - **THEN** les blocs gauche et droit ont la même épaisseur
 
+### Requirement: Les agrafes du livre agrafé
+Un livre **agrafé** SHALL avoir **deux agrafes métalliques** au pli, à environ ¼ et ¾ de sa hauteur (round r2b, Q7-03
+B, « pour ajouter simplement un côté réaliste ») : leur dos visible au milieu du livre ouvert (sur la planche centrale,
+le long du pli) et leurs pattes visibles sur le dos du livre fermé. Une géométrie fine et légère (un fil plié), un métal
+au léger reflet, ombrée ; leurs valeurs (nombre, positions, longueur, section, couleur, brillance) dans un groupe
+`staples` du préréglage, avec des valeurs par défaut pour les préréglages d'avant, réglées dans `?book-lab`. Le relié et
+le dos carré collé MUST NOT en avoir.
+Spec : T-005d, F-104.
+
+#### Scenario: La planche du milieu
+- **WHEN** Max ouvre un livre agrafé de 16 pages sur la planche 8–9
+- **THEN** deux agrafes se voient le long du pli, à un quart et aux trois quarts de la hauteur
+
+#### Scenario: Le dos du livre fermé
+- **WHEN** Max fait pivoter le livre agrafé fermé jusqu'à voir son pli
+- **THEN** les deux agrafes y sont visibles ; un livre relié ou en dos carré collé n'en montre aucune
+
 ### Requirement: Matériaux et lumière
 Le moteur SHALL rendre la couverture d'un livre relié **plus brillante** que les pages (effet pelliculé, léger grain de
-carton généré, reflet qui se déplace quand le livre pivote) ; celle d'un livre non relié selon sa **finition** : «
+carton généré, reflet qui se déplace quand le livre pivote) ; celle d'une reliure souple selon sa **finition** : «
 Impression », un léger brillant d'impression (un vernis faible, un reflet discret) ; « Papier », mate, du grain du papier
 des pages, sans reflet (valeurs du préréglage) ; des pages mates, des gardes et des chants mats, sous une lumière générée
 par le code (aucun fichier d'environnement embarqué). Il MUST dessiner dans le shader : l'ombre de la page qui tourne
@@ -128,8 +154,8 @@ sur la page du dessous, l'ombre du côté creux de la courbure, et une ombre de 
 **douces et naturelles**, celles d'un vrai livre, sans artefact (round r1). Les pages MUST rester **nettes et sans
 grain**, ouvertes comme fermées. Les couleurs MUST rester fidèles à celles de l'atelier (textures et sortie en sRGB, tone
 mapping réglable, `Neutral` par défaut) : une page de couleurs connues, rendue en mode test, MUST rester à un écart
-**ΔE2000 moyen ≤ 6** des couleurs du document (Q6-12 C, réponse de Rémi du 2026-12-16), vérifié par un test, relié comme
-non relié.
+**ΔE2000 moyen ≤ 6** des couleurs du document (Q6-12 C, réponse de Rémi du 2026-12-16), vérifié par un test, pour les
+trois reliures.
 Spec : T-010, T-011, T-011b, T-012, T-013, T-014, T-015, T-016, T-017, T-018, T-133.
 
 #### Scenario: Le reflet de la couverture
@@ -215,17 +241,22 @@ Spec : T-024, T-025, T-026.
 - **THEN** la couverture pivote à plat autour de la charnière, sans pli, et son rabat se voit à l'intérieur
 
 ### Requirement: Couvertures souples
-La couverture et la quatrième d'un livre **non relié** SHALL être des feuilles qui **se courbent comme les pages**, par
+La couverture et la quatrième d'une reliure **souple** (agrafé ou dos carré collé) SHALL être des feuilles qui **se
+courbent comme les pages**, par
 le même modèle de pli et les mêmes gestes (prise dans la moitié extérieure, zone morte, lissage, clic, clavier, survol
 d'un coin), un peu plus lourdes qu'une page (l'épaisseur et la raideur de la feuille de couverture dans le préréglage),
 sans pivot rigide, sans carton ni rabat. Leurs quatre faces (couverture, intérieur de la couverture, intérieur de la
 quatrième, quatrième) MUST rester affichées pendant un tournage et leurs textures gardées en pleine définition tant que
-le livre est ouvert (comme les plats d'un livre relié). La tourner MUST faire le bruit de page comme une page.
-Spec : T-024b, T-026, T-092, F-174.
+le livre est ouvert (comme les plats d'un livre relié). Leurs faces intérieures MUST montrer la **garde** sur **toute**
+la face, bord à bord, sans bande ni liseré de l'extérieur rabattu (round r2b, Q7-01 A). En dos carré collé, la
+couverture tourne autour du bord du dos, la feuille pliée à la charnière. La tourner MUST faire le bruit de page comme une
+page.
+Spec : T-024b, T-024c, T-026, T-092, F-174, F-062c.
 
 #### Scenario: Ouvrir une couverture souple par son coin
 - **WHEN** Max tire le coin haut de la couverture d'un livre non relié vers la gauche
-- **THEN** la couverture se plie là où il la tient, comme une page, et l'intérieur de la couverture apparaît
+- **THEN** la couverture se plie là où il la tient, comme une page, et l'intérieur de la couverture apparaît, la garde
+  jusqu'à ses bords
 
 #### Scenario: Une prise près du pli
 - **WHEN** Max appuie sur la moitié intérieure de la couverture souple et glisse
@@ -294,13 +325,16 @@ Livre fermé, sur sa couverture ou sur sa quatrième, glisser horizontalement SH
 caméra) autour de son axe vertical, sur 360°, avec inertie, dans le sens du doigt (glisser vers la droite fait venir le
 dos face à soi ; Q6-06 A, confirmé par Rémi le 2026-12-16) ; glisser verticalement MUST l'incliner de ±25° au plus. On
 MUST pouvoir voir la **tranche** et son titre. Relâché (inertie finie) près d'une vue sur un axe — la **couverture**, la
-**tranche** ou la **quatrième** —, à **25°** au plus de cette vue (préréglage `rotation.faceSnapDeg`, à confirmer),
+**tranche** ou la **quatrième** —, à **25°** au plus de cette vue (préréglage `rotation.faceSnapDeg` ; Q7-15 A, confirmé par Rémi),
 le livre MUST **finir son mouvement exactement sur cette face**, en 300 ms adoucies (aussitôt sous « réduire les
-animations ») ; le côté des pages, opposé à la tranche : à confirmer ; recentré sur la couverture ou la quatrième, le premier geste suivant MUST tourner ou ouvrir sans clic de
+animations ») ; le côté des pages, opposé à la tranche, compte aussi (Q7-15 A, confirmé par Rémi) ; recentré sur la
+couverture ou la quatrième, le premier geste suivant MUST tourner ou ouvrir sans clic de
 plus. Ouvrir le livre (tirer le bord droit de la couverture, ou un clic) MUST d'abord le remettre face à la caméra. Un
-livre **non relié** n'a pas de tranche : la rotation montre la couverture, le bord mince des feuilles, la quatrième ; il
-n'y a pas de titre sur le bord, et le recentrage MUST ne se poser que sur la **couverture** ou la **quatrième** (même
-seuil) ; près d'un bord, le livre reste comme il est.
+livre **agrafé** n'a pas de tranche : la rotation montre la couverture, le bord mince des feuilles (et ses deux
+agrafes), la quatrième ; il n'y a pas de titre sur le bord, et le recentrage MUST ne se poser que sur la **couverture**
+ou la **quatrième** (même seuil) ; près d'un bord, le livre reste comme il est. Un livre en **dos carré collé** a son
+dos : la rotation le montre (son titre à partir de 5 mm de dos, uni en dessous) et le recentrage MUST s'y poser comme sur
+la tranche d'un livre relié (round r2b).
 Spec : F-157, F-157b, F-158, F-159, T-053.
 
 #### Scenario: Voir la tranche
@@ -316,6 +350,10 @@ Spec : F-157, F-157b, F-158, F-159, T-053.
 - **WHEN** Max fait pivoter un livre non relié fermé d'un quart de tour et relâche
 - **THEN** il voit le bord mince des feuilles, sans titre, et le livre ne se recentre pas dessus ; relâché à 20° de la
   quatrième, il se pose exactement sur elle
+
+#### Scenario: Le dos d'un dos carré collé
+- **WHEN** Max fait pivoter d'un quart de tour un livre de 100 pages en dos carré collé fermé et relâche à 15° du dos
+- **THEN** le livre se pose exactement sur son dos de 6,6 mm, titre lisible
 
 #### Scenario: Retour face
 - **WHEN** Max fait pivoter le livre fermé de 20° et relâche
@@ -349,8 +387,9 @@ la couverture et de la première planche ne sont pas prêtes ; puis le livre MUS
 complet** autour de son axe vertical, incliné au départ et à plat à la fin, en **3 s**, son ombre grandissant au sol et
 le reflet balayant la couverture. Un clic pendant l'arrivée MUST la mener à son état final en 300 ms. Sous « réduire
 les animations », le livre MUST apparaître en fondu de 400 ms. Les paramètres de l'arrivée font partie du préréglage. Un
-livre non relié fait la même arrivée : son tour montre la couverture, le bord des feuilles et la quatrième, son ombre au
-sol est plus fine, et le reflet ne balaie la couverture qu'avec la finition « Impression ».
+livre à reliure souple fait la même arrivée : son tour montre la couverture, le bord des feuilles (agrafé) ou le dos
+(dos carré collé) et la quatrième, son ombre au sol est plus fine, et le reflet ne balaie la couverture qu'avec la
+finition « Impression ».
 Spec : F-151, F-152, T-060, T-061, T-061b, T-062, T-063, T-064.
 
 #### Scenario: Arrivée complète
@@ -423,7 +462,7 @@ au point de perdre le réalisme du livre. Le **bloom** MUST NOT toucher une page
 de face, n'a **aucun halo** et ses couleurs claires restent fidèles ; seuls les reflets de la couverture, les étoiles et
 les flocons peuvent briller. L'anticrénelage **SMAA** et le tone mapping restent ; ce qui ne sert pas cette lecture
 (vignette, grain…) quitte la chaîne par défaut ou s'adoucit, et reste réglable dans `?book-lab` (la chaîne exacte :
-choisie au développement, réglée avec Rémi ensuite, à confirmer). La profondeur de champ et l'occlusion ambiante MUST
+choisie au développement, gardée par Rémi — Q7-13 A —, affinée ensuite avec lui dans le Lab et ses préréglages). La profondeur de champ et l'occlusion ambiante MUST
 rester désactivées par défaut (réglables dans `?book-lab` seulement). Le moteur MUST n'ajouter aucune bibliothèque de
 post-process hors de three.js.
 Spec : D-15, T-080, T-081, T-082, T-083.
@@ -441,8 +480,8 @@ Les pages SHALL être des textures WebP (qualité 0,90) du format fini, sans fon
 entière), côté long **2048 px** (3072 en HD), filtrées avec mipmaps et filtrage anisotrope (4 au moins quand l'appareil
 le permet). Toutes les pages MUST exister en **512 px**, chargées au démarrage ; seules la planche visible et ses
 voisines (±1) MUST être en pleine définition, les autres libérées — sauf la couverture et la quatrième, gardées (les
-plats d'un livre relié, « Couvertures rigides » ; les feuilles de couverture d'un livre non relié, « Couvertures
-souples »). Un livre non relié n'a pas de texture de tranche. Chaque image MUST être décodée hors du fil principal
+plats d'un livre relié, « Couvertures rigides » ; les feuilles de couverture d'une reliure souple, « Couvertures
+souples »). Un livre agrafé n'a pas de texture de tranche ; un livre en dos carré collé a la sienne, comme un relié. Chaque image MUST être décodée hors du fil principal
 (`createImageBitmap`) et envoyée au GPU une à la fois, sans saccade. Une planche qui arrive MUST s'afficher d'abord en
 512 px, puis en pleine définition.
 Spec : T-090, T-091, T-092, T-093.
@@ -476,7 +515,8 @@ Spec : T-023, T-100, T-101, T-102, T-221, F-103b.
 
 ### Requirement: Préréglages de rendu
 Tous les paramètres du moteur SHALL venir d'un **préréglage** (lumières, matériaux, post-process, courbure, caméra,
-arrivée, fonds, et l'aspect de la couverture souple : son poids, ses finitions « Impression » et « Papier ») : un préréglage global versionné dans le paquet du moteur, et une surcharge par livre gardée dans le
+arrivée, fonds, l'aspect de la couverture souple : son poids, ses finitions « Impression » et « Papier », et les agrafes
+du livre agrafé, groupe `staples`) : un préréglage global versionné dans le paquet du moteur, et une surcharge par livre gardée dans le
 projet. Le manifeste d'un livre exporté ou publié MUST porter le préréglage **résolu**, pour que le lecteur montre
 exactement ce que l'aperçu montrait. `?book-lab` règle ces paramètres en direct à travers la même interface. Un
 paramètre ajouté au préréglage MUST avoir sa valeur par défaut pour un préréglage ou une surcharge enregistrés avant lui.
