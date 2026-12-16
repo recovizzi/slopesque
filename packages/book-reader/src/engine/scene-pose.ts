@@ -54,7 +54,7 @@ export function poseScene(b: BookMeshes, stage: Stage, r: Reading, segments: [nu
     cy: 0,
     hw: hw + (height / 2 - hw) * turned,
     hh: d.boardH / 2,
-    strength: (b.root.visible ? (a ? a.shadow : 1) : 0) * (1 - 0.7 * turned),
+    strength: (b.root.visible ? (a ? a.shadow : 1) : 0) * (1 - turned) ** 2,
     spread: 1.2 + (0.8 * d.boardW) / 20,
   });
 }
