@@ -4,12 +4,13 @@
 //
 // From the grab point G (on the sheet at rest) and the pointer T (on the book's plane):
 //   1. T is kept where the sheet cannot stretch: no farther from the binding's corners than G is (two discs);
-//   2. the fold's normal n points from T to G; the axis is the perpendicular bisector of G and T, moved by πR/2
-//      toward T, so that the grabbed point lands under the pointer (z = 2R): the finger keeps the point it took;
+//   2. the fold's normal n points from T to G; the axis lies where the grabbed point lands under the pointer: on the
+//      cylinder while the pointer is within πR of G (x − sin x = d/R: the edge rises on the whole radius from the
+//      first millimetre, never a tight crease), past it once the pointer is further (G flipped on top, z = 2R, the
+//      axis on the bisector of G and T moved by πR/2 toward T): the finger keeps the point it took;
 //   3. a point at a signed distance s past the axis stays flat (s ≤ 0), rolls on the cylinder (0 < s ≤ πR), or lies
 //      flipped on top (s > πR);
-//   4. the radius never lets the binding column roll (the axis stays on the far side of both spine corners), and
-//      never exceeds what the drag has unrolled (no jump when the drag starts);
+//   4. the radius never lets the binding column roll (the axis stays on the far side of both spine corners);
 //   5. the sheet rises in an arch as it turns: a rotation about the binding by β, the fore-edge lifted by
 //      L·sin(πp) — a rotation keeps every length, where a lift added to z alone would stretch the sheet (3.6 % at
 //      the default lift; the grid keeps its lengths at 1 %).
@@ -107,6 +108,41 @@ export const landingRadius = (R: number, p: number, landing: number): number =>
  *  shader receives its cosine and sine (`uLiftTurn`), computed here once per sheet. */
 export const liftAngle = (c: CurlParams): number => Math.asin(clamp((c.lift * Math.sin(Math.PI * c.p)) / c.W, 0, 1));
 
+/** x − sin x and its slope 1 − cos x, by their series near 0 (no cancellation in single precision). */
+const rollLength = (x: number) => (x < 0.1 ? x ** 3 / 6 - x ** 5 / 120 : x - Math.sin(x));
+const rollSlope = (x: number) => (x < 0.1 ? x ** 2 / 2 - x ** 4 / 24 : 1 - Math.cos(x));
+
+/** The angle a point rolls on the cylinder to land q radii before where it lay: x − sin x = q, x ∈ [0, π]. */
+export function rollAngle(q: number): number {
+  if (q <= 0) return 0;
+  if (q >= Math.PI) return Math.PI;
+  let x = Math.min(Math.cbrt(6 * q), Math.PI);
+  for (let i = 0; i < 8; i++) x = clamp(x - (rollLength(x) - q) / Math.max(rollSlope(x), 1e-6), 0, Math.PI);
+  return x;
+}
+
+/** How far before the grabbed point the axis lies, the pointer at `d` from it: G on the cylinder, or flipped. */
+export function reachOf(d: number, R: number): number {
+  if (R < EPS || d >= Math.PI * R) return (d + Math.PI * R) / 2;
+  return R * rollAngle(d / R);
+}
+
+/** The largest radius whose axis stays within `room` before the grabbed point (`reachOf` grows with the radius). */
+export function spineRadius(d: number, room: number): number {
+  if (room <= d / 2) return 0;
+  if (room <= d) return (2 * room - d) / Math.PI;
+  // on the cylinder: R·x = room and x − sin x = d / R, so sin x / x = 1 − d / room
+  const c = 1 - d / room;
+  let lo = 0;
+  let hi = Math.PI;
+  for (let i = 0; i < 32; i++) {
+    const mid = (lo + hi) / 2;
+    if (Math.sin(mid) / mid > c) lo = mid;
+    else hi = mid;
+  }
+  return room / ((lo + hi) / 2);
+}
+
 /** The fold shared by every vertex (the same steps as `mphCurlFrame` in the shader). */
 export function curlFrame(c: CurlParams): CurlFrame {
   const gx = c.G.x - c.T.x;
@@ -116,21 +152,11 @@ export function curlFrame(c: CurlParams): CurlFrame {
   if (d < EPS) return { flat: true, nx: 1, ny: 0, ax: 0, ay: 0, R: 0, beta, side: c.side };
   const nx = gx / d;
   const ny = gy / d;
-  const mx = (c.G.x + c.T.x) / 2;
-  const my = (c.G.y + c.T.y) / 2;
-  // the binding's corners must stay on the flat side of the axis
-  const spine = Math.max(-mx * nx - my * ny, -mx * nx + (c.H - my) * ny);
-  const R = Math.max(0, Math.min(c.R, d / Math.PI, (-2 * spine) / Math.PI));
-  return {
-    flat: false,
-    nx,
-    ny,
-    ax: mx - (nx * Math.PI * R) / 2,
-    ay: my - (ny * Math.PI * R) / 2,
-    R,
-    beta,
-    side: c.side,
-  };
+  // the binding's corners must stay on the flat side of the axis: the room before G
+  const room = Math.min(c.G.x * nx + c.G.y * ny, c.G.x * nx + (c.G.y - c.H) * ny);
+  const R = Math.max(0, Math.min(c.R, spineRadius(d, room)));
+  const reach = reachOf(d, R);
+  return { flat: false, nx, ny, ax: c.G.x - nx * reach, ay: c.G.y - ny * reach, R, beta, side: c.side };
 }
 
 /** A point of the sheet at rest, curled: its place and its normal (the front face's), in the sheet's frame. */

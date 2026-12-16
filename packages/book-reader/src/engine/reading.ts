@@ -15,6 +15,7 @@ import {
 } from '../motion/arrival.js';
 import { faceCamera, newRotation, rotationIdle, stepRotation, turnedAway, type Rotation } from '../motion/rotation.js';
 import * as flip from '../turns/flipper.js';
+import { edgeGrab } from '../turns/hand.js';
 import { flipSettings } from '../turns/settings.js';
 import {
   boxFor,
@@ -145,8 +146,11 @@ export class Reading {
     this.smoothMs = this.preset.camera.zoomMs;
   }
 
-  dragStart(dir: 1 | -1, G: Vec2): boolean {
+  /** A hand takes the top leaf of a side at `hand` (leaf frame): by its edge, at the hand's height. */
+  dragStart(dir: 1 | -1, hand: Vec2): boolean {
     const before = this.flipper;
+    const leaf = dir === 1 ? this.flipper.left : this.flipper.left - 1;
+    const G = edgeGrab(hand, this.settings.size(leaf).w);
     this.flipper = flip.startDrag(this.flipper, this.settings, dir, G);
     this.smoothMs = this.preset.camera.zoomMs;
     return this.flipper !== before && !!flip.dragging(this.flipper);
@@ -268,7 +272,9 @@ export class Reading {
   /** Something moves (the loop must go on). */
   moving(aspect: number): boolean {
     if (this.arrival && !this.arrived) return true;
-    if (!flip.flipperIdle(this.flipper) && this.flipper.turns.some(t => t.motion.kind !== 'drag')) return true;
+    // a held page moves while it catches up with the hand
+    if (this.flipper.turns.some(t => t.motion.kind !== 'drag' || !flip.caughtUp(t))) return true;
+    if (this.flipper.queue.length > 0) return true;
     if (!rotationIdle(this.rotation) || this.pendingOpen) return true;
     const target = sheetsBySide(this.d, this.flipper.left);
     if (Math.abs(this.shown.left - target.left) > 1e-4 || Math.abs(this.shown.right - target.right) > 1e-4) return true;

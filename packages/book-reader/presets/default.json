@@ -42,7 +42,10 @@
     "autoGrab": "edge",
     "hoverZone": 0.12,
     "hoverMs": 200,
-    "landing": 0.1
+    "landing": 0.1,
+    "followMs": 70,
+    "deadZone": 0.04,
+    "grabZone": 0.5
   },
   "lights": { "envIntensity": 0.62, "key": { "intensity": 2.1, "azimuthDeg": -35, "elevationDeg": 55 }, "rim": 0 },
   "post": {

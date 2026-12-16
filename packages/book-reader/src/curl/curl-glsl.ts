@@ -19,6 +19,42 @@ export const CURL_FUNCTIONS = /* glsl */ `
 const float MPH_PI = 3.141592653589793;
 const float MPH_EPS = 1e-6;
 
+float mphRollLength(float x) {
+  return x < 0.1 ? x * x * x / 6.0 - x * x * x * x * x / 120.0 : x - sin(x);
+}
+
+float mphRollSlope(float x) {
+  return x < 0.1 ? x * x / 2.0 - x * x * x * x / 24.0 : 1.0 - cos(x);
+}
+
+// x - sin x = q
+float mphRollAngle(float q) {
+  if (q <= 0.0) return 0.0;
+  if (q >= MPH_PI) return MPH_PI;
+  float x = min(pow(6.0 * q, 1.0 / 3.0), MPH_PI);
+  for (int i = 0; i < 8; i++) x = clamp(x - (mphRollLength(x) - q) / max(mphRollSlope(x), 1e-6), 0.0, MPH_PI);
+  return x;
+}
+
+float mphReach(float d, float r) {
+  if (r < MPH_EPS || d >= MPH_PI * r) return (d + MPH_PI * r) * 0.5;
+  return r * mphRollAngle(d / r);
+}
+
+float mphSpineRadius(float d, float room) {
+  if (room <= d * 0.5) return 0.0;
+  if (room <= d) return (2.0 * room - d) / MPH_PI;
+  float c = 1.0 - d / room;
+  float lo = 0.0;
+  float hi = MPH_PI;
+  for (int i = 0; i < 32; i++) {
+    float mid = (lo + hi) * 0.5;
+    if (sin(mid) / mid > c) lo = mid;
+    else hi = mid;
+  }
+  return room / ((lo + hi) * 0.5);
+}
+
 // the fold: n (xy), a point of the axis (zw); its radius
 void mphCurlFrame(out vec4 axis, out float radius, out bool straight) {
   vec2 g = uG - uT;
@@ -30,10 +66,9 @@ void mphCurlFrame(out vec4 axis, out float radius, out bool straight) {
     return;
   }
   vec2 n = g / d;
-  vec2 m = (uG + uT) * 0.5;
-  float spine = max(-m.x * n.x - m.y * n.y, -m.x * n.x + (uSize.y - m.y) * n.y);
-  float r = max(0.0, min(min(uR, d / MPH_PI), -2.0 * spine / MPH_PI));
-  axis = vec4(n, m - n * MPH_PI * r * 0.5);
+  float room = min(dot(uG, n), dot(uG - vec2(0.0, uSize.y), n));
+  float r = max(0.0, min(uR, mphSpineRadius(d, room)));
+  axis = vec4(n, uG - n * mphReach(d, r));
   radius = r;
 }
 

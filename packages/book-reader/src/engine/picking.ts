@@ -6,6 +6,7 @@ import { Box3, Matrix4, Ray, Vector2, Vector3, type Camera, type Object3D, type 
 import { leafKind, leafSize, restZ, sheetsBySide, type BookDims } from '../book/layout.js';
 import type { Hit } from '../interaction/interaction-machine.js';
 import type { Vec2 } from '../math.js';
+import { canGrab } from '../turns/hand.js';
 
 export interface Proxy {
   side: 'left' | 'right';
@@ -77,6 +78,8 @@ export interface PickContext {
   left: number;
   closed: 'front' | 'back' | null;
   hoverZone: number;
+  /** The outer part of a page a hand can take (`curl.grabZone`). */
+  grabZone: number;
   /** The pointer's half of the view. */
   half: 'left' | 'right';
 }
@@ -103,7 +106,7 @@ export function pick(ray: Ray, c: PickContext): Hit {
     const q = toLeaf(at, dir, h);
     const nearEdge = q.x > w * (1 - c.hoverZone);
     const corner = !nearEdge ? null : q.y > h * (1 - c.hoverZone) ? 'top' : q.y < h * c.hoverZone ? 'bottom' : null;
-    return { zone: 'page', side: p.side, x: q.x, y: q.y, corner, half: c.half };
+    return { zone: 'page', side: p.side, x: q.x, y: q.y, corner, half: c.half, grab: canGrab(q.x, w, c.grabZone) };
   }
   return { zone: 'none' };
 }

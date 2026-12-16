@@ -1,16 +1,17 @@
 // The leaves in motion (spec § 4.4.4, T-036…T-039), pure: which leaves turn, where the pointer of each is, their
 // progress. A turn lives in its leaf's frame — the leaf at rest over x ∈ [0, width], its grab G and its pointer T —
-// mirrored when it turns back (left to right). Motions: held by a hand (drag), automatic (an arc of Bézier, click and
-// keys), a spring (released), a peel (a corner lifted under the mouse). At most `maxConcurrent` turns at once; the
+// mirrored when it turns back (left to right). Motions: held by a hand (drag: T follows the hand's target, critically
+// damped — no jump on a small move), automatic (an arc of Bézier, click and keys), a spring (released), a peel (a
+// corner lifted under the mouse). At most `maxConcurrent` turns at once; the
 // next ones wait in a queue and every turn speeds up while others wait. Events tell the host when a turn passes its
 // half (the spread changes there), lands, or comes back.
-import { bezier2, clamp, dist, easeInOutCubic, type Vec2 } from '../math.js';
+import { bezier2, clamp, dist, easeInOutCubic, smoothDamp, type Vec2 } from '../math.js';
 import { progressOf } from '../curl/curl.js';
 
 export type Dir = 1 | -1;
 
 export type Motion =
-  | { kind: 'drag' }
+  | { kind: 'drag'; goal: Vec2; v: Vec2 }
   | { kind: 'auto'; t: number; ms: number; from: Vec2; ctrl: Vec2; to: Vec2 }
   | { kind: 'spring'; to: Vec2; v: Vec2; complete: boolean }
   | { kind: 'peel'; amount: number; goal: 0 | 1; corner: Vec2; offset: Vec2 };
@@ -47,6 +48,8 @@ export interface FlipSettings {
   arc: number;
   hoverPeelRatio: number;
   hoverMs: number;
+  /** The smoothing of a held page's follow of the hand (0: at once). */
+  followMs: number;
 }
 
 export interface Flipper {
@@ -102,7 +105,7 @@ export function requestTurn(f: Flipper, s: FlipSettings, dir: Dir): Flipper {
   return { ...f, turns: [...f.turns.filter(t => t !== peeled && t.motion.kind !== 'peel'), turn] };
 }
 
-/** A hand takes the top leaf of a side at G (leaf frame): only when nothing else moves. */
+/** A hand takes the top leaf of a side, by its edge at the hand's height (`edgeGrab`): only when nothing else moves. */
 export function startDrag(f: Flipper, s: FlipSettings, dir: Dir, G: Vec2): Flipper {
   if (moving(f).length > 0) return f;
   const leaf = nextLeaf(f, dir, s.leaves);
@@ -110,18 +113,22 @@ export function startDrag(f: Flipper, s: FlipSettings, dir: Dir, G: Vec2): Flipp
   const peeled = f.turns.find(t => t.leaf === leaf && t.motion.kind === 'peel');
   // a peeled corner keeps its lift: the hand takes the corner where it is
   const turn: Turn = peeled
-    ? { ...peeled, motion: { kind: 'drag' } }
-    : { leaf, dir, G, T: G, motion: { kind: 'drag' }, half: false };
+    ? { ...peeled, motion: { kind: 'drag', goal: peeled.T, v: { x: 0, y: 0 } } }
+    : { leaf, dir, G, T: G, motion: { kind: 'drag', goal: G, v: { x: 0, y: 0 } }, half: false };
   return { left: f.left, queue: [], turns: [turn] };
 }
 
 export const dragging = (f: Flipper): Turn | undefined => f.turns.find(t => t.motion.kind === 'drag');
 
-/** The held turn follows the hand (T in the leaf's frame). */
-export const dragTo = (f: Flipper, T: Vec2): Flipper => ({
+/** The held turn's target from the hand (leaf frame): T follows it in `stepFlipper`. */
+export const dragTo = (f: Flipper, goal: Vec2): Flipper => ({
   ...f,
-  turns: f.turns.map(t => (t.motion.kind === 'drag' ? { ...t, T } : t)),
+  turns: f.turns.map(t => (t.motion.kind === 'drag' ? { ...t, motion: { ...t.motion, goal } } : t)),
 });
+
+/** The held turn has caught up with the hand. */
+export const caughtUp = (t: Turn): boolean =>
+  t.motion.kind !== 'drag' || (dist(t.T, t.motion.goal) < 1e-3 && Math.hypot(t.motion.v.x, t.motion.v.y) < 1e-2);
 
 /** Let go, with the hand's speed (leaf frame, cm/s): the turn ends if past its half or flicked, else comes back. */
 export function release(f: Flipper, s: FlipSettings, v: Vec2): Flipper {
@@ -199,7 +206,12 @@ export function stepFlipper(f: Flipper, s: FlipSettings, ms: number): { flipper:
 
 function advance(t: Turn, s: FlipSettings, ms: number, speed: number): Turn {
   const m = t.motion;
-  if (m.kind === 'drag') return t;
+  if (m.kind === 'drag') {
+    if (s.followMs <= 0) return { ...t, T: m.goal };
+    const x = smoothDamp(t.T.x, m.goal.x, m.v.x, s.followMs, ms);
+    const y = smoothDamp(t.T.y, m.goal.y, m.v.y, s.followMs, ms);
+    return { ...t, T: { x: x.value, y: y.value }, motion: { ...m, v: { x: x.velocity, y: y.velocity } } };
+  }
   if (m.kind === 'auto') {
     const time = Math.min(m.ms, m.t + ms * speed);
     return { ...t, T: bezier2(m.from, m.ctrl, m.to, easeInOutCubic(time / m.ms)), motion: { ...m, t: time } };

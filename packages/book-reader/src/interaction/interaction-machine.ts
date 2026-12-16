@@ -8,7 +8,8 @@
 export type PointerKind = 'mouse' | 'touch' | 'pen';
 
 /** What is under the pointer: a page of the open book (the leaf frame's point, the corner under it, the half of the
- *  view the pointer is in), the closed book (near its free edge or not), or nothing. */
+ *  view the pointer is in, whether a hand can take the page there: its outer half), the closed book (near its free
+ *  edge or not), or nothing. */
 export type Hit =
   | {
       zone: 'page';
@@ -17,6 +18,7 @@ export type Hit =
       y: number;
       corner: 'top' | 'bottom' | null;
       half: 'left' | 'right';
+      grab: boolean;
     }
   | { zone: 'closed'; edge: boolean }
   | { zone: 'none' };
@@ -226,7 +228,7 @@ export function step(m: Machine, e: InputEvent, view: View): Out {
           return out(m, { kind: 'rotate', id: s.id, last: samples }, [
             { type: 'rotateBy', dx: e.x - s.x0, dy: e.y - s.y0 },
           ]);
-        if ((s.hit.zone === 'page' || s.hit.zone === 'closed') && !view.busy)
+        if (((s.hit.zone === 'page' && s.hit.grab) || s.hit.zone === 'closed') && !view.busy)
           return out(m, { kind: 'drag', id: s.id, last: samples }, [
             { type: 'dragStart', x: s.x0, y: s.y0, hit: s.hit },
             { type: 'dragMove', x: e.x, y: e.y },

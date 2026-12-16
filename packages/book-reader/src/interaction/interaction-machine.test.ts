@@ -18,8 +18,8 @@ const view = (v: Partial<View> = {}): View => ({
   portrait: false,
   ...v,
 });
-const right: Hit = { zone: 'page', side: 'right', x: 20, y: 10, corner: null, half: 'right' };
-const left: Hit = { zone: 'page', side: 'left', x: 20, y: 10, corner: null, half: 'left' };
+const right: Hit = { zone: 'page', side: 'right', x: 20, y: 10, corner: null, half: 'right', grab: true };
+const left: Hit = { zone: 'page', side: 'left', x: 20, y: 10, corner: null, half: 'left', grab: true };
 
 /** Runs events; returns the machine and every effect. */
 function run(events: InputEvent[], v: View = view(), m: Machine = newMachine(false)) {
@@ -101,6 +101,12 @@ describe('the interaction machine', () => {
     expect(end && end.type === 'dragEnd' && end.vx).toBeLessThan(-1000);
     expect(r.m.state.kind).toBe('release');
     expect(run([{ type: 'settled' }], view(), r.m).m.state.kind).toBe('idle');
+  });
+
+  it('a press on the inner half of a page takes nothing: a click there still turns it', () => {
+    const inner: Hit = { ...right, grab: false };
+    expect(run([down(10, 10, 0, inner), move(60, 10, 10, 1, inner), up(60, 10, 20)]).kinds).toEqual([]);
+    expect(run([down(10, 10, 0, inner), up(11, 10, 50), { type: 'tick', t: 400 }]).kinds).toEqual(['turn']);
   });
 
   it('no drag starts while pages move', () => {

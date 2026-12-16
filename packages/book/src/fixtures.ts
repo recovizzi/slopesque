@@ -110,6 +110,9 @@ export const FIXTURE_PRESET: RenderPreset = {
     hoverZone: 0.12,
     hoverMs: 200,
     landing: 0.1,
+    followMs: 70,
+    deadZone: 0.04,
+    grabZone: 0.5,
   },
   lights: { envIntensity: 0.9, key: { intensity: 1.6, azimuthDeg: -35, elevationDeg: 55 }, rim: 0.35 },
   post: {
