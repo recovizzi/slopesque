@@ -45,7 +45,7 @@ function Stickers({ anchor, onClose, onPick }: { anchor: HTMLElement; onClose():
             />
           </ScrollArea>
         ) : (
-          <Note tone="alert">
+          <Note align="center">
             Aucun sticker pour l’instant : ajoute-en dans l’application Stickers et emoji (Gérer).
           </Note>
         )}

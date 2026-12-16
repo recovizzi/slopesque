@@ -2,8 +2,8 @@
 // output, whatever the reader's system draws): the system's colour glyph drawn on a square canvas, its drawn box
 // measured and centred, as large as the square holds with a thin margin, kept as a PNG.
 
-/** The picture's side (px): an emoji a third of a page's width prints sharp. */
-export const EMOJI_SIDE = 512;
+/** The picture's side (px): an emoji a third of a page wide (the size « Insérer » gives it) prints at 300 dpi. */
+export const EMOJI_SIDE = 1024;
 /** The share of the side the glyph's box takes at most (a thin margin around it). */
 const FILL = 0.94;
 /** The fonts that hold colour emoji, the system's first; the browser falls back by itself past them. */

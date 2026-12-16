@@ -149,7 +149,7 @@ describe('an emoji drawn', () => {
           font: '',
           textAlign: '',
           textBaseline: '',
-          // at 512 px: a glyph 400 wide, 300 high, drawn 20 px left of its point, 250 above its baseline
+          // at the picture's side: a glyph 400 wide, 300 high, drawn 20 px left of its point, 250 above its baseline
           measureText: () => ({
             actualBoundingBoxLeft: 20,
             actualBoundingBoxRight: 380,
