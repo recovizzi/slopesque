@@ -6,7 +6,10 @@
 // arrows go from one to the next; Escape closes it (the layered pieces' rule) and gives the focus back to what had it;
 // an item closes it as it acts. A press that opened it by touch does not click what is under the finger. A field that
 // is typed in keeps the browser's own menu, and a nested ContextMenu is the one that opens (the first to handle the event).
-// Props: label (the menu's accessible name), items(close) (its entries), disabled, children (the element, or several).
+// `touchHold={false}`: a finger's long press belongs to the element (it picks it up to move it): it opens neither this
+// menu nor the browser's own; the element then gives its menu a button of its own (« ⋯ »). A pen still holds.
+// Props: label (the menu's accessible name), items(close) (its entries), disabled, touchHold (true by default),
+// children (the element, or several).
 // Sheet: context-menu.css (no custom property).
 import { useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -22,22 +25,29 @@ export interface ContextMenuProps {
   /** The entries (MenuItem, MenuSection); `close` closes the menu and gives the focus back. */
   items: (close: () => void) => ReactNode;
   disabled?: boolean;
+  /** A finger's long press opens the menu (true by default); false: the element takes the long press for itself. */
+  touchHold?: boolean;
   children: ReactNode;
 }
 
 /** Where it opens: a point of the view, or an element it goes under. */
 type Opening = { x: number; y: number } | { el: HTMLElement };
 
+/** The pointer a `contextmenu` event came from, where the browser says it (a PointerEvent). */
+const pointerOf = (e: Event) => ('pointerType' in e && typeof e.pointerType === 'string' ? e.pointerType : null);
+
 const typedIn = (t: EventTarget) =>
   t instanceof HTMLElement && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName));
 
-export function ContextMenu({ label, items, disabled, children }: ContextMenuProps) {
+export function ContextMenu({ label, items, disabled, touchHold = true, children }: ContextMenuProps) {
   const [opening, setOpening] = useState<Opening | null>(null);
   const [point, setPoint] = useState<HTMLElement | null>(null);
   /** What had the focus: it gets it back. */
   const [opener, setOpener] = useState<HTMLElement | null>(null);
   const hold = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null);
   const held = useRef(false);
+  /** A finger is down on it (with `touchHold` off, the browser's menu of its long press is held back). */
+  const touching = useRef(false);
 
   const open = (at: Opening) => {
     if (opening) return;
@@ -56,6 +66,7 @@ export function ContextMenu({ label, items, disabled, children }: ContextMenuPro
   const onContextMenu = (e: MouseEvent<HTMLElement>) => {
     if (disabled || e.defaultPrevented || typedIn(e.target)) return;
     e.preventDefault();
+    if (!touchHold && (touching.current || pointerOf(e.nativeEvent) === 'touch')) return;
     // a menu key without a pointer reports no position: the element it was pressed on
     const keyboard = e.clientX === 0 && e.clientY === 0 && e.target instanceof HTMLElement;
     open(keyboard ? { el: e.target as HTMLElement } : { x: e.clientX, y: e.clientY });
@@ -69,7 +80,9 @@ export function ContextMenu({ label, items, disabled, children }: ContextMenuPro
   const onPointerDown = (e: PointerEvent<HTMLElement>) => {
     drop();
     held.current = false;
+    touching.current = e.pointerType === 'touch';
     if (disabled || e.pointerType === 'mouse' || typedIn(e.target)) return;
+    if (!touchHold && e.pointerType === 'touch') return;
     const { clientX: x, clientY: y } = e;
     hold.current = {
       x,
@@ -80,6 +93,10 @@ export function ContextMenu({ label, items, disabled, children }: ContextMenuPro
         open({ x, y });
       }, HOLD_MS),
     };
+  };
+  const lift = () => {
+    touching.current = false;
+    drop();
   };
   const onPointerMove = (e: PointerEvent<HTMLElement>) => {
     const h = hold.current;
@@ -94,8 +111,8 @@ export function ContextMenu({ label, items, disabled, children }: ContextMenuPro
       onKeyDown={onKeyDown}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
-      onPointerUp={drop}
-      onPointerCancel={drop}
+      onPointerUp={lift}
+      onPointerCancel={lift}
       onClickCapture={e => {
         if (!held.current) return;
         held.current = false;
