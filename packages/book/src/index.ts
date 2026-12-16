@@ -100,6 +100,7 @@ export {
 } from './create.js';
 export { reshapeBook, reshapePage, reshapeTo, type BookReshape } from './reshape.js';
 export {
+  fillSheets,
   pagesToFill,
   rebindBook,
   rebindPage,

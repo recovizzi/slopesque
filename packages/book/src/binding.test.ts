@@ -2,8 +2,17 @@
 // skeleton's covers « à vérifier »; a soft book's pages four to a sheet, and too thick to staple.
 import { addLayer, coverBox, FULL_PROFILE, makeImage } from '@slopesque/draw';
 import { describe, expect, it } from 'vitest';
-import { pagesToFill, rebindBook, rebindPage, sameBinding, SADDLE_MAX_PAGES, tooThickToStaple } from './binding.js';
-import { insertBlank } from './structure.js';
+import {
+  fillSheets,
+  pagesToFill,
+  rebindBook,
+  rebindPage,
+  sameBinding,
+  SADDLE_MAX_PAGES,
+  tooThickToStaple,
+} from './binding.js';
+import { bookIssues } from './book-rules.js';
+import { insertBlank, removePage } from './structure.js';
 import { coverMarks, pageGeometry, pageSurfacePx, surfacePx } from './formats.js';
 import { softBook, squareBook } from './fixtures.js';
 import type { Book } from './schema/book.js';
@@ -106,6 +115,22 @@ describe('a soft book’s sheets', () => {
     expect(six.pages.length - 2).toBe(6);
     expect(pagesToFill(six)).toBe(2);
     expect(pagesToFill(bound(six, HARD))).toBe(0);
+  });
+  it('are filled by « Ajouter 2 pages »: blank pages at the end, a blank page added before kept last', () => {
+    const { book } = softBook();
+    expect(fillSheets(book)).toEqual({ book, added: [], removed: [] });
+    const six = insertBlank(insertBlank(book, 1).book, 1).book;
+    const c = fillSheets(six);
+    expect(c.book.pages.length - 2).toBe(8);
+    expect(c.added.map(p => c.book.pages.findIndex(r => r.id === p.id))).toEqual([7, 8]);
+    expect(pagesToFill(c.book)).toBe(0);
+    const five = removePage(six, 1).book; // odd: a blank page added at its end
+    expect(five.pages.at(-2)!.role).toBe('filler');
+    const f = fillSheets(five);
+    expect(f.book.pages.length - 2).toBe(8);
+    expect(bookIssues(f.book)).toEqual([]);
+    expect(f.removed).toEqual([five.pages.at(-2)!.id]);
+    expect(f.added.every(p => f.book.pages.some(r => r.id === p.id))).toBe(true);
   });
   it(`are too many to staple past ${SADDLE_MAX_PAGES} interior pages`, () => {
     let { book } = softBook();

@@ -7,6 +7,7 @@ import {
   copyBackground,
   dropPageCue,
   duplicatePage,
+  fillSheets as fillBook,
   insertBlank,
   movePage,
   promoteFiller,
@@ -93,6 +94,9 @@ export function insert(x: Session, at: number, kind: 'blank' | 'text') {
     },
   );
 }
+
+/** « Ajouter 2 pages »: the blank pages a soft book lacks to fill its sheets, at its end, one step. */
+export const fillSheets = (x: Session) => change(x, book => fillBook(book));
 
 /** A copy of the page `id` right after it (its drawing and its pictures; not its undo steps). */
 export async function duplicate(x: Session, id: string) {

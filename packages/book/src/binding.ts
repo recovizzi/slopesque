@@ -8,6 +8,7 @@
 import { coverBox, pinnedBottom, reframe } from './draw-seam.js';
 import { coverMarks, coverSpineSide, isSoft, pageSurfacePx, type Casing, type Rect } from './formats.js';
 import { interiorOf } from './book-rules.js';
+import { insertBlank, type StructureChange, type StructureOptions } from './structure.js';
 import type { Book } from './schema/book.js';
 import type { Binding } from './schema/format.js';
 import type { Page } from './schema/page.js';
@@ -27,6 +28,19 @@ export function pagesToFill(book: Pick<Book, 'binding' | 'pages'>): number {
   if (!isSoft(book)) return 0;
   const n = interiorOf(book.pages).length;
   return (SADDLE_PAGES - (n % SADDLE_PAGES)) % SADDLE_PAGES;
+}
+
+/** « Ajouter 2 pages »: the blank interior pages a soft book lacks, at its end, in one change (none: the same book). */
+export function fillSheets(book: Book, o: StructureOptions = {}): StructureChange {
+  let c: StructureChange = { book, added: [], removed: [] };
+  for (let n = pagesToFill(book); n > 0; n--) {
+    const r = insertBlank(c.book, c.book.pages.length - 1, o);
+    const gone = new Set(r.removed);
+    const kept = c.added.filter(p => !gone.has(p.id));
+    const removed = [...c.removed, ...r.removed.filter(id => !c.added.some(p => p.id === id))];
+    c = { book: r.book, added: [...kept, ...r.added], removed };
+  }
+  return c;
 }
 
 /** A soft book too thick to staple well. */
