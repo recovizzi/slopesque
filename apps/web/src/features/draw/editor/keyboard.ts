@@ -3,7 +3,7 @@
 // from a store and a fake engine. Escape goes in order: an open menu or popover takes it alone; else it ends
 // « Déplacer toute l'évolution » (taken), else it deselects (taken: the panel stays), else it leaves a composition
 // (taken), else it goes on to the panel. While a rich text is written (rich/), only the view's keys, Annuler and
-// Rétablir act, and Escape ends the writing; Entrée on a chosen rich layer opens its writing.
+// Rétablir act, and Escape ends the writing (an open menu of its bar first); Entrée on a chosen rich layer opens its writing.
 import { idle, runCommand } from './commands';
 import { commandFor, editorOwnsKey, entersControl, savesWork, spacePans } from './keys';
 import type { Command, KeyLike } from './keymap';
@@ -46,7 +46,7 @@ export function handleEditorKey(e: EditorKeyEvent, store: EditorStore, host: Key
   }
   if (host.session?.key?.(e)) return void e.preventDefault();
   const c = !entersControl(e) && commandFor(e, host.tools);
-  if (s.writingRich) return void (c && richKey(c, store) && e.preventDefault());
+  if (s.writingRich) return void (c && richKey(c, store, host.root) && e.preventDefault());
   if (opensRich(e, store)) return void e.preventDefault();
   if (!c || idle(c, store)) return;
   if (c.kind === 'deselect' && escapeOpen(host.root)) return;
@@ -60,9 +60,10 @@ export function handleEditorKey(e: EditorKeyEvent, store: EditorStore, host: Key
   runCommand(c, store);
 }
 
-/** What the view's keys, Annuler and Rétablir do while a rich text is written (Escape: its end); true when taken. */
-function richKey(c: Command, store: EditorStore): boolean {
-  if (c.kind === 'deselect') return (closeRich(store), true);
+/** What the view's keys, Annuler and Rétablir do while a rich text is written (Escape: its end, unless a menu of its
+ *  bar is open: Escape is the menu's); true when taken. */
+function richKey(c: Command, store: EditorStore, root: HTMLElement | null): boolean {
+  if (c.kind === 'deselect') return !escapeOpen(root) && (closeRich(store), true);
   if (!WHILE_WRITING.has(c.kind)) return false;
   runCommand(c, store);
   return true;

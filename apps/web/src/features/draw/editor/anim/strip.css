@@ -81,8 +81,9 @@
   object-fit: contain;
   background: repeating-conic-gradient(var(--checker-1) 0 25%, var(--checker-2) 0 50%) 0 0 / 8px 8px;
 }
+/* a chosen frame: half the accent (more, and the light accent of the dark theme leaves its duration under 4.5:1) */
 .draw-frame.is-on {
-  background: color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 50%, transparent);
 }
 .draw-frame.is-on img,
 .draw-frame.is-on .draw-frame-blank {
@@ -116,6 +117,9 @@
   right: var(--space-1);
   top: var(--space-1);
   opacity: 0.85;
+}
+.draw-frame.is-on .draw-frame-ms {
+  opacity: 1;
 }
 
 /* the selection's bracket: over its thumbnails, a key at each end (dragged by the pointer, ← / → once focused) */

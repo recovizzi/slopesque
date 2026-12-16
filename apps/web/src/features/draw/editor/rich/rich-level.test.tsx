@@ -175,6 +175,17 @@ describe('the « Texte » level', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Écrire' }));
     expect(box()).toBeTruthy();
   });
+
+  test('Échap with a menu of the text’s bar open is the menu’s: the writing goes on', () => {
+    const { open, box, root } = mount();
+    open();
+    const menu = render(<div role="menu" />);
+    fireEvent.keyDown(root, { key: 'Escape' });
+    expect(box()).toBeTruthy();
+    menu.unmount();
+    fireEvent.keyDown(root, { key: 'Escape' });
+    expect(box()).toBeNull();
+  });
 });
 
 describe('the picture', () => {
