@@ -11,10 +11,10 @@
 // sound (« Terminer »: its presentation, its five outputs, each file read back by its structure) and opens the single
 // file it downloaded in `file://`, offline, in Chromium and Firefox; goes through what the acceptance run found
 // (book/recette.mjs); makes a drawn page a text page and uses the text's menus at every panel size, its level's
-// controls over the text and « ✓ Terminé » in reach, light and dark (book/text-tools.mjs);
-// publishes it, a browser without the extension reading it, Hugo (another account) finding its
-// name taken, then withdraws it (404); last, in a book of her own, the page's editor (its theme, the rich text's bar
-// on the same glass, « Insérer », a background's print fix). The steps are in book/.
+// controls over the text and « ✓ Terminé » in reach, light and dark (book/text-tools.mjs); makes a « non relié » book
+// and exports it (book/binding.mjs); publishes it, a browser without the extension reading it, Hugo (another account)
+// finding its name taken, then withdraws it (404); last, in a book of her own, the page's editor (its theme, the rich
+// text's bar on the same glass, « Insérer », a background's print fix). The steps are in book/.
 import { player, startServer } from './lib.mjs';
 import { createRoom, enter, finish } from './room.mjs';
 import { firstBooks } from './book/home.mjs';
@@ -36,6 +36,7 @@ import { outputScreens } from './book/outputs-screens.mjs';
 import { publish } from './book/publish.mjs';
 import { recette } from './book/recette.mjs';
 import { textTools } from './book/text-tools.mjs';
+import { binding } from './book/binding.mjs';
 
 await startServer();
 const key = createRoom('Ma Petite Histoire (e2e)');
@@ -61,6 +62,7 @@ await offline(await outputs(L), 'the downloaded single file');
 await outputScreens(L);
 await recette(L);
 await textTools(L);
+await binding(L);
 const H = await player('light');
 await enter(H, 'Hugo', key);
 await publish(L, H);

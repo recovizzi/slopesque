@@ -3,7 +3,7 @@
 // single file holding everything in `data:` addresses, nothing loaded from elsewhere; the site archive's relative
 // paths; the EPUB's pictures from the pipeline, their size read from the files. The pages are rendered by a stand-in.
 import { BookManifestSchema, manifestFiles, type Sound } from '@slopesque/book';
-import { drawnBook } from '@slopesque/book/fixtures';
+import { drawnBook, softBook } from '@slopesque/book/fixtures';
 import { unzipSync } from 'fflate';
 import { describe, expect, it, vi } from 'vitest';
 import { BookRenders, type Rasterizer } from '../render';
@@ -88,6 +88,27 @@ describe("a book's files", () => {
     expect(progress).toHaveBeenLastCalledWith(book.pages.length + 3, book.pages.length + 3);
     expect(built.manifest.presentation).toEqual(book.presentation);
     expect(built.manifest.build).toMatchObject({ extensionVersion: '0.2.0', date: '2026-12-14T10:00:00.000Z' });
+  });
+
+  it('a soft book’s: its binding, no board nor spine; its covers a page’s texture (D-17)', async () => {
+    const store = MemoryBooks.open(`test-build-${++n}`);
+    const made = softBook();
+    await store.create(made);
+    const renders = new BookRenders(store, made.book.id, made.book, raster);
+    const progress = vi.fn();
+    const built = await buildBook({
+      renders,
+      sound: async () => null,
+      extensionVersion: '0.2.0',
+      now: new Date('2026-12-14T10:00:00.000Z'),
+      readerHash: READER.hash,
+      progress,
+    });
+    const m = built.manifest;
+    expect(m).toMatchObject({ manifestVersion: 2, binding: { kind: 'softcover', finish: 'print' }, cover: null });
+    expect(m.textures.spine).toBeNull();
+    expect(m.textures.pages[0]).toMatchObject({ w: m.textures.pages[1].w, h: m.textures.pages[1].h });
+    expect(progress).toHaveBeenLastCalledWith(made.book.pages.length + 1, made.book.pages.length + 1);
   });
 
   it('gives the same build hash the next day; a changed page or another reader changes it (T-174, X-H8)', async () => {

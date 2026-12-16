@@ -83,7 +83,7 @@ export async function chooseOutput(win, name) {
 }
 
 /** A button of the window clicked, the file the browser receives kept in the cache. */
-async function download(p, win, button) {
+export async function download(p, win, button) {
   const done = p.page.waitForEvent('download', { timeout: 180000 });
   await win.getByRole('button', { name: button }).click();
   const d = await done;
