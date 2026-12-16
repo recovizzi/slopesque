@@ -545,7 +545,9 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
 - **Défilement** : toute zone qui défile est une `ScrollArea` (openspec `update-scroll-area`) — `className` pour sa
   place (`flex`, `max-height`, bordure qui ne défile pas), `viewClassName` pour sa mise en page (la vue qui défile,
   `as="ul"` pour une liste), `ref` pour l'élément qui défile ; la barre fine est dessinée sur le contenu, elle ne prend
-  aucune place. Exceptions nommées : le document d'une page dans son propre onglet (`?kit`, installation).
+  aucune place. Amener un élément en vue : `revealIn(vue, élément, { inline, block })`, qui ne fait défiler que la vue,
+  jamais `scrollIntoView` (qui fait aussi défiler les ancêtres — une boîte `overflow: hidden`, la page du panneau — quand
+  la vue ne va pas assez loin) ; une boîte qui ne doit jamais défiler coupe son débordement par `overflow: clip`. Exceptions nommées : le document d'une page dans son propre onglet (`?kit`, installation).
 - **Taille** : 300 lignes au plus par fichier (sinon un commentaire `size-exception:` dit pourquoi en tête), vérifiée
   dans tous les paquets (et dans `tools/`, par `pnpm lint:tools`) par `tools/check-size.mjs`.
 - **Commentaires sans histoire** : un commentaire décrit le code tel qu'il est ; ni identifiant de tâche (`APPS-004`,
@@ -762,7 +764,8 @@ opérations du modèle acceptent ; `FULL_PROFILE` est celui de l'application), u
 (`past`) et ses blobs, et ses rappels — `DrawEditorProps` dans `types.ts` : `onChange(doc, blobs, past)` après chaque
 pas (`past` : les `limits.keptHistory` derniers pas que l'hôte peut garder avec l'œuvre), `onClose` (facultatif : sans
 lui, pas de ✕), `onSaveShortcut` (Ctrl+S : l'hôte enregistre, l'éditeur ne sait rien du stockage), des emplacements
-`title` (un menu peut y déborder) et `send` (le rond « envoyer » de l'hôte), `onMessage`, `kit` (un kit donné reste à
+`title` (un menu peut y déborder ; caché en étroit), ou `titleMenu` (le nom comme un seul bouton avec son menu, nu,
+sans cadre de verre, gardé en étroit : la page du livre) et `send` (le rond « envoyer » de l'hôte), `onMessage`, `kit` (un kit donné reste à
 l'hôte : l'éditeur ne le ferme jamais). Un hôte de plus (le livre, `openspec/changes/add-book-app`) ajoute ses parts,
 chacune facultative (`host.ts`, gardées telles quelles dans le store, `EditorState.host`) : `marks` (ses repères, peints
 par-dessus les calques et aimantés, au niveau du projet), `layerMenu` (sa section du « ⋯ » d'un calque),
@@ -948,7 +951,7 @@ chargée à la demande par le registre des applications (`features/apps/registry
   Suppr —, les deux emplacements et « On entend » de l'onglet Page ; chaque changement passe par les règles du plan,
   `sound-edit.ts` de `packages/book`, et fait un pas de l'historique de la structure), `EditorPane.tsx` (un éditeur à la fois, une `key` par page), `actions.ts` (ce que l'atelier change d'une page : par la
   poignée de l'éditeur quand elle est ouverte, dans son contenu sinon), `cover/` (tranche, gardes). « Voir le livre »
-  (le bouton de la barre, celui du coin de la page, Ctrl+Entrée, Tab sur la page) ouvre l'aperçu sur la page ouverte
+  (le bouton de la barre — le seul —, Ctrl+Entrée, Tab sur la page) ouvre l'aperçu sur la page ouverte
   (`Preview.tsx`) ; la fermeture revient sur la page montrée, « Éditer cette page » sur la page visée. Ses images
   viennent d'un `BookRenders` de l'atelier, prévenu de chaque page changée (`session/renders.ts`), ses miniatures de
   `thumbs.ts`. « Ouvrir en lecture » d'une version la montre de même, en lecture seule (sans « Éditer cette page »),
