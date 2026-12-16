@@ -88,7 +88,16 @@ export interface Casing {
   cover: CoverGeometry;
 }
 
-export const isSoft = (c: Pick<Casing, 'binding'>): boolean => c.binding.kind === 'softcover';
+/** A binding, or what carries one (a book, a casing, a manifest). */
+export type BindingOf = Binding | { binding: Binding };
+const kindOf = (b: BindingOf): Binding['kind'] => ('kind' in b ? b.kind : b.binding.kind);
+
+/** No board, no overhang: covers that bend like the pages (« Non relié (agrafé) » and « Dos carré collé »). */
+export const isSoft = (b: BindingOf): boolean => kindOf(b) !== 'hardcover';
+/** Saddle stitched (« Non relié (agrafé) »): sheets of four pages, staples, too thick past 64 pages. */
+export const isStapled = (b: BindingOf): boolean => kindOf(b) === 'softcover';
+/** A spine to print and to show (« Relié » and « Dos carré collé »). */
+export const hasSpine = (b: BindingOf): boolean => kindOf(b) !== 'softcover';
 
 /** The side of the binding on a cover: the front cover's left, the back cover's right. */
 export const coverSpineSide = (role: 'cover-front' | 'cover-back'): SpineSide =>
@@ -135,6 +144,18 @@ export function coverMarks(format: BookFormat, casing: Casing, role: 'cover-fron
 export function spineWidthMm(sheets: number, cover: CoverGeometry): number {
   return 2 * cover.boardMm + Math.max(MIN_BLOCK_MM, sheets * SHEET_MM) + SPINE_GAP_MM;
 }
+
+/** « Dos carré collé », as printers make it: an interior page's thickness (one side of a leaf of offset paper), the
+ *  cover's (once on each side of the block), the fewest interior pages a glued spine holds, and the narrowest spine
+ *  that takes a title (below, the spine stays plain). */
+export const PERFECT_PAGE_MM = 0.06;
+export const PERFECT_COVER_MM = 0.3;
+export const PERFECT_MIN_PAGES = 32;
+export const SPINE_TEXT_MIN_MM = 6;
+
+/** A perfect bound book's spine (mm): its interior pages' thickness and the cover's, around the block. */
+export const perfectSpineMm = (interiorPages: number): number =>
+  Math.round((Math.max(0, interiorPages) * PERFECT_PAGE_MM + 2 * PERFECT_COVER_MM) * 100) / 100;
 
 /** The sheets of a book of `interiorPages` interior pages. */
 export const sheetCount = (interiorPages: number): number => Math.ceil(interiorPages / 2);

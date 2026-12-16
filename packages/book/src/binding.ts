@@ -6,7 +6,7 @@
 // page ») covers the new surface again. A soft book's sheets fold four pages each: its interior pages are a multiple
 // of four, a rule the print check states and one gesture fixes (blank pages at the end); a thick one prints badly.
 import { coverBox, pinnedBottom, reframe } from './draw-seam.js';
-import { coverMarks, coverSpineSide, isSoft, pageSurfacePx, type Casing, type Rect } from './formats.js';
+import { coverMarks, coverSpineSide, isSoft, isStapled, pageSurfacePx, type Casing, type Rect } from './formats.js';
 import { interiorOf } from './book-rules.js';
 import { insertBlank, type StructureChange, type StructureOptions } from './structure.js';
 import type { Book } from './schema/book.js';
@@ -20,17 +20,18 @@ export const SADDLE_PAGES = 4;
 /** Past this many interior pages, a stapled book is too thick to print well (a printer offers a glued spine). */
 export const SADDLE_MAX_PAGES = 64;
 
-export const sameBinding = (a: Binding, b: Binding): boolean =>
-  a.kind === b.kind && (a.kind === 'hardcover' || (b.kind === 'softcover' && a.finish === b.finish));
+const finishOf = (b: Binding) => (b.kind === 'hardcover' ? null : b.finish);
 
-/** The interior pages a soft book lacks to fill its sheets (0: none, or a hard book). */
+export const sameBinding = (a: Binding, b: Binding): boolean => a.kind === b.kind && finishOf(a) === finishOf(b);
+
+/** The interior pages a stapled book lacks to fill its sheets (0: none, or another binding). */
 export function pagesToFill(book: Pick<Book, 'binding' | 'pages'>): number {
-  if (!isSoft(book)) return 0;
+  if (!isStapled(book)) return 0;
   const n = interiorOf(book.pages).length;
   return (SADDLE_PAGES - (n % SADDLE_PAGES)) % SADDLE_PAGES;
 }
 
-/** « Ajouter 2 pages »: the blank interior pages a soft book lacks, at its end, in one change (none: the same book). */
+/** « Ajouter 2 pages »: the blank interior pages a stapled book lacks, at its end, in one change (none: the same book). */
 export function fillSheets(book: Book, o: StructureOptions = {}): StructureChange {
   let c: StructureChange = { book, added: [], removed: [] };
   for (let n = pagesToFill(book); n > 0; n--) {
@@ -43,9 +44,9 @@ export function fillSheets(book: Book, o: StructureOptions = {}): StructureChang
   return c;
 }
 
-/** A soft book too thick to staple well. */
+/** A stapled book too thick to staple well. */
 export const tooThickToStaple = (book: Pick<Book, 'binding' | 'pages'>): boolean =>
-  isSoft(book) && interiorOf(book.pages).length > SADDLE_MAX_PAGES;
+  isStapled(book) && interiorOf(book.pages).length > SADDLE_MAX_PAGES;
 
 /** The finished page on a cover's drawing (mm): a hard cover's page is flush with the board's spine side, the
  *  overhang on its three other edges; a soft cover's is its cut. */
@@ -83,11 +84,15 @@ export function rebindPage(page: Page, book: Pick<Book, 'format' | 'binding' | '
   return { ...page, draw, history: null };
 }
 
+/** The covers' surface changes between these bindings: a hard cover's board, a soft one's page (both soft
+ *  bindings have the same covers). */
+export const coversMove = (from: Binding, to: Binding): boolean => isSoft(from) !== isSoft(to);
+
 /** The skeleton bound with `binding`: its two covers « à vérifier » when their surface changes (the same book when
- *  nothing changes; a finish alone changes nothing on the pages). */
+ *  nothing changes; a finish alone, or one soft binding for the other, changes nothing on the pages). */
 export function rebindBook(book: Book, binding: Binding): Book {
   if (sameBinding(book.binding, binding)) return book;
-  const moved = book.binding.kind !== binding.kind;
+  const moved = coversMove(book.binding, binding);
   const pages = moved
     ? book.pages.map(p => (p.role === 'cover-front' || p.role === 'cover-back' ? { ...p, review: true } : p))
     : book.pages;

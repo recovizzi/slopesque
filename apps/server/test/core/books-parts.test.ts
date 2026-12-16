@@ -91,7 +91,7 @@ describe('a manifest sent for publication', () => {
     const soft = { ...manifest(), binding: { kind: 'softcover', finish: 'paper' }, cover: null };
     expect(read(soft)).toEqual({
       ok: false,
-      error: 'Manifeste invalide (textures.spine : un livre non relié n’a pas de dos).',
+      error: 'Manifeste invalide (textures.spine : un livre agrafé n’a pas de dos).',
     });
     const bare = { ...manifest(), textures: { ...manifest().textures, spine: null } };
     expect(read(bare)).toEqual({

@@ -91,8 +91,8 @@ describe('the manifest’s binding (D-17)', () => {
     const soft = { ...manifest(), binding: { kind: 'softcover', finish: 'paper' } } as const;
     const ours = (issues: string[]) => issues.filter(i => /^(cover|textures\.spine) /.test(i));
     expect(ours(manifestIssues(soft))).toEqual([
-      'textures.spine : un livre non relié n’a pas de dos',
-      'cover : un livre non relié n’a pas de carton',
+      'textures.spine : un livre agrafé n’a pas de dos',
+      'cover : une couverture souple n’a pas de carton',
     ]);
     const bare = { ...manifest(), cover: null, textures: { ...textures, spine: null } };
     expect(ours(manifestIssues(bare)).map(i => i.split(' ')[0])).toEqual(['textures.spine', 'cover']);

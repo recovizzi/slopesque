@@ -3,7 +3,7 @@
 // the reader's code once. An estimate — a page of flat colours weighs less, a photograph more —, shown in the outputs'
 // list, the warning of the single file past 30 MB and the publication's limit before anything is sent.
 import { endpaperSizePx, spineSizePx } from '../cover/documents.js';
-import { isSoft } from '../formats.js';
+import { hasSpine, isSoft } from '../formats.js';
 import type { Book } from '../schema/book.js';
 import { pageRenderSpec, placeOf, wholeRenderSpec, type RenderSpec, type RenderTarget } from './targets.js';
 
@@ -58,16 +58,16 @@ export function soundsWeight(book: Pick<Book, 'sound'>): number {
   return [...seen.values()].reduce((a, b) => a + b, 0);
 }
 
-/** The spine's picture for `target` (none: a soft cover has no spine). */
+/** The spine's picture for `target` (none: a stapled book has no spine). */
 const spineWeight = (book: Shape, target: RenderTarget) =>
-  isSoft(book) ? 0 : weight(wholeRenderSpec(spineSizePx(book), target));
+  hasSpine(book) ? weight(wholeRenderSpec(spineSizePx(book), target)) : 0;
 
-/** What the printer's cover holds besides the covers: a hard cover's spine, a soft cover's inner faces (the endpaper's
- *  picture on each). */
+/** What the printer's cover holds besides the covers: its spine (hard or perfect bound), a soft cover's inner faces
+ *  (the endpaper's picture on each). */
 const coverInsideWeight = (book: Shape) =>
-  isSoft(book) ? 2 * weight(wholeRenderSpec(endpaperSizePx(book), 'print')) : spineWeight(book, 'print');
+  (isSoft(book) ? 2 * weight(wholeRenderSpec(endpaperSizePx(book), 'print')) : 0) + spineWeight(book, 'print');
 
-/** The 3D book's textures: each page, the spine (a hard cover's) and the endpapers, in full and small. */
+/** The 3D book's textures: each page, the spine (none: a stapled book) and the endpapers, in full and small. */
 export function texturesWeight(book: Shape, quality = book.presentation.textureQuality): number {
   const full: RenderTarget = quality === 'hd' ? 'screen-hd' : 'screen';
   const endpaper = endpaperSizePx(book);

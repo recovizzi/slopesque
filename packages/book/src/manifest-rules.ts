@@ -1,7 +1,8 @@
 // What a manifest holds besides its schema (T-193): its files (each texture and sound, where it is referenced) and
-// its coherence — its pages two a sheet and the covers (what the reader checks too), a board and a spine for a hard
-// cover and none for a soft one, indices within the pages, cues naming sounds of their kind. The server refuses a manifest with an
-// issue; the panel checks its own before sending anything.
+// its coherence — its pages two a sheet and the covers (what the reader checks too), a board for a hard cover only, a
+// spine for a hard cover and a perfect bound one and none for a stapled one, indices within the pages, cues naming
+// sounds of their kind. The server refuses a manifest with an issue; the panel checks its own before sending anything.
+import { hasSpine, isSoft } from './formats.js';
 import type { BookManifest, TextureRef } from './schema/manifest.js';
 
 export type ManifestFileKind = 'texture' | 'audio';
@@ -48,10 +49,11 @@ export function manifestIssues(m: BookManifest): string[] {
   if (pages < 2) issues.push('textures.pages : au moins la couverture et la quatrième de couverture');
   else if ((pages - 2) % 2) issues.push('textures.pages : un nombre pair de pages intérieures');
   else if (pages !== 2 * m.sheets + 2) issues.push(`textures.pages : ${pages} pages pour ${m.sheets} feuillets`);
-  const soft = m.binding.kind === 'softcover';
-  if (soft && m.textures.spine) issues.push('textures.spine : un livre non relié n’a pas de dos');
-  if (!soft && !m.textures.spine) issues.push('textures.spine : manquant pour un livre relié');
-  if (soft && m.cover) issues.push('cover : un livre non relié n’a pas de carton');
+  const spine = hasSpine(m.binding),
+    soft = isSoft(m.binding);
+  if (!spine && m.textures.spine) issues.push('textures.spine : un livre agrafé n’a pas de dos');
+  if (spine && !m.textures.spine) issues.push('textures.spine : manquant pour un livre avec un dos');
+  if (soft && m.cover) issues.push('cover : une couverture souple n’a pas de carton');
   if (!soft && !m.cover) issues.push('cover : manquant pour un livre relié');
   m.text.forEach((t, i) => {
     if (t.pageIndex >= pages) issues.push(`text.${i}.pageIndex : aucune page ${t.pageIndex}`);

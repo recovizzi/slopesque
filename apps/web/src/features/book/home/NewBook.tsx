@@ -8,6 +8,8 @@ import {
   createBook,
   DEFAULT_INTERIOR_PAGES,
   HARDCOVER,
+  isSoft,
+  isStapled,
   MIN_INTERIOR_PAGES,
   SADDLE_PAGES,
   SAFE_MM,
@@ -36,6 +38,7 @@ export const TITLE_MISSING = 'Donne un titre à ton livre.';
 export const PAGES_HELP: Readonly<Record<Binding['kind'], string>> = {
   hardcover: 'Un nombre pair, 4 au moins ; on en ajoute ensuite librement.',
   softcover: 'Par 4 : un livre agrafé se plie en feuilles de 4 pages.',
+  perfectbound: 'Un nombre pair, 4 au moins ; on en ajoute ensuite librement.',
 };
 
 const MARGINS: Record<MarginProfile, string> = {
@@ -91,8 +94,8 @@ export function NewBook({ author: defaultAuthor, busy, onCreate, onCancel }: New
   const [margins, setMargins] = useState<MarginProfile>('screen');
   const [slug, setSlug] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
-  const soft = binding.kind === 'softcover';
-  const pageStep = soft ? SADDLE_PAGES : 2;
+  const soft = isSoft(binding);
+  const pageStep = isStapled(binding) ? SADDLE_PAGES : 2;
   const clean = cleanTitle(title);
   const files = slug ?? slugFromTitle(clean);
   return (
@@ -149,8 +152,7 @@ export function NewBook({ author: defaultAuthor, busy, onCreate, onCancel }: New
             onChange={b => {
               setBinding(b);
               // a soft book's sheets fold four pages: the count goes onto that grid
-              if (b.kind === 'softcover')
-                setPages(n => snapToStep(n, { min: MIN_INTERIOR_PAGES, step: SADDLE_PAGES }).value);
+              if (isStapled(b)) setPages(n => snapToStep(n, { min: MIN_INTERIOR_PAGES, step: SADDLE_PAGES }).value);
             }}
           />
           <Field label="Langue du livre" help="Les mots du lecteur (« Page suivante », « Son »…) et ses informations.">
