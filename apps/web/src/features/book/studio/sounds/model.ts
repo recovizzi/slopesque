@@ -1,7 +1,7 @@
 // What the Sons tab says and changes of the book's sounds (openspec add-book-app, book-app « Sons d'un livre »,
 // « Poser les sons sur les pages »; spec F-171, F-175, T-271): a sound's length and weight in words, its colour on the
-// frieze, the sentence of the Page tab (« On entend : Forêt (depuis la page 2) »), and the plan changed in the session
-// (the model's rules decide: `@slopesque/book` sound-edit.ts).
+// frieze, the sentence of the Page tab (« On entend : Forêt (depuis la page 2) »), and the plan changed in the session,
+// each change a step of the structure's history (the model's rules decide: `@slopesque/book` sound-edit.ts).
 import {
   hearingAt,
   pageLabel,
@@ -13,7 +13,8 @@ import {
 } from '@slopesque/book';
 import { hueColor } from '@slopesque/engines';
 import { formatBytes } from '../../../../lib/bytes';
-import { setBook, type Session } from '../session/structure';
+import { changeSounds } from '../session/history';
+import type { Session } from '../session/structure';
 
 /** « 1:42 », « 0:03 ». */
 export function formatDuration(seconds: number): string {
@@ -64,11 +65,8 @@ export function heardLine(book: Book, index: number): string {
   return `On entend : ${name}${since}`;
 }
 
-/** The plan changed by `change` (the model's rules), kept with the book; false when nothing changed. */
-export function editPlan(x: Session, change: (plan: SoundPlan) => SoundPlan): boolean {
-  const before = x.s.getState().book.sound;
-  const sound = change(before);
-  if (sound === before) return false;
-  setBook(x, { sound });
-  return true;
+/** The plan changed by `change` (the model's rules), kept with the book, one step of the structure's history —
+ *  `merge`: the setting a slider changes, its changes in a row one step —; false when nothing changed. */
+export function editPlan(x: Session, change: (plan: SoundPlan) => SoundPlan, merge?: string): boolean {
+  return changeSounds(x, change(x.s.getState().book.sound), merge);
 }

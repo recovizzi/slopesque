@@ -1,7 +1,7 @@
 // The book's structure in the studio (openspec add-book-app, book-app « Structure du livre », « Liste des pages »;
 // spec F-053, F-065, F-066): a page inserted (blank or « Page texte »), copied, removed, moved, a blank page drawn on;
-// each change one step of the structure's own history, in memory — a step keeps the page list to go back to and the
-// content of the pages it brings back (a page removed comes back with its drawing). The model decides
+// each change one step of the structure's own history (history.ts), in memory — a step keeps the page list to go back
+// to and the content of the pages it brings back (a page removed comes back with its drawing). The model decides
 // (`@slopesque/book` structure.ts); here, the pages read first, the session changed, the writing asked.
 import {
   copyBackground,
@@ -11,19 +11,16 @@ import {
   movePage,
   promoteFiller,
   removePage,
-  repairSound,
   spreadPages,
   withMainText,
   type Book,
   type Page,
   type StructureChange,
 } from '@slopesque/book';
+import { openAfter, pushed, slotsOf } from './history';
 import { loadPage, type StudioCtx } from './pages';
 import type { Saver } from './saver';
-import { indexOf, type PageSlot, type StructureStep } from './state';
-
-/** The steps of the structure kept. */
-export const STRUCTURE_STEPS = 50;
+import { indexOf, type PageSlot } from './state';
 
 /** The session and its writing: what the actions need. */
 export interface Session extends StudioCtx {
@@ -31,25 +28,6 @@ export interface Session extends StudioCtx {
 }
 
 const fresh = (page: Page, blobs: PageSlot['blobs'] = new Map()): PageSlot => ({ page, blobs, past: [], dirty: true });
-
-/** Each page read (null: one does not read back). */
-async function slotsOf(x: Session, ids: readonly string[]): Promise<PageSlot[] | null> {
-  const out: PageSlot[] = [];
-  for (const id of ids) {
-    const slot = await loadPage(x, id);
-    if (!slot) return null;
-    out.push(slot);
-  }
-  return out;
-}
-
-/** The page open after a change: the one asked, the one open if still there, else the one now at its place. */
-function openAfter(before: Book, after: Book, current: string, open?: string): string {
-  if (open && after.pages.some(p => p.id === open)) return open;
-  if (after.pages.some(p => p.id === current)) return current;
-  const at = Math.min(Math.max(0, indexOf(before, current)), after.pages.length - 1);
-  return after.pages[at].id;
-}
 
 /** The book without the sounds' cues of the pages taken away. */
 const withoutCues = (book: Book, removed: readonly string[]): Book =>
@@ -63,14 +41,12 @@ function commit(x: Session, book: Book, added: readonly PageSlot[], back: readon
   const slots = new Map(st.slots);
   for (const id of removed) slots.delete(id);
   for (const a of added) slots.set(a.page.id, a);
-  const step: StructureStep = { pages: st.book.pages, slots: back, cues: st.book.sound.cues, current: st.current };
   const current = openAfter(st.book, book, st.current, open);
   st.set({
     book: withoutCues(book, removed),
     slots,
     bookDirty: true,
-    undo: [...st.undo, step].slice(-STRUCTURE_STEPS),
-    redo: [],
+    ...pushed(st, back, st.current),
     current,
     visited: [current, ...st.visited.filter(v => v !== current && ids.has(v))],
     ...(current !== st.current && { selection: [] }),
@@ -151,47 +127,6 @@ export function move(x: Session, from: number, to: number) {
   commit(x, next, [], []);
   return true;
 }
-
-/** Back (or forward again) one step of the structure. */
-async function swap(x: Session, from: 'undo' | 'redo') {
-  const st = x.s.getState();
-  const step = st[from].at(-1);
-  if (!step) return false;
-  const ids = new Set(step.pages.map(p => p.id));
-  const back = await slotsOf(
-    x,
-    st.book.pages.filter(p => !ids.has(p.id)).map(p => p.id),
-  );
-  const now = x.s.getState();
-  if (!back || now.book !== st.book || now[from] !== st[from]) return false;
-  // the cues as they were, less those of a sound deleted since
-  const sound = repairSound({ ...now.book.sound, cues: step.cues }, ids);
-  const book: Book = { ...now.book, pages: [...step.pages], sound };
-  const other: StructureStep = {
-    pages: now.book.pages,
-    slots: back,
-    cues: now.book.sound.cues,
-    current: now.current,
-  };
-  const removed = now.book.pages.filter(p => !ids.has(p.id)).map(p => p.id);
-  const slots = new Map(now.slots);
-  for (const id of removed) slots.delete(id);
-  for (const s of step.slots) slots.set(s.page.id, { ...s, dirty: true });
-  const current = openAfter(now.book, book, now.current, step.current);
-  now.set({
-    book,
-    slots,
-    bookDirty: true,
-    current,
-    [from]: now[from].slice(0, -1),
-    [from === 'undo' ? 'redo' : 'undo']: [...now[from === 'undo' ? 'redo' : 'undo'], other],
-  });
-  for (const id of removed) x.saver.drop(id);
-  x.saver.touch();
-  return true;
-}
-export const undoStructure = (x: Session) => swap(x, 'undo');
-export const redoStructure = (x: Session) => swap(x, 'redo');
 
 /** A blank page drawn on: a page like the others (the interior stays even: it was counted). */
 export function promote(x: Session, id: string) {

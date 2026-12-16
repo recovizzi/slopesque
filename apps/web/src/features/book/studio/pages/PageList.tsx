@@ -2,17 +2,19 @@
 // spread (the cover alone on the right, 2 | 3…, the back cover alone on the left), in three shapes — `column` (the
 // wide studio's left column), `strip` (under the editor in the normal and narrow studios, scrolled to keep the page
 // open in the middle) and `grid` (« ⊞ »: every spread over the whole pane). Each shape has « + Page », the structure's
-// Annuler / Rétablir and its way to the others. Only what is near shows its picture: the thumbnails are files.
+// Annuler / Rétablir (and Ctrl+Z / Ctrl+Y in it) and its way to the others. Only what is near shows its picture: the
+// thumbnails are files.
 import { spreadsOf, type Book } from '@slopesque/book';
 import { useEffect, useRef } from 'react';
 import { IconButton, ScrollArea, cls, cssVars } from '../../../../design';
 import type { Live } from '../session/live';
 import { goTo } from '../session/pages';
 import { useStudio } from '../session/state';
-import { move, redoStructure, undoStructure } from '../session/structure';
+import { move } from '../session/structure';
 import { usePageDrag } from './drag';
 import { AddPage, PageMenuItems } from './PageMenu';
 import { PageThumb } from './PageThumb';
+import { StructureHistory, structureKeys } from './StructureHistory';
 
 export type PageListShape = 'column' | 'strip' | 'grid';
 
@@ -27,17 +29,6 @@ export interface PageListProps {
 
 /** The interior count, said in the column's head: « 12 + couverture ». */
 const interior = (book: Book) => book.pages.filter(p => p.role === 'interior' || p.role === 'filler').length;
-
-function StructureHistory({ live }: { live: Live }) {
-  const undo = useStudio(s => s.undo.length > 0);
-  const redo = useStudio(s => s.redo.length > 0);
-  return (
-    <>
-      <IconButton icon="undo" label="Annuler (pages)" tip disabled={!undo} onClick={() => void undoStructure(live)} />
-      <IconButton icon="redo" label="Rétablir (pages)" tip disabled={!redo} onClick={() => void redoStructure(live)} />
-    </>
-  );
-}
 
 export function PageList({ live, shape, onGrid, onRename, say }: PageListProps) {
   const book = useStudio(s => s.book);
@@ -87,6 +78,7 @@ export function PageList({ live, shape, onGrid, onRename, say }: PageListProps) 
       className={cls('mph-pages', `is-${shape}`)}
       aria-label="Pages"
       aria-busy={busy || undefined}
+      onKeyDown={structureKeys(live)}
       style={cssVars({ 'mph-page-ratio': `${book.format.trimMm.w} / ${book.format.trimMm.h}` })}
     >
       {shape !== 'strip' && (

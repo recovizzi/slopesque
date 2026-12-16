@@ -25,6 +25,7 @@ import {
   TextInput,
 } from '../../../design';
 import { BookPreview } from '../preview';
+import { changeSounds } from '../studio/session/history';
 import { setBook } from '../studio/session/structure';
 import { useStudio } from '../studio/session/state';
 import { useFinish } from './context';
@@ -148,7 +149,7 @@ export function Presentation() {
         <Switch checked={p.showPageIndicator} onChange={on => edit({ showPageIndicator: on })} label="Numéro de page" />
         <Switch
           checked={book.sound.pageTurnSound}
-          onChange={on => setBook(finish.live, { sound: { ...book.sound, pageTurnSound: on } })}
+          onChange={on => changeSounds(finish.live, { ...book.sound, pageTurnSound: on })}
           label="Bruit de page"
         />
         <p className="mph-out-small">

@@ -3,14 +3,15 @@
 // pages »; F-172, F-173, F-175, F-178, TS-SON-17, TS-SON-18): a sound — or « Silence » — chosen then a page touched;
 // carried from the list, or a mark carried to another page (the pointer); a mark moved by ← →, taken off by Suppr and
 // by ✕; Échap lets the choice go; a click on a page opens it; « Tout voir »; the left page in dashes when the right one
-// wins in landscape; the Page tab's two slots and what is heard; « Écouter depuis cette page »; a page's removal
-// undone after its sound was deleted brings no cue of it back.
+// wins in landscape; the Page tab's two slots and what is heard; « Écouter depuis cette page »; a page removed with
+// its cues, then its sound deleted: undone in turn, the sound and then the page come back with their cues.
 import { markOf, putMark, SILENCE } from '@slopesque/book';
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeKit } from '../../../draw/editor/test/fake-engine';
-import { remove, undoStructure } from '../session/structure';
+import { undoStructure } from '../session/history';
+import { remove } from '../session/structure';
 import { dropSound } from '@slopesque/book';
 import { editPlan } from './model';
 import { given, openBook, renderSounds, sessions, SOUND_IDS } from './test-support';
@@ -132,14 +133,17 @@ describe('the Page tab’s sounds', () => {
   });
 });
 
-it('a page removed with its cue, its sound deleted, the removal undone: no cue of the deleted sound', async () => {
+it('a page removed with its cues, then its sound deleted: undone in turn, the sound, then the page', async () => {
   const o = await ready();
   editPlan(o.live, p => putMark(putMark(p, o.id(3), o.forest.id), o.id(3), o.gull.id));
   const page = o.id(3);
+  const cue = { pageId: page, ambianceSoundId: o.forest.id, silence: false, effectSoundId: o.gull.id };
   expect(await remove(o.live, page)).toBe(true);
   editPlan(o.live, p => dropSound(p, o.gull.id));
+  expect(o.live.s.getState().book.sound.cues).toEqual([]);
   expect(await undoStructure(o.live)).toBe(true);
-  expect(o.live.s.getState().book.sound.cues).toEqual([
-    { pageId: page, ambianceSoundId: o.forest.id, silence: false, effectSoundId: null },
-  ]);
+  expect(o.live.s.getState().book.sound.sounds.map(s => s.id)).toEqual([o.forest.id, o.gull.id]);
+  expect(o.live.s.getState().book.sound.cues).toEqual([]);
+  expect(await undoStructure(o.live)).toBe(true);
+  expect(o.live.s.getState().book.sound.cues).toEqual([cue]);
 });

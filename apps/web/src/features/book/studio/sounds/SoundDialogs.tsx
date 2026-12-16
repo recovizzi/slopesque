@@ -88,7 +88,7 @@ function VolumeDialog({ live, sound, onClose }: { live: Live; sound: Sound; onCl
         unit=" %"
         onChange={v => {
           setVolume(v);
-          editPlan(live, p => changeSound(p, sound.id, { volume: v / 100 }));
+          editPlan(live, p => changeSound(p, sound.id, { volume: v / 100 }), `volume:${sound.id}`);
         }}
       />
       <ModalButtons>

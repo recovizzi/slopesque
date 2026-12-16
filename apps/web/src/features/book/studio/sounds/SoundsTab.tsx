@@ -2,12 +2,14 @@
 // les sons sur les pages », « Sons d'un livre »; spec F-174, F-175, F-178): the book's sounds and their import
 // (SoundList.tsx), the frieze of the pages with « Silence » to carry or choose and « Tout voir » (Frieze.tsx), how to
 // use it in one sentence, the book's own settings — the page-turn noise, the crossfade between two ambiences, the
-// starting volume — and « Écouter depuis cette page », the preview on the spread open.
+// starting volume — and « Écouter depuis cette page », the preview on the spread open. Each change is a step of the
+// structure's history: Ctrl+Z / Ctrl+Y in the tab undo and redo it (StructureHistory.tsx), as « Annuler (pages) ».
 import { moveMark, putMark, SILENCE } from '@slopesque/book';
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Button, Note, Slider, Switch, cssVars } from '../../../../design';
 import type { BookAssets } from '../assets';
+import { structureKeys } from '../pages/StructureHistory';
 import type { Live } from '../session/live';
 import { useStudio } from '../session/state';
 import { useSoundDrag, type Carried } from './drag';
@@ -51,7 +53,7 @@ export function SoundsTab({ live, assets, say, onPreview }: SoundsTabProps) {
         : plan.sounds.find(s => s.id === carried.mark)?.name
       : null;
   return (
-    <div className="mph-sounds-tab">
+    <div className="mph-sounds-tab" onKeyDown={structureKeys(live)}>
       <SoundList live={live} drag={drag} listen={listen} armed={armed} onArmed={setArmed} say={say} />
       <div className="mph-fz-head">
         <h3 className="mph-fz-title">Frise des pages</h3>
@@ -101,7 +103,7 @@ export function SoundsTab({ live, assets, say, onPreview }: SoundsTabProps) {
             max={5}
             step={0.5}
             unit=" s"
-            onChange={v => editPlan(live, p => ({ ...p, crossfadeMs: Math.round(v * 1000) }))}
+            onChange={v => editPlan(live, p => ({ ...p, crossfadeMs: Math.round(v * 1000) }), 'crossfade')}
           />
           <Slider
             label="Volume au départ"
@@ -110,7 +112,7 @@ export function SoundsTab({ live, assets, say, onPreview }: SoundsTabProps) {
             max={100}
             step={5}
             unit=" %"
-            onChange={v => editPlan(live, p => ({ ...p, defaultVolume: v / 100 }))}
+            onChange={v => editPlan(live, p => ({ ...p, defaultVolume: v / 100 }), 'start-volume')}
           />
         </>
       )}
