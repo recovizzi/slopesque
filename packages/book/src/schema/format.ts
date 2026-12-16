@@ -39,12 +39,14 @@ export const FINISHES = ['print', 'paper'] as const;
 export const FinishSchema = z.enum(FINISHES);
 export type CoverFinish = z.infer<typeof FinishSchema>;
 
-/** How the book is bound: a hard cover (boards, overhang, spine), or a soft one like a magazine's (saddle stitched:
- *  its covers bend like the pages, no board, no overhang, no spine). A soft book keeps the board's geometry and the
- *  spine's settings, unused, so that binding it hard again gives them back. */
+/** How the book is bound: « Relié », a hard cover (boards, overhang, spine); « Non relié (agrafé) », a soft one like a
+ *  magazine's (saddle stitched: its covers bend like the pages, no board, no overhang, no spine); « Dos carré collé »,
+ *  a soft cover glued around a flat spine (no board, no overhang; the spine's width from the pages). A soft book keeps
+ *  the board's geometry, unused, and a stapled one the spine's settings, so that binding it back gives them back. */
 export const BindingSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('hardcover') }),
   z.strictObject({ kind: z.literal('softcover'), finish: FinishSchema }),
+  z.strictObject({ kind: z.literal('perfectbound'), finish: FinishSchema }),
 ]);
 export type Binding = z.infer<typeof BindingSchema>;
 export type BindingKind = Binding['kind'];

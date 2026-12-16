@@ -14,6 +14,7 @@ import { useStudio } from '../session/state';
 export const BINDING_NOTES: Readonly<Record<Binding['kind'], string>> = {
   hardcover: 'Couvertures en carton avec rabats, et un dos.',
   softcover: 'Couvertures repérées comme des pages, sans dos ; pages par 4.',
+  perfectbound: 'Couvertures repérées comme des pages, et un dos plat de la largeur des pages.',
 };
 export const REBIND_NOTE = 'Changer refait les repères des couvertures (à vérifier) ; Annuler revient en arrière.';
 
