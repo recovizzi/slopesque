@@ -4,7 +4,7 @@
 import type { RenderPreset } from '@slopesque/book';
 import { newMachine } from '../interaction/interaction-machine.js';
 import { newGovernor, pauseGovernor, type Quality } from '../quality.js';
-import { disposeBook } from '../scene/book-mesh.js';
+import { disposeBook, tuneBook } from '../scene/book-mesh.js';
 import type { TextureKey } from '../textures/lod.js';
 import type { AudioSnapshot } from '../audio/types.js';
 import { EngineCore } from './core.js';
@@ -103,6 +103,7 @@ export class BookEngine extends EngineCore {
   setPreset(p: RenderPreset): void {
     this.preset = p;
     this.reading.setPreset(p);
+    tuneBook(this.meshes, p);
     this.applyQuality(this.quality, false);
   }
 

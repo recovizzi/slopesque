@@ -1,9 +1,10 @@
 // The closed book turned by hand (spec § 4.6, T-053, F-157…F-159), pure: a horizontal drag turns the book (not the
 // camera) about its vertical axis, all the way round, with inertia (exponential decay, half-life 250 ms); a vertical
 // drag tilts it, ±25° at most. Once it stops within `faceSnapDeg` (25°) of a view on an axis — its cover, a side of its
-// spine, its back cover — it settles squarely on that view, untilted, in a short eased move (at once under « reduce
-// motion »): the cover or the back cover faces the camera, ready to be opened by its edge; further from every axis, it
-// stays as it is. Opening the book first brings it back to its face.
+// spine, its back cover; a soft cover has no spine: its cover and its back cover only — it settles squarely on that
+// view, untilted, in a short eased move (at once under « reduce motion »): the cover or the back cover faces the
+// camera, ready to be opened by its edge; further from every axis, it stays as it is. Opening the book first brings it
+// back to its face.
 import type { RenderPreset } from '@slopesque/book';
 import { clamp, deg, easeInOutCubic, lerp } from '../math.js';
 
@@ -28,6 +29,10 @@ export const RADIANS_PER_PX = Math.PI / 400;
 /** The settling's length. */
 export const SETTLE_MS = 300;
 const QUARTER = Math.PI / 2;
+
+/** The angle between the views it settles on: a quarter turn (cover, spine, back cover, fore-edge), or a half turn
+ *  for a book without a spine (cover, back cover). */
+export const viewStep = (spine: boolean): number => (spine ? QUARTER : Math.PI);
 
 export function rotateBy(r: Rotation, dx: number, dy: number, p: RenderPreset['rotation']): Rotation {
   const max = deg(p.maxTiltDeg);
@@ -62,9 +67,9 @@ const settleOn = (r: Rotation, to: number): Rotation => ({
 /** Back to its face (before an opening), whatever the angle: the nearest whole turn. */
 export const faceCamera = (r: Rotation): Rotation => settleOn(r, r.yaw - fromFace(r.yaw));
 
-/** The view on an axis nearest to `yaw` (a quarter turn's multiple) when within `snapDeg` of it, else null. */
-export function axisNear(yaw: number, snapDeg: number): number | null {
-  const axis = Math.round(yaw / QUARTER) * QUARTER;
+/** The view nearest to `yaw` (a multiple of `step`) when within `snapDeg` of it, else null. */
+export function axisNear(yaw: number, snapDeg: number, step = QUARTER): number | null {
+  const axis = Math.round(yaw / step) * step;
   return Math.abs(yaw - axis) < deg(snapDeg) ? axis : null;
 }
 
@@ -72,7 +77,13 @@ export function axisNear(yaw: number, snapDeg: number): number | null {
 export const onBackCover = (r: Rotation): boolean =>
   !r.settle && !r.spin && r.pitch === 0 && Math.abs(Math.abs(fromFace(r.yaw)) - Math.PI) < 1e-9;
 
-export function stepRotation(r: Rotation, ms: number, p: RenderPreset['rotation'], reduced = false): Rotation {
+export function stepRotation(
+  r: Rotation,
+  ms: number,
+  p: RenderPreset['rotation'],
+  reduced = false,
+  spine = true,
+): Rotation {
   const s = r.settle;
   if (s) {
     const t = s.t + ms;
@@ -93,7 +104,7 @@ export function stepRotation(r: Rotation, ms: number, p: RenderPreset['rotation'
   };
   if (Math.abs(spin.yaw) > 0.05 || Math.abs(spin.pitch) > 0.05) return next;
   // coasted to a stop: onto the view on an axis when near one, else it stays
-  const axis = axisNear(next.yaw, p.faceSnapDeg);
+  const axis = axisNear(next.yaw, p.faceSnapDeg, viewStep(spine));
   return axis === null ? { ...next, spin: null } : settleOn(next, axis);
 }
 

@@ -29,6 +29,12 @@
     "turnShadow": 0.35,
     "curlShadow": 0.22
   },
+  "softCover": {
+    "thicknessCm": 0.03,
+    "stiffness": 1.6,
+    "print": { "roughness": 0.55, "clearcoat": 0.25, "clearcoatRoughness": 0.3, "grain": 0.02 },
+    "paper": { "roughness": 0.92, "clearcoat": 0, "clearcoatRoughness": 0.5, "grain": 0.06 }
+  },
   "curl": {
     "radiusRatio": 0.12,
     "liftRatio": 0.18,

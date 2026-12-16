@@ -1,13 +1,14 @@
 // The book placed for the leaves' state (T-007): a resting sheet on the top of its block, the others hidden under it;
 // a turning sheet curled, its base going from its block to the other; the boards turned about the spine (rigid,
-// T-024); the spine bowed between them; the blocks at their shown heights (they settle in 150 ms after a turn); the
-// turning page's shadow given to the pages below.
+// T-024); the spine bowed between them; a soft cover's leaves curled like the sheets, on the ground under their block
+// or on its top when the book is closed on them; the blocks at their shown heights (they settle in 150 ms after a
+// turn); the turning page's shadow given to the pages below.
 import type { RenderPreset } from '@slopesque/book';
-import { leafKind, leafWidth, restZ } from '../book/layout.js';
+import { leafCurls, leafKind, leafWidth, restZ, type BookDims } from '../book/layout.js';
 import { curlFrame, curlParams, liftAngle, minCurlRadius } from '../curl/curl.js';
 import { clamp, lerp, smoothstep } from '../math.js';
 import { turnProgress, type Flipper, type Turn } from '../turns/flipper.js';
-import { SPINE_STEPS, type BookMeshes } from './book-mesh.js';
+import { curledLeaves, SPINE_STEPS, type BookMeshes } from './book-mesh.js';
 import type { SharedUniforms } from './shaders.js';
 
 export interface Pose {
@@ -19,6 +20,8 @@ export interface Pose {
   segments: [number, number];
   /** Portrait: the page not looked at, dimmed (0 → 1). */
   dim: { left: number; right: number };
+  /** A soft cover's curl, its radius times a page's (its leaf is stiffer). */
+  stiffness: number;
 }
 
 /** A board's angle: 0 on the right, π on the left. */
@@ -33,6 +36,12 @@ const turnAbout = (x: number, z: number, a: number): [number, number] => [
   x * Math.cos(a) - z * Math.sin(a),
   x * Math.sin(a) + z * Math.cos(a),
 ];
+
+/** A soft cover's height on a side: under its block (the ground), or on its top (the book closed on it). */
+function softCoverZ(d: BookDims, leaf: number, onLeft: boolean, top: number): number {
+  const above = (leaf === 0) !== onLeft;
+  return above ? top + d.tc : 0;
+}
 
 export function poseBook(b: BookMeshes, shared: SharedUniforms, pose: Pose): void {
   const d = b.dims;
@@ -54,35 +63,39 @@ export function poseBook(b: BookMeshes, shared: SharedUniforms, pose: Pose): voi
     f.turns.filter(
       o => o.dir === t.dir && o.motion.kind !== 'peel' && (t.dir === 1 ? o.leaf < t.leaf : o.leaf > t.leaf),
     ).length;
+  // a leaf's curl: a soft cover's stiffer (a wider radius)
+  const curlOf = (t: Turn) =>
+    curlParams({
+      G: t.G,
+      T: t.T,
+      W: d.W,
+      H: d.H,
+      radiusRatio: pose.curl.radiusRatio * (leafKind(d, t.leaf) === 'sheet' ? 1 : pose.stiffness),
+      liftRatio: pose.curl.liftRatio,
+      landing: pose.curl.landing,
+      minRadius: minR,
+      settling: t.motion.kind === 'auto' || t.motion.kind === 'spring',
+      side: t.dir,
+    });
 
-  b.sheets.forEach((mesh, i) => {
-    const leaf = i + 1;
+  curledLeaves(b).forEach(([leaf, mesh]) => {
+    const sheet = leafKind(d, leaf) === 'sheet';
     const u = mesh.material.mph;
     const t = turning.get(leaf);
     const onLeft = leaf < f.left;
     u.uDim.value = t ? 0 : onLeft ? pose.dim.left : pose.dim.right;
     if (!t) {
-      mesh.visible = leaf === topLeft || leaf === topRight;
+      // a soft cover stays drawn: its inside shows at the first and last spreads, its outside closed
+      mesh.visible = !sheet || leaf === topLeft || leaf === topRight;
       u.uCurl.value = 0;
       u.uSide.value = onLeft ? -1 : 1;
       u.uLiftTurn.value = [1, 0];
-      mesh.position.z = onLeft ? zLeft : zRight;
+      const z = onLeft ? zLeft : zRight;
+      mesh.position.z = sheet ? z : softCoverZ(d, leaf, onLeft, z);
       return;
     }
     mesh.visible = true;
-    const settling = t.motion.kind === 'auto' || t.motion.kind === 'spring';
-    const c = curlParams({
-      G: t.G,
-      T: t.T,
-      W: d.W,
-      H: d.H,
-      radiusRatio: pose.curl.radiusRatio,
-      liftRatio: pose.curl.liftRatio,
-      landing: pose.curl.landing,
-      minRadius: minR,
-      settling,
-      side: t.dir,
-    });
+    const c = curlOf(t);
     u.uCurl.value = 1;
     u.uG.value = [c.G.x, c.G.y];
     u.uT.value = [c.T.x, c.T.y];
@@ -91,25 +104,19 @@ export function poseBook(b: BookMeshes, shared: SharedUniforms, pose: Pose): voi
     u.uLiftTurn.value = [Math.cos(beta), Math.sin(beta)];
     u.uSide.value = t.dir;
     const k = order(t);
-    const from = t.dir === 1 ? restZ(d, pose.target.right - k) : restZ(d, pose.target.left - k);
-    const to = t.dir === 1 ? restZ(d, pose.target.left + 1 + k) : restZ(d, pose.target.right + 1 + k);
+    const right = restZ(d, pose.target.right - k);
+    const left = restZ(d, pose.target.left - k);
+    const [from, to] = sheet
+      ? t.dir === 1
+        ? [right, restZ(d, pose.target.left + 1 + k)]
+        : [left, restZ(d, pose.target.right + 1 + k)]
+      : t.dir === 1
+        ? [softCoverZ(d, leaf, false, right), softCoverZ(d, leaf, true, left)]
+        : [softCoverZ(d, leaf, true, left), softCoverZ(d, leaf, false, right)];
     mesh.position.z = lerp(from, to, smoothstep(0, 1, c.p)) + 0.002 * (k + 1);
   });
 
-  // the boards and the spine
-  const angles = [0, d.leaves - 1].map(leaf => boardAngle(turning.get(leaf), leaf < f.left));
-  const [front, back] = angles as [number, number];
-  b.front.hinge.position.set(0, 0, d.pivot);
-  b.front.hinge.rotation.y = -front;
-  b.front.board.position.z = d.tc + d.block - d.pivot;
-  b.back.hinge.position.set(0, 0, d.pivot);
-  b.back.hinge.rotation.y = -back;
-  b.back.board.position.z = d.tc - d.pivot;
-  b.front.endpaper.material.mph.uDim.value = pose.dim.left;
-  b.back.endpaper.material.mph.uDim.value = pose.dim.right;
-  const [fx, fz] = turnAbout(0, 2 * d.tc + d.block - d.pivot, front);
-  const [bx, bz] = turnAbout(0, -d.pivot, back);
-  spine(b, [bx, bz + d.pivot], [fx, fz + d.pivot]);
+  poseBoards(b, turning, f.left, pose.dim);
 
   // the blocks
   const block = (m: BookMeshes['blocks']['left'], count: number, sign: number) => {
@@ -122,22 +129,10 @@ export function poseBook(b: BookMeshes, shared: SharedUniforms, pose: Pose): voi
   block(b.blocks.right, pose.shown.right, 1);
 
   // the turning page's shadow on the pages at rest
-  const caster = [...f.turns].reverse().find(t => leafKind(d, t.leaf) === 'sheet');
+  const caster = [...f.turns].reverse().find(t => leafCurls(d, t.leaf));
   shared.uTurnOn.value = caster ? 1 : 0;
   if (caster) {
-    const c = curlParams({
-      G: caster.G,
-      T: caster.T,
-      W: d.W,
-      H: d.H,
-      radiusRatio: pose.curl.radiusRatio,
-      liftRatio: pose.curl.liftRatio,
-      landing: pose.curl.landing,
-      minRadius: minR,
-      settling: caster.motion.kind === 'auto' || caster.motion.kind === 'spring',
-      side: caster.dir,
-    });
-    const fr = curlFrame(c);
+    const fr = curlFrame(curlOf(caster));
     shared.uTurnN.value = [fr.nx, fr.ny];
     shared.uTurnAxis.value = [fr.ax, fr.ay];
     shared.uTurnR.value = fr.R;
@@ -147,16 +142,40 @@ export function poseBook(b: BookMeshes, shared: SharedUniforms, pose: Pose): voi
   }
 }
 
-/** The spine's strip from the back board's edge to the front's (x, z), bowed outward. */
-function spine(b: BookMeshes, from: [number, number], to: [number, number]): void {
+/** A hard cover's boards turned about the spine (rigid), their endpapers dimmed with their side, the spine between. */
+function poseBoards(b: BookMeshes, turning: Map<number, Turn>, left: number, dim: Pose['dim']): void {
   const d = b.dims;
-  const g = b.spine.geometry;
+  const c = b.covers;
+  if (c.kind !== 'boards') return;
+  const angles = [0, d.leaves - 1].map(leaf => boardAngle(turning.get(leaf), leaf < left));
+  const [front, back] = angles as [number, number];
+  c.front.hinge.position.set(0, 0, d.pivot);
+  c.front.hinge.rotation.y = -front;
+  c.front.board.position.z = d.tc + d.block - d.pivot;
+  c.back.hinge.position.set(0, 0, d.pivot);
+  c.back.hinge.rotation.y = -back;
+  c.back.board.position.z = d.tc - d.pivot;
+  c.front.endpaper.material.mph.uDim.value = dim.left;
+  c.back.endpaper.material.mph.uDim.value = dim.right;
+  const [fx, fz] = turnAbout(0, 2 * d.tc + d.block - d.pivot, front);
+  const [bx, bz] = turnAbout(0, -d.pivot, back);
+  spine(d, c.spine, [bx, bz + d.pivot], [fx, fz + d.pivot]);
+}
+
+/** The spine's strip from the back board's edge to the front's (x, z), bowed outward. */
+function spine(
+  d: BookDims,
+  mesh: Extract<BookMeshes['covers'], { kind: 'boards' }>['spine'],
+  from: [number, number],
+  to: [number, number],
+): void {
+  const g = mesh.geometry;
   const pos = g.getAttribute('position');
   const nor = g.getAttribute('normal');
   const dx = to[0] - from[0];
   const dz = to[1] - from[1];
   const span = Math.hypot(dx, dz);
-  b.spine.visible = span > 0.05;
+  mesh.visible = span > 0.05;
   // outward: the chord turned by a quarter, toward −x for the closed book
   const ox = span > 0 ? -dz / span : -1;
   const oz = span > 0 ? dx / span : 0;

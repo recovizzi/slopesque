@@ -1,8 +1,17 @@
 // @slopesque/book-reader/demo — a book whose pictures the engine draws itself: the lab's fixtures (square, portrait,
-// landscape) before the studio renders real pages, and a book to show when there is none (the home animation).
+// landscape; hard or soft bound) before the studio renders real pages, and a book to show when there is none (the home
+// animation). A soft cover's pictures are its face, the page's size (no wrap, no spine).
 import type { Background, BookShape, Presentation, RenderPreset } from '@slopesque/book';
 import { COVER_GEOMETRY, coverMarks, spineWidthMm, TRIM_MM } from '@slopesque/book/geometry';
-import { lowSize, type BookSource, type EngineBook, type Picture, type PictureSize } from '../book/source.js';
+import {
+  HARDCOVER,
+  lowSize,
+  type BookSource,
+  type EngineBinding,
+  type EngineBook,
+  type Picture,
+  type PictureSize,
+} from '../book/source.js';
 import type { Lang } from '../i18n.js';
 import { DEFAULT_PRESET } from '../preset.js';
 import type { Level, TextureKey } from '../textures/lod.js';
@@ -15,6 +24,7 @@ export const chartPage = (sheets: number) => ({ slot: 2 * sheets, position: shee
 
 export interface DemoOptions {
   shape: BookShape;
+  binding: EngineBinding;
   /** Interior pages (rounded up to whole sheets). */
   pages: number;
   title: string;
@@ -68,15 +78,18 @@ export function demoBook(o: Partial<DemoOptions> & { shape: BookShape }): Engine
   const back = 2 * sheets + 1;
   const hue = (seed * 53) % 360;
   const spineMm = { w: spineWidthMm(sheets, cover), h: trimMm.h + 2 * cover.overhangMm };
+  const binding = o.binding ?? HARDCOVER;
+  const soft = binding.kind === 'softcover';
 
-  const fullSize = (key: TextureKey): PictureSize => {
-    if (key === 'spine') return fit(spineMm.w, spineMm.h, Math.min(side, 2048));
-    if (key === 'p0' || key === `p${back}`) return fit(marks.surface.w, marks.surface.h, side);
+  const fullSize = (key: TextureKey): PictureSize | null => {
+    if (key === 'spine') return soft ? null : fit(spineMm.w, spineMm.h, Math.min(side, 2048));
+    if (!soft && (key === 'p0' || key === `p${back}`)) return fit(marks.surface.w, marks.surface.h, side);
     return fit(trimMm.w, trimMm.h, side);
   };
   const draw = (key: TextureKey, s: PictureSize): Picture => {
     const k = s.w / marks.surface.w;
     const face = (b: boolean) => {
+      if (soft) return { x: 0, y: 0, w: s.w, h: s.h };
       const m = coverMarks(format, casing, b ? 'cover-back' : 'cover-front').face;
       return { x: m.x * k, y: m.y * k, w: m.w * k, h: m.h * k };
     };
@@ -90,8 +103,8 @@ export function demoBook(o: Partial<DemoOptions> & { shape: BookShape }): Engine
   };
   const source: BookSource = {
     size(key: TextureKey, level: Level) {
-      const full = key.startsWith('endpaper') ? fit(trimMm.w, trimMm.h, side) : fullSize(key);
-      return level === 'full' ? full : lowSize(full);
+      const full = fullSize(key);
+      return !full || level === 'full' ? full : lowSize(full);
     },
     async load(key: TextureKey, level: Level) {
       const s = this.size(key, level);
@@ -116,6 +129,7 @@ export function demoBook(o: Partial<DemoOptions> & { shape: BookShape }): Engine
     author,
     lang: o.lang ?? 'fr',
     trimMm,
+    binding,
     cover,
     sheets,
     text,

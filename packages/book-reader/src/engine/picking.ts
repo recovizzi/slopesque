@@ -19,9 +19,10 @@ export interface Proxy {
   z: number;
 }
 
-/** The top of a side at rest: its top sheet on its block, or a board's inner face (open, a board lies on the ground). */
+/** The top of a side at rest: its top sheet on its block, or a board's inner face (open, a board lies on the ground;
+ *  a soft cover on it). */
 const topZ = (d: BookDims, leaf: number, count: number): number =>
-  leafKind(d, leaf) === 'sheet' ? restZ(d, count) : d.tc;
+  leafKind(d, leaf) === 'sheet' ? restZ(d, count) : d.soft ? 0 : d.tc;
 
 /** The proxies of an open book whose `left` leaves are on the left (none when it is closed). */
 export function proxies(d: BookDims, left: number): Proxy[] {

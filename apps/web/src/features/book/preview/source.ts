@@ -4,7 +4,7 @@
 // target (`screen`, `screen-hd`; small: `screen-low`).
 // A page with no small picture yet is shown first by its thumbnail, made larger (the M0 decision: the preview opens at
 // once), while its picture is rendered; then the engine is told to take it. The spread shown is rendered first.
-import { isSoft, sheetsOf, type Binding, type Book } from '@slopesque/book';
+import { isSoft, sheetsOf, type Book } from '@slopesque/book';
 import type { EngineBook, Level, TextureKey } from '@slopesque/book-reader';
 import { ENDPAPER, PRIORITY, screenTarget, SPINE, type BookRenders } from '../render';
 import type { Reader } from './reader';
@@ -48,7 +48,7 @@ export function engineBook(reader: Reader, renders: BookRenders, o: SourceOption
   // the pages as they are now (reordered, the same shape: the same engine)
   const now = () => renders.book;
   const interior = (what: string) => now().pages.find(p => p.id === what)?.role === 'interior';
-  const engine: EngineBook & { binding: Binding } = {
+  const engine: EngineBook = {
     title: book.title,
     author: book.author,
     lang: book.language,

@@ -12,6 +12,7 @@ import {
   SETTLE_MS,
   stepRotation,
   turnedAway,
+  viewStep,
 } from './rotation.js';
 
 const intro = DEFAULT_PRESET.intro;
@@ -103,5 +104,25 @@ describe('the closed book turned by hand', () => {
     const r = stepRotation(releaseRotation(newRotation(), 800, 0), 250, rot);
     expect(r.yaw).toBeGreaterThan(0);
     expect(r.spin!.yaw).toBeCloseTo(((800 * Math.PI) / 400) * 0.5);
+  });
+
+  it('without a spine (a soft cover): it settles on its cover or its back cover only, never on its edge', () => {
+    const soft = (r: ReturnType<typeof at>) => {
+      for (let i = 0; i < 200 && !rotationIdle(r); i++) r = stepRotation(r, 16, rot, false, false);
+      return r;
+    };
+    expect(viewStep(false)).toBe(Math.PI);
+    for (const [from, to] of [
+      [20, 0],
+      [160, 180],
+      [-200, 180],
+    ] as const)
+      expect(fromFace(soft(at(from, 12)).yaw), `${from}°`).toBeCloseTo(fromFace((to * Math.PI) / 180), 9);
+    for (const yaw of [70, 90, -110]) {
+      const r = soft(at(yaw));
+      expect(r.yaw, `${yaw}°`).toBeCloseTo((yaw * Math.PI) / 180, 9);
+      expect(axisNear(r.yaw, rot.faceSnapDeg, viewStep(false))).toBeNull();
+    }
+    expect(onBackCover(soft(at(165)))).toBe(true);
   });
 });

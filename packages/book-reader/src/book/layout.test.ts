@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { dims } from '../test-support.js';
-import { pageOfPosition, positionOfPage, sheetsBySide, spreadSlots, spreadView } from './layout.js';
+import { DEFAULT_PRESET } from '../preset.js';
+import { dims, softDims } from '../test-support.js';
+import {
+  leafCurls,
+  leafSize,
+  pageOfPosition,
+  positionOfPage,
+  sheetsBySide,
+  spreadSlots,
+  spreadView,
+} from './layout.js';
 
 describe('the book’s dimensions and spreads', () => {
   it('a square book: the page, the board overhanging it, a block never thinner than the minimum', () => {
@@ -38,5 +47,24 @@ describe('the book’s dimensions and spreads', () => {
     expect(sheetsBySide(d, 0)).toEqual({ left: 0, right: 6 });
     expect(sheetsBySide(d, 3)).toEqual({ left: 2, right: 4 });
     expect(sheetsBySide(d, 8)).toEqual({ left: 6, right: 0 });
+  });
+
+  it('a soft cover: covers the page’s size, a little heavier than a sheet, curling; no overhang, board or spine', () => {
+    const d = softDims(6);
+    expect(d.soft).toBe(true);
+    expect([d.o, d.rc, d.hinge, d.wrap, d.wrapEdge]).toEqual([0, 0, 0, 0, 0]);
+    expect([d.boardW, d.boardH]).toEqual([d.W, d.H]);
+    expect(d.tc).toBe(Math.max(d.ts, DEFAULT_PRESET.softCover.thicknessCm));
+    expect(d.tc).toBeLessThan(dims(6).tc / 5);
+    expect(d.spine).toBeCloseTo(2 * d.tc + d.block);
+    for (const leaf of [0, 3, d.leaves - 1]) {
+      expect(leafCurls(d, leaf)).toBe(true);
+      expect(leafSize(d, leaf)).toEqual({ w: d.W, h: d.H });
+    }
+    const hard = dims(6);
+    expect([0, 3, hard.leaves - 1].map(l => leafCurls(hard, l))).toEqual([false, true, false]);
+    // the same leaves and spreads as a hard cover
+    expect(d.leaves).toBe(hard.leaves);
+    expect(spreadView(d, 1)).toEqual(spreadView(hard, 1));
   });
 });

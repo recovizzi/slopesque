@@ -1,5 +1,5 @@
-// The render preset of the 3D reader (spec § 15.1): every number of the engine — camera, book, materials, page curl,
-// lights, post-processing, arrival, rotation of the closed book, backgrounds, quality. The default lives in the reader's
+// The render preset of the 3D reader (spec § 15.1): every number of the engine — camera, book, materials, a soft
+// cover's leaves, page curl, lights, post-processing, arrival, rotation of the closed book, backgrounds, quality. The default lives in the reader's
 // package (`@slopesque/book-reader/presets/default.json`); the book keeps the author's overrides (a part of it); a
 // published or downloaded book carries the resolved whole.
 import { z } from 'zod';
@@ -10,6 +10,32 @@ const degrees = z.number().min(-360).max(360);
 const count = z.number().int().min(0);
 /** A range of counts, `[min, max]`: the density 0 → 1 of a background picks in it. */
 const countRange = z.tuple([count, count]);
+
+/** A soft cover's surface: its roughness, its clear coat's (the sheen) and its paper's grain (a normal map's depth). */
+const SoftFinishSchema = z.strictObject({
+  roughness: UnitSchema,
+  clearcoat: UnitSchema,
+  clearcoatRoughness: UnitSchema,
+  grain: UnitSchema,
+});
+
+/** A soft cover's leaves (« non relié »): their thickness and stiffness (their curl's radius, times a page's), their
+ *  two finishes — « impression » (a light print sheen), « papier » (matte, the pages' grain). */
+const SoftCoverSchema = z.strictObject({
+  thicknessCm: PositiveSchema,
+  stiffness: z.number().min(1),
+  print: SoftFinishSchema,
+  paper: SoftFinishSchema,
+});
+export type SoftCoverPreset = z.infer<typeof SoftCoverSchema>;
+
+/** The soft cover's values for a preset saved before them (the reader's default preset says the same). */
+export const SOFT_COVER: SoftCoverPreset = {
+  thicknessCm: 0.03,
+  stiffness: 1.6,
+  print: { roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.3, grain: 0.02 },
+  paper: { roughness: 0.92, clearcoat: 0, clearcoatRoughness: 0.5, grain: 0.06 },
+};
 
 export const RenderPresetSchema = z.strictObject({
   presetVersion: z.literal(1),
@@ -51,6 +77,7 @@ export const RenderPresetSchema = z.strictObject({
     turnShadow: UnitSchema,
     curlShadow: UnitSchema,
   }),
+  softCover: SoftCoverSchema.default(() => structuredClone(SOFT_COVER)),
   curl: z.strictObject({
     radiusRatio: PositiveSchema,
     liftRatio: nonNegative,
@@ -98,7 +125,7 @@ export const RenderPresetSchema = z.strictObject({
     fadeMs: PositiveSchema,
   }),
   /** The closed book turned by hand; let go within `faceSnapDeg` of a view on an axis (its cover, its spine, its back
-   *  cover), it settles on that view. */
+   *  cover; a soft cover has no spine's view), it settles on that view. */
   rotation: z.strictObject({
     maxTiltDeg: degrees,
     inertiaHalfLifeMs: PositiveSchema,
@@ -121,8 +148,9 @@ export const RenderPresetSchema = z.strictObject({
 });
 export type RenderPreset = z.infer<typeof RenderPresetSchema>;
 
-/** The author's overrides: any of the preset's top-level groups, whole. */
-export const RenderOverridesSchema = RenderPresetSchema.partial();
+/** The author's overrides: any of the preset's top-level groups, whole (a group they lack stays the base's: no
+ *  default put in its place). */
+export const RenderOverridesSchema = RenderPresetSchema.partial().extend({ softCover: SoftCoverSchema.optional() });
 export type RenderOverrides = z.infer<typeof RenderOverridesSchema>;
 
 /** The preset a book is shown with: `base` (the reader's default), its groups replaced by the overrides' ones. */

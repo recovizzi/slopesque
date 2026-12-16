@@ -45,6 +45,7 @@ export function engineState(e: BookEngine): EngineState {
   const rects = Object.fromEntries(proxies(e.dims, r.flipper.left).map(p => [p.side, rectOf(e, p)]));
   const lead = [...r.flipper.turns].reverse().find(t => t.motion.kind !== 'peel');
   return {
+    binding: e.book.binding,
     left: r.flipper.left,
     position: r.position,
     closed: spreadView(e.dims, r.flipper.left).closed,

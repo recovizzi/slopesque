@@ -212,9 +212,9 @@ describe('colours', () => {
 });
 
 describe('render preset', () => {
-  it('accepts the spec preset, whole, strict', () => {
+  it('accepts the spec preset, whole, strict (the soft cover’s group has its default)', () => {
     expect(RenderPresetSchema.safeParse(PRESET).success).toBe(true);
-    requiredFields(RenderPresetSchema, PRESET);
+    requiredFields(RenderPresetSchema, (({ softCover: _soft, ...rest }) => rest)(PRESET));
   });
   it('takes overrides by group', () => {
     expect(RenderOverridesSchema.safeParse({}).success).toBe(true);

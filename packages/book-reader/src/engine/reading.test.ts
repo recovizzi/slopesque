@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PRESET } from '../preset.js';
-import { dims } from '../test-support.js';
-import { newRotation, releaseRotation, rotateBy } from '../motion/rotation.js';
+import { dims, softDims } from '../test-support.js';
+import { newRotation, releaseRotation, rotateBy, turnedAway } from '../motion/rotation.js';
 import { Reading } from './reading.js';
 
 const d = dims(6);
@@ -107,5 +107,49 @@ describe('a reading', () => {
     expect(r.moving(1.6)).toBe(true);
     run(r, 1500);
     expect(r.moving(1.6)).toBe(false);
+  });
+});
+
+describe('a soft cover’s reading (« non relié »)', () => {
+  const soft = softDims(6);
+  const closed = () => {
+    const r = new Reading(soft, DEFAULT_PRESET, { start: 0, reduced: false });
+    r.goTo(0);
+    run(r, 50);
+    return r;
+  };
+  const letGo = (r: Reading, px: number) => {
+    r.rotation = releaseRotation(rotateBy(r.rotation, px, 10, DEFAULT_PRESET.rotation), 0, 0);
+    run(r, 1000);
+  };
+
+  it('turned to its edge and let go: no spine view to settle on, it stays turned; a click brings it back first', () => {
+    const r = closed();
+    letGo(r, 200);
+    expect(r.rotation.yaw).toBeCloseTo(Math.PI / 2, 6);
+    expect(turnedAway(r.rotation)).toBe(true);
+    expect(r.moving(1.6)).toBe(false);
+    r.turn(1);
+    run(r, 300);
+    expect(r.rotation.yaw).toBe(0);
+    run(r, 1500);
+    expect(r.flipper.left).toBe(1);
+  });
+
+  it('turned near its back cover and let go: closed on it, facing the camera, opened at once by its edge', () => {
+    const r = closed();
+    letGo(r, 370);
+    expect(r.closed).toBe('back');
+    expect(r.rotation).toEqual(newRotation());
+    expect(r.rig.frame!.cx).toBeCloseTo(r.goal(1.6).cx, 3);
+    expect(r.dragStart(-1, { x: soft.W * 0.95, y: soft.H / 2 })).toBe(true);
+  });
+
+  it('turned near its face and let go: it faces the camera, its cover taken at once by its edge', () => {
+    const r = closed();
+    letGo(r, -40);
+    expect(r.closed).toBe('front');
+    expect(r.rotation).toEqual(newRotation());
+    expect(r.dragStart(1, { x: soft.W * 0.95, y: soft.H / 2 })).toBe(true);
   });
 });

@@ -1,6 +1,6 @@
 // The render preset read back: a preset saved before a setting existed takes that setting's default.
 import { describe, expect, it } from 'vitest';
-import { RenderOverridesSchema, RenderPresetSchema } from './schema/preset.js';
+import { RenderOverridesSchema, RenderPresetSchema, resolvePreset, SOFT_COVER } from './schema/preset.js';
 import { PRESET } from './test-support.js';
 
 describe('render preset, older', () => {
@@ -9,5 +9,16 @@ describe('render preset, older', () => {
     const read = RenderPresetSchema.parse({ ...PRESET, curl });
     expect([read.curl.followMs, read.curl.deadZone, read.curl.grabZone]).toEqual([70, 0.04, 0.5]);
     expect(RenderOverridesSchema.parse({ curl }).curl?.grabZone).toBe(0.5);
+  });
+
+  it('reads a preset saved before the soft cover: its group by default; overrides without it keep the base’s', () => {
+    const { softCover: _c, ...older } = PRESET;
+    const read = RenderPresetSchema.parse(older);
+    expect(read.softCover).toEqual(SOFT_COVER);
+    expect(read.softCover).not.toBe(SOFT_COVER);
+    expect('softCover' in RenderOverridesSchema.parse({ curl: PRESET.curl })).toBe(false);
+    const own = { ...SOFT_COVER, stiffness: 2 };
+    expect(RenderOverridesSchema.parse({ softCover: own }).softCover).toEqual(own);
+    expect(resolvePreset(PRESET, { softCover: own }).softCover.stiffness).toBe(2);
   });
 });

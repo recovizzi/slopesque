@@ -1,7 +1,8 @@
-// The book's objects (spec § 4.2.2, T-006), and them only: the two boards (rounded, the cover wrapped over their
-// edges, an endpaper glued inside), the spine joining them, the sheets (one plane shared, curled by each material),
-// the two blocks of pages. The contact shadow lies outside, on the ground (scene/contact-shadow.ts). `poseBook`
-// places them for the leaves' state (scene/book-pose.ts).
+// The book's objects (spec § 4.2.2, T-006), and them only: its covers — a hard cover's two boards (rounded, the cover
+// wrapped over their edges, an endpaper glued inside) and the spine joining them, or a soft cover's two leaves (the
+// sheets' plane, curled like them, in their finish) —, the sheets (one plane shared, curled by each material), the
+// two blocks of pages. The contact shadow lies outside, on the ground (scene/contact-shadow.ts). `poseBook` places
+// them for the leaves' state (scene/book-pose.ts).
 import {
   BoxGeometry,
   BufferGeometry,
@@ -16,17 +17,20 @@ import {
 } from 'three';
 import type { RenderPreset } from '@slopesque/book';
 import type { BookDims } from '../book/layout.js';
+import type { EngineBinding } from '../book/source.js';
 import { boardGeometry } from './board-geometry.js';
-import {
-  blockMaterial,
-  coverMaterial,
-  grainTexture,
-  paperMaterial,
-  sheetMaterial,
-  type MphMaterial,
-  type SheetUniforms,
-} from './materials.js';
+import { blockMaterial, coverMaterial, grainTexture, paperMaterial, tuneCover, type MphMaterial } from './materials.js';
 import type { SharedUniforms } from './shaders.js';
+import {
+  sheetMaterial,
+  softCoverMaterial,
+  tuneSheet,
+  tuneSoftCover,
+  type LeafMaterial,
+  type SheetMaterial,
+  type SoftCoverMaterial,
+  type SoftFinishName,
+} from './sheet-material.js';
 
 export const SPINE_STEPS = 12;
 
@@ -37,15 +41,21 @@ export interface BoardParts {
   endpaper: Mesh<PlaneGeometry, MphMaterial<{ uDim: IUniform<number> }>>;
 }
 
-export type SheetMesh = Mesh<PlaneGeometry, MphMaterial<SheetUniforms>>;
+export type SheetMesh = Mesh<PlaneGeometry, SheetMaterial>;
+export type SoftCoverMesh = Mesh<PlaneGeometry, SoftCoverMaterial>;
+/** A leaf that curls: a sheet, or a soft cover. */
+export type LeafMesh = Mesh<PlaneGeometry, LeafMaterial>;
+
+/** The covers: a hard cover's boards and spine, or a soft cover's two leaves in their finish. */
+export type Covers =
+  | { kind: 'boards'; front: BoardParts; back: BoardParts; spine: Mesh<BufferGeometry, MeshPhysicalMaterial> }
+  | { kind: 'soft'; finish: SoftFinishName; front: SoftCoverMesh; back: SoftCoverMesh };
 
 export interface BookMeshes {
   /** Moved and turned as a whole (arrival, rotation of the closed book), about `content`'s pivot. */
   root: Group;
   content: Group;
-  front: BoardParts;
-  back: BoardParts;
-  spine: Mesh<BufferGeometry, MeshPhysicalMaterial>;
+  covers: Covers;
   blocks: { left: Mesh<BoxGeometry, MeshStandardMaterial>; right: Mesh<BoxGeometry, MeshStandardMaterial> };
   sheets: SheetMesh[];
   sheetGeometry: PlaneGeometry;
@@ -109,8 +119,53 @@ function spineMesh(
   return new Mesh(g, m);
 }
 
+/** A soft cover's leaf on the sheets' plane: the front cover's outside is its recto, the back cover's its verso. */
+function softCover(
+  d: BookDims,
+  shared: SharedUniforms,
+  preset: RenderPreset,
+  geometry: PlaneGeometry,
+  finish: SoftFinishName,
+  outer: 1 | -1,
+  grain: Texture,
+): SoftCoverMesh {
+  const m = new Mesh(geometry, softCoverMaterial(shared, preset, [d.W, d.H], finish, outer, grain));
+  m.position.y = -d.H / 2;
+  m.frustumCulled = false;
+  return m;
+}
+
+function coversOf(
+  d: BookDims,
+  binding: EngineBinding,
+  shared: SharedUniforms,
+  preset: RenderPreset,
+  geometry: PlaneGeometry,
+  grain: Texture,
+): Covers {
+  if (binding.kind === 'softcover') {
+    const f = binding.finish;
+    const front = softCover(d, shared, preset, geometry, f, 1, grain);
+    return { kind: 'soft', finish: f, front, back: softCover(d, shared, preset, geometry, f, -1, grain) };
+  }
+  const front = board(d, shared, preset, grain, false);
+  const back = board(d, shared, preset, grain, true);
+  return { kind: 'boards', front, back, spine: spineMesh(d, shared, preset, grain) };
+}
+
+/** The covers' objects (a board with its endpaper, the spine; a soft cover's leaf). */
+const coverObjects = (c: Covers) => (c.kind === 'soft' ? [c.front, c.back] : [c.front.hinge, c.back.hinge, c.spine]);
+
+/** The leaves that curl, by leaf: the sheets (leaves 1…n) and a soft cover's (0 and n + 1). */
+export function curledLeaves(b: BookMeshes): [number, LeafMesh][] {
+  const sheets = b.sheets.map((m, i): [number, LeafMesh] => [i + 1, m]);
+  const c = b.covers;
+  return c.kind === 'soft' ? [[0, c.front], ...sheets, [b.dims.leaves - 1, c.back]] : sheets;
+}
+
 export function buildBook(
   d: BookDims,
+  binding: EngineBinding,
   shared: SharedUniforms,
   preset: RenderPreset,
   segments: [number, number],
@@ -119,9 +174,6 @@ export function buildBook(
   const root = new Group();
   const content = new Group();
   root.add(content);
-  const front = board(d, shared, preset, grain, false);
-  const back = board(d, shared, preset, grain, true);
-  const spine = spineMesh(d, shared, preset, grain);
   const box = () => {
     const g = new BoxGeometry(1, 1, 1);
     g.translate(0.5, 0, 0.5);
@@ -137,13 +189,12 @@ export function buildBook(
     m.frustumCulled = false;
     return m;
   });
-  content.add(front.hinge, back.hinge, spine, left, right, ...sheets);
+  const covers = coversOf(d, binding, shared, preset, geometry, grain);
+  content.add(...coverObjects(covers), left, right, ...sheets);
   return {
     root,
     content,
-    front,
-    back,
-    spine,
+    covers,
     blocks: { left, right },
     sheets,
     sheetGeometry: geometry,
@@ -152,26 +203,38 @@ export function buildBook(
   };
 }
 
-/** The sheets drawn with a new grid (a change of quality). */
+/** The leaves that curl drawn with a new grid (a change of quality). */
 export function regrid(b: BookMeshes, segments: [number, number]): void {
   const next = sheetGeometry(b.dims, segments);
-  for (const s of b.sheets) s.geometry = next;
+  for (const [, m] of curledLeaves(b)) m.geometry = next;
   b.sheetGeometry.dispose();
   b.sheetGeometry = next;
+}
+
+/** The materials' values set from the preset again (the lab tunes them live). */
+export function tuneBook(b: BookMeshes, preset: RenderPreset): void {
+  for (const s of b.sheets) tuneSheet(s.material, preset);
+  const c = b.covers;
+  if (c.kind === 'soft') for (const m of [c.front, c.back]) tuneSoftCover(m.material, preset, c.finish);
+  else for (const m of [c.front.board, c.back.board, c.spine]) tuneCover(m.material, preset);
 }
 
 /** Everything the book holds on the GPU, but the pictures (the texture store owns them). */
 export function disposeBook(b: BookMeshes): void {
   b.sheetGeometry.dispose();
   b.grain.dispose();
-  for (const p of [b.front, b.back]) {
-    p.board.geometry.dispose();
-    p.board.material.dispose();
-    p.endpaper.geometry.dispose();
-    p.endpaper.material.dispose();
+  const c = b.covers;
+  if (c.kind === 'soft') for (const m of [c.front, c.back]) m.material.dispose();
+  else {
+    for (const p of [c.front, c.back]) {
+      p.board.geometry.dispose();
+      p.board.material.dispose();
+      p.endpaper.geometry.dispose();
+      p.endpaper.material.dispose();
+    }
+    c.spine.geometry.dispose();
+    c.spine.material.dispose();
   }
-  b.spine.geometry.dispose();
-  b.spine.material.dispose();
   for (const m of [b.blocks.left, b.blocks.right]) {
     m.geometry.dispose();
     m.material.dispose();

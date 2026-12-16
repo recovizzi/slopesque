@@ -3,7 +3,8 @@
 // request at all, no console error; the WebGL canvas draws the cover (the same picture twice, its colour there); a
 // page turns by a drag; the sounds are `data:` addresses the reader decodes. On the single file the panel downloaded
 // (outputs.mjs), and on a fixture made the same way — `bookPage` (inline) around the built reader and a manifest whose
-// textures and sound are `data:` addresses (`fixtureHtml`) —, its cover an orange the canvas is searched for.
+// textures and sound are `data:` addresses (`fixtureHtml`) —, its cover an orange the canvas is searched for; the
+// fixture also soft bound (« non relié »: its covers the page's size, no spine), the reader reading its binding.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -56,20 +57,24 @@ export function silentMp3() {
 }
 const silence = () => `data:audio/mpeg;base64,${silentMp3().toString('base64')}`;
 
-/** The fixture single file: the square book, four interior pages, an ambience on page 1; its path. */
-export function fixtureHtml() {
+/** The fixture single file: the square book, four interior pages, an ambience on page 1; `binding`: a soft cover
+ *  (none: the fixture's own manifest, a hard cover); its path. */
+export function fixtureHtml(binding = null) {
   const trim = TRIM_MM.square;
   const sheets = 2;
-  const cover = coverMarks(
-    { trimMm: trim, safeMm: { outer: 5, inner: 8 } },
-    { binding: { kind: 'hardcover' }, cover: COVER_GEOMETRY },
-    'cover-front',
-  ).surface;
+  const soft = binding?.kind === 'softcover';
+  const cover = soft
+    ? trim
+    : coverMarks(
+        { trimMm: trim, safeMm: { outer: 5, inner: 8 } },
+        { binding: { kind: 'hardcover' }, cover: COVER_GEOMETRY },
+        'cover-front',
+      ).surface;
   const spine = { w: spineWidthMm(sheets, COVER_GEOMETRY), h: trim.h + 2 * COVER_GEOMETRY.overhangMm };
   const interior = n => texture(trim, [246, 240, 228], n % 2 ? [70, 90, 160] : [60, 140, 90]);
   const textures = {
     pages: [texture(cover, COVER), ...[1, 2, 3, 4].map(interior), texture(cover, [40, 70, 150])],
-    spine: texture(spine, [120, 60, 40]),
+    spine: soft ? null : texture(spine, [120, 60, 40]),
     endpapers: [],
   };
   const sound = {
@@ -81,14 +86,16 @@ export function fixtureHtml() {
     pageTurnSound: false,
     defaultVolume: 0.6,
   };
-  const manifest = fixtureManifest(textures, sound);
+  // a soft cover's manifest says its binding (version 2), without board or spine
+  const softOnly = soft ? { manifestVersion: 2, binding, cover: null } : {};
+  const manifest = { ...fixtureManifest(textures, sound), ...softOnly };
   const reader = {
     code: fs.readFileSync(path.join(READER, 'reader.iife.js'), 'utf8'),
     css: fs.readFileSync(path.join(READER, 'reader.css'), 'utf8'),
   };
   const html = bookPage({ mode: 'inline', manifest, reader, icon: null, links: null }).join('');
   fs.mkdirSync(CACHE, { recursive: true });
-  const file = path.join(CACHE, 'pipo-hors-ligne.html');
+  const file = path.join(CACHE, soft ? 'pipo-hors-ligne-souple.html' : 'pipo-hors-ligne.html');
   fs.writeFileSync(file, html);
   return file;
 }
@@ -149,8 +156,9 @@ async function open(type, args, file) {
 }
 
 /** X-H2, X-H3 and X-H5 on `file` in Chromium and Firefox (X-H4: Firefox is the CI's too). `fixture`: the file is
- *  fixtureHtml()'s, its cover the orange looked for; another book's cover is checked drawn over its background. */
-export async function offline(file, label = 'the single file', { fixture = false } = {}) {
+ *  fixtureHtml()'s, its cover the orange looked for; another book's cover is checked drawn over its background.
+ *  `binding`: the binding the reader must read from its manifest (`hardcover`, `softcover`). */
+export async function offline(file, label = 'the single file', { fixture = false, binding = 'hardcover' } = {}) {
   const html = fs.readFileSync(file, 'utf8');
   check(
     html.includes('data:audio/mpeg;base64,') && !/<script[^>]* src=|type="module"/.test(html),
@@ -183,8 +191,10 @@ export async function offline(file, label = 'the single file', { fixture = false
       api.simulateDrag({ x: c.width * 0.75, y: c.height / 2 }, { x: c.width * 0.1, y: c.height / 2 }, 20);
       await api.whenIdle();
       const after = api.getState();
-      return { from: before.position, to: after.position, label: after.label, audio: after.audio ?? null };
+      const audio = after.audio ?? null;
+      return { from: before.position, to: after.position, label: after.label, audio, binding: after.binding.kind };
     });
+    check(turned.binding === binding, `book offline (${name}): ${label} read as ${turned.binding}`);
     check(
       turned.to === turned.from + 1,
       `book offline (${name}): a page turns by a drag (${turned.from} → ${turned.to}, « ${turned.label} »)`,

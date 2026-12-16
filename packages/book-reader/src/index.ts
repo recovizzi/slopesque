@@ -11,8 +11,8 @@
 export { BookEngine } from './engine/engine.js';
 export type { EngineEvent, EngineOptions, EngineState, ScreenRect, TestApi, TestPoint } from './engine/types.js';
 export { engineState } from './engine/test-api.js';
-export type { BookSource, EngineBook, Picture, PictureSize } from './book/source.js';
-export { LOW_SIDE, lowSize } from './book/source.js';
+export type { BookSource, EngineBinding, EngineBook, Picture, PictureSize } from './book/source.js';
+export { HARDCOVER, LOW_SIDE, lowSize } from './book/source.js';
 export {
   dataUriBlob,
   ManifestError,
