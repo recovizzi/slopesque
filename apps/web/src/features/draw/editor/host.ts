@@ -76,16 +76,17 @@ export interface HostHistory {
 /** What « Insérer » offers besides an image file, by the host's pickers. */
 export type InsertKind = 'sticker' | 'emoji';
 
-/** The host's window to pick a `kind`, next to the button that asked: it gives the picture picked (its file), or
- *  closes. */
+/** The host's window to pick a `kind`, next to the button that asked: it gives the picture picked (its file; null:
+ *  the one picked can't be read, which the editor says), or closes. */
 export interface InsertPickerProps {
   kind: InsertKind;
   anchor: HTMLElement;
-  onPick(picture: Blob): void;
+  onPick(picture: Blob | null): void;
   onClose(): void;
 }
 
-/** The pickers « Insérer » opens (the profile's `insert` tool): the kinds offered, in order, and the host's window. */
+/** The pickers « Insérer » opens (the profile's `insert` tool, the Dessin's and a book page's): the kinds offered, in
+ *  order, and the host's window; without them it offers an image file only. */
 export interface InsertPlugin {
   kinds: readonly InsertKind[];
   Picker: ComponentType<InsertPickerProps>;

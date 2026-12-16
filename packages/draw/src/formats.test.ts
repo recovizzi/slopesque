@@ -1,7 +1,7 @@
 import { CARD_SHAPES } from '@slopesque/shared';
 import { describe, expect, it } from 'vitest';
 import { fitSide, FORMATS, formatSize } from './formats.js';
-import { ANIM_LIMITS, clampDelay, DRAW_FORMATS, FULL_PROFILE, HOST_TOOLS, MAX_SIDE, TOOL_IDS } from './profile.js';
+import { ANIM_LIMITS, clampDelay, DRAW_FORMATS, FULL_PROFILE, MAX_SIDE, TOOL_IDS } from './profile.js';
 import { FORMAT_KEYS } from './schema.js';
 
 describe('formats', () => {
@@ -33,9 +33,9 @@ describe('formats', () => {
 });
 
 describe('profile', () => {
-  it('the full profile has every tool but the hosts’ (« Insérer »), every format and V1 effect, the decided limits', () => {
-    expect([...FULL_PROFILE.tools].sort()).toEqual(TOOL_IDS.filter(t => t !== 'insert').sort());
-    expect(HOST_TOOLS).toEqual(['insert']);
+  it('the full profile has every tool (« Insérer » too), every format and V1 effect, the decided limits', () => {
+    expect(FULL_PROFILE.tools).toEqual(TOOL_IDS);
+    expect(FULL_PROFILE.tools).toContain('insert');
     expect(TOOL_IDS).toHaveLength(14);
     expect(FULL_PROFILE.formats).toEqual(FORMAT_KEYS.filter(k => k !== 'fixed'));
     expect(FULL_PROFILE.formats).toBe(DRAW_FORMATS);

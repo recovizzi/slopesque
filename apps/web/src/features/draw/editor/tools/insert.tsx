@@ -1,9 +1,9 @@
-// Insérer (M; openspec add-book-app « Insérer », a host's tool: HOST_TOOLS, never in the Dessin's own profile): its
-// options offer an image — a file chosen, centred, covering the canvas, its ratio kept — and what the host's pickers
-// give (host.ts `InsertPlugin`; a book's page: a sticker of the room, an emoji), centred, its longest side a third of
-// the canvas's shorter one. Each one enters as a pasted file does (import/imports.ts: the layers' limit, the project's
-// weight, a file refused said to the host), a new image layer, chosen: while the tool is active the canvas is
-// Sélection's, so it is moved and sized at once like any layer.
+// Insérer (M; openspec add-book-app « Insérer », one tool of the profile, the Dessin's and a book page's): its options
+// offer an image — a file chosen, centred, covering the canvas, its ratio kept — and what the host's pickers give
+// (host.ts `InsertPlugin`; the Dessin and a book's page: a sticker of the room, an emoji), centred, its longest side a
+// third of the canvas's shorter one; a picture picked that can't be read is said. Each one enters as a pasted file
+// does (import/imports.ts: the layers' limit, the project's weight, a file refused said to the host), a new image
+// layer, chosen: while the tool is active the canvas is Sélection's, so it is moved and sized at once like any layer.
 import { useRef, useState, type MouseEvent } from 'react';
 import type { PictureFit } from '@slopesque/draw';
 import { Button, FileInput, IconButton, type IconName } from '../../../../design';
@@ -13,6 +13,9 @@ import { useSay } from '../say';
 import { useEditor, useEditorStore } from '../store/context';
 import type { OptionsProps } from './option-parts';
 import { defineTool } from './types';
+
+/** What is said of a picture picked that can't be read. */
+const UNREADABLE = 'Cette image ne se lit pas.';
 
 const CHOICES: Record<'image' | InsertKind, { icon: IconName; label: string }> = {
   image: { icon: 'image', label: 'Image' },
@@ -69,7 +72,8 @@ function InsertOptions({ compact }: OptionsProps) {
           anchor={asked.anchor}
           onPick={picture => {
             setAsked(null);
-            put([picture], 'third');
+            if (picture) put([picture], 'third');
+            else say({ text: UNREADABLE, error: true });
           }}
           onClose={() => setAsked(null)}
         />

@@ -1,24 +1,23 @@
 // @vitest-environment happy-dom
-// « Insérer » on a book's page (openspec add-book-app, « Insérer »): the room's stickers (« Gérer » opens the Stickers
-// et emoji app; none: said how to add some), the emoji window; what is picked given as a file — a sticker's picture or
-// a custom emoji's read from its address, any other emoji drawn —, the window closed at once; a picture that can't be
-// read said. And an emoji drawn: its glyph's box centred on the square, as large as it holds.
-import { squareBook } from '@slopesque/book/fixtures';
+// The room's stickers and emoji as pictures, the window of the drawing editor's « Insérer » (openspec add-book-app,
+// « Insérer »; the Dessin and a book's page): the room's stickers (« Gérer » opens the Stickers et emoji app; none:
+// said how to add some), the emoji window; what is picked given as a file — a sticker's picture or a custom emoji's
+// read from its address, any other emoji drawn —, the window closed at once; a picture that can't be read given as
+// null. And an emoji drawn: its glyph's box centred on the square, as large as it holds.
 import type { StickerView } from '@slopesque/shared';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useStore } from '../../../app/store';
-import { roomState } from '../../../testing/room';
-import type { InsertKind } from '../../draw/editor';
+import { useStore } from '../../app/store';
+import { roomState } from '../../testing/room';
 import { EMOJI_SIDE } from './emoji-picture';
-import { PT_PX, PageTextProvider, type PageText } from './text';
+import type { PictureKind } from './PicturePicker';
 
 const fetched = vi.hoisted(() => vi.fn<(url: string) => Promise<Blob | null>>());
-vi.mock('../../../lib/fetch-blob', () => ({ fetchBlob: fetched }));
+vi.mock('../../lib/fetch-blob', () => ({ fetchBlob: fetched }));
 const opened = vi.hoisted(() => vi.fn());
-vi.mock('../../stickers/open', () => ({ openLibrary: opened }));
-vi.mock('../../pickers', () => ({
+vi.mock('../stickers/open', () => ({ openLibrary: opened }));
+vi.mock('./emoji/EmojiPicker', () => ({
   // the emoji window: a unicode emoji and a custom one
   EmojiPicker: ({ onPick, onClose }: { onPick(e: string): void; onClose(): void }) => (
     <div role="dialog" aria-label="Emoji">
@@ -28,6 +27,9 @@ vi.mock('../../pickers', () => ({
       <button type="button" onClick={() => (onPick(':chat:'), onClose())}>
         Chat
       </button>
+      <button type="button" onClick={() => (onPick(':inconnu:'), onClose())}>
+        Inconnu
+      </button>
     </div>
   ),
 }));
@@ -36,7 +38,7 @@ vi.mock('./emoji-picture', async original => ({
   ...(await original<typeof import('./emoji-picture')>()),
   emojiPicture: drawn,
 }));
-const { BOOK_INSERT } = await import('./insert');
+const { ROOM_PICTURES } = await import('./PicturePicker');
 const real = await vi.importActual<typeof import('./emoji-picture')>('./emoji-picture');
 
 const sticker = (id: string): StickerView => ({
@@ -52,29 +54,13 @@ const sticker = (id: string): StickerView => ({
   updatedAt: null,
 });
 
-function open(kind: InsertKind, say = vi.fn()) {
-  const b = squareBook();
-  const env: PageText = {
-    book: b.book,
-    look: { font: { kind: 'builtin', key: 'andika' }, size: 18, color: '#222222', leading: 1.3, ptPx: PT_PX },
-    bookFonts: [],
-    palette: [],
-    fonts: [],
-    picture: () => null,
-    keep: () => Promise.reject(new Error('none')),
-    history: () => {},
-    say,
-  };
+function open(kind: PictureKind) {
   const anchor = document.body.appendChild(document.createElement('button'));
   const onPick = vi.fn(),
     onClose = vi.fn();
-  const { Picker } = BOOK_INSERT;
-  render(
-    <PageTextProvider value={env}>
-      <Picker kind={kind} anchor={anchor} onPick={onPick} onClose={onClose} />
-    </PageTextProvider>,
-  );
-  return { onPick, onClose, say };
+  const { Picker } = ROOM_PICTURES;
+  render(<Picker kind={kind} anchor={anchor} onPick={onPick} onClose={onClose} />);
+  return { onPick, onClose };
 }
 
 afterEach(() => {
@@ -84,9 +70,9 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe('« Insérer » on a page', () => {
+describe('the room’s pictures, « Insérer »', () => {
   it('offers a sticker and an emoji, in that order', () => {
-    expect(BOOK_INSERT.kinds).toEqual(['sticker', 'emoji']);
+    expect(ROOM_PICTURES.kinds).toEqual(['sticker', 'emoji']);
   });
 
   it('a sticker of the room: its picture read from its address, the window closed', async () => {
@@ -110,16 +96,21 @@ describe('« Insérer » on a page', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('a sticker that can’t be read: said, nothing given', async () => {
-    useStore.setState({ room: roomState({ stickers: [sticker('s1')] }) });
-    fetched.mockResolvedValue(null);
-    const { onPick, say } = open('sticker');
-    await userEvent.click(screen.getByRole('button', { name: 'Sticker' }));
-    await waitFor(() => expect(say).toHaveBeenCalledWith('Cette image ne se lit pas.'));
-    expect(onPick).not.toHaveBeenCalled();
+  it('no room (the Dessin opened alone): no sticker, said how to add some', () => {
+    open('sticker');
+    expect(screen.getByText(/Aucun sticker pour l’instant/)).toBeTruthy();
   });
 
-  it('an emoji: drawn; a custom emoji of the room: its picture read', async () => {
+  it('a sticker that can’t be read: given as null, the window closed', async () => {
+    useStore.setState({ room: roomState({ stickers: [sticker('s1')] }) });
+    fetched.mockResolvedValue(null);
+    const { onPick, onClose } = open('sticker');
+    await userEvent.click(screen.getByRole('button', { name: 'Sticker' }));
+    expect(onClose).toHaveBeenCalled();
+    await waitFor(() => expect(onPick).toHaveBeenCalledWith(null));
+  });
+
+  it('an emoji: drawn; a custom emoji of the room: its picture read; an unknown one: null', async () => {
     const custom = { ...sticker('e1'), name: 'chat', url: 'https://slopesque.test/media/e1' };
     useStore.setState({ room: roomState({ emoji: [custom] }) });
     const glyph = new Blob(['g'], { type: 'image/png' }),
@@ -133,6 +124,8 @@ describe('« Insérer » on a page', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Chat' }));
     await waitFor(() => expect(onPick).toHaveBeenLastCalledWith(cat));
     expect(fetched).toHaveBeenCalledWith('https://slopesque.test/media/e1');
+    await userEvent.click(screen.getByRole('button', { name: 'Inconnu' }));
+    await waitFor(() => expect(onPick).toHaveBeenLastCalledWith(null));
   });
 });
 

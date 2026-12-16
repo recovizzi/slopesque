@@ -414,7 +414,8 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             YouTube, gardé hors du message)
             pickers/ (les fenêtres du champ de saisie : emoji/, gifs/, le menu des liens, les suggestions @ et :, sur le
             composite SuggestList de design/ — des données simples `shown`, que le chat, l'éditeur du Texte riche et la
-            barre d'adresse du Navigateur calculent chacun —)
+            barre d'adresse du Navigateur calculent chacun — ; et PicturePicker.tsx, un sticker du salon ou un emoji pris
+            en image, `ROOM_PICTURES` : les sélecteurs de l'outil « Insérer » du Dessin et d'une page de livre)
             viewer/ (la visionneuse d'image, par sources — registerViewerSource / openViewer (sources.ts : une source
             rend son image dans ViewerFrame, suivie en direct, avec son auteur, son heure, son texte et ses fenêtres) ;
             ImageViewer ne nomme aucune source ; ses sources sont chez leurs fonctionnalités : chat/pictures,
@@ -776,9 +777,10 @@ par-dessus les calques et aimantés, au niveau du projet), `layerMenu` (sa secti
 `onSelection`, `fonts` (ses polices, après les seize), `rich` (le greffon du texte riche : sa boîte, l'image d'un calque
 au repos ; le niveau « Texte » dans `rich/`, ouvert comme une composition, l'habillage remplacé, une écriture = un pas)
 `history` (Annuler / Rétablir sont les siens tant qu'il le donne : `history.ts`) et `insert` (les sélecteurs de l'outil
-« Insérer », un outil d'hôte : `HOST_TOOLS` de `packages/draw`, jamais dans `FULL_PROFILE` ; le livre y met un sticker
-du salon et un emoji, l'image d'un fichier étant celle de l'éditeur ; ce qui est choisi entre comme un fichier collé,
-`import/imports.ts`, placé selon un `PictureFit` : couvrir la toile, ou un tiers de son petit côté). Le ton du verre
+« Insérer », un outil du profil, dans `FULL_PROFILE` comme dans celui d'une page ; sans eux, l'image d'un fichier
+seulement, celle de l'éditeur ; le Dessin et le livre y mettent les mêmes, `ROOM_PICTURES` de `features/pickers` : un
+sticker du salon et un emoji ; ce qui est choisi entre comme un fichier collé, `import/imports.ts`, placé selon un
+`PictureFit` : couvrir la toile, ou un tiers de son petit côté ; une image illisible, `null`, est dite par l'éditeur). Le ton du verre
 (`glass`, `onGlassChange` : le bouton de thème) est celui de l'appareil (`Device.glass`, lu par `app/glass.ts`
 `useDeviceGlass`), le même pour le Dessin, le livre, le Texte riche et Propositions ; la barre du Texte riche
 ouverte dedans porte le même verre (`DocBox` `tone="glass"`). Le bouton de la page (`titleMenu`), en étroit : au-dessus
