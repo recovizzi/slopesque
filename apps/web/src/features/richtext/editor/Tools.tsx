@@ -6,8 +6,9 @@
 // blocks behind a button that opens its menu to the right; « Tableau » (TablePick); « Insérer »: an image, a GIF, a
 // sticker, an emoji, a mention — each one when the profile has it. A short panel (under 420 px high) puts the blocks,
 // a book's size and spacing (two settings: each its row with its value, opening its panel as a submenu) and the
-// history behind « ⋯ », whose menu scrolls to its end at any height; a profile without the history (a book's: its
-// host's buttons drive it) shows Annuler / Rétablir nowhere.
+// history behind « ⋯ », whose menu scrolls to its end at any height; lower still, the bar goes on in a second column
+// (Toolbar `wrap`): every tool in reach. A profile without the history (a book's: its host's buttons drive it) shows
+// Annuler / Rétablir nowhere.
 import { useEditorState, type Editor } from '@tiptap/react';
 import { useRef } from 'react';
 import { FileInput, IconButton, MenuItem, Toolbar, type IconName } from '../../../design';
@@ -93,7 +94,7 @@ export function Tools({ editor, short, onLink, extras = {} }: Props) {
     </>
   );
   return (
-    <Toolbar label="Mise en forme" orientation="vertical" className="rt-tools">
+    <Toolbar label="Mise en forme" orientation="vertical" wrap className="rt-tools">
       <ParagraphMenu editor={editor} h1={s.h1} h2={s.h2} />
       {parts.fonts && <FontMenu editor={editor} bookFonts={extras.bookFonts} />}
       {base && !short && <SizeMenu editor={editor} base={base} />}

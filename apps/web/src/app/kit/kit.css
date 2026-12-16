@@ -269,3 +269,7 @@ body.kit #app {
   display: flex;
   height: 160px;
 }
+/* Toolbar: a column held low (wrap) */
+.kit-toolbar-low {
+  height: 90px;
+}
