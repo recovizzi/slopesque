@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 // ContextMenu: right click (at the pointer), Shift+F10 and the Menu key (under the focused element, Escape gives the
-// focus back), a long press by touch (and the click that ends it is swallowed), an item that acts and closes, a field that
-// keeps the browser's menu, a danger item.
+// focus back), a long press by touch (and the click that ends it is swallowed), an item that acts and closes, a field
+// that keeps the browser's menu, a danger item; `touchHold={false}`: a finger's long press opens neither it nor the
+// browser's own, a right click still does.
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -103,4 +104,31 @@ test('a field keeps the browser’s menu; disabled opens nothing', () => {
   );
   fireEvent.contextMenu(screen.getByRole('button', { name: 'Page 3' }), { clientX: 3, clientY: 3 });
   expect(menu()).toBeNull();
+});
+
+test('touchHold off: a finger’s long press opens nothing, the browser’s own held back; a right click, a pen open it', () => {
+  render(
+    <ContextMenu
+      label="Actions de la page"
+      touchHold={false}
+      items={() => <MenuItem onClick={() => {}}>Dupliquer</MenuItem>}
+    >
+      <button>Page 3</button>
+    </ContextMenu>,
+  );
+  const card = screen.getByRole('button', { name: 'Page 3' });
+  fireEvent.pointerDown(card, { pointerType: 'touch', clientX: 10, clientY: 10 });
+  act(() => vi.advanceTimersByTime(HOLD_MS + 50));
+  expect(menu()).toBeNull();
+  // the browser's own menu at the end of a long press: held back, ours not opened
+  expect(fireEvent.contextMenu(card, { clientX: 10, clientY: 10 })).toBe(false);
+  expect(menu()).toBeNull();
+  fireEvent.pointerUp(card, { pointerType: 'touch' });
+  fireEvent.contextMenu(card, { clientX: 10, clientY: 10 });
+  expect(menu()).not.toBeNull();
+  fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+  expect(menu()).toBeNull();
+  fireEvent.pointerDown(card, { pointerType: 'pen', clientX: 10, clientY: 10 });
+  act(() => vi.advanceTimersByTime(HOLD_MS + 50));
+  expect(menu()).not.toBeNull();
 });

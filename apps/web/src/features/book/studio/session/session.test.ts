@@ -12,7 +12,8 @@ import { make, picture, withPicture } from '../../storage/test-support';
 import { goTo, KEEP_SPREADS, loadPage } from './pages';
 import { createSaver, pageEdited } from './saver';
 import { createStudio } from './state';
-import { applyBackground, duplicate, insert, move, redoStructure, remove, undoStructure } from './structure';
+import { redoStructure, undoStructure } from './history';
+import { applyBackground, duplicate, insert, move, remove } from './structure';
 import { createThumbs, thumbSpec } from './thumbs';
 
 async function open(b = squareBook()) {

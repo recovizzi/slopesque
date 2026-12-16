@@ -1,10 +1,11 @@
 // The studio's session of an open book (openspec add-book-app, book-app « Atelier », « Gros livres », « Enregistrement
 // et versions »): one store per opening. The skeleton (`book`), the pages loaded — their content, the blobs their
 // drawing and its undo steps name, those steps (the editor's past, kept for the last pages visited), whether they
-// wait to be written —, the thumbnails, the page open, the structure's own history, the saving state and what the
-// studio shows (the properties' drawer, the pages' grid, the print marks). The work is in the sibling files: pages.ts
-// (loading, unloading), saver.ts (writing), structure.ts (pages added, moved, removed), thumbs.ts.
-import type { Book, Page, PageRef } from '@slopesque/book';
+// wait to be written —, the thumbnails, the page open, the structure's own history (the sounds' changes in it too),
+// the saving state and what the studio shows (the properties' drawer, the pages' grid, the print marks). The work is
+// in the sibling files: pages.ts (loading, unloading), saver.ts (writing), structure.ts (pages added, moved, removed;
+// the history), thumbs.ts.
+import type { Book, Page, PageRef, SoundPlan } from '@slopesque/book';
 import type { BlobId, Id, Snapshot } from '@slopesque/draw';
 import { createContext, useContext } from 'react';
 import { createStore, useStore, type StoreApi } from 'zustand';
@@ -22,15 +23,21 @@ export interface PageSlot {
 
 export type SaveState = { kind: 'saved' } | { kind: 'saving' } | { kind: 'failed'; message: string };
 
-/** A step of the structure (pages added, removed, moved): the page list to go back to, and the pages it brings
- *  back (their content: the pages it had taken away). */
+/** A step of the structure's history (pages added, removed, moved; a change of the sounds — openspec add-book-app,
+ *  « Poser les sons sur les pages »): the page list and the sounds' plan to go back to, and the pages it brings back
+ *  (their content: the pages it had taken away). A sound deleted comes back whole: its entry names its file, which
+ *  stays in the book's files until the book is opened again (the sweep of files nothing uses runs only then, and the
+ *  history lives only while the book is open). */
 export interface StructureStep {
   pages: readonly PageRef[];
   slots: readonly PageSlot[];
-  /** The sounds' cues to go back to (a page removed takes its own away). */
-  cues: Book['sound']['cues'];
-  /** The page open before the step: open again when it is undone. */
-  current: string;
+  /** The sounds' plan to go back to (its cues too: a page removed takes its own away). */
+  sound: SoundPlan;
+  /** The page open before the step, open again when it is undone; null: a change of the sounds (the page open
+   *  stays). */
+  current: string | null;
+  /** The changes of one setting in a row (a slider moved) make one step: its key, and when it last changed (ms). */
+  merge: { key: string; at: number } | null;
 }
 
 export type PropsTab = 'page' | 'book' | 'sounds';
