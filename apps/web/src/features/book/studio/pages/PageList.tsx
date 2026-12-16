@@ -46,8 +46,8 @@ export function PageList({ live, shape, onGrid, onRename, say }: PageListProps) 
   const thumbs = useStudio(s => s.thumbs);
   const loading = useStudio(s => s.loading);
   const writable = useStudio(s => s.writable);
-  const drag = usePageDrag((from, to) => void move(live, from, to));
   const list = useRef<HTMLElement>(null);
+  const drag = usePageDrag(list, (from, to) => void move(live, from, to));
   // the page open kept in view (in the middle of the strip)
   useEffect(() => {
     const el = list.current?.querySelector<HTMLElement>(`[data-page="${current}"]`);
