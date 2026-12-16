@@ -19,6 +19,14 @@ const TRIM = 216,
   BLEED = 3;
 const near = (a, b) => Math.abs(a - b) < 0.05;
 
+/** The app on its home (the studio of the book left open: « Retour »). */
+async function home(f) {
+  await openBook(f);
+  const app = pane(f);
+  if (await app.locator('.mph-studio').count()) await app.getByRole('button', { name: 'Retour' }).click();
+  await app.locator('.mph-home').waitFor({ timeout: 10000 });
+}
+
 /** « Nouveau livre » filled for a soft book (the paper finish). */
 async function softWindow(f) {
   const dialog = await newBookWindow(f);
@@ -47,7 +55,7 @@ async function screens(L) {
       const f = p.frame,
         app = pane(f);
       const name = what => `R2-04-${what}-${colors}-${w}`;
-      await openBook(f);
+      await home(f);
       const made = (await app.locator('.mph-book-title', { hasText: TITLE }).count()) > 0;
       const dialog = await softWindow(f);
       await shot(p.page, name('newbook'));
@@ -83,7 +91,7 @@ async function screens(L) {
 /** « Terminer » › PDF › Imprimeur and the single HTML: the files read back. */
 async function exports(L) {
   const p = await panel(L, { w: 780, h: 720 });
-  await openBook(p.frame);
+  await home(p.frame);
   const win = await openFinish(p.frame, TITLE);
   await win.getByRole('button', { name: 'Suivant' }).click();
   await chooseOutput(win, 'PDF');
