@@ -7,7 +7,15 @@ import { useEffect, useRef, useState } from 'react';
 import type { BookShape, RenderPreset } from '@slopesque/book';
 import { BookEngine, DEFAULT_PRESET, type EngineBook } from '@slopesque/book-reader';
 import { DEMO_BACKGROUNDS, demoBook } from '@slopesque/book-reader/demo';
-import { curlEquivalence, DebugLayer, labPasses, type CurlCheck, type LabPasses } from '@slopesque/book-reader/lab';
+import {
+  colourFidelity,
+  curlEquivalence,
+  DebugLayer,
+  labPasses,
+  type ColourCheck,
+  type CurlCheck,
+  type LabPasses,
+} from '@slopesque/book-reader/lab';
 import { reducedMotion } from '../../../lib/motion';
 import { LabSide, type LabChoice } from './LabSide';
 import { mountPane, type PresetPane } from './pane';
@@ -19,6 +27,8 @@ export interface BookLab {
   open(choice: Partial<LabChoice>): void;
   scenario(id: Scenario): Promise<void>;
   curlCheck(): CurlCheck | null;
+  /** The colour fidelity on the demo book's chart (its last spread shown). */
+  colourCheck(): Promise<ColourCheck | null>;
 }
 
 declare global {
@@ -104,6 +114,7 @@ function Lab({ initial, test }: { initial: LabChoice; test: boolean }) {
         if (e) await play(id, e, () => setShown(was => ({ ...was, n: was.n + 1 })));
       },
       curlCheck: () => (engine.current ? curlEquivalence(engine.current.stage.renderer) : null),
+      colourCheck: async () => (engine.current ? colourFidelity(engine.current) : null),
     };
     return () => void delete window.bookLab;
   }, []);

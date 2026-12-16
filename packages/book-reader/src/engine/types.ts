@@ -67,6 +67,8 @@ export interface EngineState {
   label: string;
   /** Leaves in motion (a corner lifted under the mouse not counted). */
   turning: number;
+  /** The leaf turning last (held or not): its progress, 0 → 1; null when none. */
+  turn: { progress: number; held: boolean } | null;
   arrived: boolean;
   zoom: number;
   portrait: boolean;
@@ -75,6 +77,8 @@ export interface EngineState {
   quality: Quality;
   textureBytes: number;
   textures: Record<string, Level>;
+  /** Each texture's identity on the GPU: a texture sent again (a reload) gets another. */
+  textureIds: Record<string, number>;
   /** Nothing moves and every picture planned is on the GPU. */
   idle: boolean;
   /** The two pages' proxies on screen (null where there is none). */
