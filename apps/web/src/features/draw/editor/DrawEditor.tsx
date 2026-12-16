@@ -136,6 +136,7 @@ function EditorView({
   onClose,
   onSaveShortcut,
   title,
+  titleMenu,
   send,
   onMessage,
   glass,
@@ -225,6 +226,7 @@ function EditorView({
           <Overlay
             tools={tools}
             title={title}
+            titleMenu={titleMenu}
             send={send}
             saves={!!onSaveShortcut}
             onClose={onClose}

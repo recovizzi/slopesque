@@ -36,6 +36,10 @@ export interface DrawEditorProps {
    *  panel, unless it holds an element marked `data-urgent` (a save failure): then shown, to say that (see
    *  `.dw-title[data-urgent]`, which keeps only the state). A menu it opens may overflow it. */
   title?: ReactNode;
+  /** Top left instead of `title`: the work's name as one control that opens its menu (the book: « Page 3 ▾ », a glass
+   *  button). Shown as it is — the control is its own glass, no frame around it — and kept in a narrow panel, under the
+   *  history's buttons, right of the tools. Absent: `title`. */
+  titleMenu?: ReactNode;
   /** The round « envoyer » button of the host, bottom right (the app: its export window). */
   send?: ReactNode;
   /** The tone of the interface's glass (design/ `GlassTone`): `dark` (the default when absent) or `frost`. The root
