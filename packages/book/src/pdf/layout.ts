@@ -28,7 +28,7 @@ export interface PlannedPage extends Omit<PdfPage, 'images'> {
   pictures: { source: PdfSource; box: Rect }[];
 }
 
-type BookShape = Pick<Book, 'format' | 'cover' | 'pages'>;
+type BookShape = Pick<Book, 'format' | 'binding' | 'cover' | 'pages'>;
 
 const isCover = (book: BookShape, index: number) => {
   const role = book.pages[index]?.role;
@@ -38,13 +38,11 @@ const page = (index: number): PdfSource => ({ kind: 'page', index });
 const at = (x: number, y: number, s: Size): Rect => ({ x, y, w: s.w, h: s.h });
 const shift = (r: Rect, d: number): Rect => ({ ...r, x: r.x + d, y: r.y + d });
 
-/** The finished size of the page at `index`: a cover's board's face, else the page's cut. */
+/** The finished size of the page at `index`: a cover's face, else the page's cut. */
 function finished(book: BookShape, index: number): Size {
   const role = book.pages[index]?.role;
   const s =
-    role === 'cover-front' || role === 'cover-back'
-      ? coverMarks(book.format, book.cover, role).board
-      : book.format.trimMm;
+    role === 'cover-front' || role === 'cover-back' ? coverMarks(book.format, book, role).face : book.format.trimMm;
   return { w: s.w, h: s.h };
 }
 
@@ -107,7 +105,7 @@ export interface CoverPlanOptions extends Omit<CoverPrintOptions, 'sheets'> {
 export function coverPlan(book: BookShape, o: CoverPlanOptions): PlannedPage {
   const interior = book.pages.filter((_, i) => !isCover(book, i)).length;
   const sheets = sheetCount(interior);
-  const t = coverTemplate(book.format, book.cover, { sheets, paperMm: o.paperMm, boardMm: o.boardMm });
+  const t = coverTemplate(book.format, book, { sheets, paperMm: o.paperMm, boardMm: o.boardMm });
   const room = o.marks ? MARK_ROOM_MM : 0;
   const sheet = { x: room, y: room, ...t.size };
   const drawn = spineWidthMm(sheets, book.cover);

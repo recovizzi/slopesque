@@ -55,7 +55,7 @@ function balance(book: Book, pages: PageRef[], o: Required<StructureOptions>): S
       removed.push(last.id);
     } else {
       const ref = { id: o.newId(), name: FILLER_NAME, role: 'filler' as const };
-      const page = blankPage(book.format, ref, o.now.toISOString());
+      const page = blankPage(book.format, book, ref, o.now.toISOString());
       added.push(page);
       pages.splice(pages.length - 1, 0, refOf(page));
     }
@@ -89,7 +89,7 @@ export function insertPage(book: Book, at: number, page: Page, o: StructureOptio
 /** A new blank interior page put at `at`. */
 export function insertBlank(book: Book, at: number, o: StructureOptions = {}): StructureChange {
   const { now, newId } = opts(o);
-  const page = blankPage(book.format, { id: newId(), name: `Page ${at}`, role: 'interior' }, now.toISOString());
+  const page = blankPage(book.format, book, { id: newId(), name: `Page ${at}`, role: 'interior' }, now.toISOString());
   return insertPage(book, at, page, { now, newId });
 }
 

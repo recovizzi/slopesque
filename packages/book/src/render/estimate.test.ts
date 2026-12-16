@@ -33,7 +33,7 @@ describe('outputWeights (F-137, F-143, T-173)', () => {
   it('weighs the printer’s cover: its two covers’ whole surfaces and the spine, at 300 dpi (F-193)', () => {
     const b = book();
     const w = outputWeights(b, { readerBytes: 0 });
-    const coverPx = pictureSize(pageRenderSpec(b.format, b.cover, { role: 'cover-front' }, 'print'));
+    const coverPx = pictureSize(pageRenderSpec(b.format, b, { role: 'cover-front' }, 'print'));
     const spinePx = spineSizePx(b);
     const bytes = (2 * coverPx.w * coverPx.h + spinePx.w * spinePx.h) * BYTES_PER_PIXEL.print;
     expect(Math.abs(w.pdfCover - bytes)).toBeLessThan(3);

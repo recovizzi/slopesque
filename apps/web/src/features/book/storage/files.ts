@@ -146,7 +146,7 @@ export async function repairPages(files: BookFiles, id: string, book: Book, now:
   for (const pageId of missing) {
     const ref = book.pages.find(p => p.id === pageId);
     if (!ref) continue;
-    await files.writeJson(id, pagePath(pageId), blankPage(book.format, ref, new Date(now).toISOString()));
+    await files.writeJson(id, pagePath(pageId), blankPage(book.format, book, ref, new Date(now).toISOString()));
     said.push(`La page « ${ref.name} » manquait : elle est vide.`);
   }
   return said;

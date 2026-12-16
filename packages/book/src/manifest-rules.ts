@@ -1,6 +1,6 @@
 // What a manifest holds besides its schema (T-193): its files (each texture and sound, where it is referenced) and
-// its coherence — its pages two a sheet and the covers (what the reader checks too), indices within the pages, cues
-// naming sounds of their kind. The server refuses a manifest with an
+// its coherence — its pages two a sheet and the covers (what the reader checks too), a board and a spine for a hard
+// cover and none for a soft one, indices within the pages, cues naming sounds of their kind. The server refuses a manifest with an
 // issue; the panel checks its own before sending anything.
 import type { BookManifest, TextureRef } from './schema/manifest.js';
 
@@ -21,7 +21,7 @@ const textureFiles = (t: TextureRef, where: string): ManifestFile[] => [
 export function manifestFiles(m: BookManifest): ManifestFile[] {
   return [
     ...m.textures.pages.flatMap((t, i) => textureFiles(t, `textures.pages.${i}`)),
-    ...textureFiles(m.textures.spine, 'textures.spine'),
+    ...(m.textures.spine ? textureFiles(m.textures.spine, 'textures.spine') : []),
     ...m.textures.endpapers.flatMap((t, i) => textureFiles(t, `textures.endpapers.${i}`)),
     ...(m.sound?.sounds ?? []).map((s, i) => ({ ref: s.src, kind: 'audio' as const, where: `sound.sounds.${i}.src` })),
   ];
@@ -34,7 +34,7 @@ export function mapManifestFiles(m: BookManifest, to: (ref: string, kind: Manife
     ...m,
     textures: {
       pages: m.textures.pages.map(texture),
-      spine: texture(m.textures.spine),
+      spine: m.textures.spine && texture(m.textures.spine),
       endpapers: m.textures.endpapers.map(texture),
     },
     sound: m.sound && { ...m.sound, sounds: m.sound.sounds.map(s => ({ ...s, src: to(s.src, 'audio') })) },
@@ -48,6 +48,11 @@ export function manifestIssues(m: BookManifest): string[] {
   if (pages < 2) issues.push('textures.pages : au moins la couverture et la quatrième de couverture');
   else if ((pages - 2) % 2) issues.push('textures.pages : un nombre pair de pages intérieures');
   else if (pages !== 2 * m.sheets + 2) issues.push(`textures.pages : ${pages} pages pour ${m.sheets} feuillets`);
+  const soft = m.binding.kind === 'softcover';
+  if (soft && m.textures.spine) issues.push('textures.spine : un livre non relié n’a pas de dos');
+  if (!soft && !m.textures.spine) issues.push('textures.spine : manquant pour un livre relié');
+  if (soft && m.cover) issues.push('cover : un livre non relié n’a pas de carton');
+  if (!soft && !m.cover) issues.push('cover : manquant pour un livre relié');
   m.text.forEach((t, i) => {
     if (t.pageIndex >= pages) issues.push(`text.${i}.pageIndex : aucune page ${t.pageIndex}`);
   });

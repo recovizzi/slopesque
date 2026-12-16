@@ -30,8 +30,12 @@ export interface SmallBook {
   files: Map<string, Buffer>;
 }
 
-/** A book of four pages (covers and two interior), its spine, and an ambiance on its first interior page if asked. */
-export async function smallBook({ sound = false }: { sound?: boolean } = {}): Promise<SmallBook> {
+/** A book of four pages (covers and two interior), its spine (none: `soft`, a soft bound book), and an ambiance on its
+ *  first interior page if asked. */
+export async function smallBook({
+  sound = false,
+  soft = false,
+}: { sound?: boolean; soft?: boolean } = {}): Promise<SmallBook> {
   const files = new Map<string, Buffer>();
   const add = (b: Buffer) => (files.set(sha256(b), b), sha256(b));
   const texture = async (w: number, h: number): Promise<TextureRef> => ({
@@ -42,7 +46,7 @@ export async function smallBook({ sound = false }: { sound?: boolean } = {}): Pr
   });
   const pages = [];
   for (let i = 0; i < 4; i++) pages.push(await texture(64, 64));
-  const textures = { pages, spine: await texture(8, 64), endpapers: [] };
+  const textures = { pages, spine: soft ? null : await texture(8, 64), endpapers: [] };
   const ambiance = sound ? add(mp3()) : null;
   return {
     files,
@@ -59,6 +63,7 @@ export async function smallBook({ sound = false }: { sound?: boolean } = {}): Pr
             pageTurnSound: true,
             defaultVolume: 0.8,
           },
+      soft,
     ),
   };
 }

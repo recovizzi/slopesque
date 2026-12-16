@@ -41,9 +41,17 @@ export interface BookPreviewProps {
 
 const NO_THUMBS: ReadonlyMap<string, Blob> = new Map();
 
-/** What makes a new engine: the book's size and pages, its preset, its pictures' definition. */
+/** What makes a new engine: the book's size, binding and pages, its preset, its pictures' definition. */
 const shapeOf = (b: Book) =>
-  JSON.stringify([b.format, b.cover, sheetsOf(b), b.renderOverrides, b.language, b.presentation.textureQuality]);
+  JSON.stringify([
+    b.format,
+    b.binding,
+    b.cover,
+    sheetsOf(b),
+    b.renderOverrides,
+    b.language,
+    b.presentation.textureQuality,
+  ]);
 
 export function BookPreview(p: BookPreviewProps) {
   const [seen, setSeen] = useState(p.open);

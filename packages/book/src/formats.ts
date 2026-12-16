@@ -1,7 +1,7 @@
 // The three formats, the margin profiles, and the geometry of a page and of a cover: what the editor draws as marks
 // and the print check measures. Millimetres in the page's frame; `px()` turns a size into the drawing's pixels.
 import { px } from './units.js';
-import type { BookFormat, BookShape, CoverGeometry, MarginProfile } from './schema/format.js';
+import type { Binding, BookFormat, BookShape, CoverGeometry, MarginProfile } from './schema/format.js';
 
 /** The finished sizes, as print-on-demand children's albums have them: 8.5″ square, 8 × 10″ portrait, 10 × 8″ landscape. */
 export const TRIM_MM: Readonly<Record<BookShape, { w: number; h: number }>> = {
@@ -82,34 +82,52 @@ export function pageGeometry(format: BookFormat, spine: SpineSide): PageGeometry
   return { surface, trim, safe };
 }
 
+/** What a cover's drawing depends on besides the format: the binding, and a hard cover's board. */
+export interface Casing {
+  binding: Binding;
+  cover: CoverGeometry;
+}
+
+export const isSoft = (c: Pick<Casing, 'binding'>): boolean => c.binding.kind === 'softcover';
+
+/** The side of the binding on a cover: the front cover's left, the back cover's right. */
+export const coverSpineSide = (role: 'cover-front' | 'cover-back'): SpineSide =>
+  role === 'cover-front' ? 'left' : 'right';
+
 export interface CoverMarks {
-  /** The whole working surface: the board's face and the wrap on its three free edges. */
+  /** The whole working surface: a hard cover's board face and its wrap on its three free edges; a soft cover's
+   *  finished page and its bleed on the four edges, as an interior page's. */
   surface: Size;
-  /** The board's face: its edge is drawn as a solid line. */
-  board: Rect;
-  /** Where the wrap folds inside, a board's thickness past the face (dashes). */
-  fold: Rect;
-  /** The hinge, along the spine: nothing important. */
-  hinge: Rect;
-  /** The safety zone, inside the board's edge. */
+  /** The finished face: a hard cover's board (its edge drawn as a solid line), a soft cover's cut. */
+  face: Rect;
+  /** A hard cover's wrap fold, a board's thickness past the face (dashes); null: a soft cover. */
+  fold: Rect | null;
+  /** A hard cover's hinge, along the spine: nothing important; null: a soft cover (it folds like a page). */
+  hinge: Rect | null;
+  /** The safety zone, inside the face's edge. */
   safe: Rect;
 }
 
-/** A cover's surface and marks: the face (the page and the overhang on top, bottom and fore-edge, the binding side
- *  flush) with the wrap beyond its three free edges. Front cover: the spine is on the left; back cover: on the right. */
-export function coverMarks(format: BookFormat, cover: CoverGeometry, role: 'cover-front' | 'cover-back'): CoverMarks {
-  const { overhangMm: o, wrapMm: wrap, hingeMm: hinge, boardMm } = cover;
+/** A cover's surface and marks. A hard cover: the board's face (the page and the overhang on top, bottom and fore-edge,
+ *  the binding side flush) with the wrap beyond its three free edges. A soft cover: a page like the interior ones,
+ *  its binding's side on the spine. Front cover: the spine is on the left; back cover: on the right. */
+export function coverMarks(format: BookFormat, casing: Casing, role: 'cover-front' | 'cover-back'): CoverMarks {
   const front = role === 'cover-front';
-  const face = { w: format.trimMm.w + o, h: format.trimMm.h + 2 * o };
-  const surface = { w: face.w + wrap, h: face.h + 2 * wrap };
-  const board = { x: front ? 0 : wrap, y: wrap, w: face.w, h: face.h };
-  const fold = front ? inset(board, 0, -boardMm, -boardMm, -boardMm) : inset(board, -boardMm, -boardMm, 0, -boardMm);
+  if (isSoft(casing)) {
+    const g = pageGeometry(format, coverSpineSide(role));
+    return { surface: g.surface, face: g.trim, fold: null, hinge: null, safe: g.safe };
+  }
+  const { overhangMm: o, wrapMm: wrap, hingeMm: hinge, boardMm } = casing.cover;
+  const size = { w: format.trimMm.w + o, h: format.trimMm.h + 2 * o };
+  const surface = { w: size.w + wrap, h: size.h + 2 * wrap };
+  const face = { x: front ? 0 : wrap, y: wrap, w: size.w, h: size.h };
+  const fold = front ? inset(face, 0, -boardMm, -boardMm, -boardMm) : inset(face, -boardMm, -boardMm, 0, -boardMm);
   const hingeZone = front
-    ? { x: 0, y: wrap, w: hinge, h: face.h }
-    : { x: wrap + face.w - hinge, y: wrap, w: hinge, h: face.h };
+    ? { x: 0, y: wrap, w: hinge, h: size.h }
+    : { x: wrap + size.w - hinge, y: wrap, w: hinge, h: size.h };
   const { outer, inner } = format.safeMm;
-  const safe = front ? inset(board, inner, outer, outer, outer) : inset(board, outer, outer, inner, outer);
-  return { surface, board, fold, hinge: hingeZone, safe };
+  const safe = front ? inset(face, inner, outer, outer, outer) : inset(face, outer, outer, inner, outer);
+  return { surface, face, fold, hinge: hingeZone, safe };
 }
 
 /** The spine's width from the number of sheets (a sheet is two pages): the two boards, the block (not under
@@ -127,9 +145,9 @@ export const surfacePx = (surface: Size): Size => ({ w: Math.round(px(surface.w)
 /** The drawing size a page of this role must have (invariant: the finished size and its bleed, a cover's surface). */
 export function pageSurfacePx(
   format: BookFormat,
-  cover: CoverGeometry,
+  casing: Casing,
   role: 'cover-front' | 'cover-back' | 'interior' | 'filler',
 ): Size {
-  if (role === 'cover-front' || role === 'cover-back') return surfacePx(coverMarks(format, cover, role).surface);
+  if (role === 'cover-front' || role === 'cover-back') return surfacePx(coverMarks(format, casing, role).surface);
   return surfacePx(pageGeometry(format, 'left').surface);
 }

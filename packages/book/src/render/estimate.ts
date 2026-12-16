@@ -3,6 +3,7 @@
 // the reader's code once. An estimate — a page of flat colours weighs less, a photograph more —, shown in the outputs'
 // list, the warning of the single file past 30 MB and the publication's limit before anything is sent.
 import { endpaperSizePx, spineSizePx } from '../cover/documents.js';
+import { isSoft } from '../formats.js';
 import type { Book } from '../schema/book.js';
 import { pageRenderSpec, placeOf, wholeRenderSpec, type RenderSpec, type RenderTarget } from './targets.js';
 
@@ -36,7 +37,7 @@ const weight = (spec: RenderSpec) => {
   return Math.round(s.w * s.h * BYTES_PER_PIXEL[spec.target]);
 };
 
-type Shape = Pick<Book, 'pages' | 'format' | 'cover' | 'sound' | 'presentation'>;
+type Shape = Pick<Book, 'pages' | 'format' | 'binding' | 'cover' | 'sound' | 'presentation'>;
 
 /** The pages of the book for `target`, `which` of them (every page, the interior ones, the covers). */
 function pagesWeight(book: Shape, target: RenderTarget, which: 'all' | 'interior' | 'covers' = 'all'): number {
@@ -45,7 +46,7 @@ function pagesWeight(book: Shape, target: RenderTarget, which: 'all' | 'interior
   roles.forEach((role, i) => {
     const cover = role === 'cover-front' || role === 'cover-back';
     if ((which === 'interior' && cover) || (which === 'covers' && !cover)) return;
-    bytes += weight(pageRenderSpec(book.format, book.cover, placeOf(roles, i), target));
+    bytes += weight(pageRenderSpec(book.format, book, placeOf(roles, i), target));
   });
   return bytes;
 }
@@ -57,13 +58,21 @@ export function soundsWeight(book: Pick<Book, 'sound'>): number {
   return [...seen.values()].reduce((a, b) => a + b, 0);
 }
 
-/** The 3D book's textures: each page, the spine and the endpapers, in full and small. */
+/** The spine's picture for `target` (none: a soft cover has no spine). */
+const spineWeight = (book: Shape, target: RenderTarget) =>
+  isSoft(book) ? 0 : weight(wholeRenderSpec(spineSizePx(book), target));
+
+/** The 3D book's textures: each page, the spine (a hard cover's) and the endpapers, in full and small. */
 export function texturesWeight(book: Shape, quality = book.presentation.textureQuality): number {
   const full: RenderTarget = quality === 'hd' ? 'screen-hd' : 'screen';
-  const whole = (size: { w: number; h: number }) =>
-    weight(wholeRenderSpec(size, full)) + weight(wholeRenderSpec(size, 'screen-low'));
+  const endpaper = endpaperSizePx(book);
   return (
-    pagesWeight(book, full) + pagesWeight(book, 'screen-low') + whole(spineSizePx(book)) + whole(endpaperSizePx(book))
+    pagesWeight(book, full) +
+    pagesWeight(book, 'screen-low') +
+    spineWeight(book, full) +
+    spineWeight(book, 'screen-low') +
+    weight(wholeRenderSpec(endpaper, full)) +
+    weight(wholeRenderSpec(endpaper, 'screen-low'))
   );
 }
 
@@ -78,7 +87,7 @@ export interface OutputWeights {
   pdfScreen: number;
   /** The printer's interior pages. */
   pdfPrint: number;
-  /** The printer's cover: the two covers' whole surfaces and the spine. */
+  /** The printer's cover: the two covers' whole surfaces and the spine (a hard cover's). */
   pdfCover: number;
 }
 
@@ -95,6 +104,6 @@ export function outputWeights(book: Shape, o: { readerBytes: number; quality?: '
     epub: pagesWeight(book, 'epub') + sounds,
     pdfScreen: pagesWeight(book, 'pdf-screen'),
     pdfPrint: pagesWeight(book, 'print', 'interior'),
-    pdfCover: pagesWeight(book, 'print', 'covers') + weight(wholeRenderSpec(spineSizePx(book), 'print')),
+    pdfCover: pagesWeight(book, 'print', 'covers') + spineWeight(book, 'print'),
   };
 }

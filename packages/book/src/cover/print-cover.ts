@@ -5,8 +5,8 @@
 // the spine (`hingeMm`: nothing important there), so a thicker book only widens the spine. The spine is the printer's:
 // the sheets times the paper's thickness, plus the two boards, both figures the printer's own (to check with its
 // template). Millimetres, from the sheet's top left corner.
-import { coverMarks, type Rect, type Size } from '../formats.js';
-import type { BookFormat, CoverGeometry } from '../schema/format.js';
+import { coverMarks, type Casing, type Rect, type Size } from '../formats.js';
+import type { BookFormat } from '../schema/format.js';
 
 /** A sheet of the printer's paper, by default (mm). */
 export const PRINT_PAPER_MM = 0.1;
@@ -45,13 +45,13 @@ export interface CoverTemplate {
   folds: { x: number[]; y: number[] };
 }
 
-export function coverTemplate(format: BookFormat, cover: CoverGeometry, o: CoverPrintOptions): CoverTemplate {
-  const back = coverMarks(format, cover, 'cover-back');
-  const front = coverMarks(format, cover, 'cover-front');
+export function coverTemplate(format: BookFormat, casing: Casing, o: CoverPrintOptions): CoverTemplate {
+  const back = coverMarks(format, casing, 'cover-back');
+  const front = coverMarks(format, casing, 'cover-front');
   const spineW = coverSpineMm(o);
-  const wrap = back.board.x;
-  const face = back.board;
-  const hinge = Math.min(cover.hingeMm, face.w);
+  const wrap = back.face.x;
+  const face = back.face;
+  const hinge = Math.min(casing.cover.hingeMm, face.w);
   const spineX = back.surface.w;
   const frontX = spineX + spineW;
   const size = { w: frontX + front.surface.w, h: back.surface.h };

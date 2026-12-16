@@ -3,7 +3,7 @@ import { addLayer, FULL_PROFILE, makeImage } from '@slopesque/draw';
 import { newUlid, type Ulid } from './ids.js';
 import { FIXTURE_PRESET, squareBook } from './fixtures.js';
 import type { Book } from './schema/book.js';
-import type { BookManifest } from './schema/manifest.js';
+import { MANIFEST_VERSION, type BookManifest } from './schema/manifest.js';
 import type { Page } from './schema/page.js';
 import type { RenderPreset } from './schema/preset.js';
 import type { Sound } from './schema/sound.js';
@@ -30,11 +30,12 @@ export const sound = (kind: Sound['kind'], id: Ulid = newUlid()): Sound => ({
 export const PRESET: RenderPreset = FIXTURE_PRESET;
 
 export const manifest = (): BookManifest => ({
-  manifestVersion: 1,
+  manifestVersion: MANIFEST_VERSION,
   title: 'Pipo le petit nuage',
   author: 'Rémi Covizzi',
   lang: 'fr',
   format: book().format,
+  binding: book().binding,
   cover: book().cover,
   sheets: 6,
   textures: {

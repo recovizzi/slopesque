@@ -12,7 +12,9 @@ import type { Book } from './schema/book.js';
 import { VersionSchema } from './schema/common.js';
 import type { Page } from './schema/page.js';
 
-export const MPH_VERSION = 1;
+/** 2: the book's binding (a `book.json` of version 2). A file of version 1 is read (its book upgraded); an older
+ *  extension refuses a newer one, saying so. */
+export const MPH_VERSION = 2;
 export const MphInfoSchema = z.strictObject({
   mphVersion: z.number().int().min(1),
   extensionVersion: VersionSchema,

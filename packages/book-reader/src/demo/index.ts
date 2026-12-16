@@ -63,7 +63,8 @@ export function demoBook(o: Partial<DemoOptions> & { shape: BookShape }): Engine
     marginProfile: 'screen' as const,
     safeMm: { outer: 5, inner: 8 },
   };
-  const marks = coverMarks(format, cover, 'cover-front');
+  const casing = { binding: { kind: 'hardcover' as const }, cover };
+  const marks = coverMarks(format, casing, 'cover-front');
   const back = 2 * sheets + 1;
   const hue = (seed * 53) % 360;
   const spineMm = { w: spineWidthMm(sheets, cover), h: trimMm.h + 2 * cover.overhangMm };
@@ -76,7 +77,7 @@ export function demoBook(o: Partial<DemoOptions> & { shape: BookShape }): Engine
   const draw = (key: TextureKey, s: PictureSize): Picture => {
     const k = s.w / marks.surface.w;
     const face = (b: boolean) => {
-      const m = coverMarks(format, cover, b ? 'cover-back' : 'cover-front').board;
+      const m = coverMarks(format, casing, b ? 'cover-back' : 'cover-front').face;
       return { x: m.x * k, y: m.y * k, w: m.w * k, h: m.h * k };
     };
     if (key === 'spine') return spinePicture(Math.max(8, s.w), s.h, title, hue);

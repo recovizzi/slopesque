@@ -1,12 +1,12 @@
 // A new book: its skeleton and its blank pages (« Nouveau livre »). The ids and the date come from the caller when it
 // must be deterministic (tests, fixtures).
 import { blankDrawing } from './draw-seam.js';
-import { COVER_GEOMETRY, makeFormat, pageSurfacePx } from './formats.js';
+import { COVER_GEOMETRY, makeFormat, pageSurfacePx, type Casing } from './formats.js';
 import { newUlid, type Ulid } from './ids.js';
 import { slugFromTitle } from './slug.js';
 import { BOOK_VERSION, type Book } from './schema/book.js';
 import type { Language } from './schema/common.js';
-import type { BookFormat, BookShape, MarginProfile } from './schema/format.js';
+import { HARDCOVER, type Binding, type BookFormat, type BookShape, type MarginProfile } from './schema/format.js';
 import { PAGE_VERSION, type Page, type PageRef, type PageRole } from './schema/page.js';
 import { DEFAULT_PRESENTATION } from './schema/presentation.js';
 import { EMPTY_SOUND_PLAN } from './schema/sound.js';
@@ -23,6 +23,8 @@ export interface NewBook {
   shape: BookShape;
   /** Écran by default. */
   marginProfile?: MarginProfile;
+  /** Hard bound by default. */
+  binding?: Binding;
   language?: Language;
   /** Even, at least 4. */
   interiorPages?: number;
@@ -38,14 +40,19 @@ export interface BookWithPages {
 const pageName = (role: PageRole, n: number): string =>
   role === 'cover-front' ? 'Couverture' : role === 'cover-back' ? 'Quatrième de couverture' : `Page ${n}`;
 
-/** A blank page of this format (white), for this place of the book; `now`: ISO 8601. */
-export function blankPage(format: BookFormat, ref: Pick<PageRef, 'id' | 'name' | 'role'>, now: string): Page {
+/** A blank page of this format and casing (white), for this place of the book; `now`: ISO 8601. */
+export function blankPage(
+  format: BookFormat,
+  casing: Casing,
+  ref: Pick<PageRef, 'id' | 'name' | 'role'>,
+  now: string,
+): Page {
   return {
     schemaVersion: PAGE_VERSION,
     id: ref.id,
     name: ref.name,
     role: ref.role,
-    draw: blankDrawing(pageSurfacePx(format, COVER_GEOMETRY, ref.role), '#ffffffff'),
+    draw: blankDrawing(pageSurfacePx(format, casing, ref.role), '#ffffffff'),
     mainText: null,
     important: [],
     history: null,
@@ -60,12 +67,15 @@ export function createBook(o: NewBook): BookWithPages {
   const newId = o.newId ?? (() => newUlid());
   const interior = o.interiorPages ?? DEFAULT_INTERIOR_PAGES;
   const format = makeFormat(o.shape, o.marginProfile ?? 'screen');
+  const casing: Casing = { binding: o.binding ?? HARDCOVER, cover: { ...COVER_GEOMETRY } };
   const roles: PageRole[] = [
     'cover-front',
     ...Array.from<PageRole>({ length: interior }).fill('interior'),
     'cover-back',
   ];
-  const pages: Page[] = roles.map((role, i) => blankPage(format, { id: newId(), name: pageName(role, i), role }, now));
+  const pages: Page[] = roles.map((role, i) =>
+    blankPage(format, casing, { id: newId(), name: pageName(role, i), role }, now),
+  );
   const refs: PageRef[] = pages.map(p => ({
     id: p.id,
     name: p.name,
@@ -83,7 +93,7 @@ export function createBook(o: NewBook): BookWithPages {
     slug: slugFromTitle(o.title),
     language: o.language ?? 'fr',
     format,
-    cover: { ...COVER_GEOMETRY },
+    ...casing,
     defaults: {
       fontFamily: { kind: 'builtin', key: 'patrick' },
       textColor: '#222222',

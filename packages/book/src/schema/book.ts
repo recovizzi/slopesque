@@ -14,13 +14,14 @@ import {
   NameSchema,
   PositiveSchema,
 } from './common.js';
-import { CoverGeometrySchema, FormatSchema } from './format.js';
+import { BindingSchema, CoverGeometrySchema, FormatSchema } from './format.js';
 import { PageRefSchema } from './page.js';
 import { PresentationSchema } from './presentation.js';
 import { RenderOverridesSchema } from './preset.js';
 import { SoundPlanSchema } from './sound.js';
 
-export const BOOK_VERSION = 1;
+/** 2: the binding (`binding`; a book of version 1 is hard bound: `load.ts`). */
+export const BOOK_VERSION = 2;
 
 /** A font of the book: the rich text's own reference (`fontRef` of @slopesque/shared), one type for the book, its
  *  texts and the reader. */
@@ -64,6 +65,8 @@ export const BookSchema = z.strictObject({
   slug: SlugSchema,
   language: LanguageSchema,
   format: FormatSchema,
+  binding: BindingSchema,
+  /** The board's geometry: a hard cover's (a soft book keeps it, unused). */
   cover: CoverGeometrySchema,
   defaults: z.strictObject({
     fontFamily: fontRef,
@@ -75,6 +78,7 @@ export const BookSchema = z.strictObject({
   /** The cover, the interior pages (an even number), the back cover. */
   pages: z.array(PageRefSchema),
   endpapers: EndpapersSchema,
+  /** A hard cover's spine (a soft book keeps it, unused). */
   spine: SpineSchema,
   sound: SoundPlanSchema,
   customFonts: z.array(CustomFontSchema),

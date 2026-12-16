@@ -1,16 +1,18 @@
-// The open book as the 3D engine reads it (openspec add-book-app design.md § 7, § 15): its size, presentation and
-// preset (the default one with the book's overrides), and its pictures from the render pipeline — a texture of a page,
-// a cover, the spine or an endpaper is its picture for the 3D book's target (`screen`, `screen-hd`; small: `screen-low`).
+// The open book as the 3D engine reads it (openspec add-book-app design.md § 7, § 15): its size, binding, presentation
+// and preset (the default one with the book's overrides), and its pictures from the render pipeline — a texture of a
+// page, a cover, the spine (a hard cover's: a soft book has none) or an endpaper is its picture for the 3D book's
+// target (`screen`, `screen-hd`; small: `screen-low`).
 // A page with no small picture yet is shown first by its thumbnail, made larger (the M0 decision: the preview opens at
 // once), while its picture is rendered; then the engine is told to take it. The spread shown is rendered first.
-import { sheetsOf, type Book } from '@slopesque/book';
+import { isSoft, sheetsOf, type Binding, type Book } from '@slopesque/book';
 import type { EngineBook, Level, TextureKey } from '@slopesque/book-reader';
 import { ENDPAPER, PRIORITY, screenTarget, SPINE, type BookRenders } from '../render';
 import type { Reader } from './reader';
 
-/** What the render pipeline calls the thing a texture shows: a page's id, the spine, the endpapers. */
-export function thingOf(book: Pick<Book, 'pages'>, key: TextureKey): string | null {
-  if (key === 'spine') return SPINE;
+/** What the render pipeline calls the thing a texture shows: a page's id, the spine (none: a soft book), the
+ *  endpapers. */
+export function thingOf(book: Pick<Book, 'pages' | 'binding'>, key: TextureKey): string | null {
+  if (key === 'spine') return isSoft(book) ? null : SPINE;
   if (key === 'endpaper-front' || key === 'endpaper-back') return ENDPAPER;
   return book.pages[Number(key.slice(1))]?.id ?? null;
 }
@@ -46,11 +48,12 @@ export function engineBook(reader: Reader, renders: BookRenders, o: SourceOption
   // the pages as they are now (reordered, the same shape: the same engine)
   const now = () => renders.book;
   const interior = (what: string) => now().pages.find(p => p.id === what)?.role === 'interior';
-  return {
+  const engine: EngineBook & { binding: Binding } = {
     title: book.title,
     author: book.author,
     lang: book.language,
     trimMm: book.format.trimMm,
+    binding: book.binding,
     cover: book.cover,
     sheets: sheetsOf(book),
     text: [],
@@ -72,6 +75,7 @@ export function engineBook(reader: Reader, renders: BookRenders, o: SourceOption
       },
     },
   };
+  return engine;
   async function load(key: TextureKey, level: Level): Promise<Blob | null> {
     const what = thingOf(now(), key);
     if (!what) return null;

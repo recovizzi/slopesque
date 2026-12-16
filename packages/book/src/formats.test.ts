@@ -14,6 +14,9 @@ import {
   TRIM_MM,
 } from './formats.js';
 import { FormatSchema } from './schema/format.js';
+import { HARDCOVER } from './schema/format.js';
+
+const HARD = { binding: HARDCOVER, cover: COVER_GEOMETRY };
 
 describe('formats', () => {
   it('has the three sizes in millimetres', () => {
@@ -65,22 +68,22 @@ describe('page geometry', () => {
     expect([1, 2, 3, 4].map(spineSideOf)).toEqual(['left', 'right', 'left', 'right']);
   });
   it('is in pixels at 300 dpi', () => {
-    expect(pageSurfacePx(format, COVER_GEOMETRY, 'interior')).toEqual({ w: 2469, h: 3071 });
-    expect(pageSurfacePx(format, COVER_GEOMETRY, 'filler')).toEqual(pageSurfacePx(format, COVER_GEOMETRY, 'interior'));
+    expect(pageSurfacePx(format, HARD, 'interior')).toEqual({ w: 2469, h: 3071 });
+    expect(pageSurfacePx(format, HARD, 'filler')).toEqual(pageSurfacePx(format, HARD, 'interior'));
   });
 });
 
 describe('cover geometry', () => {
   const format = makeFormat('square', 'print');
-  const front = coverMarks(format, COVER_GEOMETRY, 'cover-front');
-  const back = coverMarks(format, COVER_GEOMETRY, 'cover-back');
+  const front = coverMarks(format, HARD, 'cover-front');
+  const back = coverMarks(format, HARD, 'cover-back');
   it('is the board and a wrap on its three free edges', () => {
-    expect(front.board).toEqual({ x: 0, y: 15, w: 219.5, h: 223 });
+    expect(front.face).toEqual({ x: 0, y: 15, w: 219.5, h: 223 });
     expect(front.surface).toEqual({ w: 234.5, h: 253 });
   });
   it('is the same size front and back, mirrored', () => {
     expect(back.surface).toEqual(front.surface);
-    expect(back.board).toEqual({ x: 15, y: 15, w: 219.5, h: 223 });
+    expect(back.face).toEqual({ x: 15, y: 15, w: 219.5, h: 223 });
     expect(back.hinge).toEqual({ x: 15 + 219.5 - 8, y: 15, w: 8, h: 223 });
     expect(front.hinge).toEqual({ x: 0, y: 15, w: 8, h: 223 });
   });
@@ -90,16 +93,16 @@ describe('cover geometry', () => {
   });
   it('keeps the safety zone inside the board, off the hinge', () => {
     expect(front.safe).toEqual({ x: 13, y: 25, w: 219.5 - 13 - 10, h: 223 - 20 });
-    expect(front.safe.x).toBeGreaterThanOrEqual(front.hinge.x + front.hinge.w);
-    expect(back.safe.x + back.safe.w).toBeLessThanOrEqual(back.hinge.x);
+    expect(front.safe.x).toBeGreaterThanOrEqual(front.hinge!.x + front.hinge!.w);
+    expect(back.safe.x + back.safe.w).toBeLessThanOrEqual(back.hinge!.x);
     for (const m of [front, back]) {
-      expect(m.board.x + m.board.w).toBeLessThanOrEqual(m.surface.w + 1e-9);
-      expect(m.fold.y).toBeGreaterThanOrEqual(0);
+      expect(m.face.x + m.face.w).toBeLessThanOrEqual(m.surface.w + 1e-9);
+      expect(m.fold!.y).toBeGreaterThanOrEqual(0);
     }
   });
   it('gives the drawing size of a cover in pixels', () => {
-    expect(pageSurfacePx(format, COVER_GEOMETRY, 'cover-front')).toEqual({ w: 2770, h: 2988 });
-    expect(pageSurfacePx(format, COVER_GEOMETRY, 'cover-back')).toEqual({ w: 2770, h: 2988 });
+    expect(pageSurfacePx(format, HARD, 'cover-front')).toEqual({ w: 2770, h: 2988 });
+    expect(pageSurfacePx(format, HARD, 'cover-back')).toEqual({ w: 2770, h: 2988 });
   });
 });
 

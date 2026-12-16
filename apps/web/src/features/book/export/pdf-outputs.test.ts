@@ -126,7 +126,7 @@ describe('the printer’s cover', () => {
     expect(file.name).toBe(`${made.book.slug}-couverture.pdf`);
     expect(asked.map(a => a.spec.target)).toEqual(['print', 'print', 'print']);
     expect(asked[0]!.spec.box).toEqual(renders.spec(SPINE, 'print')!.box);
-    const t = coverTemplate(made.book.format, made.book.cover, { sheets: sheetCount(24), paperMm: 0.15, boardMm: 2 });
+    const t = coverTemplate(made.book.format, made.book, { sheets: sheetCount(24), paperMm: 0.15, boardMm: 2 });
     close(t.spine.w, 12 * 0.15 + 4);
     const [media] = await boxes(file.blob, 'MediaBox');
     close(media!.w, t.size.w);

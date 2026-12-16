@@ -1,5 +1,6 @@
 // A book's files (spec « Tout se fabrique dans le panneau », T-170, T-172, T-174, F-179): what the single file, the
-// site archive and the publication carry — each page, the spine and the endpapers as the 3D book's textures (full and
+// site archive and the publication carry — each page, the spine (a hard cover's: a soft one has none, nor a board in
+// its manifest) and the endpapers as the 3D book's textures (full and
 // small, from the render pipeline: rendered only when not in its cache), the sounds' MP3, the pages' words, and the
 // manifest that names each file by its SHA-256 and carries the build hash. Made once, here; each output then places
 // the files (`data:` addresses, folders, the server's addresses). One picture at a time, its progress said after each
@@ -7,6 +8,8 @@
 import {
   BookManifestSchema,
   bookBuildHash,
+  isSoft,
+  MANIFEST_VERSION,
   manifestIssues,
   manifestSound,
   pagesText,
@@ -75,7 +78,8 @@ export async function buildBook(job: BuildJob): Promise<BuiltBook> {
   const { renders, signal } = job;
   const book = renders.book;
   const full: RenderTarget = (job.quality ?? book.presentation.textureQuality) === 'hd' ? 'screen-hd' : 'screen';
-  const things = [...book.pages.map(p => p.id), SPINE, ENDPAPER];
+  const soft = isSoft(book);
+  const things = [...book.pages.map(p => p.id), ...(soft ? [] : [SPINE]), ENDPAPER];
   const total = things.length + book.sound.sounds.length;
   let done = 0;
   const step = () => {
@@ -104,7 +108,7 @@ export async function buildBook(job: BuildJob): Promise<BuiltBook> {
   };
   const pages: TextureRef[] = [];
   for (const p of book.pages) pages.push(await texture(p.id));
-  const spine = await texture(SPINE);
+  const spine = soft ? null : await texture(SPINE);
   const endpaper = await texture(ENDPAPER);
   const sounds = new Map<string, string>();
   for (const s of book.sound.sounds) {
@@ -114,12 +118,13 @@ export async function buildBook(job: BuildJob): Promise<BuiltBook> {
     step();
   }
   const content: Omit<BookManifest, 'build'> = {
-    manifestVersion: 1,
+    manifestVersion: MANIFEST_VERSION,
     title: book.title,
     author: book.author,
     lang: book.language,
     format: book.format,
-    cover: book.cover,
+    binding: book.binding,
+    cover: soft ? null : book.cover,
     sheets: sheetsOf(book),
     textures: { pages, spine, endpapers: [endpaper] },
     sound: manifestSound(

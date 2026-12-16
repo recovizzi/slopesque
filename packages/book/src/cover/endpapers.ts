@@ -1,6 +1,7 @@
 // The endpapers (spec F-062): the boards' inner faces. « Auto »: the front cover's background lightened; a colour; or
 // a picture (an asset of the book), laid over the auto colour. Pasted on the board, they cover its wrap but for 3 mm
-// on its three free edges.
+// on its three free edges. A soft cover has no board: they are its inner face, the size of a page.
+import { isSoft } from '../formats.js';
 import type { Book } from '../schema/book.js';
 import { lighten, solidOf } from './colour.js';
 
@@ -25,8 +26,12 @@ export function endpaperLook(book: Pick<Book, 'endpapers'>, coverBackground: str
   return { mode: e.mode, color: auto, assetId: e.mode === 'image' ? e.assetId : null };
 }
 
-/** An endpaper's size (mm): the board's face less what is left of the wrap on its three free edges. */
-export const endpaperSizeMm = (book: Pick<Book, 'format' | 'cover'>): { w: number; h: number } => ({
-  w: book.format.trimMm.w + book.cover.overhangMm - ENDPAPER_REVEAL_MM,
-  h: book.format.trimMm.h + 2 * (book.cover.overhangMm - ENDPAPER_REVEAL_MM),
-});
+/** An endpaper's size (mm): the board's face less what is left of the wrap on its three free edges; a soft cover's
+ *  inner face, the finished page. */
+export const endpaperSizeMm = (book: Pick<Book, 'format' | 'binding' | 'cover'>): { w: number; h: number } =>
+  isSoft(book)
+    ? { ...book.format.trimMm }
+    : {
+        w: book.format.trimMm.w + book.cover.overhangMm - ENDPAPER_REVEAL_MM,
+        h: book.format.trimMm.h + 2 * (book.cover.overhangMm - ENDPAPER_REVEAL_MM),
+      };

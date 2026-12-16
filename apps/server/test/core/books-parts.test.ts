@@ -21,7 +21,7 @@ const TEST_READER_DIR = fileURLToPath(new URL('../fixtures/book-reader', import.
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 const texture = (n: number) => ({ full: sha(`full${n}`), low: sha(`low${n}`), w: 64, h: 64 });
 const manifest = () => fixtureManifest({ pages: [0, 1, 2, 3].map(texture), spine: texture(4), endpapers: [] });
-const read = (m: unknown, versions = { min: 1, max: 1 }) =>
+const read = (m: unknown, versions = { min: 1, max: 2 }) =>
   readManifest(Buffer.from(typeof m === 'string' ? m : JSON.stringify(m)), versions);
 
 describe('a book file judged by its bytes', () => {
@@ -76,12 +76,37 @@ describe('a manifest sent for publication', () => {
     expect(r.ok && r.files.get(sha('full0'))).toBe('texture');
   });
 
+  it('reads a soft bound book’s, without board nor spine; a version 1 as a hard bound book’s', () => {
+    const textures = { pages: [0, 1, 2, 3].map(texture), spine: null, endpapers: [] };
+    const soft = read(fixtureManifest(textures, null, true));
+    expect(soft.ok && soft.manifest.binding).toEqual({ kind: 'softcover', finish: 'print' });
+    expect(soft.ok && soft.files.size).toBe(8);
+    const { binding: _, ...v1 } = { ...manifest(), manifestVersion: 1 };
+    const old = read(v1);
+    expect(old.ok && old.manifest).toEqual(manifest());
+    expect(read(v1, { min: 1, max: 1 }).ok).toBe(true);
+  });
+
+  it('refuses a soft bound book with a spine, a hard bound one without', () => {
+    const soft = { ...manifest(), binding: { kind: 'softcover', finish: 'paper' }, cover: null };
+    expect(read(soft)).toEqual({
+      ok: false,
+      error: 'Manifeste invalide (textures.spine : un livre non relié n’a pas de dos).',
+    });
+    const bare = { ...manifest(), textures: { ...manifest().textures, spine: null } };
+    expect(read(bare)).toEqual({
+      ok: false,
+      error: 'Manifeste invalide (textures.spine : manquant pour un livre relié).',
+    });
+  });
+
   it('refuses a version the reader does not read, an address instead of a fingerprint, one file of two kinds', () => {
-    expect(read({ ...manifest(), manifestVersion: 2 })).toEqual({ ok: false, error: BOOK_ERRORS.tooNew });
-    expect(read(manifest(), { min: 2, max: 3 })).toEqual({ ok: false, error: BOOK_ERRORS.tooOld });
+    expect(read({ ...manifest(), manifestVersion: 3 })).toEqual({ ok: false, error: BOOK_ERRORS.tooNew });
+    expect(read(manifest(), { min: 1, max: 1 })).toEqual({ ok: false, error: BOOK_ERRORS.tooNew });
+    expect(read(manifest(), { min: 3, max: 4 })).toEqual({ ok: false, error: BOOK_ERRORS.tooOld });
     expect(read('null')).toEqual({ ok: false, error: 'Manifeste invalide (manifestVersion manquant).' });
     const m = manifest();
-    m.textures.spine.low = 'javascript:alert(1)';
+    m.textures.spine = { ...m.textures.spine!, low: 'javascript:alert(1)' };
     expect(read(m)).toEqual({
       ok: false,
       error: 'Manifeste invalide (textures.spine.low : une empreinte SHA-256 attendue).',
@@ -138,7 +163,7 @@ describe("the server's reader", () => {
       'test0001',
       'reader-test0001.js',
       'reader-test0001.css',
-      { min: 1, max: 1 },
+      { min: 1, max: 2 },
     ]);
     expect([...r.files.keys()].sort()).toEqual(['reader-test0001.css', 'reader-test0001.js', 'ui-test.woff2']);
   });

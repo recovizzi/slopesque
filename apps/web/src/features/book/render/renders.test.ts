@@ -60,7 +60,7 @@ describe('the pictures of a book', () => {
     const plain = squareBook();
     const { made, renders, asked } = await opened(plain);
     await renders.picture(made.pages[0].id, 'screen');
-    const surface = pageSurfacePx(made.book.format, made.book.cover, 'cover-front');
+    const surface = pageSurfacePx(made.book.format, made.book, 'cover-front');
     expect(asked[0].spec.box).toEqual({ x: 0, y: 0, w: surface.w, h: surface.h });
     await renders.picture(made.pages[1].id, 'screen-low');
     expect(asked[1].spec).toMatchObject({ maxSide: 512, type: 'image/webp' });

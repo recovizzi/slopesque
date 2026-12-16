@@ -90,7 +90,7 @@ const drawn = (page: Page, paper: string, layers: (doc: Doc) => Layer[]): Page =
 };
 
 function coverPage(page: Page, b: BookWithPages['book'], back: boolean): Page {
-  const face = coverMarks(b.format, b.cover, back ? 'cover-back' : 'cover-front').board;
+  const face = coverMarks(b.format, b, back ? 'cover-back' : 'cover-front').face;
   return drawn(page, '#8fc8f2ff', doc => {
     if (back)
       return [
