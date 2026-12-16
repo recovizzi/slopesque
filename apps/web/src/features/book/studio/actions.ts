@@ -2,13 +2,21 @@
 // page », « Calque texte riche et modèle « page texte » »; spec F-054, F-056, F-058, F-070): on the page open, through
 // the editor's handle — each change a step of its history, undone like a gesture —; on another page, in its content
 // (it waits to be written). The page's own fields (its main text, its important layers) follow in the session.
-import { adjustMainText, BOOK_PAGE_PROFILE, withMainText, type Book, type Page } from '@slopesque/book';
+import {
+  adjustMainText,
+  BOOK_PAGE_PROFILE,
+  makeTextPage as toTextPage,
+  type Book,
+  type Page,
+  type TextPageRefusal,
+} from '@slopesque/book';
 import { addLayer, makeImage, setBackground, type DrawDocument, type Id } from '@slopesque/draw';
 import { compressPicture } from '../../../lib/keep-picture';
 import type { Live } from './session/live';
 import { loadPage } from './session/pages';
 import { pageChanged } from './session/saver';
 import { indexOf } from './session/state';
+import { promote } from './session/structure';
 
 /** The side a picture of the page is kept at: the page's longest side. */
 const pictureSide = (doc: DrawDocument) => Math.max(doc.canvas.width, doc.canvas.height);
@@ -77,23 +85,33 @@ export async function setPageImage(live: Live, id: string, file: Blob): Promise<
   );
 }
 
-/** « Changer en page texte »: a main text at the margins, opened to be written. */
-export async function makeTextPage(live: Live, id: string): Promise<boolean> {
+/** What « Faire de cette page une page texte » did: made, refused by the model, or the page unread. */
+export type TextPageResult = 'made' | TextPageRefusal | 'unread';
+
+/** « Faire de cette page une page texte » (the model's makeTextPage): the main text on top of the page's layers, its
+ *  drawing one step of the page's history (through the editor when it is open there), the page's main text and
+ *  important layers with it; a blank page added at the end becomes a page like the others; opened to be written, as
+ *  a page made as a text page. */
+export async function makeTextPage(live: Live, id: string): Promise<TextPageResult> {
   const book = live.s.getState().book;
   const number = indexOf(book, id);
+  const ref = book.pages[number];
   const slot = await loadPage(live, id);
-  if (!slot || slot.page.mainText || number < 1 || slot.page.role !== 'interior') return false;
-  let made: Page | null = null;
-  const ok = await changeDraw(live, id, d => {
-    made = withMainText({ ...slot.page, draw: d }, book.format, number);
-    return made.draw;
+  if (!slot || !ref) return 'unread';
+  const out: { r: ReturnType<typeof toTextPage> | null } = { r: null };
+  await changeDraw(live, id, d => {
+    const r = toTextPage({ ...slot.page, role: ref.role, draw: d }, book.format, number);
+    out.r = r;
+    return r.ok ? r.page.draw : d;
   });
-  const page: Page | null = made;
-  if (!ok || !page) return false;
-  const { mainText, important } = page;
+  const { r } = out;
+  if (!r) return 'unread';
+  if (!r.ok) return r.reason;
+  const { mainText, important } = r.page;
   changePage(live, id, p => ({ ...p, mainText, important }));
+  promote(live, id);
   live.s.getState().set({ writeOnOpen: id });
-  return true;
+  return 'made';
 }
 
 /** « Ajuster la zone aux marges »: the page's main text laid again in the zone of the book's margins. */

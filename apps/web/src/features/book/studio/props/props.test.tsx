@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The studio's properties and what they change (openspec add-book-app, book-app « Propriétés de la page, du livre et
 // des sons », « Fond de page », « Calque texte riche et modèle « page texte » »; T-150, T-152): a background colour on
-// the page (in its content when no editor is on it), given to the whole book; « Changer en page texte » once; the
+// the page (in its content when no editor is on it), given to the whole book; « Faire de cette page une page texte » once, its layers kept; the
 // book's author and text size; the Sons tab; the chosen element moved, made opaque or locked by the editor's
 // handle, in millimetres from the finished page.
 import { squareBook } from '@slopesque/book/fixtures';
@@ -14,7 +14,7 @@ import type { DrawEditorHandle } from '../../../draw/editor';
 import { fakeKit } from '../../../draw/editor/test/fake-engine';
 import { MemoryBooks } from '../../storage';
 import { withPicture } from '../../storage/test-support';
-import { makeTextPage, setPageColour } from '../actions';
+import { changeDraw, makeTextPage, setPageColour } from '../actions';
 import { bookAssets } from '../assets';
 import { openSession, type Live } from '../session/live';
 import { loadPage } from '../session/pages';
@@ -68,16 +68,21 @@ describe('the actions', () => {
     expect(apply).toHaveBeenCalledWith(expect.any(Function), { gesture: 'page-colour' });
   });
 
-  it('« Changer en page texte »: a main text, to be written at once; not twice', async () => {
+  it('« Faire de cette page une page texte »: its layers kept under a main text, to be written at once; not twice', async () => {
     const { live, b } = await open();
     const id = b.pages[1].id;
-    expect(await makeTextPage(live, id)).toBe(true);
+    await loadPage(live, id);
+    await changeDraw(live, id, d => withPicture({ ...b.pages[1], draw: d }, 'e'.repeat(64)).draw);
+    const before = live.s.getState().slots.get(id)!.page.draw.layers;
+    expect(before).toHaveLength(1);
+    expect(await makeTextPage(live, id)).toBe('made');
     const page = live.s.getState().slots.get(id)!.page;
-    expect(page.mainText).not.toBeNull();
+    expect(page.draw.layers.slice(0, before.length)).toEqual(before);
+    expect(page.draw.layers.at(-1)).toMatchObject({ id: page.mainText, kind: 'rich' });
     expect(page.important).toContain(page.mainText);
     expect(live.s.getState().writeOnOpen).toBe(id);
-    expect(await makeTextPage(live, id)).toBe(false);
-    expect(await makeTextPage(live, b.pages[0].id)).toBe(false); // a cover
+    expect(await makeTextPage(live, id)).toBe('already');
+    expect(await makeTextPage(live, b.pages[0].id)).toBe('cover');
   });
 });
 

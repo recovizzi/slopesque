@@ -1,11 +1,11 @@
 // A page's menu (openspec add-book-app, book-app « Liste des pages »; spec F-053, F-055, F-056, F-066): by a right
 // click or a long press on its thumbnail, its « ⋯ », and the « ▾ » of the page's name over the editor — Ouvrir,
-// Renommer, Dupliquer, Insérer une page (vierge ou texte) avant / après, Changer en page texte, Appliquer le fond à la
-// planche / au livre, Supprimer. A cover is neither copied, removed nor preceded; the blank page added is not copied.
+// Renommer, Dupliquer, Insérer une page (vierge ou texte) avant / après, Faire de cette page une page texte (a page
+// that is none: its layers kept), Appliquer le fond à la planche / au livre, Supprimer. A cover is neither copied, removed nor preceded; the blank page added is not copied.
 // « + Page »: a blank page, a text page or a copy of the open one, after it.
-import type { PageRef } from '@slopesque/book';
+import { isTextPage, MAX_PAGE_LAYERS, type PageRef } from '@slopesque/book';
 import { Button, IconButton, MenuButton, MenuItem, MenuSection } from '../../../../design';
-import { makeTextPage } from '../actions';
+import { makeTextPage, type TextPageResult } from '../actions';
 import type { Live } from '../session/live';
 import { goTo } from '../session/pages';
 import { indexOf, useStudio } from '../session/state';
@@ -23,9 +23,22 @@ export interface PageMenuItemsProps {
 
 const isCover = (r: PageRef) => r.role === 'cover-front' || r.role === 'cover-back';
 
+/** What « Faire de cette page une page texte » says when it does nothing. */
+const NOT_MADE: Record<Exclude<TextPageResult, 'made'>, string> = {
+  cover: 'Une couverture ne devient pas une page texte.',
+  already: 'Cette page est déjà une page texte.',
+  full: `Pas de place pour la zone de texte : une page a ${MAX_PAGE_LAYERS} calques au plus.`,
+  unread: 'Cette page ne se lit pas.',
+};
+
 export function PageMenuItems({ live, id, close, onRename, say }: PageMenuItemsProps) {
   const book = useStudio(s => s.book);
   const writable = useStudio(s => s.writable);
+  // a page not read yet may be one: the action says so
+  const textPage = useStudio(s => {
+    const page = s.slots.get(id)?.page;
+    return !!page && isTextPage(page);
+  });
   const at = indexOf(book, id);
   const ref = book.pages[at];
   if (!ref) return null;
@@ -38,6 +51,11 @@ export function PageMenuItems({ live, id, close, onRename, say }: PageMenuItemsP
   const back = ref.role === 'cover-back';
   const before = Math.max(1, at);
   const after = back ? at : at + 1;
+  const toText = async () => {
+    const r = await makeTextPage(live, id);
+    if (r === 'made') goTo(live, id);
+    else say(NOT_MADE[r]);
+  };
   const background = (to: 'spread' | 'book') => async () => {
     const n = await applyBackground(live, id, to);
     say(n ? `Fond appliqué à ${n} page${n > 1 ? 's' : ''}.` : 'Aucune page à changer.');
@@ -79,9 +97,9 @@ export function PageMenuItems({ live, id, close, onRename, say }: PageMenuItemsP
               </MenuItem>
             )}
           </MenuSection>
-          {!cover && (
-            <MenuItem icon="pageText" onClick={act(async () => (await makeTextPage(live, id)) && goTo(live, id))}>
-              Changer en page texte
+          {!cover && !textPage && (
+            <MenuItem icon="pageText" onClick={act(toText)}>
+              Faire de cette page une page texte
             </MenuItem>
           )}
           <MenuItem icon="spreads" onClick={act(background('spread'))}>

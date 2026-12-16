@@ -55,13 +55,16 @@ export {
 export { BACKGROUND_SWATCHES, backgroundOf, copyBackground, TEXT_SWATCHES } from './background.js';
 export {
   adjustMainText,
+  isTextPage,
   mainZoneMm,
+  makeTextPage,
   mainZonePx,
   placeMainText,
   withMainText,
   ZONE_EXTRA_MM,
   ZONE_MARGINS,
   zoneMarginOf,
+  type TextPageRefusal,
   type ZoneMargin,
 } from './text-page.js';
 export { bookIssues, interiorOf, repairBook } from './book-rules.js';
