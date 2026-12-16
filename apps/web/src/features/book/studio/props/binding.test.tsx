@@ -24,9 +24,8 @@ afterEach(async () => {
   await Promise.all(sessions.splice(0).map(l => l.close()));
 });
 
-async function show() {
+async function show(b = squareBook()) {
   const store = MemoryBooks.open(`http://s|binding-${++n}`);
-  const b = squareBook();
   await store.create(b);
   const o = await store.open(b.book.id);
   if (!o.ok) throw new Error('not opened');
@@ -69,6 +68,17 @@ describe('Livre › Reliure', () => {
     await act(() => redoStructure(live));
     expect(coverDraws(live)).toEqual(soft);
     expect(live.s.getState().book.pages.filter(p => p.review)).toHaveLength(2);
+  });
+
+  it('says what a soft book lacks to fill its sheets, and « Ajouter 2 pages » adds them, one step', async () => {
+    const s = softBook();
+    const book = { ...s.book, pages: s.book.pages.filter((_, i) => i !== 1 && i !== 2) };
+    const { live } = await show({ book, pages: s.pages.filter(p => book.pages.some(r => r.id === p.id)) });
+    expect(screen.getByText(/il manque 2 pages intérieures/)).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter 2 pages' }));
+    await waitFor(() => expect(live.s.getState().book.pages).toHaveLength(6));
+    expect(screen.queryByText(/il manque/)).toBeNull();
+    expect(live.s.getState().undo).toHaveLength(1);
   });
 
   it('a book read only says its binding', () => {
