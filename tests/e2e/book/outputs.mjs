@@ -85,7 +85,10 @@ export async function chooseOutput(win, name) {
 /** A button of the window clicked, the file the browser receives kept in the cache. */
 export async function download(p, win, button) {
   const done = p.page.waitForEvent('download', { timeout: 180000 });
-  await win.getByRole('button', { name: button }).click();
+  const b = win.getByRole('button', { name: button });
+  // in the middle of the window: a real click low in a tall panel was seen not to reach the app
+  await b.evaluate(e => e.scrollIntoView({ block: 'center' }));
+  await b.click();
   const d = await done;
   fs.mkdirSync(CACHE, { recursive: true });
   const file = path.join(CACHE, d.suggestedFilename());

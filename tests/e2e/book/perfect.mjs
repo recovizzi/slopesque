@@ -5,7 +5,7 @@
 // a 1,4 mm spine, plain, the cover's « Dos » says why; the print report says it is too thin to glue, with its fix
 // (back to stapled, one click), and its cover PDF has its thin spine, its inside the garde short of the glue.
 import { check, shot, until } from '../lib.mjs';
-import { home, near, pdfShot, propsTab, TITLE, TRIM } from './binding.mjs';
+import { home, near, pdfShot, propsTab, saved, TITLE, TRIM } from './binding.mjs';
 import { readPdf } from './files.mjs';
 import { chooseOutput, download, openFinish } from './outputs.mjs';
 import { newBookWindow, pane, panel } from './setup.mjs';
@@ -105,6 +105,7 @@ async function thin(L) {
         await until(async () => (await perfect.getAttribute('aria-pressed')) === 'true', 5000),
         `book perfect: the stapled book goes « Dos carré collé » in one click (${w} px, ${colors})`,
       );
+      check(await saved(app), `book perfect: the binding written (${w} px, ${colors})`);
       await p.page.keyboard.press('Escape');
       const cover = await spineOnCover(p, app);
       check(

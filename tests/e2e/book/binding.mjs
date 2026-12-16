@@ -24,6 +24,8 @@ const SIZES = [
 export const TRIM = 216,
   BLEED = 3;
 export const near = (a, b) => Math.abs(a - b) < 0.05;
+/** The book written (« Enregistré »): a change kept before its panel closes. */
+export const saved = app => until(async () => (await app.locator('.mph-save').innerText()) === 'Enregistré', 20000);
 
 /** The page `n` (from 1) of a PDF as a picture beside the screenshots (`name`.png), when pdftoppm is there. */
 export function pdfShot(file, n, name) {
@@ -57,7 +59,7 @@ async function softWindow(f) {
 
 /** The properties' tab `tab` (Livre, Page), from the drawer when the panel has no column for them. */
 export async function propsTab(app, tab = 'Livre') {
-  const open = app.getByRole('button', { name: 'Propriétés' });
+  const open = app.getByRole('button', { name: 'Propriétés', exact: true });
   if (await open.count()) await open.click();
   await app.getByRole('tab', { name: tab }).click();
   return app.locator('.mph-props.is-open, .mph-props.is-column').first();
@@ -112,6 +114,7 @@ async function screens(L) {
           .getByRole('group', { name: 'Couleur du fond' })
           .getByRole('button', { name: 'Couleur #c4e6fb' })
           .click();
+      check(await saved(app), `book binding: the cover's colour written (${w} px, ${colors})`);
       await page.getByRole('heading', { name: 'Intérieur de la couverture' }).scrollIntoViewIfNeeded();
       await shot(p.page, `R2B-01-garde-${colors}-${w}`);
       await p.page.keyboard.press('Escape');
