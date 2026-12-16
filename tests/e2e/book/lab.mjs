@@ -1,10 +1,11 @@
 // The 3D engine in its lab (`?book-lab&test=1`, the kit build served from the disk: no server, no extension), in its
-// test mode, a hard cover then a soft one (« non relié »): the known colours' page within the colour threshold; a page
-// held by hand (taken only in its outer half, still within its dead zone, flat when pulled outward, following the hand
-// smoothly); the book's dressing (covers, spine, endpapers; a soft cover: no spine) never sent again through the
-// turns; the closed book let go near its back cover or its face, settling on it, a page then turned at once by its
-// edge; near its spine's view, a hard cover settles on it, a soft one (no spine) stays turned; a soft cover curls as
-// it turns, like a page; a stapled book's staples at the centre spread and on the closed book's fold.
+// test mode, a hard cover, a stapled one (« non relié ») then a perfect bound one (« dos carré collé »): the known
+// colours' page within the colour threshold; a page held by hand (taken only in its outer half, still within its dead
+// zone, flat when pulled outward, following the hand smoothly); the book's dressing (covers, spine, endpapers; a
+// stapled book: no spine) never sent again through the turns; the closed book let go near its back cover or its face,
+// settling on it, a page then turned at once by its edge; near its spine's view, a hard cover or a perfect bound one
+// settles on it, a stapled one stays turned; a soft cover curls as it turns, like a page; a stapled book's staples at
+// the centre spread and on the closed book's fold; a perfect bound book's flat spine, its pages rising at the gutter.
 import { chromium } from 'playwright';
 import { check } from '../lib.mjs';
 import { buildKit, KIT_DIST, serveDist } from '../visual/kit-build.mjs';
@@ -118,7 +119,7 @@ async function heldPage(page) {
   );
 }
 
-async function dressing(page, soft) {
+async function dressing(page, kind) {
   const kept = s =>
     Object.fromEntries(
       ['p0', 'spine', 'endpaper-front', 'endpaper-back']
@@ -143,9 +144,10 @@ async function dressing(page, soft) {
   const same = JSON.stringify(before) === JSON.stringify(during) && JSON.stringify(before) === JSON.stringify(after);
   check(
     Object.keys(before).length >= 2 && same,
-    `book lab (${soft ? 'soft' : 'hard'}): the dressing (${Object.keys(before).join(', ')}) kept in full, never sent again through the turns`,
+    `book lab (${kind}): the dressing (${Object.keys(before).join(', ')}) kept in full, never sent again through the turns`,
   );
-  if (soft) check(!spines.some(Boolean), 'book lab (soft): no spine’s texture at any position');
+  if (kind === 'softcover') check(!spines.some(Boolean), 'book lab (softcover): no spine’s texture at any position');
+  if (kind === 'perfectbound') check(spines.every(Boolean), 'book lab (perfectbound): its spine’s texture kept');
 }
 
 /** The closed book turned by `px` from its middle, held still, let go. */
@@ -161,14 +163,15 @@ async function turnClosed(page, px) {
   return state(page);
 }
 
-async function rotation(page, soft) {
-  const tag = soft ? 'soft' : 'hard';
-  // 72° from its face: near the spine's view of a hard cover; a soft cover has none
+async function rotation(page, kind) {
+  const tag = kind;
+  const spineless = kind === 'softcover';
+  // 72° from its face: near the spine's view of a hard cover or a perfect bound one; a stapled book has none
   const side = await turnClosed(page, 160);
   const quarter = Math.abs(Math.abs(side.rotation.yaw) - Math.PI / 2) < 1e-9;
   check(
-    soft ? !quarter && Math.abs(side.rotation.yaw) > 1.1 : quarter,
-    `book lab (${tag}): let go 72° from its face, ${soft ? 'no spine’s view: it stays turned' : 'it settles on its spine’s view'} (yaw ${side.rotation.yaw.toFixed(3)})`,
+    spineless ? !quarter && Math.abs(side.rotation.yaw) > 1.1 : quarter,
+    `book lab (${tag}): let go 72° from its face, ${spineless ? 'no spine’s view: it stays turned' : 'it settles on its spine’s view'} (yaw ${side.rotation.yaw.toFixed(3)})`,
   );
   const near = await turnClosed(page, 40);
   check(
@@ -238,18 +241,38 @@ async function staples(page, stapled) {
   );
 }
 
-/** Every check on the book shown (`soft`: a soft cover). */
-async function checks(page, soft) {
+/** A perfect bound book's flat spine (R2B-02): standing along the closed book's fold, under the open book; its
+ *  pages rising near the gutter when open. */
+async function gluedSpine(page) {
+  const seen = async n => {
+    await api(page, p => window.__MPH_TEST__.goToSpread(p), n);
+    await idle(page);
+    return api(page, () => {
+      const e = window.bookLab.engine();
+      const c = e.meshes.covers;
+      return { spine: c.kind === 'soft' && !!c.spine?.visible, rise: e.meshes.sheets[3].material.mph.uRise.value };
+    });
+  };
+  const [closed, open] = [await seen(0), await seen(5)];
+  check(
+    closed.spine && !open.spine && closed.rise === 0 && open.rise > 0,
+    `book lab (perfectbound): its flat spine on the closed book, under the open one; its pages rise near the gutter when open (${open.rise})`,
+  );
+}
+
+/** Every check on the book shown, of this binding's kind. */
+async function checks(page, kind) {
   await idle(page);
   await page.evaluate(POINTER);
   const binding = (await state(page)).binding;
-  check(binding.kind === (soft ? 'softcover' : 'hardcover'), `book lab: the book shown is ${binding.kind}`);
+  check(binding.kind === kind, `book lab: the book shown is ${binding.kind}`);
   await colours(page);
   await heldPage(page);
-  await dressing(page, soft);
-  await rotation(page, soft);
-  await staples(page, binding.kind === 'softcover');
-  if (soft) await softCurl(page);
+  await dressing(page, kind);
+  await rotation(page, kind);
+  await staples(page, kind === 'softcover');
+  if (kind !== 'hardcover') await softCurl(page);
+  if (kind === 'perfectbound') await gluedSpine(page);
 }
 
 export async function lab() {
@@ -262,10 +285,14 @@ export async function lab() {
   await serveDist(page, KIT_DIST, ORIGIN);
   await page.goto(`${ORIGIN}/index.html?book-lab&test=1&theme=light&shape=square&bg=solid&pages=12`);
   await page.waitForFunction(() => window.__MPH_TEST__ && window.bookLab, null, { timeout: 120000 });
-  await checks(page, false);
-  await api(page, () => window.bookLab.open({ binding: { kind: 'softcover', finish: 'print' } }));
-  await page.waitForFunction(() => window.__MPH_TEST__?.getState().binding.kind === 'softcover');
-  await checks(page, true);
+  await checks(page, 'hardcover');
+  for (const kind of ['softcover', 'perfectbound']) {
+    await api(page, k => window.bookLab.open({ binding: { kind: k, finish: 'print' } }), kind);
+    await page.waitForFunction(k => window.__MPH_TEST__?.getState().binding.kind === k, kind);
+    await checks(page, kind);
+  }
+  const pages = await api(page, () => window.bookLab.engine().dims.sheets * 2);
+  check(pages >= 32, `book lab (perfectbound): its sample has the pages a glued spine holds (${pages})`);
   check(errors.length === 0, `book lab: no error in the page${errors.length ? ` (${errors.join(' · ')})` : ''}`);
   await browser.close();
 }

@@ -7,9 +7,9 @@
 // titles, Échap, the same book in two panels); and every screen in light and dark, at 360, 780 and 1280 px, and in a
 // low panel; turns the automatic backup on; sees the welcome animation and the preview of a drawn book, the 3D engine's
 // scenes in its test mode, and the engine in its lab (colours, a page held by hand, the dressing kept, the closed book
-// settling after a turn; hard and soft bound); imports sounds, puts them on pages and hears them in the preview; finishes a book with a
+// settling after a turn; hard bound, stapled and perfect bound); imports sounds, puts them on pages and hears them in the preview; finishes a book with a
 // sound (« Terminer »: its presentation, its five outputs, each file read back by its structure) and opens the single
-// file it downloaded in `file://`, offline, in Chromium and Firefox (and a soft bound fixture: its binding read); goes
+// file it downloaded in `file://`, offline, in Chromium and Firefox (and stapled and perfect bound fixtures: their binding read); goes
 // through what the acceptance run found (book/recette.mjs); makes a drawn page a text page and uses the text's menus at
 // every panel size, its level's controls over the text and « ✓ Terminé » in reach, light and dark
 // (book/text-tools.mjs); makes a « non relié » book and exports it (book/binding.mjs); publishes it, a browser without
@@ -64,6 +64,10 @@ await offline(fixtureHtml(), 'the fixture single file', { fixture: true });
 await offline(fixtureHtml({ kind: 'softcover', finish: 'paper' }), 'the soft fixture single file', {
   fixture: true,
   binding: 'softcover',
+});
+await offline(fixtureHtml({ kind: 'perfectbound', finish: 'print' }), 'the perfect bound fixture single file', {
+  fixture: true,
+  binding: 'perfectbound',
 });
 await offline(await outputs(L), 'the downloaded single file');
 await outputScreens(L);

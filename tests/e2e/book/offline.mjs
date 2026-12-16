@@ -4,13 +4,14 @@
 // page turns by a drag; the sounds are `data:` addresses the reader decodes. On the single file the panel downloaded
 // (outputs.mjs), and on a fixture made the same way — `bookPage` (inline) around the built reader and a manifest whose
 // textures and sound are `data:` addresses (`fixtureHtml`) —, its cover an orange the canvas is searched for; the
-// fixture also soft bound (« non relié »: its covers the page's size, no spine), the reader reading its binding.
+// fixture also stapled (« non relié »: its covers the page's size, no spine) and perfect bound (« dos carré collé »:
+// soft covers, a flat spine as wide as its pages make it), the reader reading its binding.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bookPage } from '@slopesque/book';
 import { fixtureManifest } from '@slopesque/book/fixtures';
-import { COVER_GEOMETRY, coverMarks, spineWidthMm, TRIM_MM } from '@slopesque/book/geometry';
+import { COVER_GEOMETRY, coverMarks, perfectSpineMm, spineWidthMm, TRIM_MM } from '@slopesque/book/geometry';
 import pixelmatch from 'pixelmatch';
 import { chromium, firefox } from 'playwright';
 import { PNG } from 'pngjs';
@@ -57,12 +58,13 @@ export function silentMp3() {
 }
 const silence = () => `data:audio/mpeg;base64,${silentMp3().toString('base64')}`;
 
-/** The fixture single file: the square book, four interior pages, an ambience on page 1; `binding`: a soft cover
- *  (none: the fixture's own manifest, a hard cover); its path. */
+/** The fixture single file: the square book, four interior pages, an ambience on page 1; `binding`: a soft cover,
+ *  stapled or perfect bound (none: the fixture's own manifest, a hard cover); its path. */
 export function fixtureHtml(binding = null) {
   const trim = TRIM_MM.square;
   const sheets = 2;
-  const soft = binding?.kind === 'softcover';
+  const soft = binding !== null && binding.kind !== 'hardcover';
+  const glued = binding?.kind === 'perfectbound';
   const cover = soft
     ? trim
     : coverMarks(
@@ -70,11 +72,13 @@ export function fixtureHtml(binding = null) {
         { binding: { kind: 'hardcover' }, cover: COVER_GEOMETRY },
         'cover-front',
       ).surface;
-  const spine = { w: spineWidthMm(sheets, COVER_GEOMETRY), h: trim.h + 2 * COVER_GEOMETRY.overhangMm };
+  const spine = glued
+    ? { w: perfectSpineMm(2 * sheets), h: trim.h }
+    : { w: spineWidthMm(sheets, COVER_GEOMETRY), h: trim.h + 2 * COVER_GEOMETRY.overhangMm };
   const interior = n => texture(trim, [246, 240, 228], n % 2 ? [70, 90, 160] : [60, 140, 90]);
   const textures = {
     pages: [texture(cover, COVER), ...[1, 2, 3, 4].map(interior), texture(cover, [40, 70, 150])],
-    spine: soft ? null : texture(spine, [120, 60, 40]),
+    spine: soft && !glued ? null : texture(spine, [120, 60, 40]),
     endpapers: [],
   };
   const sound = {
@@ -86,7 +90,7 @@ export function fixtureHtml(binding = null) {
     pageTurnSound: false,
     defaultVolume: 0.6,
   };
-  // a soft cover's manifest says its binding (version 2), without board or spine
+  // a soft cover's manifest says its binding (version 2), without board (a stapled one without spine either)
   const softOnly = soft ? { manifestVersion: 2, binding, cover: null } : {};
   const manifest = { ...fixtureManifest(textures, sound), ...softOnly };
   const reader = {
@@ -95,7 +99,7 @@ export function fixtureHtml(binding = null) {
   };
   const html = bookPage({ mode: 'inline', manifest, reader, icon: null, links: null }).join('');
   fs.mkdirSync(CACHE, { recursive: true });
-  const file = path.join(CACHE, soft ? 'pipo-hors-ligne-souple.html' : 'pipo-hors-ligne.html');
+  const file = path.join(CACHE, `pipo-hors-ligne${soft ? `-${binding.kind}` : ''}.html`);
   fs.writeFileSync(file, html);
   return file;
 }
@@ -157,7 +161,7 @@ async function open(type, args, file) {
 
 /** X-H2, X-H3 and X-H5 on `file` in Chromium and Firefox (X-H4: Firefox is the CI's too). `fixture`: the file is
  *  fixtureHtml()'s, its cover the orange looked for; another book's cover is checked drawn over its background.
- *  `binding`: the binding the reader must read from its manifest (`hardcover`, `softcover`). */
+ *  `binding`: the binding the reader must read from its manifest (`hardcover`, `softcover`, `perfectbound`). */
 export async function offline(file, label = 'the single file', { fixture = false, binding = 'hardcover' } = {}) {
   const html = fs.readFileSync(file, 'utf8');
   check(

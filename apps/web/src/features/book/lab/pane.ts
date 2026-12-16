@@ -18,6 +18,7 @@ const ORDER = [
   'materials',
   'softCover',
   'staples',
+  'perfectBound',
   'lights',
   'post',
   'camera',
