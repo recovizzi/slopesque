@@ -1,8 +1,9 @@
-// Small valid books for the tests of every layer (and the end-to-end tests): one per shape, four interior pages, and a
-// soft bound one; ids and dates fixed so that two runs give the same books; a render preset, and a manifest around given textures (the
-// server's publication tests). `@slopesque/book/fixtures`.
+// Small valid books for the tests of every layer (and the end-to-end tests): one per shape, four interior pages, a
+// stapled one and a perfect bound one; ids and dates fixed so that two runs give the same books; a render preset, and
+// a manifest around given textures (the server's publication tests). `@slopesque/book/fixtures`.
 import { createBook, type BookWithPages } from './create.js';
-import { SHAPES, type BookShape } from './schema/format.js';
+import { SHAPES, type BindingKind, type BookShape } from './schema/format.js';
+import { hasSpine, isSoft } from './formats.js';
 import { newUlid, type Ulid } from './ids.js';
 import { MANIFEST_VERSION, type BookManifest } from './schema/manifest.js';
 import type { RenderPreset } from './schema/preset.js';
@@ -54,6 +55,19 @@ export const softBook = (): BookWithPages =>
     interiorPages: 4,
     now: NOW,
     newId: counter(SHAPES.length + 2),
+  });
+
+/** The square book bound « Dos carré collé » (paper finish): its spine from its pages — 80 interior pages by
+ *  default, a spine wide enough for its title. */
+export const perfectBook = (interiorPages = 80): BookWithPages =>
+  createBook({
+    title: 'Le grand recueil',
+    author: 'gente personne',
+    shape: 'square',
+    binding: { kind: 'perfectbound', finish: 'paper' },
+    interiorPages,
+    now: NOW,
+    newId: counter(SHAPES.length + 3),
   });
 
 /** The colours of the big book's pages, in turn. */
@@ -155,14 +169,16 @@ export const FIXTURE_PRESET: RenderPreset = {
   quality: { default: 'high', mobileDefault: 'medium', panelDefault: 'medium', frameBudgetMs: 20 },
 };
 
-/** The manifest of the square book (`soft`: the soft bound one, its textures without a spine) around these textures
- *  and sounds (no sound: `null`): its sheets from its pages (the covers and two pages a sheet, as the reader checks). */
+/** The manifest of the square book bound `kind` (stapled: the soft book, its textures without a spine; perfect bound:
+ *  the perfect book, no board) around these textures and sounds (no sound: `null`): its sheets from its pages (the
+ *  covers and two pages a sheet, as the reader checks). */
 export function fixtureManifest(
   textures: BookManifest['textures'],
   sound: BookManifest['sound'] = null,
-  soft = false,
+  kind: BindingKind = 'hardcover',
 ): BookManifest {
-  const { book } = soft ? softBook() : squareBook();
+  const { book } = kind === 'softcover' ? softBook() : kind === 'perfectbound' ? perfectBook(4) : squareBook();
+  const soft = isSoft(book);
   return {
     manifestVersion: MANIFEST_VERSION,
     title: book.title,
@@ -172,7 +188,7 @@ export function fixtureManifest(
     binding: book.binding,
     cover: soft ? null : book.cover,
     sheets: Math.max(1, Math.ceil((textures.pages.length - 2) / 2)),
-    textures: soft ? { ...textures, spine: null } : textures,
+    textures: hasSpine(book) ? textures : { ...textures, spine: null },
     sound,
     text: [{ pageIndex: 1, plain: 'Tout là-haut, au-dessus des toits…' }],
     presentation: book.presentation,

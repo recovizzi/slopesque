@@ -12,16 +12,19 @@
 //             under its band, its drawing on it at its own width (what passes it hides under the covers, drawn last),
 //             the covers' whole surfaces on each side; the sheet is the TrimBox (the flaps are its bleed: no other),
 //             and the MediaBox keeps room around for the fold marks when they are asked for. A soft book's
-//             (cover/print-soft-cover.ts): two pages, the sheet's outer side [quatrième | couverture] — each cover's
-//             print picture — and its inner side [2ᵉ | 3ᵉ de couverture] — the inner faces at their finished size on
-//             their colour, which fills the bleed —; the open spread the TrimBox, its bleed on the four edges the
-//             BleedBox, and the MediaBox keeps room around for the trim marks and the fold's mark when asked for
+//             (cover/print-soft-cover.ts): two pages, the sheet's outer side [quatrième | dos | couverture] — each
+//             cover's print picture, a perfect bound book's spine as a hard one's — and its inner side [2ᵉ | 3ᵉ de
+//             couverture] — the garde edge to edge, cut at the fold or short of the glue —; the open spread the
+//             TrimBox, its bleed on the four edges the BleedBox, and the MediaBox keeps room around for the trim marks
+//             and the folds' marks when asked for
 import { coverTemplate, type CoverPrintOptions } from '../cover/print-cover.js';
-import { softCoverTemplate } from '../cover/print-soft-cover.js';
+import { softCoverTemplate, type ClippedBox } from '../cover/print-soft-cover.js';
 import {
   coverMarks,
+  hasSpine,
   isSoft,
   pageGeometry,
+  perfectSpineMm,
   sheetCount,
   spineSideOf,
   spineWidthMm,
@@ -37,9 +40,9 @@ import type { PdfPage } from './writer.js';
 /** What a picture of a PDF page shows: a page of the book (its index in `book.pages`), the spine, an endpaper. */
 export type PdfSource = { kind: 'page'; index: number } | { kind: 'spine' } | { kind: 'endpaper' };
 
-/** A PDF page as planned: the writer's page, its pictures still to render. */
+/** A PDF page as planned: the writer's page, its pictures still to render (`clip`: only that part printed). */
 export interface PlannedPage extends Omit<PdfPage, 'images'> {
-  pictures: { source: PdfSource; box: Rect }[];
+  pictures: { source: PdfSource; box: Rect; clip?: Rect }[];
 }
 
 type BookShape = Pick<Book, 'format' | 'binding' | 'cover' | 'pages'>;
@@ -109,16 +112,15 @@ export function printPlan(book: BookShape, marks: boolean): PlannedPage[] {
 }
 
 export interface CoverPlanOptions extends Omit<CoverPrintOptions, 'sheets'> {
-  /** A hard cover's spine colour (`#rrggbb`): under its band, flaps included. */
+  /** The spine's colour (`#rrggbb`): under its band, flaps or bleed included. */
   spineColor: string;
-  /** A soft cover's inner faces' colour (`#rrggbb`): under them, over the bleed. */
-  endpaperColor: string;
-  /** The marks (a hard cover's folds; a soft cover's cut and its fold), and their room. */
+  /** The marks (a hard cover's folds; a soft cover's cut and its folds), and their room. */
   marks: boolean;
 }
 
 /** The printer's cover: a hard book's one page, a soft book's two (its sheet's outer then inner side). A hard cover
- *  reads the paper's and the board's thickness and the spine's colour, a soft one its inner faces' colour. */
+ *  reads the paper's thickness by sheet and the board's, a perfect bound one the paper's by page (`paperMm`); both the
+ *  spine's colour. A stapled one reads none of them. */
 export function coverPlan(book: BookShape, o: CoverPlanOptions): PlannedPage[] {
   return isSoft(book) ? softCoverPlan(book, o) : [hardCoverPage(book, o)];
 }
@@ -153,9 +155,12 @@ function hardCoverPage(book: BookShape, o: CoverPlanOptions): PlannedPage {
   };
 }
 
-/** A soft book's cover sheet: its outer side, then its inner side. */
+/** A soft book's cover sheet: its outer side, then its inner side. A perfect bound one's spine band from the
+ *  printer's paper, its colour under it, its drawing on it at its own width (what passes it hides under the covers). */
 function softCoverPlan(book: BookShape, o: CoverPlanOptions): PlannedPage[] {
-  const t = softCoverTemplate(book.format);
+  const pages = book.pages.length - 2;
+  const spine = hasSpine(book);
+  const t = softCoverTemplate(book.format, spine ? perfectSpineMm(pages, o.paperMm) : 0);
   const room = o.marks ? MARK_ROOM_MM : 0;
   const bleed = { x: room, y: room, ...t.size };
   const trim = shift(t.trim, room);
@@ -164,20 +169,35 @@ function softCoverPlan(book: BookShape, o: CoverPlanOptions): PlannedPage[] {
     bleed,
     trim,
     pictures,
-    marks: o.marks ? [...trimMarks(trim, bleed), ...foldMarks([t.fold + room], bleed)] : [],
+    marks: o.marks
+      ? [
+          ...trimMarks(trim, bleed),
+          ...foldMarks(
+            t.folds.map(x => x + room),
+            bleed,
+          ),
+        ]
+      : [],
   });
-  const inside: PdfSource = { kind: 'endpaper' };
+  const band = t.spine && shift(t.spine, room);
+  const face = t.spineFace && shift(t.spineFace, room);
+  const drawn = perfectSpineMm(pages);
+  const covers = [
+    { source: page(book.pages.length - 1), box: shift(t.back, room) },
+    { source: page(0), box: shift(t.front, room) },
+  ];
+  const outer = side(
+    face
+      ? [{ source: { kind: 'spine' }, box: { ...face, x: face.x + (face.w - drawn) / 2, w: drawn } }, ...covers]
+      : covers,
+  );
+  const garde = (c: ClippedBox) => ({
+    source: { kind: 'endpaper' } as const,
+    box: shift(c.box, room),
+    clip: shift(c.clip, room),
+  });
   return [
-    side([
-      { source: page(book.pages.length - 1), box: shift(t.back, room) },
-      { source: page(0), box: shift(t.front, room) },
-    ]),
-    {
-      ...side([
-        { source: inside, box: shift(t.frontInside, room) },
-        { source: inside, box: shift(t.backInside, room) },
-      ]),
-      fills: [{ box: bleed, color: o.endpaperColor }],
-    },
+    band ? { ...outer, fills: [{ box: band, color: o.spineColor }] } : outer,
+    side([garde(t.frontInside), garde(t.backInside)]),
   ];
 }

@@ -1,10 +1,21 @@
-// The spine (spec F-063, F-064, F-069b): its width from the sheets (formats.ts `spineWidthMm`), said « 7 mm pour 14
-// pages »; its text — « Titre · Auteur » (auto), or the text chosen — written along it, vertical, in the book's font;
-// its colour — the front cover's background (auto), or the colour chosen. The text's size follows the width; a text
-// too long for the spine's length loses the author first (auto), then gets smaller down to a least size, then is cut
-// with « … ». Under 6 mm the spine is too thin for a readable title: an alert says it.
+// The spine (spec F-063, F-064, F-069b): its width from the sheets (formats.ts `spineWidthMm`; a perfect bound book's
+// from its pages, `perfectSpineMm`), said « 7 mm pour 14 pages »; its text — « Titre · Auteur » (auto), or the text
+// chosen — written along it, vertical, in the book's font; its colour — the front cover's background (auto), or the
+// colour chosen. The text's size follows the width; a text too long for the spine's length loses the author first
+// (auto), then gets smaller down to a least size, then is cut with « … ». A hard cover's spine under 6 mm is too thin
+// for a readable title: an alert says it. A perfect bound spine under `SPINE_TEXT_MIN_MM` takes no text at all — it
+// stays plain, its colour — and its text keeps `SPINE_TEXT_MARGIN_MM` from each edge.
 import type { FontRef } from '@slopesque/shared';
-import { sheetCount, spineWidthMm } from '../formats.js';
+import {
+  isSoft,
+  perfectSpineMm,
+  PERFECT_COVER_MM,
+  PERFECT_PAGE_MM,
+  sheetCount,
+  SPINE_TEXT_MARGIN_MM,
+  SPINE_TEXT_MIN_MM,
+  spineWidthMm,
+} from '../formats.js';
 import { frNumber } from '../print-check/messages.js';
 import type { Book } from '../schema/book.js';
 import { inkOn, solidOf } from './colour.js';
@@ -43,9 +54,13 @@ export interface SpineLayout {
   ink: string;
   /** Where the colour comes from: the front cover's background, or chosen. */
   colorFrom: 'cover' | 'chosen';
-  /** Under `MIN_SPINE_MM`. */
+  /** Under `MIN_SPINE_MM` (a hard cover's: a title hard to read). */
   thin: boolean;
+  /** A perfect bound spine under `SPINE_TEXT_MIN_MM`: no text, its colour alone. */
+  plain: boolean;
 }
+
+type SpineBook = Pick<Book, 'pages' | 'cover' | 'format' | 'binding'>;
 
 /** The interior pages of the book (its covers apart). */
 export const interiorCount = (book: Pick<Book, 'pages'>): number => Math.max(0, book.pages.length - 2);
@@ -53,11 +68,15 @@ export const interiorCount = (book: Pick<Book, 'pages'>): number => Math.max(0, 
 /** The book's sheets (two interior pages each). */
 export const sheetsOf = (book: Pick<Book, 'pages'>): number => sheetCount(interiorCount(book));
 
-/** The spine's size (mm): its width from the sheets, its length the boards' height. */
-export const spineSizeMm = (book: Pick<Book, 'pages' | 'cover' | 'format'>): { w: number; h: number } => ({
-  w: spineWidthMm(sheetsOf(book), book.cover),
-  h: book.format.trimMm.h + 2 * book.cover.overhangMm,
-});
+/** The spine's size (mm): a hard cover's, its width from the sheets and its length the boards' height; a perfect
+ *  bound one's, its width from the interior pages and its length the page's. */
+export const spineSizeMm = (book: SpineBook): { w: number; h: number } =>
+  isSoft(book)
+    ? { w: perfectSpineMm(interiorCount(book)), h: book.format.trimMm.h }
+    : { w: spineWidthMm(sheetsOf(book), book.cover), h: book.format.trimMm.h + 2 * book.cover.overhangMm };
+
+/** The interior pages from which a perfect bound spine takes a title. */
+export const spineTextPages = (): number => Math.ceil((SPINE_TEXT_MIN_MM - PERFECT_COVER_MM) / PERFECT_PAGE_MM - 1e-9);
 
 /** The text a spine of this length holds at `sizePt` (points), in characters. */
 const capacity = (lengthMm: number, sizePt: number) => Math.floor(lengthMm / (GLYPH_EM * sizePt * MM_PER_PT));
@@ -79,20 +98,24 @@ function fitText(wanted: string, titleOnly: string | null, lengthMm: number, wid
 
 /** The spine of the book, its front cover's background `#rrggbbaa` (null: none, white paper). */
 export function spineLayout(
-  book: Pick<Book, 'pages' | 'cover' | 'format' | 'title' | 'author' | 'spine' | 'defaults'>,
+  book: SpineBook & Pick<Book, 'title' | 'author' | 'spine' | 'defaults'>,
   coverBackground: string | null,
 ): SpineLayout {
   const pages = interiorCount(book);
+  const perfect = isSoft(book);
   const { w: widthMm, h: heightMm } = spineSizeMm(book);
+  const plain = perfect && widthMm < SPINE_TEXT_MIN_MM;
   const spine = book.spine;
   const author = book.author.trim();
   const auto = spine.mode === 'auto';
   const wanted = spine.mode === 'custom' ? spine.text.trim() : author ? `${book.title} · ${author}` : book.title;
   const titleOnly = auto && author ? book.title : null;
-  const widthPt = Math.min(SPINE_MAX_PT, (widthMm * SPINE_EM) / MM_PER_PT);
-  const fit = wanted
-    ? fitText(wanted, titleOnly, heightMm - 2 * SPINE_END_MM, widthPt)
-    : { text: '', sizePt: widthPt, reduced: false, truncated: false };
+  const emMm = perfect ? Math.min(widthMm * SPINE_EM, widthMm - 2 * SPINE_TEXT_MARGIN_MM) : widthMm * SPINE_EM;
+  const widthPt = Math.min(SPINE_MAX_PT, Math.max(0, emMm) / MM_PER_PT);
+  const fit =
+    wanted && !plain
+      ? fitText(wanted, titleOnly, heightMm - 2 * SPINE_END_MM, widthPt)
+      : { text: '', sizePt: widthPt, reduced: false, truncated: false };
   const chosen = spine.mode === 'custom' ? spine.color : null;
   const color = solidOf(chosen ?? coverBackground);
   return {
@@ -105,12 +128,16 @@ export function spineLayout(
     color,
     ink: inkOn(color),
     colorFrom: chosen ? 'chosen' : 'cover',
-    thin: widthMm < MIN_SPINE_MM,
+    thin: !perfect && widthMm < MIN_SPINE_MM,
+    plain,
   };
 }
 
-/** The alert of a thin spine (null: none). */
-export const spineAlert = (s: SpineLayout): string | null =>
-  s.thin
-    ? `Tranche de ${frNumber(s.widthMm)} mm : trop fine pour un titre bien lisible${s.truncated ? ', il est coupé' : ''}.`
-    : null;
+/** The alert of a thin spine, or why a perfect bound one is plain (null: none). */
+export const spineAlert = (s: SpineLayout): string | null => {
+  if (s.plain)
+    return `Dos trop fin pour du texte : ${frNumber(s.widthMm)} mm, il faut au moins ${frNumber(SPINE_TEXT_MIN_MM)} mm (≈ ${spineTextPages()} pages).`;
+  if (s.thin)
+    return `Tranche de ${frNumber(s.widthMm)} mm : trop fine pour un titre bien lisible${s.truncated ? ', il est coupé' : ''}.`;
+  return null;
+};

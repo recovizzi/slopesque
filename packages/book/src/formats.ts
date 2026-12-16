@@ -111,7 +111,8 @@ export interface CoverMarks {
   face: Rect;
   /** A hard cover's wrap fold, a board's thickness past the face (dashes); null: a soft cover. */
   fold: Rect | null;
-  /** A hard cover's hinge, along the spine: nothing important; null: a soft cover (it folds like a page). */
+  /** Along the spine, nothing important there: a hard cover's hinge, a perfect bound cover's comfort score; null: a
+   *  stapled cover (it folds like a page). */
   hinge: Rect | null;
   /** The safety zone, inside the face's edge. */
   safe: Rect;
@@ -119,12 +120,18 @@ export interface CoverMarks {
 
 /** A cover's surface and marks. A hard cover: the board's face (the page and the overhang on top, bottom and fore-edge,
  *  the binding side flush) with the wrap beyond its three free edges. A soft cover: a page like the interior ones,
- *  its binding's side on the spine. Front cover: the spine is on the left; back cover: on the right. */
+ *  its binding's side on the spine (a perfect bound one's comfort score along it). Front cover: the spine is on the left; back cover: on the right. */
 export function coverMarks(format: BookFormat, casing: Casing, role: 'cover-front' | 'cover-back'): CoverMarks {
   const front = role === 'cover-front';
   if (isSoft(casing)) {
     const g = pageGeometry(format, coverSpineSide(role));
-    return { surface: g.surface, face: g.trim, fold: null, hinge: null, safe: g.safe };
+    const t = g.trim;
+    const hinge = !hasSpine(casing)
+      ? null
+      : front
+        ? { x: t.x, y: t.y, w: PERFECT_HINGE_MM, h: t.h }
+        : { x: t.x + t.w - PERFECT_HINGE_MM, y: t.y, w: PERFECT_HINGE_MM, h: t.h };
+    return { surface: g.surface, face: t, fold: null, hinge, safe: g.safe };
   }
   const { overhangMm: o, wrapMm: wrap, hingeMm: hinge, boardMm } = casing.cover;
   const size = { w: format.trimMm.w + o, h: format.trimMm.h + 2 * o };
@@ -158,13 +165,10 @@ export const SPINE_TEXT_MARGIN_MM = 1.5;
 export const PERFECT_HINGE_MM = 6;
 export const PERFECT_GLUE_MM = 4.5;
 
-/** A perfect bound book's spine (mm): its interior pages' thickness and the cover's around the block. */
-export const perfectSpineMm = (interiorPages: number): number =>
-  Math.max(0, interiorPages) * PERFECT_PAGE_MM + PERFECT_COVER_MM;
-
-/** The fewest interior pages whose perfect bound spine takes a title. */
-export const spineTextMinPages = (): number =>
-  Math.ceil((SPINE_TEXT_MIN_MM - PERFECT_COVER_MM) / PERFECT_PAGE_MM - 1e-9);
+/** A perfect bound book's spine (mm): its interior pages' thickness (`pageMm` each: ours, or a printer's paper) and
+ *  the cover's around the block. */
+export const perfectSpineMm = (interiorPages: number, pageMm = PERFECT_PAGE_MM): number =>
+  Math.max(0, interiorPages) * pageMm + PERFECT_COVER_MM;
 
 /** The sheets of a book of `interiorPages` interior pages. */
 export const sheetCount = (interiorPages: number): number => Math.ceil(interiorPages / 2);

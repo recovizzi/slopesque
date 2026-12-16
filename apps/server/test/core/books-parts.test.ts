@@ -78,7 +78,7 @@ describe('a manifest sent for publication', () => {
 
   it('reads a soft bound book’s, without board nor spine; a version 1 as a hard bound book’s', () => {
     const textures = { pages: [0, 1, 2, 3].map(texture), spine: null, endpapers: [] };
-    const soft = read(fixtureManifest(textures, null, true));
+    const soft = read(fixtureManifest(textures, null, 'softcover'));
     expect(soft.ok && soft.manifest.binding).toEqual({ kind: 'softcover', finish: 'print' });
     expect(soft.ok && soft.files.size).toBe(8);
     const { binding: _, ...v1 } = { ...manifest(), manifestVersion: 1 };

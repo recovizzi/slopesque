@@ -1,7 +1,7 @@
-// A soft book's printer's cover and screen PDF (F-193b, F-191, T-262, TESTS.md § 3 structural checks), read back by
-// pdf-lib: two pages — the sheet's outer side [quatrième | couverture], its inner side [2ᵉ | 3ᵉ de couverture] —, each
-// the open spread as TrimBox, 3 mm of bleed on its four edges, no spine whatever the book's thickness; its marks
-// outside the bleed; the screen PDF's covers at their finished size.
+// A stapled book's printer's cover and screen PDF (F-193b, F-191, T-262, TESTS.md § 3 structural checks), read back by
+// pdf-lib: two pages — the sheet's outer side [quatrième | couverture], its inner side [2ᵉ | 3ᵉ de couverture], the
+// garde edge to edge —, each the open spread as TrimBox, 3 mm of bleed on its four edges, no spine whatever the book's
+// thickness; its marks outside the bleed; the screen PDF's covers at their finished size.
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { softCoverTemplate } from '../cover/print-soft-cover.js';
@@ -18,7 +18,7 @@ import { flatJpeg, keptWriter } from './pdf-test-support.js';
 import { PT_PER_MM } from './writer.js';
 
 const JPEG = flatJpeg(8, 8);
-const options = { paperMm: 0.1, boardMm: 2.5, spineColor: '#3366cc', endpaperColor: '#f0e0d0', marks: true };
+const options = { paperMm: 0.1, boardMm: 2.5, spineColor: '#3366cc', marks: true };
 const SOFT = { kind: 'softcover', finish: 'paper' } as const;
 const soft = (interiorPages: number) =>
   createBook({ title: 'Le petit journal', author: 'Léa', shape: 'square', interiorPages, binding: SOFT }).book;
@@ -62,7 +62,7 @@ describe('a soft book’s printer’s cover (F-193b)', () => {
     }
   });
 
-  it('outside, the back cover then the front, each its print picture; inside, the inner faces on their colour', () => {
+  it('outside, the back cover then the front, each its print picture; inside, the garde edge to edge (R2B-01)', () => {
     const [outer, inner] = coverPlan(book, options);
     const room = MARK_ROOM_MM;
     expect(sources(outer)).toEqual([last, 0]);
@@ -88,12 +88,18 @@ describe('a soft book’s printer’s cover (F-193b)', () => {
       expect(Math.abs(spec.box.h - box.h * PX_PER_MM)).toBeLessThan(1);
     }
     expect(sources(inner)).toEqual(['endpaper', 'endpaper']);
+    // the garde's whole drawing (its page and its bleed) behind each cover, cut at the fold: the sheet's back covered
     const size = endpaperSizeMm(book);
+    expect(size).toEqual({ w: 222, h: 222 });
     expect(inner.pictures.map(p => p.box)).toEqual([
-      { x: room + 3, y: room + 3, ...size },
-      { x: room + 3 + 216, y: room + 3, ...size },
+      { x: room, y: room, ...size },
+      { x: room + 216, y: room, ...size },
     ]);
-    expect(inner.fills).toEqual([{ box: inner.bleed, color: '#f0e0d0' }]);
+    expect(inner.pictures.map(p => p.clip)).toEqual([
+      { x: room, y: room, w: 219, h: 222 },
+      { x: room + 219, y: room, w: 219, h: 222 },
+    ]);
+    expect(inner.fills).toBeUndefined();
   });
 
   it('has no spine: the same sheet for 4 or 68 interior pages, whatever the paper and the board', () => {
@@ -125,18 +131,23 @@ describe('a soft book’s printer’s cover (F-193b)', () => {
 });
 
 describe('the soft cover’s template', () => {
-  it('folds in the middle; turned over, each inner face lies behind its cover', () => {
+  it('folds in the middle; turned over, each garde lies behind its cover, the two meeting at the fold', () => {
     for (const shape of SHAPES) {
       const format = makeFormat(shape, 'print');
       const t = softCoverTemplate(format);
       const { w, h } = format.trimMm;
       expect(t.size).toEqual({ w: 2 * w + 6, h: h + 6 });
-      expect(t.fold).toBe(t.size.w / 2);
+      expect(t.folds).toEqual([t.size.w / 2]);
+      expect([t.spine, t.spineFace]).toEqual([null, null]);
       expect(t.back.w + t.front.w).toBe(t.size.w);
-      // the sheet turned over around its fold's axis: x becomes size.w - x
+      // the sheet turned over around its fold's axis: x becomes size.w - x; each garde's finished page behind its
+      // cover's, the two clips covering the whole sheet
       const behind = (r: Rect) => ({ ...r, x: t.size.w - r.x - r.w });
-      expect(behind(t.frontInside)).toEqual({ x: t.fold, y: 3, w, h });
-      expect(behind(t.backInside)).toEqual({ x: 3, y: 3, w, h });
+      const finished = (c: { box: Rect }) => ({ x: c.box.x + 3, y: 3, w, h });
+      expect(behind(finished(t.frontInside))).toEqual({ x: t.folds[0], y: 3, w, h });
+      expect(behind(finished(t.backInside))).toEqual({ x: 3, y: 3, w, h });
+      expect(t.frontInside.clip.w + t.backInside.clip.w).toBe(t.size.w);
+      expect(t.backInside.clip.x).toBe(t.folds[0]);
     }
   });
 });

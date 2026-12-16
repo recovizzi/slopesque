@@ -3,6 +3,7 @@
 import { addLayer, coverBox, FULL_PROFILE, makeImage } from '@slopesque/draw';
 import { describe, expect, it } from 'vitest';
 import {
+  coversMove,
   fillSheets,
   pagesToFill,
   rebindBook,
@@ -14,7 +15,7 @@ import {
 import { bookIssues } from './book-rules.js';
 import { insertBlank, removePage } from './structure.js';
 import { coverMarks, pageGeometry, pageSurfacePx, surfacePx } from './formats.js';
-import { softBook, squareBook } from './fixtures.js';
+import { perfectBook, softBook, squareBook } from './fixtures.js';
 import type { Book } from './schema/book.js';
 import type { Binding } from './schema/format.js';
 import type { Page } from './schema/page.js';
@@ -138,6 +139,49 @@ describe('a soft book’s sheets', () => {
     expect(tooThickToStaple(book)).toBe(true);
     expect(tooThickToStaple(bound(book, HARD))).toBe(false);
     expect(tooThickToStaple(softBook().book)).toBe(false);
+  });
+});
+
+describe('the three bindings', () => {
+  const PERFECT: Binding = { kind: 'perfectbound', finish: 'print' };
+  it('round-trips the covers’ drawings across hard, stapled and perfect bound, losslessly', () => {
+    const { book, pages } = squareBook();
+    for (const page of [dressed(pages[0]), dressed(pages.at(-1)!)]) {
+      // hard → perfect → stapled → hard, and hard → stapled → perfect → hard
+      for (const path of [
+        [PERFECT, SOFT, HARD],
+        [SOFT, PERFECT, HARD],
+      ]) {
+        let at = page,
+          was: Binding = HARD;
+        for (const to of path) {
+          at = rebindPage(at, bound(book, was), to);
+          was = to;
+        }
+        expect(at).toEqual({ ...page, history: null });
+      }
+      // the two soft bindings share their covers’ surface: nothing moves between them
+      const soft = rebindPage(page, book, SOFT);
+      expect(rebindPage(soft, bound(book, SOFT), PERFECT)).toBe(soft);
+    }
+  });
+  it('marks the covers « à vérifier » only when their surface changes; keeps the board and the spine settings', () => {
+    const { book } = squareBook();
+    const perfect = rebindBook(book, PERFECT);
+    expect(perfect.pages.map(p => p.review)).toEqual(book.pages.map(p => p.role.startsWith('cover')));
+    expect([perfect.cover, perfect.spine]).toEqual([book.cover, book.spine]);
+    const { book: soft } = softBook();
+    expect(rebindBook(soft, PERFECT).pages).toBe(soft.pages);
+    expect(coversMove(SOFT, PERFECT)).toBe(false);
+    expect(coversMove(HARD, PERFECT)).toBe(true);
+    expect(sameBinding(PERFECT, { kind: 'perfectbound', finish: 'print' })).toBe(true);
+    expect(sameBinding(PERFECT, { kind: 'softcover', finish: 'print' })).toBe(false);
+  });
+  it('wants no multiple of 4 nor a staple’s limit of a perfect bound book', () => {
+    const { book } = perfectBook(SADDLE_MAX_PAGES + 6);
+    expect(pagesToFill(book)).toBe(0);
+    expect(tooThickToStaple(book)).toBe(false);
+    expect(pagesToFill(perfectBook(6).book)).toBe(0);
   });
 });
 

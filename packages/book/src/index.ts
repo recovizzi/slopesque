@@ -99,17 +99,7 @@ export {
   type NewBook,
 } from './create.js';
 export { reshapeBook, reshapePage, reshapeTo, type BookReshape } from './reshape.js';
-export {
-  coversMove,
-  fillSheets,
-  pagesToFill,
-  rebindBook,
-  rebindPage,
-  SADDLE_MAX_PAGES,
-  SADDLE_PAGES,
-  sameBinding,
-  tooThickToStaple,
-} from './binding.js';
+export * from './binding.js';
 export { foldName } from './name-fold.js';
 export { FALLBACK_SLUG, SLUG_MAX, SlugSchema, slugFromTitle } from './slug.js';
 export {
@@ -221,7 +211,7 @@ export {
   type PrintZones,
   type Side,
 } from './print-check/index.js';
-export { bookAlerts, fillLabel, type BookAlert } from './print-check/index.js';
+export { bookAlerts, fillLabel, rebindLabel, type BookAlert } from './print-check/index.js';
 // the spine and the endpapers (cover/)
 export {
   DARK_INK,
@@ -250,6 +240,7 @@ export {
   spineLayout,
   spineSizeMm,
   spineSizePx,
+  spineTextPages,
   type EndpaperLook,
   type SpineLayout,
   coverSpineMm,
@@ -262,6 +253,7 @@ export {
   type CoverTemplate,
 } from './cover/index.js';
 export {
+  endpaperRenderSpec,
   EPUB_LARGE_SIDE,
   EPUB_SIDE,
   HD_SIDE,

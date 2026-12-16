@@ -156,6 +156,19 @@ describe('the PDF writer', () => {
     expect((await PDFDocument.load(k.bytes())).getPageCount()).toBe(2);
   });
 
+  it('clips a picture to its clip: only that part printed (a soft cover’s garde cut at the fold)', async () => {
+    const k = keptWriter();
+    const page = screenPage(flatJpeg(8, 8));
+    const clip = { x: 0, y: 0, w: 100, h: 216 };
+    k.writer.addPage({ ...page, images: [{ ...page.images[0], clip }] });
+    k.writer.end();
+    const text = Buffer.from(k.bytes()).toString('latin1');
+    expect(text).toContain('q 0 0 283.4646 612.2835 re W n 612.2835 0 0 612.2835 0 0 cm /Im0 Do Q');
+    expect((await PDFDocument.load(k.bytes())).getPageCount()).toBe(1);
+    const bad = { ...page, images: [{ ...page.images[0], clip: { ...clip, w: 0 } }] };
+    expect(() => keptWriter().writer.addPage(bad)).toThrow(/images\[0\]: a clip/);
+  });
+
   it('writes as it goes: each page’s JPEG handed on as it is, the file whole at the end (X-P7)', async () => {
     const k = keptWriter();
     const jpegs = Array.from({ length: 48 }, (_, i) => flatJpeg(8, 8, [i * 5, 100, 200]));

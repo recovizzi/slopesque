@@ -2,10 +2,17 @@
 // their render targets (their size in pixels, a weight per pixel for their encoding), the sounds by their own weight,
 // the reader's code once. An estimate — a page of flat colours weighs less, a photograph more —, shown in the outputs'
 // list, the warning of the single file past 30 MB and the publication's limit before anything is sent.
-import { endpaperSizePx, spineSizePx } from '../cover/documents.js';
+import { spineSizePx } from '../cover/documents.js';
 import { hasSpine, isSoft } from '../formats.js';
 import type { Book } from '../schema/book.js';
-import { pageRenderSpec, placeOf, wholeRenderSpec, type RenderSpec, type RenderTarget } from './targets.js';
+import {
+  endpaperRenderSpec,
+  pageRenderSpec,
+  placeOf,
+  wholeRenderSpec,
+  type RenderSpec,
+  type RenderTarget,
+} from './targets.js';
 
 /** The weight of a pixel for each target's encoding, in bytes (illustrated pages: WebP 0.90, JPEG 0.90, JPEG 0.95). */
 export const BYTES_PER_PIXEL: Record<RenderTarget, number> = {
@@ -65,19 +72,18 @@ const spineWeight = (book: Shape, target: RenderTarget) =>
 /** What the printer's cover holds besides the covers: its spine (hard or perfect bound), a soft cover's inner faces
  *  (the endpaper's picture on each). */
 const coverInsideWeight = (book: Shape) =>
-  (isSoft(book) ? 2 * weight(wholeRenderSpec(endpaperSizePx(book), 'print')) : 0) + spineWeight(book, 'print');
+  (isSoft(book) ? 2 * weight(endpaperRenderSpec(book, 'print')) : 0) + spineWeight(book, 'print');
 
 /** The 3D book's textures: each page, the spine (none: a stapled book) and the endpapers, in full and small. */
 export function texturesWeight(book: Shape, quality = book.presentation.textureQuality): number {
   const full: RenderTarget = quality === 'hd' ? 'screen-hd' : 'screen';
-  const endpaper = endpaperSizePx(book);
   return (
     pagesWeight(book, full) +
     pagesWeight(book, 'screen-low') +
     spineWeight(book, full) +
     spineWeight(book, 'screen-low') +
-    weight(wholeRenderSpec(endpaper, full)) +
-    weight(wholeRenderSpec(endpaper, 'screen-low'))
+    weight(endpaperRenderSpec(book, full)) +
+    weight(endpaperRenderSpec(book, 'screen-low'))
   );
 }
 

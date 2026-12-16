@@ -30,7 +30,7 @@ const sizePx = (mm: { w: number; h: number }) => ({
 const opaque = (hex: string) => `${hex}ff`;
 
 /** The spine's drawing size (px at 300 dpi). */
-export const spineSizePx = (book: Pick<Book, 'pages' | 'cover' | 'format'>) => sizePx(spineSizeMm(book));
+export const spineSizePx = (book: Pick<Book, 'pages' | 'cover' | 'format' | 'binding'>) => sizePx(spineSizeMm(book));
 
 /** An endpaper's drawing size (px at 300 dpi). */
 export const endpaperSizePx = (book: Pick<Book, 'format' | 'binding' | 'cover'>) => sizePx(endpaperSizeMm(book));
@@ -40,9 +40,9 @@ function withLayer(doc: DrawDocument, layer: Layer): DrawDocument {
   return r.ok ? r.doc : doc;
 }
 
-/** The spine's drawing: `widthMm` × the board's height, its colour, its text (none when it has no text). */
+/** The spine's drawing: `widthMm` × its length, its colour, its text (none when it has no text, or is plain). */
 export function spineDocument(
-  book: Pick<Book, 'pages' | 'cover' | 'format' | 'title' | 'author' | 'spine' | 'defaults' | 'language'>,
+  book: Pick<Book, 'pages' | 'cover' | 'format' | 'binding' | 'title' | 'author' | 'spine' | 'defaults' | 'language'>,
   coverBackground: string | null,
 ): DrawDocument {
   const s = spineLayout(book, coverBackground);

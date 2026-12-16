@@ -1,11 +1,12 @@
 // The PDF downloads (spec F-190…F-194, T-260…T-264): the screen PDF (`<slug>-ecran.pdf`: its pages or its spreads,
 // about 200 dpi), the printer's interior pages (`<slug>-imprimeur.pdf`: 300 dpi, the bleed, the trim marks if asked)
 // and the printer's cover (`<slug>-couverture.pdf`: a hard book's one page, its spine from the printer's figures, the
-// fold marks if asked; a soft book's two, the outside and the inside of its cover, the cut and fold marks if asked).
+// fold marks if asked; a soft book's two, the outside — a perfect bound one's spine from the printer's paper — and the
+// inside of its cover, the cut and fold marks if asked).
 // Each planned by `@slopesque/book/pdf` (loaded at the first PDF), its pictures taken from the render pipeline
 // in JPEG, one at a time; each page written, then let go before the next is rendered. The progress after each picture;
 // stopped when asked, nothing kept.
-import { endpaperLook, isSoft, pageLabel, spineLayout, type Book, type RenderTarget } from '@slopesque/book';
+import { isSoft, pageLabel, spineLayout, type Book, type RenderTarget } from '@slopesque/book';
 import type { CoverPlanOptions, PdfImage, PdfInfo, PdfSource, PlannedPage } from '@slopesque/book/pdf';
 import { ENDPAPER, SPINE } from '../render';
 import { BuildError } from './build';
@@ -14,8 +15,9 @@ import { makePdf } from './pdf';
 
 const PRODUCER = 'Ma Petite Histoire';
 
-/** The printer's cover: its marks, the paper's and the board's thickness (mm; a hard cover's spine). */
-export type CoverPdfOptions = Omit<CoverPlanOptions, 'spineColor' | 'endpaperColor'>;
+/** The printer's cover: its marks, the paper's thickness (mm: a hard cover's by sheet, a perfect bound one's by page)
+ *  and the board's (a hard cover's). */
+export type CoverPdfOptions = Omit<CoverPlanOptions, 'spineColor'>;
 
 const pdfInfo = (book: Book, now: Date): PdfInfo => ({
   title: book.title,
@@ -52,12 +54,12 @@ async function plannedPdf(
     page: async index => {
       const { pictures, ...page } = plan[index]!;
       const images: PdfImage[] = [];
-      for (const { source, box } of pictures) {
+      for (const { source, box, clip } of pictures) {
         signal?.throwIfAborted();
         const { what, said } = named(book, source);
         const picture = await renders.picture(what, target);
         if (!picture) throw new BuildError(`${said} ne se rend pas.`);
-        images.push({ jpeg: new Uint8Array(await picture.arrayBuffer()), box });
+        images.push({ jpeg: new Uint8Array(await picture.arrayBuffer()), box, ...(clip && { clip }) });
         signal?.throwIfAborted();
         ctx.progress?.(++done, total);
       }
@@ -83,7 +85,7 @@ export async function makePrintPdf(ctx: OutputContext, o: { marks: boolean }): P
 }
 
 /** « PDF couverture »: a hard book's cover in one page, from the two covers and the spine (its colour under it); a soft
- *  book's in two, the covers outside, their inner faces inside (their colour under them). */
+ *  book's in two, the covers (and a perfect bound one's spine) outside, the garde inside, edge to edge. */
 export async function makeCoverPdf(ctx: OutputContext, o: CoverPdfOptions): Promise<MadeFile> {
   const book = ctx.renders.book;
   const { coverPlan } = await import('@slopesque/book/pdf');
@@ -92,7 +94,6 @@ export async function makeCoverPdf(ctx: OutputContext, o: CoverPdfOptions): Prom
   const plan = coverPlan(book, {
     ...o,
     spineColor: spineLayout(book, background).color,
-    endpaperColor: endpaperLook(book, background).color,
   });
   return plannedPdf(ctx, book, plan, 'print', `${book.slug}-couverture.pdf`);
 }

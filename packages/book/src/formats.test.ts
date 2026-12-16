@@ -18,7 +18,6 @@ import {
   sheetCount,
   spineSideOf,
   SPINE_TEXT_MIN_MM,
-  spineTextMinPages,
   spineWidthMm,
   TRIM_MM,
 } from './formats.js';
@@ -152,8 +151,7 @@ describe('the bindings’ predicates', () => {
     expect(perfectSpineMm(0)).toBeCloseTo(PERFECT_COVER_MM, 9);
     expect(PERFECT_PAGE_MM).toBeCloseTo(0.06, 9);
     expect([PERFECT_MIN_PAGES, SPINE_TEXT_MIN_MM]).toEqual([32, 5]);
-    expect(spineTextMinPages()).toBe(74);
-    expect(perfectSpineMm(spineTextMinPages())).toBeGreaterThanOrEqual(SPINE_TEXT_MIN_MM);
-    expect(perfectSpineMm(spineTextMinPages() - 2)).toBeLessThan(SPINE_TEXT_MIN_MM);
+    expect(perfectSpineMm(74)).toBeGreaterThanOrEqual(SPINE_TEXT_MIN_MM);
+    expect(perfectSpineMm(72)).toBeLessThan(SPINE_TEXT_MIN_MM);
   });
 });
