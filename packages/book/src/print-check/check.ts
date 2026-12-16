@@ -34,7 +34,7 @@ export interface PrintAlert {
   layerIds: string[];
   /** The risk, in one French sentence. */
   message: string;
-  /** Its fix (null: none, or the layer is locked — unlock it to move it). */
+  /** Its fix (null: none, or the layer is locked — unlock it to move it —, but the page's background). */
   fix: PrintFix | null;
 }
 
@@ -82,10 +82,14 @@ function richMinPt(leaf: Layer, book: Book): number | null {
   return min === null || min === undefined ? null : min * (leaf.fit.on ? leaf.fit.scale : 1);
 }
 
+/** The page's background (« Image de fond »: a picture pinned under the others, locked by the page itself): its alerts
+ *  keep their fix, as an image's do — its lock keeps it from a stray gesture, not from a fix asked for (fix.ts). */
+export const fixesLocked = (l: Layer) => l.pin === 'bottom';
+
 /** The alerts of one top-level layer. */
 function layerAlerts(doc: DrawDocument, l: Layer, page: Pick<Page, 'important'>, book: Book, z: PrintZones) {
   const out: Omit<PrintAlert, 'key' | 'layerIds'>[] = [];
-  const fix = (f: PrintFix) => (l.locked ? null : f);
+  const fix = (f: PrintFix) => (l.locked && !fixesLocked(l) ? null : f);
   const b = boxOf(doc, l);
   if (b && isImportant(page, l) && outside(b, z.safe))
     out.push({ rule: 'safe', level: 'danger', message: say.safeSentence(l), fix: fix('into-safe') });

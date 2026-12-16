@@ -1,13 +1,14 @@
 // The fixes the print check proposes (spec F-097), pure operations on the page's drawing that its host applies through
 // the editor's handle (`apply(doc => applyPrintFix(doc, alert, zones))`: one undo step). Each one measures the layer
-// again on the drawing it is given (the alert may be a moment old), and keeps a locked layer as it is.
+// again on the drawing it is given (the alert may be a moment old), and keeps a locked layer as it is — but the page's
+// background (check.ts `fixesLocked`), fixed as any picture is, then locked again.
 //   extend-bleed  the layer grows until it reaches the drawing's edge on every short edge (its other edges stay): in
 //                 its own proportions when its ratio is locked, it is an image, a text, or it is turned; else along
 //                 each axis apart
 //   into-safe     the layer moved into the safety zone, made smaller (in its proportions) when it is bigger than it
 //   shrink-image  the layer made smaller around its centre until its image is printed at 300 dpi
-import { setTransform, type DrawDocument, type DrawRect, type Layer } from '../draw-seam.js';
-import { GOOD_DPI, shortSides, type PrintAlert } from './check.js';
+import { setLocked, setTransform, type DrawDocument, type DrawRect, type Layer } from '../draw-seam.js';
+import { fixesLocked, GOOD_DPI, shortSides, type PrintAlert } from './check.js';
 import { boxOf, imageDpi } from './measure.js';
 import type { PrintZones, Side } from './zones.js';
 
@@ -71,11 +72,18 @@ function shrinkImage(doc: DrawDocument, l: Layer): DrawDocument {
   return setTransform(doc, l.id, { scaleX: l.t.scaleX * k, scaleY: l.t.scaleY * k });
 }
 
-/** The drawing with the alert's fix applied (the same drawing when it has none, or nothing is to change). */
-export function applyPrintFix(doc: DrawDocument, alert: PrintAlert, zones: PrintZones): DrawDocument {
-  const l = doc.layers.find(x => x.id === alert.layerIds[0]);
-  if (!l || l.locked || !alert.fix) return doc;
+function fixOf(doc: DrawDocument, l: Layer, alert: PrintAlert, zones: PrintZones): DrawDocument {
   if (alert.fix === 'extend-bleed') return extendToBleed(doc, l, zones);
   if (alert.fix === 'into-safe') return intoSafe(doc, l, zones);
   return shrinkImage(doc, l);
+}
+
+/** The drawing with the alert's fix applied (the same drawing when it has none, or nothing is to change). */
+export function applyPrintFix(doc: DrawDocument, alert: PrintAlert, zones: PrintZones): DrawDocument {
+  const l = doc.layers.find(x => x.id === alert.layerIds[0]);
+  if (!l || !alert.fix || (l.locked && !fixesLocked(l))) return doc;
+  if (!l.locked) return fixOf(doc, l, alert, zones);
+  const open = setLocked(doc, l.id, false);
+  const fixed = fixOf(open, { ...l, locked: false }, alert, zones);
+  return fixed === open ? doc : setLocked(fixed, l.id, true);
 }

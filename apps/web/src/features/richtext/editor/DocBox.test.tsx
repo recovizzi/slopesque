@@ -47,7 +47,10 @@ const page = (text: string): BookDoc => ({
   content: [{ type: 'paragraph', attrs: { align: null, leading: null }, content: [{ type: 'text', text, marks: [] }] }],
 });
 
-function mount(doc: BookDoc = page('Il était une fois'), more: { onValign?: (v: string) => void } = {}) {
+function mount(
+  doc: BookDoc = page('Il était une fois'),
+  more: { onValign?: (v: string) => void; tone?: 'plain' | 'glass' } = {},
+) {
   const tools = document.body.appendChild(document.createElement('aside'));
   const kept: BookDraft[] = [];
   let now: BookDraft = { doc, pictures: {} };
@@ -68,6 +71,7 @@ function mount(doc: BookDoc = page('Il était une fois'), more: { onValign?: (v:
       bookFonts={['Ma Police']}
       palette={['#aa3300', '#0055ff']}
       onValign={more.onValign}
+      tone={more.tone}
       onChange={onChange}
       handle={handle}
       zoom={0.5}
@@ -208,5 +212,16 @@ describe('DocBox', () => {
     expect(onFit).toHaveBeenCalledTimes(1);
     expect(onFit).toHaveBeenCalledWith(1);
     expect(textbox().style.getPropertyValue('--book-scale')).toBe('1');
+  });
+
+  test("in a host's glass interface, its bar wears the glass (and a menu opened from it, its colours)", async () => {
+    const plain = mount();
+    expect(plain.tools.querySelector('.rt-tools')!.classList.contains('glass')).toBe(false);
+    plain.view.unmount();
+    document.body.replaceChildren();
+    const { tools } = mount(page('x'), { tone: 'glass' });
+    expect(tools.querySelector('.rt-tools')!.classList.contains('glass')).toBe(true);
+    await userEvent.click(within(tools).getByRole('button', { name: 'Alignement' }));
+    expect(screen.getByRole('menu').closest('.glass')).not.toBeNull();
   });
 });

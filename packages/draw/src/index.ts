@@ -164,7 +164,7 @@ export {
   type TextMeasure,
   unionRects,
 } from './geometry/bounds.js';
-export { containImage, freeSizeFor } from './geometry/fit.js';
+export { containImage, fitImage, freeSizeFor, type PictureFit } from './geometry/fit.js';
 export { shapePath } from './geometry/shape-path.js';
 export { nearestOnPath, pathBounds, pathD } from './geometry/bezier.js';
 export { type NodeRef } from './geometry/nodes.js';

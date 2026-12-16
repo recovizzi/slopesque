@@ -771,7 +771,13 @@ chacune facultative (`host.ts`, gardées telles quelles dans le store, `EditorSt
 par-dessus les calques et aimantés, au niveau du projet), `layerMenu` (sa section du « ⋯ » d'un calque),
 `onSelection`, `fonts` (ses polices, après les seize), `rich` (le greffon du texte riche : sa boîte, l'image d'un calque
 au repos ; le niveau « Texte » dans `rich/`, ouvert comme une composition, l'habillage remplacé, une écriture = un pas)
-et `history` (Annuler / Rétablir sont les siens tant qu'il le donne : `history.ts`). Il rend une poignée,
+`history` (Annuler / Rétablir sont les siens tant qu'il le donne : `history.ts`) et `insert` (les sélecteurs de l'outil
+« Insérer », un outil d'hôte : `HOST_TOOLS` de `packages/draw`, jamais dans `FULL_PROFILE` ; le livre y met un sticker
+du salon et un emoji, l'image d'un fichier étant celle de l'éditeur ; ce qui est choisi entre comme un fichier collé,
+`import/imports.ts`, placé selon un `PictureFit` : couvrir la toile, ou un tiers de son petit côté). Le ton du verre
+(`glass`, `onGlassChange` : le bouton de thème) est celui de l'appareil (`Device.glass`), le même pour le Dessin et le
+livre ; la barre du Texte riche
+ouverte dedans porte le même verre (`DocBox` `tone="glass"`). Il rend une poignée,
 `DrawEditorHandle` : `document()`, `info()`, `still()` (`box` : une partie de la planche), `animation()` /
 `animationWeight()`, `svg()`, `selection()`, `select(ids)` (choisir des calques du niveau ouvert), `write(id)` (ouvrir
 un texte à l'écriture), `apply(op, { blobs, gesture })` (une opération du modèle sur le niveau ouvert, un pas ; ses

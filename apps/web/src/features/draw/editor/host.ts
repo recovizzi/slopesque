@@ -1,7 +1,7 @@
 // What a host may add to the editor (openspec add-book-app design.md § 3, spec draw-app « Repères de l'hôte »,
-// « Calque texte riche »): its marks, its fonts, its section of a layer's « ⋯ », the rich text's plug-in and its own
-// history. Each is optional: absent, the editor is exactly the Dessin's. The store keeps them as the host gives them
-// (`EditorState.host`), the parts read them there.
+// « Calque texte riche », « Insérer »): its marks, its fonts, its section of a layer's « ⋯ », the rich text's plug-in,
+// its own history and the pickers « Insérer » opens. Each is optional: absent, the editor is exactly the Dessin's. The
+// store keeps them as the host gives them (`EditorState.host`), the parts read them there.
 import type { ComponentType, ReactNode } from 'react';
 import type { Asset, BlobId, Id, Rect, RichLayer, RichPatch, RunStyle } from '@slopesque/draw';
 import type { DrawBlobs } from './engine/render-types';
@@ -73,6 +73,24 @@ export interface HostHistory {
   can(): { undo: boolean; redo: boolean };
 }
 
+/** What « Insérer » offers besides an image file, by the host's pickers. */
+export type InsertKind = 'sticker' | 'emoji';
+
+/** The host's window to pick a `kind`, next to the button that asked: it gives the picture picked (its file), or
+ *  closes. */
+export interface InsertPickerProps {
+  kind: InsertKind;
+  anchor: HTMLElement;
+  onPick(picture: Blob): void;
+  onClose(): void;
+}
+
+/** The pickers « Insérer » opens (the profile's `insert` tool): the kinds offered, in order, and the host's window. */
+export interface InsertPlugin {
+  kinds: readonly InsertKind[];
+  Picker: ComponentType<InsertPickerProps>;
+}
+
 /** The host's parts, as the editor keeps them. */
 export interface EditorHost {
   marks: PageMarks | null;
@@ -80,7 +98,15 @@ export interface EditorHost {
   layerMenu: ((ids: readonly Id[]) => ReactNode) | null;
   rich: RichPlugin | null;
   history: HostHistory | null;
+  insert: InsertPlugin | null;
 }
 
 /** No host part: the Dessin's editor. */
-export const NO_HOST: EditorHost = { marks: null, fonts: [], layerMenu: null, rich: null, history: null };
+export const NO_HOST: EditorHost = {
+  marks: null,
+  fonts: [],
+  layerMenu: null,
+  rich: null,
+  history: null,
+  insert: null,
+};

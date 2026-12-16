@@ -2,12 +2,16 @@
 // riche »; design.md § 3; spec F-050, F-080…F-089, F-071b): a page of the book edited by the Dessin's editor itself,
 // mounted with the book page's profile (no « Toile et format », 10 layers, the page's exact size, 1 mm nudges), the
 // page's marks (trim, bleed, safety zone, binding side; a cover's board, folds and hinge), the book's fonts, the
-// « Livre » section of a layer's « ⋯ », the rich text's plug-in (text.tsx) and, while a text is written, its history
-// in the page's Annuler / Rétablir. No « Fermer »: the studio's bar closes. One editor at a time: its owner gives it a
-// `key` per page. Imports no storage, preview, export or publication: its owner gives it what it reads and keeps.
+// « Livre » section of a layer's « ⋯ », the rich text's plug-in (text.tsx), the pickers of « Insérer » (insert.tsx:
+// a sticker, an emoji) and, while a text is written, its history in the page's Annuler / Rétablir. No « Fermer »: the
+// studio's bar closes. The tone of its interface is the device's (the Dessin's own: its theme button writes it); the
+// Texte riche's bar, opened in it, wears the same glass, so both always show one theme. One editor at a time: its
+// owner gives it a `key` per page. Imports no storage, preview, export or publication: its owner gives it what it
+// reads and keeps.
 import { BOOK_PAGE_PROFILE, bookTextLook, pageMarks, type Book, type Page } from '@slopesque/book';
 import { coverBox, setPin, type BlobId, type DrawDocument, type Id, type Snapshot } from '@slopesque/draw';
 import { useEffect, useMemo, useState, type ReactNode, type RefObject } from 'react';
+import { useStore } from '../../../app/store';
 import { MenuItem, MenuSection } from '../../../design';
 import {
   DrawEditor,
@@ -18,6 +22,7 @@ import {
   type HostHistory,
 } from '../../draw/editor';
 import { fontSources, useBookFaces, type BookFace } from './fonts';
+import { BOOK_INSERT } from './insert';
 import { pageRich, PageTextProvider, PT_PX, type KeptFile, type PageText } from './text';
 
 export interface PageHostProps {
@@ -102,6 +107,8 @@ function BookItems({
 export function PageHost(p: PageHostProps) {
   const { book, page, handle, say, keep } = p;
   useBookFaces(p.faces);
+  const glass = useStore(s => s.device.glass);
+  const setDevice = useStore(s => s.setDevice);
   const [history, setHistory] = useState<HostHistory | null>(null);
   // the addresses of the texts' pictures, made once a picture, let go with the page
   const [urls] = useState(() => new BlobUrls());
@@ -154,10 +161,13 @@ export function PageHost(p: PageHostProps) {
         onSaveShortcut={p.onSaveShortcut}
         titleMenu={p.title}
         handle={handle}
+        glass={glass}
+        onGlassChange={tone => setDevice({ glass: tone })}
         kit={p.kit}
         marks={marks}
         fonts={fonts}
         rich={rich}
+        insert={BOOK_INSERT}
         {...(history && { history })}
         layerMenu={ids => <BookItems ids={ids} page={page} handle={handle} onImportant={p.onImportant} />}
         onMessage={(m: EditorMessage) => say(m.text)}

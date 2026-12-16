@@ -1,12 +1,13 @@
 // The print check's fixes (spec F-097, TS-IMP-05): each one applied leaves no alert of its rule, keeps what it must
 // (the band's other edges, the image's centre), and never moves a locked layer.
+import { makeImage } from '@slopesque/draw';
 import { describe, expect, it } from 'vitest';
 import type { Page } from '../schema/page.js';
 import { px } from '../units.js';
 import { printCheck } from './check.js';
 import { applyPrintFix } from './fix.js';
 import { boxOf, imageDpi } from './measure.js';
-import { bookIn, image, pageAt, rect, rich, withAsset, withLayers } from './test-support.js';
+import { ASSET, bookIn, image, pageAt, rect, rich, withAsset, withLayers } from './test-support.js';
 import { printZones } from './zones.js';
 
 const screen = bookIn('screen');
@@ -91,6 +92,34 @@ describe('« Réduire l’image »', () => {
     expect(imageDpi(after.draw, l)).toBeCloseTo(300, 6);
     expect(l.t.x).toBeCloseTo(px(111), 6);
     expect(printCheck(after, screen).filter(a => a.rule === 'resolution')).toEqual([]);
+  });
+});
+
+describe('the page’s background (« Image de fond »)', () => {
+  /** Page 1 with a background as the Page tab sets it: a 1000 px picture covering the page, pinned, locked. */
+  function background(): Page {
+    const p = withAsset(pageAt(1), 1000);
+    const { width: w, height: h } = p.draw.canvas;
+    const k = Math.max(w, h) / 1000;
+    const l = makeImage(p.draw, { asset: ASSET, w: 1000, h: 1000 }, { x: w / 2, y: h / 2, scaleX: k, scaleY: k });
+    return { ...p, draw: { ...p.draw, layers: [{ ...l, name: 'Fond', pin: 'bottom', locked: true }] } };
+  }
+
+  it('its alert has its fix, as an image’s; applied, it stays pinned and locked', () => {
+    const page = background();
+    const [alert] = printCheck(page, screen);
+    expect(alert).toMatchObject({ rule: 'resolution', fix: 'shrink-image' });
+    const after = fixed(page, 'resolution');
+    const l = after.draw.layers[0]!;
+    expect(imageDpi(after.draw, l)).toBeCloseTo(300, 6);
+    expect(l).toMatchObject({ pin: 'bottom', locked: true, t: { x: page.draw.layers[0]!.t.x } });
+    expect(printCheck(after, screen).filter(a => a.rule === 'resolution')).toEqual([]);
+  });
+
+  it('a locked layer that is not the background: still no fix', () => {
+    const page = background();
+    const pinned = { ...page, draw: { ...page.draw, layers: [{ ...page.draw.layers[0]!, pin: null }] } };
+    expect(printCheck(pinned, screen)[0]).toMatchObject({ rule: 'resolution', fix: null });
   });
 });
 

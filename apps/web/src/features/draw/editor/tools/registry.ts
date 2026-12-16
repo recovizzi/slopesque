@@ -9,6 +9,7 @@ import { bucketTool } from './bucket';
 import { canvasTool } from './canvas';
 import { eraserTool } from './eraser';
 import { eyedropperTool } from './eyedropper';
+import { insertTool } from './insert';
 import { selectTool } from './select';
 import { shapesTool } from './shapes';
 import { textTool } from './text';
@@ -24,6 +25,7 @@ export const TOOLS: readonly ToolDef[] = [
   eraserTool,
   shapesTool,
   textTool,
+  insertTool,
   bucketTool,
   eyedropperTool,
   canvasTool,

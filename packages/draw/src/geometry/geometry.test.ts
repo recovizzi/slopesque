@@ -3,7 +3,7 @@ import { makeImage, makeInk, makeShape, makeText } from '../layers.js';
 import { blank, blob, plus } from '../test-support.js';
 import type { Layer, Pt, Rect } from '../types.js';
 import { contentBounds, layerBounds, layerCorners, localBounds, unionRects } from './bounds.js';
-import { containImage, freeSizeFor, growFree, rotatedSize } from './fit.js';
+import { containImage, fitImage, freeSizeFor, growFree, rotatedSize } from './fit.js';
 import {
   invertMatrix,
   layerMatrix,
@@ -127,6 +127,22 @@ describe('fitting and « Libre »', () => {
     expect(turned.scale).toBeCloseTo(768 / 960);
     const tilted = containImage({ width: 100, height: 100 }, { width: 100, height: 100 }, 45);
     expect(tilted.scale).toBeCloseTo(1 / Math.SQRT2);
+  });
+
+  it('covers the canvas (an image inserted), or takes a third of its shorter side (a sticker), ratio kept', () => {
+    const page = { width: 2000, height: 3000 };
+    expect(fitImage({ width: 400, height: 300 }, page, 0, 'cover')).toEqual({
+      x: 1000,
+      y: 1500,
+      rotation: 0,
+      scale: 10,
+    });
+    expect(fitImage({ width: 400, height: 300 }, page, 90, 'cover').scale).toBeCloseTo(3000 / 400);
+    expect(fitImage({ width: 400, height: 300 }, page, 0, 'third').scale).toBeCloseTo(2000 / 3 / 400);
+    expect(fitImage({ width: 300, height: 600 }, page, 90, 'third').scale).toBeCloseTo(2000 / 3 / 600);
+    expect(fitImage({ width: 640, height: 480 }, { width: 1024, height: 1024 }, 0, 'contain')).toEqual(
+      containImage({ width: 640, height: 480 }, { width: 1024, height: 1024 }, 0),
+    );
   });
 
   it('gives « Libre » the picture’s turned size, 2048 at most', () => {

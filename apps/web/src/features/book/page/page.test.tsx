@@ -3,12 +3,15 @@
 // riche », « Ajustement automatique du texte »; T-150, T-157): the Dessin's editor on a page of the book — its marks
 // given to the engine, no « Fermer », the page's name top left —; a « Page texte » just added opened straight into its
 // main text, in the Texte riche's box, the trail « Page 1 › Texte »; the rich text's plug-in in the book's points and
-// look; what the fitting says while the text is written (the size kept, the alert below the book's minimum).
+// look; what the fitting says while the text is written (the size kept, the alert below the book's minimum); the theme
+// button, the device's tone, worn by the Texte riche's bar too.
 import { BOOK_PAGE_PROFILE, withMainText } from '@slopesque/book';
 import { squareBook } from '@slopesque/book/fixtures';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import { createRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useStore } from '../../../app/store';
 import type { DrawEditorHandle } from '../../draw/editor';
 import { fakeKit } from '../../draw/editor/test/fake-engine';
 import { PageHost, type PageHostProps } from './PageHost';
@@ -18,6 +21,7 @@ beforeEach(() => void vi.spyOn(console, 'warn').mockImplementation(() => {})); /
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  useStore.getState().setDevice({ glass: 'dark' });
 });
 
 function mount(over: Partial<PageHostProps> = {}) {
@@ -71,6 +75,32 @@ describe('the page’s host', () => {
     await screen.findByRole('navigation', { name: 'Niveaux' });
     expect(screen.getByText('Texte')).toBeTruthy();
     await waitFor(() => expect(document.querySelector('.draw-rich-box .rt-box')).toBeTruthy());
+  });
+});
+
+describe('the theme of the page’s editor', () => {
+  it('its button switches the device’s tone; the Texte riche’s bar, opened in it, wears the same glass', async () => {
+    const b = squareBook();
+    const page = withMainText(b.pages[1], b.book.format, 1);
+    mount({ page, writeOnOpen: true });
+    const root = document.querySelector<HTMLElement>('.draw-editor')!;
+    expect(root.dataset.glass).toBe('dark');
+    await waitFor(() => expect(document.querySelector('.draw-rich-tools .rt-tools')).toBeTruthy());
+    const bar = document.querySelector('.draw-rich-tools .rt-tools')!;
+    expect(bar.classList.contains('glass')).toBe(true);
+    expect(bar.closest('[data-glass]')).toBe(root);
+    await userEvent.click(screen.getByRole('button', { name: 'Interface sombre — passer à la givrée' }));
+    expect(useStore.getState().device.glass).toBe('frost');
+    expect(root.dataset.glass).toBe('frost');
+    await userEvent.click(screen.getByRole('button', { name: 'Interface givrée — passer à la sombre' }));
+    expect(useStore.getState().device.glass).toBe('dark');
+    expect(root.dataset.glass).toBe('dark');
+  });
+
+  it('opens in the tone the device keeps (the Dessin’s)', () => {
+    useStore.getState().setDevice({ glass: 'frost' });
+    mount();
+    expect(document.querySelector<HTMLElement>('.draw-editor')!.dataset.glass).toBe('frost');
   });
 });
 

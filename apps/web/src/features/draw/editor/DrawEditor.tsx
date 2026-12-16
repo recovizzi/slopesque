@@ -3,8 +3,8 @@
 // mounting: one store (store/), one Fabric kit (fabric/: the renderer now, an engine per canvas mount), the tools of
 // the registry the profile allows. Its root holds the focus: the shortcuts are read there (keys.ts; Ctrl+S is the
 // host's: `onSaveShortcut`), the canvas below the overlay. The active tool's session gets the engine's pointer events
-// (tools/types.ts). What a host adds (host.ts: marks, fonts, a « ⋯ » section, the rich text, its history) is kept in
-// the store as it gives it; the chosen layers are told to it (`onSelection`).
+// (tools/types.ts). What a host adds (host.ts: marks, fonts, a « ⋯ » section, the rich text, its history, its pickers)
+// is kept in the store as it gives it; the chosen layers are told to it (`onSelection`), and its words (say.ts).
 import {
   useEffect,
   useEffectEvent,
@@ -33,7 +33,7 @@ import { type EditorStore } from './store/state';
 import { toolContext } from './tools/context';
 import { firstTool, toolById, toolsFor } from './tools/registry';
 import type { PointerTool, ToolDef } from './tools/types';
-import type { DrawEditorProps } from './types';
+import type { DrawEditorProps, EditorMessage } from './types';
 import { useCanvas } from './useCanvas';
 import { useWriting } from './writing';
 import { levelDoc } from './store/levels';
@@ -42,6 +42,7 @@ import { useRest } from './levels/useRest';
 import { useRichPictures } from './rich/pictures';
 import { closeRich } from './rich/session';
 import { toolRoom } from './overlay/tool-room';
+import { SayContext } from './say';
 
 /** Narrower than this: the compact overlay (options above the colours, the layers in a pill). */
 const NARROW = 480;
@@ -95,19 +96,21 @@ type ViewProps = Omit<
   | 'fonts'
   | 'rich'
   | 'history'
+  | 'insert'
 > & {
   kit: EngineKit;
 };
-
 const NO_FONTS: readonly HostFont[] = [];
 
 /** The host's parts as the store keeps them (a new object only when one of them changes). */
-function useHost(p: Pick<DrawEditorProps, 'marks' | 'layerMenu' | 'fonts' | 'rich' | 'history'>): EditorHost {
-  const { marks = null, layerMenu = null, fonts = NO_FONTS, rich = null, history = null } = p;
-  return useMemo(
+function useHost(p: Pick<DrawEditorProps, 'marks' | 'layerMenu' | 'fonts' | 'rich' | 'history' | 'insert'>) {
+  const { marks = null, layerMenu = null, fonts = NO_FONTS, rich = null, history = null, insert = null } = p;
+  return useMemo<EditorHost>(
     () =>
-      marks || layerMenu || fonts.length || rich || history ? { marks, layerMenu, fonts, rich, history } : NO_HOST,
-    [marks, layerMenu, fonts, rich, history],
+      marks || layerMenu || fonts.length || rich || history || insert
+        ? { marks, layerMenu, fonts, rich, history, insert }
+        : NO_HOST,
+    [marks, layerMenu, fonts, rich, history, insert],
   );
 }
 
@@ -158,7 +161,8 @@ function EditorView({
   useRest();
   useOpenComp();
   useRichPictures();
-  const imports = useImports(root, m => onMessage?.(m));
+  const say = (m: EditorMessage) => onMessage?.(m);
+  const imports = useImports(root, say);
   const animated = useEditor(s => levelDoc(s).timeline !== null);
 
   useEffect(() => {
@@ -223,20 +227,22 @@ function EditorView({
           />
           <div ref={free} className="draw-free" aria-hidden="true" />
           <span ref={probe} className="draw-probe" aria-hidden="true" />
-          <Overlay
-            tools={tools}
-            title={title}
-            titleMenu={titleMenu}
-            send={send}
-            saves={!!onSaveShortcut}
-            onClose={onClose}
-            narrow={size.narrow}
-            low={size.low}
-            toolRoom={size.room}
-            glass={glass ?? 'dark'}
-            onGlassChange={onGlassChange}
-            onLayersFolded={onLayersFoldedChange}
-          />
+          <SayContext value={say}>
+            <Overlay
+              tools={tools}
+              title={title}
+              titleMenu={titleMenu}
+              send={send}
+              saves={!!onSaveShortcut}
+              onClose={onClose}
+              narrow={size.narrow}
+              low={size.low}
+              toolRoom={size.room}
+              glass={glass ?? 'dark'}
+              onGlassChange={onGlassChange}
+              onLayersFolded={onLayersFoldedChange}
+            />
+          </SayContext>
         </DropZone>
         {animated && <Strip folded={size.low} narrow={size.narrow} />}
       </div>
@@ -257,11 +263,12 @@ export function DrawEditor({
   fonts,
   rich,
   history,
+  insert,
   onSelection,
   ...rest
 }: DrawEditorProps) {
   const [kit] = useState(() => given ?? createFabric());
-  const host = useHost({ marks, layerMenu, fonts, rich, history });
+  const host = useHost({ marks, layerMenu, fonts, rich, history, insert });
   const [store] = useState(() =>
     createEditorStore({
       profile,

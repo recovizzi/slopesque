@@ -1,7 +1,7 @@
 // Fitting pictures and growing « Libre ». An image arriving in a canvas is centred and as large as possible without
-// distortion, with the angle it was viewed at (the viewer's: a multiple of 90, or free); « Libre » takes the
-// picture's own size (its turned box), 2048 at most of side, its ratio kept; then it grows when the content goes past
-// an edge, up to the profile's side, never shrinking.
+// distortion (or covering it, or a third of it: `PictureFit`), with the angle it was viewed at (the viewer's: a
+// multiple of 90, or free); « Libre » takes the picture's own size (its turned box), 2048 at most of side, its ratio
+// kept; then it grows when the content goes past an edge, up to the profile's side, never shrinking.
 import { fitSide, type Size } from '../formats.js';
 import type { Rect } from '../types.js';
 import { rad } from './matrix.js';
@@ -16,13 +16,29 @@ export function rotatedSize(size: Size, rotation: number): Size {
   return { width: size.width * c + size.height * s, height: size.width * s + size.height * c };
 }
 
-/** Where an image goes in a canvas: centred, turned by `rotation`, scaled (up or down) to the largest size whose
- *  turned box fits, ratio kept — the transform's x, y, rotation and scale. */
-export function containImage(image: Size, canvas: Size, rotation: number) {
+/** How a picture arriving takes the canvas, its ratio kept: as large as it fits (`contain`: an import), just covering it
+ *  (`cover`: an image inserted on a book's page), or its turned box's longest side a third of the canvas's shorter side
+ *  (`third`: a sticker or an emoji inserted, a layer to place and size). */
+export type PictureFit = 'contain' | 'cover' | 'third';
+
+/** Where an image goes in a canvas: centred, turned by `rotation`, scaled (up or down) as `fit` says, ratio kept — the
+ *  transform's x, y, rotation and scale. */
+export function fitImage(image: Size, canvas: Size, rotation: number, fit: PictureFit) {
   const turned = rotatedSize(image, rotation);
-  const scale = Math.min(canvas.width / turned.width, canvas.height / turned.height);
+  const kx = canvas.width / turned.width;
+  const ky = canvas.height / turned.height;
+  const scale =
+    fit === 'contain'
+      ? Math.min(kx, ky)
+      : fit === 'cover'
+        ? Math.max(kx, ky)
+        : Math.min(canvas.width, canvas.height) / 3 / Math.max(turned.width, turned.height);
   return { x: canvas.width / 2, y: canvas.height / 2, rotation, scale };
 }
+
+/** The largest size whose turned box fits (`fitImage`'s `contain`). */
+export const containImage = (image: Size, canvas: Size, rotation: number) =>
+  fitImage(image, canvas, rotation, 'contain');
 
 /** « Libre » started from a picture: its turned size, its longest side at most `side`. */
 export const freeSizeFor = (image: Size, rotation: number, side: number): Size => {

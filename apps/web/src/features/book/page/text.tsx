@@ -1,9 +1,9 @@
 // A page's rich texts (openspec add-book-app, book-app « Mode texte riche », « Texte d'un livre »; design.md § 5; spec
 // F-071, F-071b, F-071e, F-076, F-077, T-157, T-158c): the Dessin's rich text plug-in filled by the book — the box
-// written in is the Texte riche's `DocBox` (its bar in the editor's tool column, the book's look, its fonts and palette,
-// its pictures kept on the device as the book's files), its history the page's Annuler / Rétablir while it is open;
-// a layer at rest is drawn by its picture, made by the raster's queue at the box's size, the fitting measured there;
-// the picture's key says when it is to be made again (rich-key.ts).
+// written in is the Texte riche's `DocBox` (its bar in the editor's tool column, on the editor's glass and in its tone,
+// the book's look, its fonts and palette, its pictures kept on the device as the book's files), its history the page's
+// Annuler / Rétablir while it is open; a layer at rest is drawn by its picture, made by the raster's queue at the box's
+// size, the fitting measured there; the picture's key says when it is to be made again (rich-key.ts).
 import { richKeyContext, richPictureKey, richTextOf, asRichDoc, type Book } from '@slopesque/book';
 import type { Asset, BlobId, RichLayer, RunStyle } from '@slopesque/draw';
 import { bookDocBlobs, bookDocFonts, emptyBookDoc, minTextSize, type DocPicture } from '@slopesque/shared';
@@ -59,7 +59,8 @@ export function fitNote(scale: number, minPt: number, floorPt: number): { text: 
 const PageTextContext = createContext<PageText | null>(null);
 export const PageTextProvider = PageTextContext.Provider;
 
-function usePageText(): PageText {
+/** What the page gives its texts and its pickers (inside its PageTextProvider). */
+export function usePageText(): PageText {
   const env = use(PageTextContext);
   if (!env) throw new Error('outside a page');
   return env;
@@ -120,6 +121,7 @@ function BookTextBox({ layer, zoom, toolbar, onChange }: RichBoxProps) {
         draft={store}
         room={room}
         tools={toolbar}
+        tone="glass"
         look={env.look}
         box={{ w: layer.w, h: layer.h, valign }}
         onValign={v => {

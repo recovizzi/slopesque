@@ -3,13 +3,14 @@
 // personal app (features/draw/app/) is one host; an activity built on drawing will be another, with its own profile
 // and its own submit button. The editor never imports its host, the panel's store or the network. A host that needs
 // more (the book's page, openspec add-book-app design.md § 3) gives its marks, its section of a layer's « ⋯ », its
-// fonts, the rich text's plug-in and its history: each optional, absent the editor is the Dessin's (host.ts).
+// fonts, the rich text's plug-in, its history and its pickers: each optional, absent the editor is the Dessin's
+// (host.ts).
 import type { ReactNode, Ref } from 'react';
 import type { DrawDocument, EditorProfile, Id, OpResult, Rect, Snapshot } from '@slopesque/draw';
 import type { GlassTone } from '../../../design';
 import type { EngineKit } from './engine/types';
 import type { DrawBlobs } from './engine/render-types';
-import type { HostFont, HostHistory, PageMarks, RichPlugin } from './host';
+import type { HostFont, HostHistory, InsertPlugin, PageMarks, RichPlugin } from './host';
 
 export type { DrawBlobs, EngineKit };
 export type * from './host';
@@ -75,6 +76,8 @@ export interface DrawEditorProps {
   /** While the host gives it, Annuler, Rétablir and their keys are its (the rich text's history while it is written),
    *  not the drawing's. */
   history?: HostHistory;
+  /** The pickers « Insérer » (the profile's `insert` tool) opens besides an image file; absent: the image only. */
+  insert?: InsertPlugin;
 }
 
 /** How the host's operation is applied. */

@@ -37,9 +37,11 @@ interface Props {
   short: boolean;
   onLink: () => void;
   extras?: ToolsExtras;
+  /** `glass`: in a host's glass interface (DocBox's `tone`). */
+  tone?: 'plain' | 'glass';
 }
 
-export function Tools({ editor, short, onLink, extras = {} }: Props) {
+export function Tools({ editor, short, onLink, extras = {}, tone = 'plain' }: Props) {
   const { parts, dialect } = useWriting();
   const styles = parts.styles && dialect === 'book';
   const base = styles ? extras.base : undefined;
@@ -94,7 +96,7 @@ export function Tools({ editor, short, onLink, extras = {} }: Props) {
     </>
   );
   return (
-    <Toolbar label="Mise en forme" orientation="vertical" wrap className="rt-tools">
+    <Toolbar label="Mise en forme" orientation="vertical" wrap tone={tone} className="rt-tools">
       <ParagraphMenu editor={editor} h1={s.h1} h2={s.h2} />
       {parts.fonts && <FontMenu editor={editor} bookFonts={extras.bookFonts} />}
       {base && !short && <SizeMenu editor={editor} base={base} />}
