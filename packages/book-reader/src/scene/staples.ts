@@ -107,7 +107,8 @@ function wire(length: number, thickness: number): BufferGeometry {
       position.push(r * nx, y, r * nz);
       normal.push(nx, 0, nz);
     }
-    if (i < SIDES) index.push(2 * i, 2 * i + 2, 2 * i + 1, 2 * i + 1, 2 * i + 2, 2 * i + 3);
+    // counter-clockwise seen from outside: the faces toward the camera are drawn
+    if (i < SIDES) index.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2);
   }
   const g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute(position, 3));

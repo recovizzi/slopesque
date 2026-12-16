@@ -1,5 +1,6 @@
 // A stapled book's staples as objects (R2B-03): built for a stapled book only, placed and shown by the pose, their
 // shape and metal from the preset. Three's objects only (no WebGL: nothing is drawn).
+import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { sheetsBySide, type BookDims } from '../book/layout.js';
 import { centreSpread } from '../book/staples.js';
@@ -63,6 +64,19 @@ describe('the staples’ objects', () => {
     expect(s.crowns[0]?.children[0]?.position.x).toBeLessThan(0);
     pose(b, newFlipper(d.leaves));
     expect(s.crowns[0]?.children[0]?.position.x).toBeGreaterThan(0);
+  });
+
+  it('the wire faces outward: its triangles wound to the side its normals point to', () => {
+    const s = staples(book(softDims(6), STAPLED));
+    const g = s.geometries[1]!;
+    const pos = g.getAttribute('position');
+    const nor = g.getAttribute('normal');
+    const index = g.getIndex()!;
+    const v = (i: number) => new Vector3().fromBufferAttribute(pos, index.getX(i));
+    for (let t = 0; t < index.count; t += 3) {
+      const face = new Vector3().crossVectors(v(t + 1).sub(v(t)), v(t + 2).sub(v(t)));
+      expect(face.dot(new Vector3().fromBufferAttribute(nor, index.getX(t)))).toBeGreaterThan(0);
+    }
   });
 
   it('a leaf of the centre spread turning hides the legs (it lies over them)', () => {
