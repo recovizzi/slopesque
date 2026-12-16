@@ -132,14 +132,16 @@ longueur à 1 % près. La page MUST se soulever en arche pendant le tournage, et
 qui revient de gauche à droite MUST suivre le même calcul, par symétrie. Le geste MUST être **lisse** (round r1, retours
 de Rémi du 2026-12-16) :
 - une page ne se **prend** que dans sa **moitié extérieure** (de la moitié de sa largeur au bord libre) ; appuyer puis
-  glisser plus près de la reliure ne plie rien (un clic court y reste un clic) ;
+  glisser plus près de la reliure ne plie rien (un clic court y reste un clic) ; prise, la page est tenue par son bord
+  libre à la hauteur de la main, l'écart entre la main et le bord gardé (aucun saut au départ) ;
 - une **zone morte** autour du point de prise : la page ne bouge qu'au-delà d'une distance de ce point, et seulement
   **vers le côté où elle tourne** — tirer vers l'extérieur ne plie rien ; le mouvement part du bord de la zone morte,
   sans saut ;
 - aucun **saut** : un petit mouvement du pointeur autour du point de prise ne fait jamais bondir la page, qui suit le
   pointeur en douceur, et le pli reste **courbe**, jamais anguleux, jusqu'à l'atterrissage.
-Les valeurs (distance de la zone morte, rayon minimum du pli, lissage) viennent du préréglage, réglables dans
-`?book-lab` (choisies au développement, réglées ensuite avec Rémi).
+Les valeurs viennent du préréglage, réglables dans `?book-lab` et réglées ensuite avec Rémi : zone morte 4 % de la
+largeur (`curl.deadZone`), suivi amorti de 70 ms (`curl.followMs`), prise à partir de la moitié (`curl.grabZone`
+0,5) ; le pli garde son rayon entier dès le premier millimètre (la feuille s'enroule sur le cylindre).
 Spec : F-153, T-020, T-021, T-022, T-032, T-034, T-045, T-046.
 
 #### Scenario: Prise au coin haut
@@ -259,9 +261,9 @@ Livre fermé, sur sa couverture ou sur sa quatrième, glisser horizontalement SH
 caméra) autour de son axe vertical, sur 360°, avec inertie, dans le sens du doigt (glisser vers la droite fait venir le
 dos face à soi ; Q6-06 A, confirmé par Rémi le 2026-12-16) ; glisser verticalement MUST l'incliner de ±25° au plus. On
 MUST pouvoir voir la **tranche** et son titre. Relâché (inertie finie) près d'une vue sur un axe — la **couverture**, la
-**tranche** ou la **quatrième** —, le livre MUST **finir son mouvement exactement sur cette face**, doucement (le seuil
-de proximité est choisi au développement et dit dans la spec, à confirmer ; le côté des pages, opposé à la tranche : à
-confirmer) ; recentré sur la couverture ou la quatrième, le premier geste suivant MUST tourner ou ouvrir sans clic de
+**tranche** ou la **quatrième** —, à **25°** au plus de cette vue (préréglage `rotation.faceSnapDeg`, à confirmer),
+le livre MUST **finir son mouvement exactement sur cette face**, en 300 ms adoucies (aussitôt sous « réduire les
+animations ») ; le côté des pages, opposé à la tranche : à confirmer ; recentré sur la couverture ou la quatrième, le premier geste suivant MUST tourner ou ouvrir sans clic de
 plus. Ouvrir le livre (tirer le bord droit de la couverture, ou un clic) MUST d'abord le remettre face à la caméra.
 Spec : F-157, F-158, F-159, T-053.
 

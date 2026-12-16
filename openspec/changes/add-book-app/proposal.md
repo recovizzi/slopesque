@@ -133,7 +133,8 @@ maquettes validées et figées (`.ai-docs/apps-011/mockups/`) et les scénarios 
 48. **Atelier** : le seul « Voir le livre » est celui de la barre du livre (R1-02) ; le **bouton de ton** (sombre ou
     givré) du Dessin revient dans l'atelier, et le mode texte riche montre toujours le même ton que le Dessin, dans les
     deux sens — l'interface du canevas (dessin, texte riche), pas la barre du livre (R1-03) ; changer de page ne décale
-    jamais l'interface dans le panneau (R1-04, un bogue) ; « Faire de cette page une page texte » ajoute la zone de texte
+    jamais l'interface dans le panneau, ni la zone du canevas (dessin et frise) que Rémi voyait glisser (R1-04, un
+    bogue) ; « Faire de cette page une page texte » ajoute la zone de texte
     **sans retirer les calques** (R1-05) ; le fond des boutons « ‹ » « › » au survol épouse leur pastille ronde (R1-06) ;
     l'icône des Paramètres ne ressemble plus à un bouton de thème (R1-10).
 49. **Texte riche** : son menu « ⋯ » (« Plus d'outils ») défile jusqu'au bout ; un réglage n'y est plus une liste

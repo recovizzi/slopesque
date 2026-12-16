@@ -353,9 +353,11 @@ Rémi a essayé `feat/book-app` à `ba7e6ce9` (le Lab et l'extension marchent) e
   moyen de le changer (le bouton de ton à gauche de « Aide » revient, comme dans l'application Dessin), au mode texte
   riche (la boîte et sa barre) qui le suit ; un changement fait depuis l'un vaut pour l'autre, dans les deux sens. Les
   éditeurs ne s'importent toujours pas (§5) : seul l'hôte relie les deux. Le ton est celui de l'**interface du
-  canevas** (l'éditeur : dessin et texte riche), pas de la barre du livre, qui garde le thème de Slopesque (Rémi : « on
-  parle de l'interface canva partie dessin et frise et non le header » — lecture à confirmer). Où le ton est gardé
-  (avec les paramètres de MPH ou partagé avec celui de l'application Dessin) : choix du développement, à confirmer.
+  canevas** (l'éditeur : ses outils, sa frise quand un profil en a une, la barre et les menus du texte riche) ; la barre
+  du livre, la bande des pages et Propriétés gardent le thème de Slopesque. (La phrase de Rémi « on parle de l'interface
+  canva partie dessin et frise et non le header » porte sur le décalage de R1-04, a-t-il précisé le 2026-12-16 : c'est
+  la zone du canevas qui se décalait, pas l'en-tête.) Le ton est une préférence de l'appareil, partagée avec
+  l'application Dessin (sombre par défaut) : à confirmer.
   Rejeté : un ton imposé (l'écart que Rémi a vu).
 - **L'outil Insérer (R1-08).** Un outil du **profil** de l'éditeur, offert par `BOOK_PAGE_PROFILE` seulement (le profil
   du Dessin ne l'a pas : l'application Dessin ne change pas). Il ouvre trois choix : **Image** (l'import d'image du
@@ -460,8 +462,7 @@ Le lot 6 (`.ai-docs/apps-011/QUESTIONS-6.md`) est **tranché** le 2026-12-16 (pr
 
 - **G1** (tâche 4.12) : les préréglages du rendu (tournage, brillance, lumière) se règlent avec Rémi dans `?book-lab`
   après le round r1, puis `presets/default.json` est figé.
-- **À confirmer** (les choix du round r1 que le développement prend, §18) : où le ton de l'éditeur est gardé, et la
-  lecture « interface du canevas, pas la barre du livre » (R1-03) ; la zone que couvre une image insérée, la taille de
+- **À confirmer** (les choix du round r1 que le développement prend, §18) : où le ton de l'éditeur est gardé (R1-03) ; la zone que couvre une image insérée, la taille de
   départ d'un sticker ou d'un émoji, un émoji en image ou en texte (R1-08) ; ce qu'est « la correction en un bouton »
   de l'image de fond (R1-09) ; la place de la zone principale ajoutée dans la pile (R1-05) ; comment « ⋯ » d'une page
   s'atteint au doigt, et si le clic droit et `Maj+F10` l'ouvrent toujours (R1-11) ; quels réglages du menu « ⋯ » du

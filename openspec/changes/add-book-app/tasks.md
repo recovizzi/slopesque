@@ -258,55 +258,55 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
 ## 8. Round r1 (retours de Rémi, 2026-12-16)
 
 Rémi a essayé `ba7e6ce9` et répondu au lot 6 (proposal, décisions 39 à 51 ; design §18 ; ses mots :
-`.ai-docs/apps-011/QUESTIONS-6.md`, « Réponses »). Sur la branche d'intégration `book/next` ; chaque correction a son test
+`.ai-docs/apps-011/QUESTIONS-6.md`, « Réponses »). Intégré sur `feat/book-app` ; chaque correction a son test
 de non-régression (unitaire, composant, e2e `book` à 780 × 620, 360 px et 420 px de haut, ou preuve visuelle) et ses
 captures « après » (« avant » pour un bogue) dans `.ai-docs/apps-011/work/round-r1/`. Les choix « à confirmer » du
 round : design « Open Questions ».
 
 - [x] 8.0 [docs] Le round r1 écrit dans ce changement (proposal, design §18, exigences, ces tâches) et `SPEC.md` v0.9 —
       Opus · règle 1
-- [ ] 8.1 [web] R1-01 — le bouton de la page (« Page 3 ▾ ») sans cadre ni fond de groupe ; l'éditeur le garde sous
+- [x] 8.1 [web] R1-01 — le bouton de la page (« Page 3 ▾ ») sans cadre ni fond de groupe ; l'éditeur le garde sous
       480 px quand l'hôte donne un menu de titre (Q6-01 B) ; le menu de la page défile jusqu'au bout, 420 px de haut
       compris — Opus · F-059g, T-158
-- [ ] 8.2 [web] R1-02 — un seul « Voir le livre », celui de la barre du livre (plus de bouton rond dans l'éditeur) —
+- [x] 8.2 [web] R1-02 — un seul « Voir le livre », celui de la barre du livre (plus de bouton rond dans l'éditeur) —
       Opus · F-059g, F-059h, F-101
-- [ ] 8.3 [web] R1-03 — le bouton de ton du Dessin dans l'atelier ; le mode texte riche toujours au même ton, synchronisé
-      dans les deux sens ; l'interface du canevas, pas la barre du livre (lecture notée) — Opus · F-059f, T-158, T-158c
-- [ ] 8.4 [web] R1-04 — bogue : changer de page (‹ ›, bande, clavier, frise) décale l'interface vers la gauche dans le
+- [x] 8.3 [web] R1-03 — le bouton de ton du Dessin dans l'atelier ; le mode texte riche toujours au même ton, synchronisé
+      dans les deux sens ; l'interface du canevas, pas la barre du livre — Opus · F-059f, T-158, T-158c
+- [x] 8.4 [web] R1-04 — bogue : changer de page (‹ ›, bande, clavier, frise) décale l'interface vers la gauche dans le
       panneau ; cause trouvée et corrigée ; e2e à 780 et 360 px (aucun défilement horizontal du document ni du volet,
       bord gauche de l'atelier à sa place après N changements par chaque moyen) — Opus · F-059b, T-216
-- [ ] 8.5 [book] [web] R1-05 — « Faire de cette page une page texte » dans le menu et les réglages de la page : la zone
+- [x] 8.5 [book] [web] R1-05 — « Faire de cette page une page texte » dans le menu et les réglages de la page : la zone
       principale ajoutée aux marges sans retirer ni changer un calque ; une opération pure de `packages/book` et ses
       tests — Opus · F-070, F-075, F-089
-- [ ] 8.6 [web] R1-06 — « ‹ » « › » de la barre : le fond au survol épouse la pastille ronde, corrigé à la source
+- [x] 8.6 [web] R1-06 — « ‹ » « › » de la barre : le fond au survol épouse la pastille ronde, corrigé à la source
       (`design/`, son `?kit` et son test, si la pièce est partagée) — Opus · F-059h
-- [ ] 8.7 [web] R1-07 — Texte riche : « Plus d'outils » défile jusqu'au bout ; « Taille » ouvre un sous-menu (valeur
+- [x] 8.7 [web] R1-07 — Texte riche : « Plus d'outils » défile jusqu'au bout ; « Taille » ouvre un sous-menu (valeur
       actuelle modifiable, puis les tailles recommandées qui défilent) ; les autres réglages du menu revus de même ;
       suites `run` et `proposals` inchangées — Opus · F-072, T-158b
-- [ ] 8.8 [draw] [web] R1-08 — outil Insérer du profil « page de livre » : image (au centre, proportions gardées,
+- [x] 8.8 [draw] [web] R1-08 — outil Insérer du profil « page de livre » : image (au centre, proportions gardées,
       couvre la zone disponible), sticker et émoji (au centre, en calque redimensionnable) par les sélecteurs de
       l'application donnés par l'hôte ; Dessin inchangé (suite `draw`) — Opus · F-084, F-084b, T-158
-- [ ] 8.9 [web] R1-09 — l'image de fond reçoit la correction en un bouton des calques image, par le même code — Opus ·
+- [x] 8.9 [web] R1-09 — l'image de fond reçoit la correction en un bouton des calques image, par le même code — Opus ·
       F-091, F-097
-- [ ] 8.10 [web] R1-10 — une icône des Paramètres qui ne ressemble pas à un bouton de thème — Opus · F-010
-- [ ] 8.11 [web] R1-11 — au doigt, appui long puis glisser déplace une page dans la bande ; le menu de la page par son
+- [x] 8.10 [web] R1-10 — une icône des Paramètres qui ne ressemble pas à un bouton de thème — Opus · F-010
+- [x] 8.11 [web] R1-11 — au doigt, appui long puis glisser déplace une page dans la bande ; le menu de la page par son
       « ⋯ » seulement (Q6-03 B) — Opus · F-052, F-053
-- [ ] 8.12 [web] R1-12 — les changements de l'onglet Sons dans l'historique de la structure (importer, renommer, poser,
+- [x] 8.12 [web] R1-12 — les changements de l'onglet Sons dans l'historique de la structure (importer, renommer, poser,
       retirer, fondu, supprimer…) : `Ctrl+Z` les défait, `Ctrl+Maj+Z` / `Ctrl+Y` les refont (Q6-04 B) — Opus · F-172,
       F-175
-- [ ] 8.13 [web] R1-13 — l'accueil attend le moteur 2 s au plus (Q6-05 C) ; un test prouve les deux cas (moteur prêt à
+- [x] 8.13 [web] R1-13 — l'accueil attend le moteur 2 s au plus (Q6-05 C) ; un test prouve les deux cas (moteur prêt à
       temps, moteur trop lent) — Opus · F-002, F-003
-- [ ] 8.14 [book-reader] R1-14 — post-process simplifié : aucun halo sur les pages, couleurs claires fidèles, ombres
+- [x] 8.14 [book-reader] R1-14 — post-process simplifié : aucun halo sur les pages, couleurs claires fidèles, ombres
       naturelles sans artefact, pages nettes sans grain ; preuves visuelles avant / après dans `?book-lab` — Opus ·
       T-010…T-017, T-081
-- [ ] 8.15 [book-reader] R1-15 — tournage : prise dans la moitié extérieure, zone morte vers le côté qui tourne, lissage
+- [x] 8.15 [book-reader] R1-15 — tournage : prise dans la moitié extérieure, zone morte vers le côté qui tourne, lissage
       sans saut ni pli anguleux ; valeurs au préréglage, tests de la machine à états et de la courbure — Opus · F-153,
       T-022, T-037, T-042, T-044, T-045, T-046
-- [ ] 8.16 [book-reader] R1-16 — les faces intérieures des couvertures jamais cachées pendant un tournage, leurs
+- [x] 8.16 [book-reader] R1-16 — les faces intérieures des couvertures jamais cachées pendant un tournage, leurs
       textures jamais rechargées tant que le livre est ouvert — Opus · T-024, T-025, T-026, T-092
-- [ ] 8.17 [book-reader] R1-17 — livre fermé : recentrage exact sur la couverture, la tranche ou la quatrième près d'un
+- [x] 8.17 [book-reader] R1-17 — livre fermé : recentrage exact sur la couverture, la tranche ou la quatrième près d'un
       axe (seuil choisi et dit) ; tourner ou ouvrir ensuite sans clic de plus (Q6-06 A) — Opus · F-158, F-159, T-053
-- [ ] 8.18 [book-reader] R1-18 — test de fidélité des couleurs : ΔE2000 moyen ≤ 6 sur la page aux couleurs connues
+- [x] 8.18 [book-reader] R1-18 — test de fidélité des couleurs : ΔE2000 moyen ≤ 6 sur la page aux couleurs connues
       (Q6-12 C) — Opus · T-133, T-018
 - [ ] 8.19 [e2e] Porte du round r1 : `pnpm check`, `pnpm build`, toutes les suites e2e, `kit.mjs`, preuves visuelles
       (Dessin, Texte riche, Propositions inchangés hors du round) ; captures du round montrées à Rémi — Opus
