@@ -308,6 +308,9 @@ round : design « Open Questions ».
       axe (seuil choisi et dit) ; tourner ou ouvrir ensuite sans clic de plus (Q6-06 A) — Opus · F-158, F-159, T-053
 - [x] 8.18 [book-reader] R1-18 — test de fidélité des couleurs : ΔE2000 moyen ≤ 6 sur la page aux couleurs connues
       (Q6-12 C) — Opus · T-133, T-018
+- [x] 8.20 [draw] R1-19 — niveau texte : la boîte sous toutes les commandes du niveau (Terminé, Annuler / Rétablir, ton,
+      Aide, outils, zoom), le fil à droite des outils en étroit même sur deux colonnes ; e2e en 4 tailles, clair et
+      sombre (trouvé par la recette du round) — Opus · T-158
 - [ ] 8.19 [e2e] Porte du round r1 : `pnpm check`, `pnpm build`, toutes les suites e2e, `kit.mjs`, preuves visuelles
       (Dessin, Texte riche, Propositions inchangés hors du round) ; captures du round montrées à Rémi — Opus
       (orchestrateur)

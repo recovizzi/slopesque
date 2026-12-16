@@ -140,6 +140,11 @@ Spec : T-158, T-158c, F-071b, F-071e.
 - **WHEN** Léa clique « Terminé »
 - **THEN** l'habillage du Dessin revient et un seul pas du Dessin couvre toute la séance
 
+#### Scenario: La boîte sous les commandes du niveau
+- **WHEN** la vue agrandit le texte jusqu'à couvrir l'éditeur, dans un panneau de 360 × 420
+- **THEN** le fil, « Terminé », Annuler / Rétablir, le bouton de ton, « Aide » et les outils restent au-dessus de la
+  boîte et cliquables ; en étroit, le fil se place à droite des outils, même sur deux colonnes
+
 ### Requirement: Rendu d'une boîte hors de l'éditeur
 Le rendu hors écran d'un document SHALL pouvoir viser une **boîte** (format fini, format fini plus fond perdu d'un côté
 choisi, toute la planche) à une taille donnée ou à 1:1, sans monter d'éditeur ; le moteur de rendu MUST être exporté par
