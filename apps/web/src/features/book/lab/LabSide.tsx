@@ -1,10 +1,16 @@
-// The lab's side panel: the book shown (shape, pages, definition, a file), the background and the quality, the
+// The lab's side panel: the book shown (shape, binding, pages, definition, a file), the background and the quality, the
 // scenarios, the debugging helpers and the engine's numbers (F-107), the GPU check of the curl, the colour fidelity
 // measured on the demo book's chart (T-133), the preset's JSON
 // (F-106) and its live settings (the Tweakpane, mounted in `paneBox`).
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Background, BookShape } from '@slopesque/book';
-import { DEFAULT_PRESET, type BookEngine, type EngineBook, type Quality } from '@slopesque/book-reader';
+import {
+  DEFAULT_PRESET,
+  type BookEngine,
+  type EngineBinding,
+  type EngineBook,
+  type Quality,
+} from '@slopesque/book-reader';
 import {
   colourFidelity,
   curlEquivalence,
@@ -22,6 +28,7 @@ import { SCENARIOS, type Scenario } from './scenarios';
 
 export interface LabChoice {
   shape: BookShape;
+  binding: EngineBinding;
   pages: number;
   background: Background['kind'];
   /** The long side of a page's picture. */
@@ -47,6 +54,19 @@ const SHAPE_LABEL: Readonly<Record<BookShape, string>> = {
   portrait: 'Portrait',
   landscape: 'Paysage',
 };
+/** The bindings the lab shows: hard, or soft in either finish (its look's values are the preset's `softCover`). */
+const LAB_BINDINGS: readonly { key: string; binding: EngineBinding; label: string }[] = [
+  { key: 'hardcover', binding: { kind: 'hardcover' }, label: 'Relié' },
+  { key: 'print', binding: { kind: 'softcover', finish: 'print' }, label: 'Non relié · impression' },
+  { key: 'paper', binding: { kind: 'softcover', finish: 'paper' }, label: 'Non relié · papier' },
+];
+
+/** A binding by its key in the lab (`hardcover`, `print`, `paper`; anything else: hard). */
+export const labBinding = (key: string | null): EngineBinding =>
+  LAB_BINDINGS.find(b => b.key === key)?.binding ?? { kind: 'hardcover' };
+
+const bindingKey = (b: EngineBinding): string => (b.kind === 'softcover' ? b.finish : 'hardcover');
+
 const BG_LABEL: Readonly<Record<Background['kind'], string>> = { solid: 'Uni', starry: 'Étoilé', snow: 'Neige' };
 const DEBUG_LABEL: Readonly<Record<keyof DebugFlags, string>> = {
   wireframe: 'Maillage des feuilles',
@@ -108,6 +128,13 @@ export function LabSide(p: Props) {
                 value={p.choice.shape}
                 options={p.shapes.map(s => ({ value: s, label: SHAPE_LABEL[s] }))}
                 onChange={v => p.onChoice({ shape: p.shapes.find(s => s === v) ?? 'square' })}
+              />
+            </Field>
+            <Field label="Reliure">
+              <Select
+                value={bindingKey(p.choice.binding)}
+                options={LAB_BINDINGS.map(b => ({ value: b.key, label: b.label }))}
+                onChange={v => p.onChoice({ binding: labBinding(String(v)) })}
               />
             </Field>
             <Field label="Pages">

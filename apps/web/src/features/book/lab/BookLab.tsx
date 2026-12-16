@@ -1,8 +1,8 @@
 // The book lab (`?book-lab`, in `pnpm dev` and the kit build only, left out of the extension like ?draw-lab; F-104…
 // F-108): the 3D engine on a demo book (square, portrait, landscape; pages drawn by the engine) or on an exported book,
 // every number of its preset tuned live (Tweakpane), the debugging helpers, the replayable scenarios. `?test=1`: the
-// engine's test mode (`window.__MPH_TEST__`); `?theme=light|dark`: the page's theme; `?shape=`, `?pages=`, `?bg=`:
-// the book shown first. Scripts drive it through `window.bookLab`.
+// engine's test mode (`window.__MPH_TEST__`); `?theme=light|dark`: the page's theme; `?shape=`, `?binding=`
+// (`hardcover`, `print`, `paper`), `?pages=`, `?bg=`: the book shown first. Scripts drive it through `window.bookLab`.
 import { useEffect, useRef, useState } from 'react';
 import type { BookShape, RenderPreset } from '@slopesque/book';
 import { BookEngine, DEFAULT_PRESET, type EngineBook } from '@slopesque/book-reader';
@@ -17,7 +17,7 @@ import {
   type LabPasses,
 } from '@slopesque/book-reader/lab';
 import { reducedMotion } from '../../../lib/motion';
-import { LabSide, type LabChoice } from './LabSide';
+import { labBinding, LabSide, type LabChoice } from './LabSide';
 import { mountPane, type PresetPane } from './pane';
 import { play, type Scenario } from './scenarios';
 
@@ -42,6 +42,7 @@ const SHAPES: readonly BookShape[] = ['square', 'portrait', 'landscape'];
 function bookOf(c: LabChoice, preset: RenderPreset): EngineBook {
   return demoBook({
     shape: c.shape,
+    binding: c.binding,
     pages: c.pages,
     side: c.side,
     preset,
@@ -149,6 +150,7 @@ export function bookLab(params: URLSearchParams) {
   const bg = params.get('bg');
   const background = bg === 'solid' || bg === 'snow' || bg === 'starry' ? bg : 'starry';
   const pages = Math.max(2, Math.min(120, Number(params.get('pages')) || 12));
-  const initial: LabChoice = { shape, pages, background, side: Number(params.get('side')) || 2048 };
+  const binding = labBinding(params.get('binding'));
+  const initial: LabChoice = { shape, binding, pages, background, side: Number(params.get('side')) || 2048 };
   return <Lab initial={initial} test={params.get('test') === '1'} />;
 }

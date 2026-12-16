@@ -51,6 +51,7 @@ export function engineBook(reader: Reader, renders: BookRenders, o: SourceOption
     author: book.author,
     lang: book.language,
     trimMm: book.format.trimMm,
+    binding: { kind: 'hardcover' },
     cover: book.cover,
     sheets: sheetsOf(book),
     text: [],
