@@ -6,7 +6,7 @@
 // thumbnails are files.
 import { spreadsOf, type Book } from '@slopesque/book';
 import { useEffect, useRef } from 'react';
-import { IconButton, ScrollArea, cls, cssVars } from '../../../../design';
+import { IconButton, ScrollArea, cls, cssVars, revealIn } from '../../../../design';
 import type { Live } from '../session/live';
 import { goTo } from '../session/pages';
 import { useStudio } from '../session/state';
@@ -41,8 +41,10 @@ export function PageList({ live, shape, onGrid, onRename, say }: PageListProps) 
   const drag = usePageDrag(list, (from, to) => void move(live, from, to));
   // the page open kept in view (in the middle of the strip)
   useEffect(() => {
-    const el = list.current?.querySelector<HTMLElement>(`[data-page="${current}"]`);
-    el?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+    // the list alone scrolls: never the studio around it (whose overflow holds the closed drawer) nor the panel's page
+    const view = list.current;
+    const el = view?.querySelector<HTMLElement>(`[data-page="${current}"]`);
+    if (view && el) revealIn(view, el, { block: 'nearest', inline: 'center' });
   }, [current, shape]);
   const last = book.pages.length - 1;
   const thumb = (index: number | null) =>

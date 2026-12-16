@@ -14,6 +14,8 @@
 //   ref           the scrolling element (to scroll it, observe it, or add a behaviour: a wheel, a drag)
 //   measureOn     a value that changes when the content does, in a way the area can't see (its children's own
 //                 resizing and adding or removing are watched already)
+// `revealIn(view, el, { inline, block })` brings an element into view by scrolling the view alone (never an ancestor,
+// as `scrollIntoView` does when the view can't scroll far enough).
 // The other attributes go to the scrolling element. While the thumb is near the pointer or dragged, the root has
 // `data-grip` (`near`, `drag`). CSS: scroll-area.css; its custom properties `--scroll-thumb` (the thumb's colour),
 // `--scroll-thumb-on` (near or dragged), `--scroll-hit` (the strip's width).
@@ -73,6 +75,33 @@ export function dragScroll(from: number, travel: number, r: Rail): number {
 export function pageToward(pos: number, thumb: Thumb, track: number): -1 | 0 | 1 {
   return pos < thumb.at * track ? -1 : pos > (thumb.at + thumb.len) * track ? 1 : 0;
 }
+/** Where an element is brought, along one axis: in the middle (as far as the view scrolls), or just into view. */
+export type RevealAlign = 'center' | 'nearest';
+
+/** The scroll along one axis that brings [start, start + size] into [vStart, vStart + vSize] (0: already there). */
+export function revealDelta(start: number, size: number, vStart: number, vSize: number, align: RevealAlign): number {
+  if (align === 'center') return start + size / 2 - (vStart + vSize / 2);
+  if (start < vStart) return start - vStart;
+  const past = start + size - (vStart + vSize);
+  return past > 0 ? Math.min(past, start - vStart) : 0;
+}
+
+/** `el` brought into view inside the scrolling element `view` (a ScrollArea's ref) alone. `el.scrollIntoView` scrolls
+ *  every scrolling ancestor too — a box that hides its overflow, the panel's page — when the view can't scroll far
+ *  enough: this moves nothing but `view` (the browser holds it between its ends). */
+export function revealIn(
+  view: HTMLElement,
+  el: HTMLElement,
+  { inline = 'nearest', block = 'nearest' }: { inline?: RevealAlign; block?: RevealAlign } = {},
+) {
+  const v = view.getBoundingClientRect(),
+    r = el.getBoundingClientRect();
+  const dx = revealDelta(r.left, r.width, v.left + view.clientLeft, view.clientWidth, inline);
+  const dy = revealDelta(r.top, r.height, v.top + view.clientTop, view.clientHeight, block);
+  if (dx) view.scrollLeft += dx;
+  if (dy) view.scrollTop += dy;
+}
+
 const PAGE = 0.9; // a page: the view, less a little to keep the reader's place
 const LINE = 16; // a wheel's line (deltaMode 1), in pixels
 
