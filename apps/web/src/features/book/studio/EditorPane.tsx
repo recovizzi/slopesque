@@ -2,11 +2,11 @@
 // « Gros livres »; spec F-050, F-046): the page's editor (page/PageHost), one at a time — mounted again for another
 // page, or when the page changed outside it —; while the page is read, its thumbnail and a discreet sign, never a
 // gesture blocked; a book open elsewhere, its pages shown without an editor. The editor's title is the page's name
-// with its menu (« ▾ »); its round button bottom right, « Voir le livre ».
+// with its menu (« ▾ »), kept in a narrow panel. « Voir le livre » is the bar's alone.
 import { PAGE_SIDE, TEXT_SWATCHES } from '@slopesque/book';
 import type { Id } from '@slopesque/draw';
 import { useEffect, useMemo } from 'react';
-import { Button, IconButton, LoadingState, MenuButton, cssVars } from '../../../design';
+import { Button, LoadingState, MenuButton, cssVars } from '../../../design';
 import { compressPicture, keptSide } from '../../../lib/keep-picture';
 import { PageHost } from '../page/PageHost';
 import { setImportant } from './actions';
@@ -20,8 +20,6 @@ import { promote } from './session/structure';
 export interface EditorPaneProps {
   live: Live;
   assets: BookAssets;
-  /** « Voir le livre » on this page. */
-  onPreview(pageId: string): void;
   say(message: string): void;
 }
 
@@ -58,7 +56,7 @@ function PageTitle({ live, id, name, say }: { live: Live; id: string; name: stri
   );
 }
 
-function Editing({ live, assets, onPreview, say, id }: EditorPaneProps & { id: string }) {
+function Editing({ live, assets, say, id }: EditorPaneProps & { id: string }) {
   const book = useStudio(s => s.book);
   const slot = useStudio(s => s.slots.get(id));
   const marksShown = useStudio(s => s.marksShown);
@@ -102,7 +100,6 @@ function Editing({ live, assets, onPreview, say, id }: EditorPaneProps & { id: s
       faces={faces}
       palette={palette}
       title={<PageTitle live={live} id={id} name={ref?.name ?? slot.page.name} say={say} />}
-      send={<IconButton icon="bookOpen" label="Voir le livre" tone="glass" tip onClick={() => onPreview(id)} />}
       writeOnOpen={writeOnOpen}
       onWriting={() => live.s.getState().set({ writeOnOpen: null })}
       onChange={(doc, blobs, past) => {
