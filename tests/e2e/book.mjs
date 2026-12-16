@@ -10,7 +10,8 @@
 // settling after a turn); imports sounds, puts them on pages and hears them in the preview; finishes a book with a
 // sound (« Terminer »: its presentation, its five outputs, each file read back by its structure) and opens the single
 // file it downloaded in `file://`, offline, in Chromium and Firefox; goes through what the acceptance run found
-// (book/recette.mjs); makes a drawn page a text page and uses the text's menus at every panel size (book/text-tools.mjs);
+// (book/recette.mjs); makes a drawn page a text page and uses the text's menus at every panel size, its level's
+// controls over the text and « ✓ Terminé » in reach, light and dark (book/text-tools.mjs);
 // publishes it, a browser without the extension reading it, Hugo (another account) finding its
 // name taken, then withdraws it (404); last, in a book of her own, the page's editor (its theme, the rich text's bar
 // on the same glass, « Insérer », a background's print fix). The steps are in book/.

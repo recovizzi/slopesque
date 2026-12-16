@@ -69,17 +69,31 @@
 }
 
 /* the « Texte » level (rich/RichLevel.tsx): the host box's tools in the place of the tool column, its box on the
-   layer's, at the view's zoom */
-.draw-rich-tools {
+   layer's, at the view's zoom, under the level's controls; narrow, the trail right of the tools (one column or two) */
+.draw-rich-side {
   position: absolute;
-  left: var(--draw-edge);
   top: var(--draw-row);
+  right: var(--draw-edge);
   bottom: var(--draw-edge);
+  left: var(--draw-edge);
   display: flex;
-  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--draw-edge);
   pointer-events: none;
 }
+.draw-rich-tools {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  align-self: stretch;
+}
 .draw-rich-tools > * {
+  pointer-events: auto;
+}
+.draw-editor.is-narrow .draw-rich-side > .draw-levels {
+  position: static;
+  min-width: 0;
+  max-width: none;
   pointer-events: auto;
 }
 .draw-rich-box {

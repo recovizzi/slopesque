@@ -3,7 +3,7 @@
 // colours then the tool's options at the bottom left, the layers against the right edge above the round buttons, the
 // layer limit's message near the tools, an evolution's banner above the board (motion/), the help. Its places:
 // editor.css (`is-narrow`: 360 px; `is-low`: a low panel). While a rich text is written (rich/), only the view, the
-// trail and « Terminé », and Annuler / Rétablir stay: the host's box and its tools take the rest.
+// trail and « Terminé », and Annuler / Rétablir stay: the host's box and its tools take the rest, the box under them all.
 import type { ReactNode } from 'react';
 import type { GlassTone } from '../../../../design';
 import { ReductionHost } from '../anim/ReductionHost';
@@ -60,7 +60,7 @@ export function Overlay({
   const writing = useEditor(s => s.writingRich !== null);
   if (writing)
     return (
-      <>
+      <RichLevel narrow={narrow}>
         <TopBar
           title={title}
           titleMenu={titleMenu}
@@ -69,10 +69,9 @@ export function Overlay({
           onGlassChange={onGlassChange}
           narrow={narrow}
         />
-        <RichLevel narrow={narrow} />
         <CornerBar send={null} viewOnly />
         <HelpWindow tools={tools} saves={saves} />
-      </>
+      </RichLevel>
     );
   return (
     <>
