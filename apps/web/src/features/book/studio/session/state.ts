@@ -5,7 +5,7 @@
 // the saving state and what the studio shows (the properties' drawer, the pages' grid, the print marks). The work is
 // in the sibling files: pages.ts (loading, unloading), saver.ts (writing), structure.ts (pages added, moved, removed;
 // the history), thumbs.ts.
-import type { Book, Page, PageRef, SoundPlan } from '@slopesque/book';
+import type { Binding, Book, Page, PageRef, SoundPlan } from '@slopesque/book';
 import type { BlobId, Id, Snapshot } from '@slopesque/draw';
 import { createContext, useContext } from 'react';
 import { createStore, useStore, type StoreApi } from 'zustand';
@@ -24,17 +24,19 @@ export interface PageSlot {
 export type SaveState = { kind: 'saved' } | { kind: 'saving' } | { kind: 'failed'; message: string };
 
 /** A step of the structure's history (pages added, removed, moved; a change of the sounds — openspec add-book-app,
- *  « Poser les sons sur les pages »): the page list and the sounds' plan to go back to, and the pages it brings back
- *  (their content: the pages it had taken away). A sound deleted comes back whole: its entry names its file, which
- *  stays in the book's files until the book is opened again (the sweep of files nothing uses runs only then, and the
- *  history lives only while the book is open). */
+ *  « Poser les sons sur les pages »; the binding): the page list, the sounds' plan and the binding to go back to, and
+ *  the pages it brings back (their content, their editor's past: the pages it had taken away, or pages still in the
+ *  book it had changed — the covers laid on another binding's surface). A sound deleted comes back whole: its entry
+ *  names its file, which stays in the book's files until the book is opened again (the sweep of files nothing uses
+ *  runs only then, and the history lives only while the book is open). */
 export interface StructureStep {
   pages: readonly PageRef[];
   slots: readonly PageSlot[];
   /** The sounds' plan to go back to (its cues too: a page removed takes its own away). */
   sound: SoundPlan;
-  /** The page open before the step, open again when it is undone; null: a change of the sounds (the page open
-   *  stays). */
+  binding: Binding;
+  /** The page open before the step, open again when it is undone; null: the page open stays (a change of the
+   *  sounds, of the binding). */
   current: string | null;
   /** The changes of one setting in a row (a slider moved) make one step: its key, and when it last changed (ms). */
   merge: { key: string; at: number } | null;

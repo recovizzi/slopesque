@@ -12,6 +12,7 @@
   --mph-cover-radius: 2px var(--radius-sm) var(--radius-sm) 2px; /* a board: square at its spine */
   --mph-cover-shadow: var(--shadow-sm), inset 4px 0 0 var(--shade-15); /* its spine's shade */
   --mph-sheet-shadow: var(--shadow), inset 5px 0 0 var(--shade-15);
+  --mph-soft-shadow: var(--shadow-sm), inset 1px 0 0 var(--shade-15); /* a soft cover: a sheet, its fold */
   --drop-inset: var(--space-4);
 }
 .mph-home-body {
@@ -185,6 +186,12 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
 }
+.mph-binding {
+  --mph-binding-min: 150px; /* the narrowest a binding's choice stays beside the other one */
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--mph-binding-min), 1fr));
+  gap: var(--space-3);
+}
 .mph-new-preview {
   position: sticky; /* the cover stays in view while the fields scroll */
   top: 0;
@@ -230,6 +237,10 @@
 .mph-new-sheet.is-landscape {
   width: 170px;
   aspect-ratio: 254 / 203;
+}
+.mph-new-sheet.is-soft {
+  border-radius: 0;
+  box-shadow: var(--mph-soft-shadow);
 }
 .mph-new-safe {
   position: absolute;

@@ -36,7 +36,8 @@
 }
 .mph-props-body,
 .mph-page-tab,
-.mph-book-tab {
+.mph-book-tab,
+.mph-binding-props {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
