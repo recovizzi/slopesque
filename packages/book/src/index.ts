@@ -13,7 +13,7 @@
 //   spreads.ts, text-page.ts the spreads of the page list; the « Page texte » zone at the margins
 //   create.ts, fixtures.ts   a new book; the small books the tests share (`@slopesque/book/fixtures`)
 //   reshape.ts               « Dupliquer vers un autre format »: a book and its pages made again at another shape
-//   binding.ts               « Relié » / « Non relié »: the covers laid again, a soft book's pages four to a sheet
+//   binding.ts               the three bindings: the covers laid again, a stapled book's pages four to a sheet
 //   rich-key.ts              the key of a rich layer's picture: up to date or stale (invariant 9)
 //   name-fold.ts, slug.ts, publish-name.ts   file slugs and the name of the published address
 //   project.ts               the index's summary of a book, its publication state, the reminders, a book's copy
