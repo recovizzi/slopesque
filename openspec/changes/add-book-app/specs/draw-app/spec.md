@@ -3,17 +3,18 @@
 ### Requirement: Éditeur réutilisable
 L'éditeur SHALL être un composant configuré par un **profil** (ses outils, ses limites — calques par niveau et en tout,
 côté, historique —, ses formats, l'animation et l'**évolution**, la **composition** et sa profondeur, le mixage et les
-booléens, les effets, les imports, la grille, l'aide, le **pas des flèches** et le **calque texte riche**), qui ne montre
-que ce que son profil permet ; ses sorties sont celles de son hôte, qui lui donne aussi le **ton de son interface**
-(sombre ou givrée) et, s'il le permet, le moyen de le changer, et l'état **replié** du panneau des calques (gardé s'il
-le veut). Dessin l'utilise avec le profil complet, le ton et le panneau replié gardés sur l'appareil ; dans ce profil,
-le calque texte riche est coupé. Ma Petite Histoire le monte comme **second hôte**, avec le profil « page de livre »
-(format fixe donné par l'hôte, sans animation ni composition, sans « Toile et format », flèches au millimètre, calque
-texte riche permis) et les props facultatives que seul un hôte qui les donne reçoit (repères, menu de calque, niveau
-texte, historique de remplacement, fermeture facultative). Une activité pourra le monter avec un profil réduit, un ton
-imposé et son propre bouton d'envoi, sans copier son code. Un document qui contient des évolutions ou des compositions
-se montre et se joue avec tout profil ; seuls les gestes sont éteints. Un hôte qui ne donne aucune des nouvelles props
-MUST obtenir exactement le comportement d'avant.
+booléens, les effets, les imports, la grille, l'aide, le **pas des flèches** et le **calque texte riche**), qui ne
+montre que ce que son profil permet ; ses sorties sont celles de son hôte, qui lui donne aussi le **ton de son
+interface** (sombre ou givrée) et, s'il le permet, le moyen de le changer, et l'état **replié** du panneau des calques
+(gardé s'il le veut). Dessin l'utilise avec le profil complet, le ton et le panneau replié gardés sur l'appareil ; dans
+ce profil, le calque texte riche est coupé. Ma Petite Histoire le monte comme **second hôte**, avec le profil « page de
+livre » (format fixe donné par l'hôte, sans animation ni composition, sans « Toile et format », flèches au millimètre,
+calque texte riche permis, outil **Insérer**), le ton avec son bouton (le ton partagé avec le mode texte riche de
+l'hôte), et les props facultatives que seul un hôte qui les donne reçoit (repères, menu de calque, niveau texte,
+historique de remplacement, fermeture facultative, sélecteurs de sticker et d'émoji). Une activité pourra le monter avec
+un profil réduit, un ton imposé et son propre bouton d'envoi, sans copier son code. Un document qui contient des
+évolutions ou des compositions se montre et se joue avec tout profil ; seuls les gestes sont éteints. Un hôte qui ne
+donne aucune des nouvelles props MUST obtenir exactement le comportement d'avant.
 Spec : T-158, F-080, F-084, F-071d.
 
 #### Scenario: Un profil réduit
@@ -101,8 +102,11 @@ Spec : T-158, F-044, F-091.
 L'éditeur SHALL accepter des props **facultatives**, sans effet quand l'hôte ne les donne pas : des **repères** (traits
 et zones peints sur le canevas interactif seulement, aux couleurs des jetons du thème, aimantés, jamais rendus), une
 section de l'hôte dans le **menu d'un calque**, un écouteur de la **sélection**, une **fermeture** facultative (sans
-elle, pas de ✕), un **titre** qui peut porter un menu, et une **poignée** qui lit la sélection et applique une opération
-du modèle comme un geste (un pas d'annulation). Le profil MUST pouvoir régler le **pas des flèches** (Dessin : 1 et 10
+elle, pas de ✕), un **titre** qui peut porter un menu — un titre à menu MUST rester montré sous 480 px de large, sans
+cadre ni fond de groupe autour, son menu défilant jusqu'à sa dernière entrée à toute hauteur (le Dessin, sans menu de
+titre, garde son titre caché en étroit) —, un **bouton d'envoi** facultatif (sans lui, pas de bouton rond : l'atelier
+n'en donne pas), et une **poignée** qui lit la sélection et applique une opération du modèle comme un geste (un pas
+d'annulation). Le profil MUST pouvoir régler le **pas des flèches** (Dessin : 1 et 10
 px ; page de livre : 1 et 10 mm), et l'aide des raccourcis MUST dire le pas du profil (« Flèches (Maj : 10 mm) » pour
 une page de livre).
 Spec : T-158, F-057, F-085, F-086, F-054, F-059g.
@@ -110,6 +114,10 @@ Spec : T-158, F-057, F-085, F-086, F-054, F-059g.
 #### Scenario: Un repère aimanté
 - **WHEN** l'hôte donne la ligne de la zone de sécurité et Léa approche un calque de cette ligne
 - **THEN** le calque s'y aimante ; le rendu de la page ne montre pas la ligne
+
+#### Scenario: Un titre à menu en étroit
+- **WHEN** l'hôte donne un titre à menu et l'éditeur fait 360 px de large
+- **THEN** le titre et son « ▾ » restent visibles ; dans l'application Dessin à 360 px, le titre reste caché comme avant
 
 #### Scenario: Appliquer depuis l'hôte
 - **WHEN** l'hôte applique par la poignée une rotation de 15° au calque choisi
@@ -151,3 +159,21 @@ Spec : F-083.
 #### Scenario: Une composition collée
 - **WHEN** Léa colle dans une page de livre une composition copiée dans Dessin
 - **THEN** la page reçoit un calque fixe qui montre la première image de la composition
+
+### Requirement: Outil Insérer
+Un profil SHALL pouvoir offrir un outil **Insérer** (le profil « page de livre » l'offre ; le profil du Dessin ne l'offre
+pas : l'application Dessin ne change pas). Il ouvre les choix **Image** (l'import d'image de l'éditeur), **Sticker** et
+**Émoji** ; les sélecteurs de sticker et d'émoji sont donnés par l'hôte (l'éditeur n'importe aucune autre
+fonctionnalité) et, sans eux, ces choix n'apparaissent pas. Un sticker ou un émoji MUST devenir un calque au centre de
+la page, redimensionnable comme tout calque ; une image MUST arriver au centre, ses proportions gardées, couvrant la zone
+disponible du canevas (l'opération « couvrir une boîte » sur la boîte que donne l'hôte). Une insertion MUST compter dans
+la limite de calques du profil et faire un pas d'annulation.
+Spec : T-158, F-084, F-084b, F-091.
+
+#### Scenario: Un émoji inséré
+- **WHEN** dans une page de livre, Léa choisit Insérer › Émoji puis 🐸
+- **THEN** un calque de la grenouille est posé au centre de la page ; ses poignées le redimensionnent ; Annuler le retire
+
+#### Scenario: Pas d'outil Insérer dans Dessin
+- **WHEN** Léa ouvre un projet dans l'application Dessin
+- **THEN** la colonne d'outils n'a pas « Insérer » ; l'import d'image reste le sien

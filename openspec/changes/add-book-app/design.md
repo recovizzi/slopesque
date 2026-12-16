@@ -137,8 +137,9 @@ déterministe (`?test=1`, horloge virtuelle, graine fixe, `window.__MPH_TEST__`)
 (`presets/default.json`), figé après la porte **G1**.
 
 Rejeté : WebGPU (le livre téléchargé doit s'ouvrir partout) ; `postprocessing` (Zlib, 113 Ko) ; une bibliothèque de
-tournage de pages (seulement si libre, légère, simple et vraiment utile : rediscuté à G1) ; React Three Fiber (le lecteur
-exporté n'embarque pas React).
+tournage de pages (seulement si libre, légère, simple et vraiment utile ; Rémi garde notre moteur, Q6-11 A, 2026-12-16) ;
+React Three Fiber (le lecteur exporté n'embarque pas React). Le post-process et le geste du tournage sont repris au round
+r1 (§18).
 
 ### 9. Le lecteur construit une fois, puis assemblé (D-07, §9.1–9.3)
 
@@ -208,8 +209,9 @@ Un `ResizeObserver` choisit le gabarit (large ≥ 900, normal 600–900, étroit
 livre est aux couleurs du panneau, l'éditeur garde son verre ; propriétés en colonne ou en tiroir ; plein écran par
 `requestFullscreen()` (le cadre porte `allow="fullscreen"`) ; le chat se replie par `foldChatBelow`. Tout est fait de
 pièces de `design/` ; les pièces qui manquent (sélecteur de nombre, menu contextuel, cadre plein panneau, champ de
-recherche) sont construites **dans `design/`** en M1 (Q5-27 B). Thème de Slopesque ; la page sur son vrai fond. Pas
-d'onglet (Q5-02 B).
+recherche) sont construites **dans `design/`** en M1 (Q5-27 B). Thème de Slopesque pour l'atelier ; l'éditeur de page
+a son ton, réglable et partagé par le Dessin et le texte riche (§18) ; la page sur son vrai fond. Pas d'onglet
+(Q5-02 B).
 
 ### 14. Frontières et garde-fous (§6.2)
 
@@ -339,6 +341,77 @@ Des choix conventionnels pris pendant le développement, décidés ici (SPEC v0.
   fichiers » de « Nouveau livre » suit le titre tant qu'on ne l'a pas changé ; les versions sous `versions/<id>/` ;
   avec la sauvegarde automatique, « Tout sauvegarder » écrase les fichiers du dossier.
 
+### 18. Round r1 : les retours de Rémi (2026-12-16)
+
+Rémi a essayé `feat/book-app` à `ba7e6ce9` (le Lab et l'extension marchent) et répondu au lot 6 (proposal, décisions
+39 à 51 ; ses mots : `.ai-docs/apps-011/QUESTIONS-6.md`, « Réponses »). La liste des corrections est le round r1 de
+`tasks.md` (§8, `R1-01` à `R1-18`). Les choix de conception du round, avec ce qui reste à confirmer :
+
+- **Le ton de l'éditeur de page, synchronisé (R1-03).** Aujourd'hui l'atelier impose au Dessin son ton sombre (pas de
+  bouton) et le texte riche s'ouvre au thème de l'application (clair) : deux interfaces qui ne se ressemblent pas.
+  L'hôte (`features/book/page/`) tient **un seul ton** (sombre ou givré) et le donne aux deux éditeurs : au Dessin avec le
+  moyen de le changer (le bouton de ton à gauche de « Aide » revient, comme dans l'application Dessin), au mode texte
+  riche (la boîte et sa barre) qui le suit ; un changement fait depuis l'un vaut pour l'autre, dans les deux sens. Les
+  éditeurs ne s'importent toujours pas (§5) : seul l'hôte relie les deux. Le ton est celui de l'**interface du
+  canevas** (l'éditeur : dessin et texte riche), pas de la barre du livre, qui garde le thème de Slopesque (Rémi : « on
+  parle de l'interface canva partie dessin et frise et non le header » — lecture à confirmer). Où le ton est gardé
+  (avec les paramètres de MPH ou partagé avec celui de l'application Dessin) : choix du développement, à confirmer.
+  Rejeté : un ton imposé (l'écart que Rémi a vu).
+- **L'outil Insérer (R1-08).** Un outil du **profil** de l'éditeur, offert par `BOOK_PAGE_PROFILE` seulement (le profil
+  du Dessin ne l'a pas : l'application Dessin ne change pas). Il ouvre trois choix : **Image** (l'import d'image du
+  Dessin), **Sticker** et **Émoji** (les sélecteurs existants de l'application, par leurs surfaces publiques). L'éditeur
+  n'importe aucune autre fonctionnalité (`draw-boundaries`) : les sélecteurs de sticker et d'émoji lui sont donnés par
+  l'hôte (prop facultative ; sans elle, ces choix n'apparaissent pas). Un sticker ou un émoji devient un **calque au
+  centre de la page**, redimensionnable comme tout calque (sa taille de départ : choix du développement) ; une image
+  arrive au centre, ses proportions gardées, **couvrant la zone disponible du canevas** (l'opération « couvrir une
+  boîte » sur la page et son fond perdu, comme « Remplir la page » — lecture de « la zone disponible du canevas », à
+  confirmer). L'image d'un sticker ou d'un émoji est copiée dans les fichiers du livre (un livre ne pointe jamais vers
+  le serveur, §12) ; un émoji en calque image ou en texte du Dessin : choix du développement, à confirmer. La limite de
+  10 calques vaut (refus avec le message du Dessin).
+- **Le geste du tournage (R1-15).** Près du point de prise `G`, la direction du pli `n = normalize(G − T)` n'est pas
+  définie : un petit mouvement autour de `G` la fait sauter (la page « se téléporte ») et un pli serré devient anguleux.
+  Le modèle du geste devient : (1) une page ne se **prend** que dans sa **moitié extérieure** (en coordonnées de feuille,
+  de la moitié de la largeur au bord libre) ; ailleurs, appuyer-glisser ne plie rien, et un clic court reste un clic
+  (F-154) ; (2) une **zone morte** : tant que le pointeur reste à moins d'une distance `d` de `G`, ou s'en éloigne vers
+  l'extérieur (à l'opposé du côté où la page tourne), `T` reste en `G` et rien ne se plie ; au-delà, le déplacement
+  compte depuis le bord de la zone morte (aucun saut en la franchissant) ; (3) un **lissage** : `T` suit le pointeur
+  par le même ressort amorti que le relâcher (T-037) ou un filtre équivalent, et le rayon du pli ne descend jamais sous
+  un minimum pendant le glisser (il ne tend vers 0 qu'à l'atterrissage, §4.4.2 de la spec). Les valeurs (`d`, rayon
+  minimum, lissage) vivent dans le préréglage, réglables dans `?book-lab` ; choisies au développement, elles se règlent
+  avec Rémi après ce round (à confirmer). Les seuils du clic (6 px, 10 px) restent.
+- **Un éclairage plus simple (R1-14).** Rémi voit un halo de lumière sur les pages vues de face, trop fort sur les
+  couleurs claires, et des ombres peu naturelles ; il veut « quelque chose de plus simple » qui donne du vivant sans
+  détail qui distrait, sans lisser au point de perdre le réalisme, et garde le livre ouvert net, sans grain. Le sens :
+  **moins d'effets, chacun plus juste** — le halo (bloom) ne touche jamais une page, même blanche et de face ; les ombres
+  du shader (page qui tourne, creux de la courbure, gouttière) restent celles d'un vrai livre, plus douces, sans
+  artefact ; ce qui ne sert pas cette lecture part de la chaîne par défaut (le Lab garde ses réglages). La chaîne exacte
+  est choisie au développement dans ce sens et montrée à Rémi, avec qui les préréglages se règlent ensuite (à
+  confirmer). Le contrôle : une page claire vue de face sans halo, et la fidélité des couleurs (ΔE2000 ≤ 6) avec la
+  chaîne par défaut.
+- **Les faces intérieures des couvertures restent (R1-16).** Les cacher pendant un tournage fait un saut de couleur sur
+  la partie basse visible et, au retour sur la couverture, un rechargement visible de son image. Les plats, leurs
+  gardes et leurs rabats ne sont **jamais cachés** pendant un tournage, et leurs textures ne sont **jamais libérées**
+  tant que le livre est ouvert dans le lecteur (une exception bornée à la règle des planches ±1 : deux plats).
+- **Le recentrage du livre fermé (R1-17).** Le livre suit le doigt (Q6-06 A). Relâché, quand son angle est assez proche
+  d'une vue sur un axe — la **couverture**, la **tranche** ou la **quatrième** —, il **finit son mouvement exactement
+  sur cette face** (le même ressort doux que le retour face d'aujourd'hui, qui en devient un cas) ; sur la couverture
+  ou la quatrième, le premier geste suivant tourne (ou ouvre) sans clic de plus. Le seuil de proximité est choisi au
+  développement et écrit dans la spec à la fusion (à confirmer ; le retour face d'aujourd'hui vaut 30°). Le côté des
+  pages (la gouttière, opposée à la tranche), que Rémi ne nomme pas : à confirmer.
+- **La fidélité des couleurs chiffrée (R1-18, Q6-12 C).** Le test de T-133 mesure l'écart **ΔE2000 moyen** entre les
+  couleurs connues de la page de fixture et celles rendues en mode test, et **échoue au-delà de 6**.
+- **Le reste du round**, sans choix de conception : le bouton de la page sans cadre, gardé en étroit, son menu qui
+  défile (R1-01, Q6-01 B : l'éditeur montre son titre sous 480 px quand l'hôte lui donne un menu de titre ; le Dessin, sans
+  menu de titre, ne change pas) ; un seul « Voir le livre », dans la barre du livre (R1-02 : l'hôte ne donne plus de
+  bouton d'envoi à l'éditeur) ; le décalage de l'interface au changement de page, un bogue dont la cause est cherchée et
+  prouvée par un e2e (R1-04) ; « Faire de cette page une page texte », une opération pure de `packages/book` qui ajoute
+  la zone principale aux marges, au-dessus des calques existants, sans en retirer (R1-05 ; la place dans la pile : à
+  confirmer) ; le fond au survol de « ‹ » « › » corrigé à sa source (R1-06) ; « Plus d'outils » qui défile et ses
+  sous-menus de réglage (R1-07) ; la correction de l'image de fond par le code des calques image (R1-09 : lecture de « la
+  correction en un bouton » — celles du contrôle d'impression, F-097 — à confirmer) ; l'icône des Paramètres (R1-10) ;
+  le glisser des pages au doigt (R1-11) ; les sons dans l'historique de la structure (R1-12 : un changement de sons est
+  un pas de cet historique, comme un changement de pages) ; l'accueil qui attend le moteur 2 s (R1-13).
+
 ## Risks / Trade-offs
 
 - **Les extensions cassent Dessin, Texte riche ou Propositions** (R-05) → tout derrière un champ de profil ou une prop
@@ -382,16 +455,15 @@ Des choix conventionnels pris pendant le développement, décidés ici (SPEC v0.
 
 ## Open Questions
 
-Les choix par défaut que seul Rémi peut confirmer, et les points ouverts de G1 (tâche 4.12), sont rassemblés dans
-`.ai-docs/apps-011/QUESTIONS-6.md` (lot 6) ; le code fait aujourd'hui l'option ⭐ de chacun. Ils se tranchent à la
-validation (7.14) ; une réponse différente passe d'abord par ce changement.
+Le lot 6 (`.ai-docs/apps-011/QUESTIONS-6.md`) est **tranché** le 2026-12-16 (proposal, décisions 39 à 51) ; le round r1
+(`tasks.md` §8) l'applique. Restent :
 
-- **Q6-01** Sous 480 px, le Dessin cache son titre : le menu de page « Page 3 ▾ » disparaît (on change de page par la
-  barre et la bande).
-- **Q6-02** Les images dans le texte ne rétrécissent pas avec l'ajustement automatique.
-- **Q6-03** Les pages ne se réordonnent pas au doigt (souris, stylet, `Alt+←/→`).
-- **Q6-04** Les changements de sons ne s'annulent pas.
-- **Q6-05** L'animation d'accueil attend le moteur 600 ms au plus (au premier chargement, souvent un court fondu).
-- **Q6-06** Le livre fermé pivote dans le sens du doigt (glisser à droite montre la tranche).
-- **Q6-07 à Q6-12** (G1) : la sensation du tournage, la brillance, l'arrivée, les fonds, une bibliothèque de tournage
-  ou la nôtre, le seuil de fidélité des couleurs.
+- **G1** (tâche 4.12) : les préréglages du rendu (tournage, brillance, lumière) se règlent avec Rémi dans `?book-lab`
+  après le round r1, puis `presets/default.json` est figé.
+- **À confirmer** (les choix du round r1 que le développement prend, §18) : où le ton de l'éditeur est gardé, et la
+  lecture « interface du canevas, pas la barre du livre » (R1-03) ; la zone que couvre une image insérée, la taille de
+  départ d'un sticker ou d'un émoji, un émoji en image ou en texte (R1-08) ; ce qu'est « la correction en un bouton »
+  de l'image de fond (R1-09) ; la place de la zone principale ajoutée dans la pile (R1-05) ; comment « ⋯ » d'une page
+  s'atteint au doigt, et si le clic droit et `Maj+F10` l'ouvrent toujours (R1-11) ; quels réglages du menu « ⋯ » du
+  Texte riche prennent la forme d'un sous-menu (R1-07) ; les valeurs de la zone morte, du rayon minimum et du lissage
+  (R1-15) ; la chaîne de post-process simplifiée (R1-14) ; le seuil du recentrage et le côté des pages (R1-17).

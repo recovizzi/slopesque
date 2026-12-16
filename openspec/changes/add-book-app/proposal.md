@@ -9,10 +9,10 @@ adresse publique. La spec a d'abord été écrite pour une application indépend
 « le but est de réutiliser tous les blocs existants, notamment de design, pour conserver un projet propre, moderne et
 maintenable » ; une version indépendante pourra venir plus tard.
 
-La spec détaillée fait référence pour le développement : `.ai-docs/apps-011/SPEC.md` **v0.8** (hors du dépôt, non
+La spec détaillée fait référence pour le développement : `.ai-docs/apps-011/SPEC.md` **v0.9** (hors du dépôt, non
 versionnée ; ses identifiants `F-`, `T-`, `D-`, `R-` sont cités en dernière ligne de chaque exigence de ce changement),
-avec les réponses du lot 5 (`.ai-docs/apps-011/QUESTIONS-5.md`), les choix à confirmer du lot 6
-(`.ai-docs/apps-011/QUESTIONS-6.md`, design « Open Questions »), les études du code (`.ai-docs/apps-011/research/`), les
+avec les réponses du lot 5 (`.ai-docs/apps-011/QUESTIONS-5.md`), celles du lot 6 et les retours de test de Rémi
+(`.ai-docs/apps-011/QUESTIONS-6.md`, « Réponses » ; design §18), les études du code (`.ai-docs/apps-011/research/`), les
 maquettes validées et figées (`.ai-docs/apps-011/mockups/`) et les scénarios de test (`.ai-docs/apps-011/TESTS.md`).
 **Ce changement fait foi** : une décision nouvelle passe d'abord par lui (règle 1), la spec suit.
 
@@ -110,6 +110,48 @@ maquettes validées et figées (`.ai-docs/apps-011/mockups/`) et les scénarios 
     que l'application soit complète, vérifiée et **validée par Rémi** (tests manuels et revue complète de l'interface).
     `main` est fusionnée vers la branche, jamais l'inverse avant cette validation.
 
+**Lot 6 et retours de test** (`QUESTIONS-6.md`, « Réponses » : Rémi a essayé `feat/book-app` à `ba7e6ce9`, le
+2026-12-16 ; ses mots font foi, le round r1 de `tasks.md` §8 les applique, `R1-01` à `R1-18`) :
+
+39. Q6-01 **B**, sans le fond de groupe — le bouton de la page (« Page 3 ▾ ») perd son cadre et son fond ; l'éditeur
+    garde ce bouton et son menu sous 480 px quand l'hôte lui donne un menu de titre ; le menu de la page défile jusqu'à
+    sa fin à toute hauteur du panneau (R1-01).
+40. Q6-02 **A** — les images du texte gardent leur taille ; seul le texte rétrécit (confirmé).
+41. Q6-03 **B** — au doigt, appui long puis glisser déplace une page dans la bande ; le menu de la page ne s'ouvre plus
+    par l'appui long, seulement par son « ⋯ » (R1-11).
+42. Q6-04 **B** — les changements de l'onglet Sons entrent dans l'historique de la structure : `Ctrl+Z` les défait,
+    `Ctrl+Maj+Z` (ou `Ctrl+Y`) les refait (R1-12).
+43. Q6-05 **C** — l'animation d'accueil attend le moteur jusqu'à 2 s avant d'y renoncer (« visiblement c'est déjà
+    fonctionnel », à prouver par un test : R1-13).
+44. Q6-06 **A** (« déjà propre et fonctionnel ») — le livre fermé suit le doigt ; en plus, quand une rotation montre la
+    tranche, la couverture ou la quatrième, le livre finit son mouvement exactement sur cette face (seuil de proximité
+    choisi par le développement et dit ici) pour tourner la page sans clic de plus (R1-17).
+45. Q6-07 et Q6-08 — couverts par les retours sur le tournage et le post-process (R1-14, R1-15) ; les préréglages
+    (brillance comprise) se règlent **avec Rémi après ce round**, dans `?book-lab`.
+46. Q6-09 **A**, Q6-10 **A**, Q6-11 **A** (notre moteur de tournage) — rien ne change.
+47. Q6-12 **C** — un test vérifie un **ΔE2000 moyen ≤ 6** sur la page aux couleurs connues (R1-18).
+48. **Atelier** : le seul « Voir le livre » est celui de la barre du livre (R1-02) ; le **bouton de ton** (sombre ou
+    givré) du Dessin revient dans l'atelier, et le mode texte riche montre toujours le même ton que le Dessin, dans les
+    deux sens — l'interface du canevas (dessin, texte riche), pas la barre du livre (R1-03) ; changer de page ne décale
+    jamais l'interface dans le panneau (R1-04, un bogue) ; « Faire de cette page une page texte » ajoute la zone de texte
+    **sans retirer les calques** (R1-05) ; le fond des boutons « ‹ » « › » au survol épouse leur pastille ronde (R1-06) ;
+    l'icône des Paramètres ne ressemble plus à un bouton de thème (R1-10).
+49. **Texte riche** : son menu « ⋯ » (« Plus d'outils ») défile jusqu'au bout ; un réglage n'y est plus une liste
+    entassée : « Taille » ouvre un **sous-menu**, la valeur actuelle en tête, modifiable directement (une valeur précise),
+    au-dessus des tailles recommandées (la liste actuelle, qui défile) ; les autres réglages du menu suivent la même
+    forme (R1-07).
+50. **Dessin dans MPH** : un outil **Insérer** (image, sticker, émoji) — un sticker ou un émoji au centre, en calque
+    redimensionnable ; une image au centre, ses proportions gardées, qui couvre la zone disponible du canevas ; par les
+    sélecteurs existants de l'application (R1-08) ; l'**image de fond** reçoit la correction en un bouton qu'ont les
+    calques image, par le même code (R1-09).
+51. **Rendu 3D** : un post-process **plus simple** — ni halo de lumière sur les pages vues de face ni couleurs claires
+    écrasées, des ombres naturelles, du vivant sans détail qui distrait, sans lisser au point de perdre le réalisme ; le
+    livre ouvert reste net, sans grain (R1-14). Le **tournage** est lissé (aucun saut près du point de prise, jamais un
+    pli anguleux), avec une **zone morte** (la page ne bouge qu'au-delà d'une distance du point de prise, et seulement
+    vers le côté où elle tourne : tirer vers l'extérieur ne plie rien), et la page ne se prend que dans sa **moitié
+    extérieure** (R1-15). Les **faces intérieures des couvertures** ne sont jamais cachées pendant un tournage (ni saut
+    de couleur ni image rechargée, R1-16).
+
 ## What Changes
 
 - **Nouvelle application « Ma Petite Histoire »** (`apps/web/src/features/book/`, id `book`, mémoire `device`) :
@@ -141,6 +183,11 @@ maquettes validées et figées (`.ai-docs/apps-011/mockups/`) et les scénarios 
   `book:get-ticket`, `book:list`, `book:extend`, `book:unpublish` ; routes HTTP d'envoi.
 - **Garde-fous** : `apps/web/scripts/book-boundaries.mjs` et son test ; `richtext-boundaries` et `feature-imports`
   étendus ; budget de poids du moteur.
+- **Round r1** (retours de Rémi du 2026-12-16, `R1-01` à `R1-18`) : l'atelier (bouton de la page, « Voir le livre »,
+  ton, décalage au changement de page, page texte sans perte, icônes), le Dessin (outil Insérer, correction du fond,
+  titre en étroit), le Texte riche (« Plus d'outils » qui défile, sous-menus de réglage), l'onglet Sons dans
+  l'historique, l'accueil qui attend le moteur 2 s, et le moteur (post-process simplifié, tournage lissé à zone morte,
+  couvertures intérieures gardées, recentrage du livre fermé, ΔE2000 ≤ 6).
 
 ## Choix par défaut
 

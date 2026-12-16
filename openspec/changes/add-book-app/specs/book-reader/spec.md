@@ -109,9 +109,11 @@ Spec : F-157, T-005, T-006, T-007.
 Le moteur SHALL rendre une couverture **plus brillante** que les pages (effet pelliculé, léger grain de carton généré,
 reflet qui se déplace quand le livre pivote), des pages mates, des gardes et des chants mats, sous une lumière générée
 par le code (aucun fichier d'environnement embarqué). Il MUST dessiner dans le shader : l'ombre de la page qui tourne
-sur la page du dessous, l'ombre du côté creux de la courbure, et une ombre de gouttière près de la reliure. Les couleurs
-MUST rester fidèles à celles de l'atelier (textures et sortie en sRGB, tone mapping réglable, `Neutral` par défaut) :
-une page de couleurs connues, rendue en mode test, reste dans l'écart de couleur fixé à la porte G1.
+sur la page du dessous, l'ombre du côté creux de la courbure, et une ombre de gouttière près de la reliure — des ombres
+**douces et naturelles**, celles d'un vrai livre, sans artefact (round r1). Les pages MUST rester **nettes et sans
+grain**, ouvertes comme fermées. Les couleurs MUST rester fidèles à celles de l'atelier (textures et sortie en sRGB, tone
+mapping réglable, `Neutral` par défaut) : une page de couleurs connues, rendue en mode test, MUST rester à un écart
+**ΔE2000 moyen ≤ 6** des couleurs du document (Q6-12 C, réponse de Rémi du 2026-12-16), vérifié par un test.
 Spec : T-010, T-011, T-012, T-013, T-014, T-015, T-016, T-017, T-018, T-133.
 
 #### Scenario: Le reflet de la couverture
@@ -120,19 +122,41 @@ Spec : T-010, T-011, T-012, T-013, T-014, T-015, T-016, T-017, T-018, T-133.
 
 #### Scenario: Fidélité des couleurs
 - **WHEN** la page de fixture aux couleurs connues est rendue en mode test, éclairage neutre
-- **THEN** l'écart moyen entre les couleurs lues et celles du document reste sous le seuil fixé
+- **THEN** l'écart ΔE2000 moyen entre les couleurs lues et celles du document est d'au plus 6 ; au-delà, le test échoue
 
 ### Requirement: Page courbée là où on la prend
 Une page SHALL se courber de façon réaliste et suivre le doigt, la souris ou le stylet **là où on l'a prise** : prise
 au coin haut, le pli part en diagonale ; au milieu du bord, il est vertical ; au coin bas, en diagonale inverse. La
 colonne de la reliure MUST ne jamais bouger, et la feuille MUST ne jamais s'étirer : chaque ligne de sa grille garde sa
 longueur à 1 % près. La page MUST se soulever en arche pendant le tournage, et se poser à plat net à la fin. Une feuille
-qui revient de gauche à droite MUST suivre le même calcul, par symétrie.
-Spec : F-153, T-020, T-021, T-022, T-032, T-034.
+qui revient de gauche à droite MUST suivre le même calcul, par symétrie. Le geste MUST être **lisse** (round r1, retours
+de Rémi du 2026-12-16) :
+- une page ne se **prend** que dans sa **moitié extérieure** (de la moitié de sa largeur au bord libre) ; appuyer puis
+  glisser plus près de la reliure ne plie rien (un clic court y reste un clic) ;
+- une **zone morte** autour du point de prise : la page ne bouge qu'au-delà d'une distance de ce point, et seulement
+  **vers le côté où elle tourne** — tirer vers l'extérieur ne plie rien ; le mouvement part du bord de la zone morte,
+  sans saut ;
+- aucun **saut** : un petit mouvement du pointeur autour du point de prise ne fait jamais bondir la page, qui suit le
+  pointeur en douceur, et le pli reste **courbe**, jamais anguleux, jusqu'à l'atterrissage.
+Les valeurs (distance de la zone morte, rayon minimum du pli, lissage) viennent du préréglage, réglables dans
+`?book-lab` (choisies au développement, réglées ensuite avec Rémi).
+Spec : F-153, T-020, T-021, T-022, T-032, T-034, T-045, T-046.
 
 #### Scenario: Prise au coin haut
 - **WHEN** Max attrape la page de droite par son coin haut et glisse vers la gauche jusqu'au milieu
 - **THEN** le pli est en diagonale, la page se soulève, son bord de reliure ne bouge pas
+
+#### Scenario: Prise près de la reliure
+- **WHEN** Max appuie sur la page de droite au quart de sa largeur depuis la reliure et glisse vers la gauche
+- **THEN** la page ne se plie pas
+
+#### Scenario: Trembler autour du point de prise
+- **WHEN** Max prend la page par son coin haut et bouge le pointeur de quelques pixels dans tous les sens autour du point
+- **THEN** la page ne bouge pas ; tirée ensuite vers la gauche, elle se plie en douceur, sans saut ni angle
+
+#### Scenario: Tirer vers l'extérieur
+- **WHEN** Max prend la page de droite par son bord et tire vers la droite, hors du livre
+- **THEN** aucun pli n'apparaît
 
 #### Scenario: Pas d'étirement
 - **WHEN** le test pousse le pointeur bien au-delà du bord de la page, dans toutes les directions
@@ -157,8 +181,16 @@ Spec : D-04, T-030, T-031, T-033, T-035.
 ### Requirement: Couvertures rigides
 Les couvertures SHALL ne **jamais se courber** : elles pivotent d'un bloc autour de la charnière. L'image de la surface
 de couverture MUST être plaquée sur la face du carton et **se replier** sur ses trois chants et sur la bande de rabat
-visible à l'intérieur, la charnière marquée d'une légère rainure.
-Spec : T-024, T-025.
+visible à l'intérieur, la charnière marquée d'une légère rainure. Les **faces intérieures** des plats (gardes et
+rabats) MUST NOT être cachées pendant un tournage, et les textures des plats MUST NOT être libérées ni rechargées tant
+que le livre est ouvert dans le lecteur : ni saut de couleur sur la partie visible, ni image qui réapparaît au retour sur
+la couverture (round r1).
+Spec : T-024, T-025, T-026.
+
+#### Scenario: Tourner la première page
+- **WHEN** Max tourne la page 1, puis revient sur la couverture
+- **THEN** l'intérieur de la couverture reste visible et de la même couleur pendant tout le tournage, et l'image de la
+  couverture est là aussitôt, sans rechargement
 
 #### Scenario: Ouvrir la couverture par son coin
 - **WHEN** Max tire le coin haut de la couverture vers la gauche
@@ -225,15 +257,22 @@ Spec : F-155, F-156, T-043, T-051, T-052.
 ### Requirement: Livre fermé : rotation et tranche
 Livre fermé, sur sa couverture ou sur sa quatrième, glisser horizontalement SHALL faire **pivoter le livre** (pas la
 caméra) autour de son axe vertical, sur 360°, avec inertie, dans le sens du doigt (glisser vers la droite fait venir le
-dos face à soi ; choix par défaut, à confirmer par Rémi à G1, Q6-06) ; glisser verticalement MUST l'incliner de ±25° au
-plus. On MUST pouvoir voir la **tranche** et son titre. Relâché à moins de 30° de sa face, le livre MUST revenir
-doucement face à la caméra. Ouvrir le livre (tirer le bord droit de la couverture, ou un clic) MUST d'abord le remettre
-face à la caméra.
+dos face à soi ; Q6-06 A, confirmé par Rémi le 2026-12-16) ; glisser verticalement MUST l'incliner de ±25° au plus. On
+MUST pouvoir voir la **tranche** et son titre. Relâché (inertie finie) près d'une vue sur un axe — la **couverture**, la
+**tranche** ou la **quatrième** —, le livre MUST **finir son mouvement exactement sur cette face**, doucement (le seuil
+de proximité est choisi au développement et dit dans la spec, à confirmer ; le côté des pages, opposé à la tranche : à
+confirmer) ; recentré sur la couverture ou la quatrième, le premier geste suivant MUST tourner ou ouvrir sans clic de
+plus. Ouvrir le livre (tirer le bord droit de la couverture, ou un clic) MUST d'abord le remettre face à la caméra.
 Spec : F-157, F-158, F-159, T-053.
 
 #### Scenario: Voir la tranche
 - **WHEN** Max glisse vers la droite sur le livre fermé jusqu'à un quart de tour et relâche
-- **THEN** la tranche fait face, titre lisible, et le livre y reste
+- **THEN** la tranche finit de pivoter jusqu'à faire face exactement, titre lisible, et le livre y reste
+
+#### Scenario: Ouvrir après un tour
+- **WHEN** Max fait faire au livre fermé presque un tour complet et relâche près de la couverture
+- **THEN** le livre se recentre exactement sur la couverture ; tirer aussitôt le bord droit de la couverture l'ouvre, sans
+  clic de plus
 
 #### Scenario: Retour face
 - **WHEN** Max fait pivoter le livre fermé de 20° et relâche
@@ -333,22 +372,31 @@ Spec : F-160, F-103, F-164.
 - **THEN** il n'y voit ni outil d'édition ni lien « Signaler »
 
 ### Requirement: Post-process
-Le moteur SHALL ajouter ses effets de lumière par les modules de post-process de three.js (licence MIT) : en qualité
-haute, un **bloom** doux et sélectif (seuls les reflets de la couverture, les étoiles et les flocons brillent), un
-anticrénelage **SMAA**, une **vignette** légère, le tone mapping et un léger **grain** désactivable, réunis dans le moins
-de passes possible. La profondeur de champ et l'occlusion ambiante MUST rester désactivées par défaut (réglables dans
-`?book-lab` seulement). Le moteur MUST n'ajouter aucune bibliothèque de post-process hors de three.js.
+Le moteur SHALL ajouter ses effets de lumière par les modules de post-process de three.js (licence MIT), dans une chaîne
+par défaut **simple** (round r1, retours de Rémi du 2026-12-16) : du vivant sans détail qui détourne l'œil, sans lisser
+au point de perdre le réalisme du livre. Le **bloom** MUST NOT toucher une page : une page claire, même blanche et vue
+de face, n'a **aucun halo** et ses couleurs claires restent fidèles ; seuls les reflets de la couverture, les étoiles et
+les flocons peuvent briller. L'anticrénelage **SMAA** et le tone mapping restent ; ce qui ne sert pas cette lecture
+(vignette, grain…) quitte la chaîne par défaut ou s'adoucit, et reste réglable dans `?book-lab` (la chaîne exacte :
+choisie au développement, réglée avec Rémi ensuite, à confirmer). La profondeur de champ et l'occlusion ambiante MUST
+rester désactivées par défaut (réglables dans `?book-lab` seulement). Le moteur MUST n'ajouter aucune bibliothèque de
+post-process hors de three.js.
 Spec : D-15, T-080, T-081, T-082, T-083.
 
 #### Scenario: Le bloom sélectif
 - **WHEN** le livre est fermé sur un fond étoilé, qualité haute
 - **THEN** les étoiles et le reflet de la couverture brillent, le texte des pages reste net
 
+#### Scenario: Une page blanche de face
+- **WHEN** le livre est ouvert sur une planche aux pages blanches, vue de face, qualité haute
+- **THEN** aucun halo ne déborde des pages, et le blanc reste blanc sans voile autour du livre
+
 ### Requirement: Textures et niveaux de détail
 Les pages SHALL être des textures WebP (qualité 0,90) du format fini, sans fond perdu (une couverture : sa surface
 entière), côté long **2048 px** (3072 en HD), filtrées avec mipmaps et filtrage anisotrope (4 au moins quand l'appareil
 le permet). Toutes les pages MUST exister en **512 px**, chargées au démarrage ; seules la planche visible et ses
-voisines (±1) MUST être en pleine définition, les autres libérées. Chaque image MUST être décodée hors du fil principal
+voisines (±1) MUST être en pleine définition, les autres libérées — sauf les plats de la couverture et de la quatrième,
+gardés (« Couvertures rigides »). Chaque image MUST être décodée hors du fil principal
 (`createImageBitmap`) et envoyée au GPU une à la fois, sans saccade. Une planche qui arrive MUST s'afficher d'abord en
 512 px, puis en pleine définition.
 Spec : T-090, T-091, T-092, T-093.

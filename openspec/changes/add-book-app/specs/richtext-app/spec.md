@@ -79,3 +79,22 @@ Spec : T-158b, T-158c, T-157, F-071, F-077.
 #### Scenario: Mesurer l'ajustement
 - **WHEN** un texte de 300 px de haut doit tenir dans 240 px
 - **THEN** `fitScale` rend une échelle sous 1 à laquelle le texte tient dans 240 px, et 1 % de plus le ferait déborder
+
+### Requirement: Le menu Plus d'outils et ses réglages
+Le menu « ⋯ » de la barre du Texte riche (« Plus d'outils », les actions qui n'ont pas la place dans la barre) SHALL
+défiler jusqu'à sa **dernière entrée** à toute hauteur de son conteneur (420 px de haut compris), dans chaque hôte. Un
+**réglage** MUST NOT y être une liste de valeurs entassée : **« Taille »** ouvre un **sous-menu** dont la première ligne
+est la **valeur actuelle**, affichée et modifiable directement (une valeur précise, dans les bornes du dialecte : de 4 à
+400 pt pour un livre), au-dessus des **tailles recommandées** (la liste d'aujourd'hui), qui défilent ; choisir ou saisir
+une valeur l'applique à la sélection. Les autres réglages du menu (l'interligne d'abord) MUST prendre la même forme
+(lesquels : à confirmer) ; ses actions restent des entrées simples. Le Texte riche et Propositions, qui n'ont pas ces
+réglages, ne changent pas, sauf le défilement du menu.
+Spec : F-072, T-158b.
+
+#### Scenario: Une taille précise
+- **WHEN** dans un livre, Léa ouvre « ⋯ » › « Taille », tape 21 dans la première ligne et valide
+- **THEN** le texte choisi passe à 21 pt ; la ligne montre 21 et les tailles recommandées restent dessous
+
+#### Scenario: Le menu jusqu'au bout
+- **WHEN** le panneau fait 420 px de haut et Léa ouvre « ⋯ » de la barre du Texte riche
+- **THEN** le menu défile jusqu'à sa dernière entrée, qui se choisit

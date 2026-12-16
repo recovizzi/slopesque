@@ -32,10 +32,11 @@ Spec : F-009, F-045, F-020, F-022.
 ### Requirement: Animation d'accueil
 À l'ouverture de l'application, une animation du moteur 3D SHALL montrer un livre de démonstration qui s'ouvre et tourne
 une page, puis un fondu vers l'accueil, en 2,5 s au plus. Elle MUST être jouée au plus une fois par vie du panneau, se
-passer par un clic, Échap ou Entrée, ne jamais retarder l'accueil (prêt dessous, affiché sans attendre un moteur lent :
-600 ms au plus, puis l'accueil — au premier chargement, souvent un court fondu ; choix par défaut, à confirmer par Rémi,
-Q6-05), devenir un fondu de 300 ms sans moteur sous « réduire les animations », et se couper par le réglage « Animation
-d'accueil ».
+passer par un clic, Échap ou Entrée, ne jamais bloquer l'accueil (prêt dessous) et attendre le moteur **2 s au plus**
+avant d'y renoncer (alors l'accueil s'affiche sans animation ; Q6-05 C, réponse de Rémi du 2026-12-16), devenir un fondu
+de 300 ms sans moteur sous « réduire les animations », et se couper par le réglage « Animation d'accueil ». Un test MUST
+prouver les deux cas : un moteur prêt en moins de 2 s joue l'animation, un moteur plus lent laisse l'accueil s'afficher à
+2 s.
 Spec : F-001, F-002, F-003, F-004, F-022.
 
 #### Scenario: Passer l'animation
@@ -46,16 +47,21 @@ Spec : F-001, F-002, F-003, F-004, F-022.
 - **WHEN** Léa a décoché « Animation d'accueil » dans les Paramètres
 - **THEN** l'accueil s'affiche directement et le moteur 3D n'est pas chargé pour l'animation
 
+#### Scenario: Un moteur lent au premier chargement
+- **WHEN** Léa ouvre l'application pour la première fois et le moteur 3D est prêt au bout de 1,5 s
+- **THEN** l'animation se joue ; si le moteur n'est pas prêt à 2 s, l'accueil s'affiche sans animation
+
 ### Requirement: Accueil et liste des livres
-L'accueil SHALL montrer « Ma Petite Histoire », la roue des Paramètres et la liste des livres de l'appareil, triée par
-dernière édition. Chaque carte MUST montrer la miniature de la couverture au ratio du format, le titre, l'auteur, la page
-en cours, le format, la date relative et l'état de publication (rien pour un brouillon, « En ligne · encore 12 j »,
-« En ligne · modifié depuis », « Expire dans 2 j », « Hors ligne depuis le 3 déc. »). Au-dessus de la liste : le champ
-de recherche (titre et auteur, sans casse ni accents, instantané ; `/` ou `Ctrl+F` y met le curseur), les filtres
-(format ; état : brouillon, en ligne, en ligne puis modifié, expiré ; tri : dernière édition, titre, création), chaque
-filtre actif visible et retirable, et « Nouveau livre ▾ » (« Nouveau livre » · « Importer un projet .mph »). Sans livre,
-un état vide MUST inviter à « Créer mon premier livre » ou importer un `.mph`. Le pied MUST dire où sont les livres et
-leur poids (« Dans ce navigateur · 412 Mo »), calculé par l'application. L'accueil liste sans ouvrir les livres.
+L'accueil SHALL montrer « Ma Petite Histoire », le bouton des Paramètres (une icône de réglages qui MUST NOT se
+confondre avec un bouton de thème) et la liste des livres de l'appareil, triée par dernière édition. Chaque carte MUST
+montrer la miniature de la couverture au ratio du format, le titre, l'auteur, la page en cours, le format, la date
+relative et l'état de publication (rien pour un brouillon, « En ligne · encore 12 j », « En ligne · modifié depuis », «
+Expire dans 2 j », « Hors ligne depuis le 3 déc. »). Au-dessus de la liste : le champ de recherche (titre et auteur,
+sans casse ni accents, instantané ; `/` ou `Ctrl+F` y met le curseur), les filtres (format ; état : brouillon, en ligne,
+en ligne puis modifié, expiré ; tri : dernière édition, titre, création), chaque filtre actif visible et retirable, et «
+Nouveau livre ▾ » (« Nouveau livre » · « Importer un projet .mph »). Sans livre, un état vide MUST inviter à « Créer mon
+premier livre » ou importer un `.mph`. Le pied MUST dire où sont les livres et leur poids (« Dans ce navigateur · 412 Mo
+»), calculé par l'application. L'accueil liste sans ouvrir les livres.
 Spec : F-010, F-011, F-012, F-013, F-014, F-015, F-016, F-019, F-018.
 
 #### Scenario: Chercher sans accent
@@ -86,13 +92,14 @@ Spec : F-017, T-133b.
 - **THEN** le menu de la carte s'ouvre et se parcourt aux flèches
 
 ### Requirement: Paramètres de l'application
-La roue de l'accueil et le « ⋯ » de l'atelier SHALL ouvrir une fenêtre « Paramètres » propre à l'application, en
-rubriques **Auteur** (le nom d'auteur, « gente personne » par défaut, copié dans chaque **nouveau** livre : « Copié dans
-chaque nouveau livre ; les livres existants gardent le leur. »), **Stockage** (le poids des livres, l'avertissement sur
-la désinstallation, la sauvegarde automatique, la date de la dernière sauvegarde de chaque livre) et **Général**
-(« Animation d'accueil »). Le nom d'auteur MUST NOT être celui du compte. Les paramètres MUST être gardés sur
-l'appareil, par serveur et par compte, hors de la mémoire des applications (qui s'efface à la fermeture) ; le thème et le
-volume restent ceux de Slopesque. Rien n'est ajouté au tiroir des réglages de Slopesque.
+Le bouton des Paramètres de l'accueil et le « ⋯ » de l'atelier SHALL ouvrir une fenêtre « Paramètres » propre à
+l'application, en rubriques **Auteur** (le nom d'auteur, « gente personne » par défaut, copié dans chaque **nouveau**
+livre : « Copié dans chaque nouveau livre ; les livres existants gardent le leur. »), **Stockage** (le poids des livres,
+l'avertissement sur la désinstallation, la sauvegarde automatique, la date de la dernière sauvegarde de chaque livre) et
+**Général** (« Animation d'accueil »). Le nom d'auteur MUST NOT être celui du compte. Les paramètres MUST être gardés
+sur l'appareil, par serveur et par compte, hors de la mémoire des applications (qui s'efface à la fermeture) ; le thème
+et le volume restent ceux de Slopesque (l'éditeur de page a son propre ton, « Ton de l'éditeur de page »). Rien n'est
+ajouté au tiroir des réglages de Slopesque.
 Spec : F-020, F-021, F-022, F-023, F-024.
 
 #### Scenario: Le nom d'auteur survit à la fermeture
@@ -142,7 +149,10 @@ comme normal, barre du livre resserrée, actions rares dans « ⋯ ») et **bas*
 dans « ‹ 3 / 12 › »). Un panneau bas MUST proposer **une fois** de l'agrandir (fermée par « Compris », la note revient à
 la prochaine ouverture du panneau). Un bouton « Plein écran » MUST mettre l'atelier sur tout l'écran (Échap en sort
 d'abord) ; le panneau reste redimensionnable. Il n'y a **pas** d'ouverture dans un onglet. À 360 px, chaque élément MUST
-rester dans l'atelier.
+rester dans l'atelier. Changer de page, par n'importe quel moyen (« ‹ » « › », la bande ou la grille des pages, le
+clavier, la frise des sons), MUST NOT décaler l'interface : ni le document ni le volet de l'application ne défilent en
+largeur, et l'atelier reste à sa place dans le panneau comme en plein écran (un e2e le vérifie à 780 et 360 px après
+plusieurs changements de page par chaque moyen).
 Spec : F-059b, F-059c, F-059e, F-059d, F-054, R-18.
 
 #### Scenario: Le panneau par défaut
@@ -153,6 +163,12 @@ Spec : F-059b, F-059c, F-059e, F-059d, F-054, R-18.
 - **WHEN** le panneau fait 420 px de haut
 - **THEN** la bande des pages est repliée dans « ‹ 3 / 12 › » et une note propose une fois d'agrandir le panneau
 
+#### Scenario: Avancer dans les pages sans décalage
+- **WHEN** dans un panneau de 780 px (pas en plein écran), Léa avance de cinq pages par « › », puis par la bande, le
+  clavier et la frise des sons
+- **THEN** l'atelier ne bouge pas : son bord gauche reste au bord gauche du panneau et rien ne défile en largeur ; de
+  même à 360 px
+
 #### Scenario: Redimensionner en éditant
 - **WHEN** Léa élargit le panneau de 600 à 1000 px pendant qu'elle écrit
 - **THEN** le gabarit large s'installe sans perdre la page, la sélection ni le texte en cours
@@ -162,31 +178,49 @@ La barre du livre SHALL porter : « ‹ » (retour à l'accueil), le titre (un c
 (« Enregistré », « Enregistrement… », « Échec — Réessayer »), « ‹ 3 / 12 › » (la page parmi les pages intérieures ;
 « C1 », « C4 » pour les couvertures), « Versions ▾ », « Voir le livre », « Plein écran » et « Terminer » (bouton
 principal) ; en étroit, les actions rares passent dans « ⋯ ». Elle MUST être aux couleurs du panneau, hors du verre de
-l'éditeur. Le ✕ de l'éditeur du Dessin MUST être caché dans l'atelier ; le titre de l'éditeur MUST devenir le nom de la
-page avec son menu « ▾ ». Sous 480 px de large, le Dessin cache son titre (son comportement, gardé) : le menu de la page
-s'ouvre alors par la bande des pages (choix par défaut, à confirmer par Rémi, Q6-01). Sur un livre en lecture seule,
-« Terminer » MUST être bloqué avec sa raison.
+l'éditeur. « Voir le livre » MUST n'être que dans la barre du livre : l'éditeur ne montre pas de second bouton qui ouvre
+l'aperçu. Au survol, le fond de « ‹ » et « › » MUST épouser la forme ronde de leur pastille (corrigé à la source, dans
+`design/` si la pièce est partagée). Le ✕ de l'éditeur du Dessin MUST être caché dans l'atelier ; le titre de l'éditeur
+MUST devenir le **bouton de la page** (« Page 3 ▾ », sans cadre ni fond autour), qui ouvre le menu de la page et ses
+réglages ; il MUST rester montré sous 480 px de large (Q6-01 B, réponse de Rémi du 2026-12-16), et son menu MUST défiler
+jusqu'à sa dernière entrée à toute hauteur du panneau, 420 px compris. Sur un livre en lecture seule, « Terminer » MUST
+être bloqué avec sa raison.
 Spec : F-059h, F-058, F-059g, F-059.
 
 #### Scenario: Échec d'enregistrement
 - **WHEN** l'écriture d'une page échoue
 - **THEN** l'état dit « Échec — Réessayer » en rouge ; un clic réessaie
 
+#### Scenario: Le bouton de la page en étroit
+- **WHEN** Léa édite la page 3 dans un panneau de 360 × 420 px et ouvre « Page 3 ▾ »
+- **THEN** le bouton est là, sans cadre autour ; son menu s'ouvre et défile jusqu'à sa dernière entrée
+
+#### Scenario: Un seul « Voir le livre »
+- **WHEN** Léa ouvre une page dans l'atelier, à n'importe quelle largeur
+- **THEN** « Voir le livre » n'est que dans la barre du livre (ou son « ⋯ » en étroit) ; l'éditeur n'a pas de bouton rond
+  qui ouvre l'aperçu
+
 ### Requirement: Liste des pages
 L'atelier SHALL montrer les pages en miniatures **groupées par planche** (la couverture seule à droite, puis 2|3, 4|5…,
 la quatrième seule à gauche), le numéro sous chaque page, la page ouverte cerclée, les pastilles ♪ (un son posé) et du
 contrôle d'impression (orange, rouge), la page blanche ajoutée en pointillés. Les pages MUST se réordonner une par une,
 par glisser-déposer à la souris ou au stylet et au clavier par `Alt+←` / `Alt+→` ; au doigt, glisser fait défiler la
-bande et l'appui long ouvre le menu de la page (choix par défaut, à confirmer par Rémi, Q6-03). En large, la liste est
-une colonne ; en normal et étroit, une bande qui défile avec la page ouverte au centre, et « ⊞ » ouvre la grille des
-pages sur tout le volet. Le menu d'une page (clic droit, appui long, « ⋯ ») MUST offrir : Ouvrir, Dupliquer, Insérer une
-page avant / après (vierge ou page texte), Supprimer, Appliquer le fond à la planche / au livre. Supprimer une page MUST
+bande, et **appui long puis glisser** MUST déplacer la page (Q6-03 B, réponse de Rémi du 2026-12-16). En large, la liste
+est une colonne ; en normal et étroit, une bande qui défile avec la page ouverte au centre, et « ⊞ » ouvre la grille des
+pages sur tout le volet. Le menu d'une page (clic droit, `Maj+F10`, « ⋯ » ; au doigt, **seulement** « ⋯ » : l'appui long
+ne l'ouvre plus) MUST offrir : Ouvrir, Dupliquer, Insérer une page avant / après (vierge ou page texte), « Faire de cette
+page une page texte », Supprimer, Appliquer le fond à la planche / au livre. Supprimer une page MUST
 se faire sans confirmation (elle s'annule). `PageUp` / `PageDown` changent de page.
 Spec : F-052, F-053, F-055, F-065, F-066.
 
 #### Scenario: Réordonner
 - **WHEN** Léa glisse la page 5 avant la page 3 dans la grille des pages
 - **THEN** l'ordre change, les numéros suivent, et la structure peut s'annuler
+
+#### Scenario: Déplacer une page au doigt
+- **WHEN** sur un écran tactile, Léa appuie longuement sur la page 5 de la bande puis la glisse avant la page 3
+- **THEN** la page 5 passe avant la page 3 et la structure peut s'annuler ; aucun menu ne s'est ouvert ; le menu de la
+  page s'ouvre par son « ⋯ »
 
 #### Scenario: Le nombre de pages redevient impair
 - **WHEN** Léa supprime une page d'un livre de 12 pages intérieures
@@ -197,8 +231,9 @@ Le livre SHALL commencer par la **couverture** et finir par la **quatrième de c
 intérieures (impaires à droite, paires à gauche ; la page 1 face à la garde avant). Chaque page MUST avoir un nom (par
 défaut « Page 3 », « Couverture »). Le livre MUST avoir ses propriétés : titre, auteur, langue, profil de marges, slug,
 police et couleur de texte par défaut (un nouveau livre : Patrick Hand, 18 pt, `#222222`, 10 pt au moins), gardes,
-tranche. La structure (ajout, suppression, ordre des pages) MUST avoir son propre historique d'annulation, en mémoire ;
-annuler un changement de structure MUST rouvrir la page qui était ouverte avant lui.
+tranche. La structure (ajout, suppression, ordre des pages, et les sons : « Poser les sons sur les pages ») MUST avoir
+son propre historique d'annulation, en mémoire ; annuler un changement de structure MUST rouvrir la page qui était
+ouverte avant lui.
 Spec : F-061, F-065, F-066, F-067, F-053, F-088.
 
 #### Scenario: Annuler une suppression de page
@@ -229,7 +264,8 @@ Spec : F-061, F-062, F-063, F-064, F-068, F-069, F-069b.
 Chaque page SHALL être un document du Dessin, édité par le vrai éditeur du Dessin monté avec le profil « page de
 livre » : un éditeur monté à la fois, la page au format exact du livre (format fixe donné par l'hôte, à 300 dpi, plus
 3 mm de fond perdu sur les quatre bords) ; tous les outils du Dessin (Sélection, Points, Plume, Pinceau, Gomme, Formes,
-Texte, Pot, Pipette, Zone floue, Main, Loupe ; effets, mixage et combinaisons) **sauf** « Toile et format » ; son panneau
+Texte, Pot, Pipette, Zone floue, Main, Loupe ; effets, mixage et combinaisons) **sauf** « Toile et format », plus l'outil
+**Insérer** (« Insérer une image, un sticker ou un émoji ») ; son panneau
 des calques avec, dans le « ⋯ » d'un calque, une section « Livre » (« Important pour l'impression », « Mettre en fond »,
 « Remplir la page ») ; l'aide adaptée au profil. Les flèches MUST déplacer de 1 mm (10 mm avec `Maj`). Ce qui dépasse la
 planche MUST être voilé en édition ; tout ce qui sort du format fini est coupé au rendu écran. Les repères (format
@@ -248,6 +284,24 @@ Spec : F-050, F-080, F-081, F-082, F-084, F-085, F-086, F-087, F-057, F-095, F-0
 #### Scenario: Repères jamais rendus
 - **WHEN** Léa ouvre l'aperçu 3D d'une page dont les repères sont visibles dans l'éditeur
 - **THEN** la texture de la page ne montre aucun repère, aucune poignée, aucune sélection
+
+### Requirement: Insérer une image, un sticker ou un émoji
+L'éditeur de page SHALL avoir un outil **Insérer** qui offre trois choix : **Image** (l'import d'image du Dessin),
+**Sticker** et **Émoji** (les sélecteurs de stickers et d'émoji de l'application, les mêmes que dans le chat, par leurs
+surfaces publiques). Un sticker ou un émoji MUST arriver **au centre de la page** en un calque, redimensionnable et
+tournable comme tout calque. Une image MUST arriver au centre, **ses proportions gardées**, agrandie ou réduite pour
+**couvrir la zone disponible du canevas** (la page et son fond perdu, comme « Remplir la page » : lecture à confirmer),
+en calque ordinaire (pas en fond). Ce qui est inséré MUST être gardé dans les fichiers du livre (aucune référence à un
+média du serveur) et compter dans la limite des 10 calques. Une insertion est un pas d'annulation.
+Spec : F-084, F-084b, F-085c, T-158.
+
+#### Scenario: Un sticker au centre
+- **WHEN** Léa choisit Insérer › Sticker puis un sticker du salon
+- **THEN** le sticker est posé au centre de la page en un calque, et ses poignées le redimensionnent
+
+#### Scenario: Une image qui couvre
+- **WHEN** Léa insère une photo 4:3 sur une page carrée
+- **THEN** la photo est centrée, ses proportions gardées, et couvre la page et son fond perdu
 
 ### Requirement: Dix calques par page
 Une page SHALL compter **10 calques** au plus, comme un niveau du Dessin ; au-delà, l'ajout MUST être refusé avec le
@@ -279,12 +333,19 @@ Chaque page SHALL avoir un fond de **couleur** (le sélecteur de couleur de la b
 une palette par défaut pour enfants et la saisie hexadécimale) ou une **image de fond** : un calque image **épinglé en
 bas** (rien ne passe dessous, verrouillable, déplacé, tourné et redimensionné comme les autres). « Remplir la page » MUST
 couvrir le format fini et le fond perdu. « Appliquer à la planche » et « Appliquer à tout le livre » MUST copier le fond.
-Le fond de la couverture et de la quatrième règle celui du carton.
-Spec : F-060, F-090, F-091, F-092, F-093.
+Le fond de la couverture et de la quatrième règle celui du carton. L'image de fond MUST offrir la même **correction en un
+bouton** qu'un calque image, par le même code (lecture à confirmer : les corrections du contrôle d'impression, comme
+« Étendre jusqu'au fond perdu » ou « Réduire l'image »).
+Spec : F-060, F-090, F-091, F-092, F-093, F-097.
 
 #### Scenario: Un fond pour tout le livre
 - **WHEN** Léa choisit un bleu ciel pour la page 2 puis « Appliquer à tout le livre »
 - **THEN** toutes les pages intérieures prennent ce fond
+
+#### Scenario: Corriger l'image de fond
+- **WHEN** l'image de fond de la page 4 n'atteint pas le fond perdu du bord extérieur
+- **THEN** l'onglet Page propose la même correction en un bouton que pour un calque image ; un clic l'applique, et
+  l'image reste le fond, en bas de la pile
 
 #### Scenario: Rien sous le fond
 - **WHEN** Léa essaie de glisser un calque sous l'image de fond
@@ -293,18 +354,26 @@ Spec : F-060, F-090, F-091, F-092, F-093.
 ### Requirement: Calque texte riche et modèle « page texte »
 Un calque texte du Dessin SHALL avoir deux modes : **simple** (le texte du Dessin) et **riche** (un calque `rich` : une
 boîte de texte mis en forme). Passer en riche MUST convertir sans perte (un paragraphe par ligne, police, taille et
-couleur gardées) ; revenir en simple MUST demander confirmation si le texte a plusieurs styles. Le modèle **« Page
-texte »** (à l'ajout d'une page, ou « Changer en page texte ») MUST poser un calque `rich` « zone principale » aux
-marges (étroite, normale, large, selon le profil ; plus de marge côté reliure, qui change de côté entre gauche et droite),
-important pour l'impression, verrouillé en place, et ouvrir directement le mode texte riche ; « Ajuster la zone aux
-marges » la replace. La boîte d'un calque `rich` MUST se manipuler comme une **zone** : ses poignées changent la boîte,
-le texte se replie, sa taille reste celle choisie. Changer le profil de marges MUST proposer d'ajuster les zones
-principales (page par page ou tout le livre) sans les déplacer d'office.
+couleur gardées) ; revenir en simple MUST demander confirmation si le texte a plusieurs styles. Le modèle **« Page texte
+»** (à l'ajout d'une page, ou « Faire de cette page une page texte » dans le menu et les réglages d'une page) MUST poser
+un calque `rich` « zone principale » aux marges (étroite, normale, large, selon le profil ; plus de marge côté reliure,
+qui change de côté entre gauche et droite), important pour l'impression, verrouillé en place, et ouvrir directement le
+mode texte riche ; « Ajuster la zone aux marges » la replace. Sur une page qui a déjà des calques, « Faire de cette page
+une page texte » MUST **ajouter** la zone principale **sans retirer ni changer** aucun calque : la zone se pose aux
+marges, au-dessus des calques existants (sa place dans la pile : à confirmer), dans la limite des 10 calques (au-delà,
+le message du Dessin) ; un seul pas d'annulation. La boîte d'un calque `rich` MUST se manipuler comme une **zone** : ses
+poignées changent la boîte, le texte se replie, sa taille reste celle choisie. Changer le profil de marges MUST proposer
+d'ajuster les zones principales (page par page ou tout le livre) sans les déplacer d'office.
 Spec : F-070, F-071, F-071c, F-075, F-077b, F-042b, F-089.
 
 #### Scenario: Ajouter une page texte
 - **WHEN** Léa insère une « page texte » après la page 4
 - **THEN** la nouvelle page a une zone de texte aux marges et le mode texte riche s'ouvre, le curseur dans la zone
+
+#### Scenario: Une page dessinée devient une page texte
+- **WHEN** la page 6 porte un fond et trois calques dessinés, et Léa choisit « Faire de cette page une page texte »
+- **THEN** la zone de texte s'ajoute aux marges, les trois calques et le fond restent tels quels, et le mode texte riche
+  s'ouvre ; un Annuler retire la zone seule
 
 #### Scenario: Agrandir la boîte
 - **WHEN** Léa élargit la boîte d'un calque `rich` par sa poignée
@@ -312,17 +381,18 @@ Spec : F-070, F-071, F-071c, F-075, F-077b, F-042b, F-089.
 
 ### Requirement: Mode texte riche, un niveau comme une composition
 Écrire dans un calque `rich` SHALL se faire en **descendant d'un niveau**, comme dans une composition du Dessin : le
-calque choisi montre « Écrire » dans la barre d'options (un double clic ou Entrée font de même) ; le fil
-**« ‹ Page 3 › Texte »** et **« ✓ Terminé »** apparaissent en haut à gauche. Dans ce niveau, l'interface du **Texte
-riche** MUST remplacer celle du Dessin : la colonne d'outils, la barre d'options, les couleurs et le panneau des calques
-du Dessin s'effacent ; la barre du Texte riche est rangée **comme dans l'application Texte riche** (barre verticale à
-gauche de la page, mêmes groupes dans le même ordre), les styles du livre et l'alignement vertical rangés dans ces
-groupes. Le texte MUST s'écrire sur la page, dans la boîte du calque, au zoom de l'éditeur ; le reste de la page reste
-visible mais ne se choisit plus. Du Dessin ne restent que la vue (zoom, déplacement) et les boutons Annuler / Rétablir de
-la page. Échap, « Terminé » ou un clic hors de la boîte MUST remonter au niveau de la page, où toute la séance compte
-pour **un** pas d'annulation. Revenue au niveau de la page, Léa MUST pouvoir poser les éléments du Dessin **par-dessus**
-le calque `rich`. À 360 px et en panneau bas, la barre MUST replier ses groupes dans « ⋯ », comme dans l'application
-Texte riche.
+calque choisi montre « Écrire » dans la barre d'options (un double clic ou Entrée font de même) ; le fil **« ‹ Page 3 ›
+Texte »** et **« ✓ Terminé »** apparaissent en haut à gauche. Dans ce niveau, l'interface du **Texte riche** MUST
+remplacer celle du Dessin : la colonne d'outils, la barre d'options, les couleurs et le panneau des calques du Dessin
+s'effacent ; la barre du Texte riche est rangée **comme dans l'application Texte riche** (barre verticale à gauche de la
+page, mêmes groupes dans le même ordre), les styles du livre et l'alignement vertical rangés dans ces groupes. Le texte
+MUST s'écrire sur la page, dans la boîte du calque, au zoom de l'éditeur ; le reste de la page reste visible mais ne se
+choisit plus. Du Dessin ne restent que la vue (zoom, déplacement), le bouton de ton (« Ton de l'éditeur de page ») et
+les boutons Annuler / Rétablir de la page. Échap, « Terminé » ou un clic hors de la boîte MUST remonter au niveau de la
+page, où toute la séance compte pour **un** pas d'annulation. Revenue au niveau de la page, Léa MUST pouvoir poser les
+éléments du Dessin **par-dessus** le calque `rich`. À 360 px et en panneau bas, la barre MUST replier ses groupes dans «
+⋯ », comme dans l'application Texte riche ; ce menu MUST défiler jusqu'à sa dernière entrée, et « Taille » (comme les
+autres réglages qui y passent) y ouvre un sous-menu (richtext-app, « Le menu Plus d'outils et ses réglages »).
 Spec : F-071b, F-051, F-074, T-158c.
 
 #### Scenario: Entrer et sortir
@@ -337,6 +407,23 @@ Spec : F-071b, F-051, F-074, T-158c.
 #### Scenario: Étroit
 - **WHEN** Léa écrit dans un panneau de 360 px
 - **THEN** la barre du Texte riche replie ses groupes dans « ⋯ » et la boîte reste entière à l'écran
+
+### Requirement: Ton de l'éditeur de page
+L'éditeur de page SHALL avoir un **ton** (sombre ou givré, ceux du Dessin) que Léa change par le **bouton de ton** du
+Dessin, montré dans l'atelier comme dans l'application Dessin. Le mode texte riche (la boîte et la barre du Texte riche)
+MUST toujours montrer le **même ton** que le Dessin, et un changement fait depuis l'un MUST valoir pour l'autre, dans les
+deux sens ; l'hôte tient ce ton et le donne aux deux éditeurs. Le ton vaut pour l'interface du canevas (l'éditeur :
+dessin et texte riche), pas pour la barre du livre, qui garde le thème de Slopesque (lecture à confirmer) ; la page reste
+sur son vrai fond. Où le ton est gardé : à confirmer.
+Spec : F-059f, F-051, T-158, T-158c.
+
+#### Scenario: Le même ton en écrivant
+- **WHEN** l'éditeur de la page 3 est givré et Léa entre dans sa zone de texte
+- **THEN** la barre du Texte riche et la boîte sont givrées aussi ; jamais une barre claire sur un Dessin sombre
+
+#### Scenario: Changer de ton depuis le texte
+- **WHEN** en mode texte riche, Léa passe au ton sombre puis clique « Terminé »
+- **THEN** les outils du Dessin reviennent dans le ton sombre ; la barre du livre n'a pas changé
 
 ### Requirement: Annuler et rétablir contextuels, aucun outil en double
 Le mode texte riche MUST NOT montrer d'outil en double : la barre du Texte riche de l'atelier n'a **ni Annuler ni
@@ -395,7 +482,7 @@ Spec : F-073, F-074, F-079, T-131.
 Quand le texte dépasse sa boîte, sa taille SHALL être réduite (toutes les tailles du bloc dans la même proportion)
 jusqu'à ce qu'il tienne ; la taille choisie reste la taille demandée et MUST remonter quand on retire du texte. Les
 images placées dans le texte gardent leur taille : une grande image peut pousser le texte jusqu'à sa taille minimale
-(choix par défaut, à confirmer par Rémi, Q6-02). Pendant l'écriture, une note MUST dire « Taille réduite à 82 % pour
+(Q6-02 A, confirmé par Rémi le 2026-12-16). Pendant l'écriture, une note MUST dire « Taille réduite à 82 % pour
 tenir ». Sous **10 pt**, le texte continue de rétrécir mais une alerte MUST dire « Texte trop petit pour un jeune
 lecteur » et la page prend une pastille orange. Le résultat MUST être le même dans l'éditeur et dans tous les rendus.
 Spec : F-077, T-157.
@@ -573,19 +660,26 @@ un repère **« Silence »**) et **au plus un bruitage**. L'onglet **Sons** MUST
 durée, taille, écoute, « ⋯ » : Renommer, Qualité, Volume relatif, Remplacer, Supprimer — la confirmation dit combien de
 pages le portent) et la **frise des pages** groupées par planche, avec une piste d'ambiance (la portion couverte par
 chaque ambiance, un drapeau à son début, les silences hachurés ; en paysage, la portion gauche d'une planche à deux
-ambiances en pointillés, « En paysage, la page de droite l'emporte ») et une piste de bruitages. On dépose un son ou
-« Silence » en le glissant, ou en le choisissant puis en touchant une page (une pose par choix) ; un repère se déplace
-en glissant et se retire par ✕ ou Suppr. Un gros livre MUST faire défiler la frise, la planche ouverte au centre, avec
-« Tout voir ». L'onglet Page MUST montrer les deux emplacements et « On entend : Forêt (depuis la page 2) » ; les pages
+ambiances en pointillés, « En paysage, la page de droite l'emporte ») et une piste de bruitages. On dépose un son ou «
+Silence » en le glissant, ou en le choisissant puis en touchant une page (une pose par choix) ; un repère se déplace en
+glissant et se retire par ✕ ou Suppr. Un gros livre MUST faire défiler la frise, la planche ouverte au centre, avec «
+Tout voir ». L'onglet Page MUST montrer les deux emplacements et « On entend : Forêt (depuis la page 2) » ; les pages
 qui portent un son ont ♪ dans la liste ; « Écouter depuis cette page » ouvre l'aperçu sur la planche. Supprimer une page
 retire son repère ; supprimer un son retire ses repères. Le fondu enchaîné entre deux ambiances se règle de 0 à 5 s par
-pas de 0,5 s. Les changements de sons ne s'annulent pas (Annuler couvre les pages et la structure ; choix par défaut, à
-confirmer par Rémi, Q6-04).
+pas de 0,5 s. Les changements de sons MUST entrer dans l'**historique de la structure** (Q6-04 B, réponse de Rémi du
+2026-12-16) : importer, renommer, poser un son sur une page, le déplacer, le retirer, régler le fondu, supprimer un son
+(et, lecture à confirmer, régler la qualité ou le volume relatif, « Remplacer ») — chacun un pas que `Ctrl+Z` (ou
+Annuler de la structure) défait et que `Ctrl+Maj+Z` ou `Ctrl+Y` refait ; la confirmation de la suppression d'un son
+reste.
 Spec : F-172, F-173, F-175, F-178.
 
 #### Scenario: Une ambiance jusqu'au prochain repère
 - **WHEN** Léa pose « Forêt » sur la page 2 et « Mer » sur la page 8
 - **THEN** la frise colore « Forêt » de la page 2 à la page 7, « Mer » de la page 8 à la quatrième
+
+#### Scenario: Annuler la pose d'un son
+- **WHEN** Léa pose « Mer » sur la page 8 puis tape `Ctrl+Z`
+- **THEN** le repère de la page 8 disparaît et la frise redevient celle d'avant ; `Ctrl+Y` le remet
 
 #### Scenario: Silence
 - **WHEN** Léa pose « Silence » sur la page 5
