@@ -90,17 +90,28 @@ Spec : T-131, T-132, T-133b, F-124.
 
 ### Requirement: Le projet en un fichier .mph
 Un livre SHALL pouvoir sortir de l'extension dans un fichier **`.mph`** : un zip qui contient `mph.json` (la version
-du format et celle de l'extension), `book.json`, `pages/<id>.json`, `assets/` et `thumbs/`, **sans les versions**. Il
+du format et celle de l'extension), `book.json`, `pages/<id>.json`, `assets/` et `thumbs/`, **sans les versions**. Le
+format est en **version 2** depuis la reliure (round r2 : son `book.json` porte la reliure) : un `.mph` de version 1
+MUST s'importer, comme un livre **relié** ; un `.mph` plus récent que l'extension MUST être refusé avec le message qui
+le dit (« fait avec une version plus récente »). Il
 MUST se télécharger depuis le menu d'une carte, la sortie « Projet à partager (.mph) » de Terminer, et la sauvegarde.
 Importer un `.mph` (bouton « Nouveau livre ▾ » ou dépôt sur l'accueil) MUST créer un **nouveau** livre (nouvel
 identifiant, publication remise à zéro : un ami qui l'importe publie sous sa propre adresse) après avoir validé chaque
 fichier (schémas, empreintes, invariants) ; un fichier invalide MUST être refusé avec un message, sans rien créer.
 Exporter puis importer un livre MUST rendre le même livre (pages, sons, polices, images).
-Spec : F-017, F-144b, F-127, T-138.
+Spec : F-017, F-144b, F-127, T-138, D-17.
 
 #### Scenario: Partager le projet
 - **WHEN** Léa télécharge « Pipo le petit nuage » en `.mph` et Hugo l'importe dans son application
 - **THEN** Hugo a un nouveau livre identique, non publié, qu'il peut modifier et publier sous son propre nom d'adresse
+
+#### Scenario: Un .mph d'avant la reliure
+- **WHEN** Hugo importe un `.mph` de version 1
+- **THEN** il a un nouveau livre relié, identique à celui du fichier
+
+#### Scenario: Un livre non relié partagé
+- **WHEN** Léa télécharge un livre non relié à la finition « Papier » en `.mph` et Hugo l'importe
+- **THEN** le livre de Hugo est non relié, à la finition « Papier »
 
 #### Scenario: Un fichier abîmé
 - **WHEN** Hugo importe un `.mph` dont une page manque

@@ -149,9 +149,15 @@ Spec : D-11, D-07, T-187, T-192.
 
 ### Requirement: Validation du manifeste
 Le serveur MUST valider le manifeste par son schéma Zod (règle 4) : types et longueurs, `lang` parmi `fr` et `en`,
-couleurs `#RRGGBB`, nombre de pages cohérent, chaque chemin de fichier égal à une empreinte attendue ; un manifeste
+couleurs `#RRGGBB`, nombre de pages cohérent, la **reliure** cohérente avec le reste (un livre relié porte la géométrie
+de son carton et la texture de sa tranche ; un livre non relié, `null` pour les deux), chaque chemin de fichier égal à
+une empreinte attendue ; un manifeste
 invalide MUST être refusé en entier, avec un message clair dans le panneau, sans rien changer au livre en ligne.
-Spec : T-193, T-184.
+Spec : T-193, T-184, D-17.
+
+#### Scenario: Une reliure incohérente
+- **WHEN** un client envoie un manifeste non relié qui porte une texture de tranche
+- **THEN** le serveur le refuse en entier ; aucun fichier n'est demandé
 
 #### Scenario: Langue inconnue
 - **WHEN** un client envoie un manifeste avec `lang: "xx"`
@@ -184,7 +190,8 @@ Spec : T-193, T-197, F-161, R-14.
 
 ### Requirement: Versions du manifeste
 Le manifeste SHALL porter sa version (`manifestVersion`) ; le lecteur du serveur MUST lire toutes les versions d'une
-plage `[min, max]`, en les montant à la lecture. Le serveur MUST refuser un manifeste plus récent que son lecteur
+plage `[min, max]`, en les montant à la lecture. La version 2 (round r2) ajoute la reliure ; la plage est `[1, 2]` et un
+manifeste de version 1 se lit et s'accepte comme un livre relié. Le serveur MUST refuser un manifeste plus récent que son lecteur
 (« Le serveur n'est pas encore à jour pour publier ce livre. ») ou plus ancien que `min` (« Mets l'extension à
 jour. »). La plage MUST couvrir au moins les versions publiées depuis 30 jours, pour que tout livre encore en ligne
 reste lisible après une mise à jour du serveur.
@@ -193,6 +200,10 @@ Spec : T-192, D-07.
 #### Scenario: Extension plus récente que le serveur
 - **WHEN** Léa publie avec une extension dont le manifeste est en version 2 et que le serveur ne lit que jusqu'à 1
 - **THEN** la sortie dit « Le serveur n'est pas encore à jour pour publier ce livre. » et rien n'est envoyé
+
+#### Scenario: Un livre publié avant la reliure
+- **WHEN** le serveur passe au lecteur qui lit les versions 1 et 2 alors qu'un livre de version 1 est en ligne
+- **THEN** Hugo le lit toujours, relié comme avant ; une republication depuis une extension à jour l'envoie en version 2
 
 #### Scenario: Mise à jour du serveur
 - **WHEN** le serveur passe à un lecteur qui lit les versions 1 à 2, alors qu'un livre en version 1 est en ligne depuis 10 jours
@@ -343,7 +354,7 @@ Spec : F-145g, F-145i, F-007.
 ### Requirement: Aperçu de lien par Open Graph
 La page d'un livre publié SHALL porter `og:title` (le titre), `og:description`, `og:type` `book`, `og:url`,
 `book:author` (le nom d'auteur du livre) et `og:image`, une adresse **absolue** vers une image 1200 × 630 que le
-serveur MUST tirer de la couverture (`/<nom>/og.jpg`). Collé dans le chat, le lien MUST ainsi donner un aperçu avec la
+serveur MUST tirer de la couverture (`/<nom>/og.jpg` ; d'un livre non relié, sa page de couverture). Collé dans le chat, le lien MUST ainsi donner un aperçu avec la
 couverture, sans code de plus dans le chat. Les tests du serveur MUST vérifier ces balises et `og.jpg` (1200 × 630,
 `image/jpeg`) sur la page servie ; l'aperçu du chat lui-même MUST être vérifié à la main en production, à la recette :
 en développement, la récupération sûre refuse les adresses de bouclage.

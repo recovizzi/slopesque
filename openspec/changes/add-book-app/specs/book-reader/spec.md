@@ -68,14 +68,20 @@ Spec : T-106, F-103b.
 - **THEN** le livre se reconstruit sur la planche 4–5 dès que le contexte revient
 
 ### Requirement: Lecture du manifeste
-Le lecteur SHALL lire le livre dans son **manifeste** (titre, auteur, langue, format, textures, texte, présentation,
-sons, préréglage résolu, empreinte de construction). Il MUST lire toute version de manifeste de sa plage `[min, max]`,
+Le lecteur SHALL lire le livre dans son **manifeste** (titre, auteur, langue, format, **reliure**, textures, texte,
+présentation, sons, préréglage résolu, empreinte de construction). Depuis sa version 2, le manifeste porte la reliure
+(relié, ou non relié avec sa finition) ; un manifeste de version 1 MUST se lire comme un livre **relié**, pour que les
+livres déjà téléchargés ou publiés marchent toujours. Il MUST lire toute version de manifeste de sa plage `[min, max]`,
 une ancienne version montée à la lecture. Il MUST reconnaître seul son mode : textures en `data:` (fichier unique) ou
 chemins de fichiers (archive site, livre publié). Le contrat de la page est fixe : le manifeste dans `<script
 type="application/json" id="mph-manifest">`, les identifiants des éléments de la page partagés par le gabarit et le
 lecteur (`@slopesque/book/page-ids`). Tout texte du livre (titre, auteur, texte d'accessibilité) MUST être posé par
 `textContent`, jamais interprété comme du HTML.
-Spec : T-172, T-192, T-193.
+Spec : T-172, T-192, T-193, D-17.
+
+#### Scenario: Un livre d'avant la reliure
+- **WHEN** Hugo ouvre un livre téléchargé avec un manifeste de version 1
+- **THEN** le lecteur le montre relié, avec ses plats et sa tranche, comme avant
 
 #### Scenario: Un titre piégé
 - **WHEN** le titre d'un livre est `<img src=x onerror=alert(1)>`
@@ -86,35 +92,45 @@ Spec : T-172, T-192, T-193.
 - **THEN** le premier décode ses textures depuis les `data:`, le second les charge depuis `textures/`, sans réglage
 
 ### Requirement: Géométrie du livre
-Le moteur SHALL construire un livre à l'échelle (1 unité = 1 cm), au format du livre (carré, portrait, paysage) :
-deux plats rigides aux coins arrondis, **plus grands que les pages** (débord en haut, en bas et côté gouttière), une
+Le moteur SHALL construire un livre à l'échelle (1 unité = 1 cm), au format du livre (carré, portrait, paysage). Un
+livre **relié** a deux plats rigides aux coins arrondis, **plus grands que les pages** (débord en haut, en bas et côté gouttière), une
 charnière creusée le long du dos, une tranche qui relie les plats et porte le titre, des feuilles subdivisées à deux
 faces, deux **blocs de pages** dont l'épaisseur suit le nombre de feuilles de chaque côté, et une ombre de contact
 au sol. La largeur de la tranche MUST croître avec le nombre de feuilles. Une feuille au repos MUST être posée sur
 son bloc ; pendant un tournage, sa base MUST passer de la hauteur du bloc droit à celle du bloc gauche, les blocs
 changeant d'épaisseur à la fin du tournage (150 ms) ; les pages sont centrées verticalement sur le carton. La scène MUST
-compter ces objets et eux seuls (pas d'ombre portée plein écran par défaut). Chaque face de page
-est une **image fixe** : un livre n'a pas d'animation dans ses pages.
-Spec : F-157, T-005, T-006, T-007.
+compter ces objets et eux seuls (pas d'ombre portée plein écran par défaut). Un livre **non relié** MUST n'avoir ni
+plats, ni débord, ni charnière, ni tranche : sa couverture et sa quatrième sont des **feuilles** de la taille d'une page
+(« Couvertures souples »), les blocs de pages sont posés au sol, et le côté du dos est le pli des feuilles, sans agrafes
+(choix par défaut, à confirmer : Q7-03). Chaque face de page est une **image fixe** : un livre n'a pas d'animation dans
+ses pages.
+Spec : F-157, T-005, T-005b, T-006, T-007.
 
 #### Scenario: Un livre plus épais
 - **WHEN** Léa passe son livre de 12 à 48 pages intérieures et rouvre l'aperçu
 - **THEN** la tranche est plus large et les blocs de pages plus épais, le carton dépasse toujours des pages
+
+#### Scenario: Un livre non relié
+- **WHEN** Max ouvre l'aperçu d'un livre non relié de 12 pages
+- **THEN** aucune feuille ne dépasse des autres, il n'y a ni carton ni tranche, et le livre est plus mince qu'en relié
 
 #### Scenario: Ouvert au milieu
 - **WHEN** le livre de 24 pages est ouvert sur la planche du milieu
 - **THEN** les blocs gauche et droit ont la même épaisseur
 
 ### Requirement: Matériaux et lumière
-Le moteur SHALL rendre une couverture **plus brillante** que les pages (effet pelliculé, léger grain de carton généré,
-reflet qui se déplace quand le livre pivote), des pages mates, des gardes et des chants mats, sous une lumière générée
+Le moteur SHALL rendre la couverture d'un livre relié **plus brillante** que les pages (effet pelliculé, léger grain de
+carton généré, reflet qui se déplace quand le livre pivote) ; celle d'un livre non relié selon sa **finition** : «
+Impression », un léger brillant d'impression (un vernis faible, un reflet discret) ; « Papier », mate, du grain du papier
+des pages, sans reflet (valeurs du préréglage) ; des pages mates, des gardes et des chants mats, sous une lumière générée
 par le code (aucun fichier d'environnement embarqué). Il MUST dessiner dans le shader : l'ombre de la page qui tourne
 sur la page du dessous, l'ombre du côté creux de la courbure, et une ombre de gouttière près de la reliure — des ombres
 **douces et naturelles**, celles d'un vrai livre, sans artefact (round r1). Les pages MUST rester **nettes et sans
 grain**, ouvertes comme fermées. Les couleurs MUST rester fidèles à celles de l'atelier (textures et sortie en sRGB, tone
 mapping réglable, `Neutral` par défaut) : une page de couleurs connues, rendue en mode test, MUST rester à un écart
-**ΔE2000 moyen ≤ 6** des couleurs du document (Q6-12 C, réponse de Rémi du 2026-12-16), vérifié par un test.
-Spec : T-010, T-011, T-012, T-013, T-014, T-015, T-016, T-017, T-018, T-133.
+**ΔE2000 moyen ≤ 6** des couleurs du document (Q6-12 C, réponse de Rémi du 2026-12-16), vérifié par un test, relié comme
+non relié.
+Spec : T-010, T-011, T-011b, T-012, T-013, T-014, T-015, T-016, T-017, T-018, T-133.
 
 #### Scenario: Le reflet de la couverture
 - **WHEN** Max fait pivoter le livre fermé de 40°
@@ -181,7 +197,7 @@ Spec : D-04, T-030, T-031, T-033, T-035.
 - **THEN** on voit la page 3 sur sa face avant et la page 4 au dos, chacune dans le bon sens
 
 ### Requirement: Couvertures rigides
-Les couvertures SHALL ne **jamais se courber** : elles pivotent d'un bloc autour de la charnière. L'image de la surface
+Les couvertures d'un livre **relié** SHALL ne **jamais se courber** : elles pivotent d'un bloc autour de la charnière. L'image de la surface
 de couverture MUST être plaquée sur la face du carton et **se replier** sur ses trois chants et sur la bande de rabat
 visible à l'intérieur, la charnière marquée d'une légère rainure. Les **faces intérieures** des plats (gardes et
 rabats) MUST NOT être cachées pendant un tournage, et les textures des plats MUST NOT être libérées ni rechargées tant
@@ -197,6 +213,23 @@ Spec : T-024, T-025, T-026.
 #### Scenario: Ouvrir la couverture par son coin
 - **WHEN** Max tire le coin haut de la couverture vers la gauche
 - **THEN** la couverture pivote à plat autour de la charnière, sans pli, et son rabat se voit à l'intérieur
+
+### Requirement: Couvertures souples
+La couverture et la quatrième d'un livre **non relié** SHALL être des feuilles qui **se courbent comme les pages**, par
+le même modèle de pli et les mêmes gestes (prise dans la moitié extérieure, zone morte, lissage, clic, clavier, survol
+d'un coin), un peu plus lourdes qu'une page (l'épaisseur et la raideur de la feuille de couverture dans le préréglage),
+sans pivot rigide, sans carton ni rabat. Leurs quatre faces (couverture, intérieur de la couverture, intérieur de la
+quatrième, quatrième) MUST rester affichées pendant un tournage et leurs textures gardées en pleine définition tant que
+le livre est ouvert (comme les plats d'un livre relié). La tourner MUST faire le bruit de page comme une page.
+Spec : T-024b, T-026, T-092, F-174.
+
+#### Scenario: Ouvrir une couverture souple par son coin
+- **WHEN** Max tire le coin haut de la couverture d'un livre non relié vers la gauche
+- **THEN** la couverture se plie là où il la tient, comme une page, et l'intérieur de la couverture apparaît
+
+#### Scenario: Une prise près du pli
+- **WHEN** Max appuie sur la moitié intérieure de la couverture souple et glisse
+- **THEN** rien ne se plie ; un clic court l'ouvre
 
 ### Requirement: Tourner au clic, au clavier, au relâcher et au survol
 Un clic ou un tap court sur la moitié droite du livre SHALL tourner la page suivante, sur la moitié gauche la page
@@ -264,8 +297,11 @@ MUST pouvoir voir la **tranche** et son titre. Relâché (inertie finie) près d
 **tranche** ou la **quatrième** —, à **25°** au plus de cette vue (préréglage `rotation.faceSnapDeg`, à confirmer),
 le livre MUST **finir son mouvement exactement sur cette face**, en 300 ms adoucies (aussitôt sous « réduire les
 animations ») ; le côté des pages, opposé à la tranche : à confirmer ; recentré sur la couverture ou la quatrième, le premier geste suivant MUST tourner ou ouvrir sans clic de
-plus. Ouvrir le livre (tirer le bord droit de la couverture, ou un clic) MUST d'abord le remettre face à la caméra.
-Spec : F-157, F-158, F-159, T-053.
+plus. Ouvrir le livre (tirer le bord droit de la couverture, ou un clic) MUST d'abord le remettre face à la caméra. Un
+livre **non relié** n'a pas de tranche : la rotation montre la couverture, le bord mince des feuilles, la quatrième ; il
+n'y a pas de titre sur le bord, et le recentrage MUST ne se poser que sur la **couverture** ou la **quatrième** (même
+seuil) ; près d'un bord, le livre reste comme il est.
+Spec : F-157, F-157b, F-158, F-159, T-053.
 
 #### Scenario: Voir la tranche
 - **WHEN** Max glisse vers la droite sur le livre fermé jusqu'à un quart de tour et relâche
@@ -275,6 +311,11 @@ Spec : F-157, F-158, F-159, T-053.
 - **WHEN** Max fait faire au livre fermé presque un tour complet et relâche près de la couverture
 - **THEN** le livre se recentre exactement sur la couverture ; tirer aussitôt le bord droit de la couverture l'ouvre, sans
   clic de plus
+
+#### Scenario: Un livre non relié tourné
+- **WHEN** Max fait pivoter un livre non relié fermé d'un quart de tour et relâche
+- **THEN** il voit le bord mince des feuilles, sans titre, et le livre ne se recentre pas dessus ; relâché à 20° de la
+  quatrième, il se pose exactement sur elle
 
 #### Scenario: Retour face
 - **WHEN** Max fait pivoter le livre fermé de 20° et relâche
@@ -307,8 +348,10 @@ Spec : F-150, T-050, T-054, T-055, T-056.
 la couverture et de la première planche ne sont pas prêtes ; puis le livre MUST **arriver du haut en faisant un tour
 complet** autour de son axe vertical, incliné au départ et à plat à la fin, en **3 s**, son ombre grandissant au sol et
 le reflet balayant la couverture. Un clic pendant l'arrivée MUST la mener à son état final en 300 ms. Sous « réduire
-les animations », le livre MUST apparaître en fondu de 400 ms. Les paramètres de l'arrivée font partie du préréglage.
-Spec : F-151, F-152, T-060, T-061, T-062, T-063, T-064.
+les animations », le livre MUST apparaître en fondu de 400 ms. Les paramètres de l'arrivée font partie du préréglage. Un
+livre non relié fait la même arrivée : son tour montre la couverture, le bord des feuilles et la quatrième, son ombre au
+sol est plus fine, et le reflet ne balaie la couverture qu'avec la finition « Impression ».
+Spec : F-151, F-152, T-060, T-061, T-061b, T-062, T-063, T-064.
 
 #### Scenario: Arrivée complète
 - **WHEN** Hugo ouvre un livre publié dont les textures sont prêtes
@@ -397,8 +440,9 @@ Spec : D-15, T-080, T-081, T-082, T-083.
 Les pages SHALL être des textures WebP (qualité 0,90) du format fini, sans fond perdu (une couverture : sa surface
 entière), côté long **2048 px** (3072 en HD), filtrées avec mipmaps et filtrage anisotrope (4 au moins quand l'appareil
 le permet). Toutes les pages MUST exister en **512 px**, chargées au démarrage ; seules la planche visible et ses
-voisines (±1) MUST être en pleine définition, les autres libérées — sauf les plats de la couverture et de la quatrième,
-gardés (« Couvertures rigides »). Chaque image MUST être décodée hors du fil principal
+voisines (±1) MUST être en pleine définition, les autres libérées — sauf la couverture et la quatrième, gardées (les
+plats d'un livre relié, « Couvertures rigides » ; les feuilles de couverture d'un livre non relié, « Couvertures
+souples »). Un livre non relié n'a pas de texture de tranche. Chaque image MUST être décodée hors du fil principal
 (`createImageBitmap`) et envoyée au GPU une à la fois, sans saccade. Une planche qui arrive MUST s'afficher d'abord en
 512 px, puis en pleine définition.
 Spec : T-090, T-091, T-092, T-093.
@@ -431,11 +475,12 @@ Spec : T-023, T-100, T-101, T-102, T-221, F-103b.
 - **THEN** le moteur ne rend plus aucune image jusqu'au prochain geste
 
 ### Requirement: Préréglages de rendu
-Tous les paramètres du moteur (lumières, matériaux, post-process, courbure, caméra, arrivée, fonds) SHALL venir d'un
-**préréglage** : un préréglage global versionné dans le paquet du moteur, et une surcharge par livre gardée dans le
+Tous les paramètres du moteur SHALL venir d'un **préréglage** (lumières, matériaux, post-process, courbure, caméra,
+arrivée, fonds, et l'aspect de la couverture souple : son poids, ses finitions « Impression » et « Papier ») : un préréglage global versionné dans le paquet du moteur, et une surcharge par livre gardée dans le
 projet. Le manifeste d'un livre exporté ou publié MUST porter le préréglage **résolu**, pour que le lecteur montre
-exactement ce que l'aperçu montrait. `?book-lab` règle ces paramètres en direct à travers la même interface.
-Spec : F-106, T-061.
+exactement ce que l'aperçu montrait. `?book-lab` règle ces paramètres en direct à travers la même interface. Un
+paramètre ajouté au préréglage MUST avoir sa valeur par défaut pour un préréglage ou une surcharge enregistrés avant lui.
+Spec : F-106, T-061, T-011b.
 
 #### Scenario: Une surcharge du livre
 - **WHEN** Léa a mis une couverture « mat » dans la surcharge de son livre et le télécharge

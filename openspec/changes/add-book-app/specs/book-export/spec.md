@@ -22,13 +22,14 @@ Chaque page SHALL être rendue par le moteur du Dessin, sans monter d'éditeur, 
 (format fini, côté long 2048 px — 3072 en HD — en WebP qualité 0,90, plus une copie de 512 px), **EPUB** (format fini ;
 une couverture : la face du carton ; côté long 1600 px, ou 2048 en option, en JPEG qualité 0,90), **PDF écran** (format
 fini, environ 200 dpi, en JPEG qualité 0,90), **impression** (format fini plus le fond perdu de 3 mm sur les bords haut,
-bas et extérieur, à l'échelle 1:1 du document, soit 300 dpi, en JPEG qualité 0,95), **couverture** (la surface entière,
-rabats compris) et **miniature** (256 px, en WebP qualité 0,80). Les textures de l'écran n'ont pas de fond perdu. Le
+bas et extérieur, à l'échelle 1:1 du document, soit 300 dpi, en JPEG qualité 0,95), **couverture** (d'un livre relié :
+la surface entière, rabats compris ; d'un livre non relié, la couverture et la quatrième sont rendues comme des pages,
+vers les mêmes cibles qu'une page) et **miniature** (256 px, en WebP qualité 0,80). Les textures de l'écran n'ont pas de fond perdu. Le
 bord extérieur du fond perdu MUST dépendre de la place de la page (gauche ou droite). La tranche et les gardes MUST être
 rendues de la même façon, depuis de petits documents construits par des fonctions pures. Les repères d'édition,
 sélections et poignées MUST ne jamais apparaître dans un rendu. Chaque page est une image fixe : un livre n'a pas
-d'animation.
-Spec : T-090, T-091, T-152, T-153, T-154, T-156, T-252, F-191.
+d'animation. Un livre non relié n'a pas de tranche : aucun document ni aucune image de tranche n'est fait.
+Spec : T-090, T-091, T-152, T-153, T-154, T-156, T-252, F-191, F-069c.
 
 #### Scenario: Une page de gauche pour l'imprimeur
 - **WHEN** la page 6 (à gauche) d'un livre carré de 21,6 cm est rendue pour l'impression
@@ -155,7 +156,8 @@ Spec : F-142, F-179, T-172, T-191.
 La page d'un livre téléchargé SHALL porter dans son en-tête le titre, la description, les balises Open Graph et une
 icône tirée de la couverture, l'icône et l'image d'aperçu en `data:`. Le livre MUST porter une **empreinte de
 construction** déterministe : l'empreinte MUST être le SHA-256 du manifeste canonique **sans** son bloc `build` (ni
-date, ni empreinte, ni version de l'extension) et de la version du lecteur ; la date de construction MUST être écrite à
+date, ni empreinte, ni version de l'extension) et de la version du lecteur — la reliure, dans le manifeste, en fait
+partie : changer de reliure change l'empreinte ; la date de construction MUST être écrite à
 côté, hors de l'empreinte. Le même livre avec la même version du lecteur MUST donc donner la même empreinte.
 Spec : T-174, F-136.
 
@@ -173,7 +175,9 @@ Spec : T-174, F-136.
 livre, couverture et quatrième comprises, chacune déclarée à gauche ou à droite selon sa vraie place, pour que les
 applications montrent les planches (la couverture à droite, la quatrième à gauche) ; une table des matières minimale
 (couverture, début, « Fin » qui mène à la quatrième) ; les métadonnées (titre, auteur, **langue du livre**, date,
-identifiant `urn:x-mph:<identifiant du livre>`) ; l'image de couverture déclarée, la face du carton de la couverture. Le
+identifiant `urn:x-mph:<identifiant du livre>`) ; l'image de couverture déclarée, la face du carton de la couverture
+(d'un livre non relié : sa page de couverture, au format fini). L'EPUB ne dit pas la reliure : seule l'image de
+couverture change. Le
 fichier `mimetype` MUST être le premier, non compressé. Chaque page MUST être son image en pleine taille, en **JPEG
 qualité 90** (PNG s'il y a de la transparence), **1600 px** de côté long par défaut (2048 en option).
 Spec : F-180, F-181, T-250, T-251, T-252.
@@ -250,8 +254,8 @@ Spec : F-190, D-14, T-260, T-264, F-179.
 
 ### Requirement: PDF écran
 Le **PDF écran** SHALL avoir une page PDF par page du livre, couverture et quatrième comprises, au format fini, images
-autour de 200 dpi, léger, pour lire ou partager (une couverture : la face de son carton). L'option « planches » MUST
-mettre les planches du livre ouvert sur des pages PDF : la couverture seule, la page 1 face à la garde, 2 | 3, …, la
+autour de 200 dpi, léger, pour lire ou partager (une couverture : la face de son carton ; d'un livre non relié, sa
+page). L'option « planches » MUST mettre les planches du livre ouvert sur des pages PDF : la couverture seule, la page 1 face à la garde, 2 | 3, …, la
 dernière page face à la garde, la quatrième seule, soit **n/2 + 3** pages PDF pour n pages intérieures.
 Spec : F-191.
 
@@ -279,8 +283,9 @@ Avant de fabriquer le PDF imprimeur, la sortie SHALL montrer le **rapport comple
 à vérifier ») ; un clic sur une alerte MUST ouvrir la page et choisir l'élément en cause. Le rapport MUST ne rien
 bloquer. Si le livre est en profil de marges **Écran**, il MUST rappeler que les marges sont réduites et proposer de
 vérifier avec le profil Impression : « Vérifier avec le profil Impression » montre le rapport calculé avec ses marges,
-sans rien changer au livre.
-Spec : F-192, F-097, F-098.
+sans rien changer au livre. D'un livre non relié, le rapport MUST commencer par les lignes du livre agrafé (pages
+intérieures qui ne sont pas un multiple de 4, avec « Ajouter 2 pages » ; livre trop épais pour être agrafé).
+Spec : F-192, F-097, F-097b, F-098, F-065b.
 
 #### Scenario: Deux pages à vérifier
 - **WHEN** Léa choisit le PDF imprimeur et que les pages 4 et 9 ont du texte dans la zone de sécurité
@@ -291,7 +296,7 @@ Spec : F-192, F-097, F-098.
 - **THEN** le PDF imprimeur est fabriqué
 
 ### Requirement: PDF couverture imprimeur
-Le **PDF couverture** SHALL être un fichier à part d'une seule page : rabat, quatrième, charnière, dos, charnière,
+Le **PDF couverture** d'un livre **relié** SHALL être un fichier à part d'une seule page : rabat, quatrième, charnière, dos, charnière,
 couverture, rabat, avec des rabats de 15 mm. La largeur du dos MUST être le nombre de feuilles × l'épaisseur du papier
 (0,1 mm par défaut) + 2 × l'épaisseur du carton, ces valeurs modifiables ; les repères de pli sont en option. Il MUST
 être fabriqué depuis les deux pages de couverture et la tranche. L'interface MUST dire que le gabarit est générique et
@@ -301,6 +306,26 @@ Spec : F-193, T-262.
 #### Scenario: Un livre plus épais
 - **WHEN** Léa passe son livre de 24 à 48 pages intérieures et refait le PDF couverture
 - **THEN** le dos est plus large de 12 × l'épaisseur d'une feuille, le reste du gabarit inchangé
+
+### Requirement: PDF couverture d'un livre non relié
+Le **PDF couverture** d'un livre **non relié** (agrafé) SHALL être un fichier à part de **deux pages**, sans dos : la
+page 1 est l'**extérieur** à plat [quatrième | couverture], la page 2 l'**intérieur** [intérieur de la couverture |
+intérieur de la quatrième] (2ᵉ et 3ᵉ de couverture). Chaque page MUST avoir une `TrimBox` de 2 × la largeur de page sur
+sa hauteur et une `BleedBox` plus grande de 3 mm en haut, en bas et aux deux bords extérieurs, sans fond perdu au pli du
+milieu ; un repère du pli et les traits de coupe sont en option, hors du fond perdu. Ni épaisseur de papier, ni carton,
+ni largeur de dos ne se saisissent. L'interface MUST dire que le gabarit est générique (l'imprimeur gère le décalage
+des feuilles d'un livre agrafé) et qu'il faut le vérifier avec celui de son imprimeur. Un test MUST relire le PDF et
+vérifier ses deux pages, leurs boîtes et l'absence de dos.
+Spec : F-193b, T-262, T-261.
+
+#### Scenario: La couverture d'un livre agrafé carré
+- **WHEN** le test relit le PDF couverture d'un livre carré de 21,6 cm, non relié
+- **THEN** il a deux pages, chacune d'une `TrimBox` de 43,2 × 21,6 cm et d'une `BleedBox` de 43,8 × 22,2 cm ; aucune
+  bande de dos au milieu
+
+#### Scenario: Plus de pages, la même couverture
+- **WHEN** Léa passe son livre non relié de 12 à 24 pages et refait le PDF couverture
+- **THEN** les deux pages du PDF couverture gardent leurs dimensions : aucun dos ne s'élargit
 
 ### Requirement: Couleurs et avertissements des PDF
 Les PDF SHALL être en **sRGB**, avec un profil ICC sRGB libre de diffusion déclaré comme intention de sortie

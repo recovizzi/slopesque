@@ -79,3 +79,25 @@ Spec : F-059, F-005.
 #### Scenario: Dans le kit
 - **WHEN** on ouvre `?kit` en sombre
 - **THEN** les icônes du livre y sont, à la taille et à l'épaisseur des autres
+
+### Requirement: Le contenu du verre suit son ton
+Le **texte** et les **icônes** d'une surface de verre SHALL lire leurs couleurs des jetons du ton (surfaces : `Glass`,
+`.glass`, `.glass-tone`, et tout ce qu'une racine de ton ouvre dans le document : `Menu`, `Floating`, `Modal` en ton
+verre, sous-menus, sélecteurs) : l'encre du verre, son texte secondaire, l'icône, le bord d'un contrôle, l'état
+désactivé — jamais du thème de Slopesque, jamais une couleur en dur : dans le ton **givré**, ils sont sombres ; dans le
+ton **sombre**, clairs, que l'application soit en thème clair ou sombre. Une icône MUST NOT hériter la couleur du
+thème par `currentColor` hors de ces jetons. Un test MUST mesurer le contraste WCAG du texte et des icônes sur leur fond
+calculé, pour les deux tons × le thème clair et sombre, et exiger **4,5:1** pour un texte et **3:1** pour une icône ou
+le bord d'un contrôle, sur : la barre d'outils du Dessin, ses panneaux, sa frise et ses menus ; la barre du Texte riche,
+son « ⋯ » et ses sous-menus ; l'éditeur de page de Ma Petite Histoire et son menu de titre ; les sélecteurs de l'outil
+Insérer. La page `?kit` MUST montrer ces pièces dans les deux tons, l'application claire et sombre (round r2, R2-02).
+Spec : F-059i, T-158d.
+
+#### Scenario: Le givré dans une application sombre
+- **WHEN** Slopesque est en thème sombre et une barre de verre givrée ouvre son menu « ⋯ »
+- **THEN** la barre et le menu sont clairs, leurs libellés et icônes sombres, au contraste d'au moins 4,5:1 (texte) et
+  3:1 (icône)
+
+#### Scenario: Le sombre dans une application claire
+- **WHEN** Slopesque est en thème clair et le verre est sombre
+- **THEN** les libellés et icônes du verre et de ce qu'il ouvre sont clairs ; aucun reste sombre sur le verre sombre

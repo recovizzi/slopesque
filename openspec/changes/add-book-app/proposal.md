@@ -9,10 +9,11 @@ adresse publique. La spec a d'abord été écrite pour une application indépend
 « le but est de réutiliser tous les blocs existants, notamment de design, pour conserver un projet propre, moderne et
 maintenable » ; une version indépendante pourra venir plus tard.
 
-La spec détaillée fait référence pour le développement : `.ai-docs/apps-011/SPEC.md` **v0.9** (hors du dépôt, non
+La spec détaillée fait référence pour le développement : `.ai-docs/apps-011/SPEC.md` **v1.0** (hors du dépôt, non
 versionnée ; ses identifiants `F-`, `T-`, `D-`, `R-` sont cités en dernière ligne de chaque exigence de ce changement),
 avec les réponses du lot 5 (`.ai-docs/apps-011/QUESTIONS-5.md`), celles du lot 6 et les retours de test de Rémi
-(`.ai-docs/apps-011/QUESTIONS-6.md`, « Réponses » ; design §18), les études du code (`.ai-docs/apps-011/research/`), les
+(`.ai-docs/apps-011/QUESTIONS-6.md`, « Réponses » ; design §18), le second retour de Rémi et le lot 7 (round r2,
+design §19, `.ai-docs/apps-011/QUESTIONS-7.md`), les études du code (`.ai-docs/apps-011/research/`), les
 maquettes validées et figées (`.ai-docs/apps-011/mockups/`) et les scénarios de test (`.ai-docs/apps-011/TESTS.md`).
 **Ce changement fait foi** : une décision nouvelle passe d'abord par lui (règle 1), la spec suit.
 
@@ -153,6 +154,29 @@ maquettes validées et figées (`.ai-docs/apps-011/mockups/`) et les scénarios 
     extérieure** (R1-15). Les **faces intérieures des couvertures** ne sont jamais cachées pendant un tournage (ni saut
     de couleur ni image rechargée, R1-16).
 
+**Round r2** (second retour de Rémi, le 2026-12-16 au soir, sur les captures du round r1 ; ses mots :
+`.ai-docs/apps-011/work/round-r2/remi-2026-12-16.txt` ; le round r2 de `tasks.md` §9 les applique, `R2-01` à `R2-04` ;
+design §19) :
+
+52. **Le bouton de la page en panneau étroit** (R2-01) : à droite de la barre d'outils, Rémi le valide « mais uniquement
+    lorsqu'il n'y a pas la hauteur disponible » ; quand la hauteur le permet, il reste **au-dessus de la barre
+    d'outils**, comme en grand format. La hauteur décide, pas la largeur seule.
+53. **Le contraste des tons** (R2-02) : « en page light, attention à bien mettre le contenu en sombre pour le texte et
+    les icônes […] et inversement pour le thème sombre » : dans le ton **givré**, le texte et les icônes de toutes les
+    surfaces de l'éditeur sont sombres ; dans le ton **sombre**, clairs — quel que soit le thème de Slopesque, menus et
+    sélecteurs ouverts compris, par les jetons du ton.
+54. **Le ton dans le Texte riche** (R2-03) : « le thème comme tu l'as fait dans dessin et mph peut être rajouté à
+    l'identique dans rich text pour profiter des développements déjà faits » : l'application Texte riche reçoit le
+    **même bouton de ton**, la même pièce et la même préférence de l'appareil que le Dessin et MPH ; Propositions, qui
+    monte le même éditeur, aussi (choix par défaut, à confirmer : Q7-05).
+55. **La reliure** (R2-04, nouveau) : chaque livre est **relié** (la couverture cartonnée d'aujourd'hui, par défaut) ou
+    **non relié** (« même la couverture est souple, comme un magasin ou un journal ») : pas de couverture dure, donc ni
+    débord du carton, ni effet rigide, ni tranche ; la couverture et la quatrième se plient comme les pages ; leur
+    **finition** se choisit : texture d'**impression** ou **papier**. « Pour le reste c'est normalement similaire sauf
+    oubli de ma part que tu vas repérer » : l'inventaire de tout ce que la reliure touche est le design §19 ; les vrais
+    choix sont le lot 7 (`QUESTIONS-7.md`, Q7-01 à Q7-05, l'option ⭐ appliquée en attendant), avec les confirmations
+    du round r1 qui restaient (Q7-06 à Q7-15).
+
 ## What Changes
 
 - **Nouvelle application « Ma Petite Histoire »** (`apps/web/src/features/book/`, id `book`, mémoire `device`) :
@@ -189,6 +213,12 @@ maquettes validées et figées (`.ai-docs/apps-011/mockups/`) et les scénarios 
   titre en étroit), le Texte riche (« Plus d'outils » qui défile, sous-menus de réglage), l'onglet Sons dans
   l'historique, l'accueil qui attend le moteur 2 s, et le moteur (post-process simplifié, tournage lissé à zone morte,
   couvertures intérieures gardées, recentrage du livre fermé, ΔE2000 ≤ 6).
+- **Round r2** (second retour de Rémi du 2026-12-16, `R2-01` à `R2-04`) : le bouton de la page placé selon la hauteur,
+  le contraste des tons givré et sombre sur toutes les surfaces de l'éditeur, le bouton de ton dans les applications
+  Texte riche et Propositions, et la **reliure** : `Book.binding` (relié ou non relié, avec sa finition), livre en
+  version 2 et `.mph` en version 2 (un livre d'avant devient relié), manifeste en version 2, couverture souple éditée
+  comme une page, contrôle d'impression et PDF couverture du livre agrafé, couverture souple qui se plie dans le moteur,
+  Lab et préréglages.
 
 ## Choix par défaut
 
@@ -232,6 +262,9 @@ Décidés sans question (`QUESTIONS-5.md`, « Ce que l'étude a tranché »), pr
 - Pistes : PDF/X-4, texte vectoriel dans le PDF, textures compressées KTX2, collaboration, ligne de chat propre aux
   livres, variante Kindle.
 - ARCH-005 : après MPH, hors de ce changement.
+- **Reliure** (round r2) : une troisième reliure « dos carré collé » (souple avec un dos), des agrafes dessinées dans le
+  livre 3D, l'intérieur de la couverture souple en vraies pages à composer — tant que le lot 7 ne les demande pas
+  (Q7-01 à Q7-03).
 
 ## Impact
 
@@ -240,10 +273,13 @@ Décidés sans question (`QUESTIONS-5.md`, « Ce que l'étude a tranché »), pr
   `code-architecture`, `data-retention`, `admin-console`, `repo-and-secrets`, `media-storage` (ajouts).
 - **Paquets** : `packages/book` et `packages/book-reader` (nouveaux) ; `packages/draw` (document v3, calque `rich`,
   opérations, profil, polices) ; `packages/shared` (`BookDoc`, marque `font` du chat, environnement `BOOKS_*`,
-  protocole `book:*`, `hello.books`, limites).
+  protocole `book:*`, `hello.books`, limites) ; `packages/book` en version 2 au round r2 (reliure, manifeste v2, `.mph`
+  v2).
 - **Web** : `features/book/` ; `features/draw/editor/` et `features/richtext/` (extensions derrière le profil et des
   props facultatives) ; `features/apps/` (catalogue, registre) ; `design/` (pièces, icônes, `QrCode`) ; `lib/`
-  (`keep-picture.ts`, `audioContext()` de la sortie du son) ; `main.tsx` (`?book-lab`) ; `scripts/` (frontière).
+  (`keep-picture.ts`, `audioContext()` de la sortie du son) ; `main.tsx` (`?book-lab`) ; `scripts/` (frontière) ; au
+  round r2, les jetons du ton de verre (`design/tokens`, `GlassToneProvider`) et le bouton de ton dans les applications
+  Texte riche et Propositions.
 - **Serveur** : `src/books/`, `db/tables/books.ts` + migration (`books`, `book_files`), `admin/books.ts`, étape `books`
   de la rétention, santé `services.books`, l'image Docker construit aussi `book-reader`.
 - **Extension** : manifeste (`unlimitedStorage`, `downloads` facultative), CSP (`'wasm-unsafe-eval'`), `persist()` sous

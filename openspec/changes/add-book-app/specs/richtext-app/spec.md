@@ -10,14 +10,15 @@ modification d'une image dans le Dessin, Annuler / Rétablir) ; un profil peut n
 fournir son action (l'envoi est le sien) et peut poser un bandeau. L'application Texte riche MUST le monter avec un
 profil qui garde son comportement (titre facultatif, images du chat, mentions spéciales, « Envoyer dans le chat », plus
 le choix de la police) ; l'application Propositions avec le sien (titre obligatoire, images des propositions, sans
-mentions spéciales, « Publier »), inchangé ; Ma Petite Histoire avec le profil « livre » (dialecte `book`, sans titre,
+mentions spéciales, « Publier »), inchangé hormis le bouton de ton (« Ton de l'éditeur ») ; Ma Petite Histoire avec le profil « livre » (dialecte `book`, sans titre,
 sans action, sans mentions, emoji du salon, GIF, stickers, tableaux, cases, code, liens, ni Annuler / Rétablir, avec les
 styles du livre). L'éditeur MUST NOT importer un de ses hôtes.
 Spec : T-158b, T-158c, F-071, F-072b.
 
 #### Scenario: Texte riche inchangé
 - **WHEN** Léa écrit, envoie et modifie un document dans Texte riche après ce changement
-- **THEN** tout se passe comme avant : titre facultatif, « Envoyer dans le chat », brouillon gardé, modification 15 min
+- **THEN** tout se passe comme avant : titre facultatif, « Envoyer dans le chat », brouillon gardé, modification 15 min ;
+  seuls s'ajoutent le choix de la police et le bouton de ton
 
 #### Scenario: Même éditeur dans Propositions
 - **WHEN** Léa écrit une proposition
@@ -98,3 +99,23 @@ Spec : F-072, T-158b.
 #### Scenario: Le menu jusqu'au bout
 - **WHEN** le panneau fait 420 px de haut et Léa ouvre « ⋯ » de la barre du Texte riche
 - **THEN** le menu défile jusqu'à sa dernière entrée, qui se choisit
+
+### Requirement: Ton de l'éditeur
+L'éditeur du Texte riche SHALL porter le **ton de verre** que son hôte lui donne (sombre ou givré, la même pièce que le
+Dessin : `GlassToneProvider` et ses jetons) sur sa barre, son « ⋯ », ses sous-menus et les sélecteurs qu'il ouvre ; le
+document écrit reste sur son vrai fond. L'application **Texte riche** MUST donner ce ton avec le **bouton de ton** du
+Dessin, et **Propositions** aussi (choix par défaut, à confirmer : Q7-05 — la même pièce dans les deux) : la préférence
+est celle de l'appareil, **la même** que celle du Dessin et de Ma Petite Histoire (sombre par défaut) ; un changement
+fait dans l'une vaut pour les autres. Rien n'est copié : le bouton, le ton et la préférence sont ceux que le Dessin et
+Ma Petite Histoire utilisent déjà. Dans le ton givré, le texte et les icônes de ces surfaces MUST être sombres, dans le
+ton sombre clairs, quel que soit le thème de Slopesque (ui-library, « Le contenu du verre suit son ton »).
+Spec : T-158d, F-059f, F-059i.
+
+#### Scenario: Le ton dans Texte riche
+- **WHEN** Léa ouvre l'application Texte riche, passe au ton givré par le bouton de ton, puis ouvre l'application Dessin
+- **THEN** la barre du Texte riche, son « ⋯ » et ses sous-menus sont givrés, leurs libellés et icônes sombres ; le Dessin
+  s'ouvre givré aussi
+
+#### Scenario: Le même ton dans Propositions
+- **WHEN** l'appareil est au ton sombre et Léa écrit une proposition
+- **THEN** la barre de l'éditeur est sombre, avec le même bouton de ton ; le changer change aussi le ton du Texte riche

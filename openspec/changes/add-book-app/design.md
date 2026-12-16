@@ -414,6 +414,93 @@ Rémi a essayé `feat/book-app` à `ba7e6ce9` (le Lab et l'extension marchent) e
   le glisser des pages au doigt (R1-11) ; les sons dans l'historique de la structure (R1-12 : un changement de sons est
   un pas de cet historique, comme un changement de pages) ; l'accueil qui attend le moteur 2 s (R1-13).
 
+### 19. Round r2 : le second retour de Rémi et la reliure (2026-12-16)
+
+Rémi a regardé les captures du round r1 et ajouté une idée (proposal, décisions 52 à 55 ; ses mots :
+`.ai-docs/apps-011/work/round-r2/remi-2026-12-16.txt`). La liste est le round r2 de `tasks.md` (§9, `R2-01` à `R2-04`) ;
+les vrais choix sont le lot 7 (`.ai-docs/apps-011/QUESTIONS-7.md`, l'option ⭐ appliquée en attendant).
+
+- **Le bouton de la page selon la hauteur (R2-01).** L'éditeur mesure déjà sa place : **étroit** sous 480 px de large,
+  **bas** sous 460 px de haut. Le titre à menu (« Page 3 ▾ ») se place **au-dessus** de la colonne d'outils, comme en
+  grand format, sauf quand l'éditeur est **à la fois étroit et bas** : alors seulement il passe à droite du haut de la
+  colonne (la place du round r1). La règle vit dans l'éditeur (le placement de son titre), pas chez l'hôte. Le Dessin,
+  qui cache son titre en étroit, ne change pas. Preuves : 360 × 620 (au-dessus) et 360 × 420 (à côté), un test unitaire
+  du placement et une étape e2e.
+- **Le contraste des tons (R2-02).** Le ton de verre (sombre ou givré, `GlassToneProvider`, `data-glass`) choisit le
+  fond des surfaces de l'éditeur, mais une partie de leur contenu suivait le **thème de Slopesque** : des jetons de
+  texte et d'icône pris au thème de l'application, une icône qui hérite de `currentColor`, un menu ou un `Floating` ouvert
+  dans `<body>` sans le ton — d'où un texte clair sur le verre givré quand l'application est sombre, et l'inverse. Le
+  ton porte désormais **ses propres jetons de premier plan** (texte, texte atténué, icône, bord d'un contrôle, état
+  désactivé), posés par `data-glass` sur la racine du ton et sur tout ce qu'elle ouvre, jamais dérivés du thème de
+  l'application, jamais une couleur en dur. Mesure, pas seulement à l'œil : un test calcule le contraste WCAG du texte
+  et des icônes sur leur fond calculé, pour les deux tons × l'application claire et sombre, et exige **4,5** pour un
+  texte et **3** pour une icône ou le bord d'un contrôle. Surfaces : la barre d'outils du Dessin, ses panneaux, sa
+  frise et ses menus ; la barre du Texte riche, son « ⋯ » et ses sous-menus ; l'éditeur de page de MPH et son menu de
+  titre ; les sélecteurs de l'outil Insérer. Dessin et Texte riche y gagnent aussi (suites `draw` et `proposals`,
+  `?kit`). Les captures du round r1 sont reprises.
+- **Le ton dans le Texte riche (R2-03).** Une seule pièce, partagée, pas copiée : la racine du ton
+  (`GlassToneProvider`), le bouton de ton du Dessin et la préférence de l'appareil `device.glass` (sombre par défaut),
+  la même pour le Dessin, MPH et le Texte riche — un changement fait dans l'un vaut pour les autres. L'application Texte
+  riche met sa barre, ses menus et ses sélecteurs sur ce verre ; le document qu'on écrit reste sur son vrai fond, comme
+  la page d'un livre. **Propositions**, qui monte le même éditeur, reçoit le même bouton (choix par défaut, Q7-05 : la
+  même pièce dans les deux hôtes d'écriture du chat ; sinon une proposition s'écrirait dans un autre ton qu'un
+  document). Le profil du livre ne change pas (MPH donnait déjà le ton à sa boîte).
+- **La reliure dans le modèle (R2-04, D-17).** `Book.binding` est une union discriminée, requise :
+  `{ kind: 'hardcover' }` (le livre d'aujourd'hui, « Relié ») ou `{ kind: 'softcover'; finish: 'print' | 'paper' }`
+  (« Non relié », finition « Impression » ou « Papier »). `BOOK_VERSION` passe à 2 ; la montée v1 → v2 (pure, testée sur
+  une fixture v1) donne `{ kind: 'hardcover' }`. Pour un livre non relié, `cover` (la géométrie du carton) et `spine`
+  restent dans `book.json`, **ignorés** : revenir à « Relié » retrouve les réglages. `.mph` en version 2 (il porte un
+  `book.json` v2 ; un `.mph` v1 s'importe relié ; une extension plus ancienne refuse un v2 avec son message « plus
+  récent »). Le **manifeste** passe en version 2 : `binding` requis, `cover` et `textures.spine` requis mais `null` pour
+  un livre non relié ; le lecteur et le serveur lisent [1, 2], un manifeste v1 est un livre relié (les livres déjà
+  téléchargés ou publiés marchent toujours). Le moteur reçoit `binding` dans son entrée (`EngineBook`), le web et les
+  sorties le tirent de `Book.binding`. Rejeté : un booléen `hardcover` (la finition n'a de sens que pour le souple) ;
+  effacer `cover` et `spine` d'un livre souple (un aller-retour perdrait les réglages).
+- **Changer de reliure sans rien perdre.** La couverture souple a la surface **d'une page** (format fini et 3 mm de
+  fond perdu sur les quatre bords), plus de carton ni de rabats. Changer de reliure redimensionne les documents des deux
+  couvertures par une opération pure de `packages/book`, **sans toucher à un calque** : chacun garde sa place par
+  rapport au format fini (le bord du dos et le haut de la page) ; ce qui sort de la nouvelle planche est voilé, pas
+  perdu ; revenir à l'autre reliure remet tout exactement (test d'aller-retour). C'est un pas de l'**historique de la
+  structure** (il s'annule, sans confirmation, comme la suppression d'une page) ; une `Note` dit ce qui change (les
+  repères des couvertures, plus de tranche, la règle des pages par 4) ; les deux couvertures prennent la marque « à
+  vérifier ». Rejeté : remettre en proportion la couverture (`reframe`), qui déplace les calques et ne revient pas
+  exactement.
+- **Ce que « non relié » veut dire partout** (l'inventaire complet, section par section de `SPEC.md`, avec ce qui est
+  tranché ici et ce qui va au lot 7 : `.ai-docs/apps-011/work/round-r2/binding-inventory.md`) :
+  - *Atelier* : « Reliure » dans « Nouveau livre » (« Relié » par défaut ; « Non relié » avec sa finition, « Impression »
+    par défaut ; le sélecteur de pages avance par 4) et dans Propriétés › Livre ; les couvertures s'éditent **comme
+    une page** (repères de page : format fini, fond perdu, zone de sécurité, côté du pli ; ni bord du carton, ni rabats,
+    ni charnière) ; l'encart « Tranche » disparaît (ses valeurs restent) ; l'intérieur de la couverture souple est généré
+    comme les gardes, sous le nom « Intérieur de la couverture » (Q7-01) ; les miniatures de la couverture sont sa page.
+  - *Impression* : un livre souple est **agrafé** (piqûre à cheval) : la règle de la charnière ne vaut que relié ; les
+    couvertures sont contrôlées comme des pages ; une ligne du livre demande un nombre de pages intérieures **multiple de
+    4** (informative, avec la correction « Ajouter 2 pages », Q7-04) et prévient au-delà de **64** pages intérieures
+    (Q7-02). Le **PDF couverture** d'un livre souple a deux pages sans dos : l'extérieur [quatrième | couverture] et
+    l'intérieur [2ᵉ | 3ᵉ de couverture], chacune de 2 W × H plus 3 mm de fond perdu sur ses quatre bords extérieurs
+    (aucun au pli), repère du pli en option ; ni épaisseur de papier ni carton à saisir. Le PDF imprimeur (pages
+    intérieures) et le PDF écran ne changent pas, sinon que la couverture y est sa page.
+  - *Sorties et publication* : l'image de couverture de l'EPUB est la page de couverture ; ni l'OPF ni l'en-tête du
+    HTML ne disent la reliure (le manifeste la porte, et l'empreinte de construction avec lui) ; le serveur valide le
+    manifeste v2 (la reliure et ses `null` cohérents), accepte un v1, et tire `og.jpg` de la couverture.
+  - *Moteur* : ni plats, ni débord, ni charnière, ni tranche ; la couverture et la quatrième sont des **feuilles** de la
+    taille d'une page, un peu plus lourdes (préréglage), qui se **courbent avec le même modèle** que les pages (prise
+    dans la moitié extérieure, zone morte, lissage) ; les blocs de pages posés au sol ; le côté du dos est le pli des
+    feuilles, sans agrafes (Q7-03). Finition « Impression » : un léger brillant d'impression (vernis faible) ; « Papier »
+    : mat, le grain du papier des pages ; valeurs dans un groupe `softCover` du préréglage (des valeurs par défaut pour les
+    préréglages enregistrés avant), réglées avec Rémi à G1. Livre fermé : aucune vue de tranche ni titre sur le bord ;
+    la rotation montre la couverture, le bord des feuilles, la quatrième ; le recentrage de R1-17 ne se pose que sur la
+    **couverture ou la quatrième** (même seuil, 25°). L'arrivée fait le même tour, son ombre plus fine. Les quatre faces
+    des feuilles de couverture restent affichées et en pleine définition pendant toute la lecture (R1-16). Le Lab
+    bascule la reliure et la finition ; chaque livre d'exemple a sa variante souple ; ΔE2000 ≤ 6 pour les deux. Les sons
+    ne changent pas (la couverture reste une page pour le son ; la tourner fait le bruit de page).
+  - *Inchangé* : les trois formats, le sens de lecture, la quatrième seule à gauche, les sons, la langue, l'animation
+    d'accueil (son livre de démonstration reste relié), les versions (une version garde sa reliure ; une version
+    d'avant est reliée), « Dupliquer » et « Dupliquer vers un autre format » (la reliure suit).
+- **Qui fait quoi.** R2-BIND-MODEL : `packages/book` (schéma, montée, `.mph`, manifeste, contrôle d'impression, PDF,
+  EPUB, opération de reliure, fixtures), `features/book` (réglages, éditeur de couverture, sorties, publication, la
+  correspondance vers le moteur), le serveur si la publication le demande. R2-BIND-ENGINE : `packages/book-reader`
+  (moteur, Lab, lecteur autonome, valeurs du préréglage) et ses tests. R2-THEME : R2-01 à R2-03.
+
 ## Risks / Trade-offs
 
 - **Les extensions cassent Dessin, Texte riche ou Propositions** (R-05) → tout derrière un champ de profil ou une prop
@@ -448,6 +535,9 @@ Rémi a essayé `feat/book-app` à `ba7e6ce9` (le Lab et l'extension marchent) e
 ## Migration Plan
 
 - Le document du Dessin monte en v3 à la lecture ; aucun projet n'est réécrit tant qu'il n'est pas enregistré.
+- Round r2 : un livre (`book.json`) monte en v2 à la lecture (relié) et n'est réécrit qu'à son prochain enregistrement ; un
+  `.mph` v1 s'importe ; un manifeste v1 (livre téléchargé ou publié avant) se lit relié, par le lecteur autonome comme par
+  le serveur.
 - Le protocole change (`hello.books`, `book:*`, marque `font` du chat) : selon la règle du dépôt, `--min-extension` au
   besoin, décidé à la release qui fait passer MPH en « prête ».
 - Migration de base : tables `books` et `book_files` (Drizzle), appliquée au démarrage.
@@ -458,7 +548,20 @@ Rémi a essayé `feat/book-app` à `ba7e6ce9` (le Lab et l'extension marchent) e
 ## Open Questions
 
 Le lot 6 (`.ai-docs/apps-011/QUESTIONS-6.md`) est **tranché** le 2026-12-16 (proposal, décisions 39 à 51) ; le round r1
-(`tasks.md` §8) l'applique. Restent :
+(`tasks.md` §8) l'applique. Le **lot 7** (`.ai-docs/apps-011/QUESTIONS-7.md`, round r2) rassemble ce qui reste ; sans
+réponse, l'option ⭐ s'applique (c'est ce que le code fait) :
+
+- **La reliure** (§19) : l'intérieur de la couverture souple généré ou en vraies pages (Q7-01) ; un gros livre non
+  relié, une alerte ou une troisième reliure « dos carré collé » (Q7-02) ; des agrafes dans le livre 3D (Q7-03) ; le
+  multiple de 4, conseillé ou imposé (Q7-04) ; le bouton de ton aussi dans Propositions (Q7-05).
+- **Les confirmations du round r1** (Q7-06 à Q7-15), chacune avec la valeur que le code a prise : le ton du canevas et
+  la barre du livre au thème de Slopesque (R1-03) ; la zone principale au-dessus des calques (R1-05) ; « Taille » et
+  « Interligne » en sous-menus (R1-07) ; ce que couvre une image insérée, la taille d'un sticker ou d'un émoji, l'émoji
+  en image (R1-08) ; la correction en un bouton du fond (R1-09) ; le « ⋯ » d'une page au doigt (R1-11) ; ce qui entre
+  dans l'historique des sons (R1-12) ; la lumière simplifiée (R1-14) ; la zone morte, le suivi et la prise (R1-15) ; le
+  seuil du recentrage et le côté des pages (R1-17).
+
+Avant le round r2, restaient :
 
 - **G1** (tâche 4.12) : les préréglages du rendu (tournage, brillance, lumière) se règlent avec Rémi dans `?book-lab`
   après le round r1, puis `presets/default.json` est figé.

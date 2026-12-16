@@ -104,7 +104,9 @@ et zones peints sur le canevas interactif seulement, aux couleurs des jetons du 
 section de l'hôte dans le **menu d'un calque**, un écouteur de la **sélection**, une **fermeture** facultative (sans
 elle, pas de ✕), un **titre** qui peut porter un menu — un titre à menu MUST rester montré sous 480 px de large, sans
 cadre ni fond de groupe autour, son menu défilant jusqu'à sa dernière entrée à toute hauteur (le Dessin, sans menu de
-titre, garde son titre caché en étroit) —, un **bouton d'envoi** facultatif (sans lui, pas de bouton rond : l'atelier
+titre, garde son titre caché en étroit) ; il MUST se placer au-dessus de la colonne d'outils, comme en grand format,
+sauf quand l'éditeur est à la fois étroit (moins de 480 px de large) et bas (moins de 460 px de haut), où il passe à
+droite du haut de la colonne : la hauteur décide (round r2) —, un **bouton d'envoi** facultatif (sans lui, pas de bouton rond : l'atelier
 n'en donne pas), et une **poignée** qui lit la sélection et applique une opération du modèle comme un geste (un pas
 d'annulation). Le profil MUST pouvoir régler le **pas des flèches** (Dessin : 1 et 10
 px ; page de livre : 1 et 10 mm), et l'aide des raccourcis MUST dire le pas du profil (« Flèches (Maj : 10 mm) » pour
@@ -118,6 +120,11 @@ Spec : T-158, F-057, F-085, F-086, F-054, F-059g.
 #### Scenario: Un titre à menu en étroit
 - **WHEN** l'hôte donne un titre à menu et l'éditeur fait 360 px de large
 - **THEN** le titre et son « ▾ » restent visibles ; dans l'application Dessin à 360 px, le titre reste caché comme avant
+
+#### Scenario: Le titre à menu selon la hauteur
+- **WHEN** l'hôte donne un titre à menu et l'éditeur fait 360 px de large, d'abord 620 px de haut puis 420
+- **THEN** à 620 px le titre est au-dessus de la colonne d'outils ; à 420 px il passe à droite de son haut ; aucun des
+  deux ne recouvre un outil
 
 #### Scenario: Appliquer depuis l'hôte
 - **WHEN** l'hôte applique par la poignée une rotation de 15° au calque choisi
