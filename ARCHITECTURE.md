@@ -389,7 +389,10 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               --glass-opacity, --glass-blur… de tokens.css) que `[data-glass='frost']` redéfinit sur un ancêtre ; les
               pièces les lisent sans les reposer (--glass-ink est l'encre du verre, --on-color celle d'un fond coloré) ;
               GlassToneProvider (le ton d'une interface : la racine de l'éditeur) est suivi par Floating, Menu et Modal en
-              ton verre, qui sortent de la racine dans <body> ; sans interface, le verre est sombre. Breadcrumb : le fil
+              ton verre, qui sortent de la racine dans <body> ; sans interface, le verre est sombre ; GlassToneButton,
+              le seul bouton de thème (Dessin, page d'un livre, Texte riche, Propositions). Les encres d'état sur le
+              verre sont celles du ton (--glass-danger, --glass-warn : 4,5:1 sur sa teinte), et le contraste de chaque
+              texte et icône sur le verre est mesuré par les suites e2e (`tests/e2e/contrast.mjs`). Breadcrumb : le fil
               d'Ariane (normal, compact) sur le verre
   game/       les pièces partagées par les activités et les applications : StageLayout (la scène : en-tête, zone,
               actions ; StageActions et StageWord : la colonne des actions et le mot de la manche) et StageHead (titre, sous-ligne, minuteur, outils ; variantes compact et bar), PlayerName (le nom
@@ -464,7 +467,8 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             boîte d'écriture d'un livre (sa barre rendue dans le conteneur de l'hôte, son historique piloté par sa
             poignée, l'ajustement en direct), et son contrat (types.ts :
             DraftStore — où l'hôte garde le brouillon —, l'action de l'hôte, un bandeau, la poignée DocEditorHandle
-            final/reason/clear/flush/isBlank) ; nœuds, barre verticale, médias, suggestions @ et :, tableaux (vue, barre,
+            final/reason/clear/flush/isBlank, le ton du verre `glass` / `onGlassChange` : la barre sur le verre, le
+            bouton de thème au bout) ; nœuds, barre verticale, médias, suggestions @ et :, tableaux (vue, barre,
             création, collage coupé), pied et bandeau génériques ; le salon donné par l'hôte (prop `room`, editor/room.ts ; `useRoomForEditor` côté hôte), ses choix propres à chaque éditeur (picks.tsx) ; il n'importe
             aucun hôte et ne lit que ce que `EDITOR_MAY` liste : scripts/richtext-boundaries.mjs —, app/ — l'application, hôte de l'éditeur : RichTextApp
             (brouillon en mémoire `text`, doc:post / doc:edit), open.ts (mise de côté, modification de 15 min) —,
@@ -775,9 +779,11 @@ au repos ; le niveau « Texte » dans `rich/`, ouvert comme une composition, l'h
 « Insérer », un outil d'hôte : `HOST_TOOLS` de `packages/draw`, jamais dans `FULL_PROFILE` ; le livre y met un sticker
 du salon et un emoji, l'image d'un fichier étant celle de l'éditeur ; ce qui est choisi entre comme un fichier collé,
 `import/imports.ts`, placé selon un `PictureFit` : couvrir la toile, ou un tiers de son petit côté). Le ton du verre
-(`glass`, `onGlassChange` : le bouton de thème) est celui de l'appareil (`Device.glass`), le même pour le Dessin et le
-livre ; la barre du Texte riche
-ouverte dedans porte le même verre (`DocBox` `tone="glass"`). Il rend une poignée,
+(`glass`, `onGlassChange` : le bouton de thème) est celui de l'appareil (`Device.glass`, lu par `app/glass.ts`
+`useDeviceGlass`), le même pour le Dessin, le livre, le Texte riche et Propositions ; la barre du Texte riche
+ouverte dedans porte le même verre (`DocBox` `tone="glass"`). Le bouton de la page (`titleMenu`), en étroit : au-dessus
+des outils comme en large tant que la hauteur le permet, à droite des outils quand elle est courte (`is-short`,
+`size.ts`). Il rend une poignée,
 `DrawEditorHandle` : `document()`, `info()`, `still()` (`box` : une partie de la planche), `animation()` /
 `animationWeight()`, `svg()`, `selection()`, `select(ids)` (choisir des calques du niveau ouvert), `write(id)` (ouvrir
 un texte à l'écriture), `apply(op, { blobs, gesture })` (une opération du modèle sur le niveau ouvert, un pas ; ses

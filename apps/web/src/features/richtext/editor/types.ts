@@ -3,6 +3,7 @@
 // action, a banner — and the handle it gets back. The host does the sending (Texte riche: `doc:post`, `doc:edit`); the
 // editor never imports its host (scripts/richtext-boundaries.mjs).
 import type { ReactNode, Ref } from 'react';
+import type { GlassTone } from '../../../design';
 import type { Draft } from '../model';
 import type { DocEditorProfile } from './profile';
 import type { EditorRoom } from './room';
@@ -46,6 +47,11 @@ export interface DocEditorProps {
   banner?: (now: DocEditorNow) => ReactNode;
   /** The handle, to send the draft and drive the editor. */
   handle?: Ref<DocEditorHandle>;
+  /** The tone of its interface (its bar and what it opens wear the glass: dark or frost — the device's, as Dessin's);
+   *  absent: the plain bar. */
+  glass?: GlassTone;
+  /** The theme button's request for the other tone (absent: no button). */
+  onGlassChange?(tone: GlassTone): void;
 }
 
 export interface DocEditorHandle {

@@ -5,16 +5,10 @@
 // Fermer (when the host has it) — one control height. No « Enregistrer »: the host saves by itself (and on Ctrl+S).
 // While the host gives its history (the rich text's, being written), Annuler and Rétablir are its (history.ts).
 import type { ReactNode } from 'react';
-import { cls, Glass, IconButton, Toolbar, type GlassTone } from '../../../../design';
+import { cls, Glass, GlassToneButton, IconButton, Toolbar, type GlassTone } from '../../../../design';
 import { LevelBar } from '../levels/LevelBar';
 import { useEditor, useEditorStore } from '../store/context';
 import { canRedo, canUndo, redoNow, undoNow } from '../history';
-
-/** The theme button's words: the interface it is, and the one a click gives (« Interface sombre — passer à la givrée »). */
-const SAYS: Record<GlassTone, string> = {
-  dark: 'Interface sombre — passer à la givrée',
-  frost: 'Interface givrée — passer à la sombre',
-};
 
 export function TopBar({
   title,
@@ -50,15 +44,7 @@ export function TopBar({
           <IconButton icon="redo" label="Rétablir (Ctrl+Maj+Z)" tip disabled={!redoes} onClick={() => redoNow(store)} />
         </Toolbar>
         {onGlassChange && (
-          <IconButton
-            icon="glassTone"
-            label={SAYS[glass]}
-            size="lg"
-            shape="round"
-            tone="glass"
-            tip
-            onClick={() => onGlassChange(glass === 'dark' ? 'frost' : 'dark')}
-          />
+          <GlassToneButton value={glass} onChange={onGlassChange} size="lg" shape="round" tone="glass" />
         )}
         {help && (
           <IconButton

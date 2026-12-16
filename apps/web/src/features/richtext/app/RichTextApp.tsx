@@ -1,7 +1,8 @@
 // The Texte riche app (openspec: add-richtext-app; add-proposals-app, design decision 1): the document editor
 // (editor/DocEditor) mounted with TEXT_PROFILE, its draft in the app's memory (one, on the device; cleared once sent),
 // its action sending it into the room's chat as a document (`doc:post`), or saving a document sent being edited
-// (`doc:edit`, its banner over the page). Loaded with its own chunk (Tiptap lives only there).
+// (`doc:edit`, its banner over the page). Its bar on the glass, in the device's tone (the editors' one preference:
+// app/glass.ts), its theme button there. Loaded with its own chunk (Tiptap lives only there).
 import { useRef, useState, type RefObject } from 'react';
 import { request } from '../../../app/net';
 import { EmptyState } from '../../../design';
@@ -17,6 +18,7 @@ import { sendDoc } from '../send';
 import { DRAFT, EDITING, type DocEditing } from './memory';
 import { endDocEdit, takeDocEdit } from './open';
 import { useRoomKey } from '../../../app/session';
+import { useDeviceGlass } from '../../../app/glass';
 
 /** Why a document sent from another room can't be saved here. */
 const ELSEWHERE = 'Ce document est dans un autre salon.';
@@ -50,6 +52,7 @@ interface Props {
 function TextEditor({ room, editing, editor }: Props) {
   const [busy, setBusy] = useState(false);
   const editorRoom = useRoomForEditor();
+  const tone = useDeviceGlass();
   const elsewhere = !!editing && editing.room !== room;
 
   async function send() {
@@ -73,6 +76,7 @@ function TextEditor({ room, editing, editor }: Props) {
       draft={DRAFT}
       room={editorRoom}
       handle={editor}
+      {...tone}
       action={{ editing: !!editing, block: elsewhere ? ELSEWHERE : null, busy, run: () => void send() }}
       banner={
         editing

@@ -4,14 +4,15 @@
 // glass Toolbar, a Menu or a Modal tone="glass", a Floating opened from a button on the glass; a pressed toggle there
 // in the accent. happy-dom computes no colour: the structure here, the colours in the screenshots (.ai-docs) and ?kit.
 import { readFileSync } from 'node:fs';
-import { cleanup, render, screen } from '@testing-library/react';
-import { describe, expect, test } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, test, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ICONS } from '../primitives/icons';
 import {
   Floating,
   FloatingMenu,
   Glass,
+  GlassToneButton,
   GlassToneProvider,
   Icon,
   IconButton,
@@ -113,6 +114,10 @@ describe('the one rule (glass.css)', () => {
       expect(scope).toMatch(new RegExp(`${token}:`));
     expect(scope).toContain('color-scheme: var(--glass-scheme)');
   });
+  test('the statuses’ inks: the tone’s own on the glass (the theme’s red is too dark there, or too light)', () => {
+    expect(scope).toMatch(/--danger: var\(--glass-danger\);/);
+    expect(scope).toMatch(/--warn: var\(--glass-warn\);/);
+  });
   test('a pressed toggle: the accent on the glass, its tint elsewhere', () => {
     expect(scope).toMatch(/--pressed-bg: var\(--accent\);/);
     expect(scope).toMatch(/--pressed-ink: var\(--accent-text\);/);
@@ -165,6 +170,8 @@ describe('the tone of the interface (GlassTone)', () => {
       '--glass-blur: 16px',
       '--glass-edge: var(--frost-edge)',
       '--glass-highlight: var(--frost-highlight)',
+      '--glass-danger: var(--frost-danger)',
+      '--glass-warn: var(--frost-warn)',
     ])
       expect(frost).toContain(token);
     expect(tokensCss).toMatch(/--frost-tint: #f7f7f9;/);
@@ -264,5 +271,21 @@ describe('the theme button’s icon', () => {
     expect(ICONS).toHaveProperty('glassTone');
     expect(html).toContain('stroke="currentColor"');
     expect(html).toContain('fill="currentColor"');
+  });
+});
+
+describe('the theme button (GlassToneButton): one piece for every interface with a tone', () => {
+  test('its tooltip says the tone and the next; a click asks for the other', () => {
+    const asked = vi.fn();
+    render(<GlassToneButton value="dark" onChange={asked} size="lg" shape="round" tone="glass" />);
+    const dark = screen.getByRole('button', { name: 'Interface sombre — passer à la givrée' });
+    expect(dark.dataset.tip).toBe('Interface sombre — passer à la givrée');
+    expect(dark.classList).toContain('glass');
+    fireEvent.click(dark);
+    expect(asked).toHaveBeenLastCalledWith('frost');
+    cleanup();
+    render(<GlassToneButton value="frost" onChange={asked} size="sm" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Interface givrée — passer à la sombre' }));
+    expect(asked).toHaveBeenLastCalledWith('dark');
   });
 });

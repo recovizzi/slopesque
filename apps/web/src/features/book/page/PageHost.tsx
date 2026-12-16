@@ -11,7 +11,7 @@
 import { BOOK_PAGE_PROFILE, bookTextLook, pageMarks, type Book, type Page } from '@slopesque/book';
 import { coverBox, setPin, type BlobId, type DrawDocument, type Id, type Snapshot } from '@slopesque/draw';
 import { useEffect, useMemo, useState, type ReactNode, type RefObject } from 'react';
-import { useStore } from '../../../app/store';
+import { useDeviceGlass } from '../../../app/glass';
 import { MenuItem, MenuSection } from '../../../design';
 import {
   DrawEditor,
@@ -107,8 +107,7 @@ function BookItems({
 export function PageHost(p: PageHostProps) {
   const { book, page, handle, say, keep } = p;
   useBookFaces(p.faces);
-  const glass = useStore(s => s.device.glass);
-  const setDevice = useStore(s => s.setDevice);
+  const tone = useDeviceGlass();
   const [history, setHistory] = useState<HostHistory | null>(null);
   // the addresses of the texts' pictures, made once a picture, let go with the page
   const [urls] = useState(() => new BlobUrls());
@@ -161,8 +160,7 @@ export function PageHost(p: PageHostProps) {
         onSaveShortcut={p.onSaveShortcut}
         titleMenu={p.title}
         handle={handle}
-        glass={glass}
-        onGlassChange={tone => setDevice({ glass: tone })}
+        {...tone}
         kit={p.kit}
         marks={marks}
         fonts={fonts}

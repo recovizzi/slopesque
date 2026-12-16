@@ -210,3 +210,35 @@ describe('the handle and the draft store', () => {
     expect(kept.at(-1)!.doc.title).toBe('Nouveau');
   });
 });
+
+describe('the tone of its interface (a host’s `glass`, the device’s)', () => {
+  const draft = () => memory({ doc: doc('Règles'), pictures: {} }).store;
+  const action = { editing: false, block: null, busy: false, run: () => {} };
+  const bar = () => screen.getByRole('toolbar', { name: 'Mise en forme' });
+
+  test('given: the bar on the glass, the root in the tone, the theme button at the bar’s end asking for the other', () => {
+    const asked = vi.fn();
+    const { container } = render(
+      <Host profile={TEXT_PROFILE} draft={draft()} action={action} glass="frost" onGlassChange={asked} />,
+    );
+    expect(container.querySelector<HTMLElement>('.rt-app')!.dataset.glass).toBe('frost');
+    expect(bar().classList).toContain('glass');
+    const theme = screen.getByRole('button', { name: 'Interface givrée — passer à la sombre' });
+    expect(bar().contains(theme)).toBe(true);
+    fireEvent.click(theme);
+    expect(asked).toHaveBeenLastCalledWith('dark');
+  });
+
+  test('a menu of the bar opens in the same tone', async () => {
+    render(<Host profile={TEXT_PROFILE} draft={draft()} action={action} glass="frost" onGlassChange={() => {}} />);
+    await userEvent.click(screen.getByRole('button', { name: /^Insérer/ }));
+    expect(screen.getByRole('menu').closest('[data-glass]')?.getAttribute('data-glass')).toBe('frost');
+  });
+
+  test('none: the plain bar, no theme button', () => {
+    const { container } = render(<Host profile={TEXT_PROFILE} draft={draft()} action={action} />);
+    expect(container.querySelector<HTMLElement>('.rt-app')!.dataset.glass).toBeUndefined();
+    expect(bar().classList).not.toContain('glass');
+    expect(screen.queryByRole('button', { name: /^Interface/ })).toBeNull();
+  });
+});

@@ -1,12 +1,14 @@
 // ?kit: the glass's two tones, dark and frost (openspec add-draw-motion, « Ton du verre : sombre et givré »), over the
 // worst grounds a drawing can give: a pure white, a pure black and a picture. In each cell: a Toolbar with a pressed
-// button, a Segmented, an open Menu, a window (a Modal tone="glass" read from the tone the cell gives: GlassTone), and
-// a Breadcrumb, whole and compact.
+// button, the theme button (GlassToneButton: its tooltip says the tone and the next), a Segmented, an open Menu (its
+// « Supprimer » in the tone's danger ink), a window (a Modal tone="glass" read from the tone the cell gives:
+// GlassTone), and a Breadcrumb, whole and compact.
 import { useState, type ReactNode } from 'react';
 import {
   Breadcrumb,
   Button,
   Glass,
+  GlassToneButton,
   GlassToneProvider,
   IconButton,
   Menu,
@@ -42,7 +44,7 @@ function Cell({ tone, children }: { tone: GlassTone; children: ReactNode }) {
   );
 }
 
-function Samples() {
+function Samples({ tone }: { tone: GlassTone }) {
   const [tool, setTool] = useState('brush');
   const [kind, setKind] = useState('blur');
   const [open, setOpen] = useState(false);
@@ -55,6 +57,7 @@ function Samples() {
           <IconButton key={icon} icon={icon} label={icon} tip pressed={tool === icon} onClick={() => setTool(icon)} />
         ))}
       </Toolbar>
+      <GlassToneButton value={tone} onChange={() => {}} size="lg" shape="round" tone="glass" />
       <Glass className="kit-glass-bar">
         <Segmented
           tone="glass"
@@ -73,6 +76,9 @@ function Samples() {
         </MenuItem>
         <MenuItem icon="grid" checked onClick={() => {}}>
           Grille visible
+        </MenuItem>
+        <MenuItem icon="trash" danger onClick={() => {}}>
+          Supprimer
         </MenuItem>
       </Menu>
       <Breadcrumb label="Niveaux" items={trail.slice(0, 2)} onSelect={setLevel} />
@@ -103,7 +109,7 @@ export default function GlassTones() {
             <KitItem key={ground} label={`${name}, sur ${caption}`}>
               <div className={`kit-ground is-${ground}`}>
                 <Cell tone={tone}>
-                  <Samples />
+                  <Samples tone={tone} />
                 </Cell>
               </div>
             </KitItem>
