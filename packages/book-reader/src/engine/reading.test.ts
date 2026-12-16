@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PRESET } from '../preset.js';
 import { dims } from '../test-support.js';
+import { newRotation, releaseRotation, rotateBy } from '../motion/rotation.js';
 import { Reading } from './reading.js';
 
 const d = dims(6);
@@ -60,6 +61,40 @@ describe('a reading', () => {
     r.turn(1);
     run(r, 320);
     expect(r.flipper.left).toBe(3);
+  });
+
+  it('turned to its back cover and let go: closed on its back cover, facing the camera, opened at once by its edge', () => {
+    const r = new Reading(d, DEFAULT_PRESET, { start: 0, reduced: false });
+    r.goTo(0);
+    run(r, 50);
+    r.rotation = releaseRotation(rotateBy(r.rotation, 380, 0, DEFAULT_PRESET.rotation), 0, 0);
+    run(r, 1000);
+    expect(r.closed).toBe('back');
+    expect(r.rotation).toEqual(newRotation());
+    // the same picture: the camera already frames the book where it now lies
+    expect(r.rig.frame!.cx).toBeCloseTo(r.goal(1.6).cx, 3);
+    expect(r.moving(1.6)).toBe(false);
+    expect(r.dragStart(-1, { x: d.boardW * 0.95, y: d.H / 2 })).toBe(true);
+  });
+
+  it('turned near its face and let go: it faces the camera, opened at once by its edge', () => {
+    const r = new Reading(d, DEFAULT_PRESET, { start: 0, reduced: false });
+    r.goTo(0);
+    r.rotation = releaseRotation(rotateBy(r.rotation, -40, 20, DEFAULT_PRESET.rotation), 0, 0);
+    run(r, 1000);
+    expect(r.closed).toBe('front');
+    expect(r.rotation).toEqual(newRotation());
+    expect(r.dragStart(1, { x: d.boardW * 0.95, y: d.H / 2 })).toBe(true);
+  });
+
+  it('« reduce motion » turned on while reading: the settling is at once', () => {
+    const r = new Reading(d, DEFAULT_PRESET, { start: 0, reduced: false });
+    r.goTo(0);
+    r.setPreset(DEFAULT_PRESET, true);
+    r.rotation = releaseRotation(rotateBy(r.rotation, -40, 0, DEFAULT_PRESET.rotation), 0, 0);
+    r.step(16, 1.6);
+    r.step(16, 1.6);
+    expect(r.rotation).toEqual(newRotation());
   });
 
   it('zoomed by the wheel up to ×3 at most, and back to ×1', () => {

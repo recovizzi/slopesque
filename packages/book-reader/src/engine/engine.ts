@@ -113,6 +113,7 @@ export class BookEngine extends EngineCore {
 
   setReducedMotion(on: boolean): void {
     this.reduced = on;
+    this.reading.setPreset(this.preset, on);
     this.wake();
   }
 

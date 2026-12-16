@@ -1,6 +1,5 @@
-// The state of a reading, pure (no three, no DOM): the leaves (the flipper), the blocks settling, the closed book
-// turned by hand, the arrival, the zoom and the pan, the page looked at in portrait, the camera's rig. The engine
-// gives it the gestures (already in the book's plane) and the time; it answers with what happened.
+// The state of a reading, pure (no three, no DOM): the leaves, the blocks, the closed book turned by hand, the arrival,
+// the zoom and pan, the portrait page, the camera's rig; given the gestures (in the book's plane) and the time.
 import type { RenderPreset } from '@slopesque/book';
 import { sheetsBySide, spreadView, type BookDims } from '../book/layout.js';
 import { clampPan, viewSize, zoomAt, zoomed, type Box, type Frame, type ZoomView } from '../camera/framing.js';
@@ -13,7 +12,15 @@ import {
   type Arrival,
   type ArrivalPose,
 } from '../motion/arrival.js';
-import { faceCamera, newRotation, rotationIdle, stepRotation, turnedAway, type Rotation } from '../motion/rotation.js';
+import {
+  faceCamera,
+  newRotation,
+  onBackCover,
+  rotationIdle,
+  stepRotation,
+  turnedAway,
+  type Rotation,
+} from '../motion/rotation.js';
 import * as flip from '../turns/flipper.js';
 import { edgeGrab } from '../turns/hand.js';
 import { flipSettings } from '../turns/settings.js';
@@ -76,9 +83,10 @@ export class Reading {
     this.lastShown = 0;
   }
 
-  setPreset(p: RenderPreset): void {
+  setPreset(p: RenderPreset, reduced = this.opts.reduced): void {
     this.preset = p;
-    this.settings = flipSettings(this.d, p.curl, this.opts.reduced);
+    this.opts.reduced = reduced;
+    this.settings = flipSettings(this.d, p.curl, reduced);
   }
 
   get position(): number {
@@ -232,7 +240,8 @@ export class Reading {
         } else if (e.leaf === 0 && e.dir === 1) this.start = 0;
       }
     }
-    this.rotation = stepRotation(this.rotation, ms, this.preset.rotation);
+    this.rotation = stepRotation(this.rotation, ms, this.preset.rotation, this.opts.reduced);
+    if (!this.pendingOpen && this.closed && onBackCover(this.rotation)) this.turnOver();
     if (this.pendingOpen && rotationIdle(this.rotation) && !turnedAway(this.rotation)) {
       this.flipper = flip.requestTurn(this.flipper, this.settings, this.pendingOpen);
       this.pendingOpen = null;
@@ -247,10 +256,17 @@ export class Reading {
     return events;
   }
 
-  private jumpKeepingView(target: number): void {
+  /** Settled on its other cover: now closed on that cover, facing the camera; the camera follows the book. */
+  private turnOver(): void {
+    const to = this.flipper.left === 0 ? this.d.leaves : 0;
+    this.jumpKeepingView(to, (to === 0 ? 1 : -1) * this.d.boardW);
+  }
+
+  /** Straight to `target`, the same picture: the camera stays, moved by `shift` along the book. */
+  private jumpKeepingView(target: number, shift = 0): void {
     const rig = this.rig;
     this.goTo(target);
-    this.rig = rig;
+    this.rig = rig.frame ? { ...rig, frame: { ...rig.frame, cx: rig.frame.cx + shift } } : rig;
   }
 
   /** The blocks settle to their new heights; the page not looked at darkens (portrait). */

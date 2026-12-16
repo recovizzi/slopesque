@@ -6,7 +6,7 @@ import { bookDims, spreadView, type BookDims } from '../book/layout.js';
 import type { EngineBook } from '../book/source.js';
 import { spreadLabel } from '../i18n.js';
 import { newMachine, step, type InputEvent, type Machine } from '../interaction/interaction-machine.js';
-import { turnedAway } from '../motion/rotation.js';
+import { rotationIdle, turnedAway } from '../motion/rotation.js';
 import {
   initialQuality,
   newGovernor,
@@ -215,7 +215,7 @@ export abstract class EngineCore {
     if (s === 'arrival' && r.arrived) send('arrived');
     if (s === 'release' && !r.flipper.turns.some(t => t.motion.kind === 'drag' || t.motion.kind === 'spring'))
       send('settled');
-    if (s === 'returnFace' && !r.rotation.spin && !r.rotation.returning) send('faced');
+    if (s === 'returnFace' && rotationIdle(r.rotation)) send('faced');
   }
 
   /** The arrival starts once its pictures are decoded (the background shows before). */

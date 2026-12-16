@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PRESET } from '../preset.js';
 import { advanceArrival, arrivalPose, newArrival, skipArrival } from './arrival.js';
-import { newRotation, releaseRotation, rotateBy, stepRotation, turnedAway } from './rotation.js';
+import {
+  axisNear,
+  fromFace,
+  newRotation,
+  onBackCover,
+  releaseRotation,
+  rotateBy,
+  rotationIdle,
+  SETTLE_MS,
+  stepRotation,
+  turnedAway,
+} from './rotation.js';
 
 const intro = DEFAULT_PRESET.intro;
 const rot = DEFAULT_PRESET.rotation;
@@ -45,6 +56,47 @@ describe('the closed book turned by hand', () => {
     const r = settle(releaseRotation(rotateBy(newRotation(), 200, 0, rot), 0, 0));
     expect(r.yaw).toBeCloseTo(Math.PI / 2);
     expect(rotateBy(newRotation(), 0, 10_000, rot).pitch).toBeCloseTo((25 * Math.PI) / 180);
+  });
+
+  const at = (yawDeg: number, pitchDeg = 0) =>
+    releaseRotation(rotateBy(newRotation(), (400 * yawDeg) / 180, (400 * pitchDeg) / 180, rot), 0, 0);
+
+  it('let go within 25° of a view on an axis, it settles squarely on it, untilted', () => {
+    for (const [from, to] of [
+      [20, 0],
+      [-24, 0],
+      [70, 90],
+      [-110, -90],
+      [160, 180],
+      [-200, 180],
+      [380, 0],
+    ] as const) {
+      const r = settle(at(from, 12));
+      expect(fromFace(r.yaw), `${from}°`).toBeCloseTo(fromFace((to * Math.PI) / 180), 9);
+      expect(r.pitch).toBe(0);
+      expect(rotationIdle(r)).toBe(true);
+    }
+    expect(onBackCover(settle(at(165)))).toBe(true);
+    expect(onBackCover(settle(at(95)))).toBe(false);
+  });
+
+  it('further than 25° from every axis, it stays as it is', () => {
+    for (const yaw of [30, 45, 60, 130, -140]) {
+      const r = settle(at(yaw));
+      expect(r.yaw).toBeCloseTo((yaw * Math.PI) / 180, 9);
+      expect(axisNear(r.yaw, rot.faceSnapDeg)).toBeNull();
+    }
+  });
+
+  it('the settling is a short eased move; under « reduce motion », at once', () => {
+    let r = stepRotation(at(160), 16, rot);
+    expect(r.settle?.to).toBeCloseTo(Math.PI, 9);
+    const yaws: number[] = [];
+    for (let i = 0; i < SETTLE_MS / 16 + 1; i++) yaws.push((r = stepRotation(r, 16, rot)).yaw);
+    expect(yaws.every((y, i) => i === 0 || y >= yaws[i - 1]! - 1e-12)).toBe(true);
+    expect(rotationIdle(r)).toBe(true);
+    const quick = stepRotation(stepRotation(at(160), 16, rot, true), 16, rot, true);
+    expect(onBackCover(quick)).toBe(true);
   });
 
   it('thrown, it coasts and slows down', () => {
