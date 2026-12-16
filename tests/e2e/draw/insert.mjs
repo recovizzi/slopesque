@@ -61,6 +61,8 @@ async function insertAt(p, w, tone) {
     JSON.stringify(names) === '["Image","Sticker","Emoji"]',
     `${where} — offers an image, a sticker, an emoji (${names.join(', ')})`,
   );
+  await p.page.mouse.move(0, 0); // the tool's tip gone, its bar faded in
+  await p.page.waitForTimeout(600);
   await shot(p.page, `R2B-06-draw-insert-tool-${at}`);
 
   await app.getByLabel('Image à insérer').setInputFiles({

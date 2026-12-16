@@ -136,7 +136,9 @@ async function textPage(L) {
     `book text tools: the stroke kept, over the page's text (${names.join(', ')})`,
   );
   // the text under the drawing: its row chosen, « Écrire »
-  await app.locator('.draw-layer').nth(1).click();
+  await app.locator('.draw-layer').nth(1).locator('.draw-layer-pick').click();
+  // the layers opened over the bars (the drawer of their pill): closed, « Écrire » in reach
+  if (await app.locator('.draw-layerbox.is-folded.is-open').count()) await app.locator('.draw-layers-close').click();
   await app.getByRole('button', { name: 'Écrire' }).click();
   check(
     await until(async () => (await box.count()) === 1, 8000),
@@ -147,8 +149,14 @@ async function textPage(L) {
   await p.page.keyboard.type(' La suite.');
   await app.getByRole('button', { name: 'Terminé' }).click();
   await until(async () => (await app.locator('.draw-rich-box').count()) === 0, 8000);
+  if ((await app.locator('.draw-layer').count()) === 0)
+    await app
+      .getByRole('button', { name: /^Calques / })
+      .first()
+      .click();
+  await until(async () => (await app.locator('.draw-layer').count()) === 2, 8000);
   check(
-    (await layerNames(app))[1].startsWith('Texte riche'),
+    (await layerNames(app))[1]?.startsWith('Texte riche'),
     'book text tools: the text written again, still under the stroke',
   );
   await app.locator('.mph-page-title').getByRole('button').click();
