@@ -3,7 +3,8 @@
    at the bottom left, the layers against the right edge above the round buttons — one control height
    (--control-overlay). The free area (.draw-free) is where the board is centred: between the tools and the layers,
    under the top bar, above the bottom bars. Narrow (.is-narrow, < 480 px): the options above the colours, the layers
-   in a pill; low (.is-low, < 460 px high): the layers in a pill, the tools closer.
+   in a pill; low (.is-low, < 460 px high): the layers in a pill, the tools closer; short (.is-short, < 400 px high):
+   narrow, a host's title menu right of the tools (size.ts).
    Its own colours, painted by the engine on the canvas (engine/theme.ts reads them): the pasteboard, the veil over
    what goes past the board, the board's shadow, a transparent background's checkerboard, the grid, the smart guides
    (magenta, as in Figma), the handles, the frame that chooses several layers, a host's marks (its lines, its safe
@@ -92,8 +93,10 @@
   padding: var(--space-1);
   margin: calc(-1 * var(--space-1));
 }
-/* narrow: the title only gives way to the host's urgent word (a save failure), or stays a title menu, under the
-   history's buttons, right of the tools (which start at the same height: the pill would hide them) */
+/* narrow: the title only gives way to the host's urgent word (a save failure), or stays a title menu; the urgent word,
+   and a title menu in a short editor, under the history's buttons, right of the tools (which start at the same
+   height: the pill would hide them); a title menu with the height to spare, at its wide place above the tools,
+   stopping short of the top bar's right part (--draw-top-room, measured: size.ts) */
 .draw-editor.is-narrow .draw-title:not(.is-menu, :has([data-urgent])) {
   display: none;
 }
@@ -102,6 +105,11 @@
   top: var(--draw-row);
   left: var(--draw-title-left);
   max-width: calc(100% - var(--draw-title-left) - var(--draw-edge));
+}
+.draw-editor.is-narrow:not(.is-short) .draw-title.is-menu:not(.is-under) {
+  top: var(--draw-edge);
+  left: var(--draw-edge);
+  max-width: calc(100% - var(--draw-top-room, 0px) - var(--draw-edge) * 3);
 }
 .draw-top {
   position: absolute;

@@ -1,11 +1,29 @@
 // The page's button over the editor (R1-01, Q6-01 B): « Page 3 ▾ » shown bare — no glass frame around it, the button
 // its own glass —, kept in a narrow panel (360 px, where the Dessin hides its title), its menu scrolled to its last
-// entry in a low panel (360 × 420). Light and dark, 780 and 360 px.
+// entry in a low panel (360 × 420). Light and dark, 780 and 360 px. Its place (R2-01): above the tool bar as in a wide
+// panel while the height allows (360 × 620), right of it only when the height is short (360 × 420), never under the
+// top bar's buttons.
 import { check, shot, until } from '../lib.mjs';
 import { BOOKS } from './home.mjs';
 import { openBook, pane, panel } from './setup.mjs';
 
 const title = app => app.locator('.draw-title.is-menu');
+
+/** Where the page's button is: above the tools (`above`), right of them (`beside`), or elsewhere; clear of the top
+ *  bar's buttons. */
+const placeOf = app =>
+  app.locator('.draw-editor').evaluate(ed => {
+    const box = sel => ed.querySelector(sel).getBoundingClientRect();
+    const [t, tools, top] = [box('.draw-title.is-menu'), box('.draw-tools'), box('.draw-top')];
+    const above = t.bottom <= tools.top && Math.abs(t.left - tools.left) <= 2;
+    const beside = t.left >= tools.right && Math.abs(t.top - tools.top) <= 2;
+    const clear = t.right <= top.left || t.top >= top.bottom;
+    return {
+      place: above ? 'above' : beside ? 'beside' : 'elsewhere',
+      clear,
+      short: ed.classList.contains('is-short'),
+    };
+  });
 
 async function openStudio(L, size) {
   const p = await panel(L, size);
@@ -33,8 +51,27 @@ export async function titleMenu(L) {
         `book studio (${w} px, ${colors}): the page’s button over the editor, shown bare (no frame), kept when narrow`,
       );
       await shot(p.page, `R1-01-after-title-${colors}-${w}`);
+      if (w === 360) {
+        const at = await placeOf(p.app);
+        check(
+          at.place === 'above' && at.clear && !at.short,
+          `book studio (360 × 620, ${colors}): the page’s button above the tool bar, as wide — the height allows it (${JSON.stringify(at)})`,
+        );
+        await shot(p.page, `R2-01-title-${colors}-360x620`);
+      }
       await p.page.close();
     }
+  for (const colors of ['light', 'dark']) {
+    const p = await openStudio(L, { w: 360, h: 420, colors });
+    await until(async () => (await title(p.app).count()) === 1);
+    const at = await placeOf(p.app);
+    check(
+      at.place === 'beside' && at.clear && at.short,
+      `book studio (360 × 420, ${colors}): the height short, the page’s button right of the tool bar (${JSON.stringify(at)})`,
+    );
+    await shot(p.page, `R2-01-title-${colors}-360x420`);
+    await p.page.close();
+  }
 
   // a low and narrow panel: the menu goes to its end
   const p = await openStudio(L, { w: 360, h: 420 });

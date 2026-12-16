@@ -15,7 +15,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
-import { cls, DropZone, GlassToneProvider } from '../../../design';
+import { cls, cssVars, DropZone, GlassToneProvider } from '../../../design';
 import { Strip } from './anim/Strip';
 import { useAnimUpkeep } from './anim/upkeep';
 import { FrameThumbs } from './anim/thumbs';
@@ -41,13 +41,8 @@ import { useOpenComp } from './levels/useOpenComp';
 import { useRest } from './levels/useRest';
 import { useRichPictures } from './rich/pictures';
 import { closeRich } from './rich/session';
-import { toolRoom } from './overlay/tool-room';
 import { SayContext } from './say';
-
-/** Narrower than this: the compact overlay (options above the colours, the layers in a pill). */
-const NARROW = 480;
-/** Lower than this: the layers in a pill, the tools closer together. */
-const LOW = 460;
+import { useEditorSize } from './size';
 
 /** The active tool's session on the engine's pointer events, made again when the tool or the engine changes. */
 function useToolSession(store: EditorStore, tools: readonly ToolDef[]) {
@@ -153,7 +148,7 @@ function EditorView({
   const stage = useRef<HTMLDivElement>(null);
   const free = useRef<HTMLDivElement>(null);
   const probe = useRef<HTMLSpanElement>(null);
-  const [size, setSize] = useState({ narrow: false, low: false, room: null as number | null });
+  const size = useEditorSize(root);
   useCanvas(kit, { stage, free, probe }, onChange);
   useWriting(store, root);
   const session = useToolSession(store, tools);
@@ -165,19 +160,7 @@ function EditorView({
   const imports = useImports(root, say);
   const animated = useEditor(s => levelDoc(s).timeline !== null);
 
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    el.focus({ preventScroll: true });
-    const seen = new ResizeObserver(() =>
-      setSize({ narrow: el.clientWidth < NARROW, low: el.clientHeight < LOW, room: toolRoom(el) }),
-    );
-    seen.observe(el);
-    // the bottom row grows with the tool's options: the tool column's room measured again
-    const bottom = el.querySelector('.draw-bottom');
-    if (bottom) seen.observe(bottom);
-    return () => seen.disconnect();
-  }, []);
+  useEffect(() => root.current?.focus({ preventScroll: true }), []);
 
   const keyDown = (e: KeyboardEvent<HTMLDivElement>) =>
     handleEditorKey(e, store, { root: root.current, tools, session: session.current, onSaveShortcut });
@@ -199,7 +182,14 @@ function EditorView({
     <GlassToneProvider tone={glass ?? 'dark'}>
       <div
         ref={root}
-        className={cls('draw-editor', size.narrow && 'is-narrow', size.low && 'is-low', animated && 'has-strip')}
+        className={cls(
+          'draw-editor',
+          size.narrow && 'is-narrow',
+          size.low && 'is-low',
+          size.short && 'is-short',
+          animated && 'has-strip',
+        )}
+        style={cssVars({ 'draw-top-room': size.top ? `${size.top}px` : null })}
         tabIndex={0}
         aria-label="Dessin"
         data-glass={glass ?? 'dark'}
