@@ -1,6 +1,8 @@
 /* Popover and Menu: the wrapper of a button and what it opens (.popover), the menu itself (.menu, above its button;
-   .menu.bottom below it; .menu.right at its right, tops aligned; .menu.free placed by its owner: in a FloatingMenu, .floating-menu) and its items (buttons, an icon and a text; disabled: faded, its tip saying why; checked: its tick, .menu-check; danger: its text and icon in the danger colour); its titled sections (.menu-section, .menu-section-title: hidden with no item). No custom
-   property. */
+   .menu.bottom below it; .menu.right at its right, tops aligned; .menu.free placed by its owner: in a FloatingMenu, .floating-menu) and its items (buttons, an icon and a text; disabled: faded, its tip saying why; checked: its tick, .menu-check; danger: its text and icon in the danger colour); its titled sections (.menu-section, .menu-section-title: hidden with no item); its items in a ScrollArea (.menu-scroll,
+   .menu-items) that scrolls when the menu is held lower than they need (the Popover's max-height); a setting's row
+   that opens its submenu in the menu's place (MenuSub: .menu-sub-row, its value .menu-value, its chevron .menu-more;
+   the submenu .menu-sub, in .menu-sub-slot, under its back row .menu-back). No custom property. */
 .popover {
   position: relative;
 }
@@ -22,6 +24,18 @@
 .menu.free {
   position: static;
   width: auto;
+  max-height: 100%; /* its Floating's height: its items scroll */
+}
+.menu-scroll {
+  flex: 1 1 auto;
+}
+.menu-scroll:has(> .menu-items[hidden]) {
+  display: none;
+}
+/* its items, and a list of them that scrolls inside it (a submenu's), one under the other at the menu's width */
+.menu .scroll-area-view:not([hidden]) {
+  display: flex;
+  flex-direction: column;
 }
 .menu.bottom {
   top: calc(100% + var(--space-2));
@@ -105,4 +119,42 @@
   font-weight: 600;
   color: var(--muted);
   overflow-wrap: anywhere;
+}
+/* a setting's row: its value now at its right, faded, then a chevron; its submenu in the menu's place, under its back
+   row (its name, bold, a thin line under it) */
+.menu-value {
+  margin-left: auto;
+  padding-left: var(--space-5);
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.menu svg.menu-more {
+  flex: none;
+}
+.menu-sub-row:not(:has(.menu-value)) svg.menu-more {
+  margin-left: auto;
+}
+.menu-sub-slot:not([hidden]),
+.menu-sub {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.menu button.menu-back {
+  flex: none;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+  padding-left: var(--space-3);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  font-weight: 700;
+}
+.menu-sub-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
 }

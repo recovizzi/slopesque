@@ -1,13 +1,15 @@
-// A whole-number field with « − » and « + » (`.number-stepper`, a spinbutton): the number is typed, stepped by the
+// A number field with « − » and « + » (`.number-stepper`, a spinbutton; whole numbers by default, a decimal `step` gives
+// its decimals: a line spacing by 0,05), written in French (« 1,15 »): the number is typed, stepped by the
 // buttons (out of the Tab order, as a spinbutton's) or by the keys — Up and Down one `step`, Page up and Page down ten,
 // Home the minimum, End the maximum. The text typed is kept as it is until the field loses the focus (or Enter): then it
 // is brought onto the grid of `min`, `min + step`… within `max` (lib/number-step.ts), given to the owner, and a sentence
 // says what was changed (« Arrondi au nombre pair. », `role="status"`); text that is no number goes back to the value.
 // Controlled: the owner holds the number (`value`, `onChange`). In a Field as="div", the field named by `aria-label`.
-// Props: value, onChange, min (0), max (none), step (1; 2: even numbers), disabled, className (placement), and the
-// input's own attributes (aria-label, id, onFocus…). Sheet: number-stepper.css (no custom property).
+// Props: value, onChange, min (0), max (none), step (1; 2: even numbers; 0.05: hundredths by five), onEnter (Enter,
+// once the number is settled: a field in a menu closes it), disabled, className (placement), and the input's own
+// attributes (aria-label, id, onFocus…). Sheet: number-stepper.css (no custom property).
 import { useState, type ComponentProps, type KeyboardEvent } from 'react';
-import { snapSentence, snapToStep } from '../../lib/number-step';
+import { frNumber, snapSentence, snapToStep } from '../../lib/number-step';
 import { cls } from '../cls';
 import { IconButton } from '../primitives/IconButton';
 import { TextInput } from '../primitives/TextInput';
@@ -22,6 +24,8 @@ export interface NumberStepperProps extends Omit<
   max?: number;
   step?: number;
   className?: string;
+  /** Enter, once the number typed is settled. */
+  onEnter?: () => void;
 }
 
 const PAGE = 10;
@@ -37,6 +41,7 @@ export function NumberStepper({
   step = 1,
   disabled,
   className,
+  onEnter,
   onBlur,
   onKeyDown,
   ...input
@@ -67,7 +72,10 @@ export function NumberStepper({
     PageDown: () => move(-step * PAGE),
     Home: () => commit(min),
     ...(max === undefined ? {} : { End: () => commit(max) }),
-    Enter: settle,
+    Enter: () => {
+      settle();
+      onEnter?.();
+    },
   };
   const press = (e: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(e);
@@ -92,7 +100,7 @@ export function NumberStepper({
           inputMode="numeric"
           autoComplete="off"
           disabled={disabled}
-          value={draft ?? String(value)}
+          value={draft ?? frNumber(value)}
           aria-valuenow={value}
           aria-valuemin={min}
           aria-valuemax={max}

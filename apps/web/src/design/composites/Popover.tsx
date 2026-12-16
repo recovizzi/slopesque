@@ -2,13 +2,14 @@
 // (`.popover`, the place the content is set against: menu.css), so a pointer down outside it, or Escape, closes it
 // (useDismiss). Its menu is kept in view: opened against a button near an edge of its panel, or of the window that
 // clips it (Dessin's editor in a low panel), it is moved back inside the free space (lib/floating.ts shiftInto: CSS
-// `translate`), 8 px from its sides — while its trigger is in that space (a trigger scrolled out of the page, as in the
-// ?kit page, keeps its menu by it); and, on the glass, the surface that holds it rises above its neighbours
+// `translate`), 8 px from its sides, and held to that space's height (heightInto: its items scroll in it, to their
+// end) — placed again when its size changes (a submenu shown) —, while its trigger is in that space (a trigger
+// scrolled out of the page, as in the ?kit page, keeps its menu by it); and, on the glass, the surface that holds it rises above its neighbours
 // (glass.css), so a bar placed later never hides it.
 // Props: open, onClose, trigger (its onClick toggles `open`; aria-expanded={open}), className (placement, e2e hooks:
 // `.plus-wrap`), children. CSS: menu.css (no custom property).
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
-import { shiftInto } from '../../lib/floating';
+import { heightInto, shiftInto } from '../../lib/floating';
 import { cls } from '../cls';
 import { useDismiss } from '../hooks';
 
@@ -48,12 +49,21 @@ export function Popover({ open, onClose, trigger, className, children }: Popover
   useLayoutEffect(() => {
     const menu = ref.current?.querySelector<HTMLElement>(':scope > .menu');
     if (!open || !menu) return;
-    menu.style.translate = '';
-    const free = room(menu);
-    // its trigger out of that room (scrolled out of a page): the menu stays by it, never thrown far from it
-    if (!overlaps(ref.current!.getBoundingClientRect(), free)) return;
-    const { dx, dy } = shiftInto(menu.getBoundingClientRect(), free);
-    if (dx || dy) menu.style.translate = `${dx}px ${dy}px`;
+    const place = () => {
+      menu.style.translate = '';
+      menu.style.maxHeight = '';
+      const free = room(menu);
+      // its trigger out of that room (scrolled out of a page): the menu stays by it, never thrown far from it
+      if (!ref.current || !overlaps(ref.current.getBoundingClientRect(), free)) return;
+      menu.style.maxHeight = `${heightInto(free)}px`;
+      const { dx, dy } = shiftInto(menu.getBoundingClientRect(), free);
+      if (dx || dy) menu.style.translate = `${dx}px ${dy}px`;
+    };
+    place();
+    // a submenu shown, items come or go: placed again
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
+    ro?.observe(menu);
+    return () => ro?.disconnect();
   });
   return (
     <div ref={ref} className={cls('popover', className)}>

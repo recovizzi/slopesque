@@ -4,7 +4,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { NumberStepper, type NumberStepperProps } from '..';
 
 function Pages(props: Partial<NumberStepperProps> & { start?: number }) {
@@ -77,4 +77,19 @@ test('a text that is no number goes back to the value; disabled blocks all', asy
   rerender(<Pages disabled />);
   expect(field().disabled).toBe(true);
   expect((screen.getByRole('button', { name: 'Augmenter' }) as HTMLButtonElement).disabled).toBe(true);
+});
+
+test('a decimal step: written in French, stepped without noise, a comma typed read; Enter told once settled', async () => {
+  const onEnter = vi.fn();
+  render(<Pages start={1.15} min={0.8} max={3} step={0.05} onEnter={onEnter} />);
+  expect(field().value).toBe('1,15');
+  field().focus();
+  await userEvent.keyboard('{ArrowUp}');
+  expect(field().value).toBe('1,2');
+  expect(current()).toBe('1.2');
+  await userEvent.clear(field());
+  await userEvent.type(field(), '1,5{Enter}');
+  expect(current()).toBe('1.5');
+  expect(onEnter).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText(/Arrondi/)).toBeNull();
 });

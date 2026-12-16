@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { snapSentence, snapToStep } from './number-step';
+import { frNumber, snapSentence, snapToStep } from './number-step';
 
 const EVEN = { min: 4, max: 40, step: 2 };
 
@@ -20,6 +20,17 @@ test('a maximum off the grid is lowered to the last number of the grid', () => {
 
 test('no maximum: any number above the minimum is rounded to the grid', () => {
   expect(snapToStep(1001, { min: 0, step: 5 })).toEqual({ value: 1000, reason: 'step' });
+});
+
+test('a decimal step: the grid at its decimals, written in French', () => {
+  const LEADING = { min: 0.8, max: 3, step: 0.05 };
+  expect(snapToStep(1.15, LEADING)).toEqual({ value: 1.15, reason: 'none' });
+  expect(snapToStep(1.1 + 0.05, LEADING)).toEqual({ value: 1.15, reason: 'none' }); // 1.1500000000000001
+  expect(snapToStep(1.17, LEADING)).toEqual({ value: 1.15, reason: 'step' });
+  expect(snapToStep(3, LEADING)).toEqual({ value: 3, reason: 'none' });
+  expect(snapSentence('step', 1.15, LEADING)).toBe('Arrondi au multiple de 0,05.');
+  expect(snapSentence('min', 0.8, LEADING)).toBe('Ramené au minimum : 0,8.');
+  expect(frNumber(1200.5)).toBe('1200,5');
 });
 
 test('the sentences', () => {

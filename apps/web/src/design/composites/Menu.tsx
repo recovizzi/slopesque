@@ -1,31 +1,23 @@
 // A list of actions (`.menu`, role="menu") that opens next to its button, in a Popover (`.popover`, which holds both):
 // above it, its right edge on the button's (`side="top"`, the default), below it (`side="bottom"`), or to its right,
-// its top on the button's (`side="right"`: a vertical toolbar's, the text editor's lists and blocks). Up and Down
-// (Home, End) go from one item to the next; Escape and a click outside are the Popover's. An item: MenuItem (an icon,
+// its top on the button's (`side="right"`: a vertical toolbar's, the text editor's lists and blocks). Its items scroll
+// in it (a ScrollArea, `.menu-scroll`) when it is held lower than they need (the Popover holds it within its room).
+// Up and Down (Home, End) go from one item to the next — not from a field, whose keys they are —; Escape and a click
+// outside are the Popover's. An item: MenuItem (an icon,
 // a text; `checked`: one choice of a set — a sort —, `menuitemradio` with its tick, `.menu-check`; `disabled`; `tip`: its tooltip — the library's, HoverTip — and its description for screen readers: a disabled
 // item with a tip says why, and stays reachable by the pointer and the keyboard (`aria-disabled`, its click ignored);
 // `keys`: its keyboard shortcut, at its right in a `<kbd>` (`.menu-keys`); `danger`: an action that destroys — « Supprimer » — in
 // the danger colour, `.danger`). MenuSection: its items under a short,
 // discreet title (`.menu-section`, `.menu-section-title`), a group named by it; a section with no item is not shown
 // (an owner's items that render nothing: a profile without the feature). A choice among a few in a menu: a Segmented
-// with `menu` (its options the menu's radio items).
-// Props: label (its accessible name), side, tone, className (placement, a hook for the e2e: `.choice-menu`), children.
-// `side="free"`: placed by its owner (FloatingMenu). `tone="glass"`: opened from a button on the glass but not inside
-// it (a round IconButton tone="glass"), the glass's colours (`.glass-tone`, glass.css: dark, its text light, its tick
-// an accent disc) and the tone of the interface it is in (GlassTone); inside a glass surface or a Floating opened from it,
-// a Menu takes them by itself.
-// FloatingMenu: a Menu next to an element that is no button of its own (a link in a text): in a Floating rendered in
-// <body> (never cut by a scrolling list), just below the element (above when no room), left edges aligned, its
-// height its items' (`place`, `maxW`, `maxH`); its first item focused when it opens
-// (`autoFocus`, which a Menu takes alone too); Escape gives
-// the focus back to the element, Escape or a click outside closes it (the Floating's). Props: anchor, onClose, label,
-// className, children (MenuItem: each one closes it as it acts — its owner's onClick).
-// CSS: menu.css (no custom property).
-import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+// with `menu` (its options the menu's radio items). A setting in a menu: MenuSub (MenuSub.tsx), a row that opens its
+// own submenu in the menu's place.
+import { createContext, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { cls } from '../cls';
 import { Icon, type IconName } from '../primitives/Icon';
 import { Floating } from './Floating';
 import { useGlassTone } from './GlassTone';
+import { ScrollArea } from './ScrollArea';
 
 export interface MenuProps {
   label?: string;
@@ -47,16 +39,28 @@ const STEP: Record<string, (i: number, n: number) => number> = {
 
 function arrows(e: KeyboardEvent<HTMLDivElement>) {
   const step = STEP[e.key];
-  if (!step) return;
-  const items = [...e.currentTarget.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)')];
+  if (!step || e.defaultPrevented || (e.target as HTMLElement).matches('input, textarea')) return;
+  const items = [...e.currentTarget.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)')].filter(
+    i => !i.closest('[hidden]'), // the main items while a submenu is shown
+  );
   if (!items.length) return;
   e.preventDefault();
   items[step(items.indexOf(document.activeElement as HTMLElement), items.length)].focus();
 }
 
+/** A Menu's submenus (MenuSub): the one shown (its id, null: the menu's own items) and where it is drawn. */
+export interface MenuSubs {
+  shown: string | null;
+  show(id: string | null): void;
+  slot: HTMLElement | null;
+}
+export const SubsContext = createContext<MenuSubs | null>(null);
+
 export function Menu({ label, side = 'top', tone = 'plain', className, autoFocus, children }: MenuProps) {
   const glassTone = useGlassTone();
   const ref = useRef<HTMLDivElement>(null);
+  const [shown, show] = useState<string | null>(null);
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     if (autoFocus) ref.current?.querySelector<HTMLElement>('[role^="menuitem"]:not(:disabled)')?.focus();
   }, [autoFocus]);
@@ -69,7 +73,12 @@ export function Menu({ label, side = 'top', tone = 'plain', className, autoFocus
       aria-label={label}
       onKeyDown={arrows}
     >
-      {children}
+      <SubsContext value={{ shown, show, slot }}>
+        <ScrollArea className="menu-scroll" viewClassName="menu-items" hidden={shown !== null}>
+          {children}
+        </ScrollArea>
+        <div ref={setSlot} className="menu-sub-slot" hidden={shown === null} />
+      </SubsContext>
     </div>
   );
 }
