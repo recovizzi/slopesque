@@ -18,7 +18,7 @@ const { book, pages } = squareBook();
 const spec = (index: number, target: (typeof RENDER_TARGETS)[number], b: Book = book) =>
   pageRenderSpec(
     b.format,
-    b.cover,
+    b,
     placeOf(
       b.pages.map(p => p.role),
       index,
@@ -49,13 +49,13 @@ describe('render targets', () => {
   });
 
   it('a cover on screen is its whole surface (it wraps the board); its EPUB, PDF and thumbnail its board', () => {
-    const surface = pageSurfacePx(book.format, book.cover, 'cover-front');
+    const surface = pageSurfacePx(book.format, book, 'cover-front');
     expect(spec(0, 'screen').box).toEqual({ x: 0, y: 0, w: surface.w, h: surface.h });
-    const board = coverMarks(book.format, book.cover, 'cover-front').board;
+    const board = coverMarks(book.format, book, 'cover-front').face;
     const face = { x: Math.round(px(board.x)), y: Math.round(px(board.y)) };
     expect(spec(0, 'epub').box).toMatchObject(face);
     expect(spec(0, 'thumb').box).toMatchObject(face);
-    const back = coverMarks(book.format, book.cover, 'cover-back').board;
+    const back = coverMarks(book.format, book, 'cover-back').face;
     expect(spec(book.pages.length - 1, 'pdf-screen').box.x).toBe(Math.round(px(back.x)));
     expect(spec(0, 'print').box).toEqual({ x: 0, y: 0, w: surface.w, h: surface.h });
   });
@@ -68,7 +68,7 @@ describe('render targets', () => {
   });
 
   it('print: 1:1, the bleed on the top, bottom and outer edges, cut on the binding side', () => {
-    const surface = pageSurfacePx(book.format, book.cover, 'interior');
+    const surface = pageSurfacePx(book.format, book, 'interior');
     const right = spec(1, 'print'); // page 1: on the right, its binding on its left
     expect(right).toMatchObject({ maxSide: null, type: 'image/jpeg' });
     expect(right.box).toEqual({ x: bleed, y: 0, w: surface.w - bleed, h: surface.h });

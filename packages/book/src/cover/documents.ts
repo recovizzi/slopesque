@@ -33,7 +33,7 @@ const opaque = (hex: string) => `${hex}ff`;
 export const spineSizePx = (book: Pick<Book, 'pages' | 'cover' | 'format'>) => sizePx(spineSizeMm(book));
 
 /** An endpaper's drawing size (px at 300 dpi). */
-export const endpaperSizePx = (book: Pick<Book, 'format' | 'cover'>) => sizePx(endpaperSizeMm(book));
+export const endpaperSizePx = (book: Pick<Book, 'format' | 'binding' | 'cover'>) => sizePx(endpaperSizeMm(book));
 
 function withLayer(doc: DrawDocument, layer: Layer): DrawDocument {
   const r = addLayer(doc, layer, FULL_PROFILE);
@@ -65,7 +65,7 @@ export function spineDocument(
 
 /** An endpaper's drawing: its colour, and its picture covering it when it has one and its record is given. */
 export function endpaperDocument(
-  book: Pick<Book, 'endpapers' | 'format' | 'cover'>,
+  book: Pick<Book, 'endpapers' | 'format' | 'binding' | 'cover'>,
   coverBackground: string | null,
   picture: DrawAsset | null = null,
 ): DrawDocument {

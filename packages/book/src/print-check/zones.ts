@@ -1,9 +1,9 @@
 // Where a page's drawing is safe to print (spec F-095, F-097, § 3.9b), in the drawing's pixels: the cut (an interior
-// page's finished size, a cover's board), the safety zone of the book's margin profile, the edges that have a bleed
-// to reach (an interior page: top, bottom and the fore-edge — the binding side has none; a cover: the board's three
-// free edges, its wrap beyond them) and a cover's hinge. What is important for the safety zone: a text always (`text`
+// page's finished size, a hard cover's board), the safety zone of the book's margin profile, the edges that have a
+// bleed to reach (an interior page: top, bottom and the fore-edge — the binding side has none; a hard cover: the
+// board's three free edges, its wrap beyond them; a soft cover: an interior page's) and a hard cover's hinge. What is important for the safety zone: a text always (`text`
 // and `rich` layers: important by default, and not to be unmarked), another layer when the page lists it.
-import { coverMarks, pageGeometry, spineSideOf, type Rect } from '../formats.js';
+import { coverMarks, coverSpineSide, pageGeometry, spineSideOf, type Rect } from '../formats.js';
 import type { Layer } from '../draw-seam.js';
 import type { Book } from '../schema/book.js';
 import type { Page } from '../schema/page.js';
@@ -19,7 +19,7 @@ export interface PrintZones {
   safe: Rect;
   /** The edges of `trim` an element touching them must go past, up to the drawing's edge. */
   bleedSides: Side[];
-  /** A cover's hinge (null: an interior page). */
+  /** A hard cover's hinge (null: an interior page, a soft cover). */
   hinge: Rect | null;
 }
 
@@ -35,13 +35,15 @@ export const isImportant = (page: Pick<Page, 'important'>, layer: Layer): boolea
 /** The zones of this page of the book (its number is its place in `book.pages`: 1 for the first interior page). */
 export function printZones(
   page: Pick<Page, 'id' | 'role' | 'draw'>,
-  book: Pick<Book, 'format' | 'cover' | 'pages'>,
+  book: Pick<Book, 'format' | 'binding' | 'cover' | 'pages'>,
 ): PrintZones {
   const surface = { w: page.draw.canvas.width, h: page.draw.canvas.height };
-  if (page.role === 'cover-front' || page.role === 'cover-back') {
-    const m = coverMarks(book.format, book.cover, page.role);
-    const bleedSides: Side[] = page.role === 'cover-front' ? ['top', 'right', 'bottom'] : ['top', 'bottom', 'left'];
-    return { surface, trim: pxRect(m.board), safe: pxRect(m.safe), bleedSides, hinge: pxRect(m.hinge) };
+  const { role } = page;
+  if (role === 'cover-front' || role === 'cover-back') {
+    const m = coverMarks(book.format, book, role);
+    const spine = coverSpineSide(role);
+    const bleedSides: Side[] = ['top', 'bottom', spine === 'left' ? 'right' : 'left'];
+    return { surface, trim: pxRect(m.face), safe: pxRect(m.safe), bleedSides, hinge: m.hinge && pxRect(m.hinge) };
   }
   const number = Math.max(
     1,

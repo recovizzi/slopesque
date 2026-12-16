@@ -3,8 +3,8 @@
 // avant le PDF imprimeur »; TS-TEL-08, TS-TEL-10, TS-IMP-07): Écran or Imprimeur; the print report first, a click on
 // a risk closing the window on its page; the Écran margins recalled, the Impression ones offered, the book unchanged;
 // the line on RGB colours and the text as an image; the cover's spine from the printer's figures; a file's progress,
-// « Annuler » (nothing saved), the version kept after it.
-import { makeFormat, px } from '@slopesque/book';
+// « Annuler » (nothing saved), the version kept after it; a soft book's binding line and its fix, its cover's section.
+import { createBook, makeFormat, px, type BookWithPages } from '@slopesque/book';
 import { squareBook } from '@slopesque/book/fixtures';
 import { addLayer, FULL_PROFILE, makeShape } from '@slopesque/draw';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
@@ -16,6 +16,7 @@ import { fakeKit } from '../../draw/editor/test/fake-engine';
 import { resetLater } from '../memory';
 import { MemoryBooks, type BookStore } from '../storage';
 import { Studio } from '../studio/Studio';
+import { NOTHING_TO_SAY } from '../print-check/PrintCheckSection';
 import { PDF_WARNINGS } from './PdfOutput';
 import { loadChunksFirst } from '../test-chunks';
 import { thumbsCaughtUp } from '../studio/test-support';
@@ -102,6 +103,11 @@ async function finishPdf() {
   const high = band(b.pages[3]!.draw, 50, 9, 20, 20);
   b.pages[2] = { ...b.pages[2]!, draw: short.draw };
   b.pages[3] = { ...b.pages[3]!, draw: high.draw, important: [high.id] };
+  return { b, win: await finishOn(b), short };
+}
+
+/** « Terminer » › « PDF » on this book, opened in the studio. */
+async function finishOn(b: BookWithPages) {
   store = MemoryBooks.open(`http://s|pdf-${++n}`);
   await store.create(b);
   render(<Studio store={store} id={b.book.id} onBack={() => {}} kit={() => fakeKit().kit} layout={WIDE} />);
@@ -112,7 +118,7 @@ async function finishPdf() {
   const win = await screen.findByRole('dialog', { name: /^Terminer/ }, { timeout: LAZY_WINDOW });
   await userEvent.click(within(win).getByRole('button', { name: 'Suivant' }));
   await userEvent.click(within(win).getByRole('button', { name: /^PDF/ }));
-  return { b, win, short };
+  return win;
 }
 const printer = async (win: HTMLElement) => userEvent.click(within(win).getByRole('button', { name: 'Imprimeur' }));
 
@@ -209,5 +215,42 @@ describe('« PDF » › Écran', () => {
     await waitFor(async () =>
       expect((await store.versions(b.book.id)).some(v => /^PDF écran du /.test(v.name))).toBe(true),
     );
+  });
+});
+
+describe('« PDF » › Imprimeur of a soft book (F-065b, F-193b)', () => {
+  const soft = () =>
+    createBook({
+      title: 'Le petit journal',
+      author: 'Léa',
+      shape: 'square',
+      interiorPages: 6,
+      binding: { kind: 'softcover', finish: 'print' },
+    });
+
+  it('reports the missing pages first; « Ajouter 2 pages » adds them at the end', async () => {
+    const win = await finishOn(soft());
+    await printer(win);
+    const report = within(win).getByRole('region', { name: 'Rapport d’impression' });
+    expect(await within(report).findByText(/il manque 2 pages intérieures/)).toBeTruthy();
+    expect(within(report).queryByText(NOTHING_TO_SAY)).toBeNull();
+    await userEvent.click(within(report).getByRole('button', { name: 'Ajouter 2 pages' }));
+    await waitFor(() => expect(within(report).queryByText(/il manque/)).toBeNull());
+    expect(await within(report).findByText(NOTHING_TO_SAY)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /, 8$/, hidden: true })).toBeTruthy();
+  });
+
+  it('its cover: two pages, no paper nor board, its cut and fold marks', async () => {
+    const win = await finishOn(soft());
+    await printer(win);
+    const cover = within(win).getByRole('region', { name: 'Couverture' });
+    expect(within(cover).getByText(/^Deux pages : l’extérieur et l’intérieur de la couverture/)).toBeTruthy();
+    expect(within(cover).queryByRole('textbox')).toBeNull();
+    expect(within(cover).queryByText(/Dos de/)).toBeNull();
+    expect(within(cover).getByText(/décalage des feuilles d’un livre agrafé/)).toBeTruthy();
+    await userEvent.click(within(cover).getByRole('checkbox', { name: 'Traits de coupe et repère de pli' }));
+    await userEvent.click(within(cover).getByRole('button', { name: /Couverture \(1,5 Mo\)/ }));
+    await waitFor(() => expect(made.asked).toHaveLength(1));
+    expect(made.asked[0]).toEqual({ what: 'cover', options: { paperMm: 0.1, boardMm: 2.5, marks: false } });
   });
 });

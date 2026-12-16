@@ -19,7 +19,7 @@ export const THUMB_DELAY = 1500;
 export const thumbSpec = (book: Book, index: number) =>
   pageRenderSpec(
     book.format,
-    book.cover,
+    book,
     placeOf(
       book.pages.map(p => p.role),
       index,

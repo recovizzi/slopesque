@@ -33,3 +33,20 @@ export const CoverGeometrySchema = z.strictObject({
   boardMm: PositiveSchema,
 });
 export type CoverGeometry = z.infer<typeof CoverGeometrySchema>;
+
+/** A soft cover's finish: a printed cover's light sheen, or a matte paper like the pages'. */
+export const FINISHES = ['print', 'paper'] as const;
+export const FinishSchema = z.enum(FINISHES);
+export type CoverFinish = z.infer<typeof FinishSchema>;
+
+/** How the book is bound: a hard cover (boards, overhang, spine), or a soft one like a magazine's (saddle stitched:
+ *  its covers bend like the pages, no board, no overhang, no spine). A soft book keeps the board's geometry and the
+ *  spine's settings, unused, so that binding it hard again gives them back. */
+export const BindingSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('hardcover') }),
+  z.strictObject({ kind: z.literal('softcover'), finish: FinishSchema }),
+]);
+export type Binding = z.infer<typeof BindingSchema>;
+export type BindingKind = Binding['kind'];
+
+export const HARDCOVER: Binding = { kind: 'hardcover' };

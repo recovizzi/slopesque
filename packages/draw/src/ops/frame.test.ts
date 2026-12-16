@@ -39,6 +39,17 @@ describe('reframe', () => {
     expect(r.canvas).toMatchObject({ width: 1224, height: 668 });
     expect([r.layers[0].t.x, r.layers[0].t.y]).toEqual([200, 50]);
   });
+
+  it('shifted: everything moves by the shift, the shift back gives the document again', () => {
+    const d = withRects(2);
+    const r = reframe(d, { width: 900, height: 600 }, { dx: -40, dy: 25 });
+    expect(r.canvas).toMatchObject({ width: 900, height: 600 });
+    expect(r.layers.map(l => [l.t.x, l.t.y])).toEqual([
+      [60, 125],
+      [160, 125],
+    ]);
+    expect(reframe(r, { width: 1024, height: 768 }, { dx: 40, dy: -25 })).toEqual(d);
+  });
 });
 
 describe('coverBox', () => {

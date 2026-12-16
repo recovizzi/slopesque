@@ -31,7 +31,7 @@ describe('book', () => {
     ['a slug with a capital', { slug: 'Pipo' }],
     ['a slug with a space', { slug: 'a b' }],
     ['a language not offered', { language: 'de' }],
-    ['a future version', { schemaVersion: 2 }],
+    ['a future version', { schemaVersion: 3 }],
     ['an id that is no ULID', { id: 'abc' }],
     ['a last page that is no ULID', { lastEditedPageId: 'x' }],
     ['a date that is no date', { createdAt: 'yesterday' }],
@@ -279,7 +279,7 @@ describe('manifest', () => {
     requiredFields(BookManifestSchema.shape.sound.unwrap(), sound);
   });
   it.each([
-    [{ manifestVersion: 2 }],
+    [{ manifestVersion: 3 }],
     [{ lang: 'es' }],
     [{ sheets: 0 }],
     [{ build: { hash: 'x', extensionVersion: 'latest', date: '2026-12-13T10:00:00Z' } }],

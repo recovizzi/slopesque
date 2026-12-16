@@ -35,7 +35,7 @@ function formatOf(page: Page, book: Book): BookFormat | null {
   const { width, height } = page.draw.canvas;
   for (const shape of SHAPES) {
     const f = makeFormat(shape, book.format.marginProfile);
-    const s = pageSurfacePx(f, book.cover, page.role);
+    const s = pageSurfacePx(f, book, page.role);
     if (s.w === width && s.h === height) return f;
   }
   return null;
@@ -43,7 +43,7 @@ function formatOf(page: Page, book: Book): BookFormat | null {
 
 /** The page's drawing at the copy's format (`book`: the reshaped skeleton). */
 export function reshapePage(page: Page, book: Book): Page {
-  const size = pageSurfacePx(book.format, book.cover, page.role);
+  const size = pageSurfacePx(book.format, book, page.role);
   const c = page.draw.canvas;
   if (c.width === size.w && c.height === size.h) return page;
   const before = formatOf(page, book);

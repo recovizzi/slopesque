@@ -8,12 +8,26 @@
 //   print     a PDF page an interior page: the picture of the `print` target — the finished page and its bleed on the
 //             top, bottom and outer edges, none on the binding's side — is the BleedBox, the finished page the
 //             TrimBox, and the MediaBox keeps room around for the trim marks when they are asked for
-//   cover     one page: the printer's cover in one piece (cover/print-cover.ts), the spine's colour under its band,
-//             its drawing on it at its own width (what passes it hides under the covers, drawn last), the covers'
-//             whole surfaces on each side; the sheet is the TrimBox (the flaps are its bleed: no other), and the
-//             MediaBox keeps room around for the fold marks when they are asked for
+//   cover     a hard book's: one page, the printer's cover in one piece (cover/print-cover.ts), the spine's colour
+//             under its band, its drawing on it at its own width (what passes it hides under the covers, drawn last),
+//             the covers' whole surfaces on each side; the sheet is the TrimBox (the flaps are its bleed: no other),
+//             and the MediaBox keeps room around for the fold marks when they are asked for. A soft book's
+//             (cover/print-soft-cover.ts): two pages, the sheet's outer side [quatrième | couverture] — each cover's
+//             print picture — and its inner side [2ᵉ | 3ᵉ de couverture] — the inner faces at their finished size on
+//             their colour, which fills the bleed —; the open spread the TrimBox, its bleed on the four edges the
+//             BleedBox, and the MediaBox keeps room around for the trim marks and the fold's mark when asked for
 import { coverTemplate, type CoverPrintOptions } from '../cover/print-cover.js';
-import { coverMarks, pageGeometry, sheetCount, spineSideOf, spineWidthMm, type Rect, type Size } from '../formats.js';
+import { softCoverTemplate } from '../cover/print-soft-cover.js';
+import {
+  coverMarks,
+  isSoft,
+  pageGeometry,
+  sheetCount,
+  spineSideOf,
+  spineWidthMm,
+  type Rect,
+  type Size,
+} from '../formats.js';
 import { printBoxMm } from '../render/targets.js';
 import type { Book } from '../schema/book.js';
 import { spreadsOf } from '../spreads.js';
@@ -28,7 +42,7 @@ export interface PlannedPage extends Omit<PdfPage, 'images'> {
   pictures: { source: PdfSource; box: Rect }[];
 }
 
-type BookShape = Pick<Book, 'format' | 'cover' | 'pages'>;
+type BookShape = Pick<Book, 'format' | 'binding' | 'cover' | 'pages'>;
 
 const isCover = (book: BookShape, index: number) => {
   const role = book.pages[index]?.role;
@@ -38,13 +52,11 @@ const page = (index: number): PdfSource => ({ kind: 'page', index });
 const at = (x: number, y: number, s: Size): Rect => ({ x, y, w: s.w, h: s.h });
 const shift = (r: Rect, d: number): Rect => ({ ...r, x: r.x + d, y: r.y + d });
 
-/** The finished size of the page at `index`: a cover's board's face, else the page's cut. */
+/** The finished size of the page at `index`: a cover's face, else the page's cut. */
 function finished(book: BookShape, index: number): Size {
   const role = book.pages[index]?.role;
   const s =
-    role === 'cover-front' || role === 'cover-back'
-      ? coverMarks(book.format, book.cover, role).board
-      : book.format.trimMm;
+    role === 'cover-front' || role === 'cover-back' ? coverMarks(book.format, book, role).face : book.format.trimMm;
   return { w: s.w, h: s.h };
 }
 
@@ -97,17 +109,25 @@ export function printPlan(book: BookShape, marks: boolean): PlannedPage[] {
 }
 
 export interface CoverPlanOptions extends Omit<CoverPrintOptions, 'sheets'> {
-  /** The spine's colour (`#rrggbb`): under its band, flaps included. */
+  /** A hard cover's spine colour (`#rrggbb`): under its band, flaps included. */
   spineColor: string;
-  /** The fold marks, and their room. */
+  /** A soft cover's inner faces' colour (`#rrggbb`): under them, over the bleed. */
+  endpaperColor: string;
+  /** The marks (a hard cover's folds; a soft cover's cut and its fold), and their room. */
   marks: boolean;
 }
 
-/** The printer's cover: one page, its parts from the book's sheets and the printer's figures. */
-export function coverPlan(book: BookShape, o: CoverPlanOptions): PlannedPage {
+/** The printer's cover: a hard book's one page, a soft book's two (its sheet's outer then inner side). A hard cover
+ *  reads the paper's and the board's thickness and the spine's colour, a soft one its inner faces' colour. */
+export function coverPlan(book: BookShape, o: CoverPlanOptions): PlannedPage[] {
+  return isSoft(book) ? softCoverPlan(book, o) : [hardCoverPage(book, o)];
+}
+
+/** A hard book's cover in one piece, its parts from the book's sheets and the printer's figures. */
+function hardCoverPage(book: BookShape, o: CoverPlanOptions): PlannedPage {
   const interior = book.pages.filter((_, i) => !isCover(book, i)).length;
   const sheets = sheetCount(interior);
-  const t = coverTemplate(book.format, book.cover, { sheets, paperMm: o.paperMm, boardMm: o.boardMm });
+  const t = coverTemplate(book.format, book, { sheets, paperMm: o.paperMm, boardMm: o.boardMm });
   const room = o.marks ? MARK_ROOM_MM : 0;
   const sheet = { x: room, y: room, ...t.size };
   const drawn = spineWidthMm(sheets, book.cover);
@@ -131,4 +151,33 @@ export function coverPlan(book: BookShape, o: CoverPlanOptions): PlannedPage {
         )
       : [],
   };
+}
+
+/** A soft book's cover sheet: its outer side, then its inner side. */
+function softCoverPlan(book: BookShape, o: CoverPlanOptions): PlannedPage[] {
+  const t = softCoverTemplate(book.format);
+  const room = o.marks ? MARK_ROOM_MM : 0;
+  const bleed = { x: room, y: room, ...t.size };
+  const trim = shift(t.trim, room);
+  const side = (pictures: PlannedPage['pictures']): PlannedPage => ({
+    size: { w: t.size.w + 2 * room, h: t.size.h + 2 * room },
+    bleed,
+    trim,
+    pictures,
+    marks: o.marks ? [...trimMarks(trim, bleed), ...foldMarks([t.fold + room], bleed)] : [],
+  });
+  const inside: PdfSource = { kind: 'endpaper' };
+  return [
+    side([
+      { source: page(book.pages.length - 1), box: shift(t.back, room) },
+      { source: page(0), box: shift(t.front, room) },
+    ]),
+    {
+      ...side([
+        { source: inside, box: shift(t.frontInside, room) },
+        { source: inside, box: shift(t.backInside, room) },
+      ]),
+      fills: [{ box: bleed, color: o.endpaperColor }],
+    },
+  ];
 }

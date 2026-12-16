@@ -1,5 +1,6 @@
 // The print check of a page (spec F-095…F-098): its zones (zones.ts), what it measures (measure.ts), its alerts
-// (check.ts) with their sentences (messages.ts), and their fixes (fix.ts).
+// (check.ts) with their sentences (messages.ts), and their fixes (fix.ts); the whole book's lines, its binding's
+// (book.ts).
 export {
   GOOD_DPI,
   MIN_STROKE_PT,
@@ -14,5 +15,6 @@ export {
   type PrintRule,
 } from './check.js';
 export { applyPrintFix } from './fix.js';
+export { bookAlerts, fillLabel, type BookAlert, type BookRule } from './book.js';
 export { PRINT_DPI, PX_PER_PT } from './measure.js';
 export { IMPORTANT_KINDS, isImportant, printZones, type PrintZones, type Side } from './zones.js';

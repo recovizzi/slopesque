@@ -39,7 +39,7 @@ describe('a page', () => {
     const star = makeShape(p.draw, { shape: 'star', w: 300, h: 300, strokeWidth: 0 }, { x: 655, y: 1311 });
     const page = withLayers(p, star);
     const r = reshapePage(page, landscape);
-    const size = pageSurfacePx(landscape.format, landscape.cover, 'interior');
+    const size = pageSurfacePx(landscape.format, landscape, 'interior');
     expect(r.draw.canvas).toMatchObject({ width: size.w, height: size.h, format: 'fixed' });
     const [s] = r.draw.layers;
     expect(s.t.x).toBeCloseTo((655 * size.w) / p.draw.canvas.width, 6);
@@ -80,7 +80,7 @@ describe('a page', () => {
 
   it('a cover goes to the new cover’s size', () => {
     const r = reshapePage(pages()[0], landscape);
-    const size = pageSurfacePx(landscape.format, landscape.cover, 'cover-front');
+    const size = pageSurfacePx(landscape.format, landscape, 'cover-front');
     expect([r.draw.canvas.width, r.draw.canvas.height]).toEqual([size.w, size.h]);
   });
 

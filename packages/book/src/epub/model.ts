@@ -103,10 +103,10 @@ export function epubPictureSize(box: Size, side: number): Size {
  *  its index: the front cover is 0). */
 function placeOf(book: Book, role: PageRole, interiorNumber: number) {
   if (role === 'cover-front' || role === 'cover-back') {
-    const m = coverMarks(book.format, book.cover, role);
+    const m = coverMarks(book.format, book, role);
     return {
-      box: m.board,
-      safe: relative(m.safe, m.board),
+      box: m.face,
+      safe: relative(m.safe, m.face),
       spread: role === 'cover-front' ? 'right' : 'left',
     } as const;
   }

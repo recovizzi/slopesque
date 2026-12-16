@@ -2,16 +2,27 @@
 // book — a cover, an interior page, the spine, an endpaper — and each target, the part of its drawing shown (a box of
 // the drawing, in its pixels at 300 dpi), the longest side of the picture and its encoding. The web renders them with
 // the drawing's renderer (`still({ box, maxSide })`); the engine, the exports and the publication read them.
-//   screen, screen-hd   the 3D book's textures: the finished page (a cover: its whole surface, which wraps the board),
+//   screen, screen-hd   the 3D book's textures: the finished page (a hard cover: its whole surface, which wraps the board),
 //                       2048 px or 3072 px (HD), WebP 0.90; screen-low: the same in 512 px (every page has one)
-//   epub, epub-large    the finished page (a cover: its board's face), 1600 or 2048 px, JPEG
-//   pdf-screen          the finished page (a cover: its board's face) at about 200 dpi, JPEG
+//   epub, epub-large    the finished page (a cover: its face), 1600 or 2048 px, JPEG
+//   pdf-screen          the finished page (a cover: its face) at about 200 dpi, JPEG
 //   print               1:1 (300 dpi): the finished page and its bleed on the top, bottom and outer edges (the side
-//                       depends on the page's side of the binding); a cover: its whole surface
-//   thumb               the page list's and the home's picture: what the reader sees (a cover: its board's face), 256 px
-import { coverMarks, pageGeometry, spineSideOf, type Rect, type Size, type SpineSide } from '../formats.js';
+//                       depends on the page's side of the binding); a hard cover: its whole surface
+//   thumb               the page list's and the home's picture: what the reader sees (a cover: its face), 256 px
+// A soft cover is a page like the interior ones (its binding's side on the spine): the same boxes.
+import {
+  coverMarks,
+  coverSpineSide,
+  isSoft,
+  pageGeometry,
+  spineSideOf,
+  type Casing,
+  type Rect,
+  type Size,
+  type SpineSide,
+} from '../formats.js';
 import { px } from '../units.js';
-import type { BookFormat, CoverGeometry } from '../schema/format.js';
+import type { BookFormat } from '../schema/format.js';
 import type { PageRole } from '../schema/page.js';
 
 export const RENDER_TARGETS = [
@@ -76,14 +87,14 @@ const whole = (surface: Size): Rect => ({ x: 0, y: 0, w: surface.w, h: surface.h
 /** The longest side, in pixels, of a box of `mm` at `dpi`. */
 const atDpi = (mm: Size, dpi: number) => Math.round((Math.max(mm.w, mm.h) / 25.4) * dpi);
 
-/** The box (mm) a target shows of a place: the cover's surface or face, the page's cut, or the cut and its bleed. */
-function boxMm(format: BookFormat, cover: CoverGeometry, place: PagePlace, target: RenderTarget) {
-  if (place.role !== 'interior') {
-    const m = coverMarks(format, cover, place.role);
+/** The box (mm) a target shows of a place: a hard cover's surface or face, the page's cut, or the cut and its bleed. */
+function boxMm(format: BookFormat, casing: Casing, place: PagePlace, target: RenderTarget) {
+  if (place.role !== 'interior' && !isSoft(casing)) {
+    const m = coverMarks(format, casing, place.role);
     const face = target === 'epub' || target === 'epub-large' || target === 'pdf-screen' || target === 'thumb';
-    return { box: face ? m.board : whole(m.surface), surface: m.surface };
+    return { box: face ? m.face : whole(m.surface), surface: m.surface };
   }
-  const spine = spineSideOf(place.number);
+  const spine = place.role === 'interior' ? spineSideOf(place.number) : coverSpineSide(place.role);
   const g = pageGeometry(format, spine);
   return { box: target === 'print' ? printBoxMm(format, spine) : g.trim, surface: g.surface };
 }
@@ -122,13 +133,8 @@ function encoding(target: RenderTarget, mmBox: Size): Omit<RenderSpec, 'target' 
 }
 
 /** What a target renders of the page at `place` (its drawing at the size its role has: formats.ts). */
-export function pageRenderSpec(
-  format: BookFormat,
-  cover: CoverGeometry,
-  place: PagePlace,
-  target: RenderTarget,
-): RenderSpec {
-  const { box, surface } = boxMm(format, cover, place, target);
+export function pageRenderSpec(format: BookFormat, casing: Casing, place: PagePlace, target: RenderTarget): RenderSpec {
+  const { box, surface } = boxMm(format, casing, place, target);
   return { target, box: pixels(box, surface), ...encoding(target, box) };
 }
 

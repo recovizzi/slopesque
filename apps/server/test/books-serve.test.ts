@@ -169,7 +169,7 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the books host', () => {
       `${srv.BOOKS}/${online.name}/`,
       `${srv.BOOKS}/${online.name}/manifest.json`,
       `${srv.BOOKS}/${online.name}/og.jpg`,
-      `${srv.BOOKS}/${online.name}/f/${book.manifest.textures.spine.full}.webp`,
+      `${srv.BOOKS}/${online.name}/f/${book.manifest.textures.spine!.full}.webp`,
       `${srv.BOOKS}/_/reader-test0001.js`,
       `${srv.BOOKS}/nope/`,
       `${srv.URL}/`,

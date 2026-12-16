@@ -18,7 +18,7 @@ export function pageIssues(page: Page, book: Book): string[] {
   if (!ref) issues.push('id: not a page of the book');
   else if (ref.role !== page.role) issues.push(`role: ${page.role}, the book says ${ref.role}`);
   const { draw } = page;
-  const size = pageSurfacePx(book.format, book.cover, page.role);
+  const size = pageSurfacePx(book.format, book, page.role);
   if (draw.canvas.width !== size.w || draw.canvas.height !== size.h)
     issues.push(`draw: ${draw.canvas.width} × ${draw.canvas.height} px, a ${page.role} page is ${size.w} × ${size.h}`);
   if (draw.layers.length > MAX_PAGE_LAYERS)

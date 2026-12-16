@@ -61,9 +61,7 @@ describe('createBook', () => {
   });
   it('draws each page at its size', () => {
     for (const p of pages)
-      expect({ w: p.draw.canvas.width, h: p.draw.canvas.height }).toEqual(
-        pageSurfacePx(book.format, book.cover, p.role),
-      );
+      expect({ w: p.draw.canvas.width, h: p.draw.canvas.height }).toEqual(pageSurfacePx(book.format, book, p.role));
   });
 });
 
@@ -98,7 +96,7 @@ describe('blankPage', () => {
     const { book } = squareBook();
     const ref = book.pages[1];
     if (!ref) throw new Error('no page');
-    const page = blankPage(book.format, ref, '2026-12-14T10:00:00.000Z');
+    const page = blankPage(book.format, book, ref, '2026-12-14T10:00:00.000Z');
     expect(PageSchema.safeParse(page).success).toBe(true);
     expect(loadPage(json(page), book).ok).toBe(true);
     expect(page).toMatchObject({ id: ref.id, name: ref.name, role: ref.role });

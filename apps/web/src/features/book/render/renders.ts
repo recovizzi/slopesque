@@ -163,7 +163,7 @@ export class BookRenders {
     if (index < 0) return null;
     return pageRenderSpec(
       b.format,
-      b.cover,
+      b,
       placeOf(
         b.pages.map(p => p.role),
         index,

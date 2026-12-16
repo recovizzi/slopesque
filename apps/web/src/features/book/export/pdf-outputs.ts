@@ -1,10 +1,11 @@
 // The PDF downloads (spec F-190…F-194, T-260…T-264): the screen PDF (`<slug>-ecran.pdf`: its pages or its spreads,
 // about 200 dpi), the printer's interior pages (`<slug>-imprimeur.pdf`: 300 dpi, the bleed, the trim marks if asked)
-// and the printer's cover (`<slug>-couverture.pdf`: one page, its spine from the printer's figures, the fold marks if
-// asked). Each planned by `@slopesque/book/pdf` (loaded at the first PDF), its pictures taken from the render pipeline
+// and the printer's cover (`<slug>-couverture.pdf`: a hard book's one page, its spine from the printer's figures, the
+// fold marks if asked; a soft book's two, the outside and the inside of its cover, the cut and fold marks if asked).
+// Each planned by `@slopesque/book/pdf` (loaded at the first PDF), its pictures taken from the render pipeline
 // in JPEG, one at a time; each page written, then let go before the next is rendered. The progress after each picture;
 // stopped when asked, nothing kept.
-import { pageLabel, spineLayout, type Book, type RenderTarget } from '@slopesque/book';
+import { endpaperLook, isSoft, pageLabel, spineLayout, type Book, type RenderTarget } from '@slopesque/book';
 import type { CoverPlanOptions, PdfImage, PdfInfo, PdfSource, PlannedPage } from '@slopesque/book/pdf';
 import { ENDPAPER, SPINE } from '../render';
 import { BuildError } from './build';
@@ -13,8 +14,8 @@ import { makePdf } from './pdf';
 
 const PRODUCER = 'Ma Petite Histoire';
 
-/** The printer's cover: its fold marks, the paper's and the board's thickness (mm). */
-export type CoverPdfOptions = Omit<CoverPlanOptions, 'spineColor'>;
+/** The printer's cover: its marks, the paper's and the board's thickness (mm; a hard cover's spine). */
+export type CoverPdfOptions = Omit<CoverPlanOptions, 'spineColor' | 'endpaperColor'>;
 
 const pdfInfo = (book: Book, now: Date): PdfInfo => ({
   title: book.title,
@@ -28,7 +29,8 @@ const pdfInfo = (book: Book, now: Date): PdfInfo => ({
 /** What the render pipeline calls a picture's source, and how it is said when it does not render. */
 function named(book: Book, source: PdfSource): { what: string; said: string } {
   if (source.kind === 'spine') return { what: SPINE, said: 'La tranche' };
-  if (source.kind === 'endpaper') return { what: ENDPAPER, said: 'La garde' };
+  if (source.kind === 'endpaper')
+    return { what: ENDPAPER, said: isSoft(book) ? 'L’intérieur de la couverture' : 'La garde' };
   const ref = book.pages[source.index];
   return { what: ref?.id ?? '', said: `La page ${pageLabel(book.pages, source.index)}` };
 }
@@ -80,12 +82,17 @@ export async function makePrintPdf(ctx: OutputContext, o: { marks: boolean }): P
   return plannedPdf(ctx, book, printPlan(book, o.marks), 'print', `${book.slug}-imprimeur.pdf`);
 }
 
-/** « PDF couverture »: the printer's cover in one page, from the two covers and the spine (its colour under it). */
+/** « PDF couverture »: a hard book's cover in one page, from the two covers and the spine (its colour under it); a soft
+ *  book's in two, the covers outside, their inner faces inside (their colour under them). */
 export async function makeCoverPdf(ctx: OutputContext, o: CoverPdfOptions): Promise<MadeFile> {
   const book = ctx.renders.book;
   const { coverPlan } = await import('@slopesque/book/pdf');
   const front = book.pages[0];
   const background = front ? ((await ctx.renders.page(front.id))?.draw.canvas.background ?? null) : null;
-  const plan = coverPlan(book, { ...o, spineColor: spineLayout(book, background).color });
-  return plannedPdf(ctx, book, [plan], 'print', `${book.slug}-couverture.pdf`);
+  const plan = coverPlan(book, {
+    ...o,
+    spineColor: spineLayout(book, background).color,
+    endpaperColor: endpaperLook(book, background).color,
+  });
+  return plannedPdf(ctx, book, plan, 'print', `${book.slug}-couverture.pdf`);
 }

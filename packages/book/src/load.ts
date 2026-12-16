@@ -2,7 +2,8 @@
 import { readDrawing } from './draw-seam.js';
 import { bookIssues, repairBook } from './book-rules.js';
 import { pageIssues, repairPage } from './page-rules.js';
-import { BookSchema, type Book } from './schema/book.js';
+import { BOOK_VERSION, BookSchema, type Book } from './schema/book.js';
+import { HARDCOVER } from './schema/format.js';
 import { PageSchema, type Page } from './schema/page.js';
 
 export type Loaded<T> = { ok: true; value: T; repaired: boolean } | { ok: false; issues: string[] };
@@ -27,9 +28,15 @@ function withDescription(json: unknown): unknown {
   return { ...json, presentation: { ...json.presentation, description: '' } };
 }
 
-/** A stored `book.json`: validated, repaired where it can be, checked. */
+/** A skeleton of version 1, before the binding: hard bound, as every book was. */
+function upgraded(json: unknown): unknown {
+  if (!isRecord(json) || json.schemaVersion !== 1) return json;
+  return { ...json, schemaVersion: BOOK_VERSION, binding: HARDCOVER };
+}
+
+/** A stored `book.json` (of this version or an older one, upgraded): validated, repaired where it can be, checked. */
 export function loadBook(json: unknown): Loaded<Book> {
-  const parsed = BookSchema.safeParse(withDescription(withReviewFlags(json)));
+  const parsed = BookSchema.safeParse(withDescription(withReviewFlags(upgraded(json))));
   if (!parsed.success) return { ok: false, issues: describe(parsed.error.issues) };
   const value = repairBook(parsed.data);
   const issues = bookIssues(value);

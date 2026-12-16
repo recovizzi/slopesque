@@ -60,7 +60,11 @@ const silence = () => `data:audio/mpeg;base64,${silentMp3().toString('base64')}`
 export function fixtureHtml() {
   const trim = TRIM_MM.square;
   const sheets = 2;
-  const cover = coverMarks({ trimMm: trim, safeMm: { outer: 5, inner: 8 } }, COVER_GEOMETRY, 'cover-front').surface;
+  const cover = coverMarks(
+    { trimMm: trim, safeMm: { outer: 5, inner: 8 } },
+    { binding: { kind: 'hardcover' }, cover: COVER_GEOMETRY },
+    'cover-front',
+  ).surface;
   const spine = { w: spineWidthMm(sheets, COVER_GEOMETRY), h: trim.h + 2 * COVER_GEOMETRY.overhangMm };
   const interior = n => texture(trim, [246, 240, 228], n % 2 ? [70, 90, 160] : [60, 140, 90]);
   const textures = {

@@ -1,6 +1,7 @@
-// What the cover's Page tab adds (openspec add-book-app, « Couvertures, tranche et gardes »; mockup cover-*): the
-// « Tranche » and « Gardes » encarts, each change given to the studio as a patch of the book.
-import type { Book } from '@slopesque/book';
+// What the cover's Page tab adds (openspec add-book-app, « Couvertures, tranche et gardes »; mockup cover-*; spec
+// F-062b): the « Tranche » and « Gardes » encarts, each change given to the studio as a patch of the book. A book not
+// bound has no spine (its settings stay in the book, unshown) and its endpapers are the inside of its soft cover.
+import { isSoft, type Book } from '@slopesque/book';
 import { EndpaperProps } from './EndpaperProps';
 import { SpineProps } from './SpineProps';
 
@@ -17,7 +18,9 @@ export interface CoverPropsProps {
 export function CoverProps({ book, coverBackground, onChange, putImage, assetUrl }: CoverPropsProps) {
   return (
     <section className="mph-cover-props" aria-label="Couverture">
-      <SpineProps book={book} coverBackground={coverBackground} onChange={spine => onChange({ spine })} />
+      {!isSoft(book) && (
+        <SpineProps book={book} coverBackground={coverBackground} onChange={spine => onChange({ spine })} />
+      )}
       <EndpaperProps
         book={book}
         coverBackground={coverBackground}

@@ -4,10 +4,13 @@
 import { describe, expect, it } from 'vitest';
 import { COVER_GEOMETRY, coverMarks, makeFormat, sheetCount, TRIM_MM } from '../formats.js';
 import { coverSpineMm, coverTemplate, PRINT_PAPER_MM, type CoverTemplate } from './print-cover.js';
+import { HARDCOVER } from '../schema/format.js';
+
+const HARD = { binding: HARDCOVER, cover: COVER_GEOMETRY };
 
 const SQUARE = makeFormat('square', 'print');
 const template = (interior: number, paperMm = PRINT_PAPER_MM, boardMm = COVER_GEOMETRY.boardMm) =>
-  coverTemplate(SQUARE, COVER_GEOMETRY, { sheets: sheetCount(interior), paperMm, boardMm });
+  coverTemplate(SQUARE, HARD, { sheets: sheetCount(interior), paperMm, boardMm });
 const widths = (t: CoverTemplate) => t.parts.map(p => `${p.part}:${p.w.toFixed(3)}`);
 const close = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThan(1e-9);
 
@@ -33,12 +36,12 @@ describe('the printer’s cover in one piece', () => {
 
   it('places each cover’s whole surface as the editor draws it, the hinges its bands along the spine', () => {
     const t = template(24);
-    const back = coverMarks(SQUARE, COVER_GEOMETRY, 'cover-back');
-    const front = coverMarks(SQUARE, COVER_GEOMETRY, 'cover-front');
+    const back = coverMarks(SQUARE, HARD, 'cover-back');
+    const front = coverMarks(SQUARE, HARD, 'cover-front');
     expect(t.back).toEqual({ x: 0, y: 0, ...back.surface });
     expect(t.front).toEqual({ x: t.spine.x + t.spine.w, y: 0, ...front.surface });
-    expect(t.parts[2].x).toBe(back.hinge.x);
-    close(t.parts[4].x, t.front.x + front.hinge.x);
+    expect(t.parts[2].x).toBe(back.hinge!.x);
+    close(t.parts[4].x, t.front.x + front.hinge!.x);
     close(t.spine.x, t.back.w);
   });
 

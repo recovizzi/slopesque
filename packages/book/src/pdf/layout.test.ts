@@ -1,6 +1,7 @@
 // The book's PDFs planned and written, read back by pdf-lib (F-191…F-193, T-261, T-262, TESTS.md X-P1…X-P4): the
 // screen PDF a page a page or in spreads as the open book, the printer's boxes to the hundredth of a millimetre and its
-// trim marks outside the bleed, the printer's cover in one page with its fold marks.
+// trim marks outside the bleed, a hard book's printer's cover in one page with its fold marks (a soft book's:
+// soft-cover.test.ts).
 import { PDFDocument, type PDFPage } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { bigBook, squareBook } from '../fixtures.js';
@@ -40,7 +41,7 @@ describe('the screen PDF (F-191)', () => {
     const plan = screenPlan(b, false);
     const pages = await written(plan);
     expect(pages).toHaveLength(b.pages.length);
-    const face = coverMarks(b.format, b.cover, 'cover-front').board;
+    const face = coverMarks(b.format, b, 'cover-front').face;
     closeMm(mm(pages[0].getMediaBox()).w, face.w);
     closeMm(mm(pages[0].getMediaBox()).h, face.h);
     closeMm(pages[1].getWidth(), 612.28);
@@ -49,7 +50,7 @@ describe('the screen PDF (F-191)', () => {
     // the picture is the pdf-screen target of the same page: same proportions
     const spec = pageRenderSpec(
       b.format,
-      b.cover,
+      b,
       placeOf(
         b.pages.map(p => p.role),
         0,
@@ -73,7 +74,7 @@ describe('the screen PDF (F-191)', () => {
     const pages = await written(plan);
     closeMm(mm(pages[1].getMediaBox()).w, 432);
     closeMm(mm(pages[1].getMediaBox()).h, 216);
-    closeMm(mm(pages[14].getMediaBox()).w, coverMarks(b.format, b.cover, 'cover-back').board.w);
+    closeMm(mm(pages[14].getMediaBox()).w, coverMarks(b.format, b, 'cover-back').face.w);
     expect(plan[3].pictures.map(p => p.box.x)).toEqual([0, 216]);
   });
 });
@@ -108,7 +109,7 @@ describe('the printer’s PDF (F-192, T-261)', () => {
     const b = book(4);
     const plan = printPlan(b, true);
     plan.forEach((p, i) => {
-      const spec = pageRenderSpec(b.format, b.cover, { role: 'interior', number: i + 1 }, 'print');
+      const spec = pageRenderSpec(b.format, b, { role: 'interior', number: i + 1 }, 'print');
       expect(p.pictures).toEqual([{ source: { kind: 'page', index: i + 1 }, box: p.bleed }]);
       expect(Math.abs(spec.box.w - p.bleed!.w * PX_PER_MM)).toBeLessThan(1);
       expect(Math.abs(spec.box.h - p.bleed!.h * PX_PER_MM)).toBeLessThan(1);
@@ -137,14 +138,20 @@ describe('the printer’s PDF (F-192, T-261)', () => {
 });
 
 describe('the printer’s cover (F-193, T-262)', () => {
-  const options = { paperMm: 0.1, boardMm: 2.5, spineColor: '#3366cc', marks: true };
+  const options = { paperMm: 0.1, boardMm: 2.5, spineColor: '#3366cc', endpaperColor: '#f0e0d0', marks: true };
+  /** A hard book's cover: one page. */
+  const hardCover = (b: ReturnType<typeof book>, o = options) => {
+    const plan = coverPlan(b, o);
+    expect(plan).toHaveLength(1);
+    return plan[0];
+  };
 
   it('is one page: flap, back, hinge, spine, hinge, front, flap, its sheet the TrimBox (X-P4)', async () => {
     const b = book(24);
-    const plan = coverPlan(b, options);
+    const plan = hardCover(b);
     const [page] = await written([plan]);
     const spine = 12 * 0.1 + 2 * 2.5;
-    const face = coverMarks(b.format, b.cover, 'cover-front').board;
+    const face = coverMarks(b.format, b, 'cover-front').face;
     const sheet = { w: 2 * (face.w + 15) + spine, h: face.h + 30 };
     const [media, bleed, trim] = [page.getMediaBox(), page.getBleedBox(), page.getTrimBox()].map(mm);
     closeMm(trim.w, sheet.w);
@@ -156,9 +163,9 @@ describe('the printer’s cover (F-193, T-262)', () => {
 
   it('is made of the spine’s colour, the spine at its own width on it, then the back and front covers', () => {
     const b = book(24);
-    const plan = coverPlan(b, options);
+    const plan = hardCover(b);
     const room = MARK_ROOM_MM;
-    const back = coverMarks(b.format, b.cover, 'cover-back').surface;
+    const back = coverMarks(b.format, b, 'cover-back').surface;
     const spine = 12 * 0.1 + 2 * 2.5;
     expect(plan.fills).toEqual([{ box: { x: room + back.w, y: room, w: spine, h: plan.trim!.h }, color: '#3366cc' }]);
     expect(sources(plan)).toEqual(['spine', 25, 0]);
@@ -173,8 +180,8 @@ describe('the printer’s cover (F-193, T-262)', () => {
   });
 
   it('24 then 48 interior pages: the spine 12 sheets wider, the rest unchanged', () => {
-    const thin = coverPlan(book(24), options),
-      thick = coverPlan(book(48), options);
+    const thin = hardCover(book(24)),
+      thick = hardCover(book(48));
     closeMm(thick.size.w - thin.size.w, 12 * 0.1);
     closeMm(thick.fills![0].box.w - thin.fills![0].box.w, 12 * 0.1);
     expect(thick.pictures[1].box).toEqual(thin.pictures[1].box);
@@ -183,7 +190,7 @@ describe('the printer’s cover (F-193, T-262)', () => {
   });
 
   it('draws its fold marks outside the sheet — six across, two along —, none when not asked', () => {
-    const plan = coverPlan(book(24), options);
+    const plan = hardCover(book(24));
     const s = plan.trim!;
     expect(plan.marks).toHaveLength(2 * 6 + 2 * 2);
     for (const l of plan.marks) {
@@ -193,7 +200,7 @@ describe('the printer’s cover (F-193, T-262)', () => {
       const beside = xs.every(x => x <= s.x) || xs.every(x => x >= s.x + s.w);
       expect(above || beside).toBe(true);
     }
-    expect(coverPlan(book(24), { ...options, marks: false })).toMatchObject({
+    expect(hardCover(book(24), { ...options, marks: false })).toMatchObject({
       marks: [],
       size: { w: s.w, h: s.h },
     });

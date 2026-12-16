@@ -80,8 +80,9 @@ export function growCanvas(
 }
 
 /** How `reframe` brings the content into the new size: `proportional`, each layer's centre in proportion to the
- *  canvas (its size kept); `centre`, everything kept as it is around the canvas' centre (« Toile et format »). */
-export type ReframeMode = 'proportional' | 'centre';
+ *  canvas (its size kept); `centre`, everything kept as it is around the canvas' centre (« Toile et format »); a
+ *  shift (whole pixels), everything moved by it (a book's cover laid on the surface of another binding). */
+export type ReframeMode = 'proportional' | 'centre' | { dx: number; dy: number };
 
 /** The document on a canvas of `size` (whole pixels), its format kept (a book duplicated to another format: every page
  *  `proportional`). In proportion, every layer of the tree has its centre — and its evolution's steps theirs — moved
@@ -94,6 +95,7 @@ export function reframe(doc: DrawDocument, size: Size, mode: ReframeMode): DrawD
   const canvas = { ...c, width, height };
   if (mode === 'centre')
     return resized(doc, canvas, Math.round((width - c.width) / 2), Math.round((height - c.height) / 2));
+  if (typeof mode === 'object') return resized(doc, canvas, Math.round(mode.dx), Math.round(mode.dy));
   const kx = width / c.width;
   const ky = height / c.height;
   const scaled = (t: Transform): Transform => ({ ...t, x: t.x * kx, y: t.y * ky });

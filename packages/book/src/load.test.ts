@@ -25,6 +25,13 @@ describe('loadBook', () => {
     const { description: _, ...presentation } = b.presentation;
     expect(loadBook({ ...json(b), presentation })).toEqual({ ok: true, value: b, repaired: false });
   });
+  it('reads a book of version 1 as hard bound, at version 2; refuses a newer one', () => {
+    const b = book();
+    const { binding: _, ...v1 } = { ...json(b), schemaVersion: 1 };
+    expect(loadBook(v1)).toEqual({ ok: true, value: b, repaired: false });
+    expect(b.binding).toEqual({ kind: 'hardcover' });
+    expect(loadBook({ ...v1, schemaVersion: 3 }).ok).toBe(false);
+  });
   it('refuses what is not an object', () => {
     for (const x of [null, 3, 'book', [], undefined]) expect(loadBook(x).ok).toBe(false);
   });
