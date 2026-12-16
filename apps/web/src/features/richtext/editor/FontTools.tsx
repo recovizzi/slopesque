@@ -100,7 +100,7 @@ interface PanelProps {
 
 /** A setting's panel: its value typed (its unit after it), then its recommended values in a list that scrolls. */
 function StylePanel({
-  label,
+  field,
   unit,
   value,
   bounds,
@@ -110,7 +110,8 @@ function StylePanel({
   editor,
   children,
 }: {
-  label: string;
+  /** The field's name. */
+  field: string;
   unit?: string;
   value: number;
   bounds: { min: number; max: number };
@@ -124,7 +125,7 @@ function StylePanel({
     <>
       <div className="rt-style-field">
         <NumberStepper
-          aria-label={unit ? `${label}, en ${unit === 'pt' ? 'points' : unit}` : label}
+          aria-label={field}
           min={bounds.min}
           max={bounds.max}
           step={step}
@@ -148,7 +149,7 @@ export function SizePanel({ editor, base, close }: PanelProps) {
   const { size } = useLineStyle(editor);
   return (
     <StylePanel
-      label="Taille du texte"
+      field="Taille du texte, en points"
       unit="pt"
       value={size ?? base.size}
       bounds={BOOK_DOC_LIMITS.size}
@@ -174,7 +175,7 @@ export function LeadingPanel({ editor, base, close }: PanelProps) {
   const { leading } = useLineStyle(editor);
   return (
     <StylePanel
-      label="Interligne"
+      field="Interligne"
       value={leading ?? base.leading}
       bounds={BOOK_DOC_LIMITS.leading}
       step={0.05}
