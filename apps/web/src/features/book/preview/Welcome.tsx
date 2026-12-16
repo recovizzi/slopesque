@@ -1,7 +1,8 @@
 // The home's welcome animation (spec F-001 to F-004, TS-ACC-01 to 04): over the home, already mounted underneath, the
-// engine's own book « Ma Petite Histoire » arrives, opens and turns a page, then fades into the home — 2.5 s at most.
+// engine's own book « Ma Petite Histoire » arrives, opens and turns a page, then fades into the home — 2.5 s from the
+// engine's start, the engine waited for 2 s at most (Q6-05 C).
 // Once in the panel's life (this module's), never when « Animation d'accueil » is off (its host asks `welcomeDue`).
-// A click, Escape or Enter ends it at once. The engine late (its import, slow): the home is shown without it. « Reduce
+// A click, Escape or Enter ends it at once. The engine later than that (its import, slow): the home without it. « Reduce
 // motion » (lib/motion.ts): a fade of 300 ms, the engine not loaded for it. The app warms the engine while the home
 // loads (`warmWelcome`), so that on a first load it is there in time.
 import type { RenderPreset } from '@slopesque/book';
@@ -11,13 +12,13 @@ import { useEscape } from '../../../design';
 import { reducedMotion } from '../../../lib/motion';
 import { loadReader } from './reader';
 
-/** The whole animation from its start, its fade included (F-002). */
+/** The whole animation from the engine's start, its fade included (F-002). */
 export const WELCOME_MS = 2500;
 /** The fade into the home; under « reduce motion », the whole animation. */
 export const WELCOME_FADE_MS = 400;
 export const REDUCED_FADE_MS = 300;
 /** The engine not there by then: the home without the animation. */
-export const WELCOME_WAIT_MS = 600;
+export const WELCOME_WAIT_MS = 2000;
 
 let played = false;
 
@@ -45,6 +46,8 @@ export function Welcome({ onDone }: { onDone(): void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [reduced] = useState(reducedMotion);
   const [leaving, setLeaving] = useState(false);
+  /** The engine started (`data-engine`: the animation played, not a mere fade). */
+  const [started, setStarted] = useState(false);
   const leave = useRef<(() => void) | null>(null);
   const done = useEffectEvent(onDone);
 
@@ -65,7 +68,6 @@ export function Welcome({ onDone }: { onDone(): void }) {
       later(0, () => go(REDUCED_FADE_MS));
     } else {
       later(WELCOME_WAIT_MS, () => engine === null && go(WELCOME_FADE_MS));
-      later(WELCOME_MS - WELCOME_FADE_MS, () => go(WELCOME_FADE_MS));
       void loadWelcome()
         .then(([reader, demo]) => {
           const c = canvas.current;
@@ -87,6 +89,9 @@ export function Welcome({ onDone }: { onDone(): void }) {
             reducedMotion: false,
             start: 2,
           });
+          setStarted(true);
+          // its 2.5 s counted from now, however long it was waited for
+          later(WELCOME_MS - WELCOME_FADE_MS, () => go(WELCOME_FADE_MS));
         })
         .catch(() => go(WELCOME_FADE_MS));
     }
@@ -110,6 +115,7 @@ export function Welcome({ onDone }: { onDone(): void }) {
       className="mph-welcome"
       data-leaving={leaving || undefined}
       data-reduced={reduced || undefined}
+      data-engine={started || undefined}
       role="presentation"
       onClick={() => leave.current?.()}
     >

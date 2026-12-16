@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 // The home's welcome animation (F-001 to F-004, TS-ACC-01 to 04): the engine's demo book arriving on its second spread,
-// then the fade into the home, 2.5 s in all; a click, Escape or Enter ends it at once; the engine late, the home without
-// it; « reduce motion »: a fade of 300 ms, the engine not loaded; once in the panel's life; the engine warmed while the
+// then the fade into the home, 2.5 s from the engine's start; a click, Escape or Enter ends it at once; the engine waited
+// for 2 s at most (an engine come at 1.9 s plays the whole animation), later than that the home without it; « reduce motion »: a fade of 300 ms, the engine not loaded; once in the panel's life; the engine warmed while the
 // home loads, only when the animation will play with it. The engine is a stand-in.
 import type { EngineOptions } from '@slopesque/book-reader';
 import { act, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Welcome, welcomeDue } from './Welcome';
+import { Welcome, WELCOME_WAIT_MS, welcomeDue } from './Welcome';
 
 const made: EngineOptions[] = [];
 let disposed = 0;
@@ -68,7 +68,7 @@ describe('the welcome animation', () => {
     expect(welcomeDue(true)).toBe(false);
   });
 
-  it('shows the demo book arriving and turning a page, then fades into the home: 2.5 s in all', async () => {
+  it('shows the demo book arriving and turning a page, then fades into the home: 2.5 s from the engine’s start', async () => {
     const done = vi.fn();
     const view = render(<Welcome onDone={done} />);
     await step(100);
@@ -79,7 +79,7 @@ describe('the welcome animation', () => {
     expect(made[0]!.book.title).toBe('Ma Petite Histoire');
     expect(made[0]!.book.preset.intro.durationMs).toBe(600);
     expect(made[0]!.book.preset.curl.autoFlipMs).toBe(650);
-    await step(1949);
+    await step(2049); // 2.1 s from the engine's start (at 100 ms), then the fade
     expect(leaving()).toBe(false);
     await step(1);
     expect(leaving()).toBe(true);
@@ -108,10 +108,31 @@ describe('the welcome animation', () => {
     }
   });
 
-  it('lets the home show when the engine is late, and makes none afterwards', async () => {
+  it('waits 2 s for the engine: one come at 1.9 s plays the whole animation, 2.5 s from its start', async () => {
+    expect(WELCOME_WAIT_MS).toBe(2000);
     const done = vi.fn();
     render(<Welcome onDone={done} />);
-    await step(600);
+    await step(1900);
+    expect(leaving()).toBe(false);
+    expect(document.querySelector('.mph-welcome')?.hasAttribute('data-engine')).toBe(false);
+    release?.();
+    await step(1);
+    expect(made).toHaveLength(1);
+    expect(document.querySelector('.mph-welcome')?.hasAttribute('data-engine')).toBe(true);
+    await step(2098); // 2.1 s from the engine's start (at 1.9 s), then the fade
+    expect(leaving()).toBe(false);
+    await step(1);
+    expect(leaving()).toBe(true);
+    await step(400);
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets the home show when the engine is later than 2 s, and makes none afterwards', async () => {
+    const done = vi.fn();
+    render(<Welcome onDone={done} />);
+    await step(1999);
+    expect(leaving()).toBe(false);
+    await step(1);
     expect(leaving()).toBe(true);
     await step(400);
     expect(done).toHaveBeenCalledTimes(1);
