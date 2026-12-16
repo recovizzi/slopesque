@@ -6,7 +6,7 @@ import { deg } from '../math.js';
 import type { BookMeshes } from '../scene/book-mesh.js';
 import { poseBook } from '../scene/book-pose.js';
 import { shapeShadow } from '../scene/contact-shadow.js';
-import { followBox } from './rig.js';
+import { groundBox } from './rig.js';
 import type { Reading } from './reading.js';
 import type { Stage } from './stage.js';
 
@@ -45,9 +45,9 @@ export function poseScene(b: BookMeshes, stage: Stage, r: Reading, segments: [nu
   stage.shared.uPagesH.value = d.H;
   b.root.updateMatrixWorld(true);
 
-  // the ground's shadow under the book's footprint (the spread, or the cover), growing as it lands, narrowing to the
-  // book's thickness and fading as it is turned off the ground
-  const box = followBox(d, f, false, 'right');
+  // the ground's shadow under what lies on it (the spread, the cover; a cover in the air only below its edge),
+  // growing as it lands, narrowing to the book's thickness and fading as it is turned off the ground
+  const box = groundBox(d, f);
   const hw = (box.x1 - box.x0) / 2;
   shapeShadow(stage.shadow, {
     cx: (box.x0 + box.x1) / 2,

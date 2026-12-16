@@ -32,15 +32,32 @@ const mixBox = (a: Box, b: Box, t: number): Box => ({
   y1: lerp(a.y1, b.y1, t),
 });
 
+/** The last leaf turning: the positions before and after it, its progress. */
+function leadTurn(f: Flipper): { before: number; after: number; dir: 1 | -1; p: number } | null {
+  const lead = [...f.turns].reverse().find(t => t.motion.kind !== 'peel');
+  if (!lead) return null;
+  const before = lead.dir === 1 ? lead.leaf : lead.leaf + 1;
+  return { before, after: before + lead.dir, dir: lead.dir, p: clamp(turnProgress(lead), 0, 1) };
+}
+
 /** The box while leaves turn: from the state before the last turn to the state after it, along its progress. */
 export function followBox(d: BookDims, f: Flipper, portrait: boolean, focus: Focus): Box {
-  const lead = [...f.turns].reverse().find(t => t.motion.kind !== 'peel');
-  if (!lead) return boxFor(d, f.left, portrait, focus);
-  const before = lead.dir === 1 ? lead.leaf : lead.leaf + 1;
-  const after = before + lead.dir;
-  const from = boxFor(d, before, portrait, focus);
-  const to = boxFor(d, after, portrait, focusAfter(d, after, lead.dir));
-  return mixBox(from, to, easeInOutCubic(clamp(turnProgress(lead), 0, 1)));
+  const t = leadTurn(f);
+  if (!t) return boxFor(d, f.left, portrait, focus);
+  const from = boxFor(d, t.before, portrait, focus);
+  return mixBox(from, boxFor(d, t.after, portrait, focusAfter(d, t.after, t.dir)), easeInOutCubic(t.p));
+}
+
+/** What lies on the ground (its shadow's footprint): a cover in the air covers only its edge's place straight down,
+ *  on the side it leaves until it rises upright, on the side it lands once past upright. */
+export function groundBox(d: BookDims, f: Flipper): Box {
+  const t = leadTurn(f);
+  if (!t) return boxFor(d, f.left, false, 'right');
+  const from = boxFor(d, t.before, false, 'right');
+  const to = boxFor(d, t.after, false, 'right');
+  const c = Math.cos(Math.PI * t.p);
+  const grows = to.x1 - to.x0 > from.x1 - from.x0;
+  return mixBox(from, to, grows ? Math.max(0, -c) : 1 - Math.max(0, c));
 }
 
 export interface Rig {
