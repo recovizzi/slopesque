@@ -4,7 +4,7 @@
 // low studio folds its strip of pages into it).
 import { pageLabel, slugFromTitle } from '@slopesque/book';
 import { useState } from 'react';
-import { IconButton, Pressable, TextInput } from '../../../design';
+import { IconButton, Pressable, TextInput, Toolbar } from '../../../design';
 import type { Live } from './session/live';
 import { step } from './session/pages';
 import { indexOf, useStudio } from './session/state';
@@ -75,7 +75,8 @@ export function SaveStatus({ live }: { live: Live }) {
   );
 }
 
-/** « ‹ Page 6 / 12 › »: the page open among the interior pages (C1, C4 for the covers). */
+/** « ‹ Page 6 / 12 › »: the page open among the interior pages (C1, C4 for the covers); a pill of round buttons
+ *  (the library's Toolbar: their hover follows its shape). */
 export function PageNav({ live, onGrid }: { live: Live; onGrid(): void }) {
   const book = useStudio(s => s.book);
   const current = useStudio(s => s.current);
@@ -83,19 +84,21 @@ export function PageNav({ live, onGrid }: { live: Live; onGrid(): void }) {
   const interior = book.pages.length - 2;
   const label = pageLabel(book.pages, Math.max(0, at));
   return (
-    <nav className="mph-page-nav" aria-label="Pages">
-      <IconButton icon="chevronLeft" label="Page précédente" tip disabled={at <= 0} onClick={() => step(live, -1)} />
-      <Pressable className="mph-page-nav-label" title="Toutes les pages" onClick={onGrid}>
-        {/^\d+$/.test(label) && <span className="mph-page-nav-word">Page </span>}
-        {label} <span className="mph-page-nav-of">/ {interior}</span>
-      </Pressable>
-      <IconButton
-        icon="chevronRight"
-        label="Page suivante"
-        tip
-        disabled={at >= book.pages.length - 1}
-        onClick={() => step(live, 1)}
-      />
+    <nav aria-label="Pages" className="mph-page-nav">
+      <Toolbar label="Changer de page" size="lg">
+        <IconButton icon="chevronLeft" label="Page précédente" tip disabled={at <= 0} onClick={() => step(live, -1)} />
+        <Pressable className="mph-page-nav-label" title="Toutes les pages" onClick={onGrid}>
+          {/^\d+$/.test(label) && <span className="mph-page-nav-word">Page </span>}
+          {label} <span className="mph-page-nav-of">/ {interior}</span>
+        </Pressable>
+        <IconButton
+          icon="chevronRight"
+          label="Page suivante"
+          tip
+          disabled={at >= book.pages.length - 1}
+          onClick={() => step(live, 1)}
+        />
+      </Toolbar>
     </nav>
   );
 }

@@ -138,6 +138,15 @@ describe('the bar', () => {
     expect(screen.getByRole('button', { name: 'Page précédente' }).hasAttribute('disabled')).toBe(true);
   });
 
+  it('« ‹ › » are the round buttons of a pill: the library’s toolbar, whose hover follows its shape (R1-06)', async () => {
+    await show(WIDE);
+    const pill = screen.getByRole('toolbar', { name: 'Changer de page' });
+    expect(pill.classList.contains('lg')).toBe(true);
+    for (const name of ['Page précédente', 'Page suivante'])
+      expect(within(pill).getByRole('button', { name }).classList.contains('icon-btn')).toBe(true);
+    expect(within(screen.getByRole('navigation', { name: 'Pages' })).getByRole('toolbar')).toBe(pill);
+  });
+
   it('the title changed in place, written with its slug', async () => {
     const { b } = await show(WIDE);
     await userEvent.click(screen.getByTitle('Renommer le livre'));
