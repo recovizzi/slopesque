@@ -177,6 +177,8 @@ export const NO_KIT = {
     'a function, no view: the book studio’s drawer of properties, which reads Escape first, leaves it to a piece open over it (tested)',
   useCopy: 'a hook, no view: the key badge and the code box show its answer (tested)',
   useDismiss: 'a hook, no view: Popover, Menu and a Poll choice’s stickers close with it (tested)',
+  revealIn:
+    'a function, no view: the book studio’s strip of pages and its frieze of sounds keep the page open in view with it, nothing else scrolled (tested)',
   useEscape:
     'a hook, no view: every layered piece closes with it, and the Launcher (tested: the piece opened last takes Escape)',
   useKeyed: 'a hook, no view: the card table’s choices that hold for a turn (my cards, a bid, my chips) (tested)',

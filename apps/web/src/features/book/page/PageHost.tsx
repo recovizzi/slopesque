@@ -34,10 +34,8 @@ export interface PageHostProps {
   faces: readonly BookFace[];
   /** The colours offered in the text's bar. */
   palette: readonly string[];
-  /** The page's name and its menu, top left. */
+  /** The page's name and its menu, top left: the editor's title menu (kept in a narrow panel). */
   title: ReactNode;
-  /** « Voir le livre », bottom right. */
-  send?: ReactNode;
   /** Open straight into the page's main text (a « Page texte » just added); said once done. */
   writeOnOpen: boolean;
   onWriting(): void;
@@ -154,8 +152,7 @@ export function PageHost(p: PageHostProps) {
         onChange={p.onChange}
         onSelection={p.onSelection}
         onSaveShortcut={p.onSaveShortcut}
-        title={p.title}
-        send={p.send}
+        titleMenu={p.title}
         handle={handle}
         kit={p.kit}
         marks={marks}

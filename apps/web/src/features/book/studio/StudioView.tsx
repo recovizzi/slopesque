@@ -231,7 +231,7 @@ export function StudioView(p: StudioViewProps) {
         <div className="mph-studio-main" data-thumbs={thumbsBusy ? 'busy' : 'ready'}>
           {wide && <PageList live={live} shape="column" onRename={rename} say={say} />}
           <div className="mph-editor-pane">
-            <EditorPane live={live} assets={assets} say={say} onPreview={onPreview} />
+            <EditorPane live={live} assets={assets} say={say} />
             {grid && <PageList live={live} shape="grid" onGrid={setGrid} onRename={rename} say={say} />}
           </div>
           {wide && <PropsPane live={live} assets={assets} column say={say} onPreview={onPreview} />}

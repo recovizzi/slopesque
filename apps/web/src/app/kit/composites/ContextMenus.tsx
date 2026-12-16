@@ -1,4 +1,5 @@
-// ?kit: ContextMenu — a card with a right click, a long press (touch) or Shift+F10; sections, a danger item.
+// ?kit: ContextMenu — a card with a right click, a long press (touch) or Shift+F10; sections, a danger item; a card
+// whose long press of a finger is its own (`touchHold={false}`: it would be picked up to be moved).
 import { useState } from 'react';
 import { Button, ContextMenu, MenuItem, MenuSection, Note } from '../../../design';
 
@@ -32,6 +33,17 @@ export default function ContextMenus() {
         }}
       >
         <Button variant="ghost">Page 3 : clic droit, appui long ou Maj+F10</Button>
+      </ContextMenu>
+      <ContextMenu
+        label="Actions de la page 4"
+        touchHold={false}
+        items={close => (
+          <MenuItem icon="copy" onClick={() => (setDone('Dupliquée'), close())}>
+            Dupliquer
+          </MenuItem>
+        )}
+      >
+        <Button variant="ghost">Page 4 : clic droit ou Maj+F10 (l’appui long du doigt la déplace)</Button>
       </ContextMenu>
       <Note>{done || 'Aucune action choisie.'}</Note>
     </div>

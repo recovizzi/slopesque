@@ -2,7 +2,8 @@
 // her first book, then two more; searches (« / », Ctrl+F) and filters them; sets her author's name in the Paramètres
 // (the next new book takes it); downloads a book as a `.mph` and imports it back, a file that is no `.mph` refused;
 // closes the panel and opens it again (the books, the book left open, kept on the device); works in the studio (pages,
-// a text page written, a background, a cover, a version; normal and low panels) and its holes (other sizes, extreme
+// a text page written, a background, a cover, a version; normal and low panels; the page changed by every means, the
+// studio never moving) and its holes (other sizes, extreme
 // titles, Échap, the same book in two panels); and every screen in light and dark, at 360, 780 and 1280 px, and in a
 // low panel; turns the automatic backup on; sees the welcome animation and the preview of a drawn book, the 3D engine's
 // scenes in its test mode, and the engine in its lab (colours, a page held by hand, the dressing kept, the closed book
@@ -19,6 +20,8 @@ import { settings } from './book/settings.mjs';
 import { mphRoundTrip } from './book/mph.mjs';
 import { kept, sizes } from './book/sizes.mjs';
 import { studio } from './book/studio.mjs';
+import { noShift } from './book/shift.mjs';
+import { titleMenu } from './book/title-menu.mjs';
 import { edges } from './book/edges.mjs';
 import { autoBackup, manifest } from './book/backups.mjs';
 import { preview } from './book/preview.mjs';
@@ -42,6 +45,8 @@ await settings(l);
 await mphRoundTrip(l);
 await kept(L, l);
 await studio(L);
+await noShift(L);
+await titleMenu(L);
 await edges(L);
 await sizes(L);
 await autoBackup(L);

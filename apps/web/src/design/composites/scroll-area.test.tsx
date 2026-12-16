@@ -6,8 +6,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, test, vi } from 'vitest';
-import { ScrollArea } from '..';
-import { dragScroll, pageToward, thumbOf } from './ScrollArea';
+import { ScrollArea, revealIn } from '..';
+import { dragScroll, pageToward, revealDelta, thumbOf } from './ScrollArea';
 
 const sizes = (w: number, cw: number, h: number, ch: number, left = 0, top = 0) => ({
   scrollWidth: w,
@@ -199,5 +199,37 @@ describe('ScrollArea', () => {
       if (own) Object.defineProperty(HTMLElement.prototype, 'getAnimations', own);
       else Reflect.deleteProperty(HTMLElement.prototype, 'getAnimations');
     }
+  });
+});
+
+describe('revealIn', () => {
+  test('the scroll along an axis: centred, or just into view (nothing when it is)', () => {
+    expect(revealDelta(300, 40, 0, 200, 'center')).toBe(220);
+    expect(revealDelta(50, 40, 0, 200, 'nearest')).toBe(0);
+    expect(revealDelta(190, 40, 0, 200, 'nearest')).toBe(30);
+    expect(revealDelta(-30, 40, 0, 200, 'nearest')).toBe(-30);
+    expect(revealDelta(10, 400, 0, 200, 'nearest')).toBe(10); // larger than the view: its start at the view's
+  });
+
+  test('scrolls the view alone: its scrolling ancestor stays where it is', () => {
+    const r = render(
+      <div className="outer">
+        <ScrollArea orientation="horizontal">
+          <span className="el">page</span>
+        </ScrollArea>
+      </div>,
+    );
+    const outer = r.container.querySelector<HTMLElement>('.outer')!;
+    const view = r.container.querySelector<HTMLElement>('.scroll-area-view')!;
+    const el = r.container.querySelector<HTMLElement>('.el')!;
+    const box = (left: number, width: number) => () => ({ left, width, top: 0, height: 20 }) as DOMRect;
+    vi.spyOn(view, 'getBoundingClientRect').mockImplementation(box(100, 200));
+    vi.spyOn(el, 'getBoundingClientRect').mockImplementation(box(500, 40));
+    vi.spyOn(view, 'clientWidth', 'get').mockReturnValue(200);
+    vi.spyOn(view, 'clientHeight', 'get').mockReturnValue(20);
+    revealIn(view, el, { inline: 'center' });
+    expect(view.scrollLeft).toBe(320);
+    expect(view.scrollTop).toBe(0);
+    expect(outer.scrollLeft).toBe(0);
   });
 });

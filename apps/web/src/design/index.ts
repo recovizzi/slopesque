@@ -93,7 +93,7 @@ export { Reader, type ReaderProps } from './composites/Reader';
 export { RichInput, type RichInputHandle, type RichInputProps, type RichPicture } from './composites/RichInput';
 export { RichSelect, type RichOption, type RichSelectProps } from './composites/RichSelect';
 export { CustomEmoji, RichText, type RichTextProps } from './composites/RichText';
-export { ScrollArea, type ScrollAreaProps } from './composites/ScrollArea';
+export { ScrollArea, revealIn, type RevealAlign, type ScrollAreaProps } from './composites/ScrollArea';
 export { SearchField, type SearchFieldProps, type SearchShortcut } from './composites/SearchField';
 export { Segmented, type SegmentedOption, type SegmentedProps } from './composites/Segmented';
 export { Slider, type SliderProps } from './composites/Slider';

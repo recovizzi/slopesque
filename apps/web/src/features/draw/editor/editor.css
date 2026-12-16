@@ -86,9 +86,15 @@
 .draw-title:has([aria-expanded='true']) {
   overflow: visible;
 }
-/* narrow: the title only gives way to the host's urgent word (a save failure), under the history's buttons, right of
-   the tools (which start at the same height: the pill would hide them) */
-.draw-editor.is-narrow .draw-title:not(:has([data-urgent])) {
+/* a title menu (a control with its own glass): no frame of its own, its focus ring not cut */
+.draw-title.is-menu {
+  min-height: 0;
+  padding: var(--space-1);
+  margin: calc(-1 * var(--space-1));
+}
+/* narrow: the title only gives way to the host's urgent word (a save failure), or stays a title menu, under the
+   history's buttons, right of the tools (which start at the same height: the pill would hide them) */
+.draw-editor.is-narrow .draw-title:not(.is-menu, :has([data-urgent])) {
   display: none;
 }
 .draw-editor.is-narrow .draw-title {

@@ -80,6 +80,15 @@ describe('« Voir le livre »', () => {
     expect(navLabel()).toBe('Page 1 / 4');
   });
 
+  it('is the bar’s button alone: the page’s editor has no second one (R1-02)', async () => {
+    await show();
+    await waitFor(() => {
+      if (!document.querySelector('.mph-editor-pane .draw-editor')) throw new Error('no editor yet');
+    });
+    expect(screen.getAllByRole('button', { name: /Voir le livre/ })).toHaveLength(1);
+    expect(within(bar()).getAllByRole('button', { name: /Voir le livre/ })).toHaveLength(1);
+  });
+
   it('Ctrl+Entrée opens it; « Éditer cette page » comes back on the page aimed at', async () => {
     await show();
     fireEvent.keyDown(window, { key: 'Enter', ctrlKey: true });

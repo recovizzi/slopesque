@@ -14,7 +14,7 @@ async function closeBook(f) {
 }
 
 /** The welcomes seen in the panel, as they come and go (in the page: a round trip could miss a short one): marked
- *  reduced or not, how long each played before its fade. */
+ *  reduced or not, whether the engine started in it (`data-engine`), how long each played before its fade. */
 const watchWelcome = frame =>
   frame.evaluate(() => {
     const seen = (window.__welcomes = []);
@@ -23,12 +23,18 @@ const watchWelcome = frame =>
       const w = document.querySelector('.mph-welcome');
       if (w && w !== el) {
         el = w;
-        seen.push({ at: performance.now(), reduced: w.hasAttribute('data-reduced'), played: null });
+        seen.push({ at: performance.now(), reduced: w.hasAttribute('data-reduced'), engine: false, played: null });
       }
       const last = seen.at(-1);
+      if (w?.hasAttribute('data-engine') && last.played === null) last.engine = true;
       if (w?.hasAttribute('data-leaving') && last.played === null)
         last.played = Math.round(performance.now() - last.at);
-    }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-leaving'] });
+    }).observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['data-leaving', 'data-engine'],
+    });
   });
 
 export async function welcomeOnce(L) {
@@ -47,11 +53,11 @@ export async function welcomeOnce(L) {
   check(over, 'book: the welcome animation plays over the home, already mounted under it (TS-ACC-01)');
   await shot(p.page, '93-book-welcome-780-light');
   const gone = await until(async () => (await welcome(f).count()) === 0, 6000);
-  // the engine late, the welcome gives up at 0.6 s (its fade then); played, it lasts until 2.1 s: timed in the page
-  const played = await f.evaluate(() => window.__welcomes[0]?.played ?? -1);
+  // the engine waited for 2 s at most (then a fade); started, the animation lasts 2.1 s from then: seen in the page
+  const first = await f.evaluate(() => window.__welcomes[0] ?? null);
   check(
-    played > 1000,
-    `book: on a first load the welcome plays the engine (its chunk warmed while the home loads), not a mere fade (${played} ms before its fade)`,
+    first?.engine === true && first.played > 1000,
+    `book: on a first load the welcome plays the engine (its chunk warmed while the home loads, waited for 2 s at most), not a mere fade (${JSON.stringify(first)})`,
   );
   check(
     gone,

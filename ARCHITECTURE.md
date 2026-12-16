@@ -366,7 +366,7 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               ConfirmDialog, ModalButtons (les boutons d'une fenêtre, empilés à l'étroit ; ou la prop `buttons` de Modal : sous le corps qui défile, toujours visibles), InputGroup (un champ et son préfixe), Slider,
               Sortable (`useSortable`, `SortHandle` : une liste qu'on réordonne), Drawer / DrawerBody / DrawerHeading (un tiroir ouvert
               par sa prop `open`, son corps qui défile, un titre et son trait), Popover / FloatingMenu / Menu / MenuItem / MenuSection (ses sections titrées ; un choix dans un
-              menu : Segmented `menu` ; un réglage : MenuSub, son sous-menu à la place du menu ; un menu tenu à la hauteur de sa place défile jusqu'au bout), UnitInput (un nombre et son unité qui bascule : s ⇄ images), NumberStepper (un nombre, entier ou au pas décimal écrit en français, « − » et « + », `role="spinbutton"`, pas et bornes : `lib/number-step.ts`), SearchField (la recherche d'une liste : Effacer, Échap, raccourci ; `lib/search.ts`), ContextMenu (le menu d'un élément : clic droit, appui long, Maj+F10), AppFrame (le cadre plein panneau d'une application : barre qui replie ses actions dans « ⋯ », gabarit mesuré), RichSelect (une liste
+              menu : Segmented `menu` ; un réglage : MenuSub, son sous-menu à la place du menu ; un menu tenu à la hauteur de sa place défile jusqu'au bout), UnitInput (un nombre et son unité qui bascule : s ⇄ images), NumberStepper (un nombre, entier ou au pas décimal écrit en français, « − » et « + », `role="spinbutton"`, pas et bornes : `lib/number-step.ts`), SearchField (la recherche d'une liste : Effacer, Échap, raccourci ; `lib/search.ts`), ContextMenu (le menu d'un élément : clic droit, appui long — `touchHold={false}` le laisse à l'élément —, Maj+F10), AppFrame (le cadre plein panneau d'une application : barre qui replie ses actions dans « ⋯ », gabarit mesuré), RichSelect (une liste
               déroulante dont chaque option est un aperçu), Marquee (une rangée qui défile au survol), Tilt (une pièce
               qui s'incline sous le pointeur, son reflet), Toolbar (une pastille de boutons, ← → ; en colonne, `wrap` : la suite dans une deuxième colonne quand la place est basse), Lightbox (le
               calque assombri et modal de la visionneuse, sur la zone de son parent), ColorPicker (le sélecteur de
@@ -545,7 +545,9 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
 - **Défilement** : toute zone qui défile est une `ScrollArea` (openspec `update-scroll-area`) — `className` pour sa
   place (`flex`, `max-height`, bordure qui ne défile pas), `viewClassName` pour sa mise en page (la vue qui défile,
   `as="ul"` pour une liste), `ref` pour l'élément qui défile ; la barre fine est dessinée sur le contenu, elle ne prend
-  aucune place. Exceptions nommées : le document d'une page dans son propre onglet (`?kit`, installation).
+  aucune place. Amener un élément en vue : `revealIn(vue, élément, { inline, block })`, qui ne fait défiler que la vue,
+  jamais `scrollIntoView` (qui fait aussi défiler les ancêtres — une boîte `overflow: hidden`, la page du panneau — quand
+  la vue ne va pas assez loin) ; une boîte qui ne doit jamais défiler coupe son débordement par `overflow: clip`. Exceptions nommées : le document d'une page dans son propre onglet (`?kit`, installation).
 - **Taille** : 300 lignes au plus par fichier (sinon un commentaire `size-exception:` dit pourquoi en tête), vérifiée
   dans tous les paquets (et dans `tools/`, par `pnpm lint:tools`) par `tools/check-size.mjs`.
 - **Commentaires sans histoire** : un commentaire décrit le code tel qu'il est ; ni identifiant de tâche (`APPS-004`,
@@ -762,7 +764,8 @@ opérations du modèle acceptent ; `FULL_PROFILE` est celui de l'application), u
 (`past`) et ses blobs, et ses rappels — `DrawEditorProps` dans `types.ts` : `onChange(doc, blobs, past)` après chaque
 pas (`past` : les `limits.keptHistory` derniers pas que l'hôte peut garder avec l'œuvre), `onClose` (facultatif : sans
 lui, pas de ✕), `onSaveShortcut` (Ctrl+S : l'hôte enregistre, l'éditeur ne sait rien du stockage), des emplacements
-`title` (un menu peut y déborder) et `send` (le rond « envoyer » de l'hôte), `onMessage`, `kit` (un kit donné reste à
+`title` (un menu peut y déborder ; caché en étroit), ou `titleMenu` (le nom comme un seul bouton avec son menu, nu,
+sans cadre de verre, gardé en étroit : la page du livre) et `send` (le rond « envoyer » de l'hôte), `onMessage`, `kit` (un kit donné reste à
 l'hôte : l'éditeur ne le ferme jamais). Un hôte de plus (le livre, `openspec/changes/add-book-app`) ajoute ses parts,
 chacune facultative (`host.ts`, gardées telles quelles dans le store, `EditorState.host`) : `marks` (ses repères, peints
 par-dessus les calques et aimantés, au niveau du projet), `layerMenu` (sa section du « ⋯ » d'un calque),
@@ -930,23 +933,25 @@ chargée à la demande par le registre des applications (`features/apps/registry
   ménage) et une session (`session/live.ts`) — l'état zustand d'un livre ouvert (`session/state.ts`, contexte
   `StudioProvider` / `useStudio`), les pages lues à la demande autour de la page ouverte et oubliées loin d'elle
   (`pages.ts`), l'écriture une seconde après le dernier changement et en quittant (`saver.ts` : les pages, puis le
-  squelette ; ses pas d'annulation gardés dans une limite d'octets), la structure et son historique (`structure.ts` :
-  insérer, copier, retirer, déplacer, annuler), les miniatures faites hors de la vue (`thumbs.ts` : la cible de rendu
+  squelette ; ses pas d'annulation gardés dans une limite d'octets), la structure (`structure.ts` :
+  insérer, copier, retirer, déplacer) et son historique, où entrent aussi les changements des sons (`history.ts` :
+  annuler, rétablir ; Ctrl+Z / Ctrl+Y dans la liste des pages et l'onglet Sons, `pages/StructureHistory.tsx`), les miniatures faites hors de la vue (`thumbs.ts` : la cible de rendu
   `thumb`, par le moteur de l'atelier dont les images sont déjà décodées ; le seul chemin des miniatures, gardées par
   le magasin à l'empreinte de leur page et lues par la liste des pages, l'accueil, les versions et l'aperçu ; à
   l'ouverture d'un livre modifiable, les pages dont la miniature ne montre pas le contenu — le panneau fermé avant
   qu'elle soit faite, un livre fait ailleurs — sont lues une à une en tâche de fond et rattrapées, écrites sans rien dire ni dater le livre). `StudioView.tsx`
   dispose la barre du livre (`bar.tsx`, versions `versions/`) et le corps selon les gabarits d'`AppFrame` (large :
   colonnes des pages et des propriétés ; normal et étroit : bande et tiroir ; bas : la bande repliée) ; `pages/` (la
-  liste par planches, son menu, le déplacement), `props/` (Page · Livre · Sons, l'élément choisi, le fond),
+  liste par planches, son menu — clic droit, Maj+F10, son « ⋯ » —, le déplacement : pointeur, Alt + flèches, appui long
+  puis glisser au doigt), `props/` (Page · Livre · Sons, l'élément choisi, le fond),
   `sounds/` (l'onglet Sons et les sons de l'onglet Page : la liste des sons, leur écoute et leur « ⋯ », la fenêtre
   d'import — lecture, type deviné, qualité, compression dans le worker de l'encodeur, annulable ; aussi « Remplacer »
   et « Qualité » —, la frise par planche — ce qu'elle montre vient de `friezeOf` de `packages/book`, un repère posé en
   choisissant un son puis en touchant une page, ou porté par le pointeur (`drag.ts`), déplacé par ← →, retiré par ✕ ou
   Suppr —, les deux emplacements et « On entend » de l'onglet Page ; chaque changement passe par les règles du plan,
-  `sound-edit.ts` de `packages/book`), `EditorPane.tsx` (un éditeur à la fois, une `key` par page), `actions.ts` (ce que l'atelier change d'une page : par la
+  `sound-edit.ts` de `packages/book`, et fait un pas de l'historique de la structure), `EditorPane.tsx` (un éditeur à la fois, une `key` par page), `actions.ts` (ce que l'atelier change d'une page : par la
   poignée de l'éditeur quand elle est ouverte, dans son contenu sinon), `cover/` (tranche, gardes). « Voir le livre »
-  (le bouton de la barre, celui du coin de la page, Ctrl+Entrée, Tab sur la page) ouvre l'aperçu sur la page ouverte
+  (le bouton de la barre — le seul —, Ctrl+Entrée, Tab sur la page) ouvre l'aperçu sur la page ouverte
   (`Preview.tsx`) ; la fermeture revient sur la page montrée, « Éditer cette page » sur la page visée. Ses images
   viennent d'un `BookRenders` de l'atelier, prévenu de chaque page changée (`session/renders.ts`), ses miniatures de
   `thumbs.ts`. « Ouvrir en lecture » d'une version la montre de même, en lecture seule (sans « Éditer cette page »),

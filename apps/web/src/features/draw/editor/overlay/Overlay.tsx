@@ -24,6 +24,8 @@ import { TopBar } from './TopBar';
 export interface OverlayProps {
   tools: readonly ToolDef[];
   title: ReactNode;
+  /** The title as one control with its menu (types.ts `titleMenu`). */
+  titleMenu?: ReactNode;
   send: ReactNode;
   /** The host saves on Ctrl+S (the help lists it). */
   saves: boolean;
@@ -43,6 +45,7 @@ export interface OverlayProps {
 export function Overlay({
   tools,
   title,
+  titleMenu,
   send,
   saves,
   onClose,
@@ -58,7 +61,14 @@ export function Overlay({
   if (writing)
     return (
       <>
-        <TopBar title={title} onClose={onClose} glass={glass} onGlassChange={onGlassChange} narrow={narrow} />
+        <TopBar
+          title={title}
+          titleMenu={titleMenu}
+          onClose={onClose}
+          glass={glass}
+          onGlassChange={onGlassChange}
+          narrow={narrow}
+        />
         <RichLevel narrow={narrow} />
         <CornerBar send={null} viewOnly />
         <HelpWindow tools={tools} saves={saves} />
@@ -66,7 +76,14 @@ export function Overlay({
     );
   return (
     <>
-      <TopBar title={title} onClose={onClose} glass={glass} onGlassChange={onGlassChange} narrow={narrow} />
+      <TopBar
+        title={title}
+        titleMenu={titleMenu}
+        onClose={onClose}
+        glass={glass}
+        onGlassChange={onGlassChange}
+        narrow={narrow}
+      />
       <ToolColumn tools={tools} room={toolRoom} />
       <MotionParts compact={narrow || low} />
       <LimitNote />

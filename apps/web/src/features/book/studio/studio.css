@@ -53,11 +53,6 @@ button.mph-save {
 }
 .mph-page-nav {
   display: flex;
-  align-items: center;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
 }
 .mph-page-nav-label {
   padding: 0 var(--space-2);
@@ -87,7 +82,9 @@ button.mph-save {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  overflow: hidden; /* the drawer slides in from outside */
+  /* the drawer slides in from outside; clipped, not hidden: a box that hides its overflow still scrolls when asked
+     (scrollIntoView, a focus), and the closed drawer would give it room to shift the studio to the left */
+  overflow: clip;
 }
 .mph-studio-note {
   flex: none;

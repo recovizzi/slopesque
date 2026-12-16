@@ -23,7 +23,10 @@ const { DrawEditor } = await import('./DrawEditor');
 beforeEach(() => void vi.spyOn(console, 'warn').mockImplementation(() => {})); // no FontFace in happy-dom
 afterEach(() => vi.restoreAllMocks());
 
-type HostProps = Pick<DrawEditorProps, 'marks' | 'layerMenu' | 'onSelection' | 'fonts' | 'history' | 'kit'>;
+type HostProps = Pick<
+  DrawEditorProps,
+  'marks' | 'layerMenu' | 'onSelection' | 'fonts' | 'history' | 'kit' | 'titleMenu'
+>;
 
 function mount(o: HostProps & { profile?: EditorProfile; document?: DrawDocument; close?: boolean } = {}) {
   fake.current = fakeKit();
@@ -59,6 +62,23 @@ const MARKS: PageMarks = {
   shown: true,
   snap: true,
 };
+
+describe('the title menu', () => {
+  test('shown bare in place of the title — no glass frame of its own around the host’s control —, kept narrow', () => {
+    const { root } = mount({ titleMenu: <button type="button">Page 3 ▾</button> });
+    const title = root.querySelector('.draw-title')!;
+    expect(title.classList.contains('is-menu')).toBe(true);
+    expect(title.classList.contains('glass')).toBe(false);
+    expect(within(title as HTMLElement).getByRole('button', { name: 'Page 3 ▾' })).toBeTruthy();
+    expect(screen.queryByText('Page 3')).toBeNull(); // the plain title is not shown beside it
+  });
+
+  test('without it, the title in its glass, as the Dessin has it', () => {
+    const title = mount().root.querySelector('.draw-title')!;
+    expect(title.classList.contains('glass')).toBe(true);
+    expect(title.classList.contains('is-menu')).toBe(false);
+  });
+});
 
 describe('the marks', () => {
   test('given to the engine; none without them', () => {

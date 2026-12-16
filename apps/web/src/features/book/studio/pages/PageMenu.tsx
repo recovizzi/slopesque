@@ -1,7 +1,8 @@
 // A page's menu (openspec add-book-app, book-app « Liste des pages »; spec F-053, F-055, F-056, F-066): by a right
-// click or a long press on its thumbnail, its « ⋯ », and the « ▾ » of the page's name over the editor — Ouvrir,
+// click or Shift+F10 on its thumbnail, its « ⋯ », and the « ▾ » of the page's name over the editor — Ouvrir,
 // Renommer, Dupliquer, Insérer une page (vierge ou texte) avant / après, Faire de cette page une page texte (a page
-// that is none: its layers kept), Appliquer le fond à la planche / au livre, Supprimer. A cover is neither copied, removed nor preceded; the blank page added is not copied.
+// that is none: its layers kept), Appliquer le fond à la planche / au livre, Supprimer. A cover is neither copied,
+// removed nor preceded; the blank page added is not copied.
 // « + Page »: a blank page, a text page or a copy of the open one, after it.
 import { isTextPage, MAX_PAGE_LAYERS, type PageRef } from '@slopesque/book';
 import { Button, IconButton, MenuButton, MenuItem, MenuSection } from '../../../../design';

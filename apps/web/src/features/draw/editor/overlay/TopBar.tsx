@@ -1,5 +1,6 @@
 // The top of the overlay: at the left, the host's title (the work's name and its state; in a composition the level bar,
-// levels/LevelBar.tsx, the title kept only for an urgent word, under it); at the right, Annuler,
+// levels/LevelBar.tsx, the title kept only for an urgent word, under it) — or its title menu, a control shown bare and
+// kept when narrow —; at the right, Annuler,
 // Rétablir, the theme button (when the host lets the person choose the glass's tone), Aide (when the profile has it) and
 // Fermer (when the host has it) — one control height. No « Enregistrer »: the host saves by itself (and on Ctrl+S).
 // While the host gives its history (the rich text's, being written), Annuler and Rétablir are its (history.ts).
@@ -17,12 +18,14 @@ const SAYS: Record<GlassTone, string> = {
 
 export function TopBar({
   title,
+  titleMenu,
   onClose,
   glass,
   onGlassChange,
   narrow,
 }: {
   title: ReactNode;
+  titleMenu?: ReactNode;
   narrow: boolean;
   onClose?: () => void;
   glass: GlassTone;
@@ -36,7 +39,11 @@ export function TopBar({
   return (
     <>
       <LevelBar narrow={narrow} />
-      {title != null && <Glass className={cls('draw-title', inLevel && 'is-under')}>{title}</Glass>}
+      {titleMenu != null ? (
+        <div className={cls('draw-title', 'is-menu', inLevel && 'is-under')}>{titleMenu}</div>
+      ) : (
+        title != null && <Glass className={cls('draw-title', inLevel && 'is-under')}>{title}</Glass>
+      )}
       <div className="draw-top">
         <Toolbar label="Historique" tone="glass" size="lg">
           <IconButton icon="undo" label="Annuler (Ctrl+Z)" tip disabled={!undoes} onClick={() => undoNow(store)} />

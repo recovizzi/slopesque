@@ -15,7 +15,7 @@ import {
   type SoundTrack,
 } from '@slopesque/book';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { Note, ScrollArea, cls, cssVars } from '../../../../design';
+import { Note, ScrollArea, cls, cssVars, revealIn } from '../../../../design';
 import type { Live } from '../session/live';
 import { goTo } from '../session/pages';
 import { useStudio } from '../session/state';
@@ -57,14 +57,19 @@ export function Frieze({ live, drag, scroller, all, armed, onArmed, onPut, onLis
   // the spread open in view, in the middle
   useEffect(() => {
     if (all) return;
+    // the frieze alone scrolls: never the drawer or the studio around it
+    const view = scroller.current;
     const el = box.current?.querySelector<HTMLElement>(`[data-frieze-page="${current}"]`);
-    el?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
-  }, [current, all]);
+    if (view && el) revealIn(view, el, { block: 'nearest', inline: 'center' });
+  }, [current, all, scroller]);
   // a mark moved by the keyboard keeps the focus on its new page
   useEffect(() => {
     if (!focusOn) return;
-    box.current?.querySelector<HTMLElement>(`[data-mark="${focusOn}"]`)?.focus();
-  }, [focusOn, book.sound]);
+    const view = scroller.current;
+    const mark = box.current?.querySelector<HTMLElement>(`[data-mark="${focusOn}"]`);
+    mark?.focus({ preventScroll: true });
+    if (view && mark) revealIn(view, mark);
+  }, [focusOn, book.sound, scroller]);
   useEffect(() => {
     if (!armed) return;
     const key = (e: KeyboardEvent) => {
