@@ -1,5 +1,6 @@
 // The drawing editor's profile for a book's page (spec F-081…F-086, F-083, F-085c; design.md § 2): every tool of the
-// Dessin but « Toile et format » (the format is the book's), no animation nor composition (nothing animated in a book,
+// Dessin but « Toile et format » (the format is the book's), and « Insérer » (an image covering the page, a sticker or
+// an emoji at its centre: the host's pickers), no animation nor composition (nothing animated in a book,
 // a picture pasted or dropped enters as its first image), ten layers by level, mixing and effects kept, the arrows
 // moving by 1 mm (10 mm with Maj), the rich text layer written with its fitting and its vertical alignment. A page is
 // 300 dpi: its sides (a cover's surface ≈ 3 300 px) go past the Dessin's 2048.
@@ -12,7 +13,7 @@ export const PAGE_SIDE = 4096;
 
 export const BOOK_PAGE_PROFILE: EditorProfile = {
   ...FULL_PROFILE,
-  tools: FULL_PROFILE.tools.filter(t => t !== 'canvas'),
+  tools: [...FULL_PROFILE.tools.filter(t => t !== 'canvas'), 'insert'],
   limits: {
     ...FULL_PROFILE.limits,
     layers: MAX_PAGE_LAYERS,

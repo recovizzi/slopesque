@@ -1,10 +1,11 @@
 // A picture or a drawing arriving in a work (openspec add-draw-app, « Importer, coller, déposer », « Nouveau
-// projet »): a new layer, centred, as large as the canvas allows without distortion — a picture at the angle it was
-// viewed at (an image layer over its kept bytes), an SVG's drawing as one vector layer (its points scaled: the layer
-// at scale 1, so the Points tool and the stroke widths read as they show). Refused past the profile's layers.
+// projet »; add-book-app « Insérer »): a new layer, centred, as large as the canvas allows without distortion (a
+// picture inserted: covering it, or a third of it — `PictureFit`) — a picture at the angle it was viewed at (an image
+// layer over its kept bytes), an SVG's drawing as one vector layer (its points scaled: the layer at scale 1, so the
+// Points tool and the stroke widths read as they show). Refused past the profile's layers.
 import {
   addLayer,
-  containImage,
+  fitImage,
   makeImage,
   makeVector,
   transformSubpaths,
@@ -13,22 +14,25 @@ import {
   type Id,
   type OpResult,
   type Path,
+  type PictureFit,
 } from '@slopesque/draw';
 import type { KeptPicture } from '../../../../lib/keep-picture';
 import type { SvgDrawing } from './svg';
 
 const sizeOf = (doc: DrawDocument) => ({ width: doc.canvas.width, height: doc.canvas.height });
 
-/** The document with `kept` in it as a new image layer at `index` (default: on top), its asset noted. */
+/** The document with `kept` in it as a new image layer at `index` (default: on top), its asset noted, placed as `fit`
+ *  says (default: as large as the canvas allows). */
 export function addPicture(
   doc: DrawDocument,
   kept: KeptPicture,
   rotation: number,
   profile: EditorProfile,
   index?: number,
+  how: PictureFit = 'contain',
 ): OpResult<{ layer: Id }> {
   const withAsset: DrawDocument = { ...doc, assets: { ...doc.assets, [kept.id]: kept.asset } };
-  const fit = containImage({ width: kept.asset.w, height: kept.asset.h }, sizeOf(doc), rotation);
+  const fit = fitImage({ width: kept.asset.w, height: kept.asset.h }, sizeOf(doc), rotation, how);
   const layer = makeImage(
     withAsset,
     { asset: kept.id, w: kept.asset.w, h: kept.asset.h },

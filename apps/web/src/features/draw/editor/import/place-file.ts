@@ -2,7 +2,7 @@
 // editor (imports.ts) and chosen in the creation window (app/create.ts). An SVG: its pictures kept, then its layers
 // added, or mixed into one when the work has not the room (spec « Importer », décision 40); a picture: pre-compressed
 // (lib/keep-picture.ts), centred and as large as the canvas allows, at its angle.
-import type { DrawDocument, EditorProfile, Id, OpResult } from '@slopesque/draw';
+import type { DrawDocument, EditorProfile, Id, OpResult, PictureFit } from '@slopesque/draw';
 import type { DrawRenderer } from '../engine/render-types';
 import { currentMeasure } from '../fonts/measure';
 import type { DrawBlobs } from '../types';
@@ -23,10 +23,11 @@ export interface MixEnv {
 
 /** Where the layers go and how the room is counted: `index`, their place in the work (default: on top); `taken`, how
  *  many layers of the work take room from them (default: all of them; a new project's blank animated layer is not
- *  counted). */
+ *  counted); `fit`, how a picture takes the canvas (default: as large as it allows). */
 export interface PlaceOptions {
   index?: number;
   taken?: number;
+  fit?: PictureFit;
 }
 
 /** What was put: the result on the work (its new layers, or the refusal), the blobs that come with it, whether the
@@ -79,6 +80,6 @@ export async function placeRaster(
 ): Promise<{ result: OpResult<{ layers: Id[] }>; blobs: DrawBlobs }> {
   const { width, height } = current().canvas;
   const kept = await compressPicture(file, keptSide({ width, height }, profile.limits.side));
-  const added = addPicture(current(), kept, rotation, profile, o.index);
+  const added = addPicture(current(), kept, rotation, profile, o.index, o.fit);
   return { result: added.ok ? { ...added, layers: [added.layer] } : added, blobs: new Map([[kept.id, kept.blob]]) };
 }

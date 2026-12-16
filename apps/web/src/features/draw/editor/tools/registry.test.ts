@@ -7,8 +7,9 @@ import { firstTool, toolById, toolForKey, toolsFor, TOOLS } from './registry';
 const only = (tools: EditorProfile['tools']): EditorProfile => ({ ...FULL_PROFILE, tools });
 
 describe('the tools registry', () => {
-  test('the full profile has every tool of the registry, in its order', () => {
-    expect(toolsFor(FULL_PROFILE).map(t => t.id)).toEqual(TOOLS.map(t => t.id));
+  test('the full profile has every tool of the registry but the hosts’ (« Insérer »), in its order', () => {
+    expect(toolsFor(FULL_PROFILE).map(t => t.id)).toEqual(TOOLS.map(t => t.id).filter(id => id !== 'insert'));
+    expect(toolsFor(only(TOOLS.map(t => t.id))).map(t => t.id)).toEqual(TOOLS.map(t => t.id));
   });
 
   test('a profile shows only its tools, in the registry’s order', () => {

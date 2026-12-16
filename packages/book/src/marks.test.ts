@@ -34,6 +34,7 @@ describe('the profile of a page', () => {
   it('every tool but « Toile et format », no animation nor composition, 10 layers, the arrows by the mm', () => {
     expect(BOOK_PAGE_PROFILE.tools).not.toContain('canvas');
     expect(BOOK_PAGE_PROFILE.tools).toContain('brush');
+    expect(BOOK_PAGE_PROFILE.tools).toContain('insert');
     expect(BOOK_PAGE_PROFILE.animation).toBeNull();
     expect(BOOK_PAGE_PROFILE.comp).toBeNull();
     expect(BOOK_PAGE_PROFILE.imports.animated).toBe(false);

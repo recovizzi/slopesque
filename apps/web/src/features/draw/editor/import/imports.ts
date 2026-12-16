@@ -1,13 +1,13 @@
 // What a file pasted (Ctrl+V while the editor has the focus) or dropped on the editor becomes (openspec add-draw-app,
-// « Importer, coller, déposer »; the profile's `imports`): a picture, a new image layer — pre-compressed
-// (lib/keep-picture.ts), centred and as large as the canvas allows, chosen —; an animated one (a GIF, an animated
-// WebP), an animated layer (anim/import.ts: the reduction window past the limits, its first picture when it can't be
-// one, or in a profile without animation); an SVG, a vector layer with its texts and its pictures as layers of their
-// own (svg.ts, place-svg.ts; « 3 éléments ignorés » said). The layers' limit refuses as any other addition does (its
+// « Importer, coller, déposer »; the profile's `imports`; add-book-app « Insérer »): a picture, a new image layer —
+// pre-compressed (lib/keep-picture.ts), centred and as large as the canvas allows (inserted: as its `PictureFit`
+// says), chosen —; an animated one (a GIF, an animated WebP), an animated layer (anim/import.ts: the reduction window
+// past the limits, its first picture when it can't be one, or in a profile without animation); an SVG, a vector layer
+// with its texts and its pictures as layers of their own (svg.ts, place-svg.ts; « 3 éléments ignorés » said). The layers' limit refuses as any other addition does (its
 // notice), and so does the project's weight (the store's `apply` with `budget`: « Ce projet dépasse 40 Mo. »); a file
 // refused (not an image, its format, unreadable) is said by the host.
 import { IMAGE_ERRORS, unsupportedFormat } from '@slopesque/shared';
-import type { OpResult } from '@slopesque/draw';
+import type { OpResult, PictureFit } from '@slopesque/draw';
 import { sniffFile } from '../../../../lib/image-file';
 import { importAnimation } from '../anim/import';
 import type { EditorStore } from '../store/state';
@@ -42,8 +42,9 @@ function put(
   return store.getState().apply(result, { select, adding, onScope: true, blobs, budget: true }) ? 'added' : 'full';
 }
 
-/** One file into the work: a new layer, or why not. */
-async function importFile(store: EditorStore, file: Blob, say: Say): Promise<Imported> {
+/** One file into the work: a new layer, or why not; a picture placed as `fit` says (an SVG's drawing keeps its own
+ *  placement). */
+async function importFile(store: EditorStore, file: Blob, say: Say, fit: PictureFit): Promise<Imported> {
   const { profile } = store.getState();
   const sniffed = await sniffFile(file);
   if (!sniffed) {
@@ -83,7 +84,7 @@ async function importFile(store: EditorStore, file: Blob, say: Say): Promise<Imp
   }
   let placed;
   try {
-    placed = await placeRaster(() => frameDoc(store.getState()), file, 0, profile);
+    placed = await placeRaster(() => frameDoc(store.getState()), file, 0, profile, { fit });
   } catch {
     say({ text: IMAGE_ERRORS.unreadable, error: true }); // a HEIC, a TIFF: the browser can't draw it
     return 'refused';
@@ -91,9 +92,10 @@ async function importFile(store: EditorStore, file: Blob, say: Say): Promise<Imp
   return put(store, placed.result, 'image', placed.blobs);
 }
 
-/** Several files, one after the other; the first refused by the layers' limit stops the rest (its notice shown). */
-export async function importFiles(store: EditorStore, files: readonly Blob[], say: Say) {
+/** Several files, one after the other; the first refused by the layers' limit stops the rest (its notice shown). A
+ *  picture is placed as `fit` says: by default as large as the canvas allows (a paste, a drop). */
+export async function importFiles(store: EditorStore, files: readonly Blob[], say: Say, fit: PictureFit = 'contain') {
   for (const f of files) {
-    if ((await importFile(store, f, say)) === 'full') return;
+    if ((await importFile(store, f, say, fit)) === 'full') return;
   }
 }

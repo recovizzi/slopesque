@@ -14,6 +14,7 @@ export const TOOL_IDS = [
   'eraser',
   'shapes',
   'text',
+  'insert',
   'bucket',
   'eyedropper',
   'canvas',
@@ -22,6 +23,10 @@ export const TOOL_IDS = [
   'zoom',
 ] as const;
 export type ToolId = (typeof TOOL_IDS)[number];
+
+/** The tools a host adds by its profile, never the Dessin's own: « Insérer » (an image, and what the host's pickers
+ *  give — a book's page: a sticker, an emoji). */
+export const HOST_TOOLS: readonly ToolId[] = ['insert'];
 
 /** The limits of an animated project (animation.md § 1.6). */
 export interface AnimLimits {
@@ -108,7 +113,7 @@ export const PROJECT_BYTES = 40 * 1024 * 1024;
 export const MAX_SIDE = 2048;
 
 export const FULL_PROFILE: EditorProfile = {
-  tools: TOOL_IDS,
+  tools: TOOL_IDS.filter(t => !HOST_TOOLS.includes(t)),
   limits: {
     layers: 10,
     allLayers: 40,
