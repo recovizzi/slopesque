@@ -28,6 +28,7 @@ function pose(b: BookMeshes, f: Flipper, stiffness = DEFAULT_PRESET.softCover.st
     segments: [8, 2],
     dim: { left: 0, right: 0 },
     stiffness,
+    rise: null,
   });
 }
 

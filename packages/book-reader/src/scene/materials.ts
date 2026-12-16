@@ -116,8 +116,10 @@ if (vMphLocal.z > 0.5) diffuseColor.rgb *= 1.0 - 0.12 * exp(-mphV * mphV);`,
 }
 
 /** A board's laminate set from the preset (the lab changes it live). */
-export function tuneCover(m: MeshPhysicalMaterial, preset: RenderPreset): void {
-  const c = preset.materials.cover;
+export const tuneCover = (m: MeshPhysicalMaterial, preset: RenderPreset): void => tuneFinish(m, preset.materials.cover);
+
+/** A cover's surface: a board's laminate, or a soft cover's finish (a perfect bound book's spine). */
+export function tuneFinish(m: MeshPhysicalMaterial, c: RenderPreset['materials']['cover']): void {
   m.roughness = c.roughness;
   m.clearcoat = c.clearcoat;
   m.clearcoatRoughness = c.clearcoatRoughness;

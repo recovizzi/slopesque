@@ -1,6 +1,13 @@
 // The render preset read back: a preset saved before a setting existed takes that setting's default.
 import { describe, expect, it } from 'vitest';
-import { RenderOverridesSchema, RenderPresetSchema, resolvePreset, SOFT_COVER, STAPLES } from './schema/preset.js';
+import {
+  RenderOverridesSchema,
+  RenderPresetSchema,
+  PERFECT_BOUND,
+  resolvePreset,
+  SOFT_COVER,
+  STAPLES,
+} from './schema/preset.js';
 import { PRESET } from './test-support.js';
 
 describe('render preset, older', () => {
@@ -32,5 +39,12 @@ describe('render preset, older', () => {
     const three = { ...STAPLES, count: 3 };
     expect(resolvePreset(PRESET, { staples: three }).staples.count).toBe(3);
     expect(RenderOverridesSchema.safeParse({ staples: { ...STAPLES, color: 'silver' } }).success).toBe(false);
+  });
+
+  it('reads a preset saved before the perfect bound block: its group by default', () => {
+    const { perfectBound: _p, ...older } = PRESET;
+    expect(RenderPresetSchema.parse(older).perfectBound).toEqual(PERFECT_BOUND);
+    expect('perfectBound' in RenderOverridesSchema.parse({ curl: PRESET.curl })).toBe(false);
+    expect(resolvePreset(PRESET, { perfectBound: { riseCm: 0, reachCm: 1 } }).perfectBound.riseCm).toBe(0);
   });
 });

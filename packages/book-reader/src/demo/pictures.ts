@@ -169,6 +169,7 @@ export function spinePicture(w: number, h: number, title: string, hue: number): 
   const { c, g } = canvas(w, h);
   g.fillStyle = hsl(hue + 15, 55, 32);
   g.fillRect(0, 0, w, h);
+  if (!title) return c;
   g.save();
   g.translate(w / 2, h / 2);
   g.rotate(-Math.PI / 2);

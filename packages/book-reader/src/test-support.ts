@@ -16,5 +16,10 @@ export const softDims = (sheets = 6, shape: keyof typeof TRIM_MM = 'square'): Bo
   bookDims(TRIM_MM[shape], sheets, COVER_GEOMETRY, DEFAULT_PRESET.book, SOFT, DEFAULT_PRESET.softCover.thicknessCm);
 
 const SOFT: EngineBinding = { kind: 'softcover', finish: 'print' };
+export const PERFECT: EngineBinding = { kind: 'perfectbound', finish: 'print' };
+
+/** A perfect bound book's dimensions (« dos carré collé »). */
+export const perfectDims = (sheets = 24, shape: keyof typeof TRIM_MM = 'square'): BookDims =>
+  bookDims(TRIM_MM[shape], sheets, COVER_GEOMETRY, DEFAULT_PRESET.book, PERFECT, DEFAULT_PRESET.softCover.thicknessCm);
 
 export const settings = (d: BookDims = dims(), reduced = false) => flipSettings(d, DEFAULT_PRESET.curl, reduced);

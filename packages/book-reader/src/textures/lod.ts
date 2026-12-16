@@ -4,7 +4,7 @@
 // every spread), its spine, its endpapers — kept in full for the book's life, each when it fits beside the largest
 // spread (the same choice at every position: never released, never sent again), then the neighbours (±1), then the
 // small ones nearest first; all within the budget of GPU memory (a texture and its mipmaps: 4/3 of its pixels × 4
-// bytes). The rest is released. A soft cover has no spine: its dressing is its two covers (leaves seen closed, and
+// bytes). The rest is released. A stapled book has no spine: its dressing is its two covers (leaves seen closed, and
 // while they turn) and their insides (the first and the last spreads), kept the same way.
 import { coverBackSlot, coverFrontSlot, spreadView, type BookDims } from '../book/layout.js';
 
@@ -28,8 +28,8 @@ export function texturesOf(d: BookDims, position: number): TextureKey[] {
   return keys;
 }
 
-/** The spine's texture: none for a soft cover. */
-const spineOf = (d: BookDims): TextureKey[] => (d.soft ? [] : ['spine']);
+/** The spine's texture: none for a stapled book. */
+const spineOf = (d: BookDims): TextureKey[] => (d.spined ? ['spine'] : []);
 
 /** The book's dressing, in the order it is kept: its covers, its spine, its endpapers (a soft cover's insides). */
 export const dressing = (d: BookDims): TextureKey[] => [

@@ -1,5 +1,5 @@
 // The render preset of the 3D reader (spec § 15.1): every number of the engine — camera, book, materials, a soft
-// cover's leaves, a stapled book's staples, page curl, lights, post-processing, arrival, rotation of the closed book,
+// cover's leaves, a stapled book's staples, a perfect bound book's block, page curl, lights, post-processing, arrival, rotation of the closed book,
 // backgrounds, quality. The default lives in the reader's package (`@slopesque/book-reader/presets/default.json`);
 // the book keeps the author's overrides (a part of it); a published or downloaded book carries the resolved whole.
 import { z } from 'zod';
@@ -65,6 +65,17 @@ export const STAPLES: StaplesPreset = {
   shadow: 0.5,
 };
 
+/** A perfect bound book's block, glued at its spine: its pages open less flat than a stapled book's — they rise near
+ *  the gutter (`riseCm` at most) and settle `reachCm` from it. */
+const PerfectBoundSchema = z.strictObject({
+  riseCm: z.number().min(0),
+  reachCm: PositiveSchema,
+});
+export type PerfectBoundPreset = z.infer<typeof PerfectBoundSchema>;
+
+/** The perfect bound block's values for a preset saved before them (the reader's default preset says the same). */
+export const PERFECT_BOUND: PerfectBoundPreset = { riseCm: 0.12, reachCm: 1.4 };
+
 export const RenderPresetSchema = z.strictObject({
   presetVersion: z.literal(1),
   camera: z.strictObject({
@@ -107,6 +118,7 @@ export const RenderPresetSchema = z.strictObject({
   }),
   softCover: SoftCoverSchema.default(() => structuredClone(SOFT_COVER)),
   staples: StaplesSchema.default(() => structuredClone(STAPLES)),
+  perfectBound: PerfectBoundSchema.default(() => structuredClone(PERFECT_BOUND)),
   curl: z.strictObject({
     radiusRatio: PositiveSchema,
     liftRatio: nonNegative,
@@ -182,6 +194,7 @@ export type RenderPreset = z.infer<typeof RenderPresetSchema>;
 export const RenderOverridesSchema = RenderPresetSchema.partial().extend({
   softCover: SoftCoverSchema.optional(),
   staples: StaplesSchema.optional(),
+  perfectBound: PerfectBoundSchema.optional(),
 });
 export type RenderOverrides = z.infer<typeof RenderOverridesSchema>;
 

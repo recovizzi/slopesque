@@ -3,7 +3,8 @@
 // textures are `data:` URIs (the single file) or paths (the site archive, the published book), told apart by
 // themselves. Order of `textures.pages`: the front cover's surface, the interior pages 1…2n, the back cover's.
 // `endpapers`: none (plain paper), one (both), or the front one then the back one (a soft cover's insides). Version 2
-// says the binding; a version 1 is a hard bound book's; a soft cover's has no board (`cover`) nor spine (null).
+// says the binding; a version 1 is a hard bound book's; a soft cover's has no board (`cover`: null), a stapled one no
+// spine either (null), a perfect bound one its flat spine.
 import type { BookManifest, RenderPreset, TextureRef } from '@slopesque/book';
 import { COVER_GEOMETRY } from '@slopesque/book/geometry';
 import type { ManifestSound } from '@slopesque/book/sound';
@@ -92,11 +93,13 @@ function soundOf(v: unknown): ManifestSound | null {
   return sounds && cues ? (v as ManifestSound) : null;
 }
 
-/** The binding a manifest says (a hard cover, or a soft one and its finish). */
+/** The binding a manifest says (a hard cover; a stapled or perfect bound soft one and its finish). */
 function bindingOf(v: unknown): EngineBinding {
   if (isObject(v) && v.kind === 'hardcover') return HARDCOVER;
-  if (isObject(v) && v.kind === 'softcover' && (v.finish === 'print' || v.finish === 'paper'))
-    return { kind: 'softcover', finish: v.finish };
+  if (isObject(v) && (v.finish === 'print' || v.finish === 'paper')) {
+    if (v.kind === 'softcover') return { kind: 'softcover', finish: v.finish };
+    if (v.kind === 'perfectbound') return { kind: 'perfectbound', finish: v.finish };
+  }
   throw new ManifestError('Manifeste incomplet : binding');
 }
 
@@ -131,11 +134,14 @@ function check(m: Record<string, unknown>): asserts m is Record<string, unknown>
   if (!isObject(m.preset)) fail('preset');
 }
 
-/** The preset a manifest carries, its groups newer than it given their defaults (the soft cover's, the staples'). */
-const presetOf = (p: Partial<RenderPreset> & Omit<RenderPreset, 'softCover' | 'staples'>): RenderPreset => ({
+/** The preset a manifest carries, its groups newer than it given their defaults (the soft cover's, the staples', the
+ *  perfect bound block's). */
+type Newer = 'softCover' | 'staples' | 'perfectBound';
+const presetOf = (p: Partial<RenderPreset> & Omit<RenderPreset, Newer>): RenderPreset => ({
   ...p,
   softCover: p.softCover ?? structuredClone(DEFAULT_PRESET.softCover),
   staples: p.staples ?? structuredClone(DEFAULT_PRESET.staples),
+  perfectBound: p.perfectBound ?? structuredClone(DEFAULT_PRESET.perfectBound),
 });
 
 /** A manifest (parsed JSON) read into the engine's book. */

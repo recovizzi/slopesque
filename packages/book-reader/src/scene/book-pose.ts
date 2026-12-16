@@ -1,14 +1,15 @@
 // The book placed for the leaves' state (T-007): a resting sheet on the top of its block, the others hidden under it;
 // a turning sheet curled, its base going from its block to the other; the boards turned about the spine (rigid,
 // T-024); the spine bowed between them; a soft cover's leaves curled like the sheets, on the ground under their block
-// or on its top when the book is closed on them; a stapled book's staples at its fold; the blocks at their shown
-// heights (they settle in 150 ms after a turn); the turning page's shadow given to the pages below.
+// or on its top when the book is closed on them, a perfect bound one's flat spine between them; a stapled book's
+// staples at its fold; the blocks at their shown heights (they settle in 150 ms after a turn); the turning page's
+// shadow given to the pages below.
 import type { RenderPreset } from '@slopesque/book';
 import { leafCurls, leafKind, leafWidth, restZ, type BookDims } from '../book/layout.js';
 import { curlFrame, curlParams, liftAngle, minCurlRadius } from '../curl/curl.js';
 import { clamp, lerp, smoothstep } from '../math.js';
 import { turnProgress, type Flipper, type Turn } from '../turns/flipper.js';
-import { curledLeaves, SPINE_STEPS, type BookMeshes } from './book-mesh.js';
+import { curledLeaves, SPINE_STEPS, type BookMeshes, type SpineMesh } from './book-mesh.js';
 import { poseStaples } from './staples.js';
 import type { SharedUniforms } from './shaders.js';
 
@@ -23,6 +24,17 @@ export interface Pose {
   dim: { left: number; right: number };
   /** A soft cover's curl, its radius times a page's (its leaf is stiffer). */
   stiffness: number;
+  /** A perfect bound block's pages rising near the gutter (null: they lie flat). */
+  rise: RenderPreset['perfectBound'] | null;
+}
+
+/** How open the book is (0 closed, 1 open), through the turn of a cover that opens or closes it. */
+function openness(d: BookDims, f: Flipper): number {
+  const closed = f.left <= 0 || f.left >= d.leaves;
+  const cover = f.turns.find(t => t.motion.kind !== 'peel' && (t.leaf === 0 || t.leaf === d.leaves - 1));
+  if (!cover) return closed ? 0 : 1;
+  const p = clamp(turnProgress(cover), 0, 1);
+  return closed ? p : 1 - p;
 }
 
 /** A board's angle: 0 on the right, π on the left. */
@@ -79,12 +91,17 @@ export function poseBook(b: BookMeshes, shared: SharedUniforms, pose: Pose): voi
       side: t.dir,
     });
 
+  const open = pose.rise ? openness(d, f) : 0;
   curledLeaves(b).forEach(([leaf, mesh]) => {
     const sheet = leafKind(d, leaf) === 'sheet';
     const u = mesh.material.mph;
     const t = turning.get(leaf);
     const onLeft = leaf < f.left;
     u.uDim.value = t ? 0 : onLeft ? pose.dim.left : pose.dim.right;
+    // a turning leaf leaves its rise as it lifts and takes it again as it lands
+    const p = t ? turnProgress(t) : 0;
+    u.uRise.value = (pose.rise?.riseCm ?? 0) * open * (1 - smoothstep(0, 0.25, Math.min(p, 1 - p)));
+    u.uReach.value = pose.rise?.reachCm ?? 1;
     if (!t) {
       // a soft cover stays drawn: its inside shows at the first and last spreads, its outside closed
       mesh.visible = !sheet || leaf === topLeft || leaf === topRight;
@@ -118,6 +135,7 @@ export function poseBook(b: BookMeshes, shared: SharedUniforms, pose: Pose): voi
   });
 
   poseBoards(b, turning, f.left, pose.dim);
+  poseGluedSpine(b);
 
   // the blocks
   const block = (m: BookMeshes['blocks']['left'], count: number, sign: number) => {
@@ -164,12 +182,26 @@ function poseBoards(b: BookMeshes, turning: Map<number, Turn>, left: number, dim
   spine(d, c.spine, [bx, bz + d.pivot], [fx, fz + d.pivot]);
 }
 
-/** The spine's strip from the back board's edge to the front's (x, z), bowed outward. */
+/** A perfect bound book's spine: flat, glued along the block, from the back cover's binding edge to the front's (each
+ *  where its leaf lies, the cover turning or not); under the open book, too narrow to show. */
+function poseGluedSpine(b: BookMeshes): void {
+  const c = b.covers;
+  if (c.kind !== 'soft' || !c.spine) return;
+  spine(b.dims, c.spine, [0, c.back.position.z], [0, c.front.position.z], FLAT);
+}
+
+/** How a spine bows outward (a share of its width) and how far it stands off the block's edge (cm): a hard cover's
+ *  rounds between its boards; a glued one is flat, its edges barely eased. */
+const ROUND = { bow: 0.16, off: 0 };
+const FLAT = { bow: 0.03, off: 0.006 };
+
+/** The spine's strip from the back cover's edge to the front's (x, z), bowed outward. */
 function spine(
   d: BookDims,
-  mesh: Extract<BookMeshes['covers'], { kind: 'boards' }>['spine'],
+  mesh: SpineMesh,
   from: [number, number],
   to: [number, number],
+  shape: { bow: number; off: number } = ROUND,
 ): void {
   const g = mesh.geometry;
   const pos = g.getAttribute('position');
@@ -181,14 +213,14 @@ function spine(
   // outward: the chord turned by a quarter, toward −x for the closed book
   const ox = span > 0 ? -dz / span : -1;
   const oz = span > 0 ? dx / span : 0;
-  const bulge = 0.16 * span;
+  const bulge = shape.bow * span;
   const cx = (from[0] + to[0]) / 2 + ox * bulge * 2;
   const cz = (from[1] + to[1]) / 2 + oz * bulge * 2;
   for (let i = 0; i <= SPINE_STEPS; i++) {
     const t = i / SPINE_STEPS;
     const u = 1 - t;
-    const x = u * u * from[0] + 2 * u * t * cx + t * t * to[0];
-    const z = u * u * from[1] + 2 * u * t * cz + t * t * to[1];
+    const x = u * u * from[0] + 2 * u * t * cx + t * t * to[0] + ox * shape.off;
+    const z = u * u * from[1] + 2 * u * t * cz + t * t * to[1] + oz * shape.off;
     // the tangent, turned outward: the normal
     const tx = 2 * u * (cx - from[0]) + 2 * t * (to[0] - cx);
     const tz = 2 * u * (cz - from[1]) + 2 * t * (to[1] - cz);

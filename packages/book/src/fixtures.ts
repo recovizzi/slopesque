@@ -124,6 +124,7 @@ export const FIXTURE_PRESET: RenderPreset = {
     shine: 2,
     shadow: 0.5,
   },
+  perfectBound: { riseCm: 0.12, reachCm: 1.4 },
   curl: {
     radiusRatio: 0.12,
     liftRatio: 0.18,

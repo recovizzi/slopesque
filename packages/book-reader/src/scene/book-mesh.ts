@@ -1,6 +1,6 @@
 // The book's objects (spec § 4.2.2, T-006), and them only: its covers — a hard cover's two boards (rounded, the cover
 // wrapped over their edges, an endpaper glued inside) and the spine joining them, or a soft cover's two leaves (the
-// sheets' plane, curled like them, in their finish) —, the sheets (one plane shared, curled by each material), the
+// sheets' plane, curled like them, in their finish) and a perfect bound one's flat spine —, the sheets (one plane shared, curled by each material), the
 // two blocks of pages, a stapled book's staples (scene/staples.ts). The contact shadow lies outside, on the ground
 // (scene/contact-shadow.ts). `poseBook` places them for the leaves' state (scene/book-pose.ts).
 import {
@@ -19,7 +19,15 @@ import type { RenderPreset } from '@slopesque/book';
 import type { BookDims } from '../book/layout.js';
 import type { EngineBinding } from '../book/source.js';
 import { boardGeometry } from './board-geometry.js';
-import { blockMaterial, coverMaterial, grainTexture, paperMaterial, tuneCover, type MphMaterial } from './materials.js';
+import {
+  blockMaterial,
+  coverMaterial,
+  grainTexture,
+  paperMaterial,
+  tuneCover,
+  tuneFinish,
+  type MphMaterial,
+} from './materials.js';
 import type { SharedUniforms } from './shaders.js';
 import {
   sheetMaterial,
@@ -47,10 +55,13 @@ export type SoftCoverMesh = Mesh<PlaneGeometry, SoftCoverMaterial>;
 /** A leaf that curls: a sheet, or a soft cover. */
 export type LeafMesh = Mesh<PlaneGeometry, LeafMaterial>;
 
-/** The covers: a hard cover's boards and spine, or a soft cover's two leaves in their finish. */
+export type SpineMesh = Mesh<BufferGeometry, MeshPhysicalMaterial>;
+
+/** The covers: a hard cover's boards and spine, or a soft cover's two leaves in their finish (perfect bound: and its
+ *  flat spine, in the same finish). */
 export type Covers =
-  | { kind: 'boards'; front: BoardParts; back: BoardParts; spine: Mesh<BufferGeometry, MeshPhysicalMaterial> }
-  | { kind: 'soft'; finish: SoftFinishName; front: SoftCoverMesh; back: SoftCoverMesh };
+  | { kind: 'boards'; front: BoardParts; back: BoardParts; spine: SpineMesh }
+  | { kind: 'soft'; finish: SoftFinishName; front: SoftCoverMesh; back: SoftCoverMesh; spine: SpineMesh | null };
 
 export interface BookMeshes {
   /** Moved and turned as a whole (arrival, rotation of the closed book), about `content`'s pivot. */
@@ -99,12 +110,7 @@ function board(d: BookDims, shared: SharedUniforms, preset: RenderPreset, grain:
 }
 
 /** The spine: a strip between the boards' edges, bowed outward; its points are set by the pose. */
-function spineMesh(
-  d: BookDims,
-  shared: SharedUniforms,
-  preset: RenderPreset,
-  grain: Texture,
-): Mesh<BufferGeometry, MeshPhysicalMaterial> {
+function spineMesh(d: BookDims, shared: SharedUniforms, preset: RenderPreset, grain: Texture): SpineMesh {
   const g = new BufferGeometry();
   const n = (SPINE_STEPS + 1) * 2;
   g.setAttribute('position', new Float32BufferAttribute(new Float32Array(n * 3), 3));
@@ -146,18 +152,22 @@ function coversOf(
   geometry: PlaneGeometry,
   grain: Texture,
 ): Covers {
-  if (binding.kind === 'softcover') {
+  if (binding.kind !== 'hardcover') {
     const f = binding.finish;
     const front = softCover(d, shared, preset, geometry, f, 1, grain);
-    return { kind: 'soft', finish: f, front, back: softCover(d, shared, preset, geometry, f, -1, grain) };
+    const back = softCover(d, shared, preset, geometry, f, -1, grain);
+    const spine = d.spined ? spineMesh(d, shared, preset, grain) : null;
+    if (spine) tuneFinish(spine.material, preset.softCover[f]);
+    return { kind: 'soft', finish: f, front, back, spine };
   }
   const front = board(d, shared, preset, grain, false);
   const back = board(d, shared, preset, grain, true);
   return { kind: 'boards', front, back, spine: spineMesh(d, shared, preset, grain) };
 }
 
-/** The covers' objects (a board with its endpaper, the spine; a soft cover's leaf). */
-const coverObjects = (c: Covers) => (c.kind === 'soft' ? [c.front, c.back] : [c.front.hinge, c.back.hinge, c.spine]);
+/** The covers' objects (a board with its endpaper, the spine; a soft cover's leaf, its spine if it has one). */
+const coverObjects = (c: Covers) =>
+  c.kind === 'soft' ? [c.front, c.back, ...(c.spine ? [c.spine] : [])] : [c.front.hinge, c.back.hinge, c.spine];
 
 /** The leaves that curl, by leaf: the sheets (leaves 1…n) and a soft cover's (0 and n + 1). */
 export function curledLeaves(b: BookMeshes): [number, LeafMesh][] {
@@ -221,8 +231,10 @@ export function regrid(b: BookMeshes, segments: [number, number]): void {
 export function tuneBook(b: BookMeshes, preset: RenderPreset): void {
   for (const s of b.sheets) tuneSheet(s.material, preset);
   const c = b.covers;
-  if (c.kind === 'soft') for (const m of [c.front, c.back]) tuneSoftCover(m.material, preset, c.finish);
-  else for (const m of [c.front.board, c.back.board, c.spine]) tuneCover(m.material, preset);
+  if (c.kind === 'soft') {
+    for (const m of [c.front, c.back]) tuneSoftCover(m.material, preset, c.finish);
+    if (c.spine) tuneFinish(c.spine.material, preset.softCover[c.finish]);
+  } else for (const m of [c.front.board, c.back.board, c.spine]) tuneCover(m.material, preset);
   if (b.staples) tuneStaples(b.staples, b.dims, preset);
 }
 
@@ -231,8 +243,11 @@ export function disposeBook(b: BookMeshes): void {
   b.sheetGeometry.dispose();
   b.grain.dispose();
   const c = b.covers;
-  if (c.kind === 'soft') for (const m of [c.front, c.back]) m.material.dispose();
-  else {
+  if (c.kind === 'soft') {
+    for (const m of [c.front, c.back]) m.material.dispose();
+    c.spine?.geometry.dispose();
+    c.spine?.material.dispose();
+  } else {
     for (const p of [c.front, c.back]) {
       p.board.geometry.dispose();
       p.board.material.dispose();
