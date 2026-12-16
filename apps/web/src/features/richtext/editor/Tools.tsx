@@ -5,15 +5,17 @@
 // in a table; tool-menus.tsx), the marks, in a book the colour and the highlight (ColourTool.tsx), the lists and the
 // blocks behind a button that opens its menu to the right; « Tableau » (TablePick); « Insérer »: an image, a GIF, a
 // sticker, an emoji, a mention — each one when the profile has it. A short panel (under 420 px high) puts the blocks,
-// a book's size and spacing and the history behind « ⋯ »; a profile without the history (a book's: its host's buttons
-// drive it) shows Annuler / Rétablir nowhere.
+// a book's size and spacing (two settings: each its row with its value, opening its panel as a submenu) and the
+// history behind « ⋯ », whose menu scrolls to its end at any height; lower still, the bar goes on in a second column
+// (Toolbar `wrap`): every tool in reach. A profile without the history (a book's: its host's buttons drive it) shows
+// Annuler / Rétablir nowhere.
 import { useEditorState, type Editor } from '@tiptap/react';
 import { useRef } from 'react';
 import { FileInput, IconButton, MenuItem, Toolbar, type IconName } from '../../../design';
 import { RICH_DOC_LIMITS, TOO_MANY_TABLES } from '@slopesque/shared';
 import { alignAt } from './align';
 import { ColourTool } from './ColourTool';
-import { FontMenu, LeadingMenu, SizeMenu, StyleSections } from './FontTools';
+import { FontMenu, LeadingMenu, SizeMenu, StyleSubs, type StyleBase } from './FontTools';
 import { addImages, startMention } from './media';
 import { useWriting } from './parts';
 import { usePicks } from './picks';
@@ -21,8 +23,10 @@ import { tableCount } from './table-ops';
 import { TablePick } from './TablePick';
 import { AlignMenu, blockItems, ListsMenu, ParagraphMenu, ToolMenu, type PlaceChoice } from './tool-menus';
 
-/** What a host adds to a book's bar (DocBox): the book's own fonts, its palette, the text's place in its box. */
+/** What a host adds to a book's bar (DocBox): the text's size and spacing by default (its look: the book's styles
+ *  are offered with it), the book's own fonts, its palette, the text's place in its box. */
 export interface ToolsExtras {
+  base?: StyleBase;
   bookFonts?: readonly string[];
   palette?: readonly string[];
   place?: PlaceChoice;
@@ -38,6 +42,7 @@ interface Props {
 export function Tools({ editor, short, onLink, extras = {} }: Props) {
   const { parts, dialect } = useWriting();
   const styles = parts.styles && dialect === 'book';
+  const base = styles ? extras.base : undefined;
   const s = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -89,11 +94,11 @@ export function Tools({ editor, short, onLink, extras = {} }: Props) {
     </>
   );
   return (
-    <Toolbar label="Mise en forme" orientation="vertical" className="rt-tools">
+    <Toolbar label="Mise en forme" orientation="vertical" wrap className="rt-tools">
       <ParagraphMenu editor={editor} h1={s.h1} h2={s.h2} />
       {parts.fonts && <FontMenu editor={editor} bookFonts={extras.bookFonts} />}
-      {styles && !short && <SizeMenu editor={editor} />}
-      {styles && !short && <LeadingMenu editor={editor} />}
+      {base && !short && <SizeMenu editor={editor} base={base} />}
+      {base && !short && <LeadingMenu editor={editor} base={base} />}
       <AlignMenu editor={editor} align={s.align} justify={styles} place={extras.place} />
       {mark('bold', 'Gras · Ctrl+B', s.bold, () => run().toggleBold().run())}
       {mark('italic', 'Italique · Ctrl+I', s.italic, () => run().toggleItalic().run())}
@@ -159,7 +164,7 @@ export function Tools({ editor, short, onLink, extras = {} }: Props) {
           {close => (
             <>
               {blockItems(editor, s, parts.code, close)}
-              {styles && <StyleSections editor={editor} close={close} />}
+              {base && <StyleSubs editor={editor} base={base} close={close} />}
               {parts.history && (
                 <>
                   <MenuItem icon="undo" keys="Ctrl+Z" disabled={!s.undo} onClick={() => (close(), run().undo().run())}>

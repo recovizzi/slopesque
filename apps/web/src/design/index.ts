@@ -82,6 +82,7 @@ export { LoadingState, type LoadingStateProps } from './composites/LoadingState'
 export { Marquee, type MarqueeProps } from './composites/Marquee';
 export { FloatingMenu, Menu, MenuItem, MenuSection, type FloatingMenuProps, type MenuProps } from './composites/Menu';
 export { MenuButton, type MenuButtonProps } from './composites/MenuButton';
+export { MenuSub, type MenuSubProps } from './composites/MenuSub';
 export { Modal, ModalButtons, type ModalProps, type ModalSize } from './composites/Modal';
 export { Note, type NoteProps, type NoteTone } from './composites/Note';
 export { NumberStepper, type NumberStepperProps } from './composites/NumberStepper';

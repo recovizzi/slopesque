@@ -143,11 +143,10 @@ export function setHighlight(editor: Editor, color: string | null, focus = true)
   return (color ? chain.setMark('highlight', { color }) : chain.unsetMark('highlight')).run();
 }
 
-/** Sets the line spacing of the selection's lines (null: the document's). */
-export function setLeading(editor: Editor, leading: number | null) {
-  return editor
-    .chain()
-    .focus()
+/** Sets the line spacing of the selection's lines (null: the document's); the focus given back to the text unless
+ *  `focus` is false (a value being typed keeps it). */
+export function setLeading(editor: Editor, leading: number | null, focus = true) {
+  return (focus ? editor.chain().focus() : editor.chain())
     .command(({ tr, state }) => {
       const { from, to } = state.selection;
       state.doc.nodesBetween(from, to, (node, pos) => {

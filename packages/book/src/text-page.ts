@@ -72,10 +72,18 @@ export function adjustMainText(page: Page, before: BookFormat, format: BookForma
   return draw === page.draw ? page : { ...page, draw };
 }
 
-/** The interior page `number` given its main text: an empty rich layer in the zone, on top, important for the print,
- *  locked in place; the page as it was when it already has one or has no room for a layer. */
+/** Whether the page is a « Page texte »: its main text a rich layer of its drawing. A main text whose layer is gone (a
+ *  step of the drawing undone) makes none: the step redone, the page is one again. */
+export function isTextPage(page: Pick<Page, 'mainText' | 'draw'>): boolean {
+  return page.draw.layers.some(l => l.id === page.mainText && l.kind === 'rich');
+}
+
+/** The interior page `number` given its main text: an empty rich layer in the zone, on top of its layers (all kept),
+ *  important for the print, locked in place; the page as it was when it is a text page already or has no room for a
+ *  layer. A main text whose layer is gone is replaced. */
 export function withMainText(page: Page, format: BookFormat, number: number, margin: ZoneMargin = 'normal'): Page {
-  if (page.mainText !== null) return page;
+  if (isTextPage(page)) return page;
+  const gone = page.mainText;
   const z = mainZonePx(format, number, margin);
   const layer = makeRich(
     page.draw,
@@ -84,5 +92,24 @@ export function withMainText(page: Page, format: BookFormat, number: number, mar
   );
   const r = addLayer(page.draw, { ...layer, locked: true }, BOOK_PAGE_PROFILE);
   if (!r.ok) return page;
-  return { ...page, draw: r.doc, mainText: layer.id, important: [...page.important, layer.id] };
+  const important = page.important.filter(id => id !== gone);
+  return { ...page, draw: r.doc, mainText: layer.id, important: [...important, layer.id] };
+}
+
+/** Why a page does not become a « Page texte »: a cover, one already, no room for a layer. */
+export type TextPageRefusal = 'cover' | 'already' | 'full';
+
+/** « Faire de cette page une page texte »: the interior page `number` (a blank page added at the end too) given the
+ *  main text a page made as a text page has (withMainText), every layer it has kept under it. One change of the page —
+ *  its drawing, its main text, its important layers — whose drawing is one step of its history: undone, the page is
+ *  no text page (isTextPage); redone, it is one again. */
+export function makeTextPage(
+  page: Page,
+  format: BookFormat,
+  number: number,
+): { ok: true; page: Page } | { ok: false; reason: TextPageRefusal } {
+  if (number < 1 || page.role === 'cover-front' || page.role === 'cover-back') return { ok: false, reason: 'cover' };
+  if (isTextPage(page)) return { ok: false, reason: 'already' };
+  const made = withMainText(page, format, number);
+  return made === page ? { ok: false, reason: 'full' } : { ok: true, page: made };
 }

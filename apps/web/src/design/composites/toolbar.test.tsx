@@ -49,3 +49,23 @@ describe('Toolbar, vertical', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Tourner à gauche' }));
   });
 });
+
+describe('Toolbar, a column that wraps', () => {
+  test('held to its owner’s height (`wrap`), its arrows the same; a key a menu in it took is left alone', async () => {
+    render(
+      <Toolbar label="Mise en forme" orientation="vertical" wrap>
+        <IconButton icon="bold" label="Gras" size="sm" />
+        <IconButton icon="italic" label="Italique" size="sm" />
+        <div onKeyDown={e => e.preventDefault()}>
+          <IconButton icon="underline" label="Souligné" size="sm" />
+        </div>
+      </Toolbar>,
+    );
+    expect(screen.getByRole('toolbar', { name: 'Mise en forme' }).className).toBe('toolbar vertical wrap');
+    screen.getByRole('button', { name: 'Gras' }).focus();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Souligné' }));
+    await userEvent.keyboard('{ArrowDown}');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Souligné' }));
+  });
+});

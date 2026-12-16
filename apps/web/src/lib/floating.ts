@@ -73,3 +73,7 @@ export function shiftInto(
     dy: axis(box.top, box.bottom, bounds.top, bounds.bottom),
   };
 }
+
+/** The tallest a box may be inside `bounds`, `MARGIN` px from its top and bottom: a menu held there scrolls. */
+export const heightInto = (bounds: Pick<Rect, 'top' | 'bottom'>): number =>
+  Math.max(0, bounds.bottom - bounds.top - 2 * MARGIN);

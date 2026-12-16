@@ -258,3 +258,18 @@ body.kit #app {
 .kit-frame-body {
   margin: var(--space-6);
 }
+/* MenuSub: the field of a submenu, its list of recommended values held low; a menu held low (its items scroll) */
+.kit-menu-field {
+  padding: var(--space-2) var(--space-3);
+}
+.kit-menu-list {
+  max-height: 180px;
+}
+.kit-menu-low {
+  display: flex;
+  height: 160px;
+}
+/* Toolbar: a column held low (wrap) */
+.kit-toolbar-low {
+  height: 90px;
+}
