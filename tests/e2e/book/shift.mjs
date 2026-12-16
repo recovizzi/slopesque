@@ -19,10 +19,9 @@ async function offsets(p, start) {
     const studio = document.querySelector('.mph-studio').getBoundingClientRect();
     return { moved, app: app.left, studio: studio.left, doc: document.scrollingElement.scrollLeft, x: scrollX };
   });
-  const outer = await p.page.evaluate(() => ({
-    x: scrollX,
-    frame: document.querySelector('iframe')?.getBoundingClientRect().left ?? null,
-  }));
+  // the panel's frame, in its host's shadow root (a locator goes through it)
+  const box = await p.page.locator('iframe').first().boundingBox();
+  const outer = { x: await p.page.evaluate(() => scrollX), frame: box && Math.round(box.x) };
   const now = { ...inner, outer };
   const still =
     inner.moved.length === 0 &&
