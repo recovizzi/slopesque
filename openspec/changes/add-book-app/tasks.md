@@ -325,50 +325,50 @@ Rémi a regardé les captures du round r1 et ajouté la reliure (proposal, déci
 
 - [x] 9.0 [docs] Le round r2 écrit dans ce changement (proposal, design §19, exigences, ces tâches), `SPEC.md` v1.0,
       l'inventaire de la reliure et le lot 7 (`QUESTIONS-7.md`) — Opus · règle 1
-- [ ] 9.1 [draw] [web] R2-01 — le bouton de la page au-dessus de la barre d'outils, comme en grand format ; à droite de
+- [x] 9.1 [draw] [web] R2-01 — le bouton de la page au-dessus de la barre d'outils, comme en grand format ; à droite de
       son haut seulement quand l'éditeur est à la fois étroit et bas ; test du placement et étape e2e à 360 × 620 et
       360 × 420 — Opus · F-059g, T-158
-- [ ] 9.2 [web] R2-02 — le contenu du verre suit son ton (texte et icônes sombres en givré, clairs en sombre, quel que
+- [x] 9.2 [web] R2-02 — le contenu du verre suit son ton (texte et icônes sombres en givré, clairs en sombre, quel que
       soit le thème) par les jetons du ton et sa racine, sans couleur en dur ; contraste mesuré (4,5:1 texte, 3:1 icône)
       pour les deux tons × l'application claire et sombre sur la barre et les panneaux du Dessin, sa frise et ses menus,
       la barre du Texte riche et son « ⋯ », l'éditeur de page et son menu de titre, les sélecteurs d'Insérer ; `?kit` ;
       captures du round r1 reprises ; suites `draw` et `proposals` — Opus · F-059f, F-059i, T-158d
-- [ ] 9.3 [web] R2-03 — le bouton de ton dans l'application Texte riche et dans Propositions : la même pièce, la même
+- [x] 9.3 [web] R2-03 — le bouton de ton dans l'application Texte riche et dans Propositions : la même pièce, la même
       préférence de l'appareil que le Dessin et MPH ; suites `run` et `proposals` — Opus · T-158d, F-059f (Q7-05)
-- [ ] 9.4 [book] R2-04 · modèle et montée — `Book.binding` (relié, ou non relié et sa finition), livre v2 et sa montée
+- [x] 9.4 [book] R2-04 · modèle et montée — `Book.binding` (relié, ou non relié et sa finition), livre v2 et sa montée
       (relié), `.mph` v2 (un v1 s'importe relié), manifeste v2 (`binding` requis ; `cover` et `textures.spine` `null`
       d'un livre non relié ; v1 lu relié), l'opération pure qui change la reliure sans toucher à un calque (aller-retour
       exact), la correspondance vers l'entrée du moteur, les fixtures non reliées — Opus · D-17, F-069c, §5.2, §5.3
-- [ ] 9.5 [web] R2-04 · réglages — maquette d'abord (`R2-04-mockup-*.png`) ; « Reliure » et sa finition dans « Nouveau
+- [x] 9.5 [web] R2-04 · réglages — maquette d'abord (`R2-04-mockup-*.png`) ; « Reliure » et sa finition dans « Nouveau
       livre » (sélecteur de pages par 4 en non relié, aperçu sans débord) et dans Propriétés › Livre ; un changement de
       reliure est un pas de l'historique de la structure, avec sa note, les couvertures « à vérifier » ; miniatures de la
       couverture — Opus · F-040b, F-054, F-067, F-016
-- [ ] 9.6 [web] R2-04 · éditeur de couverture — en non relié, les couvertures éditées comme une page (repères de page,
+- [x] 9.6 [web] R2-04 · éditeur de couverture — en non relié, les couvertures éditées comme une page (repères de page,
       ni bord du carton, ni rabats, ni charnière, ni débord) ; pas d'encart « Tranche » ; « Intérieur de la couverture »
       généré comme les gardes (Q7-01) — Opus · F-057, F-061, F-062b, F-068, F-095
-- [ ] 9.7 [book] [web] R2-04 · contrôle d'impression — la charnière en relié seulement ; les couvertures non reliées
+- [x] 9.7 [book] [web] R2-04 · contrôle d'impression — la charnière en relié seulement ; les couvertures non reliées
       contrôlées comme des pages ; les lignes du livre agrafé : multiple de 4 avec « Ajouter 2 pages » (Q7-04), plus de 64
       pages (Q7-02) ; dans Propriétés › Livre et le rapport du PDF imprimeur — Opus · F-097, F-097b, F-065b, F-098
-- [ ] 9.8 [book] [web] R2-04 · PDF imprimeur et PDF couverture — le PDF couverture d'un livre non relié : deux pages
+- [x] 9.8 [book] [web] R2-04 · PDF imprimeur et PDF couverture — le PDF couverture d'un livre non relié : deux pages
       (extérieur, intérieur), sans dos, fond perdu sur les bords extérieurs, repère du pli en option, sans saisie
       d'épaisseur ; le PDF imprimeur et le PDF écran inchangés, la couverture y étant sa page — Opus · F-193b, T-262,
       F-191, F-192
-- [ ] 9.9 [book] [web] R2-04 · EPUB et HTML — l'image de couverture de l'EPUB et la couverture du PDF écran = la page de
+- [x] 9.9 [book] [web] R2-04 · EPUB et HTML — l'image de couverture de l'EPUB et la couverture du PDF écran = la page de
       couverture d'un livre non relié ; ni l'OPF ni l'en-tête du HTML ne changent ; la reliure dans le manifeste et
       l'empreinte de construction ; aucune tranche rendue — Opus · F-181, T-174, T-156
-- [ ] 9.10 [server] [book] R2-04 · publication — manifeste v2 validé (reliure et `null` cohérents), v1 accepté et lu
+- [x] 9.10 [server] [book] R2-04 · publication — manifeste v2 validé (reliure et `null` cohérents), v1 accepté et lu
       relié, `og.jpg` tiré de la couverture ; tests du serveur pour les deux reliures — Opus · T-192, T-193, F-136
-- [ ] 9.11 [book-reader] R2-04 · lecteur 3D — `EngineBook.binding` ; en non relié : ni plats, ni débord, ni charnière, ni
+- [x] 9.11 [book-reader] R2-04 · lecteur 3D — `EngineBook.binding` ; en non relié : ni plats, ni débord, ni charnière, ni
       tranche ; couverture et quatrième en feuilles qui se courbent comme les pages, un peu plus lourdes ; finitions
       « Impression » et « Papier » ; livre fermé sans vue de tranche, recentrage sur la couverture ou la quatrième
       seulement ; arrivée et ombre ; textures des feuilles de couverture gardées ; lecteur autonome, livre publié et
       aperçu du panneau lisent la reliure (un manifeste v1 est relié) — Opus · T-005b, T-024b, T-011b, F-157b, T-061b,
       T-092
-- [ ] 9.12 [book-reader] R2-04 · préréglages et Lab — le groupe `softCover` du préréglage (poids, « Impression »,
+- [x] 9.12 [book-reader] R2-04 · préréglages et Lab — le groupe `softCover` du préréglage (poids, « Impression »,
       « Papier ») avec ses valeurs par défaut pour les préréglages d'avant ; bascule de la reliure et de la finition dans
       `?book-lab`, variante non reliée de chaque livre d'exemple ; valeurs réglées avec Rémi à G1 — Opus · F-104, F-105,
       F-106, T-011b
-- [ ] 9.13 [e2e] R2-04 · tests — unitaires (montée, aller-retour de la reliure, repères, contrôle d'impression, PDF
+- [x] 9.13 [e2e] R2-04 · tests — unitaires (montée, aller-retour de la reliure, repères, contrôle d'impression, PDF
       couverture, manifeste, `.mph` v1 ; moteur sans tranche, machine à états, recentrage) ; composants (« Nouveau livre
       », Propriétés › Livre) ; serveur ; e2e : faire un livre non relié, l'exporter (PDF imprimeur et couverture, HTML),
       le voir ; étape du Lab pour les deux reliures ; ΔE2000 ≤ 6 pour les deux ; contrôles structurels des sorties (nombre
