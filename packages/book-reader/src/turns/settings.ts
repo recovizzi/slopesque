@@ -17,6 +17,7 @@ export function flipSettings(d: BookDims, curl: RenderPreset['curl'], reduced: b
     autoGrab: curl.autoGrab,
     hoverPeelRatio: curl.hoverPeelRatio,
     hoverMs: curl.hoverMs,
+    followMs: curl.followMs,
     arc: reduced ? 0 : 0.08,
   };
 }

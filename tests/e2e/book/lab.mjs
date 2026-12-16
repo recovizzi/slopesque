@@ -1,0 +1,203 @@
+// The 3D engine in its lab (`?book-lab&test=1`, the kit build served from the disk: no server, no extension), in its
+// test mode: the known colours' page within the colour threshold; a page held by hand (taken only in its outer half,
+// still within its dead zone, flat when pulled outward, following the hand smoothly); the book's dressing (covers,
+// spine, endpapers) never sent again through the turns; the closed book let go near its back cover or its face,
+// settling on it, a page then turned at once by its edge.
+import { chromium } from 'playwright';
+import { check } from '../lib.mjs';
+import { buildKit, KIT_DIST, serveDist } from '../visual/kit-build.mjs';
+
+const ORIGIN = 'http://lab.test';
+const MAX_MEAN = 6;
+
+const api = (page, fn, arg) => page.evaluate(fn, arg);
+const state = page => api(page, () => window.__MPH_TEST__.getState());
+const idle = page => api(page, () => window.__MPH_TEST__.whenIdle());
+
+/** In the page: the engine's pointer, by hand (canvas CSS pixels, the test's clock moved 1/60 s between moves). */
+const POINTER = () => {
+  const e = window.bookLab.engine();
+  const t = window.__MPH_TEST__;
+  const at = p => {
+    if ('x' in p) return p;
+    const r = t.getState().pages[p.side];
+    // u from the binding, v from the bottom
+    return { x: p.side === 'right' ? r.x + p.u * r.w : r.x + (1 - p.u) * r.w, y: r.y + (1 - p.v) * r.h };
+  };
+  window.labHand = {
+    /** The closed book's span on the middle row of the canvas, and where its fore-edge is (by the engine's hits). */
+    closedBook() {
+      const { w, h } = e.stage.size;
+      const xs = [];
+      for (let x = 0; x < w; x += 2) {
+        const hit = e.hit(x, h / 2);
+        if (hit.zone === 'closed') xs.push({ x, edge: hit.edge });
+      }
+      const edge = xs.filter(p => p.edge).map(p => p.x);
+      return { x0: xs[0].x, x1: xs.at(-1).x, y: h / 2, edge: (Math.min(...edge) + Math.max(...edge)) / 2 };
+    },
+    down(p) {
+      const { x, y } = at(p);
+      e.send({ type: 'down', id: 1, pointer: 'mouse', x, y, t: e.clock, hit: e.hit(x, y) });
+    },
+    move(p, ms = 1000 / 60) {
+      t.advance(ms);
+      const { x, y } = at(p);
+      e.send({ type: 'move', id: 1, x, y, t: e.clock, hit: e.hit(x, y), buttons: true });
+    },
+    up(p) {
+      const { x, y } = at(p);
+      e.send({ type: 'up', id: 1, x, y, t: e.clock });
+      t.advance(0);
+    },
+  };
+};
+
+const hand = (page, verb, p, ms) => api(page, ([v, q, m]) => window.labHand[v](q, m), [verb, p, ms]);
+const progress = async page => (await state(page)).turn?.progress ?? null;
+
+/** Spread 2, a press at `from`, moved to each point of `path`. */
+async function hold(page, from, path) {
+  await api(page, () => window.__MPH_TEST__.goToSpread(2));
+  await idle(page);
+  await hand(page, 'down', from);
+  for (const p of path) await hand(page, 'move', p);
+}
+
+async function letGo(page, p) {
+  await hand(page, 'up', p);
+  await idle(page);
+}
+
+async function colours(page) {
+  const c = await api(page, () => window.bookLab.colourCheck());
+  check(
+    c !== null && c.mean <= MAX_MEAN,
+    `book lab: the known colours' page, mean ΔE2000 ${c?.mean.toFixed(2)} ≤ ${MAX_MEAN} (max ${c?.max.toFixed(2)})`,
+  );
+  await idle(page);
+}
+
+async function heldPage(page) {
+  const right = (u, v = 0.5) => ({ side: 'right', u, v });
+  await hold(page, right(0.3), [right(0.25), right(0.15), right(0.05)]);
+  const inner = await state(page);
+  await letGo(page, right(0.05));
+  check(inner.turn === null && inner.position === 2, 'book lab: a page pressed in its inner half is not taken');
+
+  await hold(page, right(0.9), [right(0.95), right(1.05), right(1.2)]);
+  const outward = await progress(page);
+  const flat = x => x !== null && x < 1e-3;
+  await hand(page, 'move', right(0.885));
+  await idle(page);
+  const dead = await progress(page);
+  await hand(page, 'move', right(0.6));
+  await idle(page);
+  const pulled = await progress(page);
+  await letGo(page, right(1));
+  check(flat(outward), `book lab: a page pulled outward stays flat (progress ${outward})`);
+  check(flat(dead), `book lab: a page moved within its dead zone stays flat (progress ${dead})`);
+  check(pulled > 0.05, `book lab: pulled beyond its dead zone, the page lifts (progress ${pulled?.toFixed(3)})`);
+
+  // the hand jumps: the page follows it in a few frames, never at once
+  await hold(page, right(0.9), [right(0.8)]);
+  await idle(page);
+  const from = await progress(page);
+  await hand(page, 'move', right(0.3));
+  await api(page, () => window.__MPH_TEST__.advance(1000 / 60));
+  const first = await progress(page);
+  await idle(page);
+  const to = await progress(page);
+  await letGo(page, right(1));
+  const share = (first - from) / (to - from);
+  check(
+    to > from + 0.1 && share > 0 && share < 0.6,
+    `book lab: the page follows a jump of the hand smoothly (${(share * 100).toFixed(0)} % of the way in the first frame)`,
+  );
+}
+
+async function dressing(page) {
+  const kept = s =>
+    Object.fromEntries(
+      ['p0', 'spine', 'endpaper-front', 'endpaper-back']
+        .filter(k => s.textures[k] === 'full')
+        .map(k => [k, s.textureIds[k]]),
+    );
+  await api(page, () => window.__MPH_TEST__.goToSpread(1));
+  await idle(page);
+  const before = kept(await state(page));
+  // the cover closed by hand, held halfway: its inside and its wrap still drawn from the same textures
+  await hand(page, 'down', { side: 'left', u: 0.95, v: 0.5 });
+  for (const u of [0.9, 0.6, 0.3, 0.1]) await hand(page, 'move', { side: 'left', u, v: 0.5 });
+  const during = kept(await state(page));
+  await letGo(page, { side: 'left', u: 0.1, v: 0.5 });
+  for (const p of [3, 6, 0, 1]) {
+    await api(page, n => window.__MPH_TEST__.goToSpread(n), p);
+    await idle(page);
+  }
+  const after = kept(await state(page));
+  const same = JSON.stringify(before) === JSON.stringify(during) && JSON.stringify(before) === JSON.stringify(after);
+  check(
+    Object.keys(before).length >= 2 && same,
+    `book lab: the dressing (${Object.keys(before).join(', ')}) kept in full, never sent again through the turns`,
+  );
+}
+
+/** The closed book turned by `px` from its middle, held still, let go. */
+async function turnClosed(page, px) {
+  await api(page, () => window.__MPH_TEST__.goToSpread(0));
+  await idle(page);
+  const b = await api(page, () => window.labHand.closedBook());
+  const mid = { x: (b.x0 + b.x1) / 2, y: b.y };
+  await hand(page, 'down', mid);
+  for (let i = 1; i <= 10; i++) await hand(page, 'move', { x: mid.x + (px * i) / 10, y: mid.y });
+  await hand(page, 'move', { x: mid.x + px, y: mid.y }, 300);
+  await letGo(page, { x: mid.x + px, y: mid.y });
+  return state(page);
+}
+
+async function rotation(page) {
+  const near = await turnClosed(page, 40);
+  check(
+    near.closed === 'front' && near.rotation.yaw === 0 && near.rotation.pitch === 0,
+    `book lab: let go 18° from its face, the closed book faces the camera (yaw ${near.rotation.yaw})`,
+  );
+  const far = await turnClosed(page, 100);
+  check(Math.abs(far.rotation.yaw) > 0.7, `book lab: let go 45° from its face, it stays (yaw ${far.rotation.yaw})`);
+
+  const back = await turnClosed(page, 370);
+  check(
+    back.closed === 'back' && back.rotation.yaw === 0,
+    `book lab: let go near its back cover, the closed book lies on it (closed « ${back.closed} »)`,
+  );
+  const b = await api(page, () => window.labHand.closedBook());
+  const width = b.x1 - b.x0;
+  await hand(page, 'down', { x: b.edge, y: b.y });
+  for (const k of [0.2, 0.5, 0.9, 1.4, 1.8]) await hand(page, 'move', { x: b.edge + k * width, y: b.y });
+  await letGo(page, { x: b.edge + 1.8 * width, y: b.y });
+  const opened = await state(page);
+  check(
+    opened.closed === null && opened.position < back.position,
+    `book lab: its back cover opened at once by its edge (${back.position} → ${opened.position})`,
+  );
+}
+
+export async function lab() {
+  buildKit();
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader'] });
+  const page = await browser.newPage({ viewport: { width: 1100, height: 760 } });
+  page.setDefaultTimeout(120000);
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await serveDist(page, KIT_DIST, ORIGIN);
+  await page.goto(`${ORIGIN}/index.html?book-lab&test=1&theme=light&shape=square&bg=solid&pages=12`);
+  await page.waitForFunction(() => window.__MPH_TEST__ && window.bookLab, null, { timeout: 120000 });
+  await idle(page);
+  await page.evaluate(POINTER);
+  await colours(page);
+  await heldPage(page);
+  await dressing(page);
+  await rotation(page);
+  check(errors.length === 0, `book lab: no error in the page${errors.length ? ` (${errors.join(' · ')})` : ''}`);
+  await browser.close();
+}

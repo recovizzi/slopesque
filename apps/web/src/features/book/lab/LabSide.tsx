@@ -1,12 +1,15 @@
 // The lab's side panel: the book shown (shape, pages, definition, a file), the background and the quality, the
-// scenarios, the debugging helpers and the engine's numbers (F-107), the GPU check of the curl, the preset's JSON
+// scenarios, the debugging helpers and the engine's numbers (F-107), the GPU check of the curl, the colour fidelity
+// measured on the demo book's chart (T-133), the preset's JSON
 // (F-106) and its live settings (the Tweakpane, mounted in `paneBox`).
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Background, BookShape } from '@slopesque/book';
 import { DEFAULT_PRESET, type BookEngine, type EngineBook, type Quality } from '@slopesque/book-reader';
 import {
+  colourFidelity,
   curlEquivalence,
   engineNumbers,
+  FIDELITY_MAX_MEAN,
   type DebugFlags,
   type DebugLayer,
   type LabPasses,
@@ -213,6 +216,22 @@ export function LabSide(p: Props) {
               }}
             >
               Vérifier la courbure
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                const e = p.engine();
+                if (e)
+                  void colourFidelity(e).then(r =>
+                    setMessage({
+                      tone: r.mean <= FIDELITY_MAX_MEAN ? 'ok' : 'alert',
+                      text: `Couleurs connues (dernière page du livre d’exemple) : ΔE2000 moyen ${r.mean.toFixed(2)}, max ${r.max.toFixed(2)} (seuil ${FIDELITY_MAX_MEAN}).`,
+                    }),
+                  );
+              }}
+            >
+              Mesurer les couleurs
             </Button>
             <Button size="sm" variant="ghost" onClick={() => copy(p.pane()?.current(), 'Préréglage')}>
               Copier le JSON

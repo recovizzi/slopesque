@@ -99,11 +99,46 @@ describe('the curl', () => {
     for (const f of [top, middle, bottom]) expect(f.nx).toBeGreaterThan(0.5);
   });
 
-  it('starts without a jump: a pointer on the grab point leaves the sheet flat', () => {
+  it('starts without a jump: a pointer on the grab point leaves the sheet flat, the edge rises as it moves', () => {
     const G = v2(W, H / 2);
     for (const row of grid(base(G, G))) for (const p of row) expect(Math.abs(p.z)).toBeLessThan(1e-12);
-    const near = grid(base(G, v2(W - 0.01, H / 2)));
-    expect(Math.max(...near.flat().map(p => p.z))).toBeLessThan(0.02);
+    const top = (d: number) =>
+      Math.max(
+        ...grid(base(G, v2(W - d, H / 2)))
+          .flat()
+          .map(p => p.z),
+      );
+    expect(top(1e-5)).toBeLessThan(0.005);
+    expect(top(1e-3)).toBeLessThan(0.03);
+    expect(top(1e-3)).toBeLessThan(top(0.1));
+  });
+
+  it('never folds tighter than its radius near the grab point: the edge rolls on the whole cylinder', () => {
+    const minR = minCurlRadius(W, H, [48, 12]);
+    for (const G of [v2(W, H / 2), v2(W, H * 0.9), v2(W, H * 0.1)])
+      for (const d of [0.01, 0.1, 0.5, 2, 5]) {
+        const f = curlFrame(base(G, v2(G.x - d, G.y)));
+        expect(f.R).toBeCloseTo(0.12 * W, 9);
+        expect(f.R).toBeGreaterThan(minR);
+      }
+  });
+
+  it('follows the pointer without a teleport: a small step of the pointer moves the sheet a little', () => {
+    // straight, or slanting as the hand lets it (no slant at first: `heldTarget`)
+    const G = v2(W, H * 0.6);
+    for (const slant of [0, 1, -1]) {
+      let before = grid(base(G, G)).flat();
+      for (let k = 1; k <= 400; k++) {
+        const t = k * 0.05;
+        const now = grid(base(G, v2(G.x - t, G.y + slant * t * Math.min(1, t / (0.25 * W))))).flat();
+        const moved = Math.max(
+          ...now.map((p, i) => Math.hypot(p.x - before[i]!.x, p.y - before[i]!.y, p.z - before[i]!.z)),
+        );
+        // 0.5 mm of pointer: no point of the sheet moves 5 mm (the rising edge, the far corner on its lever)
+        expect(moved).toBeLessThan(0.5);
+        before = now;
+      }
+    }
   });
 
   it('lies flat, mirrored, on the left at the end of a turn', () => {

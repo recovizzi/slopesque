@@ -68,6 +68,11 @@ export const RenderPresetSchema = z.strictObject({
     hoverMs: PositiveSchema,
     /** The last part of a turn where the curl flattens, for a clean landing. */
     landing: UnitSchema,
+    /** A page held: the smoothing of its follow of the hand (ms), the hand's pull before it moves (a part of the
+     *  page's width), the outer part of the page a hand can take. Defaults for the books saved before them. */
+    followMs: nonNegative.default(70),
+    deadZone: UnitSchema.default(0.04),
+    grabZone: UnitSchema.default(0.5),
   }),
   lights: z.strictObject({
     envIntensity: nonNegative,
@@ -92,7 +97,8 @@ export const RenderPresetSchema = z.strictObject({
     skipMs: PositiveSchema,
     fadeMs: PositiveSchema,
   }),
-  /** The closed book turned by hand. */
+  /** The closed book turned by hand; let go within `faceSnapDeg` of a view on an axis (its cover, its spine, its back
+   *  cover), it settles on that view. */
   rotation: z.strictObject({
     maxTiltDeg: degrees,
     inertiaHalfLifeMs: PositiveSchema,

@@ -4,6 +4,7 @@
 import { Vector3 } from 'three';
 import { leafSize, spreadView } from '../book/layout.js';
 import { proxies } from './picking.js';
+import { turnProgress } from '../turns/flipper.js';
 import type { BookEngine } from './engine.js';
 import type { EngineState, ScreenRect, TestApi, TestPoint } from './types.js';
 
@@ -29,8 +30,8 @@ function rectOf(e: BookEngine, p: { x0: number; x1: number; y0: number; y1: numb
   return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) };
 }
 
-/** A test's point on the canvas. */
-function pointOf(e: BookEngine, p: TestPoint): { x: number; y: number } {
+/** A test's point on the canvas (CSS pixels): as it is, or a point of a page of the spread shown. */
+export function screenPoint(e: BookEngine, p: TestPoint): { x: number; y: number } {
   if ('x' in p) return p;
   const proxy = proxies(e.dims, e.reading.flipper.left).find(q => q.side === p.side);
   if (!proxy) throw new Error(`Pas de page ${p.side} ici`);
@@ -42,12 +43,14 @@ function pointOf(e: BookEngine, p: TestPoint): { x: number; y: number } {
 export function engineState(e: BookEngine): EngineState {
   const r = e.reading;
   const rects = Object.fromEntries(proxies(e.dims, r.flipper.left).map(p => [p.side, rectOf(e, p)]));
+  const lead = [...r.flipper.turns].reverse().find(t => t.motion.kind !== 'peel');
   return {
     left: r.flipper.left,
     position: r.position,
     closed: spreadView(e.dims, r.flipper.left).closed,
     label: e.label(),
     turning: r.flipper.turns.filter(t => t.motion.kind !== 'peel').length,
+    turn: lead ? { progress: turnProgress(lead), held: lead.motion.kind === 'drag' } : null,
     arrived: r.arrived,
     zoom: r.zoom.zoom,
     portrait: r.portrait,
@@ -56,6 +59,7 @@ export function engineState(e: BookEngine): EngineState {
     quality: e.quality,
     textureBytes: e.store.bytes(),
     textures: e.store.levels(),
+    textureIds: e.store.ids(),
     idle: !e.busy() && !e.store.pending(),
     pages: { left: rects.left ?? null, right: rects.right ?? null },
     background: e.backgroundKind,
@@ -82,8 +86,8 @@ export function testApi(e: BookEngine): TestApi {
       e.draw();
     },
     simulateDrag(from, to, steps = 10, release = true) {
-      const a = pointOf(e, from);
-      const b = pointOf(e, to);
+      const a = screenPoint(e, from);
+      const b = screenPoint(e, to);
       const t = () => e.clock;
       e.send({ type: 'down', id: 1, pointer: 'mouse', x: a.x, y: a.y, t: t(), hit: e.hit(a.x, a.y) });
       for (let i = 1; i <= steps; i++) {
@@ -96,7 +100,7 @@ export function testApi(e: BookEngine): TestApi {
       advance(0);
     },
     setZoom(zoom, point) {
-      const p = point ? pointOf(e, point) : null;
+      const p = point ? screenPoint(e, point) : null;
       e.zoomTo(zoom, p);
       advance(0);
     },

@@ -1,5 +1,6 @@
 // The machine's effects applied to the reading: the screen's pixels turned into the book's plane (the ray through
-// the pointer), the leaf's frame for a page held, the hand's speed in cm/s, the pan in cm.
+// the pointer), the leaf's frame for a page held and the hand's target for it (`hand.ts`: by its edge, past a dead
+// zone), the hand's speed in cm/s, the pan in cm.
 import { Raycaster, type Object3D } from 'three';
 import { leafSize, sheetsBySide, type BookDims } from '../book/layout.js';
 import { viewSize } from '../camera/framing.js';
@@ -7,6 +8,7 @@ import type { Effect, Hit } from '../interaction/interaction-machine.js';
 import type { Vec2 } from '../math.js';
 import { releaseRotation, rotateBy } from '../motion/rotation.js';
 import * as flip from '../turns/flipper.js';
+import { heldTarget, type HandSettings, type Hold } from '../turns/hand.js';
 import { bookRay, onPlane, pick, proxies, toLeaf } from './picking.js';
 import type { Reading } from './reading.js';
 import type { Stage } from './stage.js';
@@ -16,7 +18,12 @@ interface Held {
   z: number;
   h: number;
   last: Vec2;
+  hold: Hold;
+  hand: HandSettings;
 }
+
+/** How far a held page comes before its fold may slant at 45°, in widths of the page. */
+const SLANT_RUN = 0.25;
 
 export class Gestures {
   private readonly raycaster = new Raycaster();
@@ -41,6 +48,7 @@ export class Gestures {
       left: r.flipper.left,
       closed: r.closed,
       hoverZone: r.preset.curl.hoverZone,
+      grabZone: r.preset.curl.grabZone,
       half: x < this.stage.size.w / 2 ? 'left' : 'right',
     });
   }
@@ -66,7 +74,7 @@ export class Gestures {
         if (!h) return;
         h.last = { x: e.x, y: e.y };
         const p = onPlane(this.ray(e.x, e.y), h.z);
-        if (p) r.flipper = flip.dragTo(r.flipper, toLeaf(p, h.dir, h.h));
+        if (p) r.flipper = flip.dragTo(r.flipper, heldTarget(h.hold, toLeaf(p, h.dir, h.h), h.hand));
         return;
       }
       case 'dragEnd': {
@@ -129,11 +137,15 @@ export class Gestures {
       z = 2 * d.tc + d.block;
     }
     const leaf = dir === 1 ? r.flipper.left : r.flipper.left - 1;
-    const { h } = leafSize(d, leaf);
+    const { w, h } = leafSize(d, leaf);
     const p = onPlane(this.ray(x, y), z);
     if (!p) return;
-    const G = toLeaf(p, dir, h);
-    if (r.dragStart(dir, G)) this.held = { dir, z, h, last: { x, y } };
+    const hand = toLeaf(p, dir, h);
+    if (!r.dragStart(dir, hand)) return;
+    const t = flip.dragging(r.flipper);
+    if (!t) return;
+    const settings = { deadZone: r.preset.curl.deadZone * w, slantRun: SLANT_RUN * w };
+    this.held = { dir, z, h, last: { x, y }, hold: { G: t.G, T0: t.T, hand }, hand: settings };
   }
 
   /** The sheets on each side: the blocks' goal. */

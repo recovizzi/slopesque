@@ -6,7 +6,7 @@ import type { BookDims } from '../book/layout.js';
 import type { BookSource } from '../book/source.js';
 import type { BookMeshes } from '../scene/book-mesh.js';
 import { TextureStore } from '../scene/texture-store.js';
-import { gpuBytes, lodPlan, texturesOf, type TextureKey } from '../textures/lod.js';
+import { gpuBytes, keptDressing, lodPlan, texturesOf, type Level, type TextureKey } from '../textures/lod.js';
 import { bindTextures, disposePlaceholders, placeholders } from './bind.js';
 
 const MB = 1024 * 1024;
@@ -15,6 +15,7 @@ export class Pictures {
   readonly store: TextureStore;
   private readonly holders = placeholders();
   private bound = -1;
+  private kept: TextureKey[] | null = null;
   /** The position the plan was made for. */
   planned = -1;
 
@@ -30,11 +31,13 @@ export class Pictures {
 
   plan(position: number): void {
     this.planned = position;
-    const bytes = (k: TextureKey, l: 'low' | 'full') => {
+    const bytes = (k: TextureKey, l: Level) => {
       const s = this.source.size(k, l);
       return s ? gpuBytes(s.w, s.h) : 0;
     };
-    this.store.setPlan(lodPlan(this.d, position, this.budgetMb * MB, bytes));
+    // the dressing kept for the book's life: chosen once (its sizes do not change)
+    this.kept ??= keptDressing(this.d, this.budgetMb * MB, bytes);
+    this.store.setPlan(lodPlan(this.d, position, this.budgetMb * MB, bytes, this.kept));
   }
 
   /** The share of the arrival's pictures decoded (0 → 1). */

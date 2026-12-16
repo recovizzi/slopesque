@@ -6,9 +6,12 @@ import { lowSize, type BookSource, type EngineBook, type Picture, type PictureSi
 import type { Lang } from '../i18n.js';
 import { DEFAULT_PRESET } from '../preset.js';
 import type { Level, TextureKey } from '../textures/lod.js';
-import { coverPicture, endpaperPicture, pagePicture, spinePicture } from './pictures.js';
+import { chartPicture, coverPicture, endpaperPicture, pagePicture, spinePicture } from './pictures.js';
 
-export { PATCHES } from './pictures.js';
+export { CHART, CHART_PAPER, PATCHES } from './pictures.js';
+
+/** The demo book's colour chart: its last interior page, on the left of its last spread. */
+export const chartPage = (sheets: number) => ({ slot: 2 * sheets, position: sheets + 1, side: 'left' as const });
 
 export interface DemoOptions {
   shape: BookShape;
@@ -81,6 +84,7 @@ export function demoBook(o: Partial<DemoOptions> & { shape: BookShape }): Engine
     const slot = Number(key.slice(1));
     if (slot === 0) return coverPicture(s.w, s.h, face(false), title, author, false, hue);
     if (slot === back) return coverPicture(s.w, s.h, face(true), title, author, true, hue);
+    if (slot === chartPage(sheets).slot) return chartPicture(s.w, s.h);
     return pagePicture(s.w, s.h, slot, seed);
   };
   const source: BookSource = {

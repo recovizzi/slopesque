@@ -24,6 +24,22 @@ export const PATCHES = [
 
 const hsl = (h: number, s: number, l: number) => `hsl(${h % 360} ${s}% ${l}%)`;
 
+/** The colour chart (the demo book's last page, spec T-133): known sRGB colours in big patches — the strip's, light
+ *  ones (where the light shows most) and greys — each at its centre (fractions of the picture, from its top left). */
+export const CHART: readonly { hex: string; x: number; y: number }[] = [
+  ...PATCHES,
+  '#fde2e4',
+  '#fff1c1',
+  '#d8f3dc',
+  '#cddafd',
+  '#f6e7d8',
+  '#bdbdbd',
+  '#7f7f7f',
+].map((hex, i) => ({ hex, x: 0.2 + (i % 4) * 0.2, y: 0.3 + Math.floor(i / 4) * 0.17 }));
+
+/** The chart's background: white paper. */
+export const CHART_PAPER = '#ffffff';
+
 function canvas(w: number, h: number): { c: OffscreenCanvas; g: Ctx } {
   const c = new OffscreenCanvas(w, h);
   const g = c.getContext('2d');
@@ -84,6 +100,24 @@ export function pagePicture(w: number, h: number, page: number, seed: number): O
     g.fillStyle = p;
     g.fillRect(w * 0.08 + i * sw, h * 0.94, sw, h * 0.035);
   });
+  return c;
+}
+
+/** The colour chart page: its title, then its patches (`CHART`). */
+export function chartPicture(w: number, h: number): OffscreenCanvas {
+  const { c, g } = canvas(w, h);
+  const k = Math.min(w, h) / 1000;
+  g.fillStyle = CHART_PAPER;
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = '#2b2622';
+  g.font = `bold ${56 * k}px Georgia, serif`;
+  g.textAlign = 'center';
+  g.fillText('Couleurs connues', w / 2, h * 0.14);
+  const side = Math.min(w * 0.16, h * 0.14);
+  for (const p of CHART) {
+    g.fillStyle = p.hex;
+    g.fillRect(p.x * w - side / 2, p.y * h - side / 2, side, side);
+  }
   return c;
 }
 

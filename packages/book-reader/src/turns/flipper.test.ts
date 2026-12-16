@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { dims, settings } from '../test-support.js';
 import {
   cancelDrag,
+  caughtUp,
   dragTo,
   flipperIdle,
   newFlipper,
@@ -63,6 +64,21 @@ describe('the leaves in motion', () => {
     expect(back.events.at(-1)?.type).toBe('back');
     const fast = runFor(release(f, s, { x: -d.W * 2, y: 0 }), 2000);
     expect(fast.f.left).toBe(3);
+  });
+
+  it('a held leaf follows the hand smoothly: a jump of the hand is caught up over a few frames', () => {
+    let f = startDrag(newFlipper(2), s, 1, { x: d.W, y: d.H / 2 });
+    f = dragTo(f, { x: d.W * 0.5, y: d.H / 2 });
+    const xs: number[] = [];
+    f = runFor(f, 600, g => xs.push(g.turns[0]!.T.x)).f;
+    // never at once, never past the hand, no step larger than a fifth of the way
+    expect(xs[0]).toBeGreaterThan(d.W * 0.8);
+    xs.forEach((x, i) => {
+      expect(x).toBeGreaterThanOrEqual(d.W * 0.5 - 1e-9);
+      if (i) expect(xs[i - 1]! - x).toBeLessThan(d.W * 0.1);
+    });
+    expect(caughtUp(f.turns[0]!)).toBe(true);
+    expect(f.turns[0]!.T.x).toBeCloseTo(d.W * 0.5, 2);
   });
 
   it('a held leaf given up comes back', () => {
