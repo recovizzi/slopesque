@@ -18,7 +18,7 @@ const shared = sharedUniforms();
 
 const book = (d: BookDims, binding: EngineBinding) => buildBook(d, binding, shared, DEFAULT_PRESET, [8, 2]);
 
-function pose(b: BookMeshes, f: Flipper): void {
+function pose(b: BookMeshes, f: Flipper, stiffness = DEFAULT_PRESET.softCover.stiffness): void {
   const side = sheetsBySide(b.dims, f.left);
   poseBook(b, shared, {
     flipper: f,
@@ -27,6 +27,7 @@ function pose(b: BookMeshes, f: Flipper): void {
     curl: DEFAULT_PRESET.curl,
     segments: [8, 2],
     dim: { left: 0, right: 0 },
+    stiffness,
   });
 }
 
@@ -49,10 +50,10 @@ describe('a soft cover’s objects', () => {
     expect(c.front.geometry).toBe(b.sheetGeometry);
     expect(b.content.children).toHaveLength(2 + 2 + d.sheets);
     expect(curledLeaves(b).map(([leaf]) => leaf)).toEqual([0, 1, 2, 3, 4, 5]);
-    expect(c.front.material.clearcoat).toBe(DEFAULT_PRESET.materials.softCover.print.clearcoat);
+    expect(c.front.material.clearcoat).toBe(DEFAULT_PRESET.softCover.print.clearcoat);
     const paper = softCovers(book(d, { kind: 'softcover', finish: 'paper' }));
     expect(paper.front.material.clearcoat).toBe(0);
-    expect(paper.front.material.roughness).toBe(DEFAULT_PRESET.materials.softCover.paper.roughness);
+    expect(paper.front.material.roughness).toBe(DEFAULT_PRESET.softCover.paper.roughness);
     // the front cover's outside is its recto, the back cover's its verso
     expect([c.front.material.mph.uOuter.value, c.back.material.mph.uOuter.value]).toEqual([1, -1]);
   });
@@ -67,7 +68,7 @@ describe('a soft cover’s objects', () => {
   it('the lab’s finish values set live', () => {
     const b = book(softDims(4), PRINT);
     const preset = structuredClone(DEFAULT_PRESET);
-    preset.materials.softCover.print = { roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.1, grain: 0.2 };
+    preset.softCover.print = { roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.1, grain: 0.2 };
     tuneBook(b, preset);
     const m = softCovers(b).front.material;
     expect([m.roughness, m.clearcoat, m.clearcoatRoughness, m.normalScale.x]).toEqual([0.3, 0.8, 0.1, 0.2]);
@@ -102,6 +103,21 @@ describe('a soft cover’s objects', () => {
     expect(front.position.z).toBeLessThan(2 * d.tc + d.block + 0.01);
     expect(shared.uTurnOn.value).toBe(1);
     expect(shared.uTurnW.value).toBe(d.W);
+  });
+
+  it('stiffer than a page: the same turn curls it with a wider radius, the preset’s stiffness times', () => {
+    const d = softDims(4);
+    const b = book(d, PRINT);
+    const { front } = softCovers(b);
+    const radius = (stiffness: number) => {
+      pose(b, turning(d, 0, 1, 300), stiffness);
+      return front.material.mph.uR.value;
+    };
+    expect(radius(1.6) / radius(1)).toBeCloseTo(1.6, 1);
+    // a page keeps its own radius
+    pose(b, turning(d, 1, 1, 300), 1.6);
+    const page = b.sheets[0]!.material.mph.uR.value;
+    expect(page).toBeCloseTo(radius(1), 6);
   });
 
   it('a hard cover’s board turning stays rigid: no curl, no page’s shadow', () => {

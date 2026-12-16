@@ -1,5 +1,5 @@
-// The render preset of the 3D reader (spec § 15.1): every number of the engine — camera, book, materials, page curl,
-// lights, post-processing, arrival, rotation of the closed book, backgrounds, quality. The default lives in the reader's
+// The render preset of the 3D reader (spec § 15.1): every number of the engine — camera, book, materials, a soft
+// cover's leaves, page curl, lights, post-processing, arrival, rotation of the closed book, backgrounds, quality. The default lives in the reader's
 // package (`@slopesque/book-reader/presets/default.json`); the book keeps the author's overrides (a part of it); a
 // published or downloaded book carries the resolved whole.
 import { z } from 'zod';
@@ -18,12 +18,22 @@ const SoftFinishSchema = z.strictObject({
   clearcoatRoughness: UnitSchema,
   grain: UnitSchema,
 });
-export type SoftFinish = z.infer<typeof SoftFinishSchema>;
 
-/** The soft cover's values for the presets saved before them (the reader's default preset says the same). */
-export const SOFT_COVER_CM = 0.02;
-export const SOFT_COVER_FINISHES: { print: SoftFinish; paper: SoftFinish } = {
-  print: { roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.3, grain: 0.02 },
+/** A soft cover's leaves (« non relié »): their thickness and stiffness (their curl's radius, times a page's), their
+ *  two finishes — « impression » (a light print sheen), « papier » (matte, the pages' grain). */
+const SoftCoverSchema = z.strictObject({
+  thicknessCm: PositiveSchema,
+  stiffness: z.number().min(1),
+  print: SoftFinishSchema,
+  paper: SoftFinishSchema,
+});
+export type SoftCoverPreset = z.infer<typeof SoftCoverSchema>;
+
+/** The soft cover's values for a preset saved before them (the reader's default preset says the same). */
+export const SOFT_COVER: SoftCoverPreset = {
+  thicknessCm: 0.03,
+  stiffness: 1.6,
+  print: { roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.3, grain: 0.02 },
   paper: { roughness: 0.92, clearcoat: 0, clearcoatRoughness: 0.5, grain: 0.06 },
 };
 
@@ -51,8 +61,6 @@ export const RenderPresetSchema = z.strictObject({
     hingeCm: nonNegative,
     spineGapCm: nonNegative,
     blockSettleMs: PositiveSchema,
-    /** A soft cover's thickness (a leaf like the pages, of a heavier paper). Default for the presets saved before. */
-    softCoverCm: PositiveSchema.default(SOFT_COVER_CM),
   }),
   materials: z.strictObject({
     cover: z.strictObject({
@@ -64,16 +72,12 @@ export const RenderPresetSchema = z.strictObject({
     paper: z.strictObject({ roughness: UnitSchema, backDarken: UnitSchema }),
     /** The endpapers and the edges of the paper and of the boards. */
     edges: z.strictObject({ roughness: UnitSchema }),
-    /** A soft cover's two finishes: « impression » (a printed cover's light sheen) and « papier » (matte, the pages'
-     *  grain). Defaults for the presets saved before them. */
-    softCover: z
-      .strictObject({ print: SoftFinishSchema, paper: SoftFinishSchema })
-      .default(() => structuredClone(SOFT_COVER_FINISHES)),
     /** Shadows drawn by the pages' shader: the gutter, the turning page on the one below, the hollow of the curl. */
     gutterShadow: UnitSchema,
     turnShadow: UnitSchema,
     curlShadow: UnitSchema,
   }),
+  softCover: SoftCoverSchema.default(() => structuredClone(SOFT_COVER)),
   curl: z.strictObject({
     radiusRatio: PositiveSchema,
     liftRatio: nonNegative,
@@ -144,8 +148,9 @@ export const RenderPresetSchema = z.strictObject({
 });
 export type RenderPreset = z.infer<typeof RenderPresetSchema>;
 
-/** The author's overrides: any of the preset's top-level groups, whole. */
-export const RenderOverridesSchema = RenderPresetSchema.partial();
+/** The author's overrides: any of the preset's top-level groups, whole (a group they lack stays the base's: no
+ *  default put in its place). */
+export const RenderOverridesSchema = RenderPresetSchema.partial().extend({ softCover: SoftCoverSchema.optional() });
 export type RenderOverrides = z.infer<typeof RenderOverridesSchema>;
 
 /** The preset a book is shown with: `base` (the reader's default), its groups replaced by the overrides' ones. */

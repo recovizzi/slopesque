@@ -13,6 +13,8 @@ export const dims = (
 
 /** A soft cover's dimensions (« non relié »). */
 export const softDims = (sheets = 6, shape: keyof typeof TRIM_MM = 'square'): BookDims =>
-  dims(sheets, shape, { kind: 'softcover', finish: 'print' });
+  bookDims(TRIM_MM[shape], sheets, COVER_GEOMETRY, DEFAULT_PRESET.book, SOFT, DEFAULT_PRESET.softCover.thicknessCm);
+
+const SOFT: EngineBinding = { kind: 'softcover', finish: 'print' };
 
 export const settings = (d: BookDims = dims(), reduced = false) => flipSettings(d, DEFAULT_PRESET.curl, reduced);

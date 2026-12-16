@@ -19,20 +19,21 @@
     "minBlockCm": 0.25,
     "hingeCm": 0.4,
     "spineGapCm": 0.1,
-    "blockSettleMs": 150,
-    "softCoverCm": 0.02
+    "blockSettleMs": 150
   },
   "materials": {
     "cover": { "roughness": 0.45, "clearcoat": 1, "clearcoatRoughness": 0.12, "grain": 0.1 },
     "paper": { "roughness": 0.92, "backDarken": 0 },
     "edges": { "roughness": 0.85 },
-    "softCover": {
-      "print": { "roughness": 0.5, "clearcoat": 0.3, "clearcoatRoughness": 0.3, "grain": 0.02 },
-      "paper": { "roughness": 0.92, "clearcoat": 0, "clearcoatRoughness": 0.5, "grain": 0.06 }
-    },
     "gutterShadow": 0.18,
     "turnShadow": 0.35,
     "curlShadow": 0.22
+  },
+  "softCover": {
+    "thicknessCm": 0.03,
+    "stiffness": 1.6,
+    "print": { "roughness": 0.55, "clearcoat": 0.25, "clearcoatRoughness": 0.3, "grain": 0.02 },
+    "paper": { "roughness": 0.92, "clearcoat": 0, "clearcoatRoughness": 0.5, "grain": 0.06 }
   },
   "curl": {
     "radiusRatio": 0.12,

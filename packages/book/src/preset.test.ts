@@ -1,6 +1,6 @@
 // The render preset read back: a preset saved before a setting existed takes that setting's default.
 import { describe, expect, it } from 'vitest';
-import { RenderOverridesSchema, RenderPresetSchema, SOFT_COVER_CM, SOFT_COVER_FINISHES } from './schema/preset.js';
+import { RenderOverridesSchema, RenderPresetSchema, resolvePreset, SOFT_COVER } from './schema/preset.js';
 import { PRESET } from './test-support.js';
 
 describe('render preset, older', () => {
@@ -11,13 +11,14 @@ describe('render preset, older', () => {
     expect(RenderOverridesSchema.parse({ curl }).curl?.grabZone).toBe(0.5);
   });
 
-  it('reads a preset saved before the soft cover: its thickness and its two finishes by default', () => {
-    const { softCoverCm: _s, ...book } = PRESET.book;
-    const { softCover: _c, ...materials } = PRESET.materials;
-    const read = RenderPresetSchema.parse({ ...PRESET, book, materials });
-    expect(read.book.softCoverCm).toBe(SOFT_COVER_CM);
-    expect(read.materials.softCover).toEqual(SOFT_COVER_FINISHES);
-    expect(read.materials.softCover).not.toBe(SOFT_COVER_FINISHES);
-    expect(RenderOverridesSchema.parse({ materials }).materials?.softCover.paper.clearcoat).toBe(0);
+  it('reads a preset saved before the soft cover: its group by default; overrides without it keep the base’s', () => {
+    const { softCover: _c, ...older } = PRESET;
+    const read = RenderPresetSchema.parse(older);
+    expect(read.softCover).toEqual(SOFT_COVER);
+    expect(read.softCover).not.toBe(SOFT_COVER);
+    expect('softCover' in RenderOverridesSchema.parse({ curl: PRESET.curl })).toBe(false);
+    const own = { ...SOFT_COVER, stiffness: 2 };
+    expect(RenderOverridesSchema.parse({ softCover: own }).softCover).toEqual(own);
+    expect(resolvePreset(PRESET, { softCover: own }).softCover.stiffness).toBe(2);
   });
 });

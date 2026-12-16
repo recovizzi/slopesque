@@ -54,7 +54,7 @@ describe('the book’s dimensions and spreads', () => {
     expect(d.soft).toBe(true);
     expect([d.o, d.rc, d.hinge, d.wrap, d.wrapEdge]).toEqual([0, 0, 0, 0, 0]);
     expect([d.boardW, d.boardH]).toEqual([d.W, d.H]);
-    expect(d.tc).toBe(Math.max(d.ts, DEFAULT_PRESET.book.softCoverCm));
+    expect(d.tc).toBe(Math.max(d.ts, DEFAULT_PRESET.softCover.thicknessCm));
     expect(d.tc).toBeLessThan(dims(6).tc / 5);
     expect(d.spine).toBeCloseTo(2 * d.tc + d.block);
     for (const leaf of [0, 3, d.leaves - 1]) {

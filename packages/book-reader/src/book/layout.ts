@@ -10,7 +10,7 @@
 // curled like them; no board, no overhang, no spine (its width is the block's and the two covers'). The back cover
 // lies on the ground, the front one on the block; their insides take the endpapers' places.
 import type { CoverGeometry, RenderPreset } from '@slopesque/book';
-import { HARDCOVER, type EngineBinding } from './source.js';
+import { HARDCOVER, type EngineBinding, type EngineBook } from './source.js';
 
 export interface BookDims {
   /** A soft cover: its covers are leaves that curl (no board, no spine). */
@@ -40,13 +40,15 @@ export interface BookDims {
   wrapEdge: number;
 }
 
-/** The dimensions of a book of this trim size, this many sheets and this binding, from the preset. */
+/** The dimensions of a book of this trim size, this many sheets and this binding, from the preset; `softCm`: a soft
+ *  cover's thickness (the preset's `softCover.thicknessCm`; at least a sheet's). */
 export function bookDims(
   trimMm: { w: number; h: number },
   sheets: number,
   cover: CoverGeometry,
   b: RenderPreset['book'],
   binding: EngineBinding = HARDCOVER,
+  softCm = 0,
 ): BookDims {
   const W = trimMm.w / 10;
   const H = trimMm.h / 10;
@@ -54,7 +56,7 @@ export function bookDims(
   const ts = Math.max(b.sheetThicknessCm, b.minBlockCm / n);
   const block = n * ts;
   if (binding.kind === 'softcover') {
-    const tc = Math.max(ts, b.softCoverCm);
+    const tc = Math.max(ts, softCm);
     const flat = { o: 0, rc: 0, boardW: W, boardH: H, hinge: 0, wrap: 0, wrapEdge: 0 };
     return {
       soft: true,
@@ -91,6 +93,14 @@ export function bookDims(
     wrapEdge: cover.boardMm / 10,
   };
 }
+
+/** The dimensions of a book as the engine shows it (its binding, its preset). */
+export const engineDims = (book: EngineBook, preset: RenderPreset): BookDims =>
+  bookDims(book.trimMm, book.sheets, book.cover, preset.book, book.binding, softThickness(book.binding, preset));
+
+/** A soft cover's thickness from the preset (a hard cover: none; an older preset need not have it). */
+const softThickness = (binding: EngineBinding, preset: RenderPreset): number =>
+  binding.kind === 'softcover' ? preset.softCover.thicknessCm : 0;
 
 export type LeafKind = 'front' | 'sheet' | 'back';
 export const leafKind = (d: BookDims, leaf: number): LeafKind =>

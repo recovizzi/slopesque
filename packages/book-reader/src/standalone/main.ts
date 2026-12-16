@@ -5,7 +5,7 @@
 // and keeps the address `#page-N` up to date. `?test=1`: the test mode.
 import './reader.css';
 import '../audio/control.css';
-import { bookDims, pageOfPosition, positionOfPage, type BookDims } from '../book/layout.js';
+import { engineDims, pageOfPosition, positionOfPage, type BookDims } from '../book/layout.js';
 import { readManifest } from '../book/manifest.js';
 import type { EngineBook } from '../book/source.js';
 import { spreadText } from '../book/text.js';
@@ -48,7 +48,7 @@ function start(book: EngineBook): void {
   document.title = book.title;
   const host = readerHost(document);
   const root = element('div', 'mph-root', host);
-  const d = bookDims(book.trimMm, book.sheets, book.cover, book.preset.book, book.binding);
+  const d = engineDims(book, book.preset);
   const params = new URLSearchParams(location.search);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const first = anchored(d) ?? (book.presentation.startClosed ? 0 : 1);

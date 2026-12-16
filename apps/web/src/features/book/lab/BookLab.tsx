@@ -94,8 +94,10 @@ function Lab({ initial, test }: { initial: LabChoice; test: boolean }) {
     const box = paneBox.current;
     if (!box) return;
     pane.current = mountPane(box, preset.current, (p, group) => {
+      // the soft cover's thickness changes the book's dimensions: built again
+      const thicker = p.softCover.thicknessCm !== preset.current.softCover.thicknessCm;
       preset.current = p;
-      if (group === 'book' || group === '*') setShown(was => ({ ...was, n: was.n + 1 }));
+      if (group === 'book' || group === '*' || thicker) setShown(was => ({ ...was, n: was.n + 1 }));
       else engine.current?.setPreset(p);
     });
     return () => pane.current?.dispose();

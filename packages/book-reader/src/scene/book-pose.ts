@@ -20,6 +20,8 @@ export interface Pose {
   segments: [number, number];
   /** Portrait: the page not looked at, dimmed (0 → 1). */
   dim: { left: number; right: number };
+  /** A soft cover's curl, its radius times a page's (its leaf is stiffer). */
+  stiffness: number;
 }
 
 /** A board's angle: 0 on the right, π on the left. */
@@ -61,6 +63,20 @@ export function poseBook(b: BookMeshes, shared: SharedUniforms, pose: Pose): voi
     f.turns.filter(
       o => o.dir === t.dir && o.motion.kind !== 'peel' && (t.dir === 1 ? o.leaf < t.leaf : o.leaf > t.leaf),
     ).length;
+  // a leaf's curl: a soft cover's stiffer (a wider radius)
+  const curlOf = (t: Turn) =>
+    curlParams({
+      G: t.G,
+      T: t.T,
+      W: d.W,
+      H: d.H,
+      radiusRatio: pose.curl.radiusRatio * (leafKind(d, t.leaf) === 'sheet' ? 1 : pose.stiffness),
+      liftRatio: pose.curl.liftRatio,
+      landing: pose.curl.landing,
+      minRadius: minR,
+      settling: t.motion.kind === 'auto' || t.motion.kind === 'spring',
+      side: t.dir,
+    });
 
   curledLeaves(b).forEach(([leaf, mesh]) => {
     const sheet = leafKind(d, leaf) === 'sheet';
@@ -79,19 +95,7 @@ export function poseBook(b: BookMeshes, shared: SharedUniforms, pose: Pose): voi
       return;
     }
     mesh.visible = true;
-    const settling = t.motion.kind === 'auto' || t.motion.kind === 'spring';
-    const c = curlParams({
-      G: t.G,
-      T: t.T,
-      W: d.W,
-      H: d.H,
-      radiusRatio: pose.curl.radiusRatio,
-      liftRatio: pose.curl.liftRatio,
-      landing: pose.curl.landing,
-      minRadius: minR,
-      settling,
-      side: t.dir,
-    });
+    const c = curlOf(t);
     u.uCurl.value = 1;
     u.uG.value = [c.G.x, c.G.y];
     u.uT.value = [c.T.x, c.T.y];
@@ -128,19 +132,7 @@ export function poseBook(b: BookMeshes, shared: SharedUniforms, pose: Pose): voi
   const caster = [...f.turns].reverse().find(t => leafCurls(d, t.leaf));
   shared.uTurnOn.value = caster ? 1 : 0;
   if (caster) {
-    const c = curlParams({
-      G: caster.G,
-      T: caster.T,
-      W: d.W,
-      H: d.H,
-      radiusRatio: pose.curl.radiusRatio,
-      liftRatio: pose.curl.liftRatio,
-      landing: pose.curl.landing,
-      minRadius: minR,
-      settling: caster.motion.kind === 'auto' || caster.motion.kind === 'spring',
-      side: caster.dir,
-    });
-    const fr = curlFrame(c);
+    const fr = curlFrame(curlOf(caster));
     shared.uTurnN.value = [fr.nx, fr.ny];
     shared.uTurnAxis.value = [fr.ax, fr.ay];
     shared.uTurnR.value = fr.R;

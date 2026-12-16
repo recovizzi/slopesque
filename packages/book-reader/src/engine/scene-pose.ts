@@ -20,6 +20,8 @@ export function poseScene(b: BookMeshes, stage: Stage, r: Reading, segments: [nu
     curl: r.preset.curl,
     segments,
     dim: r.dim,
+    // an older preset has no soft cover's group: a hard cover never reads it
+    stiffness: d.soft ? r.preset.softCover.stiffness : 1,
   });
   const frame = r.rig.frame;
   if (frame) stage.place(frame);

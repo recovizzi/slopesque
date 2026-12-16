@@ -13,7 +13,19 @@ const OPTIONS: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** The groups shown first (the ones Rémi tunes at G1). */
-const ORDER = ['curl', 'materials', 'lights', 'post', 'camera', 'intro', 'backgrounds', 'rotation', 'book', 'quality'];
+const ORDER = [
+  'curl',
+  'materials',
+  'softCover',
+  'lights',
+  'post',
+  'camera',
+  'intro',
+  'backgrounds',
+  'rotation',
+  'book',
+  'quality',
+];
 
 /** A number's slider: units 0…1, degrees, milliseconds; free otherwise. */
 function range(key: string, value: number): { min?: number; max?: number; step?: number } {

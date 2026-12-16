@@ -50,7 +50,7 @@ export class SoftCoverMaterial extends MeshPhysicalMaterial {
 
 export type LeafMaterial = SheetMaterial | SoftCoverMaterial;
 
-export type SoftFinishName = keyof RenderPreset['materials']['softCover'];
+export type SoftFinishName = 'print' | 'paper';
 
 function uniformsOf(preset: RenderPreset, size: [number, number], outer: number): SheetUniforms {
   return {
@@ -158,7 +158,7 @@ export function softCoverMaterial(
 
 /** A soft cover's finish set from the preset (the lab changes it live). */
 export function tuneSoftCover(m: SoftCoverMaterial, preset: RenderPreset, finish: SoftFinishName): void {
-  const f = preset.materials.softCover[finish];
+  const f = preset.softCover[finish];
   m.roughness = f.roughness;
   m.clearcoat = f.clearcoat;
   m.clearcoatRoughness = f.clearcoatRoughness;
