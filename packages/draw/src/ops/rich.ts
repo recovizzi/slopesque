@@ -2,7 +2,7 @@
 // holding a text of the rich text's « livre » dialect, shown by a picture its host makes. Its operations: write it
 // (`editRich`: its text, vertical alignment, fitting — even locked: a locked box stays in place, its text is still
 // written), turn a plain text into a rich one and back (`toRich`, `toPlain`: a paragraph per line, its font, size and
-// colour as its style; back, what a plain text cannot hold is lost, `plainLoses` says so first), size its box
+// colour as its style; back, a text box, what a plain text cannot hold lost, `plainLoses` says so first), size its box
 // (`resizeRich`: the text wraps, its size stays — a gesture's scale is folded into the box, `foldScale`), and lay its
 // picture (`setRichPicture`). Sizes in the text are points; the host says how many document px make one (`pxPerPt`).
 import { estimateText, localBounds, type TextMeasure } from '../geometry/bounds.js';
@@ -10,6 +10,10 @@ import { updateLayer } from '../layer-update.js';
 import { baseOf, makeRich } from '../layers.js';
 import { plainOfRich, richBlobs, richOfLines, type RichAlign, type RunStyle } from '../rich-text.js';
 import type { Asset, BlobId, DrawDocument, Id, Layer, RichDoc, RichLayer, TextLayer, VAlign } from '../types.js';
+
+/** A point text's box made a hair larger: the host's text may measure a little wider than the canvas's, and its lines
+ *  a little taller than their line height (a run larger than the document's size, on the document's strut). */
+const POINT_SLACK = 1.05;
 
 /** What the host's text is measured in: document px per point (a book at 300 dpi: 300 / 72). */
 export interface RichScale {
@@ -97,10 +101,18 @@ export function setRichPicture(
 /** '#rrggbbaa' → '#rrggbb' (the text's colour; its transparency is the layer's opacity's). */
 const opaque = (c: string) => c.slice(0, 7);
 
-/** A plain text as a rich layer, in the same place: its box the text's (scaled), a paragraph per line in its font,
- *  size (points) and colour, bold from 600, italic, aligned as it was; text at the top, fitted; no picture yet. An
- *  evolution goes (a rich text evolves by its place only). A locked text stays. */
-export function toRich(doc: DrawDocument, id: Id, o: RichScale & { measure?: TextMeasure }): DrawDocument {
+/** How tall n lines of the host's text are, in font sizes (its line height, the room between its paragraphs). */
+export type RichRoom = (lines: number) => number;
+
+/** A plain text as a rich layer, in the same place: a text box's box and vertical place, a point text's box its text's
+ *  (scaled; as tall as the host's lines are — `room` —, a hair larger, so that it holds at its size); a paragraph
+ *  per line in its font, size (points) and colour, bold from 600, italic, aligned as it was; fitted; no picture yet.
+ *  An evolution goes (a rich text evolves by its place only). A locked text stays. */
+export function toRich(
+  doc: DrawDocument,
+  id: Id,
+  o: RichScale & { measure?: TextMeasure; room?: RichRoom },
+): DrawDocument {
   const measure = o.measure ?? estimateText;
   return updateLayer(doc, id, (l): Layer => {
     if (l.kind !== 'text' || l.locked || !(o.pxPerPt > 0)) return l;
@@ -115,13 +127,15 @@ export function toRich(doc: DrawDocument, id: Id, o: RichScale & { measure?: Tex
     };
     const leading = l.lineHeight === LINE_HEIGHT ? null : l.lineHeight;
     const lines = l.text.split(/\r\n|\r|\n/).map(text => ({ text, style, align: l.align, leading }));
+    const point = !l.box;
+    const room = point && o.room ? o.room(lines.length) * l.size : 0;
     const made = makeRich(
       doc,
       {
-        w: Math.max(1, (box?.w ?? 1) * Math.abs(l.t.scaleX)),
-        h: Math.max(1, (box?.h ?? 1) * k),
+        w: Math.max(1, (box?.w ?? 1) * (point ? POINT_SLACK : 1) * Math.abs(l.t.scaleX)),
+        h: Math.max(1, Math.max(box?.h ?? 1, room) * (point ? POINT_SLACK : 1) * k),
         doc: richOfLines(lines),
-        valign: 'top',
+        valign: l.box?.valign ?? 'top',
       },
       { x: l.t.x, y: l.t.y },
     );
@@ -133,9 +147,9 @@ export function toRich(doc: DrawDocument, id: Id, o: RichScale & { measure?: Tex
  *  (the host confirms the conversion first). */
 export const plainLoses = (l: RichLayer, o: RichBase = {}): boolean => plainOfRich(l.doc, o.base ?? DEFAULT_RUN).lossy;
 
-/** A rich layer as a plain text, centred where its box was: its lines (a list's items, a quote's lines…), in the
- *  first run's style, aligned as its first paragraph (justified: left). What it cannot hold is lost (`plainLoses`).
- *  A locked layer stays. */
+/** A rich layer as a plain text box, in its box: its lines (a list's items, a quote's lines…), in the first run's
+ *  style, aligned as its first paragraph (justified: left), wrapping in the box as it did. What it cannot hold is lost
+ *  (`plainLoses`). A locked layer stays. */
 export function toPlain(doc: DrawDocument, id: Id, o: RichScale & RichBase): DrawDocument {
   return updateLayer(doc, id, (l): Layer => {
     if (l.kind !== 'rich' || l.locked || !(o.pxPerPt > 0)) return l;
@@ -154,7 +168,7 @@ export function toPlain(doc: DrawDocument, id: Id, o: RichScale & RichBase): Dra
       italic: style.italic,
       align,
       lineHeight: first?.leading ?? LINE_HEIGHT,
-      boxWidth: null,
+      box: { w: l.w, h: l.h, valign: l.valign },
       fill: `${style.colour}ff`,
       stroke: null,
       motion: null,

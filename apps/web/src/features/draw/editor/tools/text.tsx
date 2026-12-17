@@ -1,72 +1,72 @@
-// Texte (T; spec « Texte et polices »): a click on the canvas writes a new text there, in place (the engine's text
-// mode and its writer: fabric/text.ts), in the secondary colour — else the primary, else black — (the model's makeText); a click on a text writes it
-// again (a double click with Sélection too); leaving the writing is one operation (writing.ts). Past the profile's
-// layer limit, nothing is written: the limit's message. Its options — the font (the list shows each name in its own
-// font, the handwritten ones first), the size, bold, italic, the alignment — are the next texts' and, changed, the
+// Texte (T; spec « Texte et polices »): a click on the canvas writes a new point text there, in place; a drag draws a
+// text box (text-session.ts) — both in the engine's text mode, with its writer (fabric/text.ts), in the secondary
+// colour (else the primary, else black); a click on a text writes it again (a double click with Sélection too);
+// leaving the writing is one operation (writing.ts). Past the profile's layer limit, nothing is written: the limit's
+// message. Its options — the font (the list shows each name in its own font, the handwritten ones first, then the
+// host's: host.ts `HostFont`, a book's own, listed last), the size in points (the rich text's unit: the profile's
+// `text.pxPerPt` turns it into document px; a chosen text shows the size it is drawn at, its scale included, to the
+// half point), bold, italic, the alignment and beside it a box's vertical one — are the next texts' and, changed, the
 // chosen texts' too (each one anchored where it reads from: the model's styleTexts, measured with the fonts). The
-// options bar loads the sixteen fonts, and the host's (host.ts `HostFont`: a book's own, listed last).
+// options bar loads the sixteen fonts and the host's.
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
-import { FONT_KEYS, makeText, styleTexts, type TextFont, type TextLayer, type TextStyle } from '@slopesque/draw';
+import {
+  FONT_KEYS,
+  styleTexts,
+  TEXT_PT,
+  type TextFont,
+  type TextLayer,
+  type TextPatch,
+  type VAlign,
+} from '@slopesque/draw';
 import { IconButton, RichSelect, type RichOption } from '../../../../design';
 import { EASY_FONTS, FONTS, fontLabel, fontStack } from '../fonts/families';
 import type { HostFont } from '../host';
 import { loadFonts } from '../fonts/load';
 import { currentMeasure } from '../fonts/measure';
 import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
+import { frameDoc } from '../store/levels';
 import { OptionChoice, OptionSlider, type OptionsProps } from './option-parts';
 import { useToolOptions } from './options';
-import { defineTool, type PointerTool, type ToolContext, type ToolDef } from './types';
-import { frameDoc } from '../store/levels';
+import { textSession, type TextOptions } from './text-session';
+import { defineTool, type ToolDef } from './types';
 
-export interface TextOptions {
-  font: TextFont;
-  size: number;
-  bold: boolean;
-  italic: boolean;
-  align: TextLayer['align'];
-}
+export type { TextOptions } from './text-session';
 
 const BOLD = 700;
 const REGULAR = 400;
-const SIZE = { min: 8, max: 300 };
 
-/** The model's style of these options. */
-export const styleOf = (o: Partial<TextOptions>): Partial<TextStyle> => ({
+/** The model's style of these options, but the size (points, turned into px per text). */
+const styleOf = (o: Partial<TextOptions>): Omit<TextPatch, 'text'> => ({
   ...(o.font !== undefined && { font: o.font }),
-  ...(o.size !== undefined && { size: o.size }),
   ...(o.bold !== undefined && { weight: o.bold ? BOLD : REGULAR }),
   ...(o.italic !== undefined && { italic: o.italic }),
   ...(o.align !== undefined && { align: o.align }),
+  ...(o.valign !== undefined && { valign: o.valign }),
 });
 
-/** A text's style, as the options show it. */
-const optionsOf = (l: TextLayer): TextOptions => ({
+/** A text's size in points, as it is drawn (its scale included). */
+const pointsOf = (l: TextLayer, pxPerPt: number) => (l.size * Math.abs(l.t.scaleY)) / pxPerPt;
+
+/** A text's style, as the options show it (its size to the half point; a point text's place: the tool's). */
+const optionsOf = (l: TextLayer, pxPerPt: number, valign: VAlign): TextOptions & { size: number } => ({
   font: l.font,
-  size: Math.round(l.size),
+  size: Math.round(pointsOf(l, pxPerPt) * 2) / 2,
   bold: l.weight >= 600,
   italic: l.italic,
   align: l.align,
+  valign: l.box?.valign ?? valign,
 });
-
-/** A click away from any text (the engine keeps those for itself): a new text there, written at once. */
-function textSession(ctx: ToolContext<TextOptions>): PointerTool {
-  return {
-    down() {},
-    move() {},
-    up(e) {
-      if (ctx.refuseFull('text')) return;
-      const doc = ctx.doc();
-      const o = ctx.options();
-      const style = { font: o.font, size: o.size, weight: o.bold ? BOLD : REGULAR, italic: o.italic, align: o.align };
-      ctx.write(makeText(doc, { text: '', ...style }, { x: e.p.x, y: e.p.y }));
-    },
-  };
-}
 
 const ALIGNS = [
   { value: 'left', icon: 'alignLeft', label: 'À gauche' },
   { value: 'center', icon: 'alignCenter', label: 'Centré' },
   { value: 'right', icon: 'alignRight', label: 'À droite' },
+] as const;
+
+const VALIGNS = [
+  { value: 'top', icon: 'valignTop', label: 'En haut' },
+  { value: 'center', icon: 'valignMiddle', label: 'Au milieu' },
+  { value: 'bottom', icon: 'valignBottom', label: 'En bas' },
 ] as const;
 
 const fontName = (key: TextFont, className: string) => (
@@ -100,17 +100,25 @@ function TextOptionsBar({ compact }: OptionsProps): ReactNode {
   const store = useEditorStore();
   const doc = useFrameDoc();
   const selection = useEditor(s => s.selection);
+  const text = useEditor(s => s.profile.text);
   const [options, set] = useToolOptions(textTool);
   const [more, setMore] = useState(false);
   const host = useEditor(s => s.host.fonts);
   useEffect(() => void loadFonts([...FONT_KEYS, ...hostKeys(host)]), [host]);
   const chosen = doc.layers.find((l): l is TextLayer => l.kind === 'text' && selection.includes(l.id));
-  const o = chosen ? optionsOf(chosen) : options;
-  /** The next texts' style, and the chosen texts' (a slider dragged: one step). */
+  const o = chosen ? optionsOf(chosen, text.pxPerPt, options.valign) : { ...options, size: options.size ?? text.size };
+  /** The next texts' style, and the chosen texts' (a slider dragged: one step); a size in points becomes each
+   *  text's px, its scale taken out. */
   const change = (patch: Partial<TextOptions>, gesture?: string) => {
     set(patch);
     const s = store.getState();
-    const next = styleTexts(frameDoc(s), s.selection, styleOf(patch), currentMeasure());
+    let next = styleTexts(frameDoc(s), s.selection, styleOf(patch), currentMeasure());
+    if (patch.size != null)
+      for (const l of next.layers)
+        if (l.kind === 'text' && s.selection.includes(l.id)) {
+          const size = (patch.size * text.pxPerPt) / Math.abs(l.t.scaleY || 1);
+          next = styleTexts(next, [l.id], { size }, currentMeasure());
+        }
     if (next !== frameDoc(s)) s.apply(next, { gesture });
   };
   const all = !compact || more;
@@ -140,8 +148,10 @@ function TextOptionsBar({ compact }: OptionsProps): ReactNode {
           <OptionSlider
             label="Taille"
             value={o.size}
-            min={SIZE.min}
-            max={SIZE.max}
+            min={TEXT_PT.min}
+            max={TEXT_PT.max}
+            unit=" pt"
+            step={0.5}
             compact={compact}
             onChange={size => change({ size }, 'text-size')}
           />
@@ -163,13 +173,22 @@ function TextOptionsBar({ compact }: OptionsProps): ReactNode {
               onClick={() => change({ italic: !o.italic })}
             />
           </span>
-          <OptionChoice
-            label="Alignement"
-            value={o.align}
-            choices={ALIGNS}
-            compact
-            onChange={align => change({ align })}
-          />
+          <span className="draw-option">
+            <OptionChoice
+              label="Alignement"
+              value={o.align}
+              choices={ALIGNS}
+              compact
+              onChange={align => change({ align })}
+            />
+            <OptionChoice
+              label="Alignement vertical"
+              value={o.valign}
+              choices={VALIGNS}
+              compact
+              onChange={valign => change({ valign })}
+            />
+          </span>
         </>
       )}
     </>
@@ -182,7 +201,7 @@ export const textTool: ToolDef<TextOptions> = defineTool<TextOptions>({
   icon: 'textTool',
   group: 'main',
   keys: [{ key: 't', label: 'Texte' }],
-  defaults: { font: 'caveat', size: 64, bold: false, italic: false, align: 'left' },
+  defaults: { font: 'caveat', size: null, bold: false, italic: false, align: 'left', valign: 'top' },
   engine: { kind: 'text' },
   pointer: textSession,
   Options: TextOptionsBar,
@@ -190,13 +209,15 @@ export const textTool: ToolDef<TextOptions> = defineTool<TextOptions>({
     body: (
       <>
         <p>
-          Un clic pose un texte et l’écrit sur place, à la couleur secondaire. Entrée va à la ligne ; Échap ou un clic à
-          côté le termine, un texte vide disparaît. Un clic sur un texte le réécrit, comme un double-clic avec la
-          Sélection.
+          Un clic pose un texte et l’écrit sur place, à la couleur secondaire. Glisser trace une zone : le texte y va à
+          la ligne ; agrandir la zone ne grossit jamais le texte, une zone pleine le réduit, et « Accepter la taille
+          réduite » garde la taille réduite. Entrée va à la ligne ; Échap ou un clic à côté le termine, un texte vide
+          disparaît. Un clic sur un texte le réécrit, comme un double-clic avec la Sélection.
         </p>
         <p>
-          La police, la taille, le gras, l’italique et l’alignement valent pour les textes suivants et pour le texte
-          choisi. Les seize polices, les manuscrites en tête, sont libres ; leurs licences :{' '}
+          La police, la taille (en points, comme dans le Texte riche), le gras, l’italique, l’alignement et, dans une
+          zone, l’alignement vertical valent pour les textes suivants et pour le texte choisi. Les seize polices, les
+          manuscrites en tête, sont libres ; leurs licences :{' '}
           {FONTS.map((f, i) => (
             <Fragment key={f.key}>
               {i > 0 && ', '}

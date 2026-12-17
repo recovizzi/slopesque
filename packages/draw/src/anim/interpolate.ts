@@ -108,10 +108,14 @@ function mixText(
     ...base,
     size: Math.max(MIN_SCALE, lerp(A.size, B.size, e)),
     lineHeight: Math.max(MIN_SCALE, lerp(A.lineHeight, B.lineHeight, e)),
-    boxWidth:
-      A.boxWidth !== null && B.boxWidth !== null
-        ? Math.max(1, lerp(A.boxWidth, B.boxWidth, e))
-        : late(A.boxWidth, B.boxWidth, e),
+    box:
+      A.box && B.box
+        ? {
+            w: Math.max(1, lerp(A.box.w, B.box.w, e)),
+            h: Math.max(1, lerp(A.box.h, B.box.h, e)),
+            valign: late(A.box.valign, B.box.valign, e),
+          }
+        : late(A.box, B.box, e),
     fill: mixColour(A.fill, B.fill, e),
     stroke: mixStroke(A.stroke, B.stroke, e),
     font: late(A.font, B.font, e),

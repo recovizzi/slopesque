@@ -22,6 +22,7 @@ import type {
   ShapeKind,
   ShapeLayer,
   Stroke,
+  TextBox,
   TextLayer,
   Timeline,
   Transform,
@@ -87,18 +88,20 @@ export function makeShape(
   };
 }
 
-/** A text, in the secondary colour (the primary, or black, when that is « Aucune »). */
+/** A text, in the secondary colour (the primary, or black, when that is « Aucune »); with a `box`, a text box (its
+ *  lines wrap in it: geometry/text-box.ts), else a point text. */
 export function makeText(
   doc: DrawDocument,
   s: { text: string; font: TextFont; size: number; weight: number; italic: boolean; align: TextLayer['align'] },
   at: Placement,
+  box: TextBox | null = null,
 ): TextLayer {
   return {
     ...base(doc, LAYER_NAMES.text, at),
     kind: 'text',
     ...s,
     lineHeight: 1.16,
-    boxWidth: null,
+    box,
     fill: inkColour(doc.palette, 'secondary'),
     stroke: null,
   };

@@ -1,13 +1,15 @@
 // The editor's overlay (spec « Habillage de l'éditeur »), laid over the
 // canvas and fixed to the editor (never to the picture): the title and the top bar, the tools on the left edge, the
 // colours then the tool's options at the bottom left, the layers against the right edge above the round buttons, the
-// layer limit's message near the tools, an evolution's banner above the board (motion/), the help. Its places:
+// layer limit's message near the tools, what a chosen text box says of its fitting (BoxNote.tsx), an evolution's
+// banner above the board (motion/), the help. Its places:
 // editor.css (`is-narrow`: 360 px; `is-low`: a low panel). While a rich text is written (rich/), only the view, the
 // trail and « Terminé », and Annuler / Rétablir stay: the host's box and its tools take the rest, the box under them all.
 import type { ReactNode } from 'react';
 import type { GlassTone } from '../../../../design';
 import { ReductionHost } from '../anim/ReductionHost';
 import { BakeHost } from '../levels/BakeConfirm';
+import { TextBoxNote } from './BoxNote';
 import { LayersPanel } from '../layers/LayersPanel';
 import { MotionParts } from '../motion/MotionParts';
 import { RichLevel } from '../rich/RichLevel';
@@ -86,6 +88,7 @@ export function Overlay({
       <ToolColumn tools={tools} room={toolRoom} />
       <MotionParts compact={narrow || low} />
       <LimitNote />
+      <TextBoxNote />
       <div className="draw-bottom">
         <ColourBar />
         <OptionsBar tool={tools.find(t => t.id === tool)} compact={narrow} />

@@ -2,7 +2,8 @@
 // growth and crop, the SVG), the way Fabric lays the text out, so that the box is the one painted: each line measured
 // by a 2D context at 400 px then scaled (Fabric's cache size), the widest line; a line's height is the size × 1.13
 // (Fabric's `_fontSizeMult`) × the line height, the last line without it. Until the font is ready (or without a 2D
-// context: the tests), the model's estimate, not remembered. The model memoises what it computes with a measure by the
+// context: the tests), the model's estimate, not remembered. A text box measures as its box (its lines and its
+// fitting: the model's `layoutText`, with this measure). The model memoises what it computes with a measure by the
 // measure function (an evolving text's state between two steps): `currentMeasure` gives one function per set of ready
 // fonts, a new one when a font becomes ready, so that a state computed with the estimate is computed again.
 import { estimateText, type TextLayer, type TextMeasure } from '@slopesque/draw';
@@ -30,6 +31,7 @@ const measuring = () =>
 const known = new WeakMap<TextLayer, { w: number; h: number }>();
 
 const measureText: TextMeasure = l => {
+  if (l.box) return { w: l.box.w, h: l.box.h };
   const ctx = fontReady(l.font) ? measuring() : null;
   if (!ctx) return estimateText(l);
   const hit = known.get(l);
@@ -38,7 +40,7 @@ const measureText: TextMeasure = l => {
   ctx.font = fontCss(l, AT);
   const widest = Math.max(0, ...lines.map(s => ctx.measureText(s).width));
   const box = {
-    w: l.boxWidth ?? (widest * l.size) / AT,
+    w: (widest * l.size) / AT,
     h: l.size * LINE_BOX * (l.lineHeight * (lines.length - 1) + 1),
   };
   known.set(l, box);

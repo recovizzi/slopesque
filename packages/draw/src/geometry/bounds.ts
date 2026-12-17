@@ -11,14 +11,15 @@ import { applyMatrix, IDENTITY_MATRIX, layerMatrix, multiplyMatrix, type Matrix 
 import { inkStrokePath } from './outline.js';
 import { shapePath } from './shape-path.js';
 
-/** A text's box (local plane, centred): measured with its font by the editor. */
+/** A text's box (local plane, centred): measured with its font by the editor; a text box's is its box. */
 export type TextMeasure = (layer: TextLayer) => { w: number; h: number };
 
-/** Without fonts: an average glyph of 0.55 em, `lineHeight` per line. */
+/** Without fonts: an average glyph of 0.55 em, `lineHeight` per line; a text box is its box. */
 export const estimateText: TextMeasure = l => {
+  if (l.box) return { w: l.box.w, h: l.box.h };
   const lines = l.text.split('\n');
   const longest = Math.max(1, ...lines.map(s => s.length));
-  return { w: l.boxWidth ?? longest * l.size * 0.55, h: lines.length * l.size * l.lineHeight };
+  return { w: longest * l.size * 0.55, h: lines.length * l.size * l.lineHeight };
 };
 
 const centred = (w: number, h: number): Rect => ({ x: -w / 2, y: -h / 2, w, h });

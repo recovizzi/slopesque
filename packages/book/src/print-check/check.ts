@@ -2,16 +2,16 @@
 // layer (zones.ts `isImportant`) going past the safety zone; (b) `bleed`: an element touching the cut on an edge that
 // has a bleed without reaching the drawing's edge (a white line at the cut); (c) `resolution`: an image under 300 dpi
 // at its printed size, strong under 200; (d) `hinge`: an element in a cover's hinge (a layer covering the whole board,
-// a background, folds as it must); (e) `stroke`: a stroke under 0.25 pt; (f) `text-size`: a rich text whose smallest
-// size, its fitting's scale applied, is under the book's least size. A text cut and a strong lack of resolution are
-// dangers (red); the rest warnings (orange). Hidden layers are not printed: never checked. Each alert keyed by what it
-// measures (keys.ts), marked « Contrôlé » when the page checked that key.
-import { richTextOf, type DrawDocument, type DrawRect, type Layer } from '../draw-seam.js';
+// a background, folds as it must); (e) `stroke`: a stroke under 0.25 pt; (f) `text-size`: a rich text or a text box
+// whose smallest size, its fitting's scale applied, is under the book's least size. A text cut and a strong lack of
+// resolution are dangers (red); the rest warnings (orange). Hidden layers are not printed: never checked. Each alert
+// keyed by what it measures (keys.ts), marked « Contrôlé » when the page checked that key.
+import { layoutText, richTextOf, type DrawDocument, type DrawRect, type Layer } from '../draw-seam.js';
 import { minTextSize } from '@slopesque/shared';
 import type { Book } from '../schema/book.js';
 import type { Page } from '../schema/page.js';
 import { alertKey, dpiKey, sidesKey, sizeKey, strokeKey } from './keys.js';
-import { boxOf, imageDpi, leavesOf, thinnestStrokePt } from './measure.js';
+import { boxOf, imageDpi, leavesOf, PX_PER_PT, thinnestStrokePt } from './measure.js';
 import * as say from './messages.js';
 import { isImportant, printZones, type PrintZones, type Side } from './zones.js';
 
@@ -89,8 +89,11 @@ export function shortSides(b: DrawRect, z: PrintZones): Side[] {
   return z.bleedSides.filter(s => short[s]);
 }
 
-/** The smallest size a rich layer's text is drawn at (points, its fitting applied); null: not a rich text. */
-function richMinPt(leaf: Layer, book: Book): number | null {
+/** The smallest size a rich layer's or a text box's text is drawn at (points, its fitting applied — a text box's with
+ *  the model's estimate of its fonts —, its scale on the page); null: neither (a point text keeps the size chosen). */
+function textMinPt(leaf: Layer, book: Book): number | null {
+  if (leaf.kind === 'text')
+    return leaf.box ? (leaf.size * layoutText(leaf).scale * Math.abs(leaf.t.scaleY)) / PX_PER_PT : null;
   if (leaf.kind !== 'rich') return null;
   const text = richTextOf(leaf);
   const min = text && minTextSize(text, book.defaults.fontSizePt);
@@ -139,7 +142,7 @@ function layerAlerts(
   if (pt !== null && pt < MIN_STROKE_PT - 1e-9)
     out.push({ rule: 'stroke', level: 'warn', message: say.strokeSentence(l, pt), fix: null, measure: strokeKey(pt) });
   for (const { leaf } of leavesOf(doc, l)) {
-    const min = richMinPt(leaf, book);
+    const min = textMinPt(leaf, book);
     if (min !== null && min < book.defaults.minFontSizePt - 1e-9) {
       const message = say.textSizeSentence(leaf, min, book.defaults.minFontSizePt);
       const at = leaf.id === l.id ? undefined : leaf.id;

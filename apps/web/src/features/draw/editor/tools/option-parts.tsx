@@ -16,6 +16,7 @@ export function OptionSlider({
   min,
   max,
   unit = '',
+  step,
   compact,
   onChange,
 }: {
@@ -24,6 +25,7 @@ export function OptionSlider({
   min: number;
   max: number;
   unit?: string;
+  step?: number;
   compact: boolean;
   onChange(n: number): void;
 }) {
@@ -34,6 +36,7 @@ export function OptionSlider({
       min={min}
       max={max}
       unit={unit}
+      step={step}
       value={value}
       compact={compact}
       onChange={onChange}

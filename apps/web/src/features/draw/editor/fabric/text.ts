@@ -1,13 +1,15 @@
 // Texts on Fabric (spec « Texte et polices »). A text layer is a Fabric text built once its font is ready (until then
-// an empty box of its estimated size, built again when the font has loaded: `pending`). Writing one is Fabric's
-// IText, the « writer », put over the layer's object (hidden meanwhile) or, for a new text, on top: its box grows from
-// where it reads — its alignment's side and its top —, Fabric writes in its hidden textarea (accents, IME, Entrée,
-// Échap). Starting: `write` (a new text, from the Texte tool), a click on a text in text mode, a double click on one in
-// select mode. Every end goes through Fabric's exit of the writing — Échap, a click beside it, the textarea's focus
-// gone (a control of the overlay), another mode, a new document shown —, then, after Fabric is done with the event
-// (a microtask), the writer leaves and `written` reports the layer as written; the editor makes it ONE operation.
-// While writing in text mode, only the writer can be pointed at (a click inside moves the caret, any other click ends
-// the writing), and a press on the canvas keeps the focus in the textarea.
+// an empty box of its estimated size, built again when the font has loaded: `pending`); a text box is a BoxText
+// (box-text.ts: its lines wrapped in its box, its size fitted). Writing one is Fabric's IText, the « writer », put over
+// the layer's object (hidden meanwhile) or, for a new text, on top: its box grows from where it reads — its
+// alignment's side and its top — (a text box's stays, its text fitted again at each change), Fabric writes in its
+// hidden textarea (accents, IME, Entrée, Échap). Starting: `write` (a new text, from the Texte tool), a click on a
+// text in text mode, a double click on one in select mode. Every end goes through Fabric's exit of the writing —
+// Échap, a click beside it, the textarea's focus gone (a control of the overlay), another mode, a new document shown
+// —, then, after Fabric is done with the event (a microtask), the writer leaves and `written` reports the layer as
+// written; the editor makes it ONE operation. While writing in text mode, only the writer can be pointed at (a click
+// inside moves the caret, any other click ends the writing), and a press on the canvas keeps the focus in the
+// textarea.
 import {
   cache,
   FabricText,
@@ -26,6 +28,7 @@ import { fontReady, loadFonts } from '../fonts/load';
 import type { Built } from './build';
 import { place } from './place';
 import type { LayerScene } from './scene';
+import { BoxText, isBoxed } from './box-text';
 
 const looks = (l: TextLayer) => ({
   left: 0,
@@ -44,8 +47,10 @@ const looks = (l: TextLayer) => ({
 /** A text layer's object (centred on its origin), or the box standing for it while its font loads; `styles`: some
  *  characters drawn otherwise (a « Machine à écrire »'s graphemes still to come: fabric/drawn.ts). */
 export function buildText(l: TextLayer, styles?: TextStyle): Built {
-  if (fontReady(l.font))
-    return { obj: new FabricText(l.text, { ...looks(l), ...(styles && { styles }) }), centre: { x: 0, y: 0 } };
+  if (fontReady(l.font)) {
+    const o = { ...looks(l), ...(styles && { styles }) };
+    return { obj: isBoxed(l) ? BoxText.of(l, o) : new FabricText(l.text, o), centre: { x: 0, y: 0 } };
+  }
   const { w, h } = estimateText(l);
   return {
     obj: new Rect({ left: 0, top: 0, width: w, height: h, fill: null, stroke: null, strokeWidth: 0 }),
@@ -69,7 +74,7 @@ export interface WriterHost {
 }
 
 interface Session {
-  obj: IText;
+  obj: IText | BoxText;
   layer: TextLayer;
   created: boolean;
   /** The layer's own object, hidden while it is written. */
@@ -123,7 +128,7 @@ export class TextWriter {
     if (!fontReady(layer.font)) return void loadFonts([layer.font]).then(() => this.start(layer, created));
     const { canvas, host } = this;
     const { mode, theme } = host.state();
-    const obj = new IText(layer.text, {
+    const options = {
       ...looks(layer),
       opacity: layer.opacity,
       objectCaching: false,
@@ -131,13 +136,17 @@ export class TextWriter {
       lockMovementX: true,
       lockMovementY: true,
       ...(theme && { selectionColor: theme.selection, editingBorderColor: theme.accent }),
-    });
+    };
+    const obj = isBoxed(layer) ? BoxText.of(layer, options) : new IText(layer.text, options);
     place(obj, layer.t, { x: 0, y: 0 });
-    // the box grows from where the text reads: its alignment's side, its top
-    const anchor = obj.getPointByOrigin(layer.align, 'top');
-    obj.set({ originX: layer.align, originY: 'top' });
-    obj.setPositionByOrigin(anchor, layer.align, 'top');
-    obj.setCoords();
+    if (obj instanceof BoxText) obj.on('changed', () => obj.refit());
+    else {
+      // the text grows from where it reads: its alignment's side, its top (a box stays as it is)
+      const anchor = obj.getPointByOrigin(layer.align, 'top');
+      obj.set({ originX: layer.align, originY: 'top' });
+      obj.setPositionByOrigin(anchor, layer.align, 'top');
+      obj.setCoords();
+    }
     const hidden = created ? undefined : this.scene.objectOf(layer.id);
     const s: Session = { obj, layer, created, hidden, muted: new Map() };
     this.session = s;
@@ -194,7 +203,7 @@ export class TextWriter {
       canvas.requestRenderAll();
       const text = s.obj.text;
       const c = s.obj.getCenterPoint();
-      const t = text === s.layer.text ? s.layer.t : { ...s.layer.t, x: round(c.x), y: round(c.y) };
+      const t = text === s.layer.text || s.layer.box ? s.layer.t : { ...s.layer.t, x: round(c.x), y: round(c.y) };
       const w: Written = { layer: { ...s.layer, text, t }, created: s.created, chosen };
       host.emit(l => l.written?.(w));
     });

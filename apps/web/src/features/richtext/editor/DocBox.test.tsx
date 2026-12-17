@@ -154,19 +154,27 @@ describe('DocBox', () => {
     });
   });
 
-  test("the alignment: justified, and the text's place in its box", async () => {
+  test("the alignment, justified too, and beside it the same kind of button: the text's place in its box", async () => {
     const onValign = vi.fn();
     const { tools } = mount(page('x'), { onValign });
+    const buttons = within(tools)
+      .getAllByRole('button')
+      .map(b => b.getAttribute('aria-label'));
+    expect(buttons.indexOf('Alignement vertical')).toBe(buttons.indexOf('Alignement') + 1);
     await userEvent.click(within(tools).getByRole('button', { name: 'Alignement' }));
     expect(screen.getByRole('menuitemradio', { name: /Justifier/ })).toBeTruthy();
+    expect(screen.queryByRole('menuitemradio', { name: /En bas/ })).toBeNull();
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(within(tools).getByRole('button', { name: 'Alignement vertical' }));
+    expect(screen.getByRole('menuitemradio', { name: /Au centre/ }).getAttribute('aria-checked')).toBe('true');
     await userEvent.click(screen.getByRole('menuitemradio', { name: /En bas/ }));
     expect(onValign).toHaveBeenCalledWith('bottom');
   });
 
-  test('without its place chosen by the host, only the lines', async () => {
+  test('without its place chosen by the host, no vertical alignment', () => {
     const { tools } = mount(page('x'));
-    await userEvent.click(within(tools).getByRole('button', { name: 'Alignement' }));
-    expect(screen.queryByRole('menuitemradio', { name: /En bas/ })).toBeNull();
+    expect(within(tools).getByRole('button', { name: 'Alignement' })).toBeTruthy();
+    expect(within(tools).queryByRole('button', { name: 'Alignement vertical' })).toBeNull();
   });
 
   test('its history driven by the handle; each change said; the draft kept where the host says', () => {

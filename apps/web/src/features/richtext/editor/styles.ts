@@ -9,6 +9,7 @@ import { TextStyle } from '@tiptap/extension-text-style';
 import { FONT_KEYS, fontRef, type FontKey, type FontRef } from '@slopesque/shared';
 import { bundledFamily, familyOf } from '../fonts';
 import { sizeCss } from '../view/book-look';
+import { LineSize } from './line-size';
 
 type Attrs = Record<string, unknown>;
 
@@ -104,8 +105,8 @@ const Leading = Extension.create({
   ],
 });
 
-/** The extensions of a book's styles. */
-export const bookStyles = () => [TextStyle, BookRun, Highlight, Leading];
+/** The extensions of a book's styles (a line sized by its runs: line-size.ts). */
+export const bookStyles = () => [TextStyle, BookRun, Highlight, Leading, LineSize];
 
 /** The run style at the caret or of the selection (null parts: the document's own). */
 export function runStyle(editor: Editor): { color: string | null; font: FontRef | null; size: number | null } {

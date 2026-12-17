@@ -41,6 +41,7 @@ import { none } from './draw/none.mjs';
 import { keptUndo, saving } from './draw/saving.mjs';
 import { ink, points, text } from './draw/tools.mjs';
 import { insert } from './draw/insert.mjs';
+import { textBox, textBoxShots } from './draw/text-box.mjs';
 
 await startServer();
 const key = createRoom('Dessin (e2e)');
@@ -62,6 +63,8 @@ await none(m);
 await ink(m);
 await points(m);
 await text(m);
+await textBox(m);
+await textBoxShots(L);
 await insert(m, L);
 await eraser(m);
 await mix(m);

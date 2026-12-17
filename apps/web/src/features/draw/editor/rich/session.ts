@@ -3,9 +3,11 @@
 // and « ✓ Terminé », the rest of the drawing's chrome gone —; the box says each change of the text, kept here
 // without a step; Échap, « Terminé », a click beside the box end the writing: its last change becomes ONE step of the
 // drawing (`editRich`), the picture made again belongs to it (pictures.ts). While it is written, the canvas shows the
-// layer hidden (the box holds its text) and chooses nothing.
+// layer hidden (the box holds its text) and chooses nothing. A text and back go by the profile's points
+// (`text.pxPerPt`).
 import { editRich, toPlain, toRich, type DrawDocument, type Id, type RichPatch } from '@slopesque/draw';
 import type { DrawBlobs } from '../engine/render-types';
+import { currentMeasure } from '../fonts/measure';
 import { frameDoc } from '../store/levels';
 import type { EditorState, EditorStore } from '../store/state';
 
@@ -50,12 +52,13 @@ export function closeRich(store: EditorStore) {
   store.getState().endGesture();
 }
 
-/** A plain text made rich (one step), then written. */
+/** A plain text made rich (one step; measured with the fonts, its box as tall as the host's lines), then written. */
 export function makeRich(store: EditorStore, id: Id) {
   const s = store.getState();
   const rich = s.host.rich;
-  if (!rich || !s.profile.rich) return;
-  if (s.apply(toRich(frameDoc(s), id, { pxPerPt: rich.pxPerPt }), { select: [id] })) openRich(store, id);
+  if (!writesRich(s) || !rich) return;
+  const o = { pxPerPt: s.profile.text.pxPerPt, measure: currentMeasure(), ...(rich.room && { room: rich.room }) };
+  if (s.apply(toRich(frameDoc(s), id, o), { select: [id] })) openRich(store, id);
 }
 
 /** A rich text made plain (one step; what a plain text cannot hold is lost: the caller asked first). */
@@ -63,7 +66,7 @@ export function makePlain(store: EditorStore, id: Id) {
   const s = store.getState();
   const rich = s.host.rich;
   if (!rich) return;
-  s.apply(toPlain(frameDoc(s), id, { pxPerPt: rich.pxPerPt, ...(rich.base && { base: rich.base }) }), {
+  s.apply(toPlain(frameDoc(s), id, { pxPerPt: s.profile.text.pxPerPt, ...(rich.base && { base: rich.base }) }), {
     select: [id],
   });
 }

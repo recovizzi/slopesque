@@ -2,21 +2,19 @@
 // design.md § 3): no DOM, no I/O, usable by the web editor, the book's model and, one day, by the server. One file per
 // concern:
 //   schema.ts, types.ts   the document v3 (zod) and its types       document.ts  parseDocument, emptyDocument
-//   schema/               its parts, the evolution's steps, a rich  upgrade.ts   v1, v2 → v3 (upgradeDocument)
+//   schema/               its parts, the evolution's steps, a rich  upgrade.ts   v1, v2, an early v3 → v3
 //                         layer's text (rich.ts)                    rich-text.ts what the model reads of that text
 //   formats.ts            FORMATS, formatSize, fitSide               profile.ts   EditorProfile, FULL_PROFILE, limits
 //   palette.ts, colour.ts the two colours, swatches, backgrounds     names.ts     default layer names
 //   layers.ts             new layers (makeShape, makeText…)           history.ts   undo / redo snapshots, by level
-//   weight.ts             projectBytes: what a project weighs (the 40 MB)
-//   kept-history.ts       the undo steps kept with a work: differences (delta.ts), budget
+//   weight.ts             projectBytes (the 40 MB)                  kept-history.ts  kept steps (delta.ts), budget
 //   ids.ts, refs.ts       new ids; what a layer refers to (blobs, stamps)
 //   colour-mix.ts         colours and paints mixed (the evolution's steps)
 //   op-result.ts, layer-update.ts, rendered.ts  what the operations share: refusals, layer updates, rendered pictures
-//   levels/               the layer tree (compositions hold layers): its walks (tree.ts), new ids for a copied
-//                         level (rekey.ts) and the level lens
-//                         (lens.ts: a composition seen as a document, every operation applied to it as it is)
-//   geometry/             matrices, bounds, fitting and « Libre », shape → path, Bézier paths, snapping, the outline
-//                         of a freehand stroke (perfect-freehand), the effects' reach and gradients
+//   levels/               the layer tree (compositions hold layers): its walks (tree.ts), new ids for a copied level
+//                         (rekey.ts), the level lens (lens.ts: a composition seen as a document, as it is)
+//   geometry/             matrices, bounds, fitting and « Libre », a text box's layout, shape → path, Bézier paths,
+//                         snapping, a freehand stroke's outline (perfect-freehand), the effects' reach and gradients
 //   ops/                  the operations (ink.ts: the brush's strokes, mask.ts: the eraser, comp.ts: compositions)
 //   mix/                  « Mixer », « Combiner », « Pixelliser »: the plan, then the result put in the document;
 //                         what varies in time baked (bake.ts), « Figer en images » (freeze.ts), a composition
@@ -98,6 +96,7 @@ export {
   MAX_SIDE,
   type NudgeUnit,
   PROJECT_BYTES,
+  TEXT_PT,
   type ToolId,
 } from './profile.js';
 export { colourParts, formatColour, opaqueHex, withAlpha } from './colour.js';
@@ -164,6 +163,7 @@ export {
   type TextMeasure,
   unionRects,
 } from './geometry/bounds.js';
+export { layoutText, wrapLine } from './geometry/text-box.js';
 export { containImage, fitImage, freeSizeFor, type PictureFit } from './geometry/fit.js';
 export { shapePath } from './geometry/shape-path.js';
 export { nearestOnPath, pathBounds, pathD } from './geometry/bezier.js';
@@ -207,7 +207,7 @@ export { addInkStroke, inkStrokeAt, moveInkStroke, recolourInkStroke, removeInkS
 export { addMaskStroke, clearMask } from './ops/mask.js';
 export { bucketFill } from './ops/bucket.js';
 export { setZone, ZONE_AMOUNT, type ZoneSettings } from './ops/zone.js';
-export { editText, styleTexts, type TextStyle } from './ops/text.js';
+export { editText, keepFittedSize, styleTexts, type TextPatch } from './ops/text.js';
 // the rich text layer (its text is its host's: the model reads what it needs, rich-text.ts)
 export { RichDocSchema, TextFontSchema, VALIGNS } from './schema.js';
 export { makeRich } from './layers.js';

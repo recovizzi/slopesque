@@ -37,6 +37,7 @@ export const HOST_PROFILE: EditorProfile = {
   formats: ['fixed'],
   nudge: { step: 2, far: 20, unit: { name: 'px', px: 1 } },
   rich: { fit: true, valign: true },
+  text: { pxPerPt: PT, size: BASE.size },
 };
 
 const MARKS: PageMarks = {
@@ -134,7 +135,6 @@ const RICH: RichPlugin = {
   pageName: 'Page 3',
   picture,
   key: l => JSON.stringify([l.doc, l.w, l.h, l.valign]),
-  pxPerPt: PT,
   base: BASE,
 };
 

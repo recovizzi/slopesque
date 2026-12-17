@@ -2,22 +2,24 @@
 // F-071, F-071b, F-071e, F-076, F-077, T-157, T-158c): the Dessin's rich text plug-in filled by the book — the box
 // written in is the Texte riche's `DocBox` (its bar in the editor's tool column, on the editor's glass and in its tone,
 // the book's look, its fonts and palette, its pictures kept on the device as the book's files), its history the page's
-// Annuler / Rétablir while it is open; a layer at rest is drawn by its picture, made by the raster's queue at the box's
-// size, the fitting measured there; the picture's key says when it is to be made again (rich-key.ts).
-import { richKeyContext, richPictureKey, richTextOf, asRichDoc, type Book } from '@slopesque/book';
+// Annuler / Rétablir while it is open, what its fitting says under it (the editor's `FitNote`: « Accepter la taille
+// réduite » makes the fitted size the text's own; a text too small for a young reader said still); a layer at rest is
+// drawn by its picture, made by the raster's queue at the box's size, the fitting measured there; the picture's key
+// says when it is to be made again (rich-key.ts).
+import { asRichDoc, PX_PER_PT, richKeyContext, richPictureKey, richTextOf, type Book } from '@slopesque/book';
 import type { Asset, BlobId, RichLayer, RunStyle } from '@slopesque/draw';
 import { bookDocBlobs, bookDocFonts, emptyBookDoc, minTextSize, type DocPicture } from '@slopesque/shared';
 import { createContext, use, useEffect, useMemo, useRef, useState } from 'react';
-import { Note } from '../../../design';
+import { createPortal } from 'react-dom';
 import { blobId } from '../../../lib/blob-id';
-import type { HostHistory, RichBoxProps, RichPlugin } from '../../draw/editor';
+import { FitNote, type HostHistory, type RichBoxProps, type RichPlugin } from '../../draw/editor';
 import { loadFonts } from '../../draw/editor/fonts';
 import type { BookDraft, BookLook } from '../../richtext';
 import { BOOK_PARTS, DocBox, type DocBoxHandle, type DocProfile, type EditorRoom } from '../../richtext/editor';
 import { rasterQueue, type FontSource } from '../raster';
 
-/** A point in the page's pixels (300 dpi). */
-export const PT_PX = 300 / 72;
+/** A point in the page's pixels (300 dpi): the page's profile's (`text.pxPerPt`). */
+export const PT_PX = PX_PER_PT;
 
 const PROFILE: DocProfile<'book'> = { dialect: 'book', parts: BOOK_PARTS, upload: null, mentions: { specials: false } };
 
@@ -46,14 +48,13 @@ export interface PageText {
   say(message: string): void;
 }
 
-/** What the fitting says while the text is written: the size kept, and below the book's minimum, the alert. */
-export function fitNote(scale: number, minPt: number, floorPt: number): { text: string; small: boolean } | null {
-  if (scale >= 1 - 1e-3) return null;
-  const reduced = `Taille réduite à ${Math.round(scale * 100)} % pour tenir.`;
-  const pt = Math.round(minPt * 10) / 10;
-  return minPt < floorPt - 1e-6
-    ? { text: `${reduced} Texte trop petit pour un jeune lecteur (${String(pt).replace('.', ',')} pt).`, small: true }
-    : { text: reduced, small: false };
+/** What the fitting says while the text is written: its scale when it is reduced, and below the book's minimum, the
+ *  alert (said still once the reduced size is accepted); nothing when it holds at a size large enough. */
+export function fitNote(scale: number, minPt: number, floorPt: number): { scale: number; alert: string | null } | null {
+  const reduced = scale < 1 - 1e-3;
+  const pt = String(Math.round(minPt * 10) / 10).replace('.', ',');
+  const alert = minPt < floorPt - 1e-6 ? `Texte trop petit pour un jeune lecteur (${pt} pt).` : null;
+  return reduced || alert ? { scale: reduced ? scale : 1, alert } : null;
 }
 
 const PageTextContext = createContext<PageText | null>(null);
@@ -67,7 +68,7 @@ export function usePageText(): PageText {
 }
 
 /** The box written in: the Texte riche's, at the layer's size. */
-function BookTextBox({ layer, zoom, toolbar, onChange }: RichBoxProps) {
+function BookTextBox({ layer, zoom, toolbar, note: noteSlot, onChange }: RichBoxProps) {
   const env = usePageText();
   const handle = useRef<DocBoxHandle<BookDraft>>(null);
   const kept = useRef(new Map<string, KeptFile>());
@@ -141,11 +142,12 @@ function BookTextBox({ layer, zoom, toolbar, onChange }: RichBoxProps) {
         onChange={changed}
         handle={handle}
       />
-      {note && (
-        <Note tone={note.small ? 'alert' : 'note'} className="mph-fit-note">
-          {note.text}
-        </Note>
-      )}
+      {note &&
+        noteSlot &&
+        createPortal(
+          <FitNote scale={note.scale} alert={note.alert} onApply={() => handle.current?.keepFitted()} />,
+          noteSlot,
+        )}
     </>
   );
 }
@@ -191,7 +193,10 @@ async function pictureOf(env: PageText, layer: RichLayer, blobs: ReadonlyMap<Blo
   }
 }
 
-/** The plug-in for this page (its name in the trail, the book's look and key). */
+/** The room between two paragraphs of a book's text, in font sizes (book-text.css `.rt-book .rt-p`). */
+const PARAGRAPH_GAP = 0.6;
+
+/** The plug-in for this page (its name in the trail, the book's look and key, the height of its lines). */
 export function pageRich(env: PageText, pageName: string): RichPlugin {
   const ctx = richKeyContext(env.book);
   const base: RunStyle = {
@@ -206,7 +211,7 @@ export function pageRich(env: PageText, pageName: string): RichPlugin {
     pageName,
     picture: (layer, blobs) => pictureOf(env, layer, blobs),
     key: layer => richPictureKey(layer, ctx),
-    pxPerPt: PT_PX,
     base,
+    room: lines => lines * env.look.leading + (lines - 1) * PARAGRAPH_GAP,
   };
 }

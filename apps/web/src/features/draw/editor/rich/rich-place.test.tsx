@@ -20,7 +20,6 @@ const plugin: RichPlugin = {
   pageName: 'Page 3',
   picture: () => new Promise<never>(() => {}),
   key: l => l.id,
-  pxPerPt: 1,
 };
 
 /** The level open on a rich layer, in a narrow or a wide editor. */

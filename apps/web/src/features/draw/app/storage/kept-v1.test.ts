@@ -19,12 +19,14 @@ afterEach(async () => {
   for (const name of (await listDatabases()) ?? []) await deleteDb(name);
 });
 
-/** A JSON value without the fields v2 and v3 add (`motion: null`, `pin: null`). */
+/** A JSON value without the fields v2 and v3 add (`motion: null`, `pin: null`), a text's `box` as v1's `boxWidth`. */
 function v1Shape(x: unknown): unknown {
   if (Array.isArray(x)) return x.map(v1Shape);
   if (typeof x !== 'object' || x === null) return x;
   const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(x)) if (!((k === 'motion' || k === 'pin') && v === null)) out[k] = v1Shape(v);
+  for (const [k, v] of Object.entries(x))
+    if (k === 'box' && v === null) out.boxWidth = null;
+    else if (!((k === 'motion' || k === 'pin') && v === null)) out[k] = v1Shape(v);
   return out;
 }
 const asV1 = (doc: unknown) => ({ ...(v1Shape(doc) as object), v: 1 });

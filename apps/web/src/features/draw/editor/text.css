@@ -1,6 +1,7 @@
 /* The Texte tool (tools/text.tsx): the font list's button in the options bar (its face: the chosen font's name in
    that font), the list's rows — each name in its own font (set inline), its kind on the right, clear of the check —,
-   and the links to the fonts' licences in its help. */
+   and the links to the fonts' licences in its help. What the editor says under a text box (overlay/BoxNote.tsx: its
+   place and width set inline): the fitting, on the surface, its button at the end of the line. */
 .draw-font-pick {
   --rich-select-pad: var(--space-2) var(--space-4);
   flex: none;
@@ -32,4 +33,43 @@
 }
 .draw-help-licence {
   color: var(--accent);
+}
+.draw-box-note {
+  position: absolute;
+  z-index: var(--z-raised);
+}
+.draw-box-note-body {
+  position: relative; /* over its tip */
+}
+/* its tip, pointing at the box (under it or over it; none when the note lies over the box) */
+.draw-box-note[data-side='below']::before,
+.draw-box-note[data-side='above']::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--tip) - 6px);
+  width: 12px;
+  height: 12px;
+  background: var(--surface);
+  transform: rotate(45deg);
+}
+.draw-box-note[data-side='below']::before {
+  top: -5px;
+  box-shadow: -1px -1px 0 var(--border);
+}
+.draw-box-note[data-side='above']::after {
+  bottom: -5px;
+  box-shadow: 1px 1px 0 var(--border);
+}
+.draw-fit-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
 }

@@ -12,8 +12,10 @@
 // file it downloaded in `file://`, offline, in Chromium and Firefox (and stapled and perfect bound fixtures: their binding read); goes
 // through what the acceptance run found (book/recette.mjs); makes a drawn page a text page and uses the text's menus at
 // every panel size, its level's controls over the text and « ✓ Terminé » in reach, light and dark
-// (book/text-tools.mjs); makes a « non relié » book and exports it (book/binding.mjs), a « dos carré collé » one, thick
-// then thin (book/perfect.mjs); clicks low in a tall panel, all of them received (book/bottom-clicks.mjs); publishes it, a browser without
+// (book/text-tools.mjs); compares Texte's points with the rich text's, draws text boxes, fills them and keeps their
+// fitted size (book/text-box.mjs); makes a « non relié » book and exports it (book/binding.mjs), a « dos carré collé »
+// one, thick then thin (book/perfect.mjs); clicks low in a tall panel, all of them received (book/bottom-clicks.mjs);
+// publishes it, a browser without
 // the extension reading it, Hugo (another account) finding its name taken, then withdraws it (404); last, in a book of
 // her own, the page's editor (its theme, the rich text's bar on the same glass, « Insérer », a background's print fix),
 // in another the Impression tab — « Vérifier » from the page's menu, an alert « Contrôlé » kept, given back
@@ -40,6 +42,7 @@ import { outputScreens } from './book/outputs-screens.mjs';
 import { publish } from './book/publish.mjs';
 import { recette } from './book/recette.mjs';
 import { textTools } from './book/text-tools.mjs';
+import { textBox } from './book/text-box.mjs';
 import { glassContrast } from './book/contrast.mjs';
 import { binding } from './book/binding.mjs';
 import { perfect } from './book/perfect.mjs';
@@ -78,6 +81,7 @@ await offline(await outputs(L), 'the downloaded single file');
 await outputScreens(L);
 await recette(L);
 await textTools(L);
+await textBox(L);
 await binding(L);
 await perfect(L);
 await bottomClicks(L);

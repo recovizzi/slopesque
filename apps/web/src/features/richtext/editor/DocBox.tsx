@@ -5,9 +5,10 @@
 // offer, the text's place in its box among the alignments), the room given by the host (a book's: pictures kept on
 // the device). The automatic fitting measures the text after each change, each new box and each font loaded
 // (fit.ts) and says its scale (`onFit`). The handle drives its history (the host's own Annuler / Rétablir: F-071e),
-// keeps its draft now and gives it. Every window it opens goes through the Floating's portal (design.md § 15); a
-// picture's bar keeps its size under the zoom (`zoom`). In a host's glass interface (a book's page, in the Dessin's
-// editor), its bar wears the glass (`tone`): the host's tone, light or dark, so both show one theme.
+// keeps its draft now and gives it, and makes the fitted size the text's own (« Accepter la taille réduite »:
+// fit-size.ts). Every window it opens goes through the Floating's portal (design.md § 15); a picture's bar keeps its
+// size under the zoom (`zoom`). In a host's glass interface (a book's page, in the Dessin's editor), its bar wears the
+// glass (`tone`): the host's tone, light or dark, so both show one theme.
 import { EditorContent } from '@tiptap/react';
 import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { createPortal } from 'react-dom';
@@ -23,6 +24,7 @@ import { LinkDialog } from './LinkDialog';
 import { WritingProvider } from './parts';
 import { PicksProvider } from './picks';
 import { partsOf, type DocDialect, type DocProfile } from './profile';
+import { keepFittedSizes } from './fit-size';
 import { EditorRoomProvider, type EditorRoom } from './room';
 import { Tools } from './Tools';
 import type { DraftStore } from './types';
@@ -39,6 +41,9 @@ export interface DocBoxHandle<D> {
   /** Kept now (its keeping waits a moment after each change). */
   flush(): void;
   focus(): void;
+  /** « Accepter la taille réduite »: every run takes the size the fitting draws it at (one step; fit-size.ts); false
+   *  when the text holds as it is. */
+  keepFitted(): boolean;
 }
 
 export interface DocBoxProps<K extends DocDialect = 'book'> {
@@ -90,6 +95,7 @@ function DocBoxBody<K extends DocDialect>(p: DocBoxProps<K>) {
   const { editor } = d;
   useFonts(p.look.font.kind === 'builtin' ? [p.look.font.key] : []);
 
+  const scale = useRef<number | null>(null); // the fitting's, as last measured
   useImperativeHandle(p.handle, () => ({
     undo: () => void editor.commands.undo(),
     redo: () => void editor.commands.redo(),
@@ -97,10 +103,10 @@ function DocBoxBody<K extends DocDialect>(p: DocBoxProps<K>) {
     final: d.final,
     flush: d.flush,
     focus: () => void editor.commands.focus(),
+    keepFitted: () => keepFittedSizes(editor, scale.current ?? 1, p.look.size),
   }));
 
   // the fitting, after each render (a change, a new box or look) and each font loaded
-  const scale = useRef<number | null>(null);
   const measure = useEffectEvent(() => {
     if (editor.isDestroyed) return;
     const el = editor.view.dom;

@@ -3,6 +3,7 @@
 // arrows' step, the rich text layer. The editor shows only what its profile allows and the model's operations take
 // their limits from it, never from a constant. Dessin uses FULL_PROFILE; a book's page a smaller one (its host's), an
 // activity will mount the same editor with its own.
+import { RICH_SIZE } from './rich-text.js';
 import type { EffectKind, FormatKey } from './types.js';
 
 /** Every tool of the editor (its registry has one `ToolDef` per id). */
@@ -86,7 +87,16 @@ export interface EditorProfile {
   /** The rich text layer (its writing, the conversions to and from a text; its fitting and vertical alignment
    *  offered or not); null: none — a rich layer received shows by its picture, moves and turns like any layer. */
   rich: { fit: boolean; valign: boolean } | null;
+  /** Texts' sizes are points, the rich text's unit (TEXT_PT): how many document px a point is (`pxPerPt`), and the
+   *  Texte tool's first size. A text layer keeps its size in document px; the Texte tool shows and takes points. */
+  text: { pxPerPt: number; size: number };
 }
+
+/** The sizes a text takes, in points: the rich text's bounds. */
+export const TEXT_PT = RICH_SIZE;
+
+/** A point in the Dessin's px: CSS's (96 px per inch), a size in points looks its size at 100 %. */
+export const CSS_PX_PER_PT = 96 / 72;
 
 /** The formats a person chooses (« Fixe » is a host's: never offered). */
 export const DRAW_FORMATS: readonly FormatKey[] = ['free', 'square', 'wide', 'sticker', 'emoji', 'trump', 'back'];
@@ -130,6 +140,7 @@ export const FULL_PROFILE: EditorProfile = {
   help: true,
   nudge: { step: 1, far: 10, unit: { name: 'px', px: 1 } },
   rich: null,
+  text: { pxPerPt: CSS_PX_PER_PT, size: 48 },
 };
 
 /** A frame delay brought into the limits: rounded to the step, between min and max. */

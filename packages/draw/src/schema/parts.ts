@@ -3,6 +3,7 @@
 // document are made of. Coordinates are canvas pixels; a field always written is required (nullable), never optional.
 import { FONT_KEYS } from '@slopesque/shared';
 import { z } from 'zod';
+import { VALIGNS } from './rich.js';
 
 /** The document version this model writes (v3: a layer's `pin`, the `fixed` format, the `rich` kind). */
 export const DOCUMENT_VERSION = 3;
@@ -140,7 +141,12 @@ export const shapeFields = {
   stroke: StrokeSchema.nullable(),
 };
 
-/** A text's own fields (a text layer's, and its motion steps' poses). */
+/** A text's box (local px, centred on its origin): its lines wrap at its width, and every size of the text shrinks by
+ *  one scale for them to hold in its height (geometry/text-box.ts); the text sits at its top, middle or bottom
+ *  (`valign`, as a rich layer's). */
+export const TextBoxSchema = z.strictObject({ w: positive, h: positive, valign: z.enum(VALIGNS) });
+
+/** A text's own fields (a text layer's, and its motion steps' poses); `box` null: a point text, its lines as written. */
 export const textFields = {
   text: z.string().max(TEXT_MAX),
   font: TextFontSchema,
@@ -149,7 +155,7 @@ export const textFields = {
   italic: z.boolean(),
   align: z.enum(['left', 'center', 'right']),
   lineHeight: positive,
-  boxWidth: positive.nullable(),
+  box: TextBoxSchema.nullable(),
   fill: RgbaSchema,
   stroke: StrokeSchema.nullable(),
 };

@@ -12,6 +12,7 @@ import { localBounds, estimateText, type TextMeasure } from '../geometry/bounds.
 import type { DrawDocument, Id, Layer, Pin, Rect, Transform } from '../types.js';
 import { updateLayer, updateLayers } from '../layer-update.js';
 import { foldScale } from './rich.js';
+import { foldTextBox } from './text.js';
 import { layersRefusal, type OpResult } from '../op-result.js';
 
 const refused = (doc: DrawDocument, profile: EditorProfile) =>
@@ -105,8 +106,11 @@ export const setLocked = (doc: DrawDocument, id: Id, locked: boolean) =>
 const MIN_SCALE = 1e-3;
 const sameT = (a: Transform, b: Transform) => (Object.keys(a) as (keyof Transform)[]).every(k => a[k] === b[k]);
 
+/** A box's scale folded into its size: a rich text's, a text box's (the text wraps, its size stays). */
+const folded = (l: Layer): Layer => (l.kind === 'rich' ? foldScale(l) : l.kind === 'text' ? foldTextBox(l) : l);
+
 /** Part of a layer's transform (scales kept above 0; finite numbers only); a locked layer does not move. A rich
- *  text's scale goes into its box (the text wraps, its size stays). */
+ *  text's scale, and a text box's, goes into its box (the text wraps, its size stays). */
 export function setTransform(doc: DrawDocument, id: Id, patch: Partial<Transform>): DrawDocument {
   return updateLayer(doc, id, l => {
     if (l.locked) return l;
@@ -120,7 +124,7 @@ export function setTransform(doc: DrawDocument, id: Id, patch: Partial<Transform
       if (v !== undefined) t[k] = v;
     }
     if (sameT(t, l.t)) return l;
-    return l.kind === 'rich' ? foldScale({ ...l, t }) : { ...l, t };
+    return folded({ ...l, t });
   });
 }
 
@@ -153,7 +157,7 @@ export function coverBox(doc: DrawDocument, id: Id, box: Rect, measure: TextMeas
     const y = box.y + box.h / 2 - (r.y + r.h / 2) * sy;
     const t = { ...l.t, x, y, rotation: 0, scaleX: scale, scaleY: scale };
     if (sameT(t, l.t)) return l;
-    return l.kind === 'rich' ? foldScale({ ...l, t }) : { ...l, t };
+    return folded({ ...l, t });
   });
 }
 

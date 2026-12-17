@@ -108,8 +108,12 @@ describe('toRich, toPlain', () => {
     const box = localBounds(t, undefined)!;
     expect(l).toMatchObject({ id: t.id, name: t.name, kind: 'rich', valign: 'top', motion: null, picture: null });
     expect(l.t).toEqual({ ...t.t, scaleX: 1, scaleY: 1 });
-    expect(l.w).toBeCloseTo(box.w);
-    expect(l.h).toBeCloseTo(box.h);
+    // a hair larger: the host's text may measure wider, its lines taller
+    expect(l.w).toBeCloseTo(box.w * 1.05);
+    expect(l.h).toBeCloseTo(box.h * 1.05);
+    // as tall as the host's lines: two lines of 1.5 font sizes and a gap of 0.5 between them
+    const roomy = rich(toRich(d, t.id, { pxPerPt: PT, room: n => n * 1.5 + (n - 1) * 0.5 }));
+    expect(roomy.h).toBeCloseTo(Math.max(box.h, t.size * 3.5) * 1.05);
     const style = { color: '#ff0000', font: { kind: 'builtin', key: 'lora' }, size: 11.52 };
     expect(l.doc).toEqual({
       v: 1,
@@ -129,7 +133,11 @@ describe('toRich, toPlain', () => {
   it('back to a plain text: its lines in the first run’s style; nothing lost, the same text', () => {
     const d = twoLines(blank());
     const t = text(d);
-    const back = text(toPlain(toRich(d, t.id, { pxPerPt: PT }), t.id, { pxPerPt: PT }));
+    const made = toRich(d, t.id, { pxPerPt: PT });
+    const back = text(toPlain(made, t.id, { pxPerPt: PT }));
+    // a text box of the rich text's box: its lines wrap there as they did
+    expect(back.box).toEqual({ w: rich(made).w, h: rich(made).h, valign: 'top' });
+    expect(back.t).toEqual(rich(made).t);
     expect(back).toMatchObject({
       text: t.text,
       font: 'lora',
@@ -140,6 +148,15 @@ describe('toRich, toPlain', () => {
     });
     expect(back.size).toBeCloseTo(48, 1);
     expect(back.lineHeight).toBe(1.16);
+  });
+
+  it('a text box made rich: its box the rich box, its place in it the same; and back', () => {
+    const d = blank();
+    const style = { text: 'Il était', font: 'lora', size: 40, weight: 400, italic: false, align: 'left' } as const;
+    const t = makeText(d, style, { x: 100, y: 80 }, { w: 300, h: 120, valign: 'bottom' });
+    const made = rich(toRich(plus(d, t), t.id, { pxPerPt: 2 }));
+    expect(made).toMatchObject({ w: 300, h: 120, valign: 'bottom', t: { x: 100, y: 80 } });
+    expect(text(toPlain(plus(d, made), t.id, { pxPerPt: 2 })).box).toEqual({ w: 300, h: 120, valign: 'bottom' });
   });
 
   it('a scaled text keeps its size on the page; a book’s font kept; a locked text stays', () => {

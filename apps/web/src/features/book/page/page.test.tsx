@@ -119,9 +119,13 @@ describe('the rich text’s plug-in', () => {
       say: () => {},
     };
     const rich = pageRich(env, 'Page 3');
-    expect(rich.pxPerPt).toBeCloseTo(300 / 72);
+    expect(BOOK_PAGE_PROFILE.text.pxPerPt).toBeCloseTo(300 / 72);
+    expect(PT_PX).toBe(BOOK_PAGE_PROFILE.text.pxPerPt);
     expect(rich.pageName).toBe('Page 3');
     expect(rich.base).toMatchObject({ font: 'andika', size: 18, colour: '#222222' });
+    // a point text made rich: as tall as the book's lines (leading 1.3, 0.6 between paragraphs)
+    expect(rich.room?.(1)).toBe(1.3);
+    expect(rich.room?.(2)).toBeCloseTo(3.2);
     const page = withMainText(b.pages[1], b.book.format, 1);
     const layer = page.draw.layers.find(l => l.id === page.mainText);
     expect(layer?.kind).toBe('rich');
@@ -132,11 +136,10 @@ describe('the rich text’s plug-in', () => {
 
   it('the fitting says the size kept, and below the book’s minimum, the alert', () => {
     expect(fitNote(1, 18, 10)).toBeNull();
-    expect(fitNote(0.82, 14.8, 10)).toEqual({ text: 'Taille réduite à 82 % pour tenir.', small: false });
-    expect(fitNote(0.5, 9.04, 10)).toEqual({
-      text: 'Taille réduite à 50 % pour tenir. Texte trop petit pour un jeune lecteur (9 pt).',
-      small: true,
-    });
+    expect(fitNote(0.82, 14.8, 10)).toEqual({ scale: 0.82, alert: null });
+    expect(fitNote(0.5, 9.04, 10)).toEqual({ scale: 0.5, alert: 'Texte trop petit pour un jeune lecteur (9 pt).' });
+    // the reduced size accepted: the text holds, too small still — the alert stays, alone
+    expect(fitNote(1, 9, 10)).toEqual({ scale: 1, alert: 'Texte trop petit pour un jeune lecteur (9 pt).' });
     expect(BOOK_PAGE_PROFILE.rich).toBeTruthy();
   });
 });

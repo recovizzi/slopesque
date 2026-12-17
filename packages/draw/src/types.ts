@@ -9,6 +9,7 @@ import type {
   FrameSpanSchema,
   FontKeySchema,
   TextFontSchema,
+  TextBoxSchema,
   FormatKeySchema,
   InkStrokeSchema,
   EASES,
@@ -56,6 +57,7 @@ export type FormatKey = z.infer<typeof FormatKeySchema>;
 export type FontKey = z.infer<typeof FontKeySchema>;
 /** A bundled font's key, or `book:` and the name of a font its host brings. */
 export type TextFont = z.infer<typeof TextFontSchema>;
+export type TextBox = z.infer<typeof TextBoxSchema>;
 export type Pin = (typeof PINS)[number];
 export type VAlign = (typeof VALIGNS)[number];
 /** A rich layer's text: a document of the rich text's « livre » dialect (schema/rich.ts). */
