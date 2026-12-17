@@ -8,6 +8,7 @@
     "test": "node --test visual/*.test.mjs suites.test.mjs",
     "e2e": "node all.mjs",
     "kit": "node kit.mjs",
+    "home-book": "node home-book.mjs",
     "visual": "node visual/visual.mjs",
     "bench": "node bench/motion.mjs",
     "bench:book": "node bench/book-raster.mjs && node bench/book-page.mjs && node bench/book-webgl.mjs && node bench/book-tiptap.mjs"
