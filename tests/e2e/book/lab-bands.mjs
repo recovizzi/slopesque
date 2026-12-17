@@ -2,8 +2,9 @@
 // without them (`bookLab.bandsCheck`): the blocks lie under their top pages, hiding them changes no pixel there — a
 // block showing through between two columns of a coarse page grid drew pale bands along the inner side of the pages.
 // Open spreads (the second, the middle, the last but one) and a turn from the second, at its middle; then, as a proof
-// that the check sees them, the blocks following the smooth curve again (the old shape) at the low level. Run by
-// `lab.mjs` on each binding; the level put back to high.
+// that the check sees them, the blocks following the smooth curve again (the old shape) at the low level — not for a
+// perfect bound book: its glued pages rise near the gutter, over the block whatever its shape. Run by `lab.mjs` on
+// each binding; the level put back to high.
 import { check } from '../lib.mjs';
 
 const api = (page, fn, arg) => page.evaluate(fn, arg);
@@ -44,6 +45,7 @@ export async function bands(page, kind) {
     }
   }
   // the old shape: the blocks' top along the smooth curve (as many columns as pixels)
+  const glued = kind === 'perfectbound';
   const control = await api(page, async () => {
     const e = window.bookLab.engine();
     const before = e.afterPose;
@@ -61,7 +63,7 @@ export async function bands(page, kind) {
   await idle(page);
   const worst = seen.reduce((a, b) => (b.changed > a.changed ? b : a));
   check(
-    worst.changed === 0 && control.changed > 0,
-    `book lab (${kind}): no block showing through the pages along the binding at any level (${seen.length} pictures, ${worst.changed} pixel(s) at most — ${worst.level}, ${worst.at}); the old blocks' shape, read the same way in low: ${control.changed} pixel(s) of bands`,
+    worst.changed === 0 && (glued || control.changed > 0),
+    `book lab (${kind}): no block showing through the pages along the binding at any level (${seen.length} pictures, ${worst.changed} pixel(s) at most — ${worst.level}, ${worst.at}); the old blocks' shape, read the same way in low: ${control.changed} pixel(s) of bands${glued ? ' (none expected: its pages rise near the gutter)' : ''}`,
   );
 }
