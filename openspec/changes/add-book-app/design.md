@@ -732,13 +732,16 @@ développement** : l'orchestrateur aligne ce texte sur le code à la fusion.
   le même manifeste). Son texte (français, un petit album pour enfants : couverture, 10 pages, quatrième) est
   `.ai-docs/apps-011/work/round-r3/livre-presentation.md` ; il est fait **avec les outils de l'application** (Dessin,
   Texte riche, Insérer, fonds), sans photo ni son importé (le bruit de page intégré seul). Il est **livré avec le
-  serveur** : sa source (le projet `.mph`) et ses fichiers servis vivent dans le dépôt, à côté du module des livres ; un
-  **script** les régénère depuis la source par le même chemin que la publication (la préparation des pages du panneau,
-  puis l'assemblage du serveur) ; un test vérifie que les fichiers servis répondent à leur manifeste (empreintes). Il
+  serveur** : sa source est un script (`tests/e2e/home-book-source/` : les pages dessinées par les modèles du Dessin et
+  du livre, le projet `.mph` écrit par eux), ses fichiers servis vivent dans `apps/server/home-book/` (livrés dans
+  l'image) ; le **script** `pnpm --filter @slopesque/e2e home-book` les régénère par le même chemin que la publication
+  (l'application elle-même : chaque page ouverte dans l'atelier, puis « Terminer › Archive site web ») ; un test
+  vérifie que les fichiers servis répondent à leur manifeste (empreintes). Il
   n'expire jamais, n'est dans aucune table, n'appartient à aucun compte, et son nom n'est pas un nom d'adresse (`/` seul ;
-  ses fichiers sous un chemin réservé, que les règles du nom refusent). Il tient un **budget de poids** : 2,5 Mo au plus
-  pour tous ses fichiers (valeur par défaut, à confirmer par le développement), vérifié par un test. Les mêmes en-têtes
-  que les livres publiés (CSP stricte, `noindex`, aucun cookie).
+  ses fichiers sous un chemin réservé, que les règles du nom refusent). Il tient un **budget de poids** : 2 Mo au plus
+  pour tous ses fichiers (≈ 1,2 Mo aujourd'hui), vérifié par un test. Les mêmes en-têtes
+  que les livres publiés (CSP stricte, `noindex`, aucun cookie). Sans lui (dossier absent ou abîmé), `/` répond une
+  petite page sans le nom du jeu (« Les livres se partagent par lien… ») et le serveur l'écrit dans son journal.
 - **Aucune marque de Slopesque sur l'hôte des livres (R3-12).** Rien de ce que sert l'hôte des livres ne nomme
   Slopesque ni n'y renvoie : l'accueil (le livre de présentation remplace la petite page « Livres créés par des joueurs
   de Slopesque… »), les pages 404 et 503, le chrome du lecteur (titres, aides, liens, icône), le `<title>` et les

@@ -158,19 +158,24 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the books host', () => {
     expect((await load(`${srv.URL}/_/home/manifest.json`)).status).toBe(404);
   });
 
-  it('never names the game around it: the home book, a book, a book gone, the headers', async () => {
-    const paths = [
+  it('never names the game around it: the home book, a book, a book gone, the reader, the headers', async () => {
+    const texts = [
       '/',
       '/_/home/manifest.json',
       `/${online.name}/`,
       `/${online.name}/manifest.json`,
       '/nope/',
       '/x.ico',
+      '/robots.txt',
+      '/_/reader-test0001.js',
+      '/_/reader-test0001.css',
     ];
-    for (const path of paths) {
+    const pictures = ['/_/home/og.jpg', `/${online.name}/og.jpg`];
+    for (const path of [...texts, ...pictures]) {
       const r = await at(path);
       const headers = [...r.headers.entries()].map(([k, v]) => `${k}: ${v}`).join('\n');
-      expect(`${headers}\n${await r.text()}`, path).not.toMatch(/slopesque/i);
+      const body = texts.includes(path) ? await r.text() : '';
+      expect(`${headers}\n${body}`, path).not.toMatch(/slopesque/i);
     }
   });
 

@@ -113,7 +113,10 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the storage down', () => {
   it("answers 503 for a book's page, the API going on", async () => {
     const r = await load(`${srv.BOOKS}/${name}/`);
     expect(r.status).toBe(503);
-    expect(await r.text()).toContain('Livre momentanément indisponible.');
+    const headers = [...r.headers.entries()].map(([k, v]) => `${k}: ${v}`).join('\n');
+    const text = await r.text();
+    expect(text).toContain('Livre momentanément indisponible.');
+    expect(`${headers}\n${text}`).not.toMatch(/slopesque/i);
     const health = (await (await load(`${srv.URL}/api/health`)).json()) as { services: { books: string } };
     expect(health.services.books).toBe('down');
     expect((await srv.player()).hello.books).not.toBeNull();
