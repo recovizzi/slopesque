@@ -47,11 +47,13 @@ export async function turnFrames(page, kind) {
 
 /** The forward turn again, drawn while the gutter shows (every third frame as the page lifts — later it stands over
  *  the gutter, its own pictures there —, each of its last twelve frames and of the six after): the background never
- *  shows at the gutter (no pixel of it within ΔE2000 3 of the background's colour). */
+ *  shows at the gutter (no pixel of it within ΔE2000 3 of the background's colour), and no dark slit along it (its
+ *  darkest pixel at most 25 L* under the pages 8 px beside it: a slit drawn by a landing fold measured ~69, the
+ *  gutter's soft shadow 12 at most). */
 async function gutterFrames(page, kind, length) {
   await api(page, p => window.__MPH_TEST__.goToSpread(p), 4);
   await idle(page);
-  const nearest = await api(
+  const seen = await api(
     page,
     n => {
       const e = window.bookLab.engine();
@@ -61,7 +63,8 @@ async function gutterFrames(page, kind, length) {
         if (i < n - 12 && (i % 3 !== 0 || i > 0.4 * n)) e.tick(1000 / 60);
         else {
           window.__MPH_TEST__.advance(1000 / 60);
-          out.push(window.bookLab.gutterCheck().nearest);
+          const g = window.bookLab.gutterCheck();
+          out.push({ frame: i - n, nearest: g.nearest, slit: g.slit });
         }
       }
       return out;
@@ -69,9 +72,11 @@ async function gutterFrames(page, kind, length) {
     length,
   );
   await idle(page);
-  const least = Math.min(...nearest);
+  const least = Math.min(...seen.map(f => f.nearest));
+  const end = seen.filter(f => f.frame >= -12);
+  const slit = Math.max(...seen.map(f => f.slit));
   check(
-    least > 3,
-    `book lab (${kind}): the gutter in ${nearest.length} pictures of a turn and after it, never the background (ΔE2000 ${least.toFixed(1)} at least)`,
+    least > 3 && slit <= 25,
+    `book lab (${kind}): the gutter in ${seen.length} pictures of a turn (${end.length} from its last twelve frames to six after), never the background (ΔE2000 ${least.toFixed(1)} at least), no slit (${slit.toFixed(1)} L* at most)`,
   );
 }

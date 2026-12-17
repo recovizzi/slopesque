@@ -94,6 +94,9 @@ describe('a turn, frame by frame', () => {
             expect(Math.max(...frames.map(f => f.gap)), at).toBeLessThanOrEqual(0.001);
             const ends = frames.flatMap(f => (f.end === null ? [] : [f.end]));
             expect(ends.length, at).toBeGreaterThanOrEqual(1);
+            // the frames measured run on well after the last turn ends (the moment a gap at the gutter was seen)
+            const last = frames.length - 1 - [...frames].reverse().findIndex(f => f.end !== null);
+            expect(frames.length - 1 - last, at).toBeGreaterThanOrEqual(30);
             expect(Math.max(...ends), at).toBeLessThan(0.05);
             // to its end, the leaf never moves at once more than twice as far as it did in the frames before
             const lead = frames.flatMap(f => (f.lead === null ? [] : [f.lead]));

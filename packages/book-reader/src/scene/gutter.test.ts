@@ -1,7 +1,15 @@
 // The book's objects at the binding: the leaves' materials given their pose (`leafPoses`, which the frame-by-frame
 // checks measure), the higher block dipping with its top page into the gutter, a stapled book's fold — the cover
 // wrapped round its sheets, a half round in its colours — with the staples' crowns on it. Three's objects only.
-import { DataTexture, ShaderChunk, Vector3, type Texture } from 'three';
+import {
+  DataTexture,
+  ShaderChunk,
+  ShaderLib,
+  Vector3,
+  type Texture,
+  type WebGLProgramParametersWithUniforms,
+  type WebGLRenderer,
+} from 'three';
 import { describe, expect, it } from 'vitest';
 import { bindingZ, restZ, sheetsBySide, type BookDims } from '../book/layout.js';
 import type { EngineBinding } from '../book/source.js';
@@ -67,6 +75,25 @@ describe('the leaves at the binding', () => {
     expect(ShaderChunk.normal_fragment_begin).toContain('vec3 normal = normalize( vNormal );');
     expect(FOLD_NORMAL).toContain('mphFacet');
     expect(FOLD_NORMAL).not.toContain('vec3 normal = normalize( vNormal );');
+  });
+
+  it('every leaf that curls takes it, in every binding (a landing fold drew a dark slit at the gutter in each)', () => {
+    const books: [BookDims, EngineBinding][] = [
+      [dims(6), { kind: 'hardcover' }],
+      [softDims(6), STAPLED],
+      [perfectDims(24), PERFECT],
+    ];
+    for (const [d, binding] of books)
+      for (const [leaf, m] of curledLeaves(book(d, binding))) {
+        const lib = m.material.type === 'MeshPhysicalMaterial' ? ShaderLib.physical : ShaderLib.standard;
+        const shader = {
+          uniforms: {},
+          vertexShader: lib.vertexShader,
+          fragmentShader: lib.fragmentShader,
+        } as WebGLProgramParametersWithUniforms;
+        m.material.onBeforeCompile(shader, {} as WebGLRenderer);
+        expect(shader.fragmentShader, `${binding.kind} leaf ${leaf}`).toContain('mphFacet');
+      }
   });
 });
 
