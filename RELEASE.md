@@ -169,6 +169,19 @@ de la machine. Sans lui, la publication est désactivée (l'extension le dit, le
 Sur une nouvelle machine, `pnpm deploy:prod --init --books` fait les deux d'un coup. `--init` seul écrit le site sans
 le bloc des livres.
 
+Toute adresse publique d'un livre (le lien du dialogue « Publier en ligne », sa copie, son code QR, le lien envoyé
+dans le chat, « Mes livres en ligne », la console d'admin, l'aperçu Open Graph de sa page) se construit sur
+`BOOKS_PUBLIC_URL`, jamais sur `PUBLIC_URL` : seul l'envoi du livre (`/api/books/upload`) passe par l'adresse du
+serveur.
+
+**L'accueil du domaine des livres** : son adresse seule (`/`) ouvre le livre de présentation « Ma Petite Histoire »
+dans le même lecteur 3D que les livres publiés, sans compte ni fin, et sans rien qui nomme Slopesque (ni la page, ni
+ses en-têtes, ni la page d'un livre retiré). Il est livré avec le serveur (`apps/server/home-book/` : son manifeste et
+ses textures, 2 Mo au plus, dans l'image) ; il se refait avec l'application elle-même :
+`pnpm build && pnpm --filter @slopesque/e2e home-book` (ses mots et ses dessins : `tests/e2e/home-book-source/`), puis on
+versionne ce qui a changé. Sans lui (dossier absent ou refusé, le journal du serveur dit pourquoi), `/` montre
+quelques mots.
+
 ## Relancer, vérifier, revenir en arrière
 
 - **Relancer** un tag déjà poussé (un job échoué) : Actions → Release → Run workflow, avec le tag. Mozilla n'accepte

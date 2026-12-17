@@ -83,7 +83,8 @@ pnpm prod:admin media:delete <id>   # une image précise
 ```
 
 **Un livre publié pose problème** (on te le signale : contenu illicite, hameçonnage). Son adresse donne son nom :
-`<domaine des livres>/<nom>/`.
+`<domaine des livres>/<nom>/`. L'adresse du domaine seule (`<domaine des livres>/`) est le livre de présentation,
+livré avec le serveur (voir RELEASE.md) : aucune commande ne le retire.
 
 ```sh
 pnpm prod:admin books:show <nom>          # son auteur, ses dates
