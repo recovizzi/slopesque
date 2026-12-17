@@ -146,8 +146,14 @@ ni leur reflet ne passent dans la lumière, l'occlusion ou la texture de la feui
 vérifier sur le dos du livre fermé (les couvertures de test et l'exemple du Lab) : hors de l'empreinte des agrafes et
 d'une marge d'un fil, l'image avec agrafes et l'image sans agrafes diffèrent d'un ΔE2000 moyen d'au plus 1, et le pli
 reste à un ΔE2000 moyen d'au plus 6 de la couleur du bord de la couverture (valeurs par défaut, à confirmer par le
-développement).
-Spec : T-005d, T-005e, F-104.
+développement). Les agrafes MUST être **dans la scène pendant toute la lecture**, posées d'avance (round r4, R4-01 ;
+Rémi : elles « produisent un effet d'apparition » une fois la page passée et disparaissent « dès qu'on tient une
+page ») : aucune bascule de leur visibilité selon la planche, la prise ou le tournage ; seul ce qui les couvre
+vraiment les cache (par la profondeur, ou progressivement avec la feuille qui les couvre), jamais d'une image à
+l'autre. Un test en mode test MUST mesurer l'aire visible des agrafes à chaque image de tournages scriptés qui
+arrivent à la planche du milieu et qui en partent (et d'une prise tenue puis relâchée) : elle ne saute jamais (valeur
+par défaut, à confirmer par le développement).
+Spec : T-005d, T-005e, T-005f, F-104.
 
 #### Scenario: La planche du milieu
 - **WHEN** Max ouvre un livre agrafé de 16 pages sur la planche 8–9
@@ -156,6 +162,12 @@ Spec : T-005d, T-005e, F-104.
 #### Scenario: Le dos du livre fermé
 - **WHEN** Max fait pivoter le livre agrafé fermé jusqu'à voir son pli
 - **THEN** les deux agrafes y sont visibles ; un livre relié ou en dos carré collé n'en montre aucune
+
+#### Scenario: Tourner vers la planche du milieu
+- **WHEN** Max tourne lentement la page qui découvre la planche du milieu d'un livre agrafé, puis reprend cette page
+  et la ramène
+- **THEN** les agrafes se découvrent peu à peu sous la feuille qui se lève et se recouvrent de même : elles ne
+  surgissent ni ne disparaissent d'un coup, ni quand la page se pose, ni quand il la prend
 
 #### Scenario: Aucun halo autour des agrafes
 - **WHEN** le test rend en mode test le dos fermé du livre agrafé de l'exemple du Lab, avec puis sans agrafes
@@ -532,16 +544,28 @@ Spec : D-15, T-080, T-081, T-082, T-083.
 Les pages SHALL être des textures WebP (qualité 0,90) du format fini, sans fond perdu (une couverture : sa surface
 entière), côté long **2048 px** (3072 en HD), filtrées avec mipmaps et filtrage anisotrope (4 au moins quand l'appareil
 le permet). Toutes les pages MUST exister en **512 px**, chargées au démarrage ; seules la planche visible et ses
-voisines (±1) MUST être en pleine définition, les autres libérées — sauf la couverture et la quatrième, gardées (les
-plats d'un livre relié, « Couvertures rigides » ; les feuilles de couverture d'une reliure souple, « Couvertures
-souples »). Un livre agrafé n'a pas de texture de tranche ; un livre en dos carré collé a la sienne, comme un relié. Chaque image MUST être décodée hors du fil principal
-(`createImageBitmap`) et envoyée au GPU une à la fois, sans saccade. Une planche qui arrive MUST s'afficher d'abord en
-512 px, puis en pleine définition.
-Spec : T-090, T-091, T-092, T-093.
+voisines (±1) MUST être en pleine définition, les autres libérées — sauf l'**habillage** du livre, gardé : les deux
+faces de la couverture et de la quatrième (les plats d'un livre relié, « Couvertures rigides » ; les feuilles de
+couverture d'une reliure souple, « Couvertures souples »), les **deux gardes** et la tranche ou le dos. L'habillage
+MUST être envoyé au GPU **une fois** et y rester tant que le livre est ouvert dans le lecteur, à toute position, dans
+toutes les reliures et à tout niveau de qualité : jamais rétrogradé en 512 px, jamais rechargé (round r4, R4-02 ; Rémi :
+la garde derrière la couverture « déchargée » quand une page passe par-dessus, avec « cet effet d'apparition » au
+retour). Quand le budget de mémoire ne le permet pas, une pièce de l'habillage MUST être gardée à une définition
+moindre (1024 px, valeur par défaut, à confirmer par le développement) plutôt que libérée. La planche d'où l'on vient,
+voisine, MUST revenir sans chargement visible. Un livre agrafé n'a pas de texture de tranche ; un livre en dos carré collé a la sienne, comme un relié. Chaque image MUST être décodée hors du fil principal
+(`createImageBitmap`) et envoyée au GPU une à la fois, sans saccade. Une planche qui arrive de loin (une ancre, un
+saut) MUST s'afficher d'abord en 512 px, puis en pleine définition.
+Spec : T-090, T-091, T-092, T-092b, T-093.
 
 #### Scenario: Aller loin dans le livre
 - **WHEN** Hugo saute de la planche 1 à la planche 10 par l'ancre `#page-20`
 - **THEN** la planche 10 s'affiche aussitôt en 512 px puis se précise ; la planche 1 n'est plus en pleine définition
+
+#### Scenario: Revenir sur la garde
+- **WHEN** Max ouvre la couverture d'un livre relié, tourne la page 1 par-dessus la garde, puis revient en arrière
+- **THEN** la garde est là pendant tout le retour, en pleine définition, sans chargement ni apparition ; le compteur
+  d'envois de textures du mode test n'a pas bougé ; de même pour la garde de la quatrième, en agrafé et en dos carré
+  collé
 
 #### Scenario: Aller-retour de 100 pages
 - **WHEN** le test feuillette un livre de 120 pages jusqu'à la page 100 et revient
@@ -549,18 +573,30 @@ Spec : T-090, T-091, T-092, T-093.
 
 ### Requirement: Qualité adaptative et rendu à la demande
 Le moteur SHALL avoir trois niveaux de qualité (haute, moyenne, basse : post-process, densité de pixels, subdivision des
-feuilles, fonds simplifiés), choisis au départ selon l'appareil (mobile : moyenne) ; si le temps d'image moyen dépasse
-20 ms pendant 2 s, il MUST descendre d'un niveau, sans jamais remonter seul dans la session. Sur un GPU très lent, le
+feuilles, fonds simplifiés), choisis **seuls** au départ selon l'endroit et l'appareil (le panneau : moyenne ; un livre
+téléchargé ou publié : haute sur un ordinateur, moyenne sur un téléphone ; les valeurs `quality` du préréglage), jamais
+par l'auteur ni le lecteur (Q8-04 ⭐), seul `?book-lab` le forçant ; si le temps d'image moyen dépasse
+20 ms pendant 2 s, il MUST descendre d'un niveau, sans jamais remonter seul dans la session. À **aucun** niveau, ni
+planche ouverte ni pendant un tournage, le bord d'une feuille du dessous MUST NOT se voir à la gouttière au-dessus de
+la page visible (round r4, R4-03 ; Rémi : des « bandes blanches sur la partie intérieure des pages, comme si celle
+inférieure dépassait ») ; la correction MUST NOT changer le rendu du niveau qui était propre (comparaison avec des
+captures prises avant, au bruit près). Sur un GPU très lent, le
 pas d'une image MUST être plafonné à 50 ms : le mouvement ralentit au lieu de sauter. Quand rien ne bouge (fond figé,
 aucune page en mouvement), la boucle de rendu MUST s'arrêter ; avec un fond animé, 30 images par seconde MUST suffire au
 repos. Le rendu MUST être en pause pendant l'édition dans l'atelier. Le but : 60 images/s sur un portable moyen avec 2
 feuilles en mouvement, 30 au moins sur un téléphone moyen. Dans la CI (rendu logiciel), la qualité basse MUST tenir 30
 images par seconde pendant un tournage scripté dans le panneau.
-Spec : T-023, T-100, T-101, T-102, T-221, F-103b.
+Spec : T-023, T-100, T-100b, T-101, T-102, T-221, F-103b.
 
 #### Scenario: Un appareil lent
 - **WHEN** le temps d'image moyen dépasse 20 ms pendant 2 s en qualité haute
 - **THEN** le moteur passe en qualité moyenne et y reste jusqu'à la fin de la session
+
+#### Scenario: La gouttière à chaque niveau
+- **WHEN** le test rend en mode test, aux niveaux haut, moyen et bas, une planche ouverte et un tournage à mi-course,
+  dans les trois reliures
+- **THEN** la colonne de la gouttière ne montre aucune bande plus claire que la page voisine ; les images du niveau
+  qui était propre sont celles d'avant la correction
 
 #### Scenario: Le repos sans fond animé
 - **WHEN** le fond est figé et personne ne touche au livre
@@ -749,12 +785,25 @@ Spec : F-173e, T-274.
 ### Requirement: Bruit de page
 Le lecteur SHALL embarquer un **bruit de page** (un froissement de papier synthétisé, un MP3 de 3,7 Ko) que l'auteur
 active par livre (désactivé par défaut). Activé, il MUST jouer à **chaque tournage**, hors de la file des bruitages et
-sans l'atténuer.
-Spec : F-174.
+sans l'atténuer. Le livre peut **remplacer** le froissement par un de ses sons (round r4, R4-08) : le manifeste nomme
+ce son (`sound.pageTurnSoundId`, l'identifiant d'un son de `sound.sounds` ; `null` ou absent : le froissement) ; le
+lecteur MUST le décoder dès le départ, le jouer à chaque tournage à son volume relatif, **au plus ses 3 premières
+secondes** (un fondu de 150 ms s'il est coupé ; Q8-03 ⭐), au plus 3 bruits de page à la fois (un 4ᵉ arrête le plus
+ancien en fondu court) (valeurs par défaut, à confirmer par le développement) ; un son absent ou illisible MUST laisser
+place au froissement.
+Spec : F-174, F-174b.
 
 #### Scenario: Le froissement
 - **WHEN** le bruit de page est activé et Hugo tourne trois pages vite pendant qu'un bruitage joue
 - **THEN** trois froissements se font entendre, et le bruitage continue
+
+#### Scenario: Le bruit de page du livre
+- **WHEN** l'auteur a choisi son son « Grincement » (5 s) comme bruit de page et Hugo tourne une page du livre téléchargé
+- **THEN** les 3 premières secondes du grincement jouent, puis s'éteignent en fondu ; le froissement intégré ne joue pas
+
+#### Scenario: Un livre d'avant
+- **WHEN** Hugo ouvre un livre dont le manifeste n'a pas `pageTurnSoundId` et dont le bruit de page est activé
+- **THEN** le froissement intégré joue à chaque tournage
 
 ### Requirement: Sons du livre fermé
 Une ambiance ou un bruitage posé sur la **couverture** (ou la **quatrième**) SHALL jouer quand le livre est fermé sur

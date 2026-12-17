@@ -152,7 +152,8 @@ Le serveur MUST valider le manifeste par son schéma Zod (règle 4) : types et l
 couleurs `#RRGGBB`, nombre de pages cohérent, la **reliure** — relié, agrafé ou dos carré collé — cohérente avec le
 reste (un livre relié porte la géométrie de son carton et la texture de sa tranche ; un livre agrafé, `null` pour les
 deux ; un livre en dos carré collé, `null` pour le carton et la texture de son dos), chaque chemin de fichier égal à
-une empreinte attendue ; un manifeste
+une empreinte attendue, le son du bruit de page (`sound.pageTurnSoundId`, round r4) `null` ou l'identifiant d'un son
+de `sound.sounds` ; un manifeste
 invalide MUST être refusé en entier, avec un message clair dans le panneau, sans rien changer au livre en ligne.
 Spec : T-193, T-184, D-17.
 
@@ -163,6 +164,10 @@ Spec : T-193, T-184, D-17.
 #### Scenario: Un dos carré collé sans dos
 - **WHEN** un client envoie un manifeste en dos carré collé sans texture de tranche, ou avec la géométrie d'un carton
 - **THEN** le serveur le refuse en entier ; le même livre avec la texture de son dos et sans carton est accepté
+
+#### Scenario: Un bruit de page inconnu
+- **WHEN** un client envoie un manifeste dont `sound.pageTurnSoundId` ne nomme aucun son de `sound.sounds`
+- **THEN** le serveur le refuse en entier ; le même manifeste avec l'identifiant d'un de ses sons, ou `null`, est accepté
 
 #### Scenario: Langue inconnue
 - **WHEN** un client envoie un manifeste avec `lang: "xx"`

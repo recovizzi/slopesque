@@ -13,7 +13,8 @@ La spec détaillée fait référence pour le développement : `.ai-docs/apps-011
 versionnée ; ses identifiants `F-`, `T-`, `D-`, `R-` sont cités en dernière ligne de chaque exigence de ce changement),
 avec les réponses du lot 5 (`.ai-docs/apps-011/QUESTIONS-5.md`), celles du lot 6 et les retours de test de Rémi
 (`.ai-docs/apps-011/QUESTIONS-6.md`, « Réponses » ; design §18), le second retour de Rémi et le lot 7 (round r2,
-design §19, `.ai-docs/apps-011/QUESTIONS-7.md` ; ses réponses : round r2b, design §19b), les études du code (`.ai-docs/apps-011/research/`), les
+design §19, `.ai-docs/apps-011/QUESTIONS-7.md` ; ses réponses : round r2b, design §19b), ses essais des rounds r3 et r4
+(design §19c et §19d ; le lot 8 : `.ai-docs/apps-011/QUESTIONS-8.md`), les études du code (`.ai-docs/apps-011/research/`), les
 maquettes validées et figées (`.ai-docs/apps-011/mockups/`) et les scénarios de test (`.ai-docs/apps-011/TESTS.md`).
 **Ce changement fait foi** : une décision nouvelle passe d'abord par lui (règle 1), la spec suit.
 
@@ -271,6 +272,40 @@ ses réponses aux « à confirmer » du round r2b : fin de `.ai-docs/apps-011/wo
     par page) » du PDF couverture **validé** (une valeur par défaut, 0,06) ; « Insérer » avec « Image » seule dans
     `?draw-lab` **validé** ; les agrafes : R3-08 ; le clic en bas du panneau : R3-13.
 
+**Round r4** (essai de Rémi sur `307056c6`, le 2026-12-17 au soir, « on devrait être proche d'un rendu validable pour la
+V1 » ; ses mots : `.ai-docs/apps-011/work/round-r4/remi-2026-12-17.txt` ; le round r4 de `tasks.md` §12 les applique,
+`R4-01` à `R4-08` ; design §19d ; les vrais choix qu'il ouvre : `.ai-docs/apps-011/QUESTIONS-8.md`, l'option ⭐
+appliquée en attendant ses réponses) :
+
+77. **Les agrafes toujours là** (R4-01) : au centre du livre agrafé ouvert, elles « produisent un effet d'apparition
+    puisqu'elles sont ajoutées une fois la page passée » et disparaissent « dès qu'on tient une page » : elles sont
+    **posées d'avance** et restent dans la scène avant, pendant et après un tournage ; seul ce qui les couvre vraiment
+    les cache, sans bascule visible.
+78. **La garde gardée** (R4-02) : la garde derrière la couverture est là quand la couverture tourne, mais « si on tourne
+    une page par-dessus, alors elle est déchargée », et elle se recharge au retour : elle reste chargée (le principe du
+    round r1 pour les plats, R1-16), et **toute texture qu'on revoit** (couvertures, gardes, tranche, la planche d'où l'on
+    vient) revient sans chargement visible, dans le budget de mémoire, son coût dit.
+79. **Aucune bande à la gouttière** (R4-03) : « en qualité low les pages semblent se baver dessus, ce qui fait apparaître
+    des bandes blanches sur la partie intérieure des pages, comme si celle inférieure dépassait » ; « en low et medium on
+    a ces traces », « sans casser le rendu medium qui est très propre et correspond au rendu attendu » : aucune bande, à
+    **aucun** niveau de qualité, le rendu du niveau propre inchangé (mesuré) ; le réglage de qualité est expliqué
+    (« je ne sais pas comment fonctionne ce paramètre et comment on va s'en servir ») : design §19d ; Q8-04.
+80. **Le curseur dans la couleur du texte** (R4-04) : le curseur clignotant du texte riche, « dans un gris très clair »,
+    prend la **couleur du texte** là où il se trouve.
+81. **Le bouton de couleur montre la couleur** (R4-05) : l'icône « Couleur du texte » de la barre du Texte riche
+    « devrait montrer la couleur du texte en tant qu'icône pour être bien clair de ce qu'il est ».
+82. **La fenêtre des couleurs sur la surface du thème** (R4-06) : « son panneau n'a pas de couleur de fond basée sur le
+    thème, ce qui le rend difficile à lire » : elle prend la surface des menus de la barre (le ton de verre, ou le thème),
+    par les pièces de `design/`.
+83. **Écouter avant d'importer** (R4-07) : « un petit player sur la modal afin de pouvoir écouter le son importé pour
+    être sûr que c'est le bon, au-dessus de la partie nom et en dessous du nom du fichier ».
+84. **Le bruit de page du livre** (R4-08) : « la possibilité de changer le bruitage de changement de page tout en
+    gardant le choix du par défaut qui est intégré pour tous les livres qui le souhaitent » : le bruit de page d'un
+    livre est **le froissement intégré** (le choix par défaut) ou **un son importé** ; coupé par défaut, activé par
+    livre, comme avant. Où il se choisit, par livre ou par page, sa durée : Q8-01 à Q8-03, l'option ⭐ appliquée.
+85. **Le son à essayer** (Q7-12) : Rémi n'a pas encore essayé le son ; R4-07, R4-08 et les essais du son restés ouverts
+    entrent dans ses essais (`TESTS.md` §6).
+
 ## What Changes
 
 - **Nouvelle application « Ma Petite Histoire »** (`apps/web/src/features/book/`, id `book`, mémoire `device`) :
@@ -327,6 +362,12 @@ ses réponses aux « à confirmer » du round r2b : fin de `.ai-docs/apps-011/wo
   alerte, gardé dans le livre ; le pli du livre agrafé qui suit la couverture, sans halo ; la gouttière tenue et une fin
   de tournage amortie, sans interpénétration, mesurées ; tous les liens publics sur `BOOKS_PUBLIC_URL` ; le **livre de
   présentation** à l'accueil de l'hôte des livres, sans marque de Slopesque.
+- **Round r4** (essai de Rémi sur `307056c6`, `R4-01` à `R4-08`) : les agrafes du livre ouvert posées d'avance, sans
+  apparition ; les gardes et toute texture qu'on revoit gardées, sans rechargement visible ; aucune bande claire à la
+  gouttière à aucun niveau de qualité, le niveau propre inchangé ; le curseur du texte riche dans la couleur du texte,
+  le bouton de couleur qui la montre, sa fenêtre sur la surface du thème ; un petit lecteur dans la fenêtre d'import
+  d'un son ; le **bruit de page du livre** : le froissement intégré ou un son importé (`pageTurnSoundId` du plan des
+  sons et du manifeste, dans leur version 2, jamais publiée).
 
 ## Choix par défaut
 
@@ -384,15 +425,19 @@ Décidés sans question (`QUESTIONS-5.md`, « Ce que l'étude a tranché »), pr
   opérations, profil, polices) ; `packages/shared` (`BookDoc`, marque `font` du chat, environnement `BOOKS_*`,
   protocole `book:*`, `hello.books`, limites) ; `packages/book` en version 2 au round r2 (reliure, manifeste v2, `.mph`
   v2), la troisième reliure du round r2b dans cette même version 2 ; au round r3, les alertes contrôlées du livre
-  (même version 2, jamais publiée) et, dans `packages/draw`, la zone de texte d'un texte simple et la taille en points.
+  (même version 2, jamais publiée) et, dans `packages/draw`, la zone de texte d'un texte simple et la taille en points ;
+  au round r4, le son importé du bruit de page (`pageTurnSoundId`, même version 2 du livre, du `.mph` et du manifeste).
 - **Web** : `features/book/` ; `features/draw/editor/` et `features/richtext/` (extensions derrière le profil et des
   props facultatives) ; `features/apps/` (catalogue, registre) ; `design/` (pièces, icônes, `QrCode`) ; `lib/`
   (`keep-picture.ts`, `audioContext()` de la sortie du son) ; `main.tsx` (`?book-lab`) ; `scripts/` (frontière) ; au
   round r2, les jetons du ton de verre (`design/tokens`, `GlassToneProvider`) et le bouton de ton dans les applications
-  Texte riche et Propositions ; au round r3, l'onglet « Impression » des propriétés, « Vérifier » et « Contrôlé ».
+  Texte riche et Propositions ; au round r3, l'onglet « Impression » des propriétés, « Vérifier » et « Contrôlé » ; au
+  round r4, le curseur et l'outil de couleur du Texte riche (tous ses hôtes), le lecteur de la fenêtre d'import d'un son
+  et le choix du bruit de page.
 - **Serveur** : `src/books/`, `db/tables/books.ts` + migration (`books`, `book_files`), `admin/books.ts`, étape `books`
   de la rétention, santé `services.books`, l'image Docker construit aussi `book-reader` ; au round r3, le livre de
-  présentation de l'hôte des livres (son script et son budget de poids).
+  présentation de l'hôte des livres (son script et son budget de poids) ; au round r4, la validation du son du bruit de
+  page dans le manifeste.
 - **Extension** : manifeste (`unlimitedStorage`, `downloads` facultative), CSP (`'wasm-unsafe-eval'`), `persist()` sous
   Firefox ; taille du paquet (moteur, encodeur, polices chargés à la demande).
 - **Infra et outils** : bloc Caddy des livres, `pnpm deploy:prod --books`, `PROD_BOOKS_URL` ; `.env.example` ;

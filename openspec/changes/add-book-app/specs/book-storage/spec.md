@@ -94,7 +94,9 @@ du format et celle de l'extension), `book.json`, `pages/<id>.json`, `assets/` et
 format est en **version 2** depuis la reliure (round r2 : son `book.json` porte la reliure ; le dos carré collé du
 round r2b dans la même version) : un `.mph` de version 1
 MUST s'importer, comme un livre **relié** ; un `.mph` plus récent que l'extension MUST être refusé avec le message qui
-le dit (« fait avec une version plus récente »). Il
+le dit (« fait avec une version plus récente »). Le choix du bruit de page (round r4, R4-08 : le froissement intégré ou
+un son du livre, `pageTurnSoundId`) entre dans la même version 2 : un `.mph` qui ne l'a pas se lit avec le
+froissement. Il
 MUST se télécharger depuis le menu d'une carte, la sortie « Projet à partager (.mph) » de Terminer, et la sauvegarde.
 Importer un `.mph` (bouton « Nouveau livre ▾ » ou dépôt sur l'accueil) MUST créer un **nouveau** livre (nouvel
 identifiant, publication remise à zéro : un ami qui l'importe publie sous sa propre adresse) après avoir validé chaque
@@ -117,6 +119,10 @@ Spec : F-017, F-144b, F-127, T-138, D-17.
 #### Scenario: Un livre en dos carré collé partagé
 - **WHEN** Léa télécharge un livre de 80 pages en dos carré collé, avec une image pour gardes, en `.mph`, et Hugo l'importe
 - **THEN** le livre de Hugo est en dos carré collé, ses gardes et le texte de son dos identiques
+
+#### Scenario: Le bruit de page partagé
+- **WHEN** Léa télécharge en `.mph` un livre dont le bruit de page est son son « Porte », et Hugo l'importe
+- **THEN** le livre de Hugo a le son « Porte » dans sa liste, choisi comme bruit de page
 
 #### Scenario: Un fichier abîmé
 - **WHEN** Hugo importe un `.mph` dont une page manque

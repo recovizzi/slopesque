@@ -128,3 +128,36 @@ Spec : T-158d, F-059f, F-059i.
 #### Scenario: Le même ton dans Propositions
 - **WHEN** l'appareil est au ton sombre et Léa écrit une proposition
 - **THEN** la barre de l'éditeur est sombre, avec le même bouton de ton ; le changer change aussi le ton du Texte riche
+
+### Requirement: Le curseur et les couleurs de la barre
+Le curseur clignotant de l'éditeur du Texte riche SHALL prendre, dans **tous ses hôtes** (Ma Petite Histoire,
+l'application Texte riche, Propositions), la **couleur du texte là où il se trouve** : la couleur du passage
+(la marque de style d'un livre) ou, sans couleur posée, celle du texte du document (la couleur par défaut du livre,
+l'encre du thème ailleurs), jamais une couleur fixe ni l'encre du verre (round r4, R4-04 ; Rémi : « dans un gris très
+clair, ce qui le rend difficilement lisible »). Le bouton **« Couleur du texte »** de la barre MUST montrer la couleur
+courante dans son icône (une barre de cette couleur sous la lettre de l'outil, avec un liseré lisible sur une couleur
+proche du fond ; « Par défaut » montre la couleur du texte du document), et **« Surligner »** de même avec le
+surlignage (valeurs par défaut, à confirmer par le développement) ; leur nom accessible dit la couleur (round r4,
+R4-05). La **fenêtre des couleurs** qu'ils ouvrent MUST avoir la surface des menus de la barre — le ton de verre que
+l'hôte donne, sinon la surface du thème de Slopesque — par les pièces de `design/`, sans re-style d'une de leurs
+classes, son texte et ses contrôles au contraste de « Le contenu du verre suit son ton » (ui-library) (round r4,
+R4-06 ; Rémi : « son panneau n'a pas de couleur de fond basée sur le thème »).
+Spec : F-072d, F-072e, F-059i, T-158d.
+
+#### Scenario: Le curseur dans un passage coloré
+- **WHEN** dans un livre, Léa place le curseur dans un mot écrit en bleu, puis dans un paragraphe sans couleur
+- **THEN** le curseur est bleu dans le mot, de la couleur du texte du livre dans le paragraphe
+
+#### Scenario: Le curseur dans Texte riche
+- **WHEN** Léa écrit dans l'application Texte riche en thème sombre
+- **THEN** le curseur a la couleur du texte du thème sombre, lisible comme le texte
+
+#### Scenario: Le bouton montre la couleur
+- **WHEN** Léa choisit un rouge dans « Couleur du texte » pour le mot choisi
+- **THEN** l'icône du bouton montre une barre rouge tant que le curseur est dans ce mot, la couleur du texte du livre
+  ailleurs
+
+#### Scenario: La fenêtre lisible dans les deux tons
+- **WHEN** Léa ouvre la fenêtre des couleurs avec le ton givré, puis avec le ton sombre, Slopesque en thème clair puis
+  sombre
+- **THEN** la fenêtre a la surface des menus de la barre dans chaque cas, ses libellés au contraste d'au moins 4,5:1

@@ -89,8 +89,8 @@ ton **sombre**, clairs, que l'application soit en thème clair ou sombre. Une ic
 thème par `currentColor` hors de ces jetons. Un test MUST mesurer le contraste WCAG du texte et des icônes sur leur fond
 calculé, pour les deux tons × le thème clair et sombre, et exiger **4,5:1** pour un texte et **3:1** pour une icône ou
 le bord d'un contrôle, sur : la barre d'outils du Dessin, ses panneaux, sa frise et ses menus ; la barre du Texte riche,
-son « ⋯ » et ses sous-menus ; l'éditeur de page de Ma Petite Histoire et son menu de titre ; les sélecteurs de l'outil
-Insérer. La page `?kit` MUST montrer ces pièces dans les deux tons, l'application claire et sombre (round r2, R2-02).
+son « ⋯ » et ses sous-menus, et la fenêtre de ses couleurs (round r4, R4-06) ; l'éditeur de page de Ma Petite
+Histoire et son menu de titre ; les sélecteurs de l'outil Insérer. La page `?kit` MUST montrer ces pièces dans les deux tons, l'application claire et sombre (round r2, R2-02).
 Spec : F-059i, T-158d.
 
 #### Scenario: Le givré dans une application sombre

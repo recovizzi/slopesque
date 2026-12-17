@@ -790,6 +790,162 @@ développement** : l'orchestrateur aligne ce texte sur le code à la fusion.
   `features/book/publish`). R3-INFRA : R3-14 (`infra/`, `tools/deploy.mjs`, `tools/stack.mjs`, le workflow Release,
   `RELEASE.md`, `ADMIN.md`).
 
+### 19d. Round r4 : l'essai de Rémi sur `307056c6` (2026-12-17, au soir)
+
+Rémi a essayé `feat/book-app` à `307056c6` : « on devrait être proche d'un rendu validable pour la V1 » (proposal,
+décisions 77 à 85 ; ses mots : `.ai-docs/apps-011/work/round-r4/remi-2026-12-17.txt`). La liste est le round r4 de
+`tasks.md` (§12, `R4-01` à `R4-08`). Ses vrais choix sont le **lot 8** (`.ai-docs/apps-011/QUESTIONS-8.md`, Q8-01 à
+Q8-04) : l'option ⭐ est ce que le round fait. Ce que le développement choisit est écrit ici comme **valeur par défaut,
+à confirmer par le développement** ; l'orchestrateur aligne ce texte sur le code à la fusion.
+
+- **Les agrafes posées d'avance (R4-01).** Au centre du livre agrafé ouvert, les agrafes n'apparaissent qu'une fois la
+  page posée et disparaissent dès qu'une page est prise : leur visibilité suit la planche et l'état du tournage (cause
+  probable : `poseStaples` cache le groupe de l'intérieur dès qu'une feuille tourne et ne le montre qu'au repos sur la
+  planche du milieu). Règle : les agrafes d'un livre agrafé sont **dans la scène pendant toute la lecture** (au milieu
+  du livre ouvert comme sur le pli du livre fermé), posées sur le pli de la feuille du milieu ; **aucune bascule** de
+  leur visibilité selon la planche, la prise ou le tournage. Seul ce qui les couvre vraiment les cache, par la
+  profondeur (les feuilles posées dessus, la feuille qui tourne) ; si un masquage reste nécessaire (une agrafe vue à
+  travers une feuille, un conflit de profondeur au pli), il se fait **progressivement** avec la feuille qui la couvre,
+  jamais d'une image à l'autre. **Contrôles** (mode test, livre agrafé de 16 pages, planche du milieu ; un tournage
+  scripté qui y arrive, un qui en part, une prise tenue à mi-chemin et relâchée, des deux côtés) : l'aire visible des
+  agrafes, mesurée à chaque image, ne saute jamais (d'une image à la suivante, au plus la part que la feuille qui
+  tourne couvre ou découvre dans cet intervalle ; valeur par défaut, à confirmer par le développement) ; au repos sur la
+  planche du milieu, la même image qu'avant (comparaison au bruit près) ; le dos du livre fermé ne change pas (R3-08).
+- **Les textures qu'on revoit, gardées (R4-02).** La garde derrière la couverture se voit quand la couverture tourne,
+  puis est libérée quand une page la recouvre et se recharge au retour (une apparition). Le principe du round r1
+  (« Couvertures rigides », T-026 : les plats jamais libérés) s'étend : l'**habillage** du livre — les deux faces de la
+  couverture et de la quatrième, les **deux gardes**, la tranche ou le dos — est envoyé au GPU **une fois** et y reste
+  en pleine définition tant que le livre est ouvert dans le lecteur (l'aperçu, le Lab, le HTML hors ligne, le livre
+  publié), à toute position et dans toutes les reliures ; il n'est jamais rétrogradé en 512 px ni rechargé. La
+  **planche d'où l'on vient** reste en pleine définition tant qu'elle est voisine (±1, la règle des niveaux de
+  détail) : revenir d'une page ne montre aucun chargement ; une planche lointaine (une ancre, un saut) peut toujours
+  arriver en 512 px puis se préciser. **Le budget** : chaque pièce de l'habillage coûte ses pixels × 4 octets × 4/3
+  (mipmaps) — environ 22 Mo pour une face de 2048 px de côté, un peu plus pour une couverture reliée avec ses rabats, et
+  ≈ 50 Mo en HD (3072 px) ; l'habillage d'un livre relié (cinq pièces) tient autour de 100 Mo en définition standard,
+  celui d'un livre agrafé (quatre faces, sans tranche) un peu moins ; à côté de la plus grande planche (deux pages) il
+  entre dans les 256 Mo du budget de qualité haute, pas toujours dans les 128 Mo du mobile. Quand le budget ne suffit
+  pas, une pièce de l'habillage est gardée à une **définition moindre** (1024 px, ≈ 5,6 Mo), mais elle reste chargée :
+  jamais libérée, jamais une apparition (valeurs par défaut, à confirmer par le développement, qui donne dans son
+  compte rendu le coût réel par reliure et par format). **Contrôles** : dans le mode test, un compteur des envois de
+  textures au GPU ; aller de la couverture à la planche 1, tourner la page 1 par-dessus la garde, revenir, puis la même
+  chose à la fin du livre (quatrième et sa garde) et en arrière d'une page au milieu : aucun envoi pour une texture
+  déjà en pleine définition, aucune image où elle s'affiche en 512 px ; les trois reliures ; le test « aller-retour de
+  100 pages » (la mémoire revient à son niveau de départ) reste vrai.
+- **Ce que fait le réglage de qualité (R4-03).** Rémi demande comment marche « la qualité » qu'il a vue dans le Lab.
+  C'est le **niveau de rendu 3D** du moteur, distinct de la **définition des textures** (« Standard » 2048 px ou « HD »
+  3072 px, choisie à Terminer, qui ne change que la netteté des pages). Trois niveaux :
+  **haute** — densité de pixels jusqu'à 2, bloom (les reflets de la couverture, les étoiles), anticrénelage SMAA,
+  finition (vignette légère et grain), feuilles en 48 × 12 segments, toutes les particules des fonds ;
+  **moyenne** — densité jusqu'à 1,5, bloom et SMAA, sans finition, feuilles en 32 × 8, 70 % des particules ;
+  **basse** — densité 1, ni bloom ni SMAA ni finition, feuilles en 24 × 6, 40 % des particules.
+  Il se **choisit seul**, jamais par le lecteur ni par l'auteur : dans le panneau (l'aperçu de l'atelier, l'accueil
+  animé) **moyenne** ; dans le livre téléchargé ou publié, **haute** sur un ordinateur, **moyenne** sur un téléphone
+  (les valeurs `quality` du préréglage) ; puis, si l'image moyenne dépasse 20 ms pendant 2 s, il descend d'un niveau et
+  n'en remonte pas de la session. Seul `?book-lab` le force (le sélecteur « Qualité », pour comparer). Rien ne change à
+  ce choix dans ce round ; offrir un réglage à l'auteur ou au lecteur est Q8-04 (⭐ : automatique, comme aujourd'hui).
+- **Aucune bande claire à la gouttière (R4-03).** Rémi voit des bandes blanches sur le bord intérieur des pages,
+  « comme si celle inférieure dépassait », en basse et en moyenne, et trouve la moyenne « très propre » : les deux se
+  contredisent, la mesure tranche. Le développement **capture chaque niveau** (haute, moyenne, basse), dans les trois
+  reliures, planche ouverte (une du début, celle du milieu, une de la fin) et pendant un tournage (au tiers, à la
+  moitié, aux deux tiers), à 780 × 620 et à 360 px, et dit dans son compte rendu quel niveau montre les bandes et quel
+  niveau était propre. Cause probable, à vérifier : la grille plus grossière des niveaux bas (moins de segments en
+  largeur) coupe la levée de la feuille près de la gouttière par des segments droits, si bien que le bord d'une feuille
+  du dessous passe devant ; ou un conflit de profondeur des tranches des blocs, que le SMAA cache en moyenne. Règle :
+  **à aucun niveau**, ni au repos ni pendant un tournage, le bord d'une feuille du dessous ne se voit à la gouttière
+  au-dessus de la page visible ; la correction ne dépend pas de la densité de la grille (par exemple une grille plus
+  serrée près du dos à tout niveau, ou des décalages de pile qui tiennent compte de l'écart de la corde), et **le rendu
+  du niveau propre ne change pas**. **Contrôles** (mode test) : dans chaque capture ci-dessus, la colonne de la
+  gouttière (quelques pixels de part et d'autre du pli) ne contient aucune bande plus claire que la page voisine
+  (aucune bande de plus de 1 px de large, plus claire que la page à côté et à plus d'un ΔE2000 de 3 d'elle ; valeurs
+  par défaut, à confirmer par le développement) ; les captures du niveau propre, prises **avant** la correction, et
+  celles d'après sont identiques au bruit mesuré près. Les captures `R4-03-*` de chaque niveau, avant et après, vont à
+  Rémi.
+- **Le curseur dans la couleur du texte (R4-04).** Le curseur clignotant du texte riche est d'un gris très clair. Règle
+  pour l'éditeur du Texte riche, dans **tous ses hôtes** (Ma Petite Histoire, l'application Texte riche, Propositions) :
+  le curseur prend la **couleur du texte là où il se trouve** — la couleur du passage (la marque de style d'un livre)
+  ou, sans couleur posée, la couleur du texte du document (celle du livre par défaut, ou l'encre du thème dans le
+  chat) — par `caret-color` qui suit la couleur calculée du texte, jamais une couleur fixe ni l'encre du verre (le
+  document reste sur son vrai fond). Dans l'application Texte riche et Propositions, où le texte a la couleur du
+  thème, le curseur prend donc celle du thème : lisible en clair et en sombre, avec les deux tons de verre. **Test** :
+  la couleur calculée du curseur égale celle du texte au point d'insertion, dans un passage coloré et hors de lui,
+  dans les deux thèmes ; une preuve visuelle des trois hôtes.
+- **Le bouton de couleur montre la couleur (R4-05).** L'icône de « Couleur du texte » est une palette indistincte. Elle
+  devient la lettre de l'outil **soulignée d'une barre de la couleur courante** (celle du texte choisi ; « Par défaut »
+  montre la couleur du texte du document), la forme des traitements de texte connus ; une icône de `design/` et une
+  couleur passée par une propriété nommée, sans couleur en dur ; une barre d'une couleur proche du fond de la barre
+  garde un liseré lisible (un bord du jeton du ton). « Surligner » suit la même forme avec la couleur du surlignage
+  (barre vide et barrée pour « Aucun ») (valeurs par défaut, à confirmer par le développement). Le libellé et
+  l'infobulle ne changent pas ; le nom accessible dit aussi la couleur (« Couleur du texte : #1f4e8c »).
+- **La fenêtre des couleurs sur la surface du thème (R4-06).** La fenêtre qu'ouvrent ces deux boutons (« Par défaut »
+  ou « Aucun », la palette du livre, le sélecteur libre) n'a pas de fond : elle se lit mal. Elle prend la **surface des
+  menus de la barre** — la même que « ⋯ » et ses sous-menus : le ton de verre que l'hôte donne (givré ou sombre), ou à
+  défaut la surface du thème de Slopesque (clair ou sombre) — par les pièces de `design/` (le `Floating` dans la
+  racine du ton, ou une variante de surface de la pièce si elle manque, ajoutée à `design/` avec son `?kit` et son
+  test) ; aucune règle de `design/` n'est re-stylée depuis la fonctionnalité (règles de la bibliothèque). Ses textes et
+  ses contrôles suivent « Le contenu du verre suit son ton » : le test de contraste mesuré (4,5:1 pour un texte, 3:1
+  pour une icône ou un bord) l'ajoute à ses surfaces, dans les deux tons et les deux thèmes.
+- **Écouter avant d'importer (R4-07).** La fenêtre « Importer un son » (et « Remplacer un son ») gagne un **petit
+  lecteur** sous le nom du fichier et au-dessus du champ « Nom » : lecture / pause, une barre de progression qui se
+  déplace au clic ou aux flèches, le temps écoulé et la durée. Il joue **le fichier choisi**, tel que le navigateur le
+  décode (avant la compression ; pour « Changer la qualité », le MP3 gardé), par la sortie unique de Slopesque (le
+  volume général et « Couper le son de Slopesque » s'y appliquent) ; il respecte « Un seul son du livre à la fois »
+  (lancer l'écoute coupe l'aperçu ou l'écoute de la liste ; l'inverse aussi) ; il s'arrête quand la fenêtre se ferme,
+  quand l'import commence ou que le panneau se cache. Il se construit avec les pièces de `design/` (bouton à icône,
+  `Slider` ou `Meter`) et ce que la fonctionnalité du son du livre a déjà (le décodage de l'import, l'écoute de la liste
+  `use-listen`) ; s'il manque une pièce réutilisable (un petit lecteur), elle entre dans `design/` avec son `?kit` et
+  son test. Le lecteur est **inactif** tant que le fichier n'est pas décodé, et absent si le fichier est refusé.
+- **Le bruit de page du livre (R4-08).** Aujourd'hui, le bruit de page est le froissement intégré au lecteur, activé
+  par livre (`pageTurnSound`). Il devient **un choix** : le froissement intégré (le défaut) ou **un son du livre**.
+  - **Modèle** (Q8-01 ⭐ : un son de la liste du livre) : le plan des sons garde `pageTurnSound: boolean` (le bruit de
+    page joue ou non ; faux par défaut, comme avant) et gagne `pageTurnSoundId: Ulid | null` — `null` : le froissement
+    intégré ; sinon l'identifiant d'un son de la liste du livre. Un invariant de `bookIssues` exige que l'identifiant
+    nomme un son du livre. Supprimer ce son remet `null` (le froissement) dans **le même pas**, et la confirmation de
+    la suppression le dit (« Il sert aussi de bruit de page : le froissement le remplacera. ») ; « Remplacer » et
+    « Qualité… » le gardent ; renommer ne change rien. Le son reste un son de la liste comme les autres (il peut aussi
+    être posé sur une page ; il garde son type) ; sa ligne porte une marque « Bruit de page ». Un seul bruit de page
+    par livre (Q8-02 ⭐).
+  - **Où il se choisit** : l'onglet **Sons**, à la place de l'interrupteur « Bruit de page à chaque tournage » : un
+    choix **« Bruit de page »** — « Aucun », « Froissement (intégré) », puis les bruitages du livre, et **« Importer un
+    son… »** (la fenêtre d'import, son type proposé « bruitage », et l'import fini, le son est choisi) —, avec un bouton
+    pour l'écouter. Un son choisi dont on change le type en ambiance reste choisi et se montre dans le choix. Terminer ›
+    Présentation montre le même choix (le même composant) à la place de son interrupteur « Bruit de page ».
+  - **Annuler** (Q6-04 B, Q7-12 A) : choisir le bruit de page est un pas de l'historique de la structure ;
+    « Importer un son… » depuis ce choix fait **un seul pas** (l'import et le choix) ; supprimer le son choisi, un seul
+    pas (la suppression et le retour au froissement).
+  - **Durée** (Q8-03 ⭐) : un bruit de page importé joue **au plus ses 3 premières secondes**, coupé par un fondu de
+    150 ms ; le choix et la fenêtre d'import le disent pour un son plus long (« Comme bruit de page, seules ses 3
+    premières secondes s'entendront. ») ; rien n'est refusé. Chaque tournage le relance, hors de la file des bruitages
+    et sans atténuer l'ambiance, comme le froissement ; au plus **3** à la fois, un 4ᵉ arrête le plus ancien en fondu
+    court (valeurs par défaut, à confirmer par le développement). Son volume est le volume relatif du son, sous le
+    volume du livre.
+  - **Taille** : le son est dans la liste : il compte dans le total des sons (l'alerte de 15 Mo), dans la taille
+    annoncée du HTML et dans le poids d'une publication (60 Mo), **une fois**, même s'il est aussi posé sur des pages.
+  - **`.mph` et livre** : `pageTurnSoundId` est dans `book.json` (le squelette, avec le plan des sons), dans la
+    **version 2** du livre et du `.mph` (jamais publiée : pas de nouvelle version) ; un fichier écrit avant ce round se
+    lit avec `null` (le froissement), rien n'est réécrit avant le prochain enregistrement ; un `.mph` dont
+    l'identifiant ne nomme aucun son du livre est refusé (l'invariant) ; l'aller-retour `.mph` garde le choix.
+  - **Manifeste** : `sound.pageTurnSoundId: string | null`, l'identifiant d'un son de `sound.sounds` (dans la **version
+    2** du manifeste, jamais publiée) ; `null` : le froissement du lecteur. Le lecteur lit un manifeste sans ce champ
+    (le livre de présentation, un HTML d'un round d'avant) avec `null`. Le lecteur décode le son du bruit de page **dès
+    le départ** (il sert à chaque tournage) ; un son absent ou illisible joue le froissement à sa place (règle 5).
+  - **HTML hors ligne et archive** : le son est déjà dans les sons du livre (`data:` ou `audio/`) : rien de plus, pas de
+    copie. **Livre publié** : ses octets sont vérifiés comme tout son (MP3) ; le serveur **refuse le manifeste entier**
+    si `pageTurnSoundId` ne nomme aucun son de `sound.sounds` (son schéma Zod) ; aucune autre route. **EPUB, PDF** : sans
+    effet (l'EPUB n'a pas de bruit de page ; un son posé sur une page garde son bouton). **Le livre de présentation**
+    garde le froissement intégré.
+  - **Tests** : modèle (invariant, suppression qui revient au froissement, aller-retour `.mph`, un `book.json` sans le
+    champ), manifeste (`manifestSound`, la lecture sans le champ), lecteur (le son choisi joue à chaque tournage,
+    coupé à 3 s, au plus 3 à la fois ; repli sur le froissement), serveur (un identifiant inconnu refusé, un connu
+    accepté), composant (le choix, « Importer un son… » en un pas, Annuler / Rétablir) et une étape e2e `book` (importer
+    un son court, le choisir, l'entendre au tournage de l'aperçu — par l'horloge et l'état audio du mode test — puis
+    dans le HTML téléchargé).
+- **Qui fait quoi.** R4-SPEC : ce changement, `SPEC.md` v1.3, `TESTS.md` (§2.19, §6) et `QUESTIONS-8.md`. R4-ENGINE :
+  R4-01 à R4-03 (`packages/book-reader` hors de `src/audio`, le Lab, les étapes e2e du Lab et du livre hors ligne).
+  R4-RICH : R4-04 à R4-06 (`features/richtext/editor`, `design/` si une pièce manque). R4-SOUND : R4-07, R4-08
+  (`features/book` : la fenêtre d'import, l'onglet Sons, Terminer ; `features/book/sound` ; `packages/book` : le plan
+  des sons, le manifeste, l'invariant ; `packages/book-reader/src/audio` : le bruit de page seulement ;
+  `apps/server/src/books` : la validation).
+
 ## Risks / Trade-offs
 
 - **Les extensions cassent Dessin, Texte riche ou Propositions** (R-05) → tout derrière un champ de profil ou une prop
@@ -837,6 +993,9 @@ développement** : l'orchestrateur aligne ce texte sur le code à la fusion.
 - Round r3 : le premier déploiement de la version qui porte R3-14 recrée le serveur sans port sur la machine (Caddy le
   joint déjà par son nom : pas de rechargement) ; `pnpm deploy:prod --check` avant et après (RELEASE.md, « L'exposition
   du serveur ») ; `--books` après ce déploiement.
+- Round r4 : le son du bruit de page (`pageTurnSoundId` du plan des sons et du manifeste) entre dans la même version 2
+  du livre, du `.mph` et du manifeste (jamais publiée) ; un fichier ou un manifeste écrit avant le lit `null` (le
+  froissement intégré) ; rien n'est réécrit avant le prochain enregistrement.
 - Le protocole change (`hello.books`, `book:*`, marque `font` du chat) : selon la règle du dépôt, `--min-extension` au
   besoin, décidé à la release qui fait passer MPH en « prête ».
 - Migration de base : tables `books` et `book_files` (Drizzle), appliquée au démarrage.
@@ -845,6 +1004,13 @@ développement** : l'orchestrateur aligne ce texte sur le code à la fusion.
 - MPH en « Bientôt » jusqu'à M7 ; fusion dans `main` après la validation de Rémi ; ARCH-005 ensuite.
 
 ## Open Questions
+
+Round r4 : le **lot 8** (`.ai-docs/apps-011/QUESTIONS-8.md`) demande à Rémi où se choisit le son importé du bruit de
+page (Q8-01), s'il existe aussi par page (Q8-02), ce qu'il advient d'un son long (Q8-03) et si le niveau de qualité 3D
+reste automatique (Q8-04) ; l'option ⭐ de chacune est ce que fait le round r4 (§19d). Les valeurs que le round r4
+laisse au développement (les seuils des contrôles des agrafes et de la gouttière, la définition réduite de l'habillage
+quand le budget manque, la forme du bouton de couleur, la limite de lecture du bruit de page) sont marquées « valeur par
+défaut, à confirmer par le développement » au §19d, puis notées « à confirmer » dans `work/CONFIRM.md` (« Round r4 »).
 
 Round r3 : les « à confirmer » du round r2b ont leurs réponses (fin de `work/CONFIRM.md`, §19c) ; les valeurs que le
 round r3 laisse au développement (l'unité et l'échelle de la taille, la clé d'une alerte contrôlée, la largeur de la

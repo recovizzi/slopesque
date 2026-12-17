@@ -99,7 +99,8 @@ manifeste, les textures et les sons en `data:`, la police de l'interface du lect
 Il MUST s'ouvrir par double-clic, **hors ligne**, en `file://`, dans un navigateur récent, sans Slopesque ni extension,
 et MUST ne faire **aucune requête réseau** (ni CDN, ni police distante). Les textures en `data:` MUST être décodées sans
 `fetch` (base64 → octets → `Blob` → image). Les polices des pages MUST ne pas être embarquées (leur texte est déjà dans
-les images). La CI MUST vérifier ce fichier dans **Chromium et Firefox** : ouverture hors ligne sans aucune requête,
+les images). Un son du livre choisi comme bruit de page (round r4) y est **une fois**, parmi les sons ; le froissement
+intégré vient du lecteur. La CI MUST vérifier ce fichier dans **Chromium et Firefox** : ouverture hors ligne sans aucune requête,
 couverture rendue, une page qui tourne, sons décodés.
 Spec : F-140, F-141, F-144, F-179, T-162, T-170, T-171, T-175.
 
@@ -207,7 +208,8 @@ Les sons du livre SHALL être **inclus dans l'EPUB** en MP3 déclarés dans le m
 porte une ambiance ou un bruitage, un **petit bouton lecture** discret, dans le coin bas extérieur, hors de la zone de
 sécurité (à 0,85 × la marge du bord, 12 mm au plus), MUST jouer le son de cette page (en boucle pour une ambiance), sans
 lecture automatique ; la frise des ambiances n'est pas reproduite. Le bouton MUST n'apparaître que si l'application de
-lecture exécute JavaScript (sans script, rien ne s'affiche). Ce bouton MUST n'exister que dans l'EPUB.
+lecture exécute JavaScript (sans script, rien ne s'affiche). Ce bouton MUST n'exister que dans l'EPUB. L'EPUB n'a pas de bruit de page, intégré ou choisi (round r4) ; un son
+choisi comme bruit de page et posé aussi sur une page y garde le bouton de cette page.
 Spec : F-185, F-179, T-255.
 
 #### Scenario: La forêt dans Apple Books

@@ -886,7 +886,8 @@ Spec : F-100, F-104, F-105, F-106, F-107, F-108.
 « Terminer » SHALL ouvrir une fenêtre en deux étapes « 1 Présentation · 2 Sorties » (sur tout le volet sous 600 px).
 **Présentation** : le fond derrière le livre (Uni avec sa couleur, Étoilé, Neige ; intensité discrète ou normale ;
 densité), avec un aperçu vivant ; les options de lecture (livre fermé ou ouvert au départ, boutons ◀ ▶, indicateur de
-page) ; le rappel du bruit de page et du volume de départ ; les métadonnées de partage (titre, description, image tirée
+page) ; le choix du bruit de page (le même que dans l'onglet Sons, « Le bruit de page du livre ») et le rappel du
+volume de départ ; les métadonnées de partage (titre, description, image tirée
 de la couverture). **Sorties** : une liste de cinq (icône, nom, une ligne d'aide, taille estimée) — Publier en ligne,
 Télécharger le livre (HTML), Livre numérique (EPUB), PDF (écran ou imprimeur), Projet à partager (.mph) — la choisie
 s'ouvrant dessous (à 360 px, elle remplace la liste, « ‹ Sorties »). Chaque sortie MUST créer une version ; une
@@ -910,11 +911,23 @@ fichier que le navigateur ne sait pas décoder, ou un son de plus de **15 minute
 coupe-le avant de l'importer. »), MUST être refusé avec un message clair. Réglages par son : nom, qualité (« Qualité… »
 recompresse depuis le MP3 gardé, une note le dit), volume relatif ; taille de chaque son et total affichés ; au-delà de
 15 Mo (15 × 1 024 × 1 024 octets) de sons, une alerte (sans blocage) ; durée conseillée : ambiance 5 min, bruitage 15 s.
-Spec : F-170, F-171, T-270, T-271, T-273.
+La fenêtre d'import (et celle de « Remplacer ») MUST offrir un **petit lecteur** sous le nom du fichier et au-dessus du
+champ « Nom » (round r4, R4-07 ; Rémi : « pour être sûr que c'est le bon ») : lecture / pause, une progression qui se
+déplace (clic, flèches), le temps écoulé et la durée ; il joue le fichier choisi tel que le navigateur le décode (pour
+« Changer la qualité », le MP3 gardé), par la sortie unique de Slopesque, sous la règle « Un seul son du livre à la
+fois » ; inactif tant que le fichier n'est pas décodé, absent pour un fichier refusé ; il s'arrête à la fermeture de la
+fenêtre, au début de la compression et quand le panneau se cache. Il est fait des pièces de `design/` (une pièce qui
+manque y entre, avec son `?kit` et son test).
+Spec : F-170, F-171, F-175b, T-270, T-271, T-273.
 
 #### Scenario: Importer une ambiance
 - **WHEN** Léa importe un WAV de 2 min « Forêt »
 - **THEN** il est proposé en ambiance, compressé en MP3 avec sa progression, et la liste montre sa durée et ≈ 1,4 Mo
+
+#### Scenario: Écouter avant d'importer
+- **WHEN** Léa choisit le fichier `mouette.wav` dans « Importer un son » et appuie sur lecture dans la fenêtre
+- **THEN** le son joue sous le nom du fichier, la progression avance ; elle le reconnaît, change le nom et importe :
+  l'écoute s'arrête quand la compression commence
 
 #### Scenario: Un format illisible
 - **WHEN** Léa importe un AAC que ce navigateur ne décode pas
@@ -952,6 +965,30 @@ Spec : F-172, F-173, F-175, F-178.
 - **WHEN** Léa pose « Silence » sur la page 5
 - **THEN** la piste est hachurée de la page 5 au prochain son d'ambiance, et l'onglet Page de la page 6 dit qu'on
   n'entend rien
+
+### Requirement: Le bruit de page du livre
+Le bruit de page d'un livre SHALL être **un choix** (round r4, R4-08 ; Rémi : « changer le bruitage de changement de
+page tout en gardant le choix du par défaut qui est intégré ») : « Aucun » (le défaut d'un nouveau livre),
+« Froissement (intégré) » (le son du lecteur), ou **un son de la liste du livre** (Q8-01 ⭐), un seul pour tout le livre
+(Q8-02 ⭐). L'onglet **Sons** MUST offrir ce choix (« Bruit de page » : « Aucun », « Froissement (intégré) », les
+bruitages du livre, puis « Importer un son… », qui ouvre la fenêtre d'import au type « bruitage » et, l'import fini,
+choisit le son), avec un bouton pour l'écouter ; Terminer › Présentation MUST montrer le même choix. Un son plus long
+que 3 s MUST le dire (« Comme bruit de page, seules ses 3 premières secondes s'entendront. »), sans être refusé
+(Q8-03 ⭐). Le son choisi reste un son de la liste (posable sur une page, son type gardé), marqué « Bruit de page » ;
+le supprimer MUST rendre le froissement, et la confirmation le dit ; « Remplacer » et « Qualité… » le gardent. Choisir
+le bruit de page MUST être un pas de l'historique de la structure ; « Importer un son… » depuis le choix, et supprimer
+le son choisi, un seul pas chacun. Le modèle : `pageTurnSound` (joue ou non) et `pageTurnSoundId` (`null` : le
+froissement) du plan des sons, dans la version 2 du livre ; un identifiant qui ne nomme aucun son du livre est une
+erreur de l'invariant.
+Spec : F-174, F-174b, F-175.
+
+#### Scenario: Remplacer le froissement
+- **WHEN** Léa choisit « Importer un son… » dans « Bruit de page », importe `porte.mp3` (1,2 s) et ouvre l'aperçu
+- **THEN** chaque tournage de l'aperçu joue la porte ; `Ctrl+Z` retire le son et rend le choix d'avant en un pas
+
+#### Scenario: Revenir au froissement
+- **WHEN** le bruit de page de Léa est son son « Porte », et elle supprime « Porte » de la liste
+- **THEN** la confirmation dit qu'il sert de bruit de page ; supprimé, le bruit de page redevient le froissement intégré
 
 ### Requirement: Un seul son du livre à la fois
 Le panneau SHALL ne jouer qu'**un** son du livre à la fois : écouter un son de la liste MUST couper l'aperçu, et ouvrir
