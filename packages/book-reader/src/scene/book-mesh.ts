@@ -42,6 +42,7 @@ import {
   type SoftFinishName,
 } from './sheet-material.js';
 import { buildStaples, disposeStaples, tuneStaples, type StapleMeshes } from './staples.js';
+import { BLOCK_COLUMNS, blockColumnAt } from '../turns/block-top.js';
 
 export interface BoardParts {
   /** Turns about the binding (rotation.y = −angle), placed at the pivot. */
@@ -87,11 +88,11 @@ export interface BookMeshes {
 
 /** A block's box, x ∈ [0, 1] from the binding, y centred, z ∈ [0, 1]; its columns closer near the binding, where its
  *  top dips into the gutter. */
-function blockGeometry(columns = 24): BufferGeometry {
-  const g = new BoxGeometry(1, 1, 1, columns, 1, 1);
+function blockGeometry(): BufferGeometry {
+  const g = new BoxGeometry(1, 1, 1, BLOCK_COLUMNS, 1, 1);
   g.translate(0.5, 0, 0.5);
   const pos = g.getAttribute('position');
-  for (let i = 0; i < pos.count; i++) pos.setX(i, pos.getX(i) ** 2);
+  for (let i = 0; i < pos.count; i++) pos.setX(i, blockColumnAt(pos.getX(i) * BLOCK_COLUMNS));
   return g;
 }
 

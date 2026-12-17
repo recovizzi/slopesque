@@ -156,8 +156,25 @@ export function paperMaterial(
   return m;
 }
 
-/** A block's uniforms: its top's drop at the binding (cm, ≤ 0: the gutter's dip), its height, its width and how far
- *  from the binding its top is reached (cm). */
+/** `blockDip` (turns/block-top.ts) in GLSL: the page's dip `uDrop · (1 − u)²` on its grid's columns, straight between. */
+const BLOCK_DIP = /* glsl */ `
+uniform float uDrop;
+uniform float uHeight;
+uniform float uWidth;
+uniform float uReach;
+uniform float uColumns;
+float mphPageDip(float x) {
+  float u = min(1.0, x / max(uReach, 1e-6));
+  return uDrop * (1.0 - u) * (1.0 - u);
+}
+float mphBlockDip(float x) {
+  float cell = uWidth / max(1.0, uColumns);
+  float a = floor(x / cell) * cell;
+  return mix(mphPageDip(a), mphPageDip(a + cell), (x - a) / cell);
+}`;
+
+/** A block's uniforms: its top's drop at the binding (cm, ≤ 0: the gutter's dip), its height, its width, how far
+ *  from the binding its top is reached (cm) and the columns of its top page's grid. */
 export interface BlockUniforms {
   [name: string]: IUniform<number>;
   uSheet: IUniform<number>;
@@ -165,10 +182,12 @@ export interface BlockUniforms {
   uHeight: IUniform<number>;
   uWidth: IUniform<number>;
   uReach: IUniform<number>;
+  uColumns: IUniform<number>;
 }
 
 /** The blocks' edge: the paper's fine lines, one per sheet (local z, cm); its top dipping into the gutter as its top
- *  page does (`diveAt` of turns/leaf-pose.ts). Its box spans x ∈ [0, 1] from the binding, z ∈ [0, 1]. */
+ *  page is drawn — straight between the page's columns (`blockDip` of turns/block-top.ts), never over it. Its box spans
+ *  x ∈ [0, 1] from the binding, z ∈ [0, 1]. */
 export function blockMaterial(shared: SharedUniforms, roughness: number, sheetCm: number): MphMaterial<BlockUniforms> {
   const uniforms: BlockUniforms = {
     uSheet: { value: sheetCm },
@@ -176,6 +195,7 @@ export function blockMaterial(shared: SharedUniforms, roughness: number, sheetCm
     uHeight: { value: 1 },
     uWidth: { value: 1 },
     uReach: { value: 1 },
+    uColumns: { value: 1 },
   };
   const m = new MphMaterial(uniforms, { color: 0xf6f1e6, roughness, metalness: 0 });
   m.customProgramCacheKey = () => 'mph-block';
@@ -183,15 +203,11 @@ export function blockMaterial(shared: SharedUniforms, roughness: number, sheetCm
     withShared(shader, shared);
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        '#include <common>\nuniform float uDrop;\nuniform float uHeight;\nuniform float uWidth;\nuniform float uReach;\nvarying float vMphZ;',
-      )
+      .replace('#include <common>', `#include <common>\n${BLOCK_DIP}\nvarying float vMphZ;`)
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-float mphU = min(1.0, position.x * uWidth / max(uReach, 1e-6));
-transformed.z *= max(0.0, 1.0 + uDrop * (1.0 - mphU) * (1.0 - mphU) / uHeight);
+transformed.z *= max(0.0, 1.0 + mphBlockDip(position.x * uWidth) / uHeight);
 vMphZ = (modelMatrix * vec4(transformed, 1.0)).z;`,
       );
     shader.fragmentShader = shader.fragmentShader

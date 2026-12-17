@@ -6,12 +6,14 @@
 // settling on it, a page then turned at once by its edge; near its spine's view, a hard cover or a perfect bound one
 // settles on it, a stapled one stays turned; a soft cover curls as it turns, like a page; a stapled book's staples at
 // the centre spread and on the closed book's fold; a perfect bound book's flat spine, its pages rising at the gutter;
-// a turn each way measured frame by frame (`lab-turns.mjs`).
+// a turn each way measured frame by frame (`lab-turns.mjs`); no block showing through the pages at any quality level
+// (`lab-bands.mjs`).
 import { chromium } from 'playwright';
 import { check } from '../lib.mjs';
 import { buildKit, KIT_DIST, serveDist } from '../visual/kit-build.mjs';
 import { gluedSpine, staples } from './lab-binding.mjs';
 import { turnFrames } from './lab-turns.mjs';
+import { bands } from './lab-bands.mjs';
 
 const ORIGIN = 'http://lab.test';
 const MAX_MEAN = 6;
@@ -234,6 +236,7 @@ async function checks(page, kind) {
   if (kind !== 'hardcover') await softCurl(page);
   if (kind === 'perfectbound') await gluedSpine(page);
   await turnFrames(page, kind);
+  await bands(page, kind);
 }
 
 export async function lab() {

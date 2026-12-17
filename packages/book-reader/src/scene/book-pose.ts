@@ -79,6 +79,7 @@ export function poseBook(b: BookMeshes, shared: SharedUniforms, pose: Pose): voi
     u.uHeight.value = Math.max(0.001, h);
     u.uWidth.value = d.W;
     u.uReach.value = pose.gutterCm;
+    u.uColumns.value = pose.segments[0];
   };
   block(b.blocks.left, pose.shown.left, -1);
   block(b.blocks.right, pose.shown.right, 1);

@@ -9,6 +9,7 @@ import type { BookShape, RenderPreset } from '@slopesque/book';
 import { BookEngine, DEFAULT_PRESET, type EngineBook } from '@slopesque/book-reader';
 import { DEMO_BACKGROUNDS, demoBook } from '@slopesque/book-reader/demo';
 import {
+  bandsCheck,
   colourFidelity,
   curlEquivalence,
   DebugLayer,
@@ -16,6 +17,7 @@ import {
   gutterColumn,
   labPasses,
   leavesCheck,
+  type BandsCheck,
   type ColourCheck,
   type CurlCheck,
   type FoldCheck,
@@ -43,6 +45,8 @@ export interface BookLab {
   gutterCheck(): GutterCheck | null;
   /** A stapled book's fold with its staples and without them, and against its cover (the closed book turned). */
   foldCheck(): FoldCheck | null;
+  /** The pages along the binding read with the blocks and without them (a block showing through: a band). */
+  bandsCheck(): BandsCheck | null;
 }
 
 declare global {
@@ -136,6 +140,7 @@ function Lab({ initial, test }: { initial: LabChoice; test: boolean }) {
       leavesCheck: () => (engine.current ? leavesCheck(engine.current) : null),
       gutterCheck: () => (engine.current ? gutterColumn(engine.current) : null),
       foldCheck: () => (engine.current ? foldCheck(engine.current) : null),
+      bandsCheck: () => (engine.current ? bandsCheck(engine.current) : null),
     };
     return () => void delete window.bookLab;
   }, []);
