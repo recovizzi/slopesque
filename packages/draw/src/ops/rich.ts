@@ -11,8 +11,9 @@ import { baseOf, makeRich } from '../layers.js';
 import { plainOfRich, richBlobs, richOfLines, type RichAlign, type RunStyle } from '../rich-text.js';
 import type { Asset, BlobId, DrawDocument, Id, Layer, RichDoc, RichLayer, TextLayer, VAlign } from '../types.js';
 
-/** A point text's box made a hair wider: the host's text may measure a little wider than the canvas's. */
-const POINT_SLACK = 1.03;
+/** A point text's box made a hair larger: the host's text may measure a little wider than the canvas's, and its lines
+ *  a little taller than their line height (a run larger than the document's size, on the document's strut). */
+const POINT_SLACK = 1.05;
 
 /** What the host's text is measured in: document px per point (a book at 300 dpi: 300 / 72). */
 export interface RichScale {
@@ -104,7 +105,7 @@ const opaque = (c: string) => c.slice(0, 7);
 export type RichRoom = (lines: number) => number;
 
 /** A plain text as a rich layer, in the same place: a text box's box and vertical place, a point text's box its text's
- *  (scaled; a hair wider, and as tall as the host's lines are — `room` — so that it holds at its size); a paragraph
+ *  (scaled; as tall as the host's lines are — `room` —, a hair larger, so that it holds at its size); a paragraph
  *  per line in its font, size (points) and colour, bold from 600, italic, aligned as it was; fitted; no picture yet.
  *  An evolution goes (a rich text evolves by its place only). A locked text stays. */
 export function toRich(
@@ -132,7 +133,7 @@ export function toRich(
       doc,
       {
         w: Math.max(1, (box?.w ?? 1) * (point ? POINT_SLACK : 1) * Math.abs(l.t.scaleX)),
-        h: Math.max(1, Math.max(box?.h ?? 1, room) * k),
+        h: Math.max(1, Math.max(box?.h ?? 1, room) * (point ? POINT_SLACK : 1) * k),
         doc: richOfLines(lines),
         valign: l.box?.valign ?? 'top',
       },
