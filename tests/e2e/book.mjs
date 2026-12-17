@@ -14,7 +14,8 @@
 // every panel size, its level's controls over the text and « ✓ Terminé » in reach, light and dark
 // (book/text-tools.mjs); makes a « non relié » book and exports it (book/binding.mjs), a « dos carré collé » one, thick
 // then thin (book/perfect.mjs); publishes it, a browser without
-// the extension reading it, Hugo (another account) finding its name taken, then withdraws it (404); last, in a book of
+// the extension reading it, Hugo (another account) finding its name taken, then withdraws it (404); reads the books
+// host's home book, no name of the game on it (book/home-book.mjs); last, in a book of
 // her own, the page's editor (its theme, the rich text's bar on the same glass, « Insérer », a background's print fix),
 // and the contrast of every text and icon on its glass, measured in both tones and both themes (book/contrast.mjs). The
 // steps are in book/.
@@ -37,6 +38,7 @@ import { fixtureHtml, offline } from './book/offline.mjs';
 import { outputs } from './book/outputs.mjs';
 import { outputScreens } from './book/outputs-screens.mjs';
 import { publish } from './book/publish.mjs';
+import { homeBook } from './book/home-book.mjs';
 import { recette } from './book/recette.mjs';
 import { textTools } from './book/text-tools.mjs';
 import { glassContrast } from './book/contrast.mjs';
@@ -80,6 +82,7 @@ await perfect(L);
 const H = await player('light');
 await enter(H, 'Hugo', key);
 await publish(L, H);
+await homeBook();
 await pageEditor(L);
 await glassContrast(L);
 
