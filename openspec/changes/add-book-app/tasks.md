@@ -517,6 +517,6 @@ par défaut, à confirmer par le développement » ; l'orchestrateur les aligne 
       seule avec l'exposition ; le workflow Release envoie les nouveaux fichiers ; la migration de la machine (ordre de la
       recréation et du rechargement de Caddy) dans `RELEASE.md`, `ADMIN.md` et les étapes de `MANQUES.md` ; tests sur le
       faux docker (`deploy.sh`, `compose.sh`, `caddy.sh`, le `run.sh` de `--dry-run` joué) — Opus (R3-INFRA) · règle 1
-- [ ] 11.14 [e2e] Porte du round r3 : `pnpm check`, `pnpm build`, toutes les suites e2e, `kit.mjs`, la fumée du
+- [x] 11.14 [e2e] Porte du round r3 : `pnpm check`, `pnpm build`, toutes les suites e2e, `kit.mjs`, la fumée du
       développement (`dev-smoke`), preuves visuelles (Dessin, Texte riche, Propositions hors du round inchangés) ;
       captures du round r3 montrées à Rémi — Opus (orchestrateur)
