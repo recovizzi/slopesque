@@ -12,10 +12,16 @@ import {
   colourFidelity,
   curlEquivalence,
   DebugLayer,
+  foldCheck,
+  gutterColumn,
   labPasses,
+  leavesCheck,
   type ColourCheck,
   type CurlCheck,
+  type FoldCheck,
+  type GutterCheck,
   type LabPasses,
+  type LeavesCheck,
 } from '@slopesque/book-reader/lab';
 import { reducedMotion } from '../../../lib/motion';
 import { labBinding, samplePages } from './bindings';
@@ -31,6 +37,12 @@ export interface BookLab {
   curlCheck(): CurlCheck | null;
   /** The colour fidelity on the demo book's chart (its last spread shown). */
   colourCheck(): Promise<ColourCheck | null>;
+  /** The leaves measured at this moment (a turning one under the pages, standing over them, the gutter's opening). */
+  leavesCheck(): (LeavesCheck & { p: number | null }) | null;
+  /** The gutter's pixels against the background's, just after a picture is drawn. */
+  gutterCheck(): GutterCheck | null;
+  /** A stapled book's fold with its staples and without them, and against its cover (the closed book turned). */
+  foldCheck(): FoldCheck | null;
 }
 
 declare global {
@@ -121,6 +133,9 @@ function Lab({ initial, test }: { initial: LabChoice; test: boolean }) {
       },
       curlCheck: () => (engine.current ? curlEquivalence(engine.current.stage.renderer) : null),
       colourCheck: async () => (engine.current ? colourFidelity(engine.current) : null),
+      leavesCheck: () => (engine.current ? leavesCheck(engine.current) : null),
+      gutterCheck: () => (engine.current ? gutterColumn(engine.current) : null),
+      foldCheck: () => (engine.current ? foldCheck(engine.current) : null),
     };
     return () => void delete window.bookLab;
   }, []);

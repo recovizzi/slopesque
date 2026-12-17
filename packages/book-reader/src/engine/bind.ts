@@ -1,7 +1,8 @@
 // The book's textures put on its materials: a sheet shows two pages (recto `map`, verso `uBack`), a board its cover's
 // surface, an endpaper its paper, the spine its strip; a soft cover's leaf its outside and its inside — the front
 // cover: the cover then the front endpaper; the back cover: the back endpaper then the cover; each inside a garde over
-// the whole leaf, edge to edge (no turn-in) — and a perfect bound one's spine its strip. A texture not there yet is
+// the whole leaf, edge to edge (no turn-in) — and a perfect bound one's spine its strip, a stapled one's fold the two
+// covers' pictures (each half its cover's edge). A texture not there yet is
 // replaced by a plain one (paper, the cover's colour) so that no material changes its program when the picture
 // arrives.
 import { DataTexture, RGBAFormat, SRGBColorSpace, type Texture } from 'three';
@@ -57,6 +58,10 @@ export function bindTextures(b: BookMeshes, get: (key: TextureKey) => Texture | 
     set(c.back.material, inBack);
     c.back.material.mph.uBack.value = back;
     if (c.spine) set(c.spine.material, get('spine') ?? p.cover);
+    if (c.fold) {
+      set(c.fold.material, front);
+      c.fold.material.mph.uFoldBack.value = back;
+    }
     return;
   }
   set(c.front.board.material, front);

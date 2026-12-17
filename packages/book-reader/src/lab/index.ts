@@ -1,14 +1,20 @@
 // @slopesque/book-reader/lab — what only `?book-lab` uses (F-104…F-108): the ambient occlusion and the depth of field
 // (off by default, T-082, T-083), the debugging helpers, the GPU check of the curl's two copies, the colour fidelity
-// measured on the demo book's chart (T-133), the engine's numbers.
+// measured on the demo book's chart (T-133), the engine's numbers, its leaves measured at a moment of a turn.
 import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import type { BookEngine } from '../engine/engine.js';
 import { setExtraPass } from '../scene/post.js';
+import { turnProgress } from '../turns/flipper.js';
+import { leavesOf } from '../turns/leaf-pose.js';
+import { checkLeaves, type LeavesCheck } from '../turns/turn-check.js';
 
 export { curlEquivalence, type CurlCheck } from './curl-check.js';
 export { colourFidelity, FIDELITY_MAX_MEAN, type ColourCheck, type PatchReading } from './fidelity.js';
 export { DebugLayer, type DebugFlags } from './debug.js';
+export type { LeavesCheck } from '../turns/turn-check.js';
+export { gutterColumn, type GutterCheck } from './gutter-check.js';
+export { foldCheck, type FoldCheck } from './fold-check.js';
 
 export interface LabPasses {
   setAo(on: boolean): void;
@@ -56,5 +62,15 @@ export function engineNumbers(engine: BookEngine): {
     calls: info.render.calls,
     triangles: info.render.triangles,
     quality: engine.quality,
+  };
+}
+
+/** An engine's leaves at this moment, as its materials place them (`checkLeaves`), and its first turn's progress. */
+export function leavesCheck(engine: BookEngine): LeavesCheck & { p: number | null } {
+  const g = engine.meshes.sheetGeometry.parameters;
+  const t = engine.reading.flipper.turns[0];
+  return {
+    ...checkLeaves(engine.dims, leavesOf(engine.reading, [g.widthSegments, g.heightSegments])),
+    p: t ? turnProgress(t) : null,
   };
 }

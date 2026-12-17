@@ -18,7 +18,7 @@ declare global {
 }
 
 /** A point of the book's frame on the canvas (CSS pixels). */
-function screenOf(e: BookEngine, x: number, y: number, z: number): { x: number; y: number } {
+export function screenOf(e: BookEngine, x: number, y: number, z: number): { x: number; y: number } {
   const v = new Vector3(x, y, z).applyMatrix4(e.meshes.content.matrixWorld).project(e.stage.camera);
   const s = e.stage.size;
   return { x: ((v.x + 1) / 2) * s.w, y: ((1 - v.y) / 2) * s.h };

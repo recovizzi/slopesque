@@ -156,18 +156,44 @@ export function paperMaterial(
   return m;
 }
 
-/** The blocks' edge: the paper's fine lines, one per sheet (local z, cm). */
-export function blockMaterial(shared: SharedUniforms, roughness: number, sheetCm: number): MeshStandardMaterial {
-  const m = new MeshStandardMaterial({ color: 0xf6f1e6, roughness, metalness: 0 });
-  const uniforms = { uSheet: { value: sheetCm } };
-  m.userData = { uniforms };
+/** A block's uniforms: its top's drop at the binding (cm, ≤ 0: the gutter's dip), its height, its width and how far
+ *  from the binding its top is reached (cm). */
+export interface BlockUniforms {
+  [name: string]: IUniform<number>;
+  uSheet: IUniform<number>;
+  uDrop: IUniform<number>;
+  uHeight: IUniform<number>;
+  uWidth: IUniform<number>;
+  uReach: IUniform<number>;
+}
+
+/** The blocks' edge: the paper's fine lines, one per sheet (local z, cm); its top dipping into the gutter as its top
+ *  page does (`diveAt` of turns/leaf-pose.ts). Its box spans x ∈ [0, 1] from the binding, z ∈ [0, 1]. */
+export function blockMaterial(shared: SharedUniforms, roughness: number, sheetCm: number): MphMaterial<BlockUniforms> {
+  const uniforms: BlockUniforms = {
+    uSheet: { value: sheetCm },
+    uDrop: { value: 0 },
+    uHeight: { value: 1 },
+    uWidth: { value: 1 },
+    uReach: { value: 1 },
+  };
+  const m = new MphMaterial(uniforms, { color: 0xf6f1e6, roughness, metalness: 0 });
   m.customProgramCacheKey = () => 'mph-block';
   m.onBeforeCompile = shader => {
     withShared(shader, shared);
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying float vMphZ;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMphZ = (modelMatrix * vec4(position, 1.0)).z;');
+      .replace(
+        '#include <common>',
+        '#include <common>\nuniform float uDrop;\nuniform float uHeight;\nuniform float uWidth;\nuniform float uReach;\nvarying float vMphZ;',
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+float mphU = min(1.0, position.x * uWidth / max(uReach, 1e-6));
+transformed.z *= max(0.0, 1.0 + uDrop * (1.0 - mphU) * (1.0 - mphU) / uHeight);
+vMphZ = (modelMatrix * vec4(transformed, 1.0)).z;`,
+      );
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform float uSheet;\nvarying float vMphZ;')
       .replace(

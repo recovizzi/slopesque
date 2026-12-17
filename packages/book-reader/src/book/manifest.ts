@@ -135,10 +135,11 @@ function check(m: Record<string, unknown>): asserts m is Record<string, unknown>
 }
 
 /** The preset a manifest carries, its groups newer than it given their defaults (the soft cover's, the staples', the
- *  perfect bound block's). */
+ *  perfect bound block's), and so its values newer than it (the book's gutter). */
 type Newer = 'softCover' | 'staples' | 'perfectBound';
 const presetOf = (p: Partial<RenderPreset> & Omit<RenderPreset, Newer>): RenderPreset => ({
   ...p,
+  book: { ...DEFAULT_PRESET.book, ...p.book },
   softCover: p.softCover ?? structuredClone(DEFAULT_PRESET.softCover),
   staples: p.staples ?? structuredClone(DEFAULT_PRESET.staples),
   perfectBound: p.perfectBound ?? structuredClone(DEFAULT_PRESET.perfectBound),

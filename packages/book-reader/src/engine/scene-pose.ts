@@ -1,10 +1,10 @@
 // The scene placed for a moment of the reading: the book's leaves (poseBook), the whole book moved by its arrival
 // and turned by hand when closed (about its own center, pushed away from the camera as its turn brings its spine and
 // far edge into depth, so that it stays framed), its shadow on the ground, the camera.
-import { sheetsBySide } from '../book/layout.js';
 import { deg } from '../math.js';
 import type { BookMeshes } from '../scene/book-mesh.js';
 import { poseBook } from '../scene/book-pose.js';
+import { leavesOf } from '../turns/leaf-pose.js';
 import { shapeShadow } from '../scene/contact-shadow.js';
 import { groundBox } from './rig.js';
 import type { Reading } from './reading.js';
@@ -13,18 +13,7 @@ import type { Stage } from './stage.js';
 export function poseScene(b: BookMeshes, stage: Stage, r: Reading, segments: [number, number]): void {
   const d = b.dims;
   const f = r.flipper;
-  poseBook(b, stage.shared, {
-    flipper: f,
-    shown: r.shown,
-    target: sheetsBySide(d, f.left),
-    curl: r.preset.curl,
-    segments,
-    dim: r.dim,
-    // an older preset has no soft cover's group: a hard cover never reads it
-    stiffness: d.soft ? r.preset.softCover.stiffness : 1,
-    // a perfect bound block, glued: its pages open less flat
-    rise: d.soft && d.spined ? r.preset.perfectBound : null,
-  });
+  poseBook(b, stage.shared, { ...leavesOf(r, segments), dim: r.dim });
   const frame = r.rig.frame;
   if (frame) stage.place(frame);
 

@@ -2,7 +2,14 @@
 // surface (« impression »: a light sheen, a clear coat; « papier »: matte, the paper's grain). One shader patch for
 // both: the curl in the vertex shader, recto and verso two textures chosen by the facing, the shadows of the gutter,
 // of the curl's hollow and of a turning page — those two on a cover's inner face only, never on its outside.
-import { DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial, type IUniform, type Texture } from 'three';
+import {
+  DoubleSide,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
+  ShaderChunk,
+  type IUniform,
+  type Texture,
+} from 'three';
 import type { RenderPreset } from '@slopesque/book';
 import { CURL_FUNCTIONS, CURL_UNIFORMS } from '../curl/curl-glsl.js';
 import { GLOW_END, withShared } from './materials.js';
@@ -26,6 +33,9 @@ export interface SheetUniforms {
   uReceive: IUniform<number>;
   /** A cover's outer face: 1 its recto (the front cover), −1 its verso (the back cover), 0 none (a sheet). */
   uOuter: IUniform<number>;
+  /** Its sides' heights over the binding (right, left) and how far from it they are reached (cm). */
+  uDive: IUniform<[number, number]>;
+  uDiveReach: IUniform<number>;
   /** A glued block's rise near the gutter (cm; 0: flat) and where it settles from the binding (cm). */
   uRise: IUniform<number>;
   uReach: IUniform<number>;
@@ -70,6 +80,8 @@ function uniformsOf(preset: RenderPreset, size: [number, number], outer: number)
     uDim: { value: 0 },
     uReceive: { value: 1 },
     uOuter: { value: outer },
+    uDive: { value: [0, 0] },
+    uDiveReach: { value: 1 },
     uRise: { value: 0 },
     uReach: { value: 1 },
   };
@@ -102,20 +114,40 @@ if (gl_FrontFacing == (uSide > 0.0)) diffuseColor.rgb *= 1.0 - uCurlShadow * vMp
 diffuseColor.rgb *= 1.0 - mphTurnShadow(vMphPlane) * uReceive * (1.0 - uCurl) * mphInner;
 diffuseColor.rgb *= 1.0 - uDim;`;
 
-/** A glued block's pages rising near the gutter: a hump, nothing at the binding, `uRise` at `uReach` from it, fading
- *  away; the normal of a leaf at rest tilted with it (a turning leaf's rise is small and fading: its normal kept). */
-const RISE = /* glsl */ `
+/** The leaf's place across the gutter (`leafPoint` of turns/leaf-pose.ts, the same steps): from the binding, each
+ *  side reaches its height (`uDive`: the right's, the left's) `uDiveReach` from it; a glued block's pages rise in a
+ *  hump, nothing at the binding, `uRise` at `uReach` from it. The normal tilted with the slope. */
+const GUTTER = /* glsl */ `
+uniform vec2 uDive;
+uniform float uDiveReach;
 uniform float uRise;
 uniform float uReach;
-void mphRise(inout vec3 pos, inout vec3 normal) {
-  if (uRise <= 0.0) return;
-  float x = abs(pos.x) / uReach;
-  float e = exp(1.0 - x);
-  pos.z += uRise * x * e;
-  if (uCurl > 0.5) return;
-  float slope = uRise / uReach * (1.0 - x) * e;
-  normal = normalize(vec3(-sign(pos.x) * slope, 0.0, 1.0)) * sign(normal.z);
+void mphGutterShape(inout vec3 pos, inout vec3 normal) {
+  float side = pos.x >= 0.0 ? 1.0 : -1.0;
+  float u = min(1.0, abs(pos.x) / max(uDiveReach, 1e-6));
+  float dive = pos.x >= 0.0 ? uDive.x : uDive.y;
+  pos.z += dive * (1.0 - (1.0 - u) * (1.0 - u));
+  float slope = side * dive * 2.0 * (1.0 - u) / max(uDiveReach, 1e-6);
+  if (uRise > 0.0) {
+    float x = abs(pos.x) / uReach;
+    float e = exp(1.0 - x);
+    pos.z += uRise * x * e;
+    slope += side * uRise / uReach * (1.0 - x) * e;
+  }
+  normal = normalize(vec3(normal.x - slope * normal.z, normal.y, normal.z));
 }`;
+
+/** The normal where a fold is tighter than a cell of the grid (a page landing, its fold at the binding): along that
+ *  cell its two sides' normals cancel out, or the far side's shows (facing away: a dark line); there the facet's own
+ *  is taken. */
+export const FOLD_NORMAL = ShaderChunk.normal_fragment_begin.replace(
+  'vec3 normal = normalize( vNormal );',
+  `vec3 normal = normalize(vNormal);
+vec3 mphFacet = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))) * faceDirection;
+float mphTrust = smoothstep(0.2, 0.6, length(vNormal))
+  * smoothstep(-0.2, 0.0, dot(normal * faceDirection, normalize(vViewPosition)));
+normal = normalize(mix(mphFacet, normal, mphTrust));`,
+);
 
 /** The curl and the two faces patched into a lit material (its light stays three's). */
 function curled(m: LeafMaterial, shared: SharedUniforms, key: string): void {
@@ -126,19 +158,20 @@ function curled(m: LeafMaterial, shared: SharedUniforms, key: string): void {
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
-        `#include <common>\n${CURL_UNIFORMS}\n${CURL_FUNCTIONS}\n${RISE}\nvarying vec2 vMphRest;\nvarying vec2 vMphPlane;\nvarying float vMphHollow;`,
+        `#include <common>\n${CURL_UNIFORMS}\n${CURL_FUNCTIONS}\n${GUTTER}\nvarying vec2 vMphRest;\nvarying vec2 vMphPlane;\nvarying float vMphHollow;`,
       )
       .replace(
         '#include <beginnormal_vertex>',
-        `vec3 mphNormal;\nvec3 mphPos = mphCurl(position.xy, mphNormal);\nmphRise(mphPos, mphNormal);\nvec3 objectNormal = mphNormal;\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3(tangent.xyz);\n#endif`,
+        `vec3 mphNormal;\nvec3 mphPos = mphCurl(position.xy, mphNormal);\nfloat mphCurlZ = mphPos.z;\nmphGutterShape(mphPos, mphNormal);\nvec3 objectNormal = mphNormal;\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3(tangent.xyz);\n#endif`,
       )
       .replace(
         '#include <begin_vertex>',
-        `vec3 transformed = mphPos;\nvMphRest = position.xy;\nvMphPlane = vec2(mphPos.x, mphPos.y - uSize.y * 0.5);\nvMphHollow = uCurl > 0.5 ? clamp(mphPos.z / max(0.001, 2.0 * uR + 0.001), 0.0, 1.0) * (1.0 - abs(mphNormal.z)) : 0.0;`,
+        `vec3 transformed = mphPos;\nvMphRest = position.xy;\nvMphPlane = vec2(mphPos.x, mphPos.y - uSize.y * 0.5);\nvMphHollow = uCurl > 0.5 ? clamp(mphCurlZ / max(0.001, 2.0 * uR + 0.001), 0.0, 1.0) * (1.0 - abs(mphNormal.z)) : 0.0;`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${FRAGMENT_HEAD}`)
       .replace('#include <map_fragment>', FRAGMENT_MAP)
+      .replace('#include <normal_fragment_begin>', FOLD_NORMAL)
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${GLOW_END}`);
   };
 }

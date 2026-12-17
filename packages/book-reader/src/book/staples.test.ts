@@ -45,8 +45,8 @@ describe('when the staples show', () => {
     expect(staplesShown(hard, 0, []).outside).toBe(false);
   });
 
-  it('the legs lie on the centre spread’s pages', () => {
+  it('the legs lie on the centre spread’s binding, where its pages meet', () => {
     expect(insideZ(d, { left: 3, right: 3 })).toBeCloseTo(d.tc + 3 * d.ts);
-    expect(insideZ(d, { left: 2, right: 3 })).toBeCloseTo(d.tc + 3 * d.ts);
+    expect(insideZ(d, { left: 2, right: 3 })).toBeCloseTo(d.tc + 2 * d.ts);
   });
 });

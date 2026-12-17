@@ -8,8 +8,8 @@
 //
 // A soft cover (« non relié », a magazine; « dos carré collé »): the covers are leaves like the sheets, the page's
 // size, a little heavier, curled like them; no board, no overhang. The back cover lies on the ground, the front one
-// on the block; their insides take the endpapers' places. Stapled, it has no spine (the fold's width is the block's
-// and the two covers'); perfect bound, a flat glued spine as wide as the printer makes it (`perfectSpineMm`): the
+// on the block; their insides take the endpapers' places. Stapled, it has no spine: its cover is folded round its
+// sheets (the fold as wide as the block and the two covers, `scene/fold.ts`); perfect bound, a flat glued spine as wide as the printer makes it (`perfectSpineMm`): the
 // sheets drawn as thick as that width says.
 import type { CoverGeometry, RenderPreset } from '@slopesque/book';
 import { perfectSpineMm } from '@slopesque/book/geometry';
@@ -141,6 +141,11 @@ export function sheetsBySide(d: BookDims, left: number): { left: number; right: 
 
 /** The top of a block of `count` sheets: a resting sheet lies there (T-007: on its block, over the board). */
 export const restZ = (d: BookDims, count: number): number => d.tc + count * d.ts;
+
+/** The height of the binding when the book lies open: where the two blocks' top pages meet, the lower one's top
+ *  (the higher block's top page dips into the gutter to meet it), from the blocks as shown. */
+export const bindingZ = (d: BookDims, blocks: { left: number; right: number }): number =>
+  restZ(d, Math.min(blocks.left, blocks.right));
 
 /** The page slots of the book: 0 the front cover's surface, 1…2n the interior pages, 2n + 1 the back cover's. */
 export const coverFrontSlot = 0;

@@ -15,7 +15,7 @@
 //      L·sin(πp) — a rotation keeps every length, where a lift added to z alone would stretch the sheet (3.6 % at
 //      the default lift; the grid keeps its lengths at 1 %).
 // A sheet turning back (left to right) is the same curl in a mirrored frame (`side` = -1).
-import { clamp, dist, type Vec2 } from '../math.js';
+import { clamp, dist, smoothstep, type Vec2 } from '../math.js';
 
 export interface CurlParams {
   /** Grab point, on the sheet at rest. */
@@ -102,11 +102,13 @@ export const progressOf = (G: Vec2, T: Vec2): number => (G.x <= EPS ? 0 : clamp(
 
 /** The radius at the end of a turn: down to 0 over the last `landing` part, for a clean landing. */
 export const landingRadius = (R: number, p: number, landing: number): number =>
-  landing <= 0 ? R : R * clamp((1 - p) / landing, 0, 1);
+  landing <= 0 ? R : R * smoothstep(0, 1, (1 - p) / landing);
 
-/** The angle the whole sheet is lifted by about the binding (the fore edge raised by `lift`, most at mid-turn). The
- *  shader receives its cosine and sine (`uLiftTurn`), computed here once per sheet. */
-export const liftAngle = (c: CurlParams): number => Math.asin(clamp((c.lift * Math.sin(Math.PI * c.p)) / c.W, 0, 1));
+/** The angle the whole sheet is lifted by about the binding (the fore edge raised by `lift`, most at mid-turn), never
+ *  more than the fold's height over a page: the part laid over keeps above the pages it reaches while the fold
+ *  flattens. The shader receives its cosine and sine (`uLiftTurn`), computed here once per sheet. */
+export const liftAngle = (c: CurlParams): number =>
+  Math.min(Math.asin(clamp((c.lift * Math.sin(Math.PI * c.p)) / c.W, 0, 1)), Math.atan2(2 * c.R, c.W));
 
 /** x − sin x and its slope 1 − cos x, by their series near 0 (no cancellation in single precision). */
 const rollLength = (x: number) => (x < 0.1 ? x ** 3 / 6 - x ** 5 / 120 : x - Math.sin(x));

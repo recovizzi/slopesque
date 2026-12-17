@@ -4,6 +4,7 @@ import {
   curlFrame,
   curlParams,
   curlVertex,
+  landingRadius,
   minCurlRadius,
   progressOf,
   type CurlParams,
@@ -178,5 +179,29 @@ describe('the curl', () => {
     const f = curlFrame(c);
     expect(f.beta).toBeCloseTo(Math.asin(0.18), 3);
     for (const p of grid(c).flat()) expect(Math.hypot(p.nx, p.ny, p.nz)).toBeCloseTo(1, 9);
+  });
+
+  it('flattens into its landing smoothly: full before its last part, none at the end, no step in between', () => {
+    expect(landingRadius(2, 0.4, 0.5)).toBe(2);
+    expect(landingRadius(2, 1, 0.5)).toBe(0);
+    expect(landingRadius(2, 0.75, 0.5)).toBeCloseTo(1, 9);
+    expect(landingRadius(2, 0.5, 0)).toBe(2);
+    const slope = (p: number) => (landingRadius(2, p + 1e-4, 0.5) - landingRadius(2, p, 0.5)) / 1e-4;
+    expect(Math.abs(slope(0.5))).toBeLessThan(0.01);
+    expect(Math.abs(slope(1 - 1e-4))).toBeLessThan(0.01);
+  });
+
+  it('while it flattens, the part laid over never sinks under the page it lands on (the arch kept within the fold)', () => {
+    const G = v2(W, H / 2);
+    for (let x = W; x >= -W; x -= W / 40) {
+      const c = curlParams({
+        ...{ G, T: v2(x, H / 2), W, H, radiusRatio: 0.12, liftRatio: 0.18 },
+        landing: 0.5,
+        minRadius: 0.5,
+        settling: true,
+        side: 1,
+      });
+      for (const p of grid(c).flat()) expect(p.z).toBeGreaterThan(-1e-9);
+    }
   });
 });

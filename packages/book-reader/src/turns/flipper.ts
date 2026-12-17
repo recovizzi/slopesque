@@ -242,7 +242,8 @@ function settled(t: Turn): 'land' | 'back' | null {
   if (m.kind === 'auto') return m.t >= m.ms ? 'land' : null;
   if (m.kind === 'peel') return m.goal === 0 && m.amount <= 0 ? 'back' : null;
   if (m.kind === 'spring') {
-    const near = dist(t.T, m.to) < 0.02 && Math.hypot(m.v.x, m.v.y) < 1;
+    // a twentieth of a millimetre away, too slow to see: its last step no larger than the ones before
+    const near = dist(t.T, m.to) < 0.005 && Math.hypot(m.v.x, m.v.y) < 0.3;
     return near ? (m.complete ? 'land' : 'back') : null;
   }
   return null;

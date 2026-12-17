@@ -100,6 +100,9 @@ export const RenderPresetSchema = z.strictObject({
     hingeCm: nonNegative,
     spineGapCm: nonNegative,
     blockSettleMs: PositiveSchema,
+    /** How far from the binding the top pages of an open book reach their block's height: the higher block's top
+     *  page dips into the gutter to meet the other at the binding. Default for the books saved before it. */
+    gutterCm: PositiveSchema.default(1.5),
   }),
   materials: z.strictObject({
     cover: z.strictObject({

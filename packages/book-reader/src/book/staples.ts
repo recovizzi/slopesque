@@ -3,7 +3,7 @@
 // its two legs are bent flat inside, along the gutter of the centre spread (the middle of the book). Elsewhere they
 // are hidden by the pages.
 import type { StaplesPreset } from '@slopesque/book';
-import { restZ, type BookDims } from './layout.js';
+import { bindingZ, type BookDims } from './layout.js';
 
 /** The staples' heights along the fold (y, the page's middle at 0): the outer ones `inset` of the height from the head
  *  and the foot, the others evenly between; one alone sits in the middle. */
@@ -38,9 +38,8 @@ export function staplesShown(d: BookDims, left: number, turning: readonly number
   };
 }
 
-/** Where the legs lie: the top of the taller of the two blocks of the centre spread. */
-export const insideZ = (d: BookDims, blocks: { left: number; right: number }): number =>
-  restZ(d, Math.max(blocks.left, blocks.right));
+/** Where the legs lie: on the binding of the centre spread, where its two pages meet. */
+export const insideZ = (d: BookDims, blocks: { left: number; right: number }): number => bindingZ(d, blocks);
 
 /** Where the crowns lie: on the fold's outside — toward −x when the book lies on its cover, +x on its back cover —,
  *  at the middle of the book's thickness. */

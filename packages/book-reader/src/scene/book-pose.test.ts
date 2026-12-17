@@ -1,12 +1,12 @@
 // The book's objects and their pose for a soft cover (« non relié »): its covers are leaves curled like the pages, no
-// board, no spine; and a hard cover's boards still rigid. Three's objects only (no WebGL: nothing is drawn).
+// board, no spine (a stapled one's fold, the cover's); and a hard cover's boards still rigid. Three's objects only (no WebGL: nothing is drawn).
 import { DataTexture, type Texture } from 'three';
 import { describe, expect, it } from 'vitest';
-import { sheetsBySide, type BookDims } from '../book/layout.js';
+import type { BookDims } from '../book/layout.js';
 import type { EngineBinding } from '../book/source.js';
 import { bindTextures, placeholders } from '../engine/bind.js';
 import { DEFAULT_PRESET } from '../preset.js';
-import { dims, settings, softDims } from '../test-support.js';
+import { dims, restPose, settings, softDims } from '../test-support.js';
 import { newFlipper, requestTurn, stepFlipper, type Flipper } from '../turns/flipper.js';
 import { pageKey, type TextureKey } from '../textures/lod.js';
 import { buildBook, curledLeaves, tuneBook, type BookMeshes } from './book-mesh.js';
@@ -19,17 +19,7 @@ const shared = sharedUniforms();
 const book = (d: BookDims, binding: EngineBinding) => buildBook(d, binding, shared, DEFAULT_PRESET, [8, 2]);
 
 function pose(b: BookMeshes, f: Flipper, stiffness = DEFAULT_PRESET.softCover.stiffness): void {
-  const side = sheetsBySide(b.dims, f.left);
-  poseBook(b, shared, {
-    flipper: f,
-    shown: side,
-    target: side,
-    curl: DEFAULT_PRESET.curl,
-    segments: [8, 2],
-    dim: { left: 0, right: 0 },
-    stiffness,
-    rise: null,
-  });
+  poseBook(b, shared, restPose(b.dims, f, { stiffness }));
 }
 
 /** The flipper `ms` into a turn asked from `left`. */
@@ -43,14 +33,15 @@ const softCovers = (b: BookMeshes) => {
 };
 
 describe('a soft cover’s objects', () => {
-  it('two leaves on the sheets’ plane, in their finish: no board, no spine', () => {
+  it('two leaves on the sheets’ plane, in their finish: no board, no spine, a fold in the same finish', () => {
     const d = softDims(4);
     const b = book(d, PRINT);
     const c = softCovers(b);
     expect(c.finish).toBe('print');
     expect(c.front.geometry).toBe(b.sheetGeometry);
-    // its two covers, the blocks, the sheets, its staples
-    expect(b.content.children).toHaveLength(2 + 2 + d.sheets + 1);
+    // its two covers and its fold, the blocks, the sheets, its staples
+    expect(b.content.children).toHaveLength(2 + 1 + 2 + d.sheets + 1);
+    expect([c.spine, c.fold?.material.clearcoat]).toEqual([null, DEFAULT_PRESET.softCover.print.clearcoat]);
     expect(curledLeaves(b).map(([leaf]) => leaf)).toEqual([0, 1, 2, 3, 4, 5]);
     expect(c.front.material.clearcoat).toBe(DEFAULT_PRESET.softCover.print.clearcoat);
     const paper = softCovers(book(d, { kind: 'softcover', finish: 'paper' }));
