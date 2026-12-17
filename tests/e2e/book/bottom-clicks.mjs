@@ -4,7 +4,7 @@
 // in the viewport's bottom 140 px). Real mouse clicks (`page.mouse.click`, never a locator's click, which scrolls)
 // on the panel's bottom rows, at its left, middle and right, all reach the app — the stapled and the perfect bound
 // book, light and dark —, and the download, brought to the window's bottom edge, clicked there gives its file.
-import { check, shot } from '../lib.mjs';
+import { check, shot, until } from '../lib.mjs';
 import { home, TITLE } from './binding.mjs';
 import { chooseOutput, openFinish } from './outputs.mjs';
 import { THICK } from './perfect.mjs';
@@ -51,6 +51,13 @@ export async function bottomClicks(L) {
       await win.getByRole('button', { name: 'Imprimeur', exact: true }).click();
       const interior = win.getByRole('button', { name: /^Pages intérieures/ });
       await interior.waitFor();
+      // the book bound as said: the report's line is its binding's (× 4 for a stapled book, 32 pages for a glued one)
+      const said = binding === 'stapled' ? /il manque \d+ pages intérieures/ : /^(?![\s\S]*Moins de 32)/;
+      const report = win.getByRole('region', { name: 'Rapport d’impression' });
+      check(
+        await until(async () => said.test(await report.innerText()), 10000),
+        `book (780 × 720, ${binding}, ${colors}): the print report is a ${binding} book's`,
+      );
       const lost = await lostClicks(p);
       check(
         !lost.length,

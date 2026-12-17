@@ -7,8 +7,8 @@
 // 780 and 360 px (the shots `R3-06-*`, `R3-07-*`).
 import { check, shot, until } from '../lib.mjs';
 import { png } from '../page.mjs';
-import { propsTab, saved } from './binding.mjs';
-import { create, newBookWindow, openBook, pane, panel } from './setup.mjs';
+import { home, propsTab, saved } from './binding.mjs';
+import { create, newBookWindow, pane, panel } from './setup.mjs';
 
 export const SKY = 'Le ciel trop petit';
 
@@ -38,9 +38,9 @@ const alertOf = app => props(app).locator('.mph-print-alert', { hasText: '« Fon
 async function studio(L, size, made) {
   const p = await panel(L, size);
   const app = pane(p.frame);
-  await openBook(p.frame);
+  await home(p.frame);
   if (!made) await create(p.frame, await newBookWindow(p.frame), SKY, 'Carré');
-  else if (!(await app.locator('.mph-studio').count())) await app.locator('.mph-book-open', { hasText: SKY }).click();
+  else await app.locator('.mph-book-open', { hasText: SKY }).first().click();
   await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
   await p.page.mouse.move(5, 5);
   return { ...p, app };
