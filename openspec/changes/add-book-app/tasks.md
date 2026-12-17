@@ -499,12 +499,12 @@ par défaut, à confirmer par le développement » ; l'orchestrateur les aligne 
       mesurables** sur des images échantillonnées d'un tournage scripté (aucune image avec un trou à la gouttière, aucune
       interpénétration, vitesse continue jusqu'au repos), en tests de la géométrie et dans l'e2e du Lab — Opus
       (R3-ENGINE) · T-048, T-047, F-153, F-154
-- [ ] 11.12 [server] [web] [infra] R3-11 — tout lien public d'un livre (partage, « Copier », « Ouvrir », QR code, le lien
+- [x] 11.12 [server] [web] [infra] R3-11 — tout lien public d'un livre (partage, « Copier », « Ouvrir », QR code, le lien
       envoyé dans le chat, les liens du lecteur, `og:url`, `og:image`, les réponses du serveur) bâti sur
       `BOOKS_PUBLIC_URL`, jamais sur `PUBLIC_URL` ; l'audit et ses tests ; le chemin de déploiement (`pnpm deploy:prod
       --books`, bloc Caddy de l'hôte des livres) prêt, **pas lancé** (un `--dry-run` qui ne touche rien au loin est
       permis) — Opus (R3-PUBLISH) · T-188b, T-188, T-194, F-145g
-- [ ] 11.13 [server] [book] R3-12 — `GET /` sur l'hôte des livres : le **livre de présentation** de Ma Petite Histoire
+- [x] 11.13 [server] [book] R3-12 — `GET /` sur l'hôte des livres : le **livre de présentation** de Ma Petite Histoire
       (texte : `work/round-r3/livre-presentation.md`), lu dans le lecteur 3D des livres publiés, servi avec le serveur
       (sans fin, sans compte), régénéré par un script, sous un budget de poids ; aucune trace de Slopesque sur l'hôte des
       livres (404, 503, chrome du lecteur, titres, méta, image d'aperçu, en-têtes) : l'audit, ses corrections et un test

@@ -427,11 +427,14 @@ enfants, en français, qui dit simplement le concept et ce que l'outil permet (d
 texte riche, poser des ambiances et des bruitages, tourner les pages d'un vrai livre en 3D, terminer en fichier
 autonome, EPUB ou PDF à imprimer, publier 30 jours et partager par un lien, relié ou souple) et **ne nomme jamais
 Slopesque** (round r3, R3-12 ; son texte : `.ai-docs/apps-011/work/round-r3/livre-presentation.md`). Il MUST être fait
-avec les outils de l'application, **livré avec le serveur** (sa source et ses fichiers servis dans le dépôt), sans fin,
-dans aucune table, d'aucun compte, sous un chemin que les règles du nom refusent ; un **script** MUST le régénérer
-depuis sa source par le chemin de la publication, et un test MUST vérifier que ses fichiers répondent à son manifeste.
-Il MUST tenir un **budget de poids** (2,5 Mo pour tous ses fichiers, valeur par défaut, à confirmer par le
-développement), vérifié par un test, et porter les en-têtes des livres publiés (CSP stricte, `noindex`, aucun cookie).
+avec les outils de l'application, **livré avec le serveur** (sa source — un script qui dessine ses pages et écrit son
+projet `.mph` — et ses fichiers servis dans le dépôt, ceux-ci sous `_/home/`), sans fin, dans aucune table, d'aucun
+compte, sous un chemin que les règles du nom refusent ; ce **script** MUST le régénérer depuis sa source par le chemin
+de la publication (l'application elle-même : l'atelier, puis « Terminer › Archive site web »), et un test MUST vérifier
+que ses fichiers répondent à son manifeste. Il MUST tenir un **budget de poids** (2 Mo pour tous ses fichiers), vérifié
+par un test, et porter les en-têtes des livres publiés (CSP stricte, `noindex`, aucun cookie). Sans lui (dossier absent
+ou abîmé), `/` MUST répondre une petite page qui ne nomme pas Slopesque (« Ma Petite Histoire », « Les livres se
+partagent par lien. Chaque livre reste en ligne 30 jours. ») et le serveur l'écrire dans son journal.
 Spec : F-164e, T-187.
 
 #### Scenario: Taper l'adresse seule
