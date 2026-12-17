@@ -90,7 +90,10 @@ function soundOf(v: unknown): ManifestSound | null {
   if (numbers.some(k => typeof v[k] !== 'number') || typeof v.pageTurnSound !== 'boolean') return null;
   const sounds = v.sounds.every(s => isObject(s) && typeof s.id === 'string' && typeof s.src === 'string');
   const cues = v.cues.every(c => isObject(c) && typeof c.pageIndex === 'number');
-  return sounds && cues ? (v as ManifestSound) : null;
+  if (!sounds || !cues) return null;
+  // a manifest written before the page turn could play a book's sound: the reader's own rustle
+  const turn = typeof v.pageTurnSoundId === 'string' ? v.pageTurnSoundId : null;
+  return { ...(v as ManifestSound), pageTurnSoundId: turn };
 }
 
 /** The binding a manifest says (a hard cover; a stapled or perfect bound soft one and its finish). */

@@ -127,11 +127,18 @@ describe('the sounds of the manifest', () => {
     duckRatio: 0.6,
     effectQueueMax: 3,
     pageTurnSound: true,
+    pageTurnSoundId: null,
     defaultVolume: 0.6,
   };
   it('a silent book has none; a book’s sounds are read as they are', () => {
     expect(readManifest(sample(true), null).sound).toBeNull();
     expect(readManifest({ ...sample(true), sound }, null).sound).toEqual(sound);
+    const turn = { ...sound, pageTurnSoundId: 'forest' };
+    expect(readManifest({ ...sample(true), sound: turn }, null).sound).toEqual(turn);
+  });
+  it('a manifest written before the page turn could play a book’s sound: the reader’s own rustle', () => {
+    const { pageTurnSoundId: _, ...older } = sound;
+    expect(readManifest({ ...sample(true), sound: older }, null).sound).toEqual(sound);
   });
   it('sounds it can’t read leave the book silent, not broken', () => {
     const broken = { ...sound, crossfadeMs: '2s' };

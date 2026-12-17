@@ -21,8 +21,9 @@ export async function webp(width = 32, height = 32) {
     .toBuffer();
 }
 
-/** An MP3 as the server judges one (an ID3v2.3 tag, then bytes of its own). */
-export const mp3 = () => Buffer.concat([Buffer.from([0x49, 0x44, 0x33, 3, 0, 0, 0, 0, 0, 0]), randomBytes(200)]);
+/** An MP3 as the server judges one (an ID3v2.3 tag, then `bytes` of its own). */
+export const mp3 = (bytes = 200) =>
+  Buffer.concat([Buffer.from([0x49, 0x44, 0x33, 3, 0, 0, 0, 0, 0, 0]), randomBytes(bytes)]);
 
 export interface SmallBook {
   manifest: BookManifest;
@@ -31,11 +32,12 @@ export interface SmallBook {
 }
 
 /** A book of four pages (covers and two interior), its spine (none: `soft`, a soft bound book), and an ambiance on its
- *  first interior page if asked. */
+ *  first interior page if asked; `turn`: with it, an effect of these bytes the page turn plays. */
 export async function smallBook({
   sound = false,
   soft = false,
-}: { sound?: boolean; soft?: boolean } = {}): Promise<SmallBook> {
+  turn,
+}: { sound?: boolean; soft?: boolean; turn?: number } = {}): Promise<SmallBook> {
   const files = new Map<string, Buffer>();
   const add = (b: Buffer) => (files.set(sha256(b), b), sha256(b));
   const texture = async (w: number, h: number): Promise<TextureRef> => ({
@@ -47,7 +49,8 @@ export async function smallBook({
   const pages = [];
   for (let i = 0; i < 4; i++) pages.push(await texture(64, 64));
   const textures = { pages, spine: soft ? null : await texture(8, 64), endpapers: [] };
-  const ambiance = sound ? add(mp3()) : null;
+  const ambiance = sound || turn !== undefined ? add(mp3()) : null;
+  const page = turn === undefined ? null : add(mp3(turn));
   return {
     files,
     manifest: fixtureManifest(
@@ -55,12 +58,16 @@ export async function smallBook({
       ambiance === null
         ? null
         : {
-            sounds: [{ id: 'forest', src: ambiance, kind: 'ambiance', volume: 0.8 }],
+            sounds: [
+              { id: 'forest', src: ambiance, kind: 'ambiance', volume: 0.8 },
+              ...(page ? [{ id: 'page', src: page, kind: 'effect' as const, volume: 1 }] : []),
+            ],
             cues: [{ pageIndex: 1, ambiance: 'forest', silence: false, effect: null }],
             crossfadeMs: 800,
             duckRatio: 0.5,
             effectQueueMax: 3,
             pageTurnSound: true,
+            pageTurnSoundId: page ? 'page' : null,
             defaultVolume: 0.8,
           },
       soft ? 'softcover' : 'hardcover',

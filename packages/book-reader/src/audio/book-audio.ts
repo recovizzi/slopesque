@@ -2,15 +2,15 @@
 // « File des bruitages », « Bruit de page », « Sons du livre fermé », « Le son après un premier geste », « Pause quand
 // on ne regarde plus »; T-272, T-274): it listens to the engine and plays through the mixer it is given. Its graph:
 // the book's gain (its volume, its muting) ← the ambiences' bus (the ducking) ← one voice per ambience (its fades),
-// and ← the effects, ← the page-turn noise. The rules (which ambience, which effects, the queue) are the pure
-// functions of `@slopesque/book/sound`; this class plays them out in time.
+// and ← the effects, ← the page-turn noise (turn.ts: the reader's own rustle, or the book's sound its author chose).
+// The rules (which ambience, which effects, the queue) are the pure functions of `@slopesque/book/sound`; this class
+// plays them out in time.
 import { ambianceAt, soundsForSpread, type ManifestSound } from '@slopesque/book/sound';
-import { dataUriBlob } from '../book/manifest.js';
 import type { EngineEvent } from '../engine/types.js';
 import { ClipCache, nearSounds } from './clips.js';
 import { EffectPlayer } from './effects.js';
-import { PAGE_TURN_URI } from './page-turn.js';
-import type { AudioSnapshot, Bus, Clip, Mixer, Voice } from './types.js';
+import { PageTurns } from './turn.js';
+import type { AudioSnapshot, Bus, Mixer, Voice } from './types.js';
 
 /** What the audio needs of the engine. */
 export interface AudioHost {
@@ -35,9 +35,8 @@ export interface BookAudioOptions {
 }
 
 export { DUCK_MS } from './effects.js';
-/** The fade of a pause or a resume (ms); the page turns' level. */
+/** The fade of a pause or a resume (ms). */
 export const FADE_MS = 300;
-const TURN_GAIN = 0.7;
 
 interface Ambience {
   id: string;
@@ -53,7 +52,7 @@ export class BookAudio {
   private readonly listeners = new Set<() => void>();
   private readonly off: () => void;
   private ambience: Ambience | null = null;
-  private turnClip: Promise<Clip | null> | null = null;
+  private readonly pageTurns: PageTurns;
   private stopping = new Set<Voice>();
   private resumeAt: { id: string; offsetMs: number } | null = null;
   private started = false;
@@ -84,6 +83,13 @@ export class BookAudio {
       duckRatio: o.sound.duckRatio,
       max: o.sound.effectQueueMax,
       active: () => this.active,
+      changed: () => this.changed(),
+    });
+    this.pageTurns = new PageTurns({
+      mixer: m,
+      into: this.master,
+      sound: o.sound,
+      load: o.load,
       changed: () => this.changed(),
     });
     this.off = host.on(e => this.handle(e));
@@ -167,6 +173,7 @@ export class BookAudio {
         ambiance: this.ambience?.voice?.gain.value() ?? 0,
       },
       turns: this.turns,
+      turnSound: this.pageTurns.heard,
     };
   }
 
@@ -179,6 +186,7 @@ export class BookAudio {
     this.off();
     for (const v of [this.ambience?.voice, ...this.stopping]) v?.stop();
     this.effects.dispose();
+    this.pageTurns.dispose();
     this.o.mixer.dispose();
     this.listeners.clear();
     this.o.cleanup?.();
@@ -228,16 +236,8 @@ export class BookAudio {
   }
 
   private pageTurn(): void {
-    this.turnClip ??= dataUriBlob(PAGE_TURN_URI)
-      .arrayBuffer()
-      .then(b => this.o.mixer.decode(b))
-      .catch(() => null);
     this.turns++;
-    void this.turnClip.then(clip => {
-      if (!clip || !this.active) return;
-      const v = this.o.mixer.play(clip, this.master, { loop: false, offsetMs: 0, gain: TURN_GAIN });
-      this.o.mixer.after(clip.durationMs, () => v.stop());
-    });
+    this.pageTurns.play(() => this.active);
   }
 
   /** Everything fades out and stops; the ambience's place in its loop is kept for `play()`. */

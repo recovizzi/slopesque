@@ -136,11 +136,32 @@ describe('a manifest sent for publication', () => {
       duckRatio: 0.5,
       effectQueueMax: 1,
       pageTurnSound: false,
+      pageTurnSoundId: null,
       defaultVolume: 1,
     });
     expect(read(both)).toEqual({
       ok: false,
       error: 'Manifeste invalide (sound.sounds.0.src : une texture et un son à la fois).',
+    });
+  });
+
+  it('reads a page turn naming a sound of the book; refuses one naming none (R4-08)', () => {
+    const sound = (pageTurnSoundId: string | null) =>
+      fixtureManifest(manifest().textures, {
+        sounds: [{ id: 'porte', src: sha('porte'), kind: 'effect', volume: 1 }],
+        cues: [],
+        crossfadeMs: 0,
+        duckRatio: 0.5,
+        effectQueueMax: 1,
+        pageTurnSound: true,
+        pageTurnSoundId,
+        defaultVolume: 1,
+      });
+    expect(read(sound('porte')).ok).toBe(true);
+    expect(read(sound(null)).ok).toBe(true);
+    expect(read(sound('vent'))).toEqual({
+      ok: false,
+      error: 'Manifeste invalide (sound.pageTurnSoundId : aucun son de sound.sounds).',
     });
   });
 });

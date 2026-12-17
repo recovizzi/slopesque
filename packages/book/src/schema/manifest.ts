@@ -21,24 +21,31 @@ export const TextureRefSchema = z.strictObject({
 });
 export type TextureRef = z.infer<typeof TextureRefSchema>;
 
-export const ManifestSoundSchema = z.strictObject({
-  sounds: z.array(
-    z.strictObject({ id: z.string().min(1), src: z.string().min(1), kind: z.enum(SOUND_KINDS), volume: UnitSchema }),
-  ),
-  cues: z.array(
-    z.strictObject({
-      pageIndex: CountSchema,
-      ambiance: z.string().min(1).nullable(),
-      silence: z.boolean(),
-      effect: z.string().min(1).nullable(),
-    }),
-  ),
-  crossfadeMs: CountSchema,
-  duckRatio: UnitSchema,
-  effectQueueMax: z.number().int().min(1),
-  pageTurnSound: z.boolean(),
-  defaultVolume: UnitSchema,
-});
+export const ManifestSoundSchema = z
+  .strictObject({
+    sounds: z.array(
+      z.strictObject({ id: z.string().min(1), src: z.string().min(1), kind: z.enum(SOUND_KINDS), volume: UnitSchema }),
+    ),
+    cues: z.array(
+      z.strictObject({
+        pageIndex: CountSchema,
+        ambiance: z.string().min(1).nullable(),
+        silence: z.boolean(),
+        effect: z.string().min(1).nullable(),
+      }),
+    ),
+    crossfadeMs: CountSchema,
+    duckRatio: UnitSchema,
+    effectQueueMax: z.number().int().min(1),
+    pageTurnSound: z.boolean(),
+    /** The sound of `sounds` the page turn plays; null: the reader's own rustle. */
+    pageTurnSoundId: z.string().min(1).nullable(),
+    defaultVolume: UnitSchema,
+  })
+  .refine(s => s.pageTurnSoundId === null || s.sounds.some(x => x.id === s.pageTurnSoundId), {
+    path: ['pageTurnSoundId'],
+    message: 'aucun son de sound.sounds',
+  });
 
 export const BookManifestSchema = z.strictObject({
   manifestVersion: z.literal(MANIFEST_VERSION),

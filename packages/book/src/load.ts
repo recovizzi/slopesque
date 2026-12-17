@@ -33,6 +33,12 @@ function withChecked(json: unknown): unknown {
   return isRecord(json) && !('checked' in json) ? { ...json, checked: [] } : json;
 }
 
+/** A skeleton kept before the page turn could play a sound of the book: the reader's own rustle. */
+function withTurnSound(json: unknown): unknown {
+  if (!isRecord(json) || !isRecord(json.sound) || 'pageTurnSoundId' in json.sound) return json;
+  return { ...json, sound: { ...json.sound, pageTurnSoundId: null } };
+}
+
 /** A skeleton of version 1, before the binding: hard bound, as every book was. */
 function upgraded(json: unknown): unknown {
   if (!isRecord(json) || json.schemaVersion !== 1) return json;
@@ -41,7 +47,7 @@ function upgraded(json: unknown): unknown {
 
 /** A stored `book.json` (of this version or an older one, upgraded): validated, repaired where it can be, checked. */
 export function loadBook(json: unknown): Loaded<Book> {
-  const parsed = BookSchema.safeParse(withChecked(withDescription(withReviewFlags(upgraded(json)))));
+  const parsed = BookSchema.safeParse(withTurnSound(withChecked(withDescription(withReviewFlags(upgraded(json))))));
   if (!parsed.success) return { ok: false, issues: describe(parsed.error.issues) };
   const value = repairBook(parsed.data);
   const issues = bookIssues(value);

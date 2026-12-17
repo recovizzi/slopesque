@@ -1,6 +1,8 @@
 // Invariant 8 — the sound plan: at most one cue per page, on a page of the book; never « Silence » with an ambience;
-// every sound a cue names exists and is of the right kind. Deleting a page deletes its cue, deleting a sound takes it
-// off its cues (`dropSound`, `dropPageCue`); a stored plan with a hole is repaired on load.
+// every sound a cue names exists and is of the right kind; the page turn's sound, when it is the book's, is one of its
+// sounds. Deleting a page deletes its cue, deleting a sound takes it off its cues and off the page turn (`dropSound`,
+// `dropPageCue`); a stored plan with a hole in its cues is repaired on load, one whose page turn names no sound is
+// refused.
 import type { PageSoundCue, SoundPlan } from './schema/sound.js';
 
 const isEmpty = (cue: PageSoundCue): boolean =>
@@ -26,11 +28,13 @@ export function soundIssues(plan: SoundPlan, pageIds: ReadonlySet<string>): stri
     if (cue.effectSoundId !== null && kinds.get(cue.effectSoundId) !== 'effect')
       issues.push(`${at}: ${cue.effectSoundId} is not an effect`);
   }
+  const turn = plan.pageTurnSoundId;
+  if (turn !== null && !kinds.has(turn)) issues.push(`sound.pageTurnSoundId: no sound ${turn}`);
   return issues;
 }
 
-/** The plan with every hole closed: a cue of a missing page, a second cue on a page, a sound of the wrong kind or
- *  missing, and « Silence » with an ambience (the ambience stays) are taken out; a cue left with nothing goes. */
+/** The plan with every hole of its cues closed: a cue of a missing page, a second cue on a page, a sound of the wrong
+ *  kind or missing, and « Silence » with an ambience (the ambience stays) are taken out; a cue left with nothing goes. */
 export function repairSound(plan: SoundPlan, pageIds: ReadonlySet<string>): SoundPlan {
   const kinds = new Map(plan.sounds.map(s => [s.id, s.kind]));
   const seen = new Set<string>();
@@ -67,7 +71,8 @@ export const dropPageCue = (plan: SoundPlan, pageId: string): SoundPlan => ({
 export const cuesUsing = (plan: SoundPlan, soundId: string): PageSoundCue[] =>
   plan.cues.filter(c => c.ambianceSoundId === soundId || c.effectSoundId === soundId);
 
-/** The plan after a sound is deleted: it is off its cues, and a cue left with nothing goes. */
+/** The plan after a sound is deleted: it is off its cues (a cue left with nothing goes) and off the page turn (the
+ *  reader's own rustle again). */
 export function dropSound(plan: SoundPlan, soundId: string): SoundPlan {
   const cues = plan.cues
     .map(c => ({
@@ -76,5 +81,6 @@ export function dropSound(plan: SoundPlan, soundId: string): SoundPlan {
       effectSoundId: c.effectSoundId === soundId ? null : c.effectSoundId,
     }))
     .filter(c => !isEmpty(c));
-  return { ...plan, sounds: plan.sounds.filter(s => s.id !== soundId), cues };
+  const pageTurnSoundId = plan.pageTurnSoundId === soundId ? null : plan.pageTurnSoundId;
+  return { ...plan, sounds: plan.sounds.filter(s => s.id !== soundId), cues, pageTurnSoundId };
 }

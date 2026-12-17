@@ -58,4 +58,6 @@ export interface AudioSnapshot {
   gains: { master: number; duck: number; ambiance: number };
   /** Page-turn noises played so far. */
   turns: number;
+  /** What the page turns play, once one did: the book's effect (its id), or `rustle` (the reader's own). */
+  turnSound: string | null;
 }
