@@ -5,11 +5,11 @@
 // shrinks and the box says so under it, readable and inside the view; « Accepter la taille réduite » makes the fitted
 // size the text's own (the note gone); made a rich text, the box keeps its box, and its writing tools show
 // « Alignement vertical » right after « Alignement »; the chosen rich text's options have no vertical alignment of
-// their own. In 780 and 360 px panels, light and dark, for the captures.
+// their own. In 780 and 360 px panels, light and dark, for the captures; each book deleted after.
 import { check, shot, until } from '../lib.mjs';
 import { inside } from '../page.mjs';
 import { boardArea, centre, drag, grab, tool } from '../draw/setup.mjs';
-import { create, newBookWindow, openBook, pane, panel } from './setup.mjs';
+import { cardAction, create, newBookWindow, openBook, pane, panel } from './setup.mjs';
 
 const TITLE = 'La boîte de texte';
 const WORDS = 'Il était une fois une petite fille qui aimait les histoires du soir. ';
@@ -44,6 +44,16 @@ async function newBook(L, w, colors) {
   await create(p.frame, await newBookWindow(p.frame), `${TITLE} ${w} ${colors}`);
   await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
   return { p, app };
+}
+
+/** The book `title` deleted, from the home: the steps after find the home as it was. */
+async function removeBook(p, app, title) {
+  await app.getByRole('button', { name: 'Retour' }).click();
+  await app.locator('.mph-home').waitFor({ timeout: 10000 });
+  await cardAction(p.frame, title, 'Supprimer…');
+  const confirm = p.frame.getByRole('alertdialog').or(p.frame.getByRole('dialog', { name: /Supprimer ce livre/ }));
+  await confirm.getByRole('button', { name: 'Supprimer', exact: true }).click();
+  await app.getByRole('button', { name: `Actions : ${title}` }).waitFor({ state: 'detached', timeout: 10000 });
 }
 
 /** A point text `words` written at (x, y) with Texte, the writing ended (the text chosen). */
@@ -183,6 +193,7 @@ export async function textBox(L) {
       const { p, app } = await newBook(L, w, colors);
       if (w === 780) await sameSize(p, app, colors);
       await boxOnPage(p, app, w, colors);
+      await removeBook(p, app, `${TITLE} ${w} ${colors}`);
       await p.page.close();
     }
 }
