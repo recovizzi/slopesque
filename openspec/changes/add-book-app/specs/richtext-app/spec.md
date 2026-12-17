@@ -66,16 +66,25 @@ Spec : T-158b, F-072, F-183.
 ### Requirement: Boîte d'écriture
 L'éditeur SHALL pouvoir être monté **dans une boîte** (`DocBox`) : sans titre, sans pied ni action, ses outils rendus
 dans un conteneur donné par l'hôte, le salon fourni par l'hôte (pour le livre : des images gardées sur l'appareil, rien
-d'envoyé au serveur), et une poignée qui expose annuler, rétablir et ce qui est possible. Le rendu en lecture seule d'un
+d'envoyé au serveur), et une poignée qui expose annuler, rétablir et ce qui est possible. Dans une boîte, la barre MUST
+offrir l'**alignement vertical** du texte dans la boîte (haut, milieu, bas) **à côté de l'alignement horizontal**, de
+la même famille de contrôle (round r3, R3-02) ; hors d'une boîte (l'application Texte riche, Propositions), rien ne
+change. Les tailles du texte sont des **points**, la taille standard partagée avec le Dessin (draw-app, « Taille de
+police standard ») ; la boîte reçoit de son hôte combien de ses pixels font un point. Le rendu en lecture seule d'un
 document du dialecte livre (`BookDocView`) et la mesure de l'ajustement (`fitScale` : la plus grande échelle à laquelle
 le texte tient dans une hauteur) MUST être offerts par l'entrée légère du Texte riche, et donner le même rendu que la
 boîte d'écriture.
-Spec : T-158b, T-158c, T-157, F-071, F-077.
+Spec : T-158b, T-158c, T-157, F-071, F-077, F-071f, F-072c.
 
 #### Scenario: Les outils ailleurs
 - **WHEN** un hôte monte la boîte et lui donne un conteneur à gauche de la page
 - **THEN** la barre du Texte riche s'y range, dans l'ordre de l'application Texte riche, et le texte s'écrit dans la
   boîte
+
+#### Scenario: Les alignements d'une boîte
+- **WHEN** un hôte monte la boîte et Léa ouvre l'alignement de la barre
+- **THEN** l'alignement vertical est à côté de l'horizontal, de la même forme ; dans l'application Texte riche, seul
+  l'horizontal existe, comme avant
 
 #### Scenario: Mesurer l'ajustement
 - **WHEN** un texte de 300 px de haut doit tenir dans 240 px

@@ -433,3 +433,82 @@ avec celle-ci (10.9).
 - [x] 10.9 [e2e] Porte du round r2b (avec la 9.14) : `pnpm check`, `pnpm build`, toutes les suites e2e, `kit.mjs`, la
       fumée du développement (`dev-smoke`), preuves visuelles (Dessin, Texte riche, Propositions hors du round
       inchangés) ; captures des rounds r2 et r2b montrées à Rémi — Opus (orchestrateur)
+
+## 11. Round r3 (essai de Rémi sur `94d94716`, 2026-12-17)
+
+Rémi a essayé `feat/book-app` à `94d94716` et répondu aux « à confirmer » du round r2b (proposal, décisions 63 à 76 ;
+design §19c ; ses mots : `.ai-docs/apps-011/work/round-r3/remi-2026-12-17.txt` ; ses réponses : fin de
+`.ai-docs/apps-011/work/CONFIRM.md` ; la liste et le partage : `.ai-docs/apps-011/work/BASE-R3.md`). Chaque point a son
+test (unitaire, composant, e2e `book` ou `draw` à 780 × 620, 360 px de large et 420 px de haut, ou preuve visuelle) et
+ses captures « après » (« avant » pour un défaut) `R3-xx-<quoi>-<light|dark>-<largeur>.png` dans
+`.ai-docs/apps-011/work/round-r3/`. Les valeurs que le développement choisit sont écrites dans le design comme « valeur
+par défaut, à confirmer par le développement » ; l'orchestrateur les aligne à la fusion.
+
+- [x] 11.0 [docs] Le round r3 écrit dans ce changement (proposal, design §19c, exigences, ces tâches), `SPEC.md` v1.2,
+      `TESTS.md` (§2.18) et le texte du livre de présentation (`work/round-r3/livre-presentation.md`) — Opus (R3-SPEC) ·
+      règle 1
+- [ ] 11.1 [draw] [web] R3-01 — en panneau étroit et bas, quand « Page N ▾ » est à droite du haut de la barre d'outils,
+      la barre prend la hauteur libérée (elle commence en haut de l'éditeur) ; si ce n'est pas faisable proprement sans
+      casser la mise en page du canevas, le bouton reste au-dessus de la barre ; dans les deux cas **aucune bande vide** ;
+      test du placement (aucun espace vide mesuré au-dessus de la barre) et étape e2e à 360 × 620 et 360 × 420, captures
+      avant / après — Opus (R3-STUDIO) · F-059g, T-158
+- [ ] 11.2 [web] R3-06 — « Vérifier » dans le « ⋯ » d'une page qui a des alertes non contrôlées : il ouvre les
+      propriétés sur l'onglet **« Impression »**, filtré sur **« Cette page »** ; l'onglet liste les alertes en cours,
+      filtrables « Cette page » / « Tout le livre » (les lignes du livre en tête de « Tout le livre »), choisir une alerte
+      d'une autre page y va ; maquette `R3-06-mockup-*` d'abord ; tests composant et étape e2e — Opus (R3-STUDIO) ·
+      F-097d, F-054, F-097
+- [ ] 11.3 [book] [web] R3-07 — « Contrôler » / « Contrôlé » sur chaque alerte (des pages et du livre) : l'alerte
+      contrôlée reste listée (libellé « Contrôlé », teinte légère), ne compte plus dans la pastille de sa page ni dans
+      « N pages à vérifier », ni dans « Vérifier » ; un second clic la rend ; gardée avec le livre (`.mph`), par la clé
+      de l'alerte qui comprend ce qu'elle mesure (un défaut qui change revient) ; un pas de l'historique de la structure ;
+      l'alerte « Dos carré collé sous 32 pages » vérifiée présente dans le rapport ; tests du modèle (clés, aller-retour
+      `.mph`, défaut changé), composant et e2e — Opus (R3-STUDIO) · F-097e, F-097, F-097c, F-098
+- [ ] 11.4 [e2e] R3-13 — le clic vers y ≈ 680 dans un panneau de 780 × 720 rejoué au vrai pointeur près du bord bas
+      (poignée de redimensionnement du panneau, cadre de l'extension), dans les cas de l'e2e de R2B-BIND (ses reliures),
+      clair et sombre ; conclusion écrite (défaut réel ou non) et correction s'il est réel, avec son test — Opus
+      (R3-STUDIO) · F-059b
+- [ ] 11.5 [draw] [web] R3-02 — l'alignement vertical d'un texte riche rejoint l'alignement horizontal dans les outils
+      d'écriture (mode texte riche), même famille de contrôle, côte à côte ; la barre du calque `rich` choisi ne porte
+      plus le seul alignement vertical (un accès rapide aux deux alignements seulement s'il reste propre : choix dit dans
+      le compte rendu) ; Dessin, Texte riche et Propositions inchangés hors du livre ; tests et captures — Opus (R3-TEXT)
+      · F-071b, F-071f
+- [ ] 11.6 [draw] [web] [book] R3-03 — une **taille de police standard** : l'unité (le point, comme « Taille du texte »
+      du Texte riche ; valeur par défaut, à confirmer par le développement) et son passage au canevas (`pxPerPt` du profil
+      ou de l'hôte : page de livre 300 / 72, Dessin 4 / 3), la même dans l'outil Texte, le Texte riche et les pages de
+      MPH ; un texte simple d'avant relu sans changer d'aspect ; tests qui mesurent la hauteur rendue d'un texte de taille
+      N dans les deux éditeurs — Opus (R3-TEXT) · F-072c, F-072, T-158
+- [ ] 11.7 [draw] [book] [web] R3-04 — l'outil Texte (un seul, Dessin et MPH) : un clic pose un texte ponctuel comme
+      aujourd'hui ; un **cliquer-glisser** trace une **zone de texte** (le texte se replie, redimensionner la zone ne
+      change pas sa taille, la zone pleine fait rétrécir le texte avec l'alerte de R3-05) ; le modèle dans
+      `packages/draw` (opérations pures, montée de version si le document change), annuler, conversion en texte riche
+      sans perte de la zone ; tests du modèle, étapes e2e `draw` et `book` — Opus (R3-TEXT) · F-082b, F-082, F-077
+- [ ] 11.8 [draw] [web] R3-05 — la note de l'ajustement d'une boîte de texte : plus large que le calque si besoin
+      (lisible, attachée au calque, dans la vue du canevas) ; un bouton **« Accepter la taille réduite »** qui fixe la
+      taille demandée à la taille ajustée (un pas d'annulation) et fait disparaître la note ; tests composant et e2e à
+      360 et 780 px, captures — Opus (R3-TEXT) · F-077c, F-077
+- [ ] 11.9 [book-reader] R3-08 — livre agrafé fermé : le pli **suit la couverture** (la feuille de couverture s'enroule
+      autour du pli, sa couleur et sa finition), les agrafes posées dessus, **sans halo gris** (ni dans la lumière, ni
+      dans l'ombre, ni sur le papier) ; aussi avec l'exemple du Lab ; test d'image (le pli autour des agrafes à ΔE2000 ≤ 6
+      de la couverture sous la même lumière), étape e2e du Lab, captures avant / après — Opus (R3-ENGINE) · T-005e,
+      T-005d, F-157b
+- [ ] 11.10 [book-reader] R3-09 — dos carré collé : après un tournage complet, la gouttière entre les deux pages est là à
+      **chaque image** (le fond ne se voit jamais au pli), l'effet de tournage gardé, les pages tenues au centre ; test
+      des images d'un tournage scripté — Opus (R3-ENGINE) · T-047
+- [ ] 11.11 [book-reader] R3-10 — la fin du tournage, toutes reliures : une **pose amortie** sans saut, qui finit nette
+      et sans lenteur ; jamais la partie intérieure de la page qui tourne sous la page du dessous ; **contrôles
+      mesurables** sur des images échantillonnées d'un tournage scripté (aucune image avec un trou à la gouttière, aucune
+      interpénétration, vitesse continue jusqu'au repos), en tests de la géométrie et dans l'e2e du Lab — Opus
+      (R3-ENGINE) · T-048, T-047, F-153, F-154
+- [ ] 11.12 [server] [web] [infra] R3-11 — tout lien public d'un livre (partage, « Copier », « Ouvrir », QR code, le lien
+      envoyé dans le chat, les liens du lecteur, `og:url`, `og:image`, les réponses du serveur) bâti sur
+      `BOOKS_PUBLIC_URL`, jamais sur `PUBLIC_URL` ; l'audit et ses tests ; le chemin de déploiement (`pnpm deploy:prod
+      --books`, bloc Caddy de l'hôte des livres) prêt, **pas lancé** (un `--dry-run` qui ne touche rien au loin est
+      permis) — Opus (R3-PUBLISH) · T-188b, T-188, T-194, F-145g
+- [ ] 11.13 [server] [book] R3-12 — `GET /` sur l'hôte des livres : le **livre de présentation** de Ma Petite Histoire
+      (texte : `work/round-r3/livre-presentation.md`), lu dans le lecteur 3D des livres publiés, servi avec le serveur
+      (sans fin, sans compte), régénéré par un script, sous un budget de poids ; aucune trace de Slopesque sur l'hôte des
+      livres (404, 503, chrome du lecteur, titres, méta, image d'aperçu, en-têtes) : l'audit, ses corrections et un test
+      qui parcourt les réponses ; texte et captures dans le compte rendu — Opus (R3-PUBLISH) · F-164e, F-164f, T-187
+- [ ] 11.14 [e2e] Porte du round r3 : `pnpm check`, `pnpm build`, toutes les suites e2e, `kit.mjs`, la fumée du
+      développement (`dev-smoke`), preuves visuelles (Dessin, Texte riche, Propositions hors du round inchangés) ;
+      captures du round r3 montrées à Rémi — Opus (orchestrateur)

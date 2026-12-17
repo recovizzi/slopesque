@@ -199,8 +199,10 @@ réglages ; il MUST rester montré sous 480 px de large (Q6-01 B, réponse de R�
 jusqu'à sa dernière entrée à toute hauteur du panneau, 420 px compris. Il MUST se placer **au-dessus de la barre
 d'outils**, comme en grand format, sauf quand l'éditeur est à la fois étroit (moins de 480 px de large) et **bas**
 (moins de 460 px de haut) : alors seulement il passe à droite du haut de la barre d'outils (round r2, R2-01 ; Rémi : «
-uniquement lorsqu'il n'y a pas la hauteur disponible »). Sur un livre en lecture seule, « Terminer » MUST
-être bloqué avec sa raison.
+uniquement lorsqu'il n'y a pas la hauteur disponible »). Ce placement MUST NOT laisser de **bande vide** : quand le
+bouton est à droite, la barre d'outils prend la hauteur qu'il libère et commence en haut de l'éditeur ; si cela ne se
+peut pas sans casser la mise en page du canevas, le bouton reste au-dessus de la barre (round r3, R3-01). Sur un livre
+en lecture seule, « Terminer » MUST être bloqué avec sa raison.
 Spec : F-059h, F-058, F-059g, F-059.
 
 #### Scenario: Échec d'enregistrement
@@ -215,6 +217,12 @@ Spec : F-059h, F-058, F-059g, F-059.
 #### Scenario: Le bouton de la page en étroit, avec de la hauteur
 - **WHEN** Léa édite la page 3 dans un panneau de 360 × 620 px
 - **THEN** « Page 3 ▾ » est au-dessus de la barre d'outils, comme à 780 px ; à 360 × 420, il passe à droite de son haut
+
+#### Scenario: Aucune bande vide au-dessus de la barre d'outils
+- **WHEN** Léa édite la page 3 dans un panneau de 360 × 420 px, puis de 360 × 620 px
+- **THEN** dans les deux cas, aucun espace vide ne reste au-dessus de la barre d'outils : à 420 px de haut, la barre
+  commence en haut de l'éditeur, « Page 3 ▾ » à sa droite (ou, si l'application l'a gardé au-dessus, la barre le suit
+  sans vide)
 
 #### Scenario: Un seul « Voir le livre »
 - **WHEN** Léa ouvre une page dans l'atelier, à n'importe quelle largeur
@@ -505,7 +513,10 @@ calque choisi montre « Écrire » dans la barre d'options (un double clic ou En
 Texte »** et **« ✓ Terminé »** apparaissent en haut à gauche. Dans ce niveau, l'interface du **Texte riche** MUST
 remplacer celle du Dessin : la colonne d'outils, la barre d'options, les couleurs et le panneau des calques du Dessin
 s'effacent ; la barre du Texte riche est rangée **comme dans l'application Texte riche** (barre verticale à gauche de la
-page, mêmes groupes dans le même ordre), les styles du livre et l'alignement vertical rangés dans ces groupes. Le texte
+page, mêmes groupes dans le même ordre), les styles du livre rangés dans ces groupes et l'**alignement vertical** de la
+boîte (haut, milieu, bas) **à côté de l'alignement horizontal**, présenté de la même façon (round r3, R3-02 : la barre
+d'options du calque choisi, au niveau de la page, ne porte plus le seul alignement vertical ; un accès rapide aux deux
+alignements n'y vient que s'il reste propre). Le texte
 MUST s'écrire sur la page, dans la boîte du calque, au zoom de l'éditeur ; le reste de la page reste visible mais ne se
 choisit plus. Du Dessin ne restent que la vue (zoom, déplacement), le bouton de ton (« Ton de l'éditeur de page ») et
 les boutons Annuler / Rétablir de la page. Échap, « Terminé » ou un clic hors de la boîte MUST remonter au niveau de la
@@ -527,6 +538,11 @@ Spec : F-071b, F-051, F-074, T-158c.
 #### Scenario: Étroit
 - **WHEN** Léa écrit dans un panneau de 360 px
 - **THEN** la barre du Texte riche replie ses groupes dans « ⋯ » et la boîte reste entière à l'écran
+
+#### Scenario: Les deux alignements ensemble
+- **WHEN** Léa ouvre la zone de texte de la page 3 en écriture et veut centrer son texte dans la hauteur de la boîte
+- **THEN** l'alignement vertical est à côté de l'alignement horizontal, dans les outils d'écriture, de la même forme ;
+  revenue au niveau de la page, la barre du calque choisi ne montre plus un alignement vertical seul
 
 ### Requirement: Ton de l'éditeur de page
 L'éditeur de page SHALL avoir un **ton** (sombre ou givré, ceux du Dessin) que Léa change par le **bouton de ton** du
@@ -614,9 +630,14 @@ Quand le texte dépasse sa boîte, sa taille SHALL être réduite (toutes les ta
 jusqu'à ce qu'il tienne ; la taille choisie reste la taille demandée et MUST remonter quand on retire du texte. Les
 images placées dans le texte gardent leur taille : une grande image peut pousser le texte jusqu'à sa taille minimale
 (Q6-02 A, confirmé par Rémi le 2026-12-16). Pendant l'écriture, une note MUST dire « Taille réduite à 82 % pour
-tenir ». Sous **10 pt**, le texte continue de rétrécir mais une alerte MUST dire « Texte trop petit pour un jeune
-lecteur » et la page prend une pastille orange. Le résultat MUST être le même dans l'éditeur et dans tous les rendus.
-Spec : F-077, T-157.
+tenir ». Cette note MUST être lisible quelle que soit la boîte : sous la boîte, centrée sur elle, plus large que le
+calque quand il est étroit, tenue dans la vue du canevas et reliée au calque ; elle MUST porter **« Accepter la taille
+réduite »**, qui fixe les tailles demandées aux tailles ajustées (arrondies au demi-point inférieur, l'ajustement remis
+à 100 %), en un pas d'annulation, et la note disparaît (round r3, R3-05). La même règle et la même note valent pour une
+zone de texte simple (draw-app, « Zone de texte de l'outil Texte »). Sous **10 pt**, le texte continue de rétrécir mais
+une alerte MUST dire « Texte trop petit pour un jeune lecteur » et la page prend une pastille orange ; accepter la taille
+réduite ne retire pas cette alerte. Le résultat MUST être le même dans l'éditeur et dans tous les rendus.
+Spec : F-077, F-077c, T-157.
 
 #### Scenario: Trop de texte
 - **WHEN** Léa colle un long paragraphe dans une petite zone
@@ -625,6 +646,15 @@ Spec : F-077, T-157.
 #### Scenario: La taille remonte
 - **WHEN** Léa retire la moitié du texte
 - **THEN** la taille remonte jusqu'à celle qu'elle avait choisie
+
+#### Scenario: Une note lisible sous une boîte étroite
+- **WHEN** une boîte de 3 cm de large, à l'écran 90 px, rétrécit son texte à 82 %
+- **THEN** la note « Taille réduite à 82 % pour tenir » se lit entière sous la boîte, plus large qu'elle, sans sortir de
+  la vue du canevas
+
+#### Scenario: Accepter la taille réduite
+- **WHEN** un texte demandé à 24 pt est ajusté à 82 % et Léa clique « Accepter la taille réduite »
+- **THEN** le texte est à 19,5 pt, l'ajustement à 100 %, la note a disparu ; Annuler rend 24 pt et la note
 
 ### Requirement: Image d'un calque texte riche
 Au repos (hors du mode texte riche), un calque `rich` SHALL être montré par une **image calculée par l'hôte** à la taille
@@ -669,10 +699,12 @@ bloquantes, et MUST NOT déranger l'édition : ni pastille, ni bandeau, ni ligne
 Q7-04 A : « ce warning n'est cohérent que si on souhaite imprimer ce livre » ; le round r2 les montrait aussi sous la
 reliure). La liste des pages MUST montrer une pastille (orange, rouge) pour les contrôles des pages ;
 l'onglet Page MUST dire chaque risque en une phrase avec sa correction (« Étendre jusqu'au fond perdu », « Rentrer dans
-la zone de sécurité », « Réduire l'image ») ; choisir une alerte choisit l'élément. Un livre en profil Écran MUST
+la zone de sécurité », « Réduire l'image ») ; choisir une alerte choisit l'élément. Les alertes **contrôlées** (« Alertes
+contrôlées ») restent listées mais MUST NOT compter dans la pastille de leur page ni dans « N pages à vérifier ». Un
+livre en profil Écran MUST
 rappeler, avant le PDF imprimeur, que ses marges sont réduites. Les pages d'un livre enregistré avant la marque « à
 vérifier » sont lues comme vérifiées.
-Spec : F-097, F-097b, F-098, F-095, F-065b.
+Spec : F-097, F-097b, F-097e, F-098, F-095, F-065b.
 
 #### Scenario: Une image trop petite
 - **WHEN** Léa agrandit une image de 800 px sur toute une page de 21,6 cm
@@ -706,15 +738,77 @@ Spec : F-097, F-097b, F-098, F-095, F-065b.
 - **WHEN** un texte important est à 10 mm du bord en profil Impression
 - **THEN** aucune alerte ; à 9,9 mm, l'alerte de zone de sécurité apparaît
 
+### Requirement: Vérifier une page et l'onglet Impression
+L'onglet **Impression** des propriétés SHALL lister les alertes d'impression en cours, avec leurs corrections et
+« Repères d'impression », filtrées par **« Cette page »** (par défaut) ou **« Tout le livre »** ; « Tout le livre » MUST
+montrer d'abord les lignes du livre (multiple de 4, trop épais, trop mince), puis les alertes de chaque page sous son
+nom, calculées depuis les pages enregistrées (un état « Vérification des pages… » tant que le calcul d'un gros livre
+dure) ; choisir une alerte d'une autre page MUST aller sur cette page et choisir son élément. Le « ⋯ » d'une page (bande,
+grille, bouton de la page) MUST offrir **« Vérifier »** quand la page a au moins une alerte non contrôlée : il ouvre les
+propriétés (colonne ou tiroir) sur l'onglet Impression filtré sur la page. Les lignes du livre MUST rester hors de
+l'édition (ni pastille, ni bandeau : Q7-04) : elles ne se voient que dans « Tout le livre » de l'onglet Impression et dans
+le rapport avant les PDF (round r3, R3-06 ; Rémi : « un onglet dédié qui peut rester impression »).
+Spec : F-097d, F-097, F-054.
+
+#### Scenario: Vérifier depuis le menu de la page
+- **WHEN** la page 5 a une alerte rouge et Léa choisit « Vérifier » dans son « ⋯ »
+- **THEN** les propriétés s'ouvrent sur l'onglet Impression, filtré sur « Cette page », l'alerte de la page 5 listée avec
+  sa correction
+
+#### Scenario: Tout le livre
+- **WHEN** dans l'onglet Impression, Léa passe à « Tout le livre » sur un livre agrafé de 14 pages dont les pages 2 et 7
+  ont des alertes, puis choisit l'alerte de la page 7
+- **THEN** la ligne « il en manque 2 » du livre est en tête, puis les alertes des pages 2 et 7 sous leur nom ; le choix
+  ouvre la page 7 et choisit l'élément en faute
+
+#### Scenario: Pas de « Vérifier » sans alerte à vérifier
+- **WHEN** une page n'a aucune alerte, ou seulement des alertes contrôlées
+- **THEN** son « ⋯ » n'offre pas « Vérifier »
+
+### Requirement: Alertes contrôlées
+Chaque alerte listée (onglet Impression, rapport avant les PDF), d'une page ou du livre, SHALL avoir, à côté de sa
+correction, une bascule **« Contrôler » / « Contrôlé »** : contrôlée, l'alerte reste listée, marquée « Contrôlé » avec une
+teinte légère, mais MUST NOT compter dans la pastille de sa page, dans « N pages à vérifier » ni pour « Vérifier » ; un
+nouveau clic la rend. C'est **l'alerte** qui est contrôlée, pas sa règle : sa clé dit sa règle, son calque et ce qu'elle
+mesure (arrondi), si bien qu'une alerte dont le défaut **change** MUST revenir non contrôlée, et qu'une alerte corrigée
+disparaît. Les alertes contrôlées MUST être gardées avec le livre (`.mph` compris : celles d'une page dans la page,
+celles du livre dans le livre), oubliées avec leur calque ; contrôler et rendre sont un pas de l'historique de la
+structure (round r3, R3-07 ; Rémi : « afin qu'un warning non contournable par choix ne bloque pas le livre avec un
+message constant de warning »).
+Spec : F-097e, F-097, F-098.
+
+#### Scenario: Contrôler une alerte
+- **WHEN** la page 4 a une image à 240 ppp et Léa clique « Contrôler » sur son alerte
+- **THEN** le bouton dit « Contrôlé », la ligne prend une teinte légère et reste listée ; la page 4 perd sa pastille et
+  son « ⋯ » n'offre plus « Vérifier »
+
+#### Scenario: Rendre une alerte
+- **WHEN** Léa clique « Contrôlé » sur cette alerte
+- **THEN** elle redevient « Contrôler » et la pastille revient sur la page 4
+
+#### Scenario: Le défaut change
+- **WHEN** l'alerte de l'image à 240 ppp est contrôlée, puis Léa agrandit l'image jusqu'à 180 ppp
+- **THEN** une alerte non contrôlée (rouge) revient pour cette image
+
+#### Scenario: Gardé avec le livre
+- **WHEN** Léa contrôle deux alertes, exporte le `.mph` et l'importe sur un autre appareil
+- **THEN** les deux alertes y sont contrôlées
+
+#### Scenario: Une ligne du livre
+- **WHEN** Léa contrôle la ligne « Trop peu de pages pour un dos carré collé » d'un livre de 24 pages, puis ajoute deux
+  pages
+- **THEN** à 24 pages la ligne était « Contrôlé » ; à 26 pages, elle revient non contrôlée
+
 ### Requirement: Propriétés de la page, du livre et des sons
-Les propriétés SHALL avoir trois onglets **Page · Livre · Sons**. *Page* : nom, fond, sons de la page, contrôle
-d'impression, puis l'élément choisi (position et taille en mm, rotation, opacité, verrouillage, ordre, « Important pour
+Les propriétés SHALL avoir quatre onglets **Page · Livre · Sons · Impression** (round r3, R3-06 ; trois avant). *Page* :
+nom, fond, sons de la page, une ligne « Impression : N alertes à vérifier » qui ouvre l'onglet Impression (rien quand
+il n'y en a pas), puis l'élément choisi (position et taille en mm, rotation, opacité, verrouillage, ordre, « Important pour
 l'impression »), appliqués par la poignée de l'éditeur. *Livre* : titre, auteur, langue, marges, **reliure** (une des
 trois, et la finition des deux souples ; sans ligne d'impression sous elle : « Contrôle d'impression »), police et
 couleur par défaut, gardes (au dos de la feuille de couverture, bord à bord, en souple), tranche (relié et dos carré
-collé). *Sons* : la liste et la frise des sons. En large, une colonne à droite ; en normal et étroit, un
-tiroir à droite fermé par Échap ou ✕.
-Spec : F-054, F-067.
+collé). *Sons* : la liste et la frise des sons. *Impression* : le contrôle d'impression (« Vérifier une page et
+l'onglet Impression »). En large, une colonne à droite ; en normal et étroit, un tiroir à droite fermé par Échap ou ✕.
+Spec : F-054, F-067, F-097d.
 
 #### Scenario: Placer au millimètre
 - **WHEN** Léa saisit 20 mm dans la position X de l'élément choisi

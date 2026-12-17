@@ -33,7 +33,8 @@ qui renvoie vers le même serveur et refuse tout sauf `GET` et `HEAD` (405), ave
 son certificat. `pnpm deploy:prod --books` (avec `--init` sur une machine neuve ; `--init` seul n'écrit pas le bloc des
 livres) MUST ajouter `BOOKS_PUBLIC_URL` au `.env` de la machine s'il manque (pris de `PROD_BOOKS_URL` dans le `.env`
 local), réécrire le site Caddy avec les deux blocs (validé, et remis comme avant en cas d'échec) et redémarrer le
-serveur ; `--check` MUST montrer aussi le bloc des livres ; `--dry-run` MUST montrer ce qui serait fait. Les tests des
+serveur (tant que ce n'est pas fait, le serveur de la machine ne reconnaît pas l'hôte des livres et y répond comme pour
+Slopesque : round r3, R3-11) ; `--check` MUST montrer aussi le bloc des livres ; `--dry-run` MUST montrer ce qui serait fait. Les tests des
 outils (faux docker) MUST couvrir l'option. Les actions de l'utilisateur (entrée DNS du domaine des livres vers la
 machine, `PROD_BOOKS_URL` dans son `.env`, `pnpm deploy:prod --books` la première fois) MUST être dans `MANQUES.md` ;
 `ADMIN.md` et `RELEASE.md` MUST avoir une section « Livres publiés ».
@@ -42,6 +43,11 @@ Spec : T-194, R-06.
 #### Scenario: Ajouter le domaine des livres
 - **WHEN** le développeur a mis `PROD_BOOKS_URL` dans son `.env` et lance `pnpm deploy:prod --books`
 - **THEN** le `.env` de la machine reçoit `BOOKS_PUBLIC_URL`, le site Caddy a ses deux blocs, le serveur redémarre et `/api/health` donne `books: "ok"`
+
+#### Scenario: L'adresse seule après le déploiement
+- **WHEN** `pnpm deploy:prod --books` a été lancé et quelqu'un ouvre l'adresse du domaine des livres, sans nom
+- **THEN** le livre de présentation de Ma Petite Histoire s'ouvre (book-publish), pas la page de téléchargement de
+  Slopesque
 
 #### Scenario: Écrire sur le domaine des livres
 - **WHEN** quelqu'un envoie un `POST` à `<domaine des livres>/pipo-le-petit-nuage/`

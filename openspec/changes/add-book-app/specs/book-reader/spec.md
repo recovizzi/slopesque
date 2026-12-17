@@ -103,7 +103,9 @@ changeant d'épaisseur à la fin du tournage (150 ms) ; les pages sont centrées
 compter ces objets et eux seuls (pas d'ombre portée plein écran par défaut). Un livre **agrafé** MUST n'avoir ni
 plats, ni débord, ni charnière, ni tranche : sa couverture et sa quatrième sont des **feuilles** de la taille d'une page
 (« Couvertures souples »), les blocs de pages sont posés au sol, et le côté du dos est le pli des feuilles, tenu par
-**deux agrafes** (« Les agrafes du livre agrafé » ; round r2b, Q7-03 B). Un livre en **dos carré collé** MUST avoir les
+**deux agrafes** (« Les agrafes du livre agrafé » ; round r2b, Q7-03 B) ; la feuille de couverture **s'enroule autour
+de ce pli** : vu de dos, le pli porte la matière et la couleur de la couverture, pas le blanc du papier (round r3,
+R3-08). Un livre en **dos carré collé** MUST avoir les
 mêmes feuilles de couverture souples, sans plats ni débord, autour d'un **dos plat collé** de la largeur de
 `perfectSpineMm` (`@slopesque/book`) qui porte la texture de sa tranche ; son bloc est collé au dos : ses pages
 s'ouvrent un peu moins à plat près de la gouttière qu'en agrafé, sans agrafes. Chaque face de page est une **image
@@ -117,6 +119,10 @@ Spec : F-157, T-005, T-005b, T-005c, T-006, T-007.
 #### Scenario: Un livre non relié
 - **WHEN** Max ouvre l'aperçu d'un livre non relié de 12 pages
 - **THEN** aucune feuille ne dépasse des autres, il n'y a ni carton ni tranche, et le livre est plus mince qu'en relié
+
+#### Scenario: Le pli d'un livre agrafé à couverture rouge
+- **WHEN** Max fait pivoter jusqu'au dos un livre agrafé dont la couverture est rouge
+- **THEN** le pli est rouge comme la couverture, de sa finition, et les agrafes y sont posées
 
 #### Scenario: Un dos carré collé
 - **WHEN** Max ouvre l'aperçu d'un livre de 80 pages en dos carré collé, puis le fait pivoter jusqu'au dos
@@ -133,8 +139,15 @@ B, « pour ajouter simplement un côté réaliste ») : leur dos visible au mili
 le long du pli) et leurs pattes visibles sur le dos du livre fermé. Une géométrie fine et légère (un fil plié), un métal
 au léger reflet, ombrée ; leurs valeurs (nombre, positions, longueur, section, couleur, brillance) dans un groupe
 `staples` du préréglage, avec des valeurs par défaut pour les préréglages d'avant, réglées dans `?book-lab`. Le relié et
-le dos carré collé MUST NOT en avoir.
-Spec : T-005d, F-104.
+le dos carré collé MUST NOT en avoir. Les agrafes MUST NOT changer la couleur de ce qui les entoure (round r3, R3-08 ;
+Rémi : une couleur grise autour d'elles « comme si la couleur de l'agrafe se répercutait sur la lumière et les
+ombres ») : leur ombre de contact est un assombrissement étroit de la surface, jamais une couleur, et ni leur matière
+ni leur reflet ne passent dans la lumière, l'occlusion ou la texture de la feuille. Un test d'image en mode test MUST le
+vérifier sur le dos du livre fermé (les couvertures de test et l'exemple du Lab) : hors de l'empreinte des agrafes et
+d'une marge d'un fil, l'image avec agrafes et l'image sans agrafes diffèrent d'un ΔE2000 moyen d'au plus 1, et le pli
+reste à un ΔE2000 moyen d'au plus 6 de la couleur du bord de la couverture (valeurs par défaut, à confirmer par le
+développement).
+Spec : T-005d, T-005e, F-104.
 
 #### Scenario: La planche du milieu
 - **WHEN** Max ouvre un livre agrafé de 16 pages sur la planche 8–9
@@ -143,6 +156,11 @@ Spec : T-005d, F-104.
 #### Scenario: Le dos du livre fermé
 - **WHEN** Max fait pivoter le livre agrafé fermé jusqu'à voir son pli
 - **THEN** les deux agrafes y sont visibles ; un livre relié ou en dos carré collé n'en montre aucune
+
+#### Scenario: Aucun halo autour des agrafes
+- **WHEN** le test rend en mode test le dos fermé du livre agrafé de l'exemple du Lab, avec puis sans agrafes
+- **THEN** hors des agrafes et d'une marge d'un fil, les deux images ne diffèrent pas (ΔE2000 moyen ≤ 1) : aucun gris
+  autour des agrafes
 
 ### Requirement: Matériaux et lumière
 Le moteur SHALL rendre la couverture d'un livre relié **plus brillante** que les pages (effet pelliculé, léger grain de
@@ -282,6 +300,41 @@ Spec : F-154, T-023, T-036, T-037, T-038, T-039.
 #### Scenario: Feuilleter au clavier
 - **WHEN** Hugo appuie cinq fois de suite très vite sur la flèche droite
 - **THEN** jamais plus de 3 feuilles ne bougent ensemble, et le livre finit cinq planches plus loin
+
+### Requirement: Fin du tournage et gouttière tenue
+La fin d'un tournage SHALL être **continue** et **propre**, pour les trois reliures (round r3, R3-09 et R3-10 ; Rémi :
+« la fin de la rotation de la page est appliquée brutalement », « le centre entre deux pages après la rotation a pendant
+quelques instants pas de centre ») : la pose de repos d'une feuille MUST être la dernière image de son tournage (le
+passage au repos et le changement d'épaisseur des blocs ne déplacent aucun sommet de plus que le pas d'une image ; la
+levée près de la gouttière du dos carré collé vaut pour la feuille qui tourne comme pour celles au repos) ; la fin MUST
+être une **pose amortie**, qui arrive au repos à vitesse nulle, sans saut, et finit au plus 200 ms après la durée du
+tournage (valeur par défaut, à confirmer par le développement) ; la feuille qui tourne MUST rester **au-dessus** de la
+pile qu'elle quitte et de celle où elle arrive, jamais sa partie intérieure sous la page du dessous ; la **gouttière**
+MUST être là à chaque image, le fond jamais visible au pli. Ces règles MUST être **mesurées** sur des tournages scriptés
+(clic, glisser relâché avant et après la moitié, geste vif, feuilletage rapide ; les trois reliures), échantillonnés à
+chaque image du mode test : dans les tests de la géométrie, aucun sommet de la feuille qui tourne sous la surface de la
+pile (distance signée ≥ −0,005 cm), le bord de reliure de chaque feuille sur la ligne du dos (≤ 0,01 cm), et à la fin
+du tournage aucun déplacement d'un sommet entre deux images au-delà de deux fois la médiane des cinq images d'avant ;
+dans l'e2e du Lab, aucun pixel de la colonne de la gouttière à moins d'un ΔE2000 de 3 de la couleur du fond, dans
+chaque image capturée d'un tournage (seuils par défaut, à confirmer par le développement). L'effet de tournage (le pli
+là où on prend la page, la levée, le suivi) ne change pas.
+Spec : T-047, T-048, F-153, F-154.
+
+#### Scenario: Après un tournage en dos carré collé
+- **WHEN** Max tourne une page d'un livre en dos carré collé de 48 pages, jusqu'au bout
+- **THEN** à aucune image le fond ne se voit entre les deux pages : la gouttière est là pendant le tournage, à sa fin et
+  après
+
+#### Scenario: Une fin sans saut
+- **WHEN** le test échantillonne chaque image d'un tournage automatique de 900 ms, puis de la pose
+- **THEN** aucune image ne déplace un sommet de la feuille de plus de deux fois la médiane des cinq images d'avant, et la
+  feuille est au repos au plus 200 ms après la fin du tournage
+
+#### Scenario: Jamais sous la page du dessous
+- **WHEN** le test fait tourner une feuille prise au coin bas, relâchée au tiers puis au deux tiers, dans les trois
+  reliures
+- **THEN** à chaque image, chaque sommet de la feuille qui tourne est au-dessus de la pile qui la porte (distance signée
+  ≥ −0,005 cm)
 
 ### Requirement: Machine à états de l'interaction
 L'interaction SHALL être une **machine à états explicite** (un fichier, transitions typées, testées une à une) :

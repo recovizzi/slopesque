@@ -402,14 +402,15 @@ Spec : T-187, T-184.
 - **THEN** la réponse est 404
 
 ### Requirement: Chemins du domaine des livres
-L'hôte des livres SHALL servir : `/`, une petite page « Ma Petite Histoire — les livres se partagent par lien. Livres
-créés par des joueurs de Slopesque, hébergés 30 jours. », **sans aucune liste** ; `/<nom>` redirigé (301) vers
+L'hôte des livres SHALL servir : `/`, le **livre de présentation** de Ma Petite Histoire (« Le livre de présentation de
+l'hôte des livres » ; round r3, R3-12 : il remplace la petite page « les livres se partagent par lien »), **sans aucune
+liste** de livres ; `/<nom>` redirigé (301) vers
 `/<nom>/` ; `/<nom>/`, la page assemblée (`no-cache`) ; `/<nom>/manifest.json` (`no-cache`) ; `/<nom>/f/<empreinte>.webp`
 et `.mp3` (cache d'un an, immuable) ; `/<nom>/og.jpg` (1 jour) ; `/_/` les fichiers du lecteur du serveur (immuables) ;
 `/robots.txt`, qui refuse tout. Les ancres `#page-7` MUST ouvrir le livre à la page dite. Les lectures de la page et du
 manifeste MUST être limitées à 120 par minute et par adresse IP (au-delà : 429) ; les textures et les sons, en cache
 immuable, ne le sont pas.
-Spec : T-187, T-191, T-196, F-163, T-190, R-15.
+Spec : T-187, T-191, T-196, F-163, T-190, R-15, F-164e.
 
 #### Scenario: Sans la barre finale
 - **WHEN** Hugo ouvre `<domaine des livres>/pipo-le-petit-nuage`
@@ -418,6 +419,61 @@ Spec : T-187, T-191, T-196, F-163, T-190, R-15.
 #### Scenario: Une page précise
 - **WHEN** Hugo ouvre `<domaine des livres>/pipo-le-petit-nuage/#page-7`
 - **THEN** le livre s'ouvre sur la planche de la page 7
+
+### Requirement: Le livre de présentation de l'hôte des livres
+`GET /` sur l'hôte des livres SHALL ouvrir un **livre de présentation** de Ma Petite Histoire, lu dans le **même lecteur
+3D** que les livres publiés (la page assemblée par le serveur, son lecteur `/_/`, un manifeste) : un petit album pour
+enfants, en français, qui dit simplement le concept et ce que l'outil permet (dessiner des pages en calques, écrire en
+texte riche, poser des ambiances et des bruitages, tourner les pages d'un vrai livre en 3D, terminer en fichier
+autonome, EPUB ou PDF à imprimer, publier 30 jours et partager par un lien, relié ou souple) et **ne nomme jamais
+Slopesque** (round r3, R3-12 ; son texte : `.ai-docs/apps-011/work/round-r3/livre-presentation.md`). Il MUST être fait
+avec les outils de l'application, **livré avec le serveur** (sa source et ses fichiers servis dans le dépôt), sans fin,
+dans aucune table, d'aucun compte, sous un chemin que les règles du nom refusent ; un **script** MUST le régénérer
+depuis sa source par le chemin de la publication, et un test MUST vérifier que ses fichiers répondent à son manifeste.
+Il MUST tenir un **budget de poids** (2,5 Mo pour tous ses fichiers, valeur par défaut, à confirmer par le
+développement), vérifié par un test, et porter les en-têtes des livres publiés (CSP stricte, `noindex`, aucun cookie).
+Spec : F-164e, T-187.
+
+#### Scenario: Taper l'adresse seule
+- **WHEN** Hugo tape l'adresse du domaine des livres, sans nom
+- **THEN** un livre arrive en tournant : « Ma Petite Histoire », qu'il ouvre et feuillette ; nulle part la page de
+  téléchargement de Slopesque
+
+#### Scenario: Régénérer le livre de présentation
+- **WHEN** le développeur change une page de la source et lance le script
+- **THEN** les fichiers servis sont refaits, le test des empreintes passe et le budget de poids est vérifié
+
+### Requirement: Aucune marque de Slopesque sur l'hôte des livres
+L'hôte des livres SHALL ne rien servir qui nomme Slopesque ou y renvoie : l'accueil, les pages 404 et 503, le chrome
+du lecteur (titres, aides, liens, icône), le `<title>`, les balises méta et Open Graph, l'image d'aperçu, `robots.txt`,
+les fichiers du lecteur (`/_/`, commentaires et bannières compris) et les **en-têtes** (round r3, R3-12). Un test du
+serveur MUST parcourir toutes les routes de l'hôte des livres (l'accueil et ses fichiers, un livre publié, son
+manifeste, `og.jpg`, une adresse inconnue, le 503, `robots.txt`, `/_/`) et vérifier qu'aucun corps texte ni aucun
+en-tête ne contient « slopesque », sans casse.
+Spec : F-164f, T-187.
+
+#### Scenario: Une adresse inconnue
+- **WHEN** Hugo ouvre `<domaine des livres>/n-existe-pas/`
+- **THEN** la page 404 dit « Ce livre n'est plus en ligne. Les livres publiés restent 30 jours. » et ne nomme pas
+  Slopesque, ni dans la page ni dans ses en-têtes
+
+### Requirement: Toute adresse publique d'un livre sur le domaine des livres
+Toute adresse publique d'un livre SHALL être bâtie **par le serveur** sur l'origine de `BOOKS_PUBLIC_URL`, jamais sur
+celle de `PUBLIC_URL` : le lien rendu après la publication et par `book:list`, « Copier », « Ouvrir », le QR code, le
+lien envoyé dans le chat, `og:url`, `og:image` et les liens du lecteur publié (relatifs, comme `#page-7`). Le panneau
+MUST prendre ces adresses du serveur (`hello.books`, les réponses `book:*`) et MUST NOT en bâtir depuis `PUBLIC_URL` ni
+l'origine du socket ; seules les routes de publication (ticket, envoi, liste, retrait) restent sur l'origine de l'API.
+Les tests MUST le vérifier avec deux origines (round r3, R3-11).
+Spec : T-188b, T-188, F-145g, F-136.
+
+#### Scenario: Deux origines
+- **WHEN** le serveur des tests, `PUBLIC_URL` sur `localhost` et `BOOKS_PUBLIC_URL` sur `127.0.0.1`, publie un livre
+- **THEN** le lien rendu, `og:url` et `og:image` sont sur `127.0.0.1` ; aucune réponse qui parle du livre ne contient
+  l'origine de `PUBLIC_URL`
+
+#### Scenario: Copier le lien
+- **WHEN** Léa clique « Copier » après la publication
+- **THEN** le presse-papiers contient `<domaine des livres>/<nom>/`, l'adresse donnée par le serveur
 
 ### Requirement: Livre qui n'est plus en ligne
 Un nom inconnu, un livre retiré ou un livre **expiré**, même avant le ménage horaire, SHALL répondre une page 404 en
@@ -453,7 +509,8 @@ connexions seulement de `'self'`, images et sons de `'self'`, `data:` et `blob:`
 no-referrer`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin` (`cross-origin`
 pour `og.jpg`, lu par les aperçus de lien), une `Permissions-Policy` restrictive, et HSTS en https. Le serveur MUST NOT
 **poser de cookie**, ni sur l'hôte des livres ni sur celui de l'API, ni avec un `Domain=` de domaine parent :
-le domaine des livres peut être un sous-domaine voisin de Slopesque.
+le domaine des livres peut être un sous-domaine voisin de Slopesque ou, comme en production depuis le round r3, un
+domaine à lui.
 Spec : T-187, T-199.
 
 #### Scenario: Aucune réponse avec un cookie

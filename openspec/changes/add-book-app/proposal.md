@@ -210,6 +210,67 @@ sources : `.ai-docs/apps-011/work/round-r2/dos-carre-colle.md`) :
     **Dessin**, « avec le même fonctionnement » : **un seul outil**, offert par le profil de l'éditeur, ce que l'hôte
     fournit (sélecteurs, envoi d'image) passant par le profil ou une prop.
 
+**Round r3** (essai de Rémi sur `94d94716`, le 2026-12-17 ; ses mots : `.ai-docs/apps-011/work/round-r3/remi-2026-12-17.txt`,
+ses réponses aux « à confirmer » du round r2b : fin de `.ai-docs/apps-011/work/CONFIRM.md` ; le round r3 de `tasks.md`
+§11 les applique, `R3-01` à `R3-13` ; design §19c) :
+
+63. **Pas de bande vide en panneau étroit et bas** (R3-01) : quand « Page N ▾ » passe à droite de la barre d'outils, «
+    on a juste un espace au-dessus inutilisé » : la barre d'outils **prend la hauteur** que le bouton libère ; si ce
+    n'est pas possible « sans casser la structure du canevas », le bouton **reste au-dessus** de la barre. Jamais de
+    vide.
+64. **L'alignement vertical rejoint l'horizontal** (R3-02) : « on va déplacer ce choix dans la partie des outils
+    lorsqu'on choisit d'éditer un texte (là où est toujours présent l'alignement horizontal) et le présenter de la même
+    manière » : dans les outils d'écriture, les deux alignements côte à côte, de la même famille de contrôle ; la barre
+    du calque `rich` choisi ne porte plus le seul alignement vertical.
+65. **Une taille de police standard** (R3-03) : « la taille est bien une taille de police standard partagée entre
+    richtext et dessin » : une seule unité, le **point** (celle de « Taille du texte » du Texte riche), une seule échelle
+    dans l'outil Texte du Dessin, le Texte riche et les pages de MPH ; une taille N rend la même hauteur de lettre dans
+    les deux éditeurs.
+66. **L'outil Texte trace aussi une zone** (R3-04) : un **clic** pose un texte comme aujourd'hui ; un **cliquer-glisser**
+    trace un rectangle qui devient une **zone de texte**, comme la boîte d'un texte converti en riche : la zone ne change
+    pas la taille du texte, le texte se replie, et une fois la zone pleine à la taille choisie il **rétrécit, avec
+    l'alerte**. Un seul outil, dans le Dessin et dans MPH.
+67. **L'alerte de l'ajustement lisible, et acceptable** (R3-05) : sous un texte court, la note n'est plus tenue à la
+    largeur du calque (« elle devrait prendre plus de largeur afin d'être bien plus lisible ») ; un bouton **accepte la
+    taille réduite** : la taille demandée devient explicitement la taille ajustée (un pas d'annulation) et la note
+    disparaît.
+68. **« Vérifier » depuis la page** (R3-06) : le « ⋯ » d'une page qui a des alertes offre **« Vérifier »**, qui ouvre
+    les propriétés sur un onglet dédié, **« Impression »** (« qui peut rester impression car c'est assez clair »), où les
+    alertes en cours se filtrent par **la page** ou **le livre**.
+69. **« Contrôler » / « Contrôlé »** (R3-07) : sur chaque alerte, en plus de sa correction, un choix qui la marque
+    **contrôlée** — cette alerte, pas son type — : elle reste dans la liste de l'onglet Impression, marquée « Contrôlé »
+    d'une teinte légère, mais **la page ne la signale plus** (« afin qu'un warning non contournable par choix ne bloque
+    pas le livre avec un message constant ») ; un nouveau clic l'annule. Gardé avec le livre ; une alerte dont le défaut
+    change revient.
+70. **La tranche agrafée suit la couverture** (R3-08) : le pli du livre agrafé fermé est rendu blanc avec un **halo
+    gris** autour des agrafes, quelle que soit la couverture (aussi avec l'exemple du Lab) ; il **suit la couverture**
+    (la feuille de couverture s'enroule autour du pli), les agrafes posées dessus, sans halo : l'entrée R2B-ENGINE « le
+    pli reste le bord du papier » est revue. Les agrafes du livre ouvert sont bonnes.
+71. **La gouttière tenue en dos carré collé** (R3-09) : après un tournage complet, pendant moins d'une seconde, le centre
+    entre les deux pages manque et le fond se voit ; corrigé « sans perdre ce bel effet de rotation, en accrochant bien
+    les pages au centre ».
+72. **Une fin de tournage souple et propre** (R3-10) : la fin du tournage ne **saute** plus pendant que le centre de la
+    page revient ; le pli ne fait jamais passer la partie intérieure de la page **sous la page du dessous** ; une pose
+    plus douce qui finit nette « sans être forcément lente », avec des **contrôles mesurables** (aucune image avec un
+    trou à la gouttière, aucune interpénétration).
+73. **Le domaine des livres en service** (R3-11) : le DNS du domaine des livres est créé (il pointe sur la même
+    machine) ; **tout lien public d'un livre** est bâti sur `BOOKS_PUBLIC_URL`, jamais sur `PUBLIC_URL` ; le
+    déploiement (`pnpm deploy:prod --books`) est prêt, lancé après la fusion. Le domaine n'est écrit nulle part dans le
+    dépôt.
+74. **L'accueil du domaine des livres est un livre** (R3-12, nouveau) : « taper l'URL seule ne doit pas présenter la
+    page de téléchargement de Slopesque mais une page simple de présentation de l'outil Ma Petite Histoire, présentée
+    sous forme d'un livre évidemment » : `/` sur l'hôte des livres ouvre un **livre de présentation**, un petit album
+    pour enfants qui dit le concept et ce que l'outil permet, lu dans le même lecteur 3D, **sans citer Slopesque** ;
+    rien de ce que sert l'hôte des livres ne porte le nom, la marque ou un lien de Slopesque.
+75. **Le clic près du bas du panneau** (R3-13) : Rémi n'a pas reproduit le clic vers y ≈ 680 dans un panneau de 780 ×
+    720 qui n'atteignait pas l'application dans l'e2e de R2B-BIND : « tu pourras retester pour confirmer s'il n'y a pas
+    un problème réel » ; retesté au vrai pointeur, corrigé s'il est réel.
+76. **Réponses aux « à confirmer » du round r2b** : les libellés « Non relié (agrafé) » et « Dos carré collé »
+    **validés** ; le dos carré collé sous 32 pages : une alerte du rapport d'impression (« je n'en vois pas de souci
+    que d'ajouter un warning dans la partie impression »), contrôlable comme les autres (R3-07) ; le champ « Papier (mm
+    par page) » du PDF couverture **validé** (une valeur par défaut, 0,06) ; « Insérer » avec « Image » seule dans
+    `?draw-lab` **validé** ; les agrafes : R3-08 ; le clic en bas du panneau : R3-13.
+
 ## What Changes
 
 - **Nouvelle application « Ma Petite Histoire »** (`apps/web/src/features/book/`, id `book`, mémoire `device`) :
@@ -258,6 +319,14 @@ sources : `.ai-docs/apps-011/work/round-r2/dos-carre-colle.md`) :
   avec dos, son livre 3D au dos plat ; les prédicats `isSoft`, `isStapled`, `hasSpine` ; deux agrafes dans le livre
   agrafé ; les conseils d'impression (multiple de 4, livre trop épais, trop mince) dans le seul chemin d'impression ; la
   zone principale d'une page texte sous les calques ; l'outil Insérer partagé par le Dessin.
+- **Round r3** (essai de Rémi sur `94d94716`, `R3-01` à `R3-13`) : la barre d'outils sans bande vide en panneau étroit
+  et bas ; l'alignement vertical à côté de l'horizontal dans les outils d'écriture ; une **taille de police standard**
+  (le point) commune au Dessin, au Texte riche et aux pages ; l'outil Texte qui trace une **zone de texte** au
+  cliquer-glisser ; la note de l'ajustement plus large, avec « Accepter la taille réduite » ; « Vérifier » dans le « ⋯ »
+  d'une page, l'onglet **Impression** des propriétés filtré par page ou livre, et « Contrôler » / « Contrôlé » sur chaque
+  alerte, gardé dans le livre ; le pli du livre agrafé qui suit la couverture, sans halo ; la gouttière tenue et une fin
+  de tournage amortie, sans interpénétration, mesurées ; tous les liens publics sur `BOOKS_PUBLIC_URL` ; le **livre de
+  présentation** à l'accueil de l'hôte des livres, sans marque de Slopesque.
 
 ## Choix par défaut
 
@@ -314,14 +383,16 @@ Décidés sans question (`QUESTIONS-5.md`, « Ce que l'étude a tranché »), pr
 - **Paquets** : `packages/book` et `packages/book-reader` (nouveaux) ; `packages/draw` (document v3, calque `rich`,
   opérations, profil, polices) ; `packages/shared` (`BookDoc`, marque `font` du chat, environnement `BOOKS_*`,
   protocole `book:*`, `hello.books`, limites) ; `packages/book` en version 2 au round r2 (reliure, manifeste v2, `.mph`
-  v2), la troisième reliure du round r2b dans cette même version 2.
+  v2), la troisième reliure du round r2b dans cette même version 2 ; au round r3, les alertes contrôlées du livre
+  (même version 2, jamais publiée) et, dans `packages/draw`, la zone de texte d'un texte simple et la taille en points.
 - **Web** : `features/book/` ; `features/draw/editor/` et `features/richtext/` (extensions derrière le profil et des
   props facultatives) ; `features/apps/` (catalogue, registre) ; `design/` (pièces, icônes, `QrCode`) ; `lib/`
   (`keep-picture.ts`, `audioContext()` de la sortie du son) ; `main.tsx` (`?book-lab`) ; `scripts/` (frontière) ; au
   round r2, les jetons du ton de verre (`design/tokens`, `GlassToneProvider`) et le bouton de ton dans les applications
-  Texte riche et Propositions.
+  Texte riche et Propositions ; au round r3, l'onglet « Impression » des propriétés, « Vérifier » et « Contrôlé ».
 - **Serveur** : `src/books/`, `db/tables/books.ts` + migration (`books`, `book_files`), `admin/books.ts`, étape `books`
-  de la rétention, santé `services.books`, l'image Docker construit aussi `book-reader`.
+  de la rétention, santé `services.books`, l'image Docker construit aussi `book-reader` ; au round r3, le livre de
+  présentation de l'hôte des livres (son script et son budget de poids).
 - **Extension** : manifeste (`unlimitedStorage`, `downloads` facultative), CSP (`'wasm-unsafe-eval'`), `persist()` sous
   Firefox ; taille du paquet (moteur, encodeur, polices chargés à la demande).
 - **Infra et outils** : bloc Caddy des livres, `pnpm deploy:prod --books`, `PROD_BOOKS_URL` ; `.env.example` ;

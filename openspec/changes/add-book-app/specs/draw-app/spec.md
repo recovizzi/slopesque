@@ -32,15 +32,17 @@ Spec : T-158, F-080, F-084, F-071d.
   `draw` passe sans changement
 
 ### Requirement: Texte et polices
-L'outil **Texte** (T) SHALL poser, d'un clic, un texte écrit sur place, à la **couleur secondaire** ; double-clic sur un
-texte le rouvre. Ses options : la police, la taille, gras, italique, l'alignement. **Seize polices** embarquées
+L'outil **Texte** (T) SHALL poser, d'un clic, un texte écrit sur place, à la **couleur secondaire** ; d'un
+**cliquer-glisser**, une **zone de texte** (« Zone de texte de l'outil Texte ») ; double-clic sur un texte le rouvre.
+Ses options : la police, la **taille en points** (« Taille de police standard »), gras, italique, l'alignement (et,
+pour une zone, l'alignement vertical à côté). **Seize polices** embarquées
 (libres : OFL, Apache 2.0 pour Permanent Marker), **les manuscrites en tête** : Caveat, Patrick Hand, Pacifico,
 Permanent Marker, puis Inter, Lora, Playfair Display, Bebas Neue, Fredoka, JetBrains Mono, et les six polices lisibles
 pour les enfants : Andika, Atkinson Hyperlegible, Lexend, Nunito, Baloo 2, Playpen Sans ; la liste MUST montrer chaque
 nom dans sa police. Les polices MUST être chargées à la demande, avant de peindre, jamais toutes au démarrage ; chacune
 vit avec sa licence. La police d'un texte est gardée comme une chaîne : la clé d'une police fournie, ou `book:<famille>`
 pour une police importée par un hôte (un livre), convertie par l'hôte vers la police du texte riche.
-Spec : T-160, T-161, R-25.
+Spec : T-160, T-161, R-25, F-072c, F-082b.
 
 #### Scenario: Écrire à la main
 - **WHEN** Léa choisit Caveat et écrit « Bonne nuit »
@@ -51,6 +53,55 @@ Spec : T-160, T-161, R-25.
 - **THEN** le texte s'écrit en Andika ; la police n'est chargée qu'à ce moment
 
 ## ADDED Requirements
+
+### Requirement: Taille de police standard
+La taille d'un texte SHALL se dire en **points**, la même unité et la même échelle dans l'outil Texte du Dessin, le Texte
+riche et les pages de Ma Petite Histoire : une taille N donne la même hauteur de lettre dans un texte simple et dans un
+texte riche du même canevas (round r3, R3-03 ; Rémi : « une taille de police standard partagée entre richtext et
+dessin »). Chaque canevas dit combien de ses pixels font un point (`pxPerPt`, par le profil ou l'hôte) : une page de
+livre 300 / 72, le Dessin 4 / 3 (valeurs par défaut, à confirmer par le développement). L'outil Texte MUST montrer et
+prendre des points (les tailles proposées du Texte riche, la saisie dans ses bornes) ; un texte enregistré avant MUST
+se relire sans changer d'aspect. La conversion d'un texte simple en riche et inversement MUST garder la taille, au
+demi-point près.
+Spec : F-072c, F-072, T-158.
+
+#### Scenario: La même taille dans les deux éditeurs
+- **WHEN** sur une page de livre, Léa écrit « Hg » à 24 pt avec l'outil Texte, puis « Hg » à 24 pt dans une zone de texte
+  riche
+- **THEN** les deux capitales ont la même hauteur sur la page, à 3 % près
+
+#### Scenario: Un ancien dessin
+- **WHEN** Léa rouvre dans Dessin un projet avec un texte écrit avant ce changement
+- **THEN** le texte a le même aspect ; l'outil Texte dit sa taille en points
+
+### Requirement: Zone de texte de l'outil Texte
+L'outil Texte SHALL, au **cliquer-glisser** (au-delà du seuil d'un glisser), tracer un rectangle qui devient une **zone
+de texte**, ouverte aussitôt en écriture ; un clic pose toujours un texte ponctuel. Un texte à zone (`box` du calque
+texte, en pixels du document ; `null` pour un texte ponctuel ; dans la version 3 du document, lu `null` quand il
+manque) MUST se **replier** à la largeur de la zone ; ses poignées MUST changer la zone et **jamais la taille** du texte ;
+quand la zone est pleine à la taille demandée, le texte MUST **rétrécir** pour tenir, avec la note de l'ajustement et
+« Accepter la taille réduite » (book-app, « Ajustement automatique du texte »), et remonter quand on en retire. Un seul
+outil dans les deux applications (round r3, R3-04 ; Rémi : « comme le fait l'outil lors de la conversion en rich
+text ») ; créer la zone et écrire font un pas d'annulation ; convertir un texte à zone en riche garde la zone pour
+boîte, et inversement.
+Spec : F-082b, F-082, F-077, T-158.
+
+#### Scenario: Tracer une zone
+- **WHEN** dans Dessin, Léa choisit l'outil Texte, glisse de (100, 100) à (400, 220) puis écrit une longue phrase
+- **THEN** le texte va à la ligne à la largeur de la zone, à la taille choisie
+
+#### Scenario: Agrandir la zone
+- **WHEN** Léa élargit la zone par sa poignée
+- **THEN** le texte se replie sur la nouvelle largeur ; sa taille ne change pas
+
+#### Scenario: La zone pleine
+- **WHEN** Léa continue d'écrire jusqu'à remplir la zone
+- **THEN** le texte rétrécit pour tenir et la note dit « Taille réduite à … % pour tenir », avec « Accepter la taille
+  réduite » ; Annuler retire le texte écrit
+
+#### Scenario: Un clic reste un texte ponctuel
+- **WHEN** Léa clique sans glisser avec l'outil Texte
+- **THEN** un texte ponctuel se pose comme avant, sans zone
 
 ### Requirement: Document v3 : calque de fond et format fixe
 Le document du Dessin SHALL passer en **v3** : chaque calque a un champ `pin` (`'bottom'` ou `null`) — un calque épinglé

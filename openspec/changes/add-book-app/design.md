@@ -597,6 +597,170 @@ Quatre réponses changent ce que le round r2 a fait ; la liste est le round r2b 
   `apps/server/src/books`). R2B-ENGINE : le moteur de R2B-01 et R2B-02, R2B-03 (`packages/book-reader`). R2B-EDIT :
   R2B-05 et R2B-06 (`features/book`, `features/draw`).
 
+### 19c. Round r3 : l'essai de Rémi sur `94d94716` (2026-12-17)
+
+Rémi a essayé `feat/book-app` à `94d94716` et répondu aux « à confirmer » du round r2b (proposal, décisions 63 à 76 ;
+ses mots : `.ai-docs/apps-011/work/round-r3/remi-2026-12-17.txt`). La liste est le round r3 de `tasks.md` (§11, `R3-01`
+à `R3-13`). Ce que le développement choisit est écrit ici comme **valeur par défaut, à confirmer par le
+développement** : l'orchestrateur aligne ce texte sur le code à la fusion.
+
+- **Pas de bande vide en panneau étroit et bas (R3-01).** Au round r2, en éditeur étroit (moins de 480 px) et bas
+  (moins de 460 px), « Page N ▾ » passe à droite du haut de la barre d'outils, mais la ligne du titre garde sa hauteur
+  au-dessus de la barre : une bande vide. La barre d'outils MUST commencer en haut de l'éditeur quand le bouton est à sa
+  droite (la ligne du titre ne couvre que la colonne du canevas) ; si cela casse la mise en page du canevas (sa taille,
+  son centrage, la vue mesurée), le bouton **reste au-dessus** de la barre à toute hauteur, comme en grand format. Dans
+  les deux cas, le test mesure qu'aucun espace vide de plus de 4 px ne reste au-dessus de la barre d'outils, à 360 × 620
+  et 360 × 420 (valeur par défaut, à confirmer par le développement). Le Dessin, sans titre à menu, ne change pas.
+- **Les deux alignements côte à côte (R3-02).** Le choix de l'alignement **vertical** d'un calque `rich` (haut, milieu,
+  bas) quitte la barre d'options du calque choisi au niveau de la page et entre dans les **outils d'écriture** (le mode
+  texte riche), **à côté de l'alignement horizontal**, de la même famille de contrôle (un menu d'outil à icônes, comme
+  l'horizontal) : la barre du Texte riche le reçoit par la partie « boîte » de son profil (richtext-app, « Boîte
+  d'écriture ») ; l'application Texte riche, sans boîte, n'en a pas. Au niveau de la page, le calque choisi garde
+  « Écrire » ; un **accès rapide** aux deux alignements n'y vient que s'il reste propre (choix du développement, dit dans
+  son compte rendu). Une zone de texte simple (R3-04) offre de même l'alignement vertical à côté de l'horizontal dans
+  les options de l'outil Texte (valeur par défaut, à confirmer par le développement).
+- **Une taille de police standard (R3-03).** L'unité est le **point** (pt), celle de « Taille du texte » du Texte riche
+  (les tailles proposées : 8 à 80 pt, saisie de 4 à 400 pt, les bornes du dialecte). Chaque canevas dit combien de ses
+  pixels font un point, `pxPerPt`, donné par le **profil** de l'éditeur (le plug-in riche de l'hôte le porte déjà) :
+  page de livre **300 / 72** (≈ 4,17 px par point : 300 px par pouce, « Choix par défaut » 2) ; Dessin **4 / 3** (un
+  pixel du canevas à 100 % est un pixel CSS, et le point CSS en vaut 4 / 3, comme dans l'application Texte riche à
+  100 %) (valeurs par défaut, à confirmer par le développement). L'outil Texte **montre et prend des points** ; le
+  calque texte simple garde sa taille en pixels du document (aucune migration : `px = pt × pxPerPt`, la taille montrée
+  arrondie à 0,5 pt), si bien qu'un texte d'avant se relit sans changer d'aspect. La conversion simple ↔ riche
+  (`ops/rich.ts`) passe déjà par `pxPerPt` : une taille N dans l'outil Texte et la taille N dans le Texte riche donnent
+  la **même hauteur de lettre** sur la page. La cause de l'écart vu par Rémi : l'outil Texte montrait des pixels du
+  document là où le Texte riche montre des points (sur une page de livre, 48 « px » font 11,5 pt). Un test rend « Hg »
+  à 24 pt dans les deux éditeurs sur une page de livre et compare la hauteur des capitales (à 3 % près).
+- **La zone de texte de l'outil Texte (R3-04).** Un seul outil, offert par les deux profils. Un **clic** pose un texte
+  ponctuel (aujourd'hui). Un **cliquer-glisser** au-delà du seuil de glisser trace un rectangle : à la fin, un texte
+  simple **à zone** s'ouvre en écriture dedans. Modèle (`packages/draw`) : le calque `text` gagne `box: { w, h } | null`
+  (en pixels du document ; `null` : un texte ponctuel, comme avant), **dans la version 3** du document (jamais publiée :
+  un v1 ou v2 monte avec `box: null`, un v3 écrit avant ce round se lit de même) ; avec une zone, le texte se **replie**
+  à sa largeur, les poignées changent la zone et **jamais la taille** (comme la boîte d'un `rich`), et la zone pleine à
+  la taille demandée fait **rétrécir** le texte (`fit` : la même règle et la même note que l'ajustement d'un `rich`, la
+  taille demandée gardée, qui remonte quand on retire du texte). Créer la zone et écrire font un pas d'annulation (comme
+  un texte ponctuel aujourd'hui). Convertir un texte à zone en riche garde la zone pour boîte ; revenir en simple garde
+  la boîte pour zone. Le contrôle d'impression traite un texte à zone comme un `rich` (règle « texte trop petit » sous la
+  taille minimale du livre). Une zone de texte simple reste un texte simple : en MPH, l'écriture mise en forme passe
+  toujours par « En faire un texte riche » (valeur par défaut, à confirmer par le développement).
+- **La note de l'ajustement (R3-05).** La note « Taille réduite à 82 % pour tenir » d'une boîte (`rich` ou texte à zone)
+  se pose sous la boîte, centrée sur elle, d'une largeur **au moins lisible** (la plus grande de la largeur du calque à
+  l'écran et d'un minimum de 240 px, valeur par défaut, à confirmer par le développement), tenue **dans la vue du
+  canevas** (décalée pour ne pas en sortir) et reliée au calque (un trait ou une pointe vers la boîte). Elle porte un
+  bouton **« Accepter la taille réduite »** : toutes les tailles du texte multipliées par l'échelle d'ajustement,
+  arrondies au demi-point **inférieur** (le texte tient donc toujours), l'échelle remise à 1 ; un pas d'annulation ; la
+  note disparaît. L'alerte « Texte trop petit pour un jeune lecteur » (sous la taille minimale) reste indépendante :
+  accepter ne la retire pas.
+- **« Vérifier » et l'onglet Impression (R3-06).** Les propriétés passent à **quatre onglets : Page · Livre · Sons ·
+  Impression**. L'onglet **Impression** reçoit ce que la section « Impression » de l'onglet Page montrait (les alertes,
+  leurs corrections, « Repères d'impression ») et un filtre **« Cette page » / « Tout le livre »** (un contrôle segmenté
+  de `design/`) ; « Tout le livre » liste les **lignes du livre** en tête (« Livre » : multiple de 4, trop épais, trop
+  mince) puis les alertes de chaque page sous le nom de la page, calculées page par page depuis les pages enregistrées
+  (le calcul du rapport d'impression, avec un état « Vérification des pages… » pour un gros livre) ; choisir une alerte
+  d'une autre page **va sur cette page** et choisit son élément. L'onglet Page garde une ligne « Impression : 2 alertes
+  à vérifier » qui ouvre l'onglet (rien quand il n'y en a pas). Le « ⋯ » d'une page (bande, grille, bouton de la page)
+  offre **« Vérifier »** quand la page a au moins une alerte **non contrôlée** : il ouvre les propriétés (la colonne en
+  large, le tiroir sinon) sur l'onglet Impression filtré sur « Cette page ». Les lignes du livre ne font toujours ni
+  pastille ni bandeau (Q7-04) : elles ne se voient que dans l'onglet Impression (« Tout le livre ») et dans le rapport
+  avant les PDF, qui sont le chemin d'impression (valeurs par défaut, à confirmer par le développement).
+- **« Contrôler » / « Contrôlé » (R3-07).** Chaque alerte listée (onglet Impression, rapport avant les PDF) a, à côté de
+  sa correction, un bouton bascule **« Contrôler »** ; pressé, il dit **« Contrôlé »**, la ligne prend une **teinte
+  légère** (un jeton de `design/`, la même dans les deux tons) et l'alerte reste listée. Une alerte contrôlée **ne
+  compte plus** : ni dans la pastille de sa page (les comptes gardés dans la référence de la page excluent les
+  contrôlées), ni dans « N pages à vérifier » du rapport, ni pour « Vérifier ». Un second clic la rend. C'est **cette
+  alerte** qui est contrôlée, jamais sa règle. La **clé** d'une alerte dit sa règle, son calque et **ce qu'elle mesure**,
+  arrondi : zone de sécurité, les côtés dépassés ; fond perdu, les côtés courts ; résolution, les ppp à la dizaine ;
+  charnière, le côté ; trait, l'épaisseur au 0,05 pt ; texte trop petit, la taille au demi-point ; lignes du livre, le
+  nombre de pages intérieures (valeurs par défaut, à confirmer par le développement). Une alerte dont le défaut **change**
+  a donc une autre clé et **revient** non contrôlée ; une alerte corrigée disparaît. Les clés contrôlées sont gardées
+  **avec le livre** : celles d'une page dans la page (`checked: string[]`), celles du livre dans le livre
+  (`checked: string[]`), **dans la version 2** du livre et du `.mph` (jamais publiée : un fichier qui ne les a pas se lit
+  avec `[]`) ; une clé part avec son calque (supprimé), jamais autrement. Contrôler ou rendre une alerte est un pas de
+  l'**historique de la structure** (comme les sons). La ligne « Dos carré collé sous 32 pages » est au rapport depuis le
+  round r2b (avec « Passer en non relié (agrafé) ») : elle est contrôlable comme les autres. Une maquette
+  (`R3-06-mockup-*`) précède le code.
+- **Le clic près du bas du panneau (R3-13).** Un clic vers y ≈ 680 dans un panneau de 780 × 720 n'atteignait pas
+  l'application dans l'e2e de R2B-BIND ; Rémi ne l'a pas reproduit. Il est rejoué au **vrai pointeur** (pas un évènement
+  envoyé au DOM) près du bord bas, où se trouvent la poignée de redimensionnement du panneau et le bord du cadre de
+  l'extension ; un défaut réel est corrigé avec son test, sinon l'étape e2e prend le geste juste et la conclusion est
+  écrite dans le compte rendu.
+- **Le pli du livre agrafé suit la couverture (R3-08).** Au round r2b, le pli du livre agrafé fermé restait le bord du
+  papier (blanc) ; avec les agrafes, un **halo gris** les entoure, quelle que soit la couverture. Désormais la feuille de
+  couverture **s'enroule autour du pli** : sa face extérieure continue de la couverture à la quatrième par le pli, qui
+  prend la matière de la couverture (sa finition « Impression » ou « Papier ») et sa couleur (chaque moitié du pli
+  prolonge le bord côté dos de sa face, couverture ou quatrième), les agrafes posées dessus. Les agrafes n'ont aucune
+  influence sur la couleur hors de leur fil : leur ombre de contact est un **assombrissement** de la surface (jamais une
+  couleur grise), étroite (au plus la largeur du fil) et réglée par `staples.shadow` ; ni leur matière, ni leur reflet ne
+  passent dans la lumière, l'occlusion ou la texture du papier (une cause probable : l'ombre ou l'occlusion des agrafes
+  peinte sur un pli sans texture de couverture). **Contrôles** (mode test, vue du dos, les trois couvertures de test et
+  l'exemple du Lab) : hors de l'empreinte des agrafes et d'une marge d'un fil, l'image avec agrafes et l'image sans
+  agrafes diffèrent d'un ΔE2000 moyen ≤ 1 ; le pli est à un ΔE2000 moyen ≤ 6 de la couleur du bord de la couverture
+  sous la même lumière (valeurs par défaut, à confirmer par le développement). Les agrafes du livre ouvert ne changent
+  pas.
+- **La gouttière tenue (R3-09) et la fin du tournage (R3-10).** Deux défauts vus par Rémi : en dos carré collé, après un
+  tournage complet, pendant moins d'une seconde le centre entre les deux pages manque et le fond se voit (comme si la
+  feuille tenue au centre était prise à plat, sans sa levée près de la gouttière) ; toutes reliures, la fin du tournage
+  **saute** pendant que le centre de la page revient, et le pli fait parfois passer la partie intérieure de la page
+  **sous la page du dessous**. Règles : (1) la pose de repos d'une feuille est **la dernière image de son tournage** :
+  le passage du pli au repos (et le changement d'épaisseur des blocs) ne déplace aucun sommet de plus que le pas d'une
+  image ; la levée près de la gouttière du dos carré collé s'applique à la feuille qui tourne comme aux feuilles au
+  repos ; (2) la fin du tournage est une **pose amortie** : la progression et le rayon du pli arrivent au repos à vitesse
+  nulle, sans à-coup, le tournage automatique gardant sa durée (900 ms) et la pose finissant au plus 200 ms après
+  (valeur par défaut, à confirmer par le développement) ; (3) la feuille qui tourne reste **au-dessus** de la pile
+  qu'elle quitte et de celle où elle arrive (une marge d'une demi-épaisseur de papier). **Contrôles mesurables** sur des
+  tournages scriptés (clic, glisser relâché avant et après la moitié, geste vif, feuilletage rapide ; les trois
+  reliures), échantillonnés à chaque image du mode test : en test de la géométrie (la copie TypeScript de la courbure),
+  aucun sommet de la feuille qui tourne sous la surface de la pile (distance signée ≥ −0,005 cm), le bord de reliure de
+  chaque feuille sur la ligne du dos (≤ 0,01 cm), et aucun déplacement d'un sommet entre deux images au-delà de deux
+  fois la médiane des cinq images d'avant à la fin du tournage ; dans l'e2e du Lab, la colonne de la gouttière ne montre
+  **jamais** le fond (aucun pixel à moins d'un ΔE2000 de 3 de la couleur du fond, dans chaque image capturée d'un
+  tournage). L'effet de tournage que Rémi aime (le pli, la levée, le suivi) ne change pas.
+- **Tout lien public sur `BOOKS_PUBLIC_URL` (R3-11).** Le DNS du domaine des livres est créé et pointe sur la même
+  machine. Ce que Rémi voit en tapant l'adresse seule (la page de téléchargement de Slopesque) vient de ce que le serveur
+  de la machine n'a pas encore `BOOKS_PUBLIC_URL` : il ne reconnaît pas l'hôte des livres et répond comme pour
+  Slopesque ; `pnpm deploy:prod --books` (après la fusion, pas avant) l'ajoute et écrit le bloc Caddy. Règle : **toute**
+  adresse publique d'un livre (le lien rendu par le serveur après la publication et par `book:list`, « Copier »,
+  « Ouvrir », le QR code, le lien envoyé dans le chat, `og:url`, `og:image`, les liens du lecteur publié) est bâtie sur
+  l'origine de `BOOKS_PUBLIC_URL`, **par le serveur**, qui la donne au panneau (`hello.books`, les réponses `book:*`) ;
+  le panneau ne la bâtit jamais depuis `PUBLIC_URL` ni l'origine du socket ; le lecteur publié n'a que des liens relatifs
+  (`#page-7`). Seules les routes de publication (ticket, envoi, liste, retrait) restent sur l'origine de l'API. Un test
+  du serveur (deux origines, comme aujourd'hui) vérifie qu'aucune réponse qui parle d'un livre ne contient l'origine de
+  `PUBLIC_URL`, et un test du panneau que ses liens viennent du serveur. Le domaine réel n'est écrit nulle part dans le
+  dépôt (`PROD_BOOKS_URL` dans le `.env` local, `BOOKS_PUBLIC_URL` dans celui de la machine).
+- **Le livre de présentation (R3-12).** `GET /` sur l'hôte des livres sert le **livre de présentation** de Ma Petite
+  Histoire, lu dans le **même lecteur 3D** que les livres publiés (la page assemblée par le serveur, son lecteur `/_/`,
+  le même manifeste). Son texte (français, un petit album pour enfants : couverture, 10 pages, quatrième) est
+  `.ai-docs/apps-011/work/round-r3/livre-presentation.md` ; il est fait **avec les outils de l'application** (Dessin,
+  Texte riche, Insérer, fonds), sans photo ni son importé (le bruit de page intégré seul). Il est **livré avec le
+  serveur** : sa source (le projet `.mph`) et ses fichiers servis vivent dans le dépôt, à côté du module des livres ; un
+  **script** les régénère depuis la source par le même chemin que la publication (la préparation des pages du panneau,
+  puis l'assemblage du serveur) ; un test vérifie que les fichiers servis répondent à leur manifeste (empreintes). Il
+  n'expire jamais, n'est dans aucune table, n'appartient à aucun compte, et son nom n'est pas un nom d'adresse (`/` seul ;
+  ses fichiers sous un chemin réservé, que les règles du nom refusent). Il tient un **budget de poids** : 2,5 Mo au plus
+  pour tous ses fichiers (valeur par défaut, à confirmer par le développement), vérifié par un test. Les mêmes en-têtes
+  que les livres publiés (CSP stricte, `noindex`, aucun cookie).
+- **Aucune marque de Slopesque sur l'hôte des livres (R3-12).** Rien de ce que sert l'hôte des livres ne nomme
+  Slopesque ni n'y renvoie : l'accueil (le livre de présentation remplace la petite page « Livres créés par des joueurs
+  de Slopesque… »), les pages 404 et 503, le chrome du lecteur (titres, aides, liens, icône), le `<title>` et les
+  balises méta, l'image d'aperçu, `robots.txt`, les fichiers du lecteur (`/_/`, commentaires et bannières de licence
+  compris : les licences restent servies par le dépôt et l'extension) et les **en-têtes** (ni `Server`, ni
+  `X-Powered-By`, ni rien qui dise le nom). Un test du serveur parcourt toutes les routes de l'hôte des livres (accueil
+  et ses fichiers, un livre publié, son manifeste, `og.jpg`, une adresse inconnue, le 503, `robots.txt`, `/_/`) et
+  vérifie qu'aucun corps texte ni aucun en-tête ne contient « slopesque » (sans casse). Le domaine des livres est
+  désormais un **domaine à lui**, plus un sous-domaine voisin : la règle « aucun cookie » ne change pas.
+- **Réponses aux « à confirmer » du round r2b** (fin de `work/CONFIRM.md`) : validés tels quels — les libellés des
+  reliures, le champ « Papier (mm par page) » du PDF couverture (défaut 0,06), « Insérer » avec « Image » seule dans
+  `?draw-lab`. Changés par ce round — l'alerte du dos carré collé sous 32 pages (au rapport, contrôlable : R3-07), les
+  agrafes (R3-08, l'entrée « le pli reste le bord du papier » revue), le clic en bas du panneau (R3-13). Les autres
+  choix du round r2b sans réponse restent ceux du code.
+- **Qui fait quoi.** R3-SPEC : ce changement, `SPEC.md` v1.2, `TESTS.md` §2.18, le texte du livre de présentation.
+  R3-STUDIO : R3-01, R3-06, R3-07, R3-13 (`features/book`, `packages/book`, la mise en page étroite du Dessin).
+  R3-TEXT : R3-02 à R3-05 (`features/draw/editor`, `features/richtext/editor`, `packages/draw`, le texte des pages de
+  `features/book`) ; la note de l'ajustement et son bouton sont à R3-TEXT, la liste, la pastille et « Contrôler » à
+  R3-STUDIO (une alerte d'ajustement trop petit est une alerte comme les autres). R3-ENGINE : R3-08 à R3-10
+  (`packages/book-reader`). R3-PUBLISH : R3-11, R3-12 (`apps/server/src/books`, `infra/`, `tools/deploy*`, les liens de
+  `features/book/publish`).
+
 ## Risks / Trade-offs
 
 - **Les extensions cassent Dessin, Texte riche ou Propositions** (R-05) → tout derrière un champ de profil ou une prop
@@ -636,6 +800,11 @@ Quatre réponses changent ce que le round r2 a fait ; la liste est le round r2b 
   le serveur.
 - Round r2b : la troisième reliure entre dans la même version 2 (ni livre, ni `.mph`, ni manifeste ne changent de
   numéro : la v2 n'a jamais été publiée) ; un livre ou un manifeste v2 du round r2 se lit tel quel.
+- Round r3 : les alertes contrôlées (`checked` du livre et des pages) entrent dans la même version 2 du livre et du
+  `.mph`, et la zone d'un texte simple (`box`) dans la version 3 du document du Dessin (aucune des deux n'a été
+  publiée) ; un fichier écrit avant les lit vides (`[]`, `null`) ; rien n'est réécrit avant le prochain enregistrement.
+- Round r3 : le domaine des livres se met en service par `pnpm deploy:prod --books` après la fusion ; tant qu'il n'est
+  pas lancé, le serveur de la machine répond sur cet hôte comme pour Slopesque.
 - Le protocole change (`hello.books`, `book:*`, marque `font` du chat) : selon la règle du dépôt, `--min-extension` au
   besoin, décidé à la release qui fait passer MPH en « prête ».
 - Migration de base : tables `books` et `book_files` (Drizzle), appliquée au démarrage.
@@ -644,6 +813,12 @@ Quatre réponses changent ce que le round r2 a fait ; la liste est le round r2b 
 - MPH en « Bientôt » jusqu'à M7 ; fusion dans `main` après la validation de Rémi ; ARCH-005 ensuite.
 
 ## Open Questions
+
+Round r3 : les « à confirmer » du round r2b ont leurs réponses (fin de `work/CONFIRM.md`, §19c) ; les valeurs que le
+round r3 laisse au développement (l'unité et l'échelle de la taille, la clé d'une alerte contrôlée, la largeur de la
+note, le budget du livre de présentation, les seuils des contrôles du tournage et du pli) sont marquées « valeur par
+défaut, à confirmer par le développement » au §19c, puis notées « à confirmer » avec Rémi dans `work/CONFIRM.md`
+(« Round r3 »).
 
 Le lot 6 (`.ai-docs/apps-011/QUESTIONS-6.md`) est **tranché** le 2026-12-16 (proposal, décisions 39 à 51) ; le round r1
 (`tasks.md` §8) l'applique. Le **lot 7** (`.ai-docs/apps-011/QUESTIONS-7.md`) est **tranché** le 2026-12-16 au soir
