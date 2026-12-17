@@ -41,9 +41,9 @@ export function sheet(book, page, number, paper) {
       return add({ ...makeInk(doc, centre), strokes: local }, o);
     },
     /** A text of the Dessin (`size` in canvas pixels). */
-    text(text, where, { size, font = 'fredoka', weight = 600, colour, rot = 0, align = 'center', width = null }, o) {
+    text(text, where, { size, font = 'fredoka', weight = 600, colour, rot = 0, align = 'center' }, o) {
       const t = makeText(doc, { text, font, size, weight, italic: false, align }, { ...where, rotation: rot });
-      return add({ ...t, fill: rgba(colour), boxWidth: width, lineHeight: 1.1 }, o);
+      return add({ ...t, fill: rgba(colour), lineHeight: 1.1 }, o);
     },
     /** The page's main text: a band of the main zone, `top` or `bottom`, `frac` of its height. */
     main(bookDoc, { place = 'top', frac = 0.3, valign = place === 'top' ? 'top' : 'bottom' }) {

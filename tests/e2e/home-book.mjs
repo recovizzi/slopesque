@@ -21,19 +21,50 @@ const OUT = path.join(ROOT, 'apps/server/home-book');
 const MAX_BYTES = 2 * 1024 * 1024;
 const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps/extension/package.json'), 'utf8')).version;
 
+/** The book opened in the studio from the home: writable (the lock it held a moment ago given back: read only until
+ *  then, so back and again). */
+async function openStudio(p) {
+  const app = pane(p.frame);
+  for (let tries = 1; ; tries++) {
+    await app.locator('.mph-book-open', { hasText: TITLE }).first().click();
+    const editor = app.locator('.mph-studio .draw-editor');
+    if (await until(() => editor.isVisible(), 8000)) {
+      if (tries > 1) console.log(`  (the studio writable at try ${tries})`);
+      return;
+    }
+    if (tries === 10) throw new Error('home book: the studio stays read only');
+    await home(p);
+    await p.page.waitForTimeout(2000);
+  }
+}
+
+/** Back from the studio to the home. */
+async function home(p) {
+  await pane(p.frame).getByRole('button', { name: 'Retour' }).click();
+  await pane(p.frame).locator('.mph-home').waitFor({ timeout: 10000 });
+}
+
 /** Each interior page shown in the studio once, its rich text's picture made and saved; the studio left open. */
 async function visitPages(p, count) {
   const app = pane(p.frame);
-  await app.locator('.mph-book-open', { hasText: TITLE }).first().click();
-  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+  await openStudio(p);
   const nav = () => app.locator('.mph-page-nav-label').innerText();
+  // the studio opens on the page last edited: back to the first
+  for (let k = 0; k < count + 2 && !/Page 1\s*\//.test(await nav()); k++) {
+    await app
+      .locator('.mph-editor-pane')
+      .click({ position: { x: 5, y: 5 } })
+      .catch(() => {});
+    await p.page.keyboard.press('PageUp');
+    await p.page.waitForTimeout(400);
+  }
   const saved = () => until(async () => (await app.locator('.mph-save').innerText()) === 'Enregistré', 20000);
   for (let n = 1; n <= count; n++) {
     check(
       await until(async () => new RegExp(`Page ${n}\\s*/\\s*${count}`).test(await nav()), 10000),
       `home book: page ${n} in the studio`,
     );
-    await p.page.waitForTimeout(1500);
+    await p.page.waitForTimeout(2500);
     await saved();
     if (n < count) {
       await app
@@ -53,7 +84,11 @@ async function picturesMade(p) {
   const rich = Object.entries(files)
     .filter(([n]) => n.startsWith('pages/'))
     .flatMap(([, b]) => JSON.parse(strFromU8(b)).draw.layers.filter(l => l.kind === 'rich'));
-  return rich.length > 0 && rich.every(l => l.picture !== null);
+  const missing = rich
+    .filter(l => l.picture === null)
+    .map(l => /"text":"([^"]{0,30})/.exec(JSON.stringify(l.doc))?.[1]);
+  if (missing.length) console.log(`  no picture yet: ${missing.join(' | ')}`);
+  return rich.length > 0 && missing.length === 0;
 }
 
 /** The site archive's manifest and textures written into the server's folder, by their fingerprints. */
@@ -93,16 +128,21 @@ if (await first.count()) {
   await chooser.setFiles(file);
 } else await importFile(p, file);
 check(await until(async () => (await titles(p.frame)).includes(TITLE), 15000), `home book: « ${TITLE} » imported`);
-await visitPages(p, pages.length - 2);
+// a picture is made a moment after its page shows (a host's pause can miss it): pages visited again until all are
+let drawn = false;
+for (let pass = 0; pass < 3 && !drawn; pass++) {
+  await visitPages(p, pages.length - 2);
+  await home(p);
+  drawn = await picturesMade(p);
+}
+check(drawn, 'home book: every page text has its picture');
+await openStudio(p);
 const win = await openFinish(p.frame, TITLE);
 await win.getByRole('button', { name: 'Suivant' }).click();
 await chooseOutput(win, 'Télécharger le livre \\(HTML\\)');
 await win.getByRole('button', { name: 'Archive site web', exact: true }).click();
 const archive = await download(p, win, /^Télécharger ma-petite-histoire-site\.zip/);
 await win.getByRole('button', { name: 'Fermer' }).first().click();
-await pane(p.frame).getByRole('button', { name: 'Retour' }).click();
-await pane(p.frame).locator('.mph-home').waitFor({ timeout: 10000 });
-check(await picturesMade(p), 'home book: every page text has its picture');
 const made = writeBook(archive);
 check(
   made.bytes <= MAX_BYTES,

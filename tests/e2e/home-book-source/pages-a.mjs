@@ -9,13 +9,8 @@ import { BACK, PAGES, SUBTITLE, TITLE } from './story.mjs';
 export function frontCover(book, page) {
   const p = sheet(book, page, 0, C.night);
   const w = p.s(1);
-  p.text(TITLE, p.at(0.5, 0.2), { size: w * 0.105, colour: C.cream, width: w * 0.9 }, { name: 'Titre' });
-  p.text(
-    SUBTITLE,
-    p.at(0.5, 0.33),
-    { size: w * 0.042, weight: 500, colour: C.pale, width: w * 0.8 },
-    { name: 'Sous-titre' },
-  );
+  p.text(TITLE, p.at(0.5, 0.2), { size: w * 0.105, colour: C.cream }, { name: 'Titre' });
+  p.text(SUBTITLE, p.at(0.5, 0.33), { size: w * 0.042, weight: 500, colour: C.pale }, { name: 'Sous-titre' });
   p.vector(sparks(p.at(0.47, 0.56), w * 0.018), { name: 'Étincelles' });
   p.vector(openBook(p.at(0.47, 0.73), w * 0.04), { name: 'Livre', effects: [shadow(2)] });
   p.vector(pencil(p.at(0.82, 0.66), w * 0.022, -40), { name: 'Crayon', effects: [shadow(1)] });
@@ -128,9 +123,7 @@ export function page4(book, page) {
   ];
   p.ink(dotted(frame, C.sky, w * 0.006, { step: w * 0.022, dash: w * 0.011 }), { name: 'Cadre' });
   p.vector(
-    [x0, x1].flatMap(x =>
-      [y0, y1].map(y => shape('rect', { x, y }, { w: w * 0.022, fill: C.white, stroke: C.sky, width: w * 0.004 })),
-    ),
+    [x0, x1].flatMap(x => [y0, y1].map(y => shape('rect', { x, y }, { w: w * 0.022, fill: C.white, stroke: C.sky }))),
     { name: 'Poignées' },
   );
   p.vector(notepad(p.at(0.8, 0.84), w * 0.022, 8), { name: 'Bloc-notes', effects: [shadow(1)] });
@@ -141,7 +134,7 @@ export function page4(book, page) {
 export function backCover(book, page) {
   const p = sheet(book, page, 0, C.night);
   const w = p.s(1);
-  p.text(BACK.slice(0, 2).join('\n'), p.at(0.5, 0.2), { size: w * 0.055, colour: C.cream, width: w * 0.85 });
+  p.text(BACK.slice(0, 2).join('\n'), p.at(0.5, 0.2), { size: w * 0.055, colour: C.cream });
   const v = p.at(0.5, 0.54);
   const k = w * 0.02;
   p.vector(
@@ -165,6 +158,6 @@ export function backCover(book, page) {
     ].map(([u, vv, r], i) => shape('star', p.at(u, vv), { w: w * r * 2, rot: i * 11, fill: i % 2 ? C.sun : C.pale })),
     { name: 'Étoiles' },
   );
-  p.text(BACK[2], p.at(0.5, 0.84), { size: w * 0.058, colour: C.sun, width: w * 0.85 }, { name: 'Question' });
+  p.text(BACK[2], p.at(0.5, 0.84), { size: w * 0.058, colour: C.sun }, { name: 'Question' });
   return p.done();
 }
