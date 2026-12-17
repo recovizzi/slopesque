@@ -81,7 +81,8 @@ function play(d: BookDims, scenario: Scenario, start: number, dir: 1 | -1, landi
 
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
 
-describe('a turn, frame by frame', () => {
+// Every frame of every scenario, three bindings: seconds of work each, longer under a full check's load.
+describe('a turn, frame by frame', { timeout: 90_000 }, () => {
   for (const [name, book] of BOOKS)
     it(`${name}: never under the page below, no opening at the gutter, an end without a jump`, () => {
       const d = book();
