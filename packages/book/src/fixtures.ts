@@ -113,6 +113,7 @@ export const FIXTURE_PRESET: RenderPreset = {
     hingeCm: 0.4,
     spineGapCm: 0.1,
     blockSettleMs: 150,
+    gutterCm: 1.5,
   },
   materials: {
     cover: { roughness: 0.45, clearcoat: 1, clearcoatRoughness: 0.12, grain: 0.25 },
@@ -152,7 +153,7 @@ export const FIXTURE_PRESET: RenderPreset = {
     autoGrab: 'edge',
     hoverZone: 0.12,
     hoverMs: 200,
-    landing: 0.1,
+    landing: 0.5,
     followMs: 70,
     deadZone: 0.04,
     grabZone: 0.5,

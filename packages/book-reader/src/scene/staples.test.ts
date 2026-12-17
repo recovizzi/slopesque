@@ -2,11 +2,11 @@
 // shape and metal from the preset. Three's objects only (no WebGL: nothing is drawn).
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { sheetsBySide, type BookDims } from '../book/layout.js';
+import type { BookDims } from '../book/layout.js';
 import { centreSpread } from '../book/staples.js';
 import type { EngineBinding } from '../book/source.js';
 import { DEFAULT_PRESET } from '../preset.js';
-import { dims, settings, softDims } from '../test-support.js';
+import { dims, restPose, settings, softDims } from '../test-support.js';
 import { newFlipper, requestTurn, stepFlipper, type Flipper } from '../turns/flipper.js';
 import { buildBook, disposeBook, tuneBook, type BookMeshes } from './book-mesh.js';
 import { poseBook } from './book-pose.js';
@@ -18,17 +18,7 @@ const STAPLED: EngineBinding = { kind: 'softcover', finish: 'paper' };
 const book = (d: BookDims, binding: EngineBinding) => buildBook(d, binding, shared, DEFAULT_PRESET, [8, 2]);
 
 function pose(b: BookMeshes, f: Flipper): void {
-  const side = sheetsBySide(b.dims, f.left);
-  poseBook(b, shared, {
-    flipper: f,
-    shown: side,
-    target: side,
-    curl: DEFAULT_PRESET.curl,
-    segments: [8, 2],
-    dim: { left: 0, right: 0 },
-    stiffness: DEFAULT_PRESET.softCover.stiffness,
-    rise: null,
-  });
+  poseBook(b, shared, restPose(b.dims, f));
 }
 
 const staples = (b: BookMeshes) => {

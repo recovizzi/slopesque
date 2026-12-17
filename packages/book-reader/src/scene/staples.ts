@@ -1,7 +1,8 @@
 // A stapled book's staples (R2B-03): metal wire (a physical material, fully metallic: the studio's environment gives
-// its sheen), each with a soft shadow on the paper. Inside, in the gutter of the centre spread, the two legs bent flat
-// toward each other; outside, the crown along the fold of the closed book. Cheap: two wires and a quad per staple
-// inside, a wire and a quad outside, the geometries shared. Placed and shown by `poseStaples` (`book/staples.ts`).
+// its sheen). Inside, in the gutter of the centre spread, the two legs bent flat toward each other, a soft shadow
+// under them on the paper; outside, the crown along the fold of the closed book, on the cover (`scene/fold.ts`), no
+// shadow (a flat one would stand off the round fold: a grey halo round the wire). Cheap: two wires and a quad per
+// staple inside, a wire outside, the geometries shared. Placed and shown by `poseStaples` (`book/staples.ts`).
 import {
   BufferGeometry,
   Color,
@@ -18,6 +19,7 @@ import type { RenderPreset, StaplesPreset } from '@slopesque/book';
 import type { BookDims } from '../book/layout.js';
 import { insideZ, outsidePlace, stapleHeights, staplesShown } from '../book/staples.js';
 import type { Flipper } from '../turns/flipper.js';
+import { foldDepth } from './fold.js';
 import { GLOW_END, withShared } from './materials.js';
 import { REVEAL_GLSL, SHARED_GLSL, type SharedUniforms } from './shaders.js';
 
@@ -30,7 +32,7 @@ export interface StapleMeshes {
   root: Group;
   /** The legs in the gutter (one group per staple, along y). */
   inside: Group;
-  /** The crowns on the fold (one group per staple: its crown, then its shadow on the fold). */
+  /** The crowns on the fold (one group per staple: its crown). */
   outside: Group;
   crowns: Group[];
   metal: MeshPhysicalMaterial;
@@ -129,10 +131,7 @@ function fill(s: StapleMeshes, d: BookDims, p: StaplesPreset): void {
   const crown = wire(L, w);
   const reach = SHADOW_REACH * w;
   const under = new PlaneGeometry(2 * (w / 2 + reach), L + 2 * reach);
-  // on the fold: no wider than the book is thick
-  const side = new PlaneGeometry(Math.min(2 * (w / 2 + reach), 2 * d.tc + d.block), L + 2 * reach);
-  side.rotateY(Math.PI / 2);
-  s.geometries = [leg, crown, under, side];
+  s.geometries = [leg, crown, under];
   for (const y of stapleHeights(d.H, p)) {
     const legs = new Group();
     legs.position.y = y;
@@ -147,7 +146,7 @@ function fill(s: StapleMeshes, d: BookDims, p: StaplesPreset): void {
     s.inside.add(legs);
     const top = new Group();
     top.position.y = y;
-    top.add(new Mesh(crown, s.metal), new Mesh(side, s.shadow));
+    top.add(new Mesh(crown, s.metal));
     s.outside.add(top);
     s.crowns.push(top);
   }
@@ -196,13 +195,10 @@ export function poseStaples(s: StapleMeshes, d: BookDims, f: Flipper, blocks: { 
   s.inside.visible = shown.inside;
   s.inside.position.z = insideZ(d, blocks);
   s.outside.visible = shown.outside;
+  // on the fold's outside, where it stands out most
   const o = outsidePlace(d, f.left);
   s.outside.position.set(0, 0, o.z);
-  for (const top of s.crowns) {
-    const [crown, shade] = top.children;
-    crown?.position.set((o.out * s.wireCm) / 2, 0, 0);
-    shade?.position.set(o.out * 0.002, 0, 0);
-  }
+  for (const top of s.crowns) top.children[0]?.position.set(o.out * (foldDepth(d) + s.wireCm / 2), 0, 0);
 }
 
 export function disposeStaples(s: StapleMeshes): void {

@@ -4,10 +4,10 @@
 import { DataTexture, type Texture } from 'three';
 import { describe, expect, it } from 'vitest';
 import { perfectSpineMm } from '@slopesque/book/geometry';
-import { sheetsBySide, type BookDims } from '../book/layout.js';
+import type { BookDims } from '../book/layout.js';
 import { bindTextures, placeholders } from '../engine/bind.js';
 import { DEFAULT_PRESET } from '../preset.js';
-import { PERFECT, perfectDims, settings, softDims } from '../test-support.js';
+import { PERFECT, perfectDims, restPose, settings, softDims } from '../test-support.js';
 import { dressing, texturesOf, type TextureKey } from '../textures/lod.js';
 import { newFlipper, requestTurn, stepFlipper, type Flipper } from '../turns/flipper.js';
 import { buildBook, curledLeaves, type BookMeshes } from './book-mesh.js';
@@ -18,17 +18,7 @@ const shared = sharedUniforms();
 const RISE = DEFAULT_PRESET.perfectBound;
 
 function pose(b: BookMeshes, f: Flipper): void {
-  const side = sheetsBySide(b.dims, f.left);
-  poseBook(b, shared, {
-    flipper: f,
-    shown: side,
-    target: side,
-    curl: DEFAULT_PRESET.curl,
-    segments: [8, 2],
-    dim: { left: 0, right: 0 },
-    stiffness: DEFAULT_PRESET.softCover.stiffness,
-    rise: RISE,
-  });
+  poseBook(b, shared, restPose(b.dims, f, { rise: RISE }));
 }
 
 const turning = (d: BookDims, left: number, dir: 1 | -1, ms: number): Flipper =>

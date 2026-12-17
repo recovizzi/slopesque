@@ -105,6 +105,14 @@ describe('the manifest read by the reader', () => {
     );
   });
 
+  it('gives a preset saved before the gutter’s reach its default, an own one kept', () => {
+    const { gutterCm: _g, ...book } = DEFAULT_PRESET.book;
+    const b = readManifest({ ...sample(true), preset: { ...DEFAULT_PRESET, book } }, null);
+    expect(b.preset.book.gutterCm).toBe(DEFAULT_PRESET.book.gutterCm);
+    const own = { ...DEFAULT_PRESET.book, gutterCm: 2.5 };
+    expect(readManifest({ ...sample(true), preset: { ...DEFAULT_PRESET, book: own } }, null).preset.book).toEqual(own);
+  });
+
   it('decodes a data URI byte for byte', async () => {
     const b = dataUriBlob('data:application/octet-stream;base64,AAEC/w==');
     expect([...new Uint8Array(await b.arrayBuffer())]).toEqual([0, 1, 2, 255]);
