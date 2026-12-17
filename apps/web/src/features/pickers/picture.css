@@ -1,0 +1,10 @@
+/* « Insérer › Sticker » of the drawing editor (PicturePicker.tsx): the room's stickers in their window, the grid
+   scrolling under its head */
+.picture-stickers {
+  height: 100%;
+  min-height: 0;
+}
+.picture-stickers-list {
+  flex: 1;
+  min-height: 0;
+}

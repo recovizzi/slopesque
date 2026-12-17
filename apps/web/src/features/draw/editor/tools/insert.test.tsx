@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
-// « Insérer » (openspec add-book-app, « Insérer »): a host's tool, in its profile only — never the Dessin's —; its
+// « Insérer » (openspec add-book-app, « Insérer »): a tool of the profile — the Dessin's and a book page's —; its
 // options offer an image (a file: centred, covering the canvas, ratio kept) and the host's pickers (a sticker, an
-// emoji: centred, a third of the canvas's shorter side), each a new image layer, chosen; a file refused is said.
+// emoji: centred, a third of the canvas's shorter side), each a new image layer, chosen; a file refused, a picture
+// picked that can't be read, said.
 import { emptyDocument, FULL_PROFILE, type DrawDocument, type EditorProfile } from '@slopesque/draw';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -28,14 +29,19 @@ const PNG = () =>
   new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...Array(40).fill(0)])], 'photo.png', {
     type: 'image/png',
   });
-const WITH_INSERT: EditorProfile = { ...FULL_PROFILE, tools: [...FULL_PROFILE.tools, 'insert'] };
+const WITHOUT_INSERT: EditorProfile = { ...FULL_PROFILE, tools: FULL_PROFILE.tools.filter(t => t !== 'insert') };
 
-/** The host's picker: a button that gives a picture. */
+/** The host's picker: a button that gives a picture, one whose picture can't be read. */
 function Picker({ kind, onPick }: InsertPickerProps) {
   return (
-    <button type="button" onClick={() => onPick(PNG())}>
-      Prendre un {kind}
-    </button>
+    <>
+      <button type="button" onClick={() => onPick(PNG())}>
+        Prendre un {kind}
+      </button>
+      <button type="button" onClick={() => onPick(null)}>
+        Un {kind} illisible
+      </button>
+    </>
   );
 }
 const PICKERS: InsertPlugin = { kinds: ['sticker', 'emoji'], Picker };
@@ -46,7 +52,7 @@ function mount(o: { profile?: EditorProfile; insert?: InsertPlugin } = {}) {
   const onMessage = vi.fn();
   render(
     <DrawEditor
-      profile={o.profile ?? WITH_INSERT}
+      profile={o.profile ?? FULL_PROFILE}
       document={emptyDocument({ format: 'wide', background: null, animated: false }, FULL_PROFILE)}
       blobs={new Map()}
       onChange={onChange}
@@ -68,9 +74,10 @@ afterEach(() => {
 });
 
 describe('« Insérer »', () => {
-  test('a host’s tool: in its profile, never in the Dessin’s', () => {
-    expect(toolsFor(FULL_PROFILE).some(t => t.id === 'insert')).toBe(false);
-    expect(toolsFor(WITH_INSERT).find(t => t.id === 'insert')).toMatchObject({ label: 'Insérer', group: 'main' });
+  test('a tool of the profile: the Dessin’s has it, one without it shows none', () => {
+    expect(toolsFor(FULL_PROFILE).find(t => t.id === 'insert')).toMatchObject({ label: 'Insérer', group: 'main' });
+    mount({ profile: WITHOUT_INSERT });
+    expect(screen.queryByRole('button', { name: /^Insérer/ })).toBeNull();
   });
 
   test('an image: centred, covering the canvas, its ratio kept, chosen', async () => {
@@ -97,6 +104,16 @@ describe('« Insérer »', () => {
     await userEvent.click(options().getByRole('button', { name: 'Emoji' }));
     await userEvent.click(screen.getByRole('button', { name: 'Prendre un emoji' }));
     await waitFor(() => expect(last().layers).toHaveLength(2));
+  });
+
+  test('a picture picked that can’t be read: said, no layer, the window closed', async () => {
+    const { onChange, onMessage } = mount({ insert: PICKERS });
+    await userEvent.click(screen.getByRole('button', { name: /^Insérer/ }));
+    await userEvent.click(options().getByRole('button', { name: 'Emoji' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Un emoji illisible' }));
+    expect(onMessage).toHaveBeenCalledWith({ text: 'Cette image ne se lit pas.', error: true });
+    expect(screen.queryByRole('button', { name: 'Un emoji illisible' })).toBeNull();
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   test('without the host’s pickers, the image only; a file that is no image, said', async () => {

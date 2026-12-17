@@ -83,6 +83,7 @@ import '../features/chat/stage.css';
 import '../features/chat/reply.css';
 import '../features/pickers/emoji.css';
 import '../features/pickers/gif.css';
+import '../features/pickers/picture.css';
 import '../features/chat/links.css';
 import '../features/chat/mentions.css';
 import '../features/viewer/viewer.css';

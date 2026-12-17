@@ -2,8 +2,9 @@
 // Saving a project (openspec add-draw-app, « Enregistrement »; useSaver): 1 s after the last change, at once on
 // Ctrl+S (a Toast says it, or the failure), on `pagehide`; its kept undo steps with it, given back to the editor; never
 // a preview at each save; a full device said under the name with « Réessayer », the work kept and saved at the next
-// try; the title renames (a failure gives the old name back); the export window downloads. Leaving the editor:
-// ProjectEditor.close.test.tsx. The editor is a stand-in with the real contract (test/project-editor.tsx).
+// try; the title renames (a failure gives the old name back); the export window downloads; « Insérer » with the room's
+// pickers. Leaving the editor: ProjectEditor.close.test.tsx. The editor is a stand-in with the real contract
+// (test/project-editor.tsx).
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { emptyDocument, FULL_PROFILE, projectSnapshot, type DrawDocument } from '@slopesque/draw';
 import { useStore } from '../../../app/store';
@@ -63,6 +64,11 @@ test('a change is saved 1 s after the last one, without rendering a preview; the
   expect((await saved()).canvas.format).toBe('emoji');
   expect(await listed()).toMatchObject({ thumb: null, fresh: false });
   expect(title()).toContain('Enregistré');
+});
+
+test('« Insérer » in its profile, its pickers the room’s sticker and emoji (the same as a book’s page)', () => {
+  mount();
+  expect(screen.getByTestId('insert').textContent).toBe('sticker, emoji');
 });
 
 test('the saving state renders the title only, not the editor', async () => {

@@ -29,6 +29,9 @@ export function standInEditor(drawn: () => void, still: DrawEditorHandle['still'
         <div>
           <div data-testid="title">{p.title}</div>
           <div data-testid="past">{p.past?.length ?? 0}</div>
+          <div data-testid="insert">
+            {p.profile.tools.includes('insert') ? (p.insert?.kinds.join(', ') ?? 'image') : 'none'}
+          </div>
           {p.send}
           <Button onClick={() => p.onChange(next, new Map(), [...(p.past ?? []), projectSnapshot(p.document)])}>
             change

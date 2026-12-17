@@ -1,7 +1,8 @@
 // A project open in the editor (openspec add-draw-app, « Enregistrement », design.md § 4): the reusable editor
 // (features/draw/editor) mounted with the full profile and the project's kept undo steps, one mounting per project
 // (`key`), the host's slots filled — the title (the project's name, a click renames it; its saving state, « Réessayer
-// ») and the « envoyer » round (export/: the export window) —, each step saved with its kept steps (useSaver), at once
+// ») and the « envoyer » round (export/: the export window) —, the pickers of « Insérer » (the room's sticker or emoji,
+// the same as a book's page: pickers' ROOM_PICTURES), each step saved with its kept steps (useSaver), at once
 // on Ctrl+S (a Toast says it is, or why not). The glass's tone (dark, frost) and the layers panel folded are the
 // device's (Device.glass, Device.layersFolded): the editor's theme button and the panel's chevron write them, the next
 // opening reads them. Closing never asks: what changed is saved and the preview made, then the home is back. A save
@@ -13,6 +14,7 @@ import { type BlobId, type DrawDocument, type Snapshot } from '@slopesque/draw';
 import { useDeviceGlass } from '../../../app/glass';
 import { useStore } from '../../../app/store';
 import type { ReturnPath } from '../../apps/open';
+import { ROOM_PICTURES } from '../../pickers';
 import { DrawEditor, type DrawEditorHandle } from '../editor';
 import { ExportButton } from './export';
 import { SavedTitle } from './ProjectTitle';
@@ -104,6 +106,7 @@ export function ProjectEditor({ store, editing, onClose }: ProjectEditorProps) {
           />
         }
         send={<ExportButton handle={handle} name={name} back={editing.back} />}
+        insert={ROOM_PICTURES}
         {...tone}
         layersFolded={layersFolded}
         onLayersFoldedChange={folded => setDevice({ layersFolded: folded })}

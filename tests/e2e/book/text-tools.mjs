@@ -1,6 +1,7 @@
 // A drawn page made a text page, and the Texte riche's tools at every panel size (openspec add-book-app, « Calque
 // texte riche et modèle « page texte » », « Mode texte riche »): « Page 1 ▾ › Faire de cette page une page texte » on a
-// page with a stroke opens its text at once, the stroke kept under the text; then in 780 × 620, 360 × 620, 780 × 420
+// page with a stroke opens its text at once, the stroke kept over the text, and the text under it reached by its row of
+// « Calques » and « Écrire »; then in 780 × 620, 360 × 620, 780 × 420
 // and 360 × 420 panels, the text's menus in view and scrolled to their end — « Plus d'outils » in a low one, its text
 // size a setting that opens its own panel —, the size typed directly (a precise value, Enter) applied to the text; at
 // each size, in light and dark, every control of the level (the history, the theme, « Aide », the trail, the text's
@@ -131,8 +132,32 @@ async function textPage(L) {
   await until(async () => (await app.locator('.draw-layer').count()) === 2, 8000);
   const names = await layerNames(app);
   check(
-    names.length === 2 && names[0].startsWith('Texte riche'),
-    `book text tools: the stroke kept, under the page's text (${names.join(', ')})`,
+    names.length === 2 && names[1].startsWith('Texte riche'),
+    `book text tools: the stroke kept, over the page's text (${names.join(', ')})`,
+  );
+  // the text under the drawing: its row chosen, « Écrire »
+  await app.locator('.draw-layer').nth(1).locator('.draw-layer-pick').click();
+  // the layers opened over the bars (the drawer of their pill): closed, « Écrire » in reach
+  if (await app.locator('.draw-layerbox.is-folded.is-open').count()) await app.locator('.draw-layers-close').click();
+  await app.getByRole('button', { name: 'Écrire' }).click();
+  check(
+    await until(async () => (await box.count()) === 1, 8000),
+    'book text tools: the text under the stroke written again, by its row and « Écrire »',
+  );
+  await box.focus();
+  await p.page.keyboard.press('Control+End');
+  await p.page.keyboard.type(' La suite.');
+  await app.getByRole('button', { name: 'Terminé' }).click();
+  await until(async () => (await app.locator('.draw-rich-box').count()) === 0, 8000);
+  if ((await app.locator('.draw-layer').count()) === 0)
+    await app
+      .getByRole('button', { name: /^Calques / })
+      .first()
+      .click();
+  await until(async () => (await app.locator('.draw-layer').count()) === 2, 8000);
+  check(
+    (await layerNames(app))[1]?.startsWith('Texte riche'),
+    'book text tools: the text written again, still under the stroke',
   );
   await app.locator('.mph-page-title').getByRole('button').click();
   check(

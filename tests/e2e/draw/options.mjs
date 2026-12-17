@@ -13,6 +13,7 @@ const TOOLS = [
   ['e', 'Gomme'],
   ['u', 'Formes'],
   ['t', 'Texte'],
+  ['m', 'Insérer'],
   ['c', 'Toile et format'],
   ['k', 'Flouter une zone'],
   ['i', 'Pipette'],

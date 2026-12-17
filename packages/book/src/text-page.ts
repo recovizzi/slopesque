@@ -78,9 +78,9 @@ export function isTextPage(page: Pick<Page, 'mainText' | 'draw'>): boolean {
   return page.draw.layers.some(l => l.id === page.mainText && l.kind === 'rich');
 }
 
-/** The interior page `number` given its main text: an empty rich layer in the zone, on top of its layers (all kept),
- *  important for the print, locked in place; the page as it was when it is a text page already or has no room for a
- *  layer. A main text whose layer is gone is replaced. */
+/** The interior page `number` given its main text: an empty rich layer in the zone, under its layers (all kept, the
+ *  drawing over the text; above a pinned background), important for the print, locked in place; the page as it was
+ *  when it is a text page already or has no room for a layer. A main text whose layer is gone is replaced. */
 export function withMainText(page: Page, format: BookFormat, number: number, margin: ZoneMargin = 'normal'): Page {
   if (isTextPage(page)) return page;
   const gone = page.mainText;
@@ -90,7 +90,7 @@ export function withMainText(page: Page, format: BookFormat, number: number, mar
     { w: z.w, h: z.h, doc: asRichDoc(emptyBookDoc()), valign: 'top' },
     { x: z.x, y: z.y },
   );
-  const r = addLayer(page.draw, { ...layer, locked: true }, BOOK_PAGE_PROFILE);
+  const r = addLayer(page.draw, { ...layer, locked: true }, BOOK_PAGE_PROFILE, 0);
   if (!r.ok) return page;
   const important = page.important.filter(id => id !== gone);
   return { ...page, draw: r.doc, mainText: layer.id, important: [...important, layer.id] };
@@ -100,7 +100,7 @@ export function withMainText(page: Page, format: BookFormat, number: number, mar
 export type TextPageRefusal = 'cover' | 'already' | 'full';
 
 /** « Faire de cette page une page texte »: the interior page `number` (a blank page added at the end too) given the
- *  main text a page made as a text page has (withMainText), every layer it has kept under it. One change of the page —
+ *  main text a page made as a text page has (withMainText), every layer it has kept over it. One change of the page —
  *  its drawing, its main text, its important layers — whose drawing is one step of its history: undone, the page is
  *  no text page (isTextPage); redone, it is one again. */
 export function makeTextPage(

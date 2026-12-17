@@ -40,6 +40,7 @@ import { glassContrast } from './draw/contrast.mjs';
 import { none } from './draw/none.mjs';
 import { keptUndo, saving } from './draw/saving.mjs';
 import { ink, points, text } from './draw/tools.mjs';
+import { insert } from './draw/insert.mjs';
 
 await startServer();
 const key = createRoom('Dessin (e2e)');
@@ -61,6 +62,7 @@ await none(m);
 await ink(m);
 await points(m);
 await text(m);
+await insert(m, L);
 await eraser(m);
 await mix(m);
 await compose(m);

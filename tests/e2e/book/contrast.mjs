@@ -59,6 +59,8 @@ async function makeBook(L) {
   await p.page.keyboard.type('Il était une fois.');
   await app.getByRole('button', { name: 'Terminé' }).click();
   await until(async () => (await app.locator('.draw-rich-box').count()) === 0, 8000);
+  // the page kept before the panel goes: the next panels open it with its layers
+  await until(async () => (await app.locator('.mph-save').innerText()) === 'Enregistré', 15000);
   await p.page.close();
 }
 
