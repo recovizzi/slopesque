@@ -115,11 +115,18 @@ async function lowTools(L) {
     (await inView(more)) && (await onTop(more)),
     'book recette: at 360 × 420 the editor’s « Plus d’outils » in reach, above the colours',
   );
+  // the tools in the column (« Gomme (E) »), then those the menu holds: each in one place only
+  const shown = (
+    await pane(p.frame)
+      .locator('.draw-tools')
+      .getByRole('button')
+      .evaluateAll(bs => bs.map(b => (b.getAttribute('aria-label') ?? '').replace(/ \(.*\)$/, '')))
+  ).filter(n => n && n !== 'Plus d’outils');
   await more.click();
   const menu = (await p.frame.getByRole('menu').innerText()).replace(/\s+/g, ' ');
   check(
-    /Texte/.test(menu) && /Gomme/.test(menu),
-    `book recette: at 360 × 420 the tools without room in « Plus d’outils » (${menu})`,
+    /Texte/.test(menu) && shown.length >= 4 && !shown.some(n => menu.includes(n)),
+    `book recette: at 360 × 420 the tools without room in « Plus d’outils », none twice (${shown.join(', ')} | ${menu})`,
   );
   await shot(p.page, '97-book-recette-low-tools');
   await p.page.keyboard.press('Escape');

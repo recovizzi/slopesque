@@ -126,6 +126,7 @@ export async function player(
     pressIcon,
     async open(size = { w: 780, h: 620 }) {
       const page = await ctx.newPage();
+      await roomyWindow(page);
       await page.goto('https://example.org/');
       return { page, frame: await clickIcon(page, { size }) };
     },
@@ -135,6 +136,29 @@ export async function player(
       fs.rmSync(ext, { recursive: true, force: true });
     },
   };
+}
+
+/** Headless Chromium (`--headless=new`) hit-tests a click sent into an out-of-process frame — the extension's panel —
+ *  against its window's real content area, about 140 px shorter than the page's emulated viewport (the room of a
+ *  browser bar it never draws): a click in the viewport's bottom 140 px never reached the panel, while the page itself
+ *  received it. A real browser has no such strip. The window made taller than the viewport (the page still drawn at
+ *  the viewport's size, the screenshots unchanged): every click lands. */
+const WINDOW_ROOM = 240;
+export async function roomyWindow(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const { windowId, bounds } = await cdp.send('Browser.getWindowForTarget');
+  const { width, height } = page.viewportSize();
+  await cdp.send('Browser.setWindowBounds', {
+    windowId,
+    bounds: { width: Math.max(bounds.width, width), height: height + WINDOW_ROOM },
+  });
+  await cdp.detach();
+}
+
+/** The page's viewport set (Playwright then fits the window to it), its window made roomy again (`roomyWindow`). */
+export async function setViewport(page, size) {
+  await page.setViewportSize(size);
+  await roomyWindow(page);
 }
 
 export function prepareShots() {

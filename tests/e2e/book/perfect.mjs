@@ -10,7 +10,7 @@ import { readPdf } from './files.mjs';
 import { chooseOutput, download, openFinish } from './outputs.mjs';
 import { newBookWindow, pane, panel } from './setup.mjs';
 
-const THICK = 'Le grand recueil';
+export const THICK = 'Le grand recueil';
 const SIZES = [
   { w: 780, h: 620 },
   { w: 360, h: 620 },
@@ -148,6 +148,8 @@ async function thinPrint(L) {
     await until(async () => /il manque 2 pages intérieures/.test(await report.innerText()), 10000),
     'book perfect: back to stapled in one click — the report says the × 4 again',
   );
+  // written before the panel closes: the next steps take it stapled
+  check(await saved(pane(p.frame)), 'book perfect: back to stapled — written (« Enregistré »)');
   await p.page.close();
 }
 

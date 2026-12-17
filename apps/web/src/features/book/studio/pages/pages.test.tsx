@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 // The page list (openspec add-book-app, book-app « Liste des pages », « Structure du livre »; T-150): the pages grouped
 // by spread — the covers, the first and the last pages alone, pairs between —, the page open marked, a click opens a
-// page; its menu (a right click, its « ⋯ ») copies and removes a page; Alt + → moves the focused page; a finger's
-// long press then a drag moves a page (a swipe scrolls, the long press opens no menu); the covers never move; the grid
-// closes once a page is chosen.
+// page; its menu (a right click, its « ⋯ ») copies and removes a page, « Vérifier » a page with an alert to check;
+// Alt + → moves the focused page; a finger's long press then a drag moves a page (a swipe scrolls, the long press opens
+// no menu); the covers never move; the grid closes once a page is chosen.
 import { squareBook } from '@slopesque/book/fixtures';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -89,6 +89,23 @@ describe('the page list', () => {
     fireEvent.contextMenu(thumb('2'));
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Supprimer la page' }));
     await waitFor(() => expect(ids(live)).not.toContain(b.pages[2].id));
+  });
+
+  it('« Vérifier » when an alert is still to check: the page open, the Impression tab on this page', async () => {
+    const { live, b } = await show('column', vi.fn(), m => {
+      m.book.pages[2] = { ...m.book.pages[2], printAlerts: { warn: 1, danger: 0 } };
+    });
+    fireEvent.contextMenu(thumb('3'));
+    expect(screen.queryByRole('menuitem', { name: 'Vérifier' })).toBeNull();
+    await userEvent.keyboard('{Escape}');
+    fireEvent.contextMenu(thumb('2'));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Vérifier' }));
+    expect(live.s.getState()).toMatchObject({
+      current: b.pages[2].id,
+      propsOpen: true,
+      propsTab: 'print',
+      printFilter: 'page',
+    });
   });
 
   it('Alt + → moves an interior page by one; a cover stays', async () => {

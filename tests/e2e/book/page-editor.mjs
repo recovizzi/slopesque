@@ -1,8 +1,8 @@
 // The page's editor (openspec add-book-app, « L'éditeur de page est le Dessin au profil livre », « Mode texte riche »,
 // « Insérer », « Contrôle d'impression »), at 780 and 360 px: the theme button, the Texte riche's bar on the same glass
 // as the drawing's, both switched together; « Insérer »: an image covering the page, the room's stickers (none: how to
-// add some), an emoji at the centre; a background picture whose print alert has its fix, applied; the page written,
-// reopened with its layers. The shots `R1-*`.
+// add some), an emoji at the centre; a background picture whose print alert (the Page tab's line opening the Impression
+// tab) has its fix, applied; the page written, reopened with its layers. The shots `R1-*`.
 import { check, shot, until } from '../lib.mjs';
 import { png } from '../page.mjs';
 import { create, newBookWindow, openBook, pane, panel } from './setup.mjs';
@@ -132,6 +132,13 @@ async function background(p, app, w) {
     props.getByRole('button', { name: 'Image de fond' }).click(),
   ]);
   await chooser.setFiles({ name: 'ciel.png', mimeType: 'image/png', buffer: await png(f, 800, 600, '#457b9d') });
+  // the Page tab's line leads to the Impression tab, where the alerts are
+  const line = props.getByRole('button', { name: /^Impression : \d+ alertes? à vérifier/ });
+  check(
+    await until(async () => (await line.count()) === 1, 10000),
+    `book page editor (${w} px): the Page tab says « Impression : … à vérifier »`,
+  );
+  await line.click();
   const alert = props.locator('.mph-print-alert', { hasText: '« Fond »' });
   const fix = alert.getByRole('button', { name: 'Réduire l’image' });
   check(

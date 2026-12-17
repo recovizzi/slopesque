@@ -1,17 +1,28 @@
-/* Ma Petite Histoire, the print check (openspec add-book-app, « Contrôle d'impression »): the Page tab's « Impression »
-   — each risk a line that chooses its element (its dot, its sentence: red for a danger, muted otherwise), its fix
-   under it —, the book's binding lines (a dot, a sentence, their fix under them) and the page list's dot. */
-.mph-print {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
+/* Ma Petite Histoire, the print check (openspec add-book-app, « Contrôle d'impression », « Alertes contrôlées »): the
+   Impression tab — its filter, each risk a line that chooses its element (its dot, its sentence: red for a danger,
+   muted otherwise), its fix and « Contrôler » under it, a checked one lightly tinted (--ok-tint) —, a page's alerts
+   under its name, the book's binding lines (a dot, a sentence, their buttons under them), the Page tab's line that
+   leads there, and the page list's dot. */
 .mph-print-alert {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+}
+.mph-print-alert.is-checked {
+  background: var(--ok-tint);
+}
+.mph-print-page {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+.mph-print-page-label {
+  color: var(--muted);
+}
+.mph-print-to-check {
+  align-self: flex-start;
 }
 .mph-print-risk {
   display: flex;

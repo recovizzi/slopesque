@@ -1,7 +1,7 @@
 // The away icon in the players list: its rounded duration in the library's tooltip (hovered, or focused with Tab; the
 // same text the icon's label for screen readers), and a 20-letter wide pseudo (the name is cut, the icon and its
 // tooltip stay visible, inside the panel), at the usual panel width and at the narrowest one (360 px).
-import { check, shot, until } from '../lib.mjs';
+import { check, setViewport, shot, until } from '../lib.mjs';
 import { tipSaying } from '../page.mjs';
 
 const HOUR = 3_600_000;
@@ -53,7 +53,7 @@ export async function awayChecks({ a, wide, LONG }) {
   check(!!(await tipSaying(a.frame, is5h)), 'the away icon focused with the keyboard shows its tooltip');
   await icon.evaluate(e => e.blur());
   // the narrowest panel (360 px): the players' drawer opened over the stage
-  await a.page.setViewportSize({ width: 384, height: 760 });
+  await setViewport(a.page, { width: 384, height: 760 });
   const drawer = a.frame.locator('.drawer-left');
   check(await until(async () => (await a.frame.evaluate(() => innerWidth)) === 360), 'the panel is 360 px wide');
   if (!(await drawer.evaluate(e => e.offsetWidth > 0))) await a.frame.getByRole('button', { name: 'Joueurs' }).click();
@@ -67,5 +67,5 @@ export async function awayChecks({ a, wide, LONG }) {
   );
   await shot(a.page, '04c-away-360');
   await a.frame.evaluate(() => (Date.now = window.__realNow));
-  await a.page.setViewportSize({ width: 1280, height: 760 });
+  await setViewport(a.page, { width: 1280, height: 760 });
 }

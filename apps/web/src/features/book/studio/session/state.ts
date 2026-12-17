@@ -2,13 +2,14 @@
 // et versions »): one store per opening. The skeleton (`book`), the pages loaded — their content, the blobs their
 // drawing and its undo steps name, those steps (the editor's past, kept for the last pages visited), whether they
 // wait to be written —, the thumbnails, the page open, the structure's own history (the sounds' changes in it too),
-// the saving state and what the studio shows (the properties' drawer, the pages' grid, the print marks). The work is
-// in the sibling files: pages.ts (loading, unloading), saver.ts (writing), structure.ts (pages added, moved, removed;
-// the history), thumbs.ts.
+// the saving state and what the studio shows (the properties' drawer and its tab, the pages' grid, the print marks).
+// The work is in the sibling files: pages.ts (loading, unloading), saver.ts (writing), structure.ts (pages added, moved,
+// removed; the history), checks.ts (the print alerts marked « Contrôlé »), thumbs.ts.
 import type { Binding, Book, Page, PageRef, SoundPlan } from '@slopesque/book';
 import type { BlobId, Id, Snapshot } from '@slopesque/draw';
 import { createContext, useContext } from 'react';
 import { createStore, useStore, type StoreApi } from 'zustand';
+import type { PrintFilter } from '../../print-check/PrintCheckSection';
 import type { BookStore } from '../../storage';
 import type { SoundImport } from '../sounds/import';
 
@@ -40,9 +41,12 @@ export interface StructureStep {
   current: string | null;
   /** The changes of one setting in a row (a slider moved) make one step: its key, and when it last changed (ms). */
   merge: { key: string; at: number } | null;
+  /** A print alert marked « Contrôlé » or not (checks.ts): the keys checked to go back to, of the page `page` (null:
+   *  the book's own lines); null: the step changed no mark. */
+  checks: { page: string | null; keys: readonly string[] } | null;
 }
 
-export type PropsTab = 'page' | 'book' | 'sounds';
+export type PropsTab = 'page' | 'book' | 'sounds' | 'print';
 
 export interface StudioState {
   id: string;
@@ -71,6 +75,8 @@ export interface StudioState {
   selection: readonly Id[];
   propsOpen: boolean;
   propsTab: PropsTab;
+  /** The Impression tab's alerts: the page open's, or the whole book's. */
+  printFilter: PrintFilter;
   grid: boolean;
   marksShown: boolean;
   /** A page to open straight into its main text (a « Page texte » just added). */
@@ -131,6 +137,7 @@ export function createStudio(init: StudioInit): StudioStore {
     selection: [],
     propsOpen: false,
     propsTab: 'page',
+    printFilter: 'page',
     grid: false,
     marksShown: true,
     writeOnOpen: null,

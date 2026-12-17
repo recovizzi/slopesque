@@ -15,13 +15,15 @@ const soft = (interiorPages: number) =>
 
 describe('BindingAlerts', () => {
   it('shows nothing when the binding asks nothing', () => {
-    const { container } = render(<BindingAlerts alerts={bookAlerts(soft(8))} fix={{ fill() {}, rebind() {} }} />);
+    const { container } = render(
+      <BindingAlerts alerts={bookAlerts(soft(8))} fix={{ fill() {}, rebind() {} }} onCheck={null} />,
+    );
     expect(container.textContent).toBe('');
   });
 
   it('says the missing pages and adds them; the thick book goes perfect bound, in one click each', async () => {
     const fix = { fill: vi.fn(), rebind: vi.fn() };
-    render(<BindingAlerts alerts={bookAlerts(soft(66))} fix={fix} />);
+    render(<BindingAlerts alerts={bookAlerts(soft(66))} fix={fix} onCheck={null} />);
     const list = screen.getByRole('list', { name: 'Reliure' });
     const lines = within(list).getAllByRole('listitem');
     expect(lines.map(l => l.textContent)).toEqual([
@@ -36,14 +38,26 @@ describe('BindingAlerts', () => {
 
   it('says a perfect bound book too thin to glue, its fix stapled', async () => {
     const fix = { fill: vi.fn(), rebind: vi.fn() };
-    render(<BindingAlerts alerts={bookAlerts(perfectBook(12).book)} fix={fix} />);
+    render(<BindingAlerts alerts={bookAlerts(perfectBook(12).book)} fix={fix} onCheck={null} />);
     expect(screen.getByText(/Moins de 32 pages intérieures/)).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Passer en non relié (agrafé)' }));
     expect(fix.rebind).toHaveBeenCalledWith({ kind: 'softcover', finish: 'paper' });
   });
 
+  it('checks a line, and gives it back: « Contrôler », then « Contrôlé », tinted', async () => {
+    const onCheck = vi.fn();
+    const thin = perfectBook(24).book;
+    const { rerender } = render(<BindingAlerts alerts={bookAlerts(thin)} fix={null} onCheck={onCheck} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Contrôler' }));
+    expect(onCheck).toHaveBeenCalledWith(expect.objectContaining({ key: 'thin:24' }));
+    rerender(<BindingAlerts alerts={bookAlerts({ ...thin, checked: ['thin:24'] })} fix={null} onCheck={onCheck} />);
+    const done = screen.getByRole('button', { name: 'Contrôlé' });
+    expect(done.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('listitem').classList.contains('is-checked')).toBe(true);
+  });
+
   it('only says the line where the book is not changed', () => {
-    render(<BindingAlerts alerts={bookAlerts(soft(66))} fix={null} />);
+    render(<BindingAlerts alerts={bookAlerts(soft(66))} fix={null} onCheck={null} />);
     expect(screen.getByText(/il manque 2 pages intérieures/)).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
   });

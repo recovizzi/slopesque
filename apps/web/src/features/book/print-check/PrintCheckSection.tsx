@@ -1,47 +1,91 @@
-// The « Impression » section of the Page tab (openspec add-book-app, « Contrôle d'impression »; spec F-097, F-095):
-// « Rien à signaler pour l'impression. », or each risk in one sentence — its dot, red for a danger, orange otherwise —,
-// a click on it choosing its element (`onChoose`), and its fix under it when it has one (`onFix`: applied by the
-// studio through the editor, one undo step); then « Repères d'impression », the marks shown in the editor or not.
-import { PRINT_FIX_LABELS, type PrintAlert } from '@slopesque/book';
-import { Button, Dot, DrawerHeading, Icon, Note, Pressable, Stack, Switch, cls } from '../../../design';
+// The properties' Impression tab (openspec add-book-app, « Vérifier une page et l'onglet Impression », « Contrôle
+// d'impression », « Alertes contrôlées »; spec F-097d, F-097, F-097e, F-095): « Cette page » / « Tout le livre ». The
+// page open: its alerts (AlertList), or « Rien à signaler pour l'impression. ». The whole book: its binding lines first
+// (BindingAlerts: on the way to the printer only, never a dot), then each page with alerts under its name — choosing an
+// alert of another page goes there —, « Vérification des pages… » while they are read. Each alert with its fix and
+// « Contrôler » / « Contrôlé ». Then « Repères d'impression », the marks shown in the editor or not.
+import type { BookAlert, PrintAlert } from '@slopesque/book';
+import { Icon, LoadingState, Note, Segmented, Stack, Switch } from '../../../design';
+import { AlertList } from './AlertList';
+import { BindingAlerts, type BindingFixes } from './BindingAlerts';
+import type { ReportPage } from './report';
 
 export const NOTHING_TO_SAY = 'Rien à signaler pour l’impression.';
 
+export type PrintFilter = 'page' | 'book';
+
+const FILTERS: { value: PrintFilter; label: string }[] = [
+  { value: 'page', label: 'Cette page' },
+  { value: 'book', label: 'Tout le livre' },
+];
+
 export interface PrintCheckSectionProps {
-  alerts: readonly PrintAlert[];
-  /** An alert chosen: its layers chosen in the editor. */
-  onChoose: (layerIds: string[]) => void;
-  onFix: (alert: PrintAlert) => void;
+  filter: PrintFilter;
+  onFilter(filter: PrintFilter): void;
+  /** The page open: its label (« 4 », « C1 ») and its alerts; null while it is read. */
+  page: { id: string; label: string; alerts: readonly PrintAlert[] } | null;
+  /** The book's own lines. */
+  lines: readonly BookAlert[];
+  /** The pages with alerts (null: being read). */
+  pages: readonly ReportPage[] | null;
+  /** An alert chosen: its page open, its element chosen. */
+  onChoose(pageId: string, alert: PrintAlert): void;
+  /** null: the book is not changed here (no fix, no toggle). */
+  onFix: ((pageId: string, alert: PrintAlert) => void) | null;
+  /** An alert of the page `pageId` (null: a line of the book) checked or given back. */
+  onCheck: ((pageId: string | null, key: string) => void) | null;
+  bindingFix: BindingFixes | null;
   marksShown: boolean;
   onMarksShown: (shown: boolean) => void;
 }
 
-export function PrintCheckSection({ alerts, onChoose, onFix, marksShown, onMarksShown }: PrintCheckSectionProps) {
+const nothing = (
+  <Note>
+    <Icon name="check" size={13} /> {NOTHING_TO_SAY}
+  </Note>
+);
+
+export function PrintCheckSection(p: PrintCheckSectionProps) {
+  const { filter, page, lines, pages, onChoose, onFix, onCheck } = p;
+  const listOf = (pageId: string, label: string, alerts: readonly PrintAlert[]) => (
+    <AlertList
+      alerts={alerts}
+      label={`Alertes de la page ${label}`}
+      onChoose={a => onChoose(pageId, a)}
+      onFix={onFix && (a => onFix(pageId, a))}
+      onCheck={onCheck && (a => onCheck(pageId, a.key))}
+    />
+  );
   return (
-    <section className="mph-print" aria-label="Impression">
-      <DrawerHeading>Impression</DrawerHeading>
-      {alerts.length === 0 ? (
-        <Note>
-          <Icon name="check" size={13} /> {NOTHING_TO_SAY}
-        </Note>
-      ) : (
-        <Stack as="ul" gap={4} align="start">
-          {alerts.map(a => (
-            <li key={a.key} className={cls('mph-print-alert', `is-${a.level}`)}>
-              <Pressable className="mph-print-risk" onClick={() => onChoose(a.layerIds)}>
-                <Dot color={a.level === 'danger' ? 'var(--danger)' : 'var(--warn)'} aria-hidden="true" />
-                <span>{a.message}</span>
-              </Pressable>
-              {a.fix && (
-                <Button variant="ghost" size="xs" onClick={() => onFix(a)}>
-                  {PRINT_FIX_LABELS[a.fix]}
-                </Button>
-              )}
-            </li>
+    <Stack as="section" gap={3} align="stretch" aria-label="Impression">
+      <Segmented options={FILTERS} value={filter} onChange={p.onFilter} label="Alertes montrées" size="xs" fill />
+      {filter === 'page' &&
+        (page === null ? (
+          <LoadingState>Lecture de la page…</LoadingState>
+        ) : page.alerts.length ? (
+          listOf(page.id, page.label, page.alerts)
+        ) : (
+          nothing
+        ))}
+      {filter === 'book' && (
+        <>
+          <BindingAlerts alerts={lines} fix={p.bindingFix} onCheck={onCheck && (a => onCheck(null, a.key))} />
+          {pages === null ? (
+            <LoadingState>Vérification des pages…</LoadingState>
+          ) : (
+            !pages.length && !lines.length && nothing
+          )}
+          {pages?.map(r => (
+            <Stack key={r.pageId} as="section" gap={2} align="stretch" aria-label={r.name}>
+              <h4 className="mph-print-page">
+                <span className="mph-print-page-label">{r.label}</span> {r.name}
+              </h4>
+              {listOf(r.pageId, r.label, r.alerts)}
+            </Stack>
           ))}
-        </Stack>
+        </>
       )}
-      <Switch checked={marksShown} onChange={onMarksShown} label="Repères d’impression" />
-    </section>
+      <Switch checked={p.marksShown} onChange={p.onMarksShown} label="Repères d’impression" />
+    </Stack>
   );
 }

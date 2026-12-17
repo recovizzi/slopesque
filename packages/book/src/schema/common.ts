@@ -22,3 +22,8 @@ export type Language = z.infer<typeof LanguageSchema>;
 
 /** A layer's id: the drawing's own (short, random). */
 export const LayerIdSchema = z.string().min(1).max(64);
+
+/** At most this many print alerts marked « Contrôlé », in a page or in the book. */
+export const MAX_CHECKED = 500;
+/** The keys of print alerts marked « Contrôlé » (print-check/keys.ts). */
+export const CheckedSchema = z.array(z.string().min(1).max(240)).max(MAX_CHECKED);

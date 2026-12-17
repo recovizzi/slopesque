@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { DrawDocumentSchema, KeptStepSchema } from '../draw-seam.js';
 import { UlidSchema } from '../ids.js';
-import { CountSchema, HashSchema, IsoSchema, LayerIdSchema, NameSchema } from './common.js';
+import { CheckedSchema, CountSchema, HashSchema, IsoSchema, LayerIdSchema, NameSchema } from './common.js';
 
 export const PAGE_ROLES = ['cover-front', 'cover-back', 'interior', 'filler'] as const;
 export const RoleSchema = z.enum(PAGE_ROLES);
@@ -26,6 +26,8 @@ export const PageSchema = z.strictObject({
   mainText: LayerIdSchema.nullable(),
   /** The layers the safety zone applies to. */
   important: z.array(LayerIdSchema),
+  /** The keys of its print alerts marked « Contrôlé » (print-check/keys.ts). */
+  checked: CheckedSchema,
   history: KeptHistorySchema.nullable(),
   updatedAt: IsoSchema,
   /** The fingerprint of the content: the render cache's key. */

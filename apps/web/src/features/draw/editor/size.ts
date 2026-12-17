@@ -1,7 +1,7 @@
 // The editor's size, measured on its root as it resizes (editor.css reads its classes): narrow (the compact overlay:
 // the options above the colours, the layers in a pill), low (the layers in a pill, the tools closer together), short
-// (no height to spare: a host's title menu goes right of the tools when narrow — above them while there is room, as in
-// a wide editor), the tool column's room (tool-room.ts) and the width of the top bar's right part (a narrow title menu
+// (no height to spare: when narrow, a host's title menu goes right of the tools, which rise into the top row — the menu
+// above them while there is room, as in a wide editor), the tool column's room (tool-room.ts) and the width of the top bar's right part (a narrow title menu
 // stops short of it).
 import { useEffect, useState, type RefObject } from 'react';
 import { toolRoom } from './overlay/tool-room';
@@ -10,8 +10,8 @@ import { toolRoom } from './overlay/tool-room';
 export const NARROW = 480;
 /** Lower than this: the layers in a pill, the tools closer together. */
 export const LOW = 460;
-/** Lower than this: short, no height to spare (a 360 × 420 panel's page; a 620 px one is low, not short): a title
- * menu goes beside the tools. */
+/** Lower than this: short, no height to spare (a 360 × 420 panel's page; a 620 px one is low, not short): narrow, a
+ * title menu goes beside the tools, which rise into the top row. */
 export const SHORT = 400;
 
 export interface EditorSize {
@@ -40,12 +40,26 @@ export function useEditorSize(root: RefObject<HTMLElement | null>): EditorSize {
     const el = root.current;
     if (!el) return;
     const top = () => Math.ceil(el.querySelector('.draw-top')?.getBoundingClientRect().width ?? 0);
-    const seen = new ResizeObserver(() =>
-      setSize({ ...layoutOf(el.clientWidth, el.clientHeight), room: toolRoom(el), top: top() }),
-    );
+    let flags = '',
+      again = 0;
+    const measure = () => {
+      const layout = layoutOf(el.clientWidth, el.clientHeight);
+      setSize({ ...layout, room: toolRoom(el), top: top() });
+      // a new layout moves the tool column (beside a title menu, a short editor's tools rise into its top row: editor.css): its room is measured
+      // again once that layout is drawn
+      const now = JSON.stringify(layout);
+      if (now === flags) return;
+      flags = now;
+      cancelAnimationFrame(again);
+      again = requestAnimationFrame(() => (again = requestAnimationFrame(measure)));
+    };
+    const seen = new ResizeObserver(measure);
     seen.observe(el);
     for (const part of el.querySelectorAll('.draw-bottom, .draw-top')) seen.observe(part);
-    return () => seen.disconnect();
+    return () => {
+      seen.disconnect();
+      cancelAnimationFrame(again);
+    };
   }, [root]);
   return size;
 }
