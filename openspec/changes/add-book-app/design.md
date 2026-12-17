@@ -748,6 +748,31 @@ développement** : l'orchestrateur aligne ce texte sur le code à la fusion.
   et ses fichiers, un livre publié, son manifeste, `og.jpg`, une adresse inconnue, le 503, `robots.txt`, `/_/`) et
   vérifie qu'aucun corps texte ni aucun en-tête ne contient « slopesque » (sans casse). Le domaine des livres est
   désormais un **domaine à lui**, plus un sous-domaine voisin : la règle « aucun cookie » ne change pas.
+- **Le serveur derrière Caddy sans port sur la machine (R3-14).** En ajoutant le domaine des livres, Rémi a reçu la
+  demande d'exposer moins la machine : le conteneur du serveur ne doit être joint que sur le réseau du reverse proxy.
+  Livré avec Ma Petite Histoire (les mêmes fichiers que le domaine des livres : site Caddy, outil de déploiement), dans
+  ce changement plutôt qu'un changement à part, pour partir avec la release de l'application. `docker-compose.prod.yml`
+  ne publie plus de port ; s'y ajoute **l'un des deux** : `docker-compose.proxy.yml` (le réseau `PROXY_NETWORK`, le nom
+  `slopesque-server`, aucun port) quand le `infra/.env` de la machine nomme ce réseau, sinon `docker-compose.port.yml`
+  (le port `PUBLIC_BIND:PUBLIC_PORT` : Caddy sur le réseau de la machine, une machine en `IP:port`, `pnpm stack:up` et
+  les e2e contre la pile, toujours `:23180`). Un override ne peut pas retirer un port (Compose fusionne les listes de
+  `ports`, et `!reset` demande un Compose récent) : d'où le port dans son propre fichier plutôt qu'un `ports: !reset`.
+  `infra/compose.sh` choisit sur la machine (`deploy.sh` et toute commande à la main passent par lui) ; `pnpm
+  prod:admin` entre dans le conteneur trouvé par ses étiquettes Compose (indépendant des fichiers, donc aussi avant le
+  premier déploiement). La santé se vérifie **dans le conteneur** (`wget` de l'image Alpine ; un `healthcheck` dans le
+  compose, le même que celui de l'image, qu'attend `up --wait`), plus jamais par `127.0.0.1:<port>`. `caddy.sh install`
+  choisit l'amont d'après `PROXY_NETWORK` (le conteneur), refuse un `PROXY_NETWORK` qui n'est pas un réseau de Caddy, ou
+  un Caddy sur un réseau Docker sans `PROXY_NETWORK` (127.0.0.1 y serait Caddy lui-même) ; `127.0.0.1:PUBLIC_PORT`
+  seulement pour un Caddy sur le réseau de la machine. `pnpm deploy:prod --check` devient **en lecture seule** (les
+  scripts lus depuis le dossier temporaire, `sh -s`, rien d'écrit dans `infra/`) et dit l'exposition (`compose.sh
+  exposure`) : ✓ le serveur sur le réseau du proxy sans port ; ⚠ un port encore publié avec `PROXY_NETWORK` (la machine
+  avant son premier déploiement) ; ✖ un service de données avec un port, le serveur hors du réseau du proxy, ou
+  injoignable. **Migration de la machine** : elle a déjà `PROXY_NETWORK` et le site sur `slopesque-server:23100` ; le
+  premier déploiement (la release) recrée le serveur sans port, sous le même nom sur le même réseau : Caddy n'est pas
+  rechargé et n'a pas à l'être (la coupure est celle de tout déploiement). `--books` ensuite recrée le serveur **puis**
+  récrit le site (ses deux blocs sur le conteneur) et recharge Caddy : le bloc de Slopesque ne change pas d'amont entre
+  les deux. Le pas à pas est dans `RELEASE.md` (« L'exposition du serveur ») ; les actions de Rémi dans `MANQUES.md`.
+  Revenir à une version d'avant recopie ses fichiers : le port revient avec elle.
 - **Réponses aux « à confirmer » du round r2b** (fin de `work/CONFIRM.md`) : validés tels quels — les libellés des
   reliures, le champ « Papier (mm par page) » du PDF couverture (défaut 0,06), « Insérer » avec « Image » seule dans
   `?draw-lab`. Changés par ce round — l'alerte du dos carré collé sous 32 pages (au rapport, contrôlable : R3-07), les
@@ -759,7 +784,8 @@ développement** : l'orchestrateur aligne ce texte sur le code à la fusion.
   `features/book`) ; la note de l'ajustement et son bouton sont à R3-TEXT, la liste, la pastille et « Contrôler » à
   R3-STUDIO (une alerte d'ajustement trop petit est une alerte comme les autres). R3-ENGINE : R3-08 à R3-10
   (`packages/book-reader`). R3-PUBLISH : R3-11, R3-12 (`apps/server/src/books`, `infra/`, `tools/deploy*`, les liens de
-  `features/book/publish`).
+  `features/book/publish`). R3-INFRA : R3-14 (`infra/`, `tools/deploy.mjs`, `tools/stack.mjs`, le workflow Release,
+  `RELEASE.md`, `ADMIN.md`).
 
 ## Risks / Trade-offs
 
@@ -805,6 +831,9 @@ développement** : l'orchestrateur aligne ce texte sur le code à la fusion.
   publiée) ; un fichier écrit avant les lit vides (`[]`, `null`) ; rien n'est réécrit avant le prochain enregistrement.
 - Round r3 : le domaine des livres se met en service par `pnpm deploy:prod --books` après la fusion ; tant qu'il n'est
   pas lancé, le serveur de la machine répond sur cet hôte comme pour Slopesque.
+- Round r3 : le premier déploiement de la version qui porte R3-14 recrée le serveur sans port sur la machine (Caddy le
+  joint déjà par son nom : pas de rechargement) ; `pnpm deploy:prod --check` avant et après (RELEASE.md, « L'exposition
+  du serveur ») ; `--books` après ce déploiement.
 - Le protocole change (`hello.books`, `book:*`, marque `font` du chat) : selon la règle du dépôt, `--min-extension` au
   besoin, décidé à la release qui fait passer MPH en « prête ».
 - Migration de base : tables `books` et `book_files` (Drizzle), appliquée au démarrage.

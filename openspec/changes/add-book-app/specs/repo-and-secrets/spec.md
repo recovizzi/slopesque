@@ -27,7 +27,8 @@ Spec : T-188, T-194.
 - **THEN** il démarre, la publication est désactivée et le dit ; le reste de Slopesque fonctionne
 
 ### Requirement: Domaine des livres au déploiement
-Le domaine des livres SHALL se mettre en ligne par l'outil de déploiement, **toujours avec un seul port public** :
+Le domaine des livres SHALL se mettre en ligne par l'outil de déploiement, **sans aucun port de plus** (le serveur
+joint par Caddy comme pour Slopesque : « Déploiement sur le serveur du projet ») :
 `infra/Caddyfile.template` MUST gagner un second bloc de site, écrit seulement quand le domaine des livres est donné,
 qui renvoie vers le même serveur et refuse tout sauf `GET` et `HEAD` (405), avec un corps limité ; Caddy obtient seul
 son certificat. `pnpm deploy:prod --books` (avec `--init` sur une machine neuve ; `--init` seul n'écrit pas le bloc des
@@ -55,4 +56,66 @@ Spec : T-194, R-06.
 
 #### Scenario: Aucun port de plus
 - **WHEN** le domaine des livres est ajouté sur une machine où Slopesque tourne derrière Caddy
-- **THEN** aucun port ni conteneur de plus n'est ouvert : les livres passent par le même proxy et le même port du serveur
+- **THEN** aucun port ni conteneur de plus n'est ouvert : les livres passent par le même proxy et le même conteneur du
+  serveur, joint sur le réseau du proxy (les deux blocs du site sur `slopesque-server:23100`)
+
+## MODIFIED Requirements
+
+### Requirement: Déploiement sur le serveur du projet
+Le serveur, sa base, son stockage et son cache MUST tourner ensemble sur **une seule machine** (Docker Compose).
+Postgres, Redis et RustFS MUST rester sur le réseau interne de Compose, jamais exposés. Le serveur (l'API, le
+WebSocket, les images `/media/…`, la page « Installer l'extension » et les livres publiés, par leur hôte) MUST être
+joint d'**une seule façon**, d'après le `infra/.env` de la machine :
+- **derrière un reverse proxy en conteneur** (Caddy ; son réseau Docker nommé par `PROXY_NETWORK`) : le serveur joint
+  ce réseau sous un nom fixe (`slopesque-server`) et MUST NOT publier **aucun port sur la machine** ; seul le proxy le
+  joint, et chaque bloc de son site (Slopesque, les livres publiés) a pour amont ce conteneur
+  (`slopesque-server:23100`), jamais une adresse ;
+- **sinon** (Caddy sur le réseau de la machine, une machine sans domaine servie en `IP:port`, la pile locale) : un seul
+  port publié, celui du serveur, sur `PUBLIC_BIND:PUBLIC_PORT` (`127.0.0.1` derrière un Caddy de la machine).
+Les fichiers MUST le dire sans ambiguïté : `docker-compose.prod.yml` sans port, plus `docker-compose.proxy.yml` (le
+réseau du proxy) **ou** `docker-compose.port.yml` (le port), jamais les deux ; un seul script de la machine
+(`infra/compose.sh`) choisit d'après `PROXY_NETWORK`, et tout ce qui lance Compose sur la machine passe par lui.
+Rien sur la machine MUST NOT dépendre d'un port publié : le contrôle de santé du déploiement se fait **dans le
+conteneur du serveur** (et par le `healthcheck` du compose qu'attend `up --wait`), l'admin (`pnpm prod:admin`) entre
+dans le conteneur. `pnpm deploy:prod --check` MUST rester en lecture seule (rien d'écrit sur la machine) et dire
+**l'exposition** : pour chaque conteneur de la pile, ses ports publiés et ses réseaux — en échec si un service de
+données publie un port, si le serveur n'est pas sur le réseau du proxy nommé, ou s'il n'est joignable d'aucune façon ;
+un port encore publié avec `PROXY_NETWORK` (avant le premier déploiement qui le retire) est un avertissement. Le
+passage d'une machine existante (le premier déploiement après ce changement : l'ordre entre la recréation du serveur
+et le rechargement de Caddy, rien de cassé entre les deux) MUST être décrit dans `RELEASE.md` et, pour les actions de
+l'utilisateur, dans `MANQUES.md`. Les tests des outils (faux docker) MUST couvrir les deux façons, le contrôle de santé
+par le conteneur, l'exposition et `--check`.
+Sans nom de domaine, l'adresse du serveur MUST être `IP:port`, réglée dans l'onglet Extension. L'image du serveur MUST
+être publiée sur GHCR (publique, sans secret) ; la machine reçoit ses secrets par son propre `.env`, jamais par le
+dépôt. L'adresse de la machine, son port SSH, ses comptes, son alias SSH et ses domaines ne MUST jamais apparaître dans
+le dépôt : ils vivent dans la configuration SSH locale et dans `.env`. Le déploiement MUST se faire par une commande
+locale (`pnpm deploy:prod`) qui se connecte en SSH, passe sur le compte de déploiement et lance `infra/deploy.sh` (la
+pile avec l'image de la version, sa santé vérifiée) ; un déploiement par la CI (environnement `production`) lance le
+même script, avec une clé SSH dédiée au compte de déploiement. Le même `docker-compose.prod.yml` MUST pouvoir tourner
+sur le Docker local (`pnpm stack:up`, avec `docker-compose.port.yml` : `http://localhost:23180`) pour tester la
+version de production avant de la déployer.
+Spec : R3-14 (round r3 : demandé en ajoutant le domaine des livres, livré avec Ma Petite Histoire).
+
+#### Scenario: Tester la production en local
+- **WHEN** le développeur lance `pnpm stack:up`
+- **THEN** la pile de production tourne sur sa machine, et l'extension réglée sur `http://localhost:23180` y joue
+
+#### Scenario: Ports du serveur derrière Caddy en conteneur
+- **WHEN** quelqu'un scanne les ports de la machine de production, où `PROXY_NETWORK` est réglé
+- **THEN** il ne trouve aucun port de Slopesque (seulement ceux de la machine et de Caddy) ; ni le serveur, ni
+  Postgres, ni Redis, ni RustFS ; `https://<domaine>/api/health` répond par Caddy
+
+#### Scenario: Ports du serveur sans proxy en conteneur
+- **WHEN** la machine n'a pas `PROXY_NETWORK`
+- **THEN** seul le port du serveur est publié, sur `PUBLIC_BIND` ; ni Postgres, ni Redis, ni RustFS
+
+#### Scenario: Le premier déploiement sans port
+- **WHEN** la machine du projet (Caddy sur `slopesque-server:23100`, le port `127.0.0.1:23180` encore publié) reçoit la
+  première version qui porte ce changement
+- **THEN** le serveur est recréé sans port, sa santé vérifiée dans son conteneur ; Caddy, qui le joint par son nom, n'a
+  pas à être rechargé ; `pnpm deploy:prod --check` passe de « ⚠ port publié » à « ✓ aucun port publié »
+
+#### Scenario: Vérifier l'exposition
+- **WHEN** le développeur lance `pnpm deploy:prod --check`
+- **THEN** il lit, pour chaque conteneur de la pile, ses ports publiés et ses réseaux, et rien n'a été écrit sur la
+  machine
