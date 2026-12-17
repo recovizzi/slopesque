@@ -17,6 +17,7 @@ import {
   gutterColumn,
   labPasses,
   leavesCheck,
+  seenAt,
   type BandsCheck,
   type ColourCheck,
   type CurlCheck,
@@ -47,6 +48,8 @@ export interface BookLab {
   foldCheck(): FoldCheck | null;
   /** The pages along the binding read with the blocks and without them (a block showing through: a band). */
   bandsCheck(): BandsCheck | null;
+  /** The textures a position shows (its pages, its endpapers, a hard cover's covers when open). */
+  seenAt(position: number): string[];
 }
 
 declare global {
@@ -141,6 +144,7 @@ function Lab({ initial, test }: { initial: LabChoice; test: boolean }) {
       gutterCheck: () => (engine.current ? gutterColumn(engine.current) : null),
       foldCheck: () => (engine.current ? foldCheck(engine.current) : null),
       bandsCheck: () => (engine.current ? bandsCheck(engine.current) : null),
+      seenAt: p => (engine.current ? seenAt(engine.current.dims, p) : []),
     };
     return () => void delete window.bookLab;
   }, []);

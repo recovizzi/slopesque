@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { lowSize } from '../book/source.js';
-import { dims, softDims } from '../test-support.js';
+import { dims, perfectDims, softDims } from '../test-support.js';
 import {
   allTextures,
   dressing,
+  fullScale,
   gpuBytes,
   keptDressing,
   lodPlan,
+  scaledSize,
+  seenAt,
   texturesOf,
+  withinTurn,
   type Level,
   type TextureKey,
 } from './lod.js';
@@ -37,13 +41,49 @@ describe('the textures’ levels of detail', () => {
     }
   });
 
-  it('in the panel, the dressing that fits beside the largest spread: the covers first, the same at every position', () => {
-    const d = dims(24);
-    const kept = keptDressing(d, 128 * MB, bytes);
-    expect(kept.slice(0, 2)).toEqual(['p0', `p${2 * 24 + 1}`]);
-    expect(kept.length).toBeLessThan(dressing(d).length);
-    for (let p = 0; p <= d.leaves; p++)
-      for (const k of kept) expect(lodPlan(d, p, 128 * MB, bytes, kept).get(k)).toBe('full');
+  it('what one turn can show in full at every position — the spread just left, a garde, a first or last page —, within the budget', () => {
+    const books = [dims, softDims, perfectDims];
+    for (const make of books)
+      for (const sheets of [6, 24, 60])
+        for (const budget of [128, 256])
+          for (const side of [2048, 3072]) {
+            const d = make(sheets);
+            const sizeOf = (_: TextureKey, l: Level) =>
+              l === 'full' ? { w: side, h: side } : lowSize({ w: side, h: side });
+            const k = fullScale(d, budget * MB, sizeOf);
+            const at = (key: TextureKey, l: Level) => {
+              const s = l === 'full' ? scaledSize(sizeOf(key, l), k) : sizeOf(key, l);
+              return gpuBytes(s.w, s.h);
+            };
+            const kept = keptDressing(d, budget * MB, at);
+            for (let p = 0; p <= d.leaves; p++) {
+              const plan = lodPlan(d, p, budget * MB, at, kept);
+              const where = `${d.soft ? 'soft' : 'hard'} ${sheets} sheets, ${budget} MB, ${side} px, at ${p}`;
+              for (const key of withinTurn(d, p)) expect(plan.get(key), `${key}: ${where}`).toBe('full');
+              for (const key of kept) expect(plan.get(key), `${key}: ${where}`).toBe('full');
+              const used = [...plan].reduce((n, [key, l]) => n + at(key, l), 0);
+              expect(used, where).toBeLessThanOrEqual(budget * MB);
+            }
+          }
+  });
+
+  it('the full pictures decoded smaller only when the budget cannot hold one turn at their own size', () => {
+    const sizeOf = (side: number) => (_: TextureKey, l: Level) =>
+      l === 'full' ? { w: side, h: side } : lowSize({ w: side, h: side });
+    expect(fullScale(dims(12), 256 * MB, sizeOf(2048))).toBe(1);
+    expect(fullScale(softDims(12), 256 * MB, sizeOf(2048))).toBe(1);
+    const panel = fullScale(dims(12), 128 * MB, sizeOf(2048));
+    expect(panel).toBeGreaterThan(0.8);
+    expect(panel).toBeLessThan(0.9);
+    expect(fullScale(dims(12), 256 * MB, sizeOf(3072))).toBeLessThan(1);
+    expect(scaledSize({ w: 2048, h: 1000 }, 0.5)).toEqual({ w: 1024, h: 500 });
+    expect(scaledSize({ w: 2048, h: 1000 }, 1)).toEqual({ w: 2048, h: 1000 });
+  });
+
+  it('what a position shows: a hard cover’s covers at every open spread (their wrap), a soft one’s only closed', () => {
+    expect(seenAt(dims(6), 3)).toEqual(['p4', 'p5', 'p0', 'p13']);
+    expect(seenAt(softDims(6), 3)).toEqual(['p4', 'p5']);
+    expect(withinTurn(softDims(6), 2)).toEqual(['p2', 'p3', 'endpaper-front', 'p1', 'p4', 'p5']);
   });
 
   it('a 48-page book read from end to end in the panel never passes 128 MB', () => {

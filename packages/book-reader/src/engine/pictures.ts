@@ -1,12 +1,23 @@
-// The book's pictures for the engine: the texture store fed with the plan of the spread shown (its neighbours in
-// full, the rest small, within the memory budget: 128 MB in the panel and on a phone, 256 elsewhere), what the arrival
-// waits for (the cover's and the first spread's pictures), the materials given their textures when they change.
+// The book's pictures for the engine: the texture store fed with the plan of the spread shown (what one turn can show
+// in full, the rest small, within the memory budget: 128 MB in the panel and on a phone, 256 elsewhere; the full
+// pictures decoded smaller when that cannot hold them, `fullScale`), what the arrival waits for (the cover's and the
+// first spread's pictures), the materials given their textures when they change.
 import type { WebGLRenderer } from 'three';
 import type { BookDims } from '../book/layout.js';
 import type { BookSource } from '../book/source.js';
 import type { BookMeshes } from '../scene/book-mesh.js';
 import { TextureStore } from '../scene/texture-store.js';
-import { gpuBytes, keptDressing, lodPlan, texturesOf, type Level, type TextureKey } from '../textures/lod.js';
+import type { PictureSize } from '../book/source.js';
+import {
+  fullScale,
+  gpuBytes,
+  keptDressing,
+  lodPlan,
+  scaledSize,
+  texturesOf,
+  type Level,
+  type TextureKey,
+} from '../textures/lod.js';
 import { bindTextures, disposePlaceholders, placeholders } from './bind.js';
 
 const MB = 1024 * 1024;
@@ -16,6 +27,8 @@ export class Pictures {
   private readonly holders = placeholders();
   private bound = -1;
   private kept: TextureKey[] | null = null;
+  /** The share of their own definition the full pictures are decoded at (chosen once: their sizes do not change). */
+  private scale: number | null = null;
   /** The position the plan was made for. */
   planned = -1;
 
@@ -26,13 +39,30 @@ export class Pictures {
     anisotropy: number,
     changed: () => void,
   ) {
-    this.store = new TextureStore(source, () => anisotropy, changed);
+    // decoded at their own size, but the full ones when the budget scales them
+    this.store = new TextureStore(
+      source,
+      () => anisotropy,
+      changed,
+      (k, l) => (l === 'full' && this.fullScale < 1 ? this.sizeOf(k, l) : null),
+    );
+  }
+
+  /** The full pictures' share of their own definition (1: as made). */
+  get fullScale(): number {
+    return (this.scale ??= fullScale(this.d, this.budgetMb * MB, (k, l) => this.source.size(k, l)));
+  }
+
+  /** The size a texture is decoded at. */
+  sizeOf(key: TextureKey, level: Level): PictureSize | null {
+    const s = this.source.size(key, level);
+    return s && level === 'full' ? scaledSize(s, this.fullScale) : s;
   }
 
   plan(position: number): void {
     this.planned = position;
     const bytes = (k: TextureKey, l: Level) => {
-      const s = this.source.size(k, l);
+      const s = this.sizeOf(k, l);
       return s ? gpuBytes(s.w, s.h) : 0;
     };
     // the dressing kept for the book's life: chosen once (its sizes do not change)

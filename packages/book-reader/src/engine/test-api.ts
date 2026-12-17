@@ -59,6 +59,7 @@ export function engineState(e: BookEngine): EngineState {
     rotation: { yaw: r.rotation.yaw, pitch: r.rotation.pitch },
     quality: e.quality,
     textureBytes: e.store.bytes(),
+    textureScale: e.pictures.fullScale,
     textures: e.store.levels(),
     textureIds: e.store.ids(),
     idle: !e.busy() && !e.store.pending(),
