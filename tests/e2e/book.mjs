@@ -13,7 +13,7 @@
 // through what the acceptance run found (book/recette.mjs); makes a drawn page a text page and uses the text's menus at
 // every panel size, its level's controls over the text and « ✓ Terminé » in reach, light and dark
 // (book/text-tools.mjs); makes a « non relié » book and exports it (book/binding.mjs), a « dos carré collé » one, thick
-// then thin (book/perfect.mjs); publishes it, a browser without
+// then thin (book/perfect.mjs); clicks low in a tall panel, all of them received (book/bottom-clicks.mjs); publishes it, a browser without
 // the extension reading it, Hugo (another account) finding its name taken, then withdraws it (404); last, in a book of
 // her own, the page's editor (its theme, the rich text's bar on the same glass, « Insérer », a background's print fix),
 // and the contrast of every text and icon on its glass, measured in both tones and both themes (book/contrast.mjs). The
@@ -42,6 +42,7 @@ import { textTools } from './book/text-tools.mjs';
 import { glassContrast } from './book/contrast.mjs';
 import { binding } from './book/binding.mjs';
 import { perfect } from './book/perfect.mjs';
+import { bottomClicks } from './book/bottom-clicks.mjs';
 
 await startServer();
 const key = createRoom('Ma Petite Histoire (e2e)');
@@ -77,6 +78,7 @@ await recette(L);
 await textTools(L);
 await binding(L);
 await perfect(L);
+await bottomClicks(L);
 const H = await player('light');
 await enter(H, 'Hugo', key);
 await publish(L, H);

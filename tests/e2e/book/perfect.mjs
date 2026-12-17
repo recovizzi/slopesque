@@ -10,7 +10,7 @@ import { readPdf } from './files.mjs';
 import { chooseOutput, download, openFinish } from './outputs.mjs';
 import { newBookWindow, pane, panel } from './setup.mjs';
 
-const THICK = 'Le grand recueil';
+export const THICK = 'Le grand recueil';
 const SIZES = [
   { w: 780, h: 620 },
   { w: 360, h: 620 },

@@ -3,7 +3,7 @@
 // from the home, a toast waited for, a panel of a size.
 import { launch } from '../apps.mjs';
 import { scheme } from '../page.mjs';
-import { check, quiet, until } from '../lib.mjs';
+import { check, quiet, setViewport, until } from '../lib.mjs';
 
 export const pane = frame => frame.locator('.app-pane[data-app="book"]');
 export const cards = frame => pane(frame).locator('.mph-book');
@@ -102,7 +102,7 @@ async function paced() {
 export async function panel(P, { w, h, colors = 'light' }) {
   await paced();
   const page = await P.ctx.newPage();
-  await page.setViewportSize({ width: Math.max(1280, w + 80), height: Math.max(760, h + 80) });
+  await setViewport(page, { width: Math.max(1280, w + 80), height: Math.max(760, h + 80) });
   await page.goto('https://example.org/');
   const p = { page, frame: await P.clickIcon(page, { size: { w, h } }) };
   await scheme(p, colors);
