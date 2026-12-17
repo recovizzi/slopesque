@@ -83,7 +83,13 @@ export function poseBook(b: BookMeshes, shared: SharedUniforms, pose: Pose): voi
   };
   block(b.blocks.left, pose.shown.left, -1);
   block(b.blocks.right, pose.shown.right, 1);
-  if (b.staples) poseStaples(b.staples, d, f, pose.shown);
+  const c = b.covers;
+  if (b.staples && c.kind === 'soft')
+    poseStaples(b.staples, d, f, pose.shown, {
+      back: c.back.position.z,
+      front: c.front.position.z,
+      shown: !!c.fold?.visible,
+    });
 
   // the turning page's shadow on the pages at rest
   const caster = [...f.turns].reverse().find(t => leafCurls(d, t.leaf));

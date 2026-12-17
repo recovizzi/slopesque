@@ -1,5 +1,5 @@
 // The binding's objects in the 3D engine's lab, read in the page: a stapled book's staples and the cover's fold round
-// its sheets, a perfect bound book's flat spine and its pages rising at the gutter. Run by `lab.mjs`.
+// its sheets (the staples never appearing nor vanishing through a turn), a perfect bound book's flat spine and its pages rising at the gutter. Run by `lab.mjs`.
 import { check } from '../lib.mjs';
 
 const api = (page, fn, arg) => page.evaluate(fn, arg);
@@ -31,6 +31,83 @@ export async function staples(page, stapled) {
   );
   check(closed.fold && !mid.fold, `book lab (${kind}): the cover's fold round the closed book's sheets only`);
   await foldColours(page, kind);
+  await staplesThrough(page, kind, centre);
+}
+
+/** The staples through the turns onto the centre spread and off it, each way, frame by frame (R4-01): the legs in view
+ *  from the first quarter of a turn that uncovers them, hidden only once a leaf lies over them (sunk into the paper
+ *  before that, never shown again within the turn); a page held over them: still there; the crowns with the fold as
+ *  the cover opens. */
+async function staplesThrough(page, kind, centre) {
+  const run = (from, dir) =>
+    api(
+      page,
+      ([p, d]) => {
+        const e = window.bookLab.engine();
+        const t = window.__MPH_TEST__;
+        t.goToSpread(p);
+        if (d === 1) e.next();
+        else e.prev();
+        const out = [];
+        for (let i = 0; i < 150; i++) {
+          t.advance(1000 / 60);
+          const s = e.meshes.staples;
+          const turn = e.reading.flipper.turns[0];
+          const c = e.meshes.covers;
+          out.push({
+            p: window.bookLab.leavesCheck().p,
+            legs: s.inside.visible,
+            crowns: s.outside.visible,
+            fold: !!c.fold?.visible,
+          });
+          if (!turn && i > 2) break;
+        }
+        return out;
+      },
+      [from, dir],
+    );
+  const flips = frames => frames.slice(1).filter((f, i) => f.legs !== frames[i].legs).length;
+  const report = [];
+  let ok = true;
+  // onto the centre spread (each way): in view from a quarter of the turn on, to the end
+  for (const [from, dir] of [
+    [centre - 1, 1],
+    [centre + 1, -1],
+  ]) {
+    const f = await run(from, dir);
+    const late = f.filter(x => x.p === null || x.p >= 0.25);
+    ok &&= late.every(x => x.legs) && flips(f) <= 1;
+    report.push(`${from}→${from + dir}: ${late.filter(x => x.legs).length}/${late.length}`);
+    await idle(page);
+  }
+  // off it (each way): in view until the last quarter, hidden once covered, never back within the turn
+  for (const dir of [1, -1]) {
+    const f = await run(centre, dir);
+    const early = f.filter(x => x.p !== null && x.p <= 0.75);
+    ok &&= early.every(x => x.legs) && !f.at(-1).legs && flips(f) <= 1;
+    report.push(`${centre}→${centre + dir}: ${early.filter(x => x.legs).length}/${early.length}`);
+    await idle(page);
+  }
+  // a page held over them
+  await api(page, p => window.__MPH_TEST__.goToSpread(p), centre);
+  await idle(page);
+  const held = await api(page, () => {
+    const t = window.__MPH_TEST__;
+    t.simulateDrag({ side: 'right', u: 0.95, v: 0.5 }, { side: 'right', u: 0.55, v: 0.55 }, 12, false);
+    const e = window.bookLab.engine();
+    const legs = e.meshes.staples.inside.visible;
+    const r = t.getState().pages.right;
+    e.send({ type: 'up', id: 1, x: r.x + 0.55 * r.w, y: r.y + r.h / 2, t: e.clock });
+    return legs;
+  });
+  await idle(page);
+  // the cover opening: the crowns shown exactly with the fold
+  const cover = await run(0, 1);
+  const crowns = cover.every(x => x.crowns === x.fold) && cover[0].crowns && !cover.at(-1).crowns;
+  check(
+    ok && held && crowns,
+    `book lab (${kind}): the staples never pop — legs in view through the turns onto and off the centre spread (${report.join(', ')}), a page held over them (${held}), the crowns riding the fold as the cover opens (${crowns})`,
+  );
 }
 
 /** The closed stapled book turned to show its fold (`bookLab.foldCheck`): seen from its spine, the staples change no

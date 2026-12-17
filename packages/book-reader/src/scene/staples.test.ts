@@ -69,12 +69,43 @@ describe('the staples’ objects', () => {
     }
   });
 
-  it('a leaf of the centre spread turning hides the legs (it lies over them)', () => {
+  it('a leaf of the centre spread turning: the legs stay in view, sink as it lands on them, hidden once it has', () => {
     const d = softDims(6);
     const b = book(d, STAPLED);
-    const f = stepFlipper(requestTurn(newFlipper(centreSpread(d)), settings(d), 1), settings(d), 200).flipper;
-    pose(b, f);
-    expect(staples(b).inside.visible).toBe(false);
+    const s = staples(b);
+    const turn = requestTurn(newFlipper(centreSpread(d)), settings(d), 1);
+    const at = (ms: number) => {
+      const f = stepFlipper(turn, settings(d), ms).flipper;
+      pose(b, f);
+      return { shown: s.inside.visible, z: s.inside.position.z, shade: s.shadow.uniforms.uStrength!.value, f };
+    };
+    const rest = d.tc + 3 * d.ts;
+    const early = at(200);
+    expect(early.f.turns).toHaveLength(1);
+    expect([early.shown, early.z, early.shade]).toEqual([true, rest, DEFAULT_PRESET.staples.shadow]);
+    const late = [...Array(60).keys()].map(i => at(20 * i)).filter(m => m.f.turns.length && m.z < rest);
+    expect(late.length).toBeGreaterThan(0);
+    for (const m of late) expect(m.shown).toBe(true);
+    pose(b, newFlipper(centreSpread(d) + 1));
+    expect(s.inside.visible).toBe(false);
+  });
+
+  it('the crowns ride the fold as the cover opens: on its apex, shown with it', () => {
+    const d = softDims(6);
+    const b = book(d, STAPLED);
+    const s = staples(b);
+    const c = b.covers;
+    if (c.kind !== 'soft' || !c.fold) throw new Error('no fold');
+    const turn = requestTurn(newFlipper(0), settings(d), 1);
+    let xs: number[] = [];
+    for (let ms = 0; ms <= 1500; ms += 50) {
+      pose(b, stepFlipper(turn, settings(d), ms).flipper);
+      expect(s.outside.visible).toBe(c.fold.visible);
+      const span = c.front.position.z - c.back.position.z;
+      if (c.fold.visible) expect(s.crowns[0]!.children[0]!.position.x).toBeCloseTo(-(span / 2 + s.wireCm / 2), 9);
+      xs = [...xs, s.outside.position.z];
+    }
+    expect(new Set(xs).size).toBeGreaterThan(3);
   });
 
   it('their count and length from the preset, the metal’s colour live', () => {
