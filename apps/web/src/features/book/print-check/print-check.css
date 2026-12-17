@@ -3,12 +3,6 @@
    muted otherwise), its fix and « Contrôler » under it, a checked one lightly tinted (--ok-tint) —, a page's alerts
    under its name, the book's binding lines (a dot, a sentence, their buttons under them), the Page tab's line that
    leads there, and the page list's dot. */
-.mph-print {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
 .mph-print-alert {
   display: flex;
   flex-direction: column;

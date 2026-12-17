@@ -57,7 +57,7 @@ export function PrintCheckSection(p: PrintCheckSectionProps) {
     />
   );
   return (
-    <section className="mph-print" aria-label="Impression">
+    <Stack as="section" gap={3} align="stretch" aria-label="Impression">
       <Segmented options={FILTERS} value={filter} onChange={p.onFilter} label="Alertes montrées" size="xs" fill />
       {filter === 'page' &&
         (page === null ? (
@@ -86,6 +86,6 @@ export function PrintCheckSection(p: PrintCheckSectionProps) {
         </>
       )}
       <Switch checked={p.marksShown} onChange={p.onMarksShown} label="Repères d’impression" />
-    </section>
+    </Stack>
   );
 }
