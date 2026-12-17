@@ -1,9 +1,10 @@
 // The books host (openspec: add-book-app, book-publish, T-187, T-191, T-199), against the built server (dist/): the
 // same server and port, chosen by `Host` (here 127.0.0.1, the API on localhost). The page assembled around the
 // server's reader with its Open Graph tags, the manifest the server wrote, the files by fingerprint, the preview
-// picture (1200 × 630 JPEG), the reader's files, `/` and `robots.txt`, a book no longer online, the strict headers,
-// no cookie anywhere, the API and the socket absent from that host, the books absent from the API's, and the views
-// counted per IP. The storage down: books-retention.test.ts.
+// picture (1200 × 630 JPEG), the reader's files, `/` the home book (the API host's own `/` unchanged) and
+// `robots.txt`, a book no longer online, the strict headers, no name of the game anywhere on that host, no cookie
+// anywhere, the API and the socket absent from that host, the books absent from the API's, and the views counted per
+// IP. The storage down: books-retention.test.ts.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import sharp from 'sharp';
 import { io } from 'socket.io-client';
@@ -117,12 +118,60 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the books host', () => {
     expect((await at('/_/reader-autre.js')).status).toBe(404);
   });
 
-  it('says a few words at /, lists nothing, and robots.txt refuses everything', async () => {
-    const home = await (await at('/')).text();
-    expect(home).toContain('Les livres se partagent par lien.');
-    expect(home).toContain('hébergés 30 jours');
-    expect(home).not.toContain(online.name);
+  it('serves the home book at /: the server’s reader around its manifest, its own preview, nothing listed', async () => {
+    const r = await at('/');
+    expect([r.status, r.headers.get('cache-control')]).toEqual([200, 'no-cache']);
+    const html = await r.text();
+    expect(html).toContain('<title>Ma Petite Histoire</title>');
+    expect(html).toContain('<script src="/_/reader-test0001.js" defer></script>');
+    expect(html).toContain('<meta name="mph-manifest" content="_/home/manifest.json">');
+    expect(html).toContain(`<meta property="og:url" content="${srv.BOOKS}/">`);
+    expect(html).toContain(`<meta property="og:image" content="${srv.BOOKS}/_/home/og.jpg">`);
+    expect(html).not.toContain(online.name);
+    expect(html).not.toMatch(/<script>|<style>/);
+    expect((await at('/', { headers: { 'if-none-match': r.headers.get('etag')! } })).status).toBe(304);
+    const manifest = (await (await at('/_/home/manifest.json')).json()) as BookManifest;
+    expect(manifest.title).toBe('Ma Petite Histoire');
+    const cover = manifest.textures.pages[0]!.full;
+    expect(cover).toMatch(/^_\/home\/[0-9a-f]{64}\.webp$/);
+    const texture = await at(`/${cover}`);
+    expect([texture.status, texture.headers.get('content-type'), texture.headers.get('cache-control')]).toEqual([
+      200,
+      'image/webp',
+      'public, max-age=31536000, immutable',
+    ]);
+    const og = await at('/_/home/og.jpg');
+    expect([og.headers.get('content-type'), og.headers.get('cross-origin-resource-policy')]).toEqual([
+      'image/jpeg',
+      'cross-origin',
+    ]);
+    const meta = await sharp(Buffer.from(await og.arrayBuffer())).metadata();
+    expect([meta.format, meta.width, meta.height]).toEqual(['jpeg', 1200, 630]);
+    expect((await at(`/_/home/${'0'.repeat(64)}.webp`)).status).toBe(404);
     expect(await (await at('/robots.txt')).text()).toBe('User-agent: *\nDisallow: /\n');
+  });
+
+  it('keeps / of the API host as it was, and the home book off it', async () => {
+    const home = await (await load(`${srv.URL}/`)).text();
+    expect(home).toContain("Ce jeu se joue depuis l'extension de navigateur.");
+    expect(home).not.toContain('mph-manifest');
+    expect((await load(`${srv.URL}/_/home/manifest.json`)).status).toBe(404);
+  });
+
+  it('never names the game around it: the home book, a book, a book gone, the headers', async () => {
+    const paths = [
+      '/',
+      '/_/home/manifest.json',
+      `/${online.name}/`,
+      `/${online.name}/manifest.json`,
+      '/nope/',
+      '/x.ico',
+    ];
+    for (const path of paths) {
+      const r = await at(path);
+      const headers = [...r.headers.entries()].map(([k, v]) => `${k}: ${v}`).join('\n');
+      expect(`${headers}\n${await r.text()}`, path).not.toMatch(/slopesque/i);
+    }
   });
 
   it('answers « Ce livre n’est plus en ligne » for a name unknown, or a book ended even before the sweep', async () => {
@@ -141,13 +190,21 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the books host', () => {
   });
 
   it('puts the strict headers on every answer of the books host, HSTS aside in http', async () => {
-    for (const path of [`/${online.name}/`, `/${online.name}/manifest.json`, '/', '/robots.txt', '/nope/', '/_/x']) {
+    const home = ['/', '/_/home/manifest.json', '/_/home/og.jpg'];
+    for (const path of [
+      `/${online.name}/`,
+      `/${online.name}/manifest.json`,
+      ...home,
+      '/robots.txt',
+      '/nope/',
+      '/_/x',
+    ]) {
       const h = (await at(path)).headers;
       expect(h.get('content-security-policy')).toBe(CSP);
       expect(h.get('x-content-type-options')).toBe('nosniff');
       expect(h.get('referrer-policy')).toBe('no-referrer');
       expect(h.get('cross-origin-opener-policy')).toBe('same-origin');
-      expect(h.get('cross-origin-resource-policy')).toBe('same-origin');
+      expect(h.get('cross-origin-resource-policy')).toBe(path.endsWith('og.jpg') ? 'cross-origin' : 'same-origin');
       expect(h.get('permissions-policy')).toContain('camera=()');
       expect(h.get('x-robots-tag')).toBe('noindex, nofollow');
       expect(h.get('x-powered-by')).toBeNull();
@@ -166,6 +223,7 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the books host', () => {
   it('never sets a cookie, on the books host nor on the API', async () => {
     const paths = [
       `${srv.BOOKS}/`,
+      `${srv.BOOKS}/_/home/manifest.json`,
       `${srv.BOOKS}/${online.name}/`,
       `${srv.BOOKS}/${online.name}/manifest.json`,
       `${srv.BOOKS}/${online.name}/og.jpg`,

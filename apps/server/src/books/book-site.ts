@@ -1,6 +1,7 @@
-// The books host's own pages (T-187, F-164b): `/` — a few words, no list —, the page of a book no longer online (404),
-// the one of a storage that does not answer (503), `robots.txt` refusing everything, and their small style sheet,
-// served under `/_/` by its fingerprint (the CSP refuses an inline style). French, as the site is.
+// The books host's own pages (T-187, F-164b): `/` without its home book — a few words, no list —, the page of a book
+// no longer online (404), the one of a storage that does not answer (503), `robots.txt` refusing everything, and their
+// small style sheet, served under `/_/` by its fingerprint (the CSP refuses an inline style). French, as the site is,
+// and named after the tool only (the books host never names the game around it).
 import { createHash } from 'node:crypto';
 
 const CSS = `:root{color-scheme:dark}
@@ -44,7 +45,7 @@ export function sitePages(days: number) {
   return {
     home: page('Ma Petite Histoire', [
       'Les livres se partagent par lien.',
-      `Livres créés par des joueurs de Slopesque, hébergés ${days} jours.`,
+      `Chaque livre reste en ligne ${days} jours.`,
     ]),
     gone: page("Ce livre n'est plus en ligne.", [`Les livres publiés restent ${days} jours.`]),
     down: page('Livre momentanément indisponible.', ['Réessaie plus tard.']),

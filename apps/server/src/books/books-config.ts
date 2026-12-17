@@ -47,6 +47,11 @@ export class BooksConfig {
     return `${this.origin ?? ''}/${name}/`;
   }
 
+  /** The books host's own address: its home book. */
+  get homeUrl() {
+    return `${this.origin ?? ''}/`;
+  }
+
   /** Whether a request's `Host` is the books' (its scheme's default port ignored, as browsers send it). */
   isBooksHost(header: string | string[] | undefined) {
     if (this.host === null || typeof header !== 'string' || !header) return false;
