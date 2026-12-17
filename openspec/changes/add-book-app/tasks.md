@@ -373,7 +373,7 @@ Rémi a regardé les captures du round r1 et ajouté la reliure (proposal, déci
       », Propriétés › Livre) ; serveur ; e2e : faire un livre non relié, l'exporter (PDF imprimeur et couverture, HTML),
       le voir ; étape du Lab pour les deux reliures ; ΔE2000 ≤ 6 pour les deux ; contrôles structurels des sorties (nombre
       et tailles des pages du PDF, PDF couverture sans dos) ; captures `R2-04-*` — Opus · T-133, T-197, T-198
-- [ ] 9.14 [e2e] Porte du round r2 : `pnpm check`, `pnpm build`, toutes les suites e2e, `kit.mjs`, preuves visuelles
+- [x] 9.14 [e2e] Porte du round r2 : `pnpm check`, `pnpm build`, toutes les suites e2e, `kit.mjs`, preuves visuelles
       (Dessin, Texte riche, Propositions hors du round inchangés) ; captures du round montrées à Rémi — Opus
       (orchestrateur)
 
@@ -430,6 +430,6 @@ avec celle-ci (10.9).
       tests et captures `R2B-05-*` ; l'outil Insérer offert par le profil du Dessin, un seul outil au registre, les
       sélecteurs donnés par l'hôte (frontières respectées, `CROSS_IMPORTS` sans ajout), étape e2e de la suite `draw`,
       captures `R2B-06-draw-insert-*` — Opus (R2B-EDIT) · F-070, F-084, F-084b, T-158
-- [ ] 10.9 [e2e] Porte du round r2b (avec la 9.14) : `pnpm check`, `pnpm build`, toutes les suites e2e, `kit.mjs`, la
+- [x] 10.9 [e2e] Porte du round r2b (avec la 9.14) : `pnpm check`, `pnpm build`, toutes les suites e2e, `kit.mjs`, la
       fumée du développement (`dev-smoke`), preuves visuelles (Dessin, Texte riche, Propositions hors du round
       inchangés) ; captures des rounds r2 et r2b montrées à Rémi — Opus (orchestrateur)
