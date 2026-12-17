@@ -389,43 +389,43 @@ avec celle-ci (10.9).
 - [x] 10.0 [docs] Le round r2b écrit dans ce changement (proposal, design §19b, exigences, ces tâches), la recherche du
       dos carré collé (`work/round-r2/dos-carre-colle.md`), `SPEC.md` v1.1, l'inventaire de la reliure, `TESTS.md` et
       `work/CONFIRM.md` — Opus (R2B-SPEC) · règle 1
-- [ ] 10.1 [book] R2B-02 · contrat — `Binding` à trois membres dans la version 2 (`perfectbound` et sa finition) ;
+- [x] 10.1 [book] R2B-02 · contrat — `Binding` à trois membres dans la version 2 (`perfectbound` et sa finition) ;
       `isSoft` élargi, `isStapled`, `hasSpine`, chaque comparaison de `kind` revue vers le bon prédicat ;
       `perfectSpineMm`, `PERFECT_PAGE_MM`, `PERFECT_COVER_MM`, `PERFECT_MIN_PAGES`, `SPINE_TEXT_MIN_MM`,
       `SPINE_TEXT_MARGIN_MM`, `PERFECT_HINGE_MM`, `PERFECT_GLUE_MM` en un bloc (`binding.ts`), aux valeurs de la recherche ;
       tests des prédicats et du dos (24, 32, 64, 74, 80, 100, 200 pages) — Opus (R2B-BIND) · D-17, F-069e
-- [ ] 10.2 [book] [web] R2B-02 · modèle et réglages — l'opération de reliure entre les trois (souple ↔ souple : aucun
+- [x] 10.2 [book] [web] R2B-02 · modèle et réglages — l'opération de reliure entre les trois (souple ↔ souple : aucun
       calque ne bouge, la finition gardée, pas de « à vérifier » ; aller-retour exact avec le relié) ; « Nouveau livre »
       et Propriétés › Livre à trois reliures (maquette `R2B-02-mockup-*` d'abord si la disposition change), finition des
       deux souples, pas de 2 pour toute reliure ; `.mph` et manifeste (trois valeurs, `cover` et `textures.spine`
       cohérents), la correspondance vers le moteur (`preview/source.ts`) — Opus (R2B-BIND) · F-040b, F-069c, F-069d,
       F-054, F-067
-- [ ] 10.3 [web] [book] R2B-02 · éditeur de couverture — l'encart Tranche du dos carré collé (« 5,4 mm pour 80 pages »),
+- [x] 10.3 [web] [book] R2B-02 · éditeur de couverture — l'encart Tranche du dos carré collé (« 5,4 mm pour 80 pages »),
       le texte à partir de 5 mm entre ses marges de 1,5 mm, le dos uni et « Dos trop fin pour du texte : N mm, il faut au
       moins 5 mm (≈ 74 pages) » en dessous ; repères des couvertures (page + charnière de 6 mm) ; contrôle (d) de la
       charnière en dos carré collé — Opus (R2B-BIND) · F-063, F-064, F-069e, F-057, F-097
-- [ ] 10.4 [book] [web] [server] R2B-02 · sorties — PDF couverture du dos carré collé (deux pages avec le dos, boîtes,
+- [x] 10.4 [book] [web] [server] R2B-02 · sorties — PDF couverture du dos carré collé (deux pages avec le dos, boîtes,
       repères de pli, bande de colle blanche, largeur du dos dite) ; PDF imprimeur, PDF écran, EPUB et HTML (la
       couverture en page, la tranche rendue) ; publication : manifeste v2 à trois reliures validé par le serveur (carton
       `null`, texture du dos requise) ; tests du PDF (boîtes au 1/100 mm, dos, bande) et du serveur — Opus (R2B-BIND) ·
       F-193c, F-191, F-181, T-192, T-193, T-262, T-261
-- [ ] 10.5 [book] [web] R2B-01 · la garde des couvertures souples — l'encart « Gardes » (auto, couleur, image) pour les
+- [x] 10.5 [book] [web] R2B-01 · la garde des couvertures souples — l'encart « Gardes » (auto, couleur, image) pour les
       trois reliures, sa ligne d'aide en souple ; garde bord à bord, fond perdu compris, au dos de la feuille dans le PDF
       couverture (agrafé et dos carré collé) ; le manifeste la porte comme celle du relié (champs dits dans le
       constructeur du manifeste) ; tests — Opus (R2B-BIND) · F-062b, F-062c, F-193b
-- [ ] 10.6 [book] [web] R2B-04 · les conseils d'impression dans le chemin d'impression — multiple de 4 avec « Ajouter N
+- [x] 10.6 [book] [web] R2B-04 · les conseils d'impression dans le chemin d'impression — multiple de 4 avec « Ajouter N
       pages », plus de 64 pages avec « Passer en dos carré collé », moins de 32 pages en dos carré collé : dans le seul
       rapport d'impression (avant le PDF imprimeur et avant le PDF couverture), ignorables ; retirés de Propriétés ›
       Livre, sans pastille ni bandeau ; le sélecteur de « Nouveau livre » par 2 ; tests composant et e2e — Opus
       (R2B-BIND) · F-065b, F-097b, F-097c, F-098
-- [ ] 10.7 [book-reader] R2B-03, R2B-01, R2B-02 · moteur — deux agrafes au pli du livre agrafé (planche centrale, dos du
+- [x] 10.7 [book-reader] R2B-03, R2B-01, R2B-02 · moteur — deux agrafes au pli du livre agrafé (planche centrale, dos du
       livre fermé ; groupe `staples` du préréglage) ; la garde sur toute la face intérieure des couvertures souples, sans
       liseré ; le dos carré collé : couvertures souples autour d'un dos plat de `perfectSpineMm`, bloc collé, texture du
       dos (unie sous 5 mm), vue du dos et recentrage sur lui, arrivée ; `EngineBinding` à trois valeurs ; Lab (trois
       reliures, un exemple en dos carré collé, agrafes), lecteur autonome et livre publié ; ΔE2000 ≤ 6 pour les trois ;
       étapes e2e du Lab et du livre hors ligne ; captures `R2B-02-3d-*`, `R2B-03-3d-*`, `R2B-01-3d-*` — Opus
       (R2B-ENGINE) · T-005c, T-005d, T-024c, F-157b, T-061b, T-092, T-133, F-104
-- [ ] 10.8 [web] [draw] R2B-05, R2B-06 · éditeurs — « En faire une page de texte » pose la zone principale juste
+- [x] 10.8 [web] [draw] R2B-05, R2B-06 · éditeurs — « En faire une page de texte » pose la zone principale juste
       au-dessus du fond, sous les autres calques (un pas d'annulation ; la zone atteinte par le panneau des calques),
       tests et captures `R2B-05-*` ; l'outil Insérer offert par le profil du Dessin, un seul outil au registre, les
       sélecteurs donnés par l'hôte (frontières respectées, `CROSS_IMPORTS` sans ajout), étape e2e de la suite `draw`,
