@@ -22,6 +22,8 @@ export function poseScene(b: BookMeshes, stage: Stage, r: Reading, segments: [nu
     dim: r.dim,
     // an older preset has no soft cover's group: a hard cover never reads it
     stiffness: d.soft ? r.preset.softCover.stiffness : 1,
+    // a perfect bound block, glued: its pages open less flat
+    rise: d.soft && d.spined ? r.preset.perfectBound : null,
   });
   const frame = r.rig.frame;
   if (frame) stage.place(frame);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PRESET } from '../preset.js';
-import { dims, softDims } from '../test-support.js';
+import { dims, perfectDims, softDims } from '../test-support.js';
 import { newRotation, releaseRotation, rotateBy, turnedAway } from '../motion/rotation.js';
 import { Reading } from './reading.js';
 
@@ -151,5 +151,31 @@ describe('a soft cover’s reading (« non relié »)', () => {
     expect(r.closed).toBe('front');
     expect(r.rotation).toEqual(newRotation());
     expect(r.dragStart(1, { x: soft.W * 0.95, y: soft.H / 2 })).toBe(true);
+  });
+});
+
+describe('a perfect bound book’s reading (« dos carré collé »)', () => {
+  const glued = perfectDims(24);
+  const letGo = (px: number) => {
+    const r = new Reading(glued, DEFAULT_PRESET, { start: 0, reduced: false });
+    r.goTo(0);
+    run(r, 50);
+    r.rotation = releaseRotation(rotateBy(r.rotation, px, 10, DEFAULT_PRESET.rotation), 0, 0);
+    run(r, 1000);
+    return r;
+  };
+
+  it('turned near its spine and let go: it settles on its spine’s view, untilted, as a hard cover does', () => {
+    const r = letGo(160);
+    expect(r.rotation.yaw).toBeCloseTo(Math.PI / 2, 9);
+    expect(r.rotation.pitch).toBe(0);
+    expect(r.moving(1.6)).toBe(false);
+  });
+
+  it('near its face or its back cover: it settles on them, opened at once by its edge', () => {
+    expect(letGo(-40).rotation).toEqual(newRotation());
+    const back = letGo(370);
+    expect(back.closed).toBe('back');
+    expect(back.dragStart(-1, { x: glued.W * 0.95, y: glued.H / 2 })).toBe(true);
   });
 });

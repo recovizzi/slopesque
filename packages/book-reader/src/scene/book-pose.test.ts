@@ -28,6 +28,7 @@ function pose(b: BookMeshes, f: Flipper, stiffness = DEFAULT_PRESET.softCover.st
     segments: [8, 2],
     dim: { left: 0, right: 0 },
     stiffness,
+    rise: null,
   });
 }
 
@@ -48,7 +49,8 @@ describe('a soft cover’s objects', () => {
     const c = softCovers(b);
     expect(c.finish).toBe('print');
     expect(c.front.geometry).toBe(b.sheetGeometry);
-    expect(b.content.children).toHaveLength(2 + 2 + d.sheets);
+    // its two covers, the blocks, the sheets, its staples
+    expect(b.content.children).toHaveLength(2 + 2 + d.sheets + 1);
     expect(curledLeaves(b).map(([leaf]) => leaf)).toEqual([0, 1, 2, 3, 4, 5]);
     expect(c.front.material.clearcoat).toBe(DEFAULT_PRESET.softCover.print.clearcoat);
     const paper = softCovers(book(d, { kind: 'softcover', finish: 'paper' }));

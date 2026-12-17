@@ -1,8 +1,16 @@
 // @slopesque/book-reader/demo — a book whose pictures the engine draws itself: the lab's fixtures (square, portrait,
-// landscape; hard or soft bound) before the studio renders real pages, and a book to show when there is none (the home
-// animation). A soft cover's pictures are its face, the page's size (no wrap, no spine).
+// landscape; hard bound, stapled or perfect bound) before the studio renders real pages, and a book to show when there
+// is none (the home animation). A soft cover's pictures are its face, the page's size (no wrap); a stapled book has no
+// spine, a perfect bound one's is as wide as its pages make it, its title only on a wide enough spine.
 import type { Background, BookShape, Presentation, RenderPreset } from '@slopesque/book';
-import { COVER_GEOMETRY, coverMarks, spineWidthMm, TRIM_MM } from '@slopesque/book/geometry';
+import {
+  COVER_GEOMETRY,
+  coverMarks,
+  perfectSpineMm,
+  SPINE_TEXT_MIN_MM,
+  spineWidthMm,
+  TRIM_MM,
+} from '@slopesque/book/geometry';
 import {
   HARDCOVER,
   lowSize,
@@ -77,12 +85,17 @@ export function demoBook(o: Partial<DemoOptions> & { shape: BookShape }): Engine
   const marks = coverMarks(format, casing, 'cover-front');
   const back = 2 * sheets + 1;
   const hue = (seed * 53) % 360;
-  const spineMm = { w: spineWidthMm(sheets, cover), h: trimMm.h + 2 * cover.overhangMm };
   const binding = o.binding ?? HARDCOVER;
-  const soft = binding.kind === 'softcover';
+  const soft = binding.kind !== 'hardcover';
+  const glued = binding.kind === 'perfectbound';
+  // a glued spine as wide as the printer makes it, the page's height; a title only when it is wide enough
+  const spineMm = glued
+    ? { w: perfectSpineMm(2 * sheets), h: trimMm.h }
+    : { w: spineWidthMm(sheets, cover), h: trimMm.h + 2 * cover.overhangMm };
+  const spineTitle = !glued || spineMm.w >= SPINE_TEXT_MIN_MM ? title : '';
 
   const fullSize = (key: TextureKey): PictureSize | null => {
-    if (key === 'spine') return soft ? null : fit(spineMm.w, spineMm.h, Math.min(side, 2048));
+    if (key === 'spine') return soft && !glued ? null : fit(spineMm.w, spineMm.h, Math.min(side, 2048));
     if (!soft && (key === 'p0' || key === `p${back}`)) return fit(marks.surface.w, marks.surface.h, side);
     return fit(trimMm.w, trimMm.h, side);
   };
@@ -93,7 +106,7 @@ export function demoBook(o: Partial<DemoOptions> & { shape: BookShape }): Engine
       const m = coverMarks(format, casing, b ? 'cover-back' : 'cover-front').face;
       return { x: m.x * k, y: m.y * k, w: m.w * k, h: m.h * k };
     };
-    if (key === 'spine') return spinePicture(Math.max(8, s.w), s.h, title, hue);
+    if (key === 'spine') return spinePicture(Math.max(8, s.w), s.h, spineTitle, hue);
     if (key === 'endpaper-front' || key === 'endpaper-back') return endpaperPicture(s.w, s.h, hue);
     const slot = Number(key.slice(1));
     if (slot === 0) return coverPicture(s.w, s.h, face(false), title, author, false, hue);

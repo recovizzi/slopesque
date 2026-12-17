@@ -1,9 +1,9 @@
 // The render preset of the 3D reader (spec § 15.1): every number of the engine — camera, book, materials, a soft
-// cover's leaves, page curl, lights, post-processing, arrival, rotation of the closed book, backgrounds, quality. The default lives in the reader's
-// package (`@slopesque/book-reader/presets/default.json`); the book keeps the author's overrides (a part of it); a
-// published or downloaded book carries the resolved whole.
+// cover's leaves, a stapled book's staples, a perfect bound book's block, page curl, lights, post-processing, arrival, rotation of the closed book,
+// backgrounds, quality. The default lives in the reader's package (`@slopesque/book-reader/presets/default.json`);
+// the book keeps the author's overrides (a part of it); a published or downloaded book carries the resolved whole.
 import { z } from 'zod';
-import { PositiveSchema, UnitSchema } from './common.js';
+import { HexColourSchema, PositiveSchema, UnitSchema } from './common.js';
 
 const nonNegative = z.number().min(0);
 const degrees = z.number().min(-360).max(360);
@@ -36,6 +36,45 @@ export const SOFT_COVER: SoftCoverPreset = {
   print: { roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.3, grain: 0.02 },
   paper: { roughness: 0.92, clearcoat: 0, clearcoatRoughness: 0.5, grain: 0.06 },
 };
+
+/** The staples of a stapled book (« non relié »), at its fold: how many, the outer ones' distance from the head and the
+ *  foot (a part of the height; the others spread evenly between), the crown's length and the wire's thickness, the
+ *  metal's colour, roughness and shine (its reflection of the room, times the scene's), the shadow they cast on the
+ *  paper. */
+const StaplesSchema = z.strictObject({
+  count: z.number().int().min(0).max(6),
+  inset: z.number().min(0).max(0.5),
+  lengthCm: PositiveSchema,
+  wireCm: PositiveSchema,
+  color: HexColourSchema,
+  roughness: UnitSchema,
+  shine: z.number().min(0),
+  shadow: UnitSchema,
+});
+export type StaplesPreset = z.infer<typeof StaplesSchema>;
+
+/** The staples' values for a preset saved before them (the reader's default preset says the same). */
+export const STAPLES: StaplesPreset = {
+  count: 2,
+  inset: 0.25,
+  lengthCm: 1.2,
+  wireCm: 0.07,
+  color: '#c5c9cf',
+  roughness: 0.3,
+  shine: 2,
+  shadow: 0.5,
+};
+
+/** A perfect bound book's block, glued at its spine: its pages open less flat than a stapled book's — they rise near
+ *  the gutter (`riseCm` at most) and settle `reachCm` from it. */
+const PerfectBoundSchema = z.strictObject({
+  riseCm: z.number().min(0),
+  reachCm: PositiveSchema,
+});
+export type PerfectBoundPreset = z.infer<typeof PerfectBoundSchema>;
+
+/** The perfect bound block's values for a preset saved before them (the reader's default preset says the same). */
+export const PERFECT_BOUND: PerfectBoundPreset = { riseCm: 0.12, reachCm: 1.4 };
 
 export const RenderPresetSchema = z.strictObject({
   presetVersion: z.literal(1),
@@ -78,6 +117,8 @@ export const RenderPresetSchema = z.strictObject({
     curlShadow: UnitSchema,
   }),
   softCover: SoftCoverSchema.default(() => structuredClone(SOFT_COVER)),
+  staples: StaplesSchema.default(() => structuredClone(STAPLES)),
+  perfectBound: PerfectBoundSchema.default(() => structuredClone(PERFECT_BOUND)),
   curl: z.strictObject({
     radiusRatio: PositiveSchema,
     liftRatio: nonNegative,
@@ -150,7 +191,11 @@ export type RenderPreset = z.infer<typeof RenderPresetSchema>;
 
 /** The author's overrides: any of the preset's top-level groups, whole (a group they lack stays the base's: no
  *  default put in its place). */
-export const RenderOverridesSchema = RenderPresetSchema.partial().extend({ softCover: SoftCoverSchema.optional() });
+export const RenderOverridesSchema = RenderPresetSchema.partial().extend({
+  softCover: SoftCoverSchema.optional(),
+  staples: StaplesSchema.optional(),
+  perfectBound: PerfectBoundSchema.optional(),
+});
 export type RenderOverrides = z.infer<typeof RenderOverridesSchema>;
 
 /** The preset a book is shown with: `base` (the reader's default), its groups replaced by the overrides' ones. */

@@ -26,6 +26,9 @@ export interface SheetUniforms {
   uReceive: IUniform<number>;
   /** A cover's outer face: 1 its recto (the front cover), −1 its verso (the back cover), 0 none (a sheet). */
   uOuter: IUniform<number>;
+  /** A glued block's rise near the gutter (cm; 0: flat) and where it settles from the binding (cm). */
+  uRise: IUniform<number>;
+  uReach: IUniform<number>;
 }
 
 /** A sheet's paper (a standard material). */
@@ -67,6 +70,8 @@ function uniformsOf(preset: RenderPreset, size: [number, number], outer: number)
     uDim: { value: 0 },
     uReceive: { value: 1 },
     uOuter: { value: outer },
+    uRise: { value: 0 },
+    uReach: { value: 1 },
   };
 }
 
@@ -97,6 +102,21 @@ if (gl_FrontFacing == (uSide > 0.0)) diffuseColor.rgb *= 1.0 - uCurlShadow * vMp
 diffuseColor.rgb *= 1.0 - mphTurnShadow(vMphPlane) * uReceive * (1.0 - uCurl) * mphInner;
 diffuseColor.rgb *= 1.0 - uDim;`;
 
+/** A glued block's pages rising near the gutter: a hump, nothing at the binding, `uRise` at `uReach` from it, fading
+ *  away; the normal of a leaf at rest tilted with it (a turning leaf's rise is small and fading: its normal kept). */
+const RISE = /* glsl */ `
+uniform float uRise;
+uniform float uReach;
+void mphRise(inout vec3 pos, inout vec3 normal) {
+  if (uRise <= 0.0) return;
+  float x = abs(pos.x) / uReach;
+  float e = exp(1.0 - x);
+  pos.z += uRise * x * e;
+  if (uCurl > 0.5) return;
+  float slope = uRise / uReach * (1.0 - x) * e;
+  normal = normalize(vec3(-sign(pos.x) * slope, 0.0, 1.0)) * sign(normal.z);
+}`;
+
 /** The curl and the two faces patched into a lit material (its light stays three's). */
 function curled(m: LeafMaterial, shared: SharedUniforms, key: string): void {
   m.customProgramCacheKey = () => key;
@@ -106,11 +126,11 @@ function curled(m: LeafMaterial, shared: SharedUniforms, key: string): void {
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
-        `#include <common>\n${CURL_UNIFORMS}\n${CURL_FUNCTIONS}\nvarying vec2 vMphRest;\nvarying vec2 vMphPlane;\nvarying float vMphHollow;`,
+        `#include <common>\n${CURL_UNIFORMS}\n${CURL_FUNCTIONS}\n${RISE}\nvarying vec2 vMphRest;\nvarying vec2 vMphPlane;\nvarying float vMphHollow;`,
       )
       .replace(
         '#include <beginnormal_vertex>',
-        `vec3 mphNormal;\nvec3 mphPos = mphCurl(position.xy, mphNormal);\nvec3 objectNormal = mphNormal;\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3(tangent.xyz);\n#endif`,
+        `vec3 mphNormal;\nvec3 mphPos = mphCurl(position.xy, mphNormal);\nmphRise(mphPos, mphNormal);\nvec3 objectNormal = mphNormal;\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3(tangent.xyz);\n#endif`,
       )
       .replace(
         '#include <begin_vertex>',

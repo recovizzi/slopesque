@@ -212,9 +212,12 @@ describe('colours', () => {
 });
 
 describe('render preset', () => {
-  it('accepts the spec preset, whole, strict (the soft cover’s group has its default)', () => {
+  it('accepts the spec preset, whole, strict (the soft cover’s, the staples’ and the perfect bound block’s groups have their defaults)', () => {
     expect(RenderPresetSchema.safeParse(PRESET).success).toBe(true);
-    requiredFields(RenderPresetSchema, (({ softCover: _soft, ...rest }) => rest)(PRESET));
+    requiredFields(
+      RenderPresetSchema,
+      (({ softCover: _soft, staples: _staples, perfectBound: _perfect, ...rest }) => rest)(PRESET),
+    );
   });
   it('takes overrides by group', () => {
     expect(RenderOverridesSchema.safeParse({}).success).toBe(true);

@@ -6,15 +6,22 @@
 // the number of leaves on the left: 0 closed on its cover, 1 the first spread (front endpaper | page 1), …, n + 1 the
 // last spread (page 2n | back endpaper), n + 2 closed on its back cover.
 //
-// A soft cover (« non relié », a magazine): the covers are leaves like the sheets, the page's size, a little heavier,
-// curled like them; no board, no overhang, no spine (its width is the block's and the two covers'). The back cover
-// lies on the ground, the front one on the block; their insides take the endpapers' places.
+// A soft cover (« non relié », a magazine; « dos carré collé »): the covers are leaves like the sheets, the page's
+// size, a little heavier, curled like them; no board, no overhang. The back cover lies on the ground, the front one
+// on the block; their insides take the endpapers' places. Stapled, it has no spine (the fold's width is the block's
+// and the two covers'); perfect bound, a flat glued spine as wide as the printer makes it (`perfectSpineMm`): the
+// sheets drawn as thick as that width says.
 import type { CoverGeometry, RenderPreset } from '@slopesque/book';
+import { perfectSpineMm } from '@slopesque/book/geometry';
 import { HARDCOVER, type EngineBinding, type EngineBook } from './source.js';
 
 export interface BookDims {
-  /** A soft cover: its covers are leaves that curl (no board, no spine). */
+  /** A soft cover: its covers are leaves that curl (no board). */
   soft: boolean;
+  /** Stapled at its fold (a soft cover folded around its sheets: staples, no spine). */
+  stapled: boolean;
+  /** A spine to show (a hard cover's, between its boards; a perfect bound one's, flat, glued to the block). */
+  spined: boolean;
   /** The page. */
   W: number;
   H: number;
@@ -55,26 +62,12 @@ export function bookDims(
   const n = Math.max(1, sheets);
   const ts = Math.max(b.sheetThicknessCm, b.minBlockCm / n);
   const block = n * ts;
-  if (binding.kind === 'softcover') {
-    const tc = Math.max(ts, softCm);
-    const flat = { o: 0, rc: 0, boardW: W, boardH: H, hinge: 0, wrap: 0, wrapEdge: 0 };
-    return {
-      soft: true,
-      W,
-      H,
-      tc,
-      ts,
-      sheets: n,
-      leaves: n + 2,
-      block,
-      spine: 2 * tc + block,
-      pivot: tc + block / 2,
-      ...flat,
-    };
-  }
+  if (binding.kind !== 'hardcover') return softDims(W, H, n, binding.kind === 'perfectbound', ts, softCm);
   const tc = b.boardThicknessCm;
   return {
     soft: false,
+    stapled: false,
+    spined: true,
     W,
     H,
     o: b.overhangCm,
@@ -94,13 +87,37 @@ export function bookDims(
   };
 }
 
+/** A soft cover's dimensions: stapled, the block as drawn for any book; glued, the block as thick as the printer's
+ *  spine (its sheets' thickness from it). */
+function softDims(W: number, H: number, n: number, glued: boolean, ts: number, softCm: number): BookDims {
+  const tc = Math.max(glued ? 0 : ts, softCm, 1e-3);
+  const sheet = glued ? Math.max(1e-3, (perfectSpineMm(2 * n) / 10 - 2 * tc) / n) : ts;
+  const block = n * sheet;
+  const flat = { o: 0, rc: 0, boardW: W, boardH: H, hinge: 0, wrap: 0, wrapEdge: 0 };
+  return {
+    soft: true,
+    stapled: !glued,
+    spined: glued,
+    W,
+    H,
+    tc,
+    ts: sheet,
+    sheets: n,
+    leaves: n + 2,
+    block,
+    spine: 2 * tc + block,
+    pivot: tc + block / 2,
+    ...flat,
+  };
+}
+
 /** The dimensions of a book as the engine shows it (its binding, its preset). */
 export const engineDims = (book: EngineBook, preset: RenderPreset): BookDims =>
   bookDims(book.trimMm, book.sheets, book.cover, preset.book, book.binding, softThickness(book.binding, preset));
 
-/** A soft cover's thickness from the preset (a hard cover: none; an older preset need not have it). */
+/** A soft cover's thickness from the preset (a hard cover: none). */
 const softThickness = (binding: EngineBinding, preset: RenderPreset): number =>
-  binding.kind === 'softcover' ? preset.softCover.thicknessCm : 0;
+  binding.kind === 'hardcover' ? 0 : preset.softCover.thicknessCm;
 
 export type LeafKind = 'front' | 'sheet' | 'back';
 export const leafKind = (d: BookDims, leaf: number): LeafKind =>
