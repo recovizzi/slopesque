@@ -19,6 +19,16 @@ export interface BookLook {
 /** A run's size in points, drawn: the book's point times the fitting's scale. */
 export const sizeCss = (pt: number) => `calc(var(--book-pt) * ${pt} * var(--book-scale, 1))`;
 
+/** The size a line (a paragraph; a heading, its `level`) takes when each of its runs says its own and the smallest is
+ *  under the line's own: that one, so that its line box and its spacing are its text's, not the document's size's
+ *  (« Appliquer la taille » makes every size explicit); null — the line keeps its own — when it has no run, one says
+ *  none, or they are not smaller. */
+export function lineSizeCss(sizes: readonly (number | null)[], level: 1 | 2 | null = null): string | null {
+  if (!sizes.length || sizes.some(s => s === null)) return null;
+  const own = level ? `calc(var(--book-h${level}) * 1em)` : '1em';
+  return `min(${own}, ${sizeCss(Math.min(...(sizes as number[])))})`;
+}
+
 /** The box's custom properties for this look (the fitting's scale is the document's own: `--book-scale`). */
 export const lookVars = (look: BookLook) => ({
   'book-pt': `${look.ptPx}px`,

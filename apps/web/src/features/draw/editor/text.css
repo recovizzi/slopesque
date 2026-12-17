@@ -1,6 +1,7 @@
 /* The Texte tool (tools/text.tsx): the font list's button in the options bar (its face: the chosen font's name in
    that font), the list's rows — each name in its own font (set inline), its kind on the right, clear of the check —,
-   and the links to the fonts' licences in its help. */
+   and the links to the fonts' licences in its help. What the editor says under a text box (overlay/BoxNote.tsx: its
+   place and width set inline): the fitting, on the surface, its button at the end of the line. */
 .draw-font-pick {
   --rich-select-pad: var(--space-2) var(--space-4);
   flex: none;
@@ -32,4 +33,20 @@
 }
 .draw-help-licence {
   color: var(--accent);
+}
+.draw-box-note {
+  position: absolute;
+  z-index: var(--z-raised);
+}
+.draw-fit-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }

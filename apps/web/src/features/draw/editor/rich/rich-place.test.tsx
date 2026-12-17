@@ -20,7 +20,6 @@ const plugin: RichPlugin = {
   pageName: 'Page 3',
   picture: () => new Promise<never>(() => {}),
   key: l => l.id,
-  pxPerPt: 1,
 };
 
 /** The level open on a rich layer, in a narrow or a wide editor. */
@@ -31,7 +30,7 @@ function writing(narrow: boolean) {
   const store = storeOf(plus(base, rich), PROFILE);
   store.setState({
     host: { ...store.getState().host, rich: plugin },
-    writingRich: { id: rich.id, patch: null, blobs: new Map() },
+    writingRich: { id: rich.id, patch: null, blobs: new Map(), created: null, start: null },
   });
   const { container } = render(
     <EditorContext value={store}>

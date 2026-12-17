@@ -13,7 +13,9 @@ import type {
   LevelPath,
   OpResult,
   Refusal,
+  RichLayer,
   RichPatch,
+  RunStyle,
   ToolId,
 } from '@slopesque/draw';
 import type { Flash, Reapply } from '../anim/reapply';
@@ -181,6 +183,11 @@ export interface RichSession {
   id: Id;
   patch: RichPatch | null;
   blobs: DrawBlobs;
+  /** A box just drawn with the Texte tool, not in the drawing yet (added with its text when the writing ends; left
+   *  empty, never); null: a layer of the drawing. */
+  created: RichLayer | null;
+  /** The style its text starts in while it is empty (the Texte tool's); null: the document's own. */
+  start: RunStyle | null;
 }
 
 export interface EditorActions {

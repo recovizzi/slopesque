@@ -56,7 +56,6 @@ const plugin = (made = false, scale?: number): RichPlugin => ({
     return Promise.resolve({ id: PICTURE, blob, asset: { mime: 'image/png', w: l.w, h: l.h, bytes: 1 }, scale });
   }),
   key: l => `${l.valign}|${l.w}x${l.h}`,
-  pxPerPt: 1,
 });
 
 /** Waits for `check` to pass, the picture's updates inside act. */
@@ -235,7 +234,7 @@ describe('the conversions', () => {
 });
 
 describe('in a compact bar (a narrow panel)', () => {
-  test('« Écrire » stays in the bar; the vertical alignment and « Texte simple » behind its « ⋯ »', () => {
+  test("« Écrire » stays in the bar; « Texte simple » behind its « ⋯ », no vertical alignment (it is in the box's tools)", () => {
     const made = withRich();
     const store = storeOf(made.document, RICH_PROFILE);
     store.setState({ host: { ...store.getState().host, rich: plugin() } });
@@ -249,7 +248,7 @@ describe('in a compact bar (a narrow panel)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Autres réglages' }));
     const more = screen.getByRole('group', { name: 'Autres réglages' });
     expect(within(more).getByRole('button', { name: 'Texte simple' })).toBeTruthy();
-    expect(within(more).getByRole('button', { name: 'Au milieu' })).toBeTruthy();
+    expect(within(more).queryByRole('button', { name: 'Au milieu' })).toBeNull();
   });
 });
 

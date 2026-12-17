@@ -7,6 +7,8 @@ export { placeRaster, placeSvg } from './import/place-file';
 export { addSvg } from './import/place-svg';
 export { createFabric } from './fabric';
 export { currentMeasure } from './fonts/measure';
+// what a host's rich text box says of its fitting, as the editor says it of a text box
+export { FitNote } from './overlay/BoxNote';
 export { ignoredLine, readSvg, type SvgDrawing } from './import/svg';
 // an animated picture arriving (the creation window): read, admitted or reduced, placed (add-draw-app 4.5)
 export { animatedSource, placeAnimation, readAnimation, type ReadAnimation } from './anim/animated';

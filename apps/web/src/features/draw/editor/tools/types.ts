@@ -16,6 +16,8 @@ import type {
   OpResult,
   Pt,
   Rgba,
+  RichLayer,
+  RunStyle,
   TextLayer,
   ToolId,
 } from '@slopesque/draw';
@@ -64,6 +66,11 @@ export interface ToolContext<O extends object> {
   chooseStroke(s: ChosenStroke | null): void;
   /** Writes a new text on the canvas (the engine's `write`; its end: one operation, writing.ts). */
   write(layer: TextLayer): void;
+  /** The editor writes rich texts (its profile and its host's plug-in): a text box drawn is a rich one. */
+  writesRich(): boolean;
+  /** Writes a new rich text box in the host's box, its text starting in `start` (rich/session.ts: added with its
+   *  text when the writing ends, one operation; left empty, never added). */
+  writeRich(layer: RichLayer, start: RunStyle): void;
   /** The strip's scope (frame ids in order; none: a still document): where a stroke on an animated layer goes
    *  (anim/paint.ts). */
   frames(): readonly Id[];

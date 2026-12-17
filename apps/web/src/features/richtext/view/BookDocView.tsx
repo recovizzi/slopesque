@@ -20,7 +20,7 @@ import {
 import { cls, cssVars, Icon } from '../../../design';
 import { familyOf, useFonts } from '../fonts';
 import { goneLabel } from '../model';
-import { boxStyle, sizeCss, type BookLook, type BoxGeometry } from './book-look';
+import { boxStyle, lineSizeCss, sizeCss, type BookLook, type BoxGeometry } from './book-look';
 import { frameVars } from './DocFigure';
 
 export interface BookDocViewProps {
@@ -62,22 +62,37 @@ function Runs({ xs }: { xs: readonly BookInline[] }) {
   return xs.length === 0 || xs.at(-1)?.type === 'hardBreak' ? [...out, <br key="end" />] : out;
 }
 
+/** A run's own size (points; null: the document's). */
+function runSize(marks: Extract<BookInline, { type: 'text' }>['marks']): number | null {
+  for (const m of marks) if (m.type === 'textStyle') return m.attrs.size;
+  return null;
+}
+
 const lineClass = (a: BookLineAttrs) => cls(a.align && a.align !== 'left' && `align-${a.align}`) || undefined;
-const lineStyle = (a: BookLineAttrs) => (a.leading ? { lineHeight: a.leading } : undefined);
+
+/** A line's spacing, and its size when every run says a smaller one (`lineSizeCss`). */
+function lineStyle(a: BookLineAttrs, xs: readonly BookInline[], level: 1 | 2 | null = null) {
+  const size = lineSizeCss(
+    xs.flatMap(x => (x.type === 'text' ? [runSize(x.marks)] : [])),
+    level,
+  );
+  const style = { ...(a.leading && { lineHeight: a.leading }), ...(size !== null && { fontSize: size }) };
+  return Object.keys(style).length ? style : undefined;
+}
 
 function Block({ b }: { b: BookBlock }) {
   const inner = (xs: BookBlock[]) => xs.map((x, i) => <Block key={i} b={x} />);
   switch (b.type) {
     case 'paragraph':
       return (
-        <p className={cls('rt-p', lineClass(b.attrs))} style={lineStyle(b.attrs)}>
+        <p className={cls('rt-p', lineClass(b.attrs))} style={lineStyle(b.attrs, b.content)}>
           <Runs xs={b.content} />
         </p>
       );
     case 'heading': {
       const H = b.attrs.level === 1 ? 'h1' : 'h2';
       return (
-        <H className={cls('rt-h', lineClass(b.attrs))} style={lineStyle(b.attrs)}>
+        <H className={cls('rt-h', lineClass(b.attrs))} style={lineStyle(b.attrs, b.content, b.attrs.level)}>
           <Runs xs={b.content} />
         </H>
       );

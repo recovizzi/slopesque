@@ -3,6 +3,7 @@
 import { rememberReapply, scoped } from '../anim/reapply';
 import { showPreview } from '../engine/channels';
 import type { DrawEngine } from '../engine/types';
+import { writeNewRich, writesRich } from '../rich/session';
 import { snapAt } from '../snapping';
 import { frameDoc, frameIndexOf } from '../store/levels';
 import type { EditorStore } from '../store/state';
@@ -33,6 +34,8 @@ export function toolContext<O extends object>(store: EditorStore, def: ToolDef<O
     stroke: () => state().stroke,
     chooseStroke: stroke => state().set({ stroke }),
     write: l => engine.write(l),
+    writesRich: () => writesRich(state()),
+    writeRich: (layer, start) => writeNewRich(store, layer, start),
     frames: () => scoped(store),
     frame: () => frameIndexOf(state()),
     remember: r => rememberReapply(store, r),
