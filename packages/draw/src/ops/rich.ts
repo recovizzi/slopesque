@@ -2,7 +2,7 @@
 // holding a text of the rich text's « livre » dialect, shown by a picture its host makes. Its operations: write it
 // (`editRich`: its text, vertical alignment, fitting — even locked: a locked box stays in place, its text is still
 // written), turn a plain text into a rich one and back (`toRich`, `toPlain`: a paragraph per line, its font, size and
-// colour as its style; back, what a plain text cannot hold is lost, `plainLoses` says so first), size its box
+// colour as its style; back, a text box, what a plain text cannot hold lost, `plainLoses` says so first), size its box
 // (`resizeRich`: the text wraps, its size stays — a gesture's scale is folded into the box, `foldScale`), and lay its
 // picture (`setRichPicture`). Sizes in the text are points; the host says how many document px make one (`pxPerPt`).
 import { estimateText, localBounds, type TextMeasure } from '../geometry/bounds.js';
@@ -133,9 +133,9 @@ export function toRich(doc: DrawDocument, id: Id, o: RichScale & { measure?: Tex
  *  (the host confirms the conversion first). */
 export const plainLoses = (l: RichLayer, o: RichBase = {}): boolean => plainOfRich(l.doc, o.base ?? DEFAULT_RUN).lossy;
 
-/** A rich layer as a plain text, centred where its box was: its lines (a list's items, a quote's lines…), in the
- *  first run's style, aligned as its first paragraph (justified: left). What it cannot hold is lost (`plainLoses`).
- *  A locked layer stays. */
+/** A rich layer as a plain text box, in its box: its lines (a list's items, a quote's lines…), in the first run's
+ *  style, aligned as its first paragraph (justified: left), wrapping in the box as it did. What it cannot hold is lost
+ *  (`plainLoses`). A locked layer stays. */
 export function toPlain(doc: DrawDocument, id: Id, o: RichScale & RichBase): DrawDocument {
   return updateLayer(doc, id, (l): Layer => {
     if (l.kind !== 'rich' || l.locked || !(o.pxPerPt > 0)) return l;
@@ -154,7 +154,7 @@ export function toPlain(doc: DrawDocument, id: Id, o: RichScale & RichBase): Dra
       italic: style.italic,
       align,
       lineHeight: first?.leading ?? LINE_HEIGHT,
-      boxWidth: null,
+      box: { w: l.w, h: l.h },
       fill: `${style.colour}ff`,
       stroke: null,
       motion: null,

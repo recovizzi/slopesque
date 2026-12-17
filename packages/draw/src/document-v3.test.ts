@@ -11,13 +11,13 @@ import kept from './fixtures/reflect-kept.json' with { type: 'json' };
 import u1 from './fixtures/reflect-u1.json' with { type: 'json' };
 import eases from './fixtures/v2-motion-eases.json' with { type: 'json' };
 import { keepHistory, restoreHistory } from './kept-history.js';
-import { makeRich } from './layers.js';
+import { makeRich, makeText } from './layers.js';
 import { treeLayers } from './levels/tree.js';
 import { setFormat } from './ops/canvas.js';
 import { addLayer, moveLayer, setPin } from './ops/layers.js';
 import { FULL_PROFILE } from './profile.js';
 import { DocumentSchema } from './schema.js';
-import { blank, rect, withRects } from './test-support.js';
+import { blank, plus, rect, withRects } from './test-support.js';
 import type { DrawDocument } from './types.js';
 import { upgradeDocument } from './upgrade.js';
 
@@ -142,5 +142,53 @@ describe('the rich layer', () => {
     expect(r.ok).toBe(false);
     expect(parseDocument(json({ ...d, layers: [{ ...l, valign: 'middle' }] })).ok).toBe(false);
     expect(parseDocument(json({ ...d, layers: [{ ...l, fit: { on: true, scale: 2 } }] })).ok).toBe(false);
+  });
+});
+
+describe('a text written before text boxes', () => {
+  /** A text as it was stored: `boxWidth: null`, no `box`. */
+  const old = (l: Record<string, unknown>) => {
+    const { box: _box, ...rest } = l;
+    return { ...rest, boxWidth: null };
+  };
+
+  it('reads as a point text (`box: null`), in a v3 document too, the same object once read', () => {
+    const d = blank();
+    const text = makeText(
+      d,
+      { text: 'Bonne nuit', font: 'caveat', size: 40, weight: 400, italic: false, align: 'left' },
+      { x: 9, y: 9 },
+    );
+    const stored = { ...(json(plus(d, text)) as DrawDocument), layers: [old(json(text) as Record<string, unknown>)] };
+    const r = parseDocument(structuredClone(stored));
+    if (!r.ok) throw new Error(r.issues.join());
+    expect(r.doc.layers[0]).toMatchObject({ kind: 'text', box: null });
+    expect(r.doc.layers[0]).not.toHaveProperty('boxWidth');
+    const once = upgradeDocument(stored);
+    expect(upgradeDocument(once)).toBe(once);
+    const current = json(plus(d, text));
+    expect(upgradeDocument(current)).toBe(current);
+  });
+
+  it('an evolution’s text steps too', () => {
+    const pose = { kind: 'text', text: 'a', boxWidth: null };
+    const layer = {
+      kind: 'text',
+      box: null,
+      pin: null,
+      motion: {
+        keys: [
+          { frame: 'f', pose },
+          { frame: 'g', pose },
+        ],
+      },
+    };
+    const out = upgradeDocument({ v: 3, layers: [layer], stamps: {} }) as {
+      layers: { motion: { keys: { pose: unknown }[] } }[];
+    };
+    expect(out.layers[0].motion.keys.map(k => k.pose)).toEqual([
+      { kind: 'text', text: 'a', box: null },
+      { kind: 'text', text: 'a', box: null },
+    ]);
   });
 });

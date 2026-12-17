@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { parseDocument } from '../document.js';
 import { localBounds } from '../geometry/bounds.js';
 import { makeRich, makeText } from '../layers.js';
-import { richBlobs, richOfLines } from '../rich-text.js';
+import { richBlobs, richIsEmpty, richOfLines } from '../rich-text.js';
 import { blank, blob, plus } from '../test-support.js';
 import type { DrawDocument, RichDoc, RichLayer, RichMark, RichNode, TextLayer } from '../types.js';
 import { setTransform } from './layers.js';
@@ -129,7 +129,11 @@ describe('toRich, toPlain', () => {
   it('back to a plain text: its lines in the first run’s style; nothing lost, the same text', () => {
     const d = twoLines(blank());
     const t = text(d);
-    const back = text(toPlain(toRich(d, t.id, { pxPerPt: PT }), t.id, { pxPerPt: PT }));
+    const made = toRich(d, t.id, { pxPerPt: PT });
+    const back = text(toPlain(made, t.id, { pxPerPt: PT }));
+    // a text box of the rich text's box: its lines wrap there as they did
+    expect(back.box).toEqual({ w: rich(made).w, h: rich(made).h });
+    expect(back.t).toEqual(rich(made).t);
     expect(back).toMatchObject({
       text: t.text,
       font: 'lora',
@@ -199,5 +203,20 @@ describe('toRich, toPlain', () => {
       base: { font: 'nunito', size: 30, colour: '#00ff00', bold: false, italic: false },
     });
     expect(text(p)).toMatchObject({ text: 'un\ndeux', font: 'nunito', size: 30, fill: '#00ff00ff', align: 'left' });
+  });
+});
+
+describe('richIsEmpty', () => {
+  it('nothing written: empty paragraphs at most; a word or a picture is something', () => {
+    const style = { font: 'lora', size: 14, colour: '#112233', bold: false, italic: false } as const;
+    const line = (t: string) => ({ text: t, style, align: 'center' as const, leading: null });
+    expect(richIsEmpty(EMPTY)).toBe(true);
+    expect(richIsEmpty(richOfLines([line(''), line('')]))).toBe(true);
+    expect(richIsEmpty(richOfLines([line(''), line('a')]))).toBe(false);
+    const media = {
+      type: 'media',
+      attrs: { kind: 'image', ref: blob('c'), size: 'm', align: 'center', caption: null },
+    };
+    expect(richIsEmpty({ v: 1, dialect: 'book', content: [media] })).toBe(false);
   });
 });

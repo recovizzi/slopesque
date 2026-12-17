@@ -17,7 +17,7 @@ export function poseOf(l: Layer, mode: TextMode = 'auto'): Pose {
       return { kind: 'shape', t, opacity, shape, w, h, corner, sides, inner, fill, stroke };
     }
     case 'text': {
-      const { text, font, size, weight, italic, align, lineHeight, boxWidth, fill, stroke } = l;
+      const { text, font, size, weight, italic, align, lineHeight, box, fill, stroke } = l;
       return {
         kind: 'text',
         t,
@@ -29,7 +29,7 @@ export function poseOf(l: Layer, mode: TextMode = 'auto'): Pose {
         italic,
         align,
         lineHeight,
-        boxWidth,
+        box,
         fill,
         stroke,
         mode,

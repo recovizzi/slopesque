@@ -8,6 +8,7 @@ import { effectPad, gradientGeometry, shadowDeviation } from '../geometry/effect
 import { IDENTITY_MATRIX, layerMatrix, layerScale } from '../geometry/matrix.js';
 import { inkStrokePath, maskFeather, maskOutline } from '../geometry/outline.js';
 import { shapePath } from '../geometry/shape-path.js';
+import { layoutText } from '../geometry/text-box.js';
 import { maskSteps } from '../geometry/mask.js';
 import type { Effect, TextFont, Layer, MaskStroke, Path, Rect, Rgba, TextLayer } from '../types.js';
 import { colour, el, escapeText, num, paint, type AttrValue } from './xml.js';
@@ -65,12 +66,14 @@ function pathEl(p: Path, fill: string | null): string {
   });
 }
 
+/** A text's lines (a text box's wrapped, at its fitting's size) from the top of its box. */
 function textEl(l: TextLayer, fill: string | null, family: FamilyOf, measure: TextMeasure): string {
   const { w, h } = measure(l);
-  const lineH = l.size * l.lineHeight;
+  const { lines, scale } = layoutText(l, measure);
+  const size = l.size * scale;
+  const lineH = size * l.lineHeight;
   const x = l.align === 'left' ? -w / 2 : l.align === 'right' ? w / 2 : 0;
   const anchor = l.align === 'left' ? 'start' : l.align === 'right' ? 'end' : 'middle';
-  const lines = l.text.split(/\r\n|\r|\n/);
   const s = l.stroke && l.stroke.width > 0 ? l.stroke : null;
   const spans = lines
     .map((line, i) => `<tspan x="${num(x)}" y="${num(-h / 2 + (i + 0.5) * lineH)}">${escapeText(line)}</tspan>`)
@@ -80,7 +83,7 @@ function textEl(l: TextLayer, fill: string | null, family: FamilyOf, measure: Te
     {
       'xml:space': 'preserve',
       'font-family': family(l.font),
-      'font-size': l.size,
+      'font-size': size,
       'font-weight': l.weight,
       'font-style': l.italic ? 'italic' : null,
       'text-anchor': anchor,

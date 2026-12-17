@@ -80,6 +80,10 @@ export function richBlobs(doc: RichDoc): BlobId[] {
   return [...out];
 }
 
+/** Nothing written: no text, no picture (empty paragraphs at most). */
+export const richIsEmpty = (doc: RichDoc): boolean =>
+  ![...nodes(doc.content)].some(n => (n.type === 'text' && n.text) || n.type === 'media');
+
 const clamp = (n: number, r: { min: number; max: number }) => Math.min(r.max, Math.max(r.min, n));
 
 const marksOf = (s: RunStyle): RichMark[] => [

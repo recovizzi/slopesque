@@ -140,7 +140,11 @@ export const shapeFields = {
   stroke: StrokeSchema.nullable(),
 };
 
-/** A text's own fields (a text layer's, and its motion steps' poses). */
+/** A text's box (local px, centred on its origin): its lines wrap at its width, and every size of the text shrinks by
+ *  one scale for them to hold in its height (geometry/text-box.ts); the text reads from its top. */
+export const TextBoxSchema = z.strictObject({ w: positive, h: positive });
+
+/** A text's own fields (a text layer's, and its motion steps' poses); `box` null: a point text, its lines as written. */
 export const textFields = {
   text: z.string().max(TEXT_MAX),
   font: TextFontSchema,
@@ -149,7 +153,7 @@ export const textFields = {
   italic: z.boolean(),
   align: z.enum(['left', 'center', 'right']),
   lineHeight: positive,
-  boxWidth: positive.nullable(),
+  box: TextBoxSchema.nullable(),
   fill: RgbaSchema,
   stroke: StrokeSchema.nullable(),
 };
