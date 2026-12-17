@@ -698,7 +698,7 @@ dans le **chemin d'impression** — le rapport avant le PDF imprimeur et avant l
 bloquantes, et MUST NOT déranger l'édition : ni pastille, ni bandeau, ni ligne dans Propriétés › Livre (round r2b,
 Q7-04 A : « ce warning n'est cohérent que si on souhaite imprimer ce livre » ; le round r2 les montrait aussi sous la
 reliure). La liste des pages MUST montrer une pastille (orange, rouge) pour les contrôles des pages ;
-l'onglet Page MUST dire chaque risque en une phrase avec sa correction (« Étendre jusqu'au fond perdu », « Rentrer dans
+l'onglet Impression (round r3 ; l'onglet Page jusque-là) MUST dire chaque risque en une phrase avec sa correction (« Étendre jusqu'au fond perdu », « Rentrer dans
 la zone de sécurité », « Réduire l'image ») ; choisir une alerte choisit l'élément. Les alertes **contrôlées** (« Alertes
 contrôlées ») restent listées mais MUST NOT compter dans la pastille de leur page ni dans « N pages à vérifier ». Un
 livre en profil Écran MUST
