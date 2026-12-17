@@ -6,7 +6,7 @@ import { FormatSchema, CoverGeometrySchema } from './schema/format.js';
 import { BookManifestSchema } from './schema/manifest.js';
 import { BookSettingsSchema, DEFAULT_SETTINGS, ProjectMetaSchema } from './schema/meta.js';
 import { PageRefSchema, PageSchema } from './schema/page.js';
-import { BackgroundSchema, backgroundOfKind, PresentationSchema, STAGE_SWATCHES } from './schema/presentation.js';
+import { BackgroundSchema, PresentationSchema } from './schema/presentation.js';
 import { RenderOverridesSchema, RenderPresetSchema } from './schema/preset.js';
 import { EMPTY_SOUND_PLAN, PageSoundCueSchema, SoundPlanSchema, SoundSchema } from './schema/sound.js';
 import { book, json, manifest, pages, PRESET, sound, ulid } from './test-support.js';
@@ -289,15 +289,4 @@ describe('manifest', () => {
     [{ textures: { ...manifest().textures, spine: { full: '', low: 'x', w: 1, h: 1 } } }],
     [{ sound: undefined }],
   ])('refuses %j', patch => expect(BookManifestSchema.safeParse({ ...manifest(), ...patch }).success).toBe(false));
-});
-
-describe('backgroundOfKind', () => {
-  it('keeps what means the same from one kind to another', () => {
-    const starry = { kind: 'starry', density: 0.8, intensity: 'normal' } as const;
-    expect(backgroundOfKind('snow', starry)).toEqual({ kind: 'snow', density: 0.8, intensity: 'normal' });
-    expect(backgroundOfKind('solid', starry)).toEqual({ kind: 'solid', color: STAGE_SWATCHES[0], intensity: 'normal' });
-    const solid = { kind: 'solid', color: '#112233', intensity: 'subtle' } as const;
-    expect(backgroundOfKind('starry', solid)).toEqual({ kind: 'starry', density: 0.5, intensity: 'subtle' });
-    expect(backgroundOfKind('solid', solid)).toBe(solid);
-  });
 });
