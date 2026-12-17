@@ -68,9 +68,10 @@
   outline: 2px solid var(--glass-ink);
   outline-offset: 2px;
 }
-/* a glass surface that holds an open menu or floating window rises above the others (each glass is a stacking context
-   of its own: what opens from one would sit under a glass placed later — Dessin's strip under the tools' menu) */
-.glass:has(.menu, .pop) {
+/* a glass surface that holds an open menu or floating window — or a window of its own (`role="dialog"`: the Texte
+   riche's « Nouveau tableau » beside its bar) — rises above the others (each glass is a stacking context of its own:
+   what opens from one would sit under a glass or a page placed later — Dessin's strip under the tools' menu) */
+.glass:has(.menu, .pop, [role='dialog']) {
   z-index: var(--z-pop);
 }
 /* less transparency or more contrast (the tokens: tokens.css make --glass-opacity 100 % and the blur 0): no filter at all */
