@@ -1,8 +1,9 @@
 // A page's menu (openspec add-book-app, book-app « Liste des pages »; spec F-053, F-055, F-056, F-066): by a right
 // click or Shift+F10 on its thumbnail, its « ⋯ », and the « ▾ » of the page's name over the editor — Ouvrir,
-// Renommer, Dupliquer, Insérer une page (vierge ou texte) avant / après, Faire de cette page une page texte (a page
-// that is none: its layers kept), Appliquer le fond à la planche / au livre, Supprimer. A cover is neither copied,
-// removed nor preceded; the blank page added is not copied.
+// Vérifier (an alert still to check: the Impression tab on this page, F-097d), Renommer, Dupliquer, Insérer une page
+// (vierge ou texte) avant / après, Faire de cette page une page texte (a page that is none: its layers kept),
+// Appliquer le fond à la planche / au livre, Supprimer. A cover is neither copied, removed nor preceded; the blank page
+// added is not copied.
 // « + Page »: a blank page, a text page or a copy of the open one, after it.
 import { isTextPage, MAX_PAGE_LAYERS, type PageRef } from '@slopesque/book';
 import { Button, IconButton, MenuButton, MenuItem, MenuSection } from '../../../../design';
@@ -23,6 +24,12 @@ export interface PageMenuItemsProps {
 }
 
 const isCover = (r: PageRef) => r.role === 'cover-front' || r.role === 'cover-back';
+
+/** « Vérifier »: the page open, the properties on their Impression tab, on this page. */
+function verify(live: Live, id: string) {
+  goTo(live, id);
+  live.s.getState().set({ propsOpen: true, propsTab: 'print', printFilter: 'page' });
+}
 
 /** What « Faire de cette page une page texte » says when it does nothing. */
 const NOT_MADE: Record<Exclude<TextPageResult, 'made'>, string> = {
@@ -66,6 +73,11 @@ export function PageMenuItems({ live, id, close, onRename, say }: PageMenuItemsP
       <MenuItem icon="bookOpen" onClick={act(() => goTo(live, id))}>
         Ouvrir
       </MenuItem>
+      {ref.printAlerts.warn + ref.printAlerts.danger > 0 && (
+        <MenuItem icon="printer" onClick={act(() => verify(live, id))}>
+          Vérifier
+        </MenuItem>
+      )}
       {writable && (
         <>
           <MenuItem icon="pencil" onClick={act(onRename)}>

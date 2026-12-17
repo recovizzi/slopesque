@@ -1,5 +1,5 @@
-// The properties (openspec add-book-app, book-app « Propriétés de la page, du livre et des sons »; spec F-054, F-067):
-// three tabs, Page · Livre · Sons; in the wide studio a column on the right, in the normal and narrow ones a drawer on
+// The properties (openspec add-book-app, book-app « Propriétés de la page, du livre et des sons »; spec F-054, F-067,
+// F-097d): four tabs, Page · Livre · Sons · Impression; in the wide studio a column on the right, in the normal and narrow ones a drawer on
 // the right, closed by Échap or ✕. The Sons tab and the page's sounds in the Page tab are in sounds/.
 import { useEffect } from 'react';
 import { Drawer, DrawerBody, IconButton, ScrollArea, Tabs, cls, escapeTaken } from '../../../../design';
@@ -10,11 +10,13 @@ import { PageSounds } from '../sounds/PageSounds';
 import { SoundsTab } from '../sounds/SoundsTab';
 import { BookTab } from './BookTab';
 import { PageTab } from './PageTab';
+import { PrintTab } from './PrintTab';
 
 const TABS: { id: PropsTab; label: string }[] = [
   { id: 'page', label: 'Page' },
   { id: 'book', label: 'Livre' },
   { id: 'sounds', label: 'Sons' },
+  { id: 'print', label: 'Impression' },
 ];
 
 export interface PropsPaneProps {
@@ -45,6 +47,7 @@ function Body({ live, assets, say, onPreview }: Omit<PropsPaneProps, 'column'>) 
         )}
         {tab === 'book' && <BookTab live={live} assets={assets} say={say} />}
         {tab === 'sounds' && <SoundsTab live={live} assets={assets} say={say} onPreview={onPreview} />}
+        {tab === 'print' && <PrintTab live={live} />}
       </div>
     </>
   );

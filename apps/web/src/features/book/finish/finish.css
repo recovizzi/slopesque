@@ -179,6 +179,15 @@
   outline: none;
   box-shadow: var(--ring-focus);
 }
+/* a report's line and its « Contrôler » beside it; checked, lightly tinted */
+.mph-pdf-alert {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.mph-pdf-alert.is-checked .mph-pdf-risk {
+  background: var(--ok-tint);
+}
 .mph-pdf-risk-page {
   min-width: var(--space-6);
   font-weight: 700;

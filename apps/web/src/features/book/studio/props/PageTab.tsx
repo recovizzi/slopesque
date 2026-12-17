@@ -1,19 +1,22 @@
 // The properties' Page tab (openspec add-book-app, book-app « Propriétés de la page, du livre et des sons », « Fond de
-// page », « Contrôle d'impression »; spec F-054, F-056, F-058, F-090…F-099): the page's name, its background, its
-// sounds (sounds/PageSounds.tsx, given by the pane), its print check — each risk in a sentence, choosing an alert chooses its element, a fix
-// proposed —, the print marks shown or not, then the chosen element; for a cover, its spine and endpapers.
-import { applyPrintFix, backgroundOf, printCheck, printZones, type PrintAlert } from '@slopesque/book';
+// page », « Vérifier une page et l'onglet Impression »; spec F-054, F-056, F-058, F-090…F-099, F-097d): the page's
+// name, its background, its sounds (sounds/PageSounds.tsx, given by the pane), « Impression : 2 alertes à vérifier »
+// (its alerts not checked; nothing when none) that opens the Impression tab on this page, then the chosen element;
+// for a cover, its spine and endpapers.
+import { backgroundOf, printAlertCounts, printCheck } from '@slopesque/book';
 import { useState, type ReactNode } from 'react';
-import { Field, LoadingState, Note, TextInput } from '../../../../design';
-import { PrintCheckSection } from '../../print-check/PrintCheckSection';
+import { Button, Dot, Field, LoadingState, Note, TextInput } from '../../../../design';
 import { CoverProps } from '../cover/CoverProps';
-import { changeDraw, setImportant, setPageColour, setPageImage } from '../actions';
+import { setImportant, setPageColour, setPageImage } from '../actions';
 import type { Live } from '../session/live';
 import { indexOf, useStudio } from '../session/state';
 import { applyBackground, rename, setBook } from '../session/structure';
 import { BackgroundField } from './BackgroundField';
 import { ElementProps } from './ElementProps';
 import type { BookAssets } from '../assets';
+
+/** « 2 alertes à vérifier ». */
+export const alertsToCheck = (n: number) => `${n} alerte${n > 1 ? 's' : ''} à vérifier`;
 
 export interface PageTabProps {
   live: Live;
@@ -52,7 +55,6 @@ export function PageTab({ live, assets, sounds, say, naming }: PageTabProps) {
   const id = useStudio(s => s.current);
   const slot = useStudio(s => s.slots.get(s.current));
   const selection = useStudio(s => s.selection);
-  const marksShown = useStudio(s => s.marksShown);
   const writable = useStudio(s => s.writable);
   const index = indexOf(book, id);
   const ref = book.pages[index];
@@ -67,11 +69,10 @@ export function PageTab({ live, assets, sounds, say, naming }: PageTabProps) {
       <LoadingState>Lecture de la page…</LoadingState>
     );
   const { page } = slot;
-  const alerts = printCheck(page, book);
+  const { warn, danger } = printAlertCounts(printCheck(page, book));
+  const open = warn + danger;
   const editor = mounted ? live.editor.current : null;
   const cover = ref.role === 'cover-front' || ref.role === 'cover-back';
-  const fix = (a: PrintAlert) =>
-    void changeDraw(live, id, d => applyPrintFix(d, a, printZones({ ...page, draw: d }, book)));
   const one = selection.length === 1 ? selection[0] : null;
   return (
     <div className="mph-page-tab">
@@ -98,13 +99,17 @@ export function PageTab({ live, assets, sounds, say, naming }: PageTabProps) {
         />
       )}
       {sounds}
-      <PrintCheckSection
-        alerts={alerts}
-        onChoose={ids => editor?.select(ids)}
-        onFix={fix}
-        marksShown={marksShown}
-        onMarksShown={on => live.s.getState().set({ marksShown: on })}
-      />
+      {open > 0 && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="mph-print-to-check"
+          onClick={() => live.s.getState().set({ propsTab: 'print', printFilter: 'page' })}
+        >
+          <Dot color={danger ? 'var(--danger)' : 'var(--warn)'} aria-hidden="true" />
+          Impression : {alertsToCheck(open)}
+        </Button>
+      )}
       {one && writable && (
         <ElementProps
           book={book}

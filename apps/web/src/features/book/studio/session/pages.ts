@@ -147,17 +147,18 @@ export function goTo(c: StudioCtx, id: string) {
   void loadPage(c, id).then(() => preload(c));
 }
 
+type WithEditor = StudioCtx & { editor: { current: DrawEditorHandle | null; page: string | null } };
+
 /** The page's elements `ids` chosen in its editor once it is open there (now, or when it mounts; given up after a
  *  few seconds). */
-export function chooseOnPage(
-  c: StudioCtx & { editor: { current: DrawEditorHandle | null; page: string | null } },
-  pageId: string,
-  ids: string[],
-) {
+export const chooseOnPage = (c: WithEditor, pageId: string, ids: string[]) => onEditor(c, pageId, ed => ed.select(ids));
+
+/** `f` given the page's editor once it is open there (now, or when it mounts; given up after a few seconds). */
+export function onEditor(c: WithEditor, pageId: string, f: (editor: DrawEditorHandle) => void) {
   const pick = () => {
     const ed = c.editor.current;
     if (c.editor.page !== pageId || !ed) return false;
-    ed.select(ids);
+    f(ed);
     return true;
   };
   if (pick()) return;

@@ -1,11 +1,12 @@
 // The structure's history in the studio (openspec add-book-app, book-app « Structure du livre », « Poser les sons sur
 // les pages »; spec F-065, F-069d, F-172, F-175): its own, in memory, apart from each page's (the editor's). A step is
 // a page inserted, copied, removed or moved (structure.ts), a change of the sounds — a sound imported, replaced,
-// renamed, deleted, placed on a page or taken off it, the crossfade, the volumes, the page-turn noise —, or of the
-// binding (binding.ts); the changes of one setting in a row (a slider moved) make one step. Undoing a change of the
+// renamed, deleted, placed on a page or taken off it, the crossfade, the volumes, the page-turn noise —, of the
+// binding (binding.ts), or a print alert marked « Contrôlé » or not (checks.ts: only the page's keys come back); the
+// changes of one setting in a row (a slider moved) make one step. Undoing a change of the
 // structure opens again the page that was open before it; undoing a change of the sounds or of the binding leaves the
 // page open where it is (mounted again when the step gives it back another content).
-import { repairSound, type Book, type SoundPlan } from '@slopesque/book';
+import { printAlertCounts, printCheck, repairSound, type Book, type Page, type SoundPlan } from '@slopesque/book';
 import { loadPage } from './pages';
 import { indexOf, type PageSlot, type StructureStep, type StudioState } from './state';
 import type { Session } from './structure';
@@ -34,6 +35,12 @@ export function openAfter(before: Book, after: Book, current: string, open?: str
   return after.pages[at].id;
 }
 
+/** The book whose reference of `page` counts its alerts still to check. */
+export const withAlertCounts = (book: Book, page: Page): Book => ({
+  ...book,
+  pages: book.pages.map(r => (r.id === page.id ? { ...r, printAlerts: printAlertCounts(printCheck(page, book)) } : r)),
+});
+
 /** The history with a step to go back to the state `st` (`back`: the pages the change takes away; `current`: null for
  *  a change of the sounds), the steps undone forgotten. */
 export function pushed(
@@ -41,6 +48,7 @@ export function pushed(
   back: readonly PageSlot[],
   current: string | null,
   merge: StructureStep['merge'] = null,
+  checks: StructureStep['checks'] = null,
 ): Pick<StudioState, 'undo' | 'redo'> {
   const step: StructureStep = {
     pages: st.book.pages,
@@ -49,6 +57,7 @@ export function pushed(
     binding: st.book.binding,
     current,
     merge,
+    checks,
   };
   return { undo: [...st.undo, step].slice(-STRUCTURE_STEPS), redo: [] };
 }
@@ -79,17 +88,20 @@ async function swap(x: Session, from: 'undo' | 'redo') {
   if (!step) return false;
   const ids = new Set(step.pages.map(p => p.id));
   const brought = new Set(step.slots.map(s => s.page.id));
+  const marked = step.checks?.page ?? null;
   const back = await slotsOf(
     x,
     st.book.pages.filter(p => !ids.has(p.id) || brought.has(p.id)).map(p => p.id),
   );
+  const target = marked === null ? null : await loadPage(x, marked);
   const now = x.s.getState();
-  if (!back || now.book !== st.book || now[from] !== st[from]) return false;
-  const book: Book = {
+  if (!back || (marked !== null && !target) || now.book !== st.book || now[from] !== st[from]) return false;
+  let book: Book = {
     ...now.book,
     pages: [...step.pages],
     sound: repairSound(step.sound, ids),
     binding: step.binding,
+    ...(step.checks?.page === null && { checked: [...step.checks.keys] }),
   };
   const other: StructureStep = {
     pages: now.book.pages,
@@ -98,11 +110,22 @@ async function swap(x: Session, from: 'undo' | 'redo') {
     binding: now.book.binding,
     current: step.current === null ? null : now.current,
     merge: null,
+    checks: step.checks && {
+      page: marked,
+      keys: marked === null ? now.book.checked : ((now.slots.get(marked) ?? target)?.page.checked ?? []),
+    },
   };
   const removed = now.book.pages.filter(p => !ids.has(p.id)).map(p => p.id);
   const slots = new Map(now.slots);
   for (const id of removed) slots.delete(id);
   for (const s of step.slots) slots.set(s.page.id, { ...s, dirty: true });
+  // a mark given back: the page keeps its content, only its keys change
+  const keep = marked === null ? null : (slots.get(marked) ?? target);
+  if (marked !== null && keep && step.checks) {
+    const page = { ...keep.page, checked: [...step.checks.keys] };
+    slots.set(marked, { ...keep, page, dirty: true });
+    book = withAlertCounts(book, page);
+  }
   const current = openAfter(now.book, book, now.current, step.current ?? undefined);
   const to = from === 'undo' ? 'redo' : 'undo';
   now.set({
