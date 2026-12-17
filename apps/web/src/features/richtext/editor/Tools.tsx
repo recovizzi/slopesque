@@ -3,13 +3,13 @@
 // at the caret pressed (`aria-pressed`). The style (Texte, Titre 1, Titre 2), « Police » (when the profile offers it:
 // FontTools.tsx), in a book its size and line spacing, the alignment (its icon the caret's: its line's, or its cells'
 // in a table; tool-menus.tsx) and, in a box whose host lets it be chosen, the vertical one beside it, the marks, in a
-// book the colour and the highlight (ColourTool.tsx), the lists and the blocks behind a button that opens its menu to
-// the right; « Tableau » (TablePick); « Insérer »: an image, a GIF, a sticker, an emoji, a mention — each one when the
-// profile has it. A short panel (under 420 px high) puts the blocks, a book's size and spacing (two settings: each its
-// row with its value, opening its panel as a submenu) and the history behind « ⋯ », whose menu scrolls to its end at
-// any height; lower still, the bar goes on in a second column (Toolbar `wrap`): every tool in reach. A profile without
-// the history (a book's: its host's buttons drive it) shows Annuler / Rétablir nowhere. Last, the theme button of a
-// host that lets the person choose the glass's tone.
+// book the colour and the highlight (ColourTool.tsx: their icons show the caret's), the lists and the blocks behind a
+// button that opens its menu to the right; « Tableau » (TablePick); « Insérer »: an image, a GIF, a sticker, an
+// emoji, a mention — each one when the profile has it. A short panel (under 420 px high) puts the blocks, a book's
+// size and spacing (two settings: each its row with its value, opening its panel as a submenu) and the history behind
+// « ⋯ », whose menu scrolls to its end at any height; lower still, the bar goes on in a second column (Toolbar
+// `wrap`): every tool in reach. A profile without the history (a book's: its host's buttons drive it) shows Annuler /
+// Rétablir nowhere. Last, the theme button of a host that lets the person choose the glass's tone.
 import { useEditorState, type Editor } from '@tiptap/react';
 import { useRef } from 'react';
 import {
@@ -33,11 +33,12 @@ import { TablePick } from './TablePick';
 import { AlignMenu, blockItems, ListsMenu, ParagraphMenu, PlaceMenu, ToolMenu, type PlaceChoice } from './tool-menus';
 
 /** What a host adds to a book's bar (DocBox): the text's size and spacing by default (its look: the book's styles
- *  are offered with it), the book's own fonts, its palette, the text's place in its box. */
+ *  are offered with it), the book's own fonts, its palette and its text's own colour, the text's place in its box. */
 export interface ToolsExtras {
   base?: StyleBase;
   bookFonts?: readonly string[];
   palette?: readonly string[];
+  ink?: string;
   place?: PlaceChoice;
 }
 
@@ -120,7 +121,7 @@ export function Tools({ editor, short, onLink, extras = {}, tone = 'plain', them
       {mark('strike', 'Barré · Ctrl+Maj+S', s.strike, () => run().toggleStrike().run())}
       {parts.code && mark('code', 'Code · Ctrl+E', s.code, () => run().toggleCode().run())}
       {parts.links && mark('link', 'Lien · Ctrl+K', s.link, onLink)}
-      {styles && <ColourTool editor={editor} kind="color" palette={extras.palette ?? []} />}
+      {styles && <ColourTool editor={editor} kind="color" palette={extras.palette ?? []} ink={extras.ink} />}
       {styles && <ColourTool editor={editor} kind="highlight" palette={extras.palette ?? []} />}
       <ListsMenu editor={editor} s={s} tasks={parts.tasks} />
       {!short && (
