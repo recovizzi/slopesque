@@ -1,12 +1,12 @@
 // « Publier en ligne » with two players (openspec add-book-app, book-publish; T-198, TS-PUB-*): Léa publishes « Pipo
 // en forêt » under a name of her choice (checked as typed: « Libre »), its progress, then its link: copied, its QR
-// code, sent to the chat's field; a browser without the extension opens the address — the book's page from the
-// books' origin, its Open Graph, its reader —; Hugo, another account, finds the name taken; Léa « Retirer… »: the
-// address answers 404 « Ce livre n'est plus en ligne », and the name is free again for Hugo. The publication's
-// screens in light and dark at 360 and 780 px.
+// code, sent to the chat's field — on the books' origin, never the server's —; a browser without the extension opens
+// the address — the book's page from the books' origin, its Open Graph, its reader —; Hugo, another account, finds the
+// name taken; Léa « Retirer… »: the address answers 404 « Ce livre n'est plus en ligne », and the name is free again
+// for Hugo. The publication's screens in light and dark at 360 and 780 px.
 import { chromium } from 'playwright';
 import { fieldValue } from '../field.mjs';
-import { check, shot, until } from '../lib.mjs';
+import { BOOKS_URL, check, SERVER, shot, until } from '../lib.mjs';
 import { chooseOutput, openFinish, SOUND_BOOK } from './outputs.mjs';
 import { newBookWindow, openBook, pane, panel } from './setup.mjs';
 
@@ -79,6 +79,10 @@ export async function publish(L, H) {
   check(
     url.includes(`/${NAME}`) && (await win.getByRole('img', { name: 'Code QR du livre' }).count()) === 1,
     `book publish: the address ${url}, its QR code beside it`,
+  );
+  check(
+    url === `${BOOKS_URL}/${NAME}/` && !url.startsWith(SERVER),
+    `book publish: the link on the books' origin (BOOKS_PUBLIC_URL ${BOOKS_URL}), never the server's (${SERVER}) — ${url}`,
   );
   await shot(p.page, '96-book-publish-done-780-light');
   await win.getByRole('button', { name: 'Envoyer le lien dans le chat' }).click();

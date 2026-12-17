@@ -15,8 +15,8 @@
 // (book/text-tools.mjs); compares Texte's points with the rich text's, draws text boxes, fills them and keeps their
 // fitted size (book/text-box.mjs); makes a « non relié » book and exports it (book/binding.mjs), a « dos carré collé »
 // one, thick then thin (book/perfect.mjs); clicks low in a tall panel, all of them received (book/bottom-clicks.mjs);
-// publishes it, a browser without
-// the extension reading it, Hugo (another account) finding its name taken, then withdraws it (404); last, in a book of
+// publishes it, a browser without the extension reading it, Hugo (another account) finding its name taken, then
+// withdraws it (404); reads the books host's home book, no name of the game on it (book/home-book.mjs); last, in a book of
 // her own, the page's editor (its theme, the rich text's bar on the same glass, « Insérer », a background's print fix),
 // in another the Impression tab — « Vérifier » from the page's menu, an alert « Contrôlé » kept, given back
 // (book/print-tab.mjs) —, and the contrast of every text and icon on its glass, measured in both tones and both themes (book/contrast.mjs). The
@@ -40,6 +40,7 @@ import { fixtureHtml, offline } from './book/offline.mjs';
 import { outputs } from './book/outputs.mjs';
 import { outputScreens } from './book/outputs-screens.mjs';
 import { publish } from './book/publish.mjs';
+import { homeBook } from './book/home-book.mjs';
 import { recette } from './book/recette.mjs';
 import { textTools } from './book/text-tools.mjs';
 import { textBox } from './book/text-box.mjs';
@@ -88,6 +89,7 @@ await bottomClicks(L);
 const H = await player('light');
 await enter(H, 'Hugo', key);
 await publish(L, H);
+await homeBook();
 await pageEditor(L);
 await printTab(L);
 await glassContrast(L);

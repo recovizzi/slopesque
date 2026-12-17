@@ -1,6 +1,7 @@
 // The books host (T-187, F-164b, T-196): the same Nest server on the same port, chosen by `Host` before anything else
 // — on that host only these paths answer (the API, the pictures, the WebSocket: 404), and on the API's host none of
-// them does. `/` and `robots.txt`; `/_/` the server's reader and the site's style sheet (immutable); `/<name>` → 301
+// them does. `/` the home book (home-book.ts; a few words without it) and `robots.txt`; `/_/` the server's reader, the
+// site's style sheet (immutable) and the home book's files (`/_/home/…`); `/<name>` → 301
 // `/<name>/`; `/<name>/` the page assembled around the server's reader, `/<name>/manifest.json` (both `no-cache`,
 // 120 a minute per IP); `/<name>/f/<sha256>.webp|mp3` (immutable a year); `/<name>/og.jpg` (a day, for link previews).
 // A name unknown or ended — even before the hourly sweep — is « Ce livre n'est plus en ligne » (404); a storage that
@@ -16,6 +17,7 @@ import { booksHeaders, CACHE } from './book-headers.js';
 import { BOOK_FILE_TYPES, BookFiles, bookKey, BooksStorageDown } from './book-files.js';
 import { BookReader } from './book-reader.js';
 import { ROBOTS, SITE_CSS, sitePages } from './book-site.js';
+import { HOME_PATH, HomeBook } from './home-book.js';
 import { BookStore, type BookRow } from './book-store.js';
 import { BooksConfig } from './books-config.js';
 
@@ -38,6 +40,7 @@ export class BooksHost {
     private readonly store: BookStore,
     private readonly files: BookFiles,
     private readonly cache: CacheService,
+    private readonly homeBook: HomeBook,
   ) {
     this.pages = sitePages(config.lifetimeDays);
     this.https = config.origin?.startsWith('https:') ?? false;
@@ -57,9 +60,10 @@ export class BooksHost {
 
   private async route(req: Request, res: Response) {
     const path = req.path;
-    if (path === '/') return this.send(req, res, 200, HTML, this.pages.home, CACHE.hour);
+    if (path === '/') return this.home(req, res);
     if (path === '/robots.txt')
       return this.send(req, res, 200, 'text/plain; charset=utf-8', Buffer.from(ROBOTS), CACHE.day);
+    if (path.startsWith(`/${HOME_PATH}`)) return this.homeFile(req, res, path.slice(HOME_PATH.length + 1));
     if (path.startsWith('/_/')) return this.asset(req, res, path.slice(3));
     const m = ROUTE.exec(path);
     if (!m) return this.gone(req, res);
@@ -102,6 +106,38 @@ export class BooksHost {
       manifestUrl: 'manifest.json',
     });
     return this.send(req, res, 200, HTML, Buffer.from(html.join('')), CACHE.none);
+  }
+
+  /** `/`: the home book in the server's reader, or a few words without it. */
+  private async home(req: Request, res: Response) {
+    const home = await this.homeBook.get();
+    const build = this.reader.build;
+    if (!home || !build) return this.send(req, res, 200, HTML, this.pages.home, CACHE.hour);
+    if (this.fresh(req, res, `home-${home.manifest.build.hash}`)) return;
+    const url = this.config.homeUrl;
+    const html = bookPage({
+      mode: 'files',
+      manifest: home.manifest,
+      icon: null,
+      links: { url, image: `${url}${HOME_PATH}og.jpg` },
+      reader: { script: `/_/${build.script}`, style: `/_/${build.style}` },
+      manifestUrl: `${HOME_PATH}manifest.json`,
+    });
+    return this.send(req, res, 200, HTML, Buffer.from(html.join('')), CACHE.none);
+  }
+
+  /** The home book's manifest, files and preview picture. */
+  private async homeFile(req: Request, res: Response, name: string) {
+    const home = await this.homeBook.get();
+    if (!home) return this.gone(req, res);
+    if (name === 'manifest.json') return this.send(req, res, 200, BOOK_FILE_TYPES.manifest.type, home.json, CACHE.none);
+    if (name === 'og.jpg') {
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      return this.send(req, res, 200, BOOK_FILE_TYPES.og.type, await this.homeBook.ogImage(home), CACHE.day);
+    }
+    const f = home.files.get(name);
+    if (!f) return this.gone(req, res);
+    return this.send(req, res, 200, f.type, f.body, CACHE.immutable);
   }
 
   private allowView(req: Request) {

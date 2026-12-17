@@ -28,6 +28,8 @@ COPY --from=build /out/package.json ./
 COPY --from=build /out/node_modules ./node_modules
 COPY --from=build /repo/apps/server/dist ./dist
 COPY --from=build /repo/apps/server/drizzle ./drizzle
+# the books host's home book (src/books/home-book.ts: next to dist/)
+COPY --from=build /repo/apps/server/home-book ./home-book
 RUN printf '#!/bin/sh\nexec node /app/dist/admin.js "$@"\n' > /usr/local/bin/admin && chmod +x /usr/local/bin/admin
 USER node
 EXPOSE 23100
