@@ -1,7 +1,8 @@
 // « Terminer », step 1 (spec F-130…F-136): how the finished book is shown — its background (Uni, Étoilé, Neige) and
 // its settings (the colour of a plain one, the effect's intensity, the stars' or flakes' density), the book closed or
-// open at first, the ◀ ▶ buttons, the page number; the page-turn sound and the starting volume, set in the Sons tab,
-// recalled here; the link's description. Beside them, the book itself, small and live (BookPreview `inset`).
+// open at first, the ◀ ▶ buttons, the page number; the page-turn sound (the Sons tab's choice, the same component);
+// the starting volume, set in the Sons tab, recalled here; the link's description. Beside them, the book itself, small
+// and live (BookPreview `inset`).
 import {
   backgroundOfKind,
   defaultDescription,
@@ -25,8 +26,8 @@ import {
   TextInput,
 } from '../../../design';
 import { BookPreview } from '../preview';
-import { changeSounds } from '../studio/session/history';
 import { setBook } from '../studio/session/structure';
+import { PageTurnChoice } from '../studio/sounds/PageTurn';
 import { useStudio } from '../studio/session/state';
 import { useFinish } from './context';
 
@@ -147,11 +148,7 @@ export function Presentation() {
         </Field>
         <Switch checked={p.showNavButtons} onChange={on => edit({ showNavButtons: on })} label="Boutons ◀ ▶" />
         <Switch checked={p.showPageIndicator} onChange={on => edit({ showPageIndicator: on })} label="Numéro de page" />
-        <Switch
-          checked={book.sound.pageTurnSound}
-          onChange={on => changeSounds(finish.live, { ...book.sound, pageTurnSound: on })}
-          label="Bruit de page"
-        />
+        <PageTurnChoice live={finish.live} assets={finish.assets} say={() => undefined} />
         <p className="mph-out-small">
           Volume au départ : {Math.round(book.sound.defaultVolume * 100)} % (onglet Sons). Le son ne part qu’au premier
           geste du lecteur.

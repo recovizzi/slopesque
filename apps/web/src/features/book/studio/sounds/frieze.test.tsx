@@ -112,13 +112,16 @@ describe('putting sounds on pages', () => {
   });
 });
 
+// the Page tab's two slots (the Sons tab's page-turn choice is a combobox too)
+const slots = () => screen.getAllByRole('combobox').filter(c => c.getAttribute('aria-label') !== 'Bruit de page');
+
 describe('the Page tab’s sounds', () => {
   it('its two slots, what is heard, « Écouter depuis cette page »', async () => {
     const o = await ready();
     const onPreview = vi.fn();
     renderSounds(o, { onPreview });
     act(() => o.live.s.getState().set({ current: o.id(2) }));
-    const [ambiance, effect] = screen.getAllByRole('combobox');
+    const [ambiance, effect] = slots();
     await userEvent.selectOptions(ambiance, 'Forêt');
     await userEvent.selectOptions(effect, 'Mouette');
     expect(o.mark(2, 'ambiance')).toBe(o.forest.id);
@@ -126,7 +129,7 @@ describe('the Page tab’s sounds', () => {
     expect(screen.getByText(/On entend : Forêt \(commence ici\)/)).toBeTruthy();
     act(() => o.live.s.getState().set({ current: o.id(4) }));
     expect(screen.getByText(/On entend : Forêt \(depuis la page 2\)/)).toBeTruthy();
-    await userEvent.selectOptions(screen.getAllByRole('combobox')[0], 'Silence');
+    await userEvent.selectOptions(slots()[0], 'Silence');
     expect(o.mark(4, 'ambiance')).toBe(SILENCE);
     await userEvent.click(screen.getAllByRole('button', { name: 'Écouter depuis cette page' })[0]);
     expect(onPreview).toHaveBeenCalledWith(o.id(4));

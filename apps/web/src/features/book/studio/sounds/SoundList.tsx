@@ -21,13 +21,11 @@ import {
 import type { Live } from '../session/live';
 import { useStudio } from '../session/state';
 import type { SoundDrag } from './drag';
-import { askImport, isSoundFile } from './import';
+import { askImport, isSoundFile, SOUND_ACCEPT } from './import';
 import { KIND_WORDS, soundColour, soundFacts, soundsTotal } from './model';
+import { pageTurnSound } from './PageTurn';
 import { SoundDialog, type SoundDialogKind } from './SoundDialogs';
 import type { Listen } from './use-listen';
-
-/** What the file field takes: the formats the spec names (F-170); the browser says if it reads them. */
-export const SOUND_ACCEPT = 'audio/*,.mp3,.m4a,.aac,.ogg,.oga,.opus,.wav,.flac';
 
 export interface SoundListProps {
   live: Live;
@@ -41,6 +39,7 @@ export interface SoundListProps {
 
 export function SoundList({ live, drag, listen, armed, onArmed, say }: SoundListProps) {
   const plan = useStudio(s => s.book.sound);
+  const turning = pageTurnSound(plan);
   const writable = useStudio(s => s.writable);
   const [dialog, setDialog] = useState<{ kind: SoundDialogKind; sound: Sound } | null>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -89,6 +88,14 @@ export function SoundList({ live, drag, listen, armed, onArmed, say }: SoundList
                     <Badge tone={s.kind === 'ambiance' ? 'soft' : 'neutral'} size="xs">
                       {KIND_WORDS[s.kind]}
                     </Badge>
+                    {turning?.id === s.id && (
+                      <>
+                        {' '}
+                        <Badge tone="accent" size="xs">
+                          Bruit de page
+                        </Badge>
+                      </>
+                    )}
                   </span>
                 }
                 help={soundFacts(s)}
@@ -172,6 +179,7 @@ export function SoundList({ live, drag, listen, armed, onArmed, say }: SoundList
           kind={dialog.kind}
           sound={dialog.sound}
           pages={cuesUsing(plan, dialog.sound.id).length}
+          turnsPages={turning?.id === dialog.sound.id}
           onClose={() => setDialog(null)}
           say={say}
         />

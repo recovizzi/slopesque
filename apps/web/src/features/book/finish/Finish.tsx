@@ -9,6 +9,7 @@ import { EXT_VERSION } from '../../../app/version';
 import { saveAs } from '../../../lib/save-file';
 import type { BookRenders } from '../render';
 import type { BookStore } from '../storage';
+import type { BookAssets } from '../studio/assets';
 import type { Live } from '../studio/session/live';
 import { useStudio } from '../studio/session/state';
 import { Finishing, type FinishContext } from './context';
@@ -18,6 +19,7 @@ import { Presentation } from './Presentation';
 export interface FinishProps {
   live: Live;
   store: BookStore;
+  assets: BookAssets;
   renders: BookRenders;
   writable: boolean;
   /** The output open first (none: the presentation). */
@@ -30,7 +32,7 @@ export interface FinishProps {
 /** Said when the book's pending changes could not be written before an output. */
 export const NOT_SAVED = 'Le livre ne s’est pas enregistré : réessaie avant de le fabriquer.';
 
-export function Finish({ live, store, renders, writable, output, onClose, onPage }: FinishProps) {
+export function Finish({ live, store, assets, renders, writable, output, onClose, onPage }: FinishProps) {
   const title = useStudio(s => s.book.title);
   const [step, setStep] = useState<'1' | '2'>(output ? '2' : '1');
   const [open, setOpen] = useState<OutputId | null>(output ?? null);
@@ -45,6 +47,7 @@ export function Finish({ live, store, renders, writable, output, onClose, onPage
   const ctx: FinishContext = {
     live,
     store,
+    assets,
     renders,
     writable,
     output: o => ({

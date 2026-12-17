@@ -117,6 +117,7 @@ export function Studio({ store, id, onBack, kit = createFabric, layout }: Studio
           <Finish
             live={opened.live}
             store={store}
+            assets={opened.assets}
             renders={opened.renders}
             writable={opened.writable}
             onClose={() => setFinishing(false)}

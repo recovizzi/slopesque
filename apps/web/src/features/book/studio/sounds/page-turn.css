@@ -1,0 +1,5 @@
+/* The page turn's choice (PageTurn.tsx): the list takes the row, its ▶ beside it. */
+.mph-page-turn-choice {
+  flex: 1;
+  min-width: 0;
+}

@@ -1,13 +1,14 @@
 // The properties' Sons tab (openspec add-book-app, book-app « Propriétés de la page, du livre et des sons », « Poser
 // les sons sur les pages », « Sons d'un livre »; spec F-174, F-175, F-178): the book's sounds and their import
 // (SoundList.tsx), the frieze of the pages with « Silence » to carry or choose and « Tout voir » (Frieze.tsx), how to
-// use it in one sentence, the book's own settings — the page-turn noise, the crossfade between two ambiences, the
-// starting volume — and « Écouter depuis cette page », the preview on the spread open. Each change is a step of the
-// structure's history: Ctrl+Z / Ctrl+Y in the tab undo and redo it (StructureHistory.tsx), as « Annuler (pages) ».
+// use it in one sentence, the book's own settings — the page turn's noise (PageTurn.tsx), the crossfade between two
+// ambiences, the starting volume — and « Écouter depuis cette page », the preview on the spread open. Each change is a
+// step of the structure's history: Ctrl+Z / Ctrl+Y in the tab undo and redo it (StructureHistory.tsx), as « Annuler
+// (pages) ».
 import { moveMark, putMark, SILENCE } from '@slopesque/book';
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Button, Note, Slider, Switch, cssVars } from '../../../../design';
+import { Button, Note, Slider, cssVars } from '../../../../design';
 import type { BookAssets } from '../assets';
 import { structureKeys } from '../pages/StructureHistory';
 import type { Live } from '../session/live';
@@ -15,6 +16,7 @@ import { useStudio } from '../session/state';
 import { useSoundDrag, type Carried } from './drag';
 import { Frieze } from './Frieze';
 import { editPlan, soundColour } from './model';
+import { PageTurnChoice } from './PageTurn';
 import { SoundList } from './SoundList';
 import { useListen } from './use-listen';
 
@@ -91,11 +93,7 @@ export function SoundsTab({ live, assets, say, onPreview }: SoundsTabProps) {
       </Note>
       {writable && (
         <>
-          <Switch
-            checked={plan.pageTurnSound}
-            label="Bruit de page à chaque tournage"
-            onChange={on => editPlan(live, p => ({ ...p, pageTurnSound: on }))}
-          />
+          <PageTurnChoice live={live} assets={assets} say={say} importable />
           <Slider
             label="Fondu entre deux ambiances"
             value={plan.crossfadeMs / 1000}
