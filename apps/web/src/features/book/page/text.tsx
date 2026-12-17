@@ -193,7 +193,10 @@ async function pictureOf(env: PageText, layer: RichLayer, blobs: ReadonlyMap<Blo
   }
 }
 
-/** The plug-in for this page (its name in the trail, the book's look and key). */
+/** The room between two paragraphs of a book's text, in font sizes (book-text.css `.rt-book .rt-p`). */
+const PARAGRAPH_GAP = 0.6;
+
+/** The plug-in for this page (its name in the trail, the book's look and key, the height of its lines). */
 export function pageRich(env: PageText, pageName: string): RichPlugin {
   const ctx = richKeyContext(env.book);
   const base: RunStyle = {
@@ -209,5 +212,6 @@ export function pageRich(env: PageText, pageName: string): RichPlugin {
     picture: (layer, blobs) => pictureOf(env, layer, blobs),
     key: layer => richPictureKey(layer, ctx),
     base,
+    room: lines => lines * env.look.leading + (lines - 1) * PARAGRAPH_GAP,
   };
 }

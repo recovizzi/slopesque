@@ -67,6 +67,8 @@ export interface RichPlugin {
   picture(layer: RichLayer, blobs: DrawBlobs): Promise<RichPicture>;
   key(layer: RichLayer): string;
   base?: RunStyle;
+  /** How tall n lines of its text are, in font sizes (a point text made rich gets a box that holds them). */
+  room?(lines: number): number;
 }
 
 /** The host's history (the rich text's, while it is written): Annuler and Rétablir, and whether each can. */

@@ -7,6 +7,7 @@
 // (`text.pxPerPt`).
 import { editRich, toPlain, toRich, type DrawDocument, type Id, type RichPatch } from '@slopesque/draw';
 import type { DrawBlobs } from '../engine/render-types';
+import { currentMeasure } from '../fonts/measure';
 import { frameDoc } from '../store/levels';
 import type { EditorState, EditorStore } from '../store/state';
 
@@ -51,11 +52,13 @@ export function closeRich(store: EditorStore) {
   store.getState().endGesture();
 }
 
-/** A plain text made rich (one step), then written. */
+/** A plain text made rich (one step; measured with the fonts, its box as tall as the host's lines), then written. */
 export function makeRich(store: EditorStore, id: Id) {
   const s = store.getState();
-  if (!writesRich(s)) return;
-  if (s.apply(toRich(frameDoc(s), id, { pxPerPt: s.profile.text.pxPerPt }), { select: [id] })) openRich(store, id);
+  const rich = s.host.rich;
+  if (!writesRich(s) || !rich) return;
+  const o = { pxPerPt: s.profile.text.pxPerPt, measure: currentMeasure(), ...(rich.room && { room: rich.room }) };
+  if (s.apply(toRich(frameDoc(s), id, o), { select: [id] })) openRich(store, id);
 }
 
 /** A rich text made plain (one step; what a plain text cannot hold is lost: the caller asked first). */

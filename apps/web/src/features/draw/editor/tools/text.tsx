@@ -173,20 +173,22 @@ function TextOptionsBar({ compact }: OptionsProps): ReactNode {
               onClick={() => change({ italic: !o.italic })}
             />
           </span>
-          <OptionChoice
-            label="Alignement"
-            value={o.align}
-            choices={ALIGNS}
-            compact
-            onChange={align => change({ align })}
-          />
-          <OptionChoice
-            label="Alignement vertical"
-            value={o.valign}
-            choices={VALIGNS}
-            compact
-            onChange={valign => change({ valign })}
-          />
+          <span className="draw-option">
+            <OptionChoice
+              label="Alignement"
+              value={o.align}
+              choices={ALIGNS}
+              compact
+              onChange={align => change({ align })}
+            />
+            <OptionChoice
+              label="Alignement vertical"
+              value={o.valign}
+              choices={VALIGNS}
+              compact
+              onChange={valign => change({ valign })}
+            />
+          </span>
         </>
       )}
     </>

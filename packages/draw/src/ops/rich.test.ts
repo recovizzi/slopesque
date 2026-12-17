@@ -108,8 +108,11 @@ describe('toRich, toPlain', () => {
     const box = localBounds(t, undefined)!;
     expect(l).toMatchObject({ id: t.id, name: t.name, kind: 'rich', valign: 'top', motion: null, picture: null });
     expect(l.t).toEqual({ ...t.t, scaleX: 1, scaleY: 1 });
-    expect(l.w).toBeCloseTo(box.w);
+    expect(l.w).toBeCloseTo(box.w * 1.03); // a hair wider: the host's text may measure wider
     expect(l.h).toBeCloseTo(box.h);
+    // as tall as the host's lines: two lines of 1.5 font sizes and a gap of 0.5 between them
+    const roomy = rich(toRich(d, t.id, { pxPerPt: PT, room: n => n * 1.5 + (n - 1) * 0.5 }));
+    expect(roomy.h).toBeCloseTo(Math.max(box.h, t.size * 3.5));
     const style = { color: '#ff0000', font: { kind: 'builtin', key: 'lora' }, size: 11.52 };
     expect(l.doc).toEqual({
       v: 1,

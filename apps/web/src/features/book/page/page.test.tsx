@@ -123,6 +123,9 @@ describe('the rich text’s plug-in', () => {
     expect(PT_PX).toBe(BOOK_PAGE_PROFILE.text.pxPerPt);
     expect(rich.pageName).toBe('Page 3');
     expect(rich.base).toMatchObject({ font: 'andika', size: 18, colour: '#222222' });
+    // a point text made rich: as tall as the book's lines (leading 1.3, 0.6 between paragraphs)
+    expect(rich.room?.(1)).toBe(1.3);
+    expect(rich.room?.(2)).toBeCloseTo(3.2);
     const page = withMainText(b.pages[1], b.book.format, 1);
     const layer = page.draw.layers.find(l => l.id === page.mainText);
     expect(layer?.kind).toBe('rich');
