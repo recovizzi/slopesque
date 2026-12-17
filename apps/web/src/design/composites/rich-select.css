@@ -1,9 +1,9 @@
 /* RichSelect (composites/RichSelect.tsx): a drop-down list of free options. The button (.rich-select; .is-open;
    [aria-disabled], read only) shows its face (.rich-select-face: a column, or a row when it starts with a card) and a
-   chevron (on a glass surface: the glass' field); its window (.pop.rich-select-pop) holds a ScrollArea
-   (.rich-select-scroll) whose view is the listbox (.rich-select-list; .grid, in --rich-select-columns columns) of the
-   options (.rich-select-option; .is-on, chosen, with .rich-select-check in its top-right corner), a group's name
-   above its first option (.rich-select-group). Custom properties, set on the owner's class (or above it):
+   chevron (on a glass surface: the glass' field); its window (.pop.rich-select-pop, on the Floating's surface) holds
+   a ScrollArea (.rich-select-scroll) whose view is the listbox (.rich-select-list; .grid, in --rich-select-columns
+   columns) of the options (.rich-select-option; .is-on, chosen, with .rich-select-check in its top-right corner), a
+   group's name above its first option (.rich-select-group). Custom properties, set on the owner's class (or above it):
    --rich-select-pad (the button's padding), --rich-select-option-pad (an option's), --rich-select-gap (between the
    options); --rich-select-ring (an option focused from the keyboard). */
 :root {
@@ -61,10 +61,6 @@
   flex-direction: row;
   align-items: center;
   gap: var(--space-4);
-}
-.rich-select-pop {
-  background: var(--surface);
-  border: 1px solid var(--border);
 }
 .rich-select-scroll {
   height: 100%; /* the window's: its height is set by the Floating */
