@@ -51,6 +51,22 @@ describe('toolRoom', () => {
     expect(toolRoom(ed)).toBe(7); // (260 − 50 − 7) / 28
   });
 
+  it('counts the column’s padding, border and the gaps between its buttons', () => {
+    const ed = editor(true);
+    document.body.append(ed); // its computed style read
+    const column = ed.querySelector<HTMLElement>('.draw-tools')!;
+    Object.assign(column.style, { rowGap: '2px', paddingTop: '2px', paddingBottom: '2px' });
+    Object.assign(column.style, { borderTopWidth: '1px', borderBottomWidth: '1px', borderStyle: 'solid' });
+    box(column, 164, 0);
+    box(ed.querySelector('button')!, 166, 28);
+    const [a, b] = ed.querySelectorAll('.draw-bottom > *');
+    box(a, 376, 36);
+    box(b, 0, 0);
+    // 6 buttons: 6 × 28 + 5 × 2 + 6 = 184 px, 28 px above the colours; a 7th (214 px) would touch them
+    expect(toolRoom(ed)).toBe(6); // (376 − 164 − 6 − 7 + 2) / 30
+    ed.remove();
+  });
+
   it('is null without a layout', () => {
     expect(toolRoom(editor(false))).toBeNull();
   });

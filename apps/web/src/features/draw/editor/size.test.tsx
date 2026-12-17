@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The editor's size (size.ts): narrow, low and short from its root's size — a 360 × 620 panel's page is narrow and low
 // but not short (its title menu above the tools), a 360 × 420 one is short (beside them) —, the width of the top bar's
-// right part, measured again on each resize.
+// right part, measured again on each resize and once more when the layout changes (its tool column moved).
 import { act, cleanup, render } from '@testing-library/react';
 import { useRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -58,5 +58,29 @@ describe('useEditorSize', () => {
     expect(size).toMatchObject({ narrow: true, low: true, short: false, top: 172 });
     sized(360, 250, 171.5);
     expect(size).toMatchObject({ short: true });
+  });
+
+  it('measures again once a new layout is drawn (the tools moved), not on every resize', () => {
+    const frames: FrameRequestCallback[] = [];
+    const raf = vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(f => frames.push(f));
+    const caf = vi.spyOn(globalThis, 'cancelAnimationFrame').mockImplementation(() => {});
+    const run = () => act(() => frames.splice(0).forEach(f => f(0)));
+    let size: EditorSize | null = null;
+    const view = render(<Probe out={s => (size = s)} />);
+    const root = view.container.firstElementChild as HTMLElement;
+    const bar = root.querySelector('.draw-top')!;
+    Object.defineProperty(root, 'clientWidth', { value: 360, configurable: true });
+    Object.defineProperty(root, 'clientHeight', { value: 250, configurable: true });
+    bar.getBoundingClientRect = () => ({ width: 100 }) as DOMRect;
+    act(() => changed());
+    expect(size).toMatchObject({ short: true, top: 100 });
+    bar.getBoundingClientRect = () => ({ width: 120 }) as DOMRect;
+    run();
+    run();
+    expect(size).toMatchObject({ short: true, top: 120 });
+    act(() => changed());
+    expect(frames).toHaveLength(0);
+    raf.mockRestore();
+    caf.mockRestore();
   });
 });
