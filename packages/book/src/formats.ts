@@ -88,7 +88,16 @@ export interface Casing {
   cover: CoverGeometry;
 }
 
-export const isSoft = (c: Pick<Casing, 'binding'>): boolean => c.binding.kind === 'softcover';
+/** A binding, or what carries one (a book, a casing, a manifest). */
+export type BindingOf = Binding | { binding: Binding };
+const kindOf = (b: BindingOf): Binding['kind'] => ('kind' in b ? b.kind : b.binding.kind);
+
+/** No board, no overhang: covers that bend like the pages (« Non relié (agrafé) » and « Dos carré collé »). */
+export const isSoft = (b: BindingOf): boolean => kindOf(b) !== 'hardcover';
+/** Saddle stitched (« Non relié (agrafé) »): sheets of four pages, staples, too thick past 64 pages. */
+export const isStapled = (b: BindingOf): boolean => kindOf(b) === 'softcover';
+/** A spine to print and to show (« Relié » and « Dos carré collé »). */
+export const hasSpine = (b: BindingOf): boolean => kindOf(b) !== 'softcover';
 
 /** The side of the binding on a cover: the front cover's left, the back cover's right. */
 export const coverSpineSide = (role: 'cover-front' | 'cover-back'): SpineSide =>
@@ -102,7 +111,8 @@ export interface CoverMarks {
   face: Rect;
   /** A hard cover's wrap fold, a board's thickness past the face (dashes); null: a soft cover. */
   fold: Rect | null;
-  /** A hard cover's hinge, along the spine: nothing important; null: a soft cover (it folds like a page). */
+  /** Along the spine, nothing important there: a hard cover's hinge, a perfect bound cover's comfort score; null: a
+   *  stapled cover (it folds like a page). */
   hinge: Rect | null;
   /** The safety zone, inside the face's edge. */
   safe: Rect;
@@ -110,12 +120,18 @@ export interface CoverMarks {
 
 /** A cover's surface and marks. A hard cover: the board's face (the page and the overhang on top, bottom and fore-edge,
  *  the binding side flush) with the wrap beyond its three free edges. A soft cover: a page like the interior ones,
- *  its binding's side on the spine. Front cover: the spine is on the left; back cover: on the right. */
+ *  its binding's side on the spine (a perfect bound one's comfort score along it). Front cover: the spine is on the left; back cover: on the right. */
 export function coverMarks(format: BookFormat, casing: Casing, role: 'cover-front' | 'cover-back'): CoverMarks {
   const front = role === 'cover-front';
   if (isSoft(casing)) {
     const g = pageGeometry(format, coverSpineSide(role));
-    return { surface: g.surface, face: g.trim, fold: null, hinge: null, safe: g.safe };
+    const t = g.trim;
+    const hinge = !hasSpine(casing)
+      ? null
+      : front
+        ? { x: t.x, y: t.y, w: PERFECT_HINGE_MM, h: t.h }
+        : { x: t.x + t.w - PERFECT_HINGE_MM, y: t.y, w: PERFECT_HINGE_MM, h: t.h };
+    return { surface: g.surface, face: t, fold: null, hinge, safe: g.safe };
   }
   const { overhangMm: o, wrapMm: wrap, hingeMm: hinge, boardMm } = casing.cover;
   const size = { w: format.trimMm.w + o, h: format.trimMm.h + 2 * o };
@@ -135,6 +151,24 @@ export function coverMarks(format: BookFormat, casing: Casing, role: 'cover-fron
 export function spineWidthMm(sheets: number, cover: CoverGeometry): number {
   return 2 * cover.boardMm + Math.max(MIN_BLOCK_MM, sheets * SHEET_MM) + SPINE_GAP_MM;
 }
+
+/** « Dos carré collé », as printers make it (the sources: the change's research on perfect binding): an interior
+ *  page's thickness (half the sheet's: the same paper whatever the binding), the cover's (both sides of the block),
+ *  the fewest interior pages a glued spine holds, the narrowest spine that takes a title (below, it stays plain) and
+ *  its text's margin on each edge, the comfort scores on the covers along the spine (nothing important there), and the
+ *  glue's band on each side of the spine on the back of the cover sheet (left blank in print). */
+export const PERFECT_PAGE_MM = SHEET_MM / 2;
+export const PERFECT_COVER_MM = 0.6;
+export const PERFECT_MIN_PAGES = 32;
+export const SPINE_TEXT_MIN_MM = 5;
+export const SPINE_TEXT_MARGIN_MM = 1.5;
+export const PERFECT_HINGE_MM = 6;
+export const PERFECT_GLUE_MM = 4.5;
+
+/** A perfect bound book's spine (mm): its interior pages' thickness (`pageMm` each: ours, or a printer's paper) and
+ *  the cover's around the block. */
+export const perfectSpineMm = (interiorPages: number, pageMm = PERFECT_PAGE_MM): number =>
+  Math.max(0, interiorPages) * pageMm + PERFECT_COVER_MM;
 
 /** The sheets of a book of `interiorPages` interior pages. */
 export const sheetCount = (interiorPages: number): number => Math.ceil(interiorPages / 2);

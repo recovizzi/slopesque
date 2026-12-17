@@ -1,8 +1,9 @@
 // Where a page's drawing is safe to print (spec F-095, F-097, § 3.9b), in the drawing's pixels: the cut (an interior
 // page's finished size, a hard cover's board), the safety zone of the book's margin profile, the edges that have a
 // bleed to reach (an interior page: top, bottom and the fore-edge — the binding side has none; a hard cover: the
-// board's three free edges, its wrap beyond them; a soft cover: an interior page's) and a hard cover's hinge. What is important for the safety zone: a text always (`text`
-// and `rich` layers: important by default, and not to be unmarked), another layer when the page lists it.
+// board's three free edges, its wrap beyond them; a soft cover: an interior page's) and the band along a cover's spine
+// (a hard cover's hinge, a perfect bound cover's comfort score). What is important for the safety zone: a text always
+// (`text` and `rich` layers: important by default, and not to be unmarked), another layer when the page lists it.
 import { coverMarks, coverSpineSide, pageGeometry, spineSideOf, type Rect } from '../formats.js';
 import type { Layer } from '../draw-seam.js';
 import type { Book } from '../schema/book.js';
@@ -19,7 +20,7 @@ export interface PrintZones {
   safe: Rect;
   /** The edges of `trim` an element touching them must go past, up to the drawing's edge. */
   bleedSides: Side[];
-  /** A hard cover's hinge (null: an interior page, a soft cover). */
+  /** A cover's hinge, or a perfect bound cover's score (null: an interior page, a stapled cover). */
   hinge: Rect | null;
 }
 

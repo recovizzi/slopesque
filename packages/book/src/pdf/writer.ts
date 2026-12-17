@@ -23,10 +23,11 @@ export interface PdfInfo {
   id: string | null;
 }
 
-/** A JPEG placed on the page (its box in millimetres: it fills it). */
+/** A JPEG placed on the page (its box in millimetres: it fills it), only what falls in `clip` drawn (none: all). */
 export interface PdfImage {
   jpeg: Uint8Array;
   box: Rect;
+  clip?: Rect;
 }
 
 /** A rectangle of one colour (`#rrggbb`, sRGB), in millimetres. */
@@ -170,6 +171,8 @@ export function pdfWriter(sink: PdfSink, info: PdfInfo): PdfWriter {
       const jpegs = page.images.map((image, i) => {
         const r = image.box;
         if (!finite(r.x, r.y, r.w, r.h) || r.w <= 0 || r.h <= 0) throw new PdfError(`images[${i}]: a box`);
+        const c = image.clip;
+        if (c && (!finite(c.x, c.y, c.w, c.h) || c.w <= 0 || c.h <= 0)) throw new PdfError(`images[${i}]: a clip`);
         const jpeg = jpegInfo(image.jpeg);
         if (!jpeg) throw new PdfError(`images[${i}]: not a JPEG`);
         if (jpeg.components !== 1 && jpeg.components !== 3) throw new PdfError(`images[${i}]: grey or RGB only`);
@@ -203,9 +206,11 @@ export function pdfWriter(sink: PdfSink, info: PdfInfo): PdfWriter {
           image.jpeg,
         );
         names.push(`/Im${i} ${n} 0 R`);
-        const r = image.box;
-        const [w, h, x, y] = [r.w, r.h, r.x, size.h - r.y - r.h].map(v => pdfNumber(v * PT_PER_MM));
-        draw.push(`q ${w} 0 0 ${h} ${x} ${y} cm /Im${i} Do Q`);
+        const at = (r: Rect) => [r.w, r.h, r.x, size.h - r.y - r.h].map(v => pdfNumber(v * PT_PER_MM));
+        const [w, h, x, y] = at(image.box);
+        const clip = image.clip && at(image.clip);
+        const cut = clip ? `${clip[2]} ${clip[3]} ${clip[0]} ${clip[1]} re W n ` : '';
+        draw.push(`q ${cut}${w} 0 0 ${h} ${x} ${y} cm /Im${i} Do Q`);
       });
       if (page.marks.length) {
         const pt = (x: number, y: number) => `${pdfNumber(x * PT_PER_MM)} ${pdfNumber((size.h - y) * PT_PER_MM)}`;

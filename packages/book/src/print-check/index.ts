@@ -15,6 +15,6 @@ export {
   type PrintRule,
 } from './check.js';
 export { applyPrintFix } from './fix.js';
-export { bookAlerts, fillLabel, type BookAlert, type BookRule } from './book.js';
+export { bookAlerts, fillLabel, rebindLabel, type BookAlert, type BookRule } from './book.js';
 export { PRINT_DPI, PX_PER_PT } from './measure.js';
 export { IMPORTANT_KINDS, isImportant, printZones, type PrintZones, type Side } from './zones.js';

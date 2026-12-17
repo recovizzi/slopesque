@@ -1,7 +1,8 @@
 // The marks a page shows in the editor (spec F-057, F-068, F-095): its trim (plain), its safety zone (dashed, in the
 // accent), its bleed veiled on the four edges, the binding's side shaded; a hard cover's board edge, its wrap's fold,
-// its hinge hatched and veiled, its safety zone; a soft cover's, an interior page's (its binding's side on the spine). In the drawing's pixels; painted and snapped to by the editor, never
-// rendered. The shape is the editor's `PageMarks` (its host gives them as they are).
+// its hinge hatched and veiled, its safety zone; a soft cover's, an interior page's (its binding's side on the spine;
+// a perfect bound cover's comfort score hatched there). In the drawing's pixels; painted and snapped to by the editor,
+// never rendered. The shape is the editor's `PageMarks` (its host gives them as they are).
 import { coverMarks, coverSpineSide, isSoft, pageGeometry, spineSideOf, type Rect, type SpineSide } from './formats.js';
 import type { Book } from './schema/book.js';
 import { px } from './units.js';
@@ -65,9 +66,12 @@ export function pageMarks(book: Book, index: number): PageMarkSet {
     spine === 'left'
       ? { x: g.trim.x, y: g.trim.y, w: GUTTER_MM, h: g.trim.h }
       : { x: g.trim.x + g.trim.w - GUTTER_MM, y: g.trim.y, w: GUTTER_MM, h: g.trim.h };
+  // a perfect bound cover's comfort score along its spine, in place of the gutter's shade
+  const hinge = cover ? coverMarks(book.format, book, role).hinge : null;
+  const along: MarkZone = hinge ? { rect: pxRect(hinge), kind: 'hinge' } : { rect: pxRect(gutter), kind: 'gutter' };
   return {
     lines: [...sides(pxRect(g.trim), 'trim'), ...sides(pxRect(g.safe), 'safe')],
-    zones: [...frame(pxRect(surface), pxRect(g.trim), 'bleed'), { rect: pxRect(gutter), kind: 'gutter' }],
+    zones: [...frame(pxRect(surface), pxRect(g.trim), 'bleed'), along],
   };
 }
 

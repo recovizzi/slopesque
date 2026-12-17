@@ -9,19 +9,23 @@
 //   print               1:1 (300 dpi): the finished page and its bleed on the top, bottom and outer edges (the side
 //                       depends on the page's side of the binding); a hard cover: its whole surface
 //   thumb               the page list's and the home's picture: what the reader sees (a cover: its face), 256 px
-// A soft cover is a page like the interior ones (its binding's side on the spine): the same boxes.
+// A soft cover is a page like the interior ones (its binding's side on the spine): the same boxes. The endpapers: a
+// hard cover's drawing whole; a soft cover's garde as a page drawn with its bleed on its four sides.
+import { endpaperSizeMm } from '../cover/endpapers.js';
 import {
   coverMarks,
   coverSpineSide,
   isSoft,
   pageGeometry,
   spineSideOf,
+  surfacePx,
   type Casing,
   type Rect,
   type Size,
   type SpineSide,
 } from '../formats.js';
 import { px } from '../units.js';
+import type { Book } from '../schema/book.js';
 import type { BookFormat } from '../schema/format.js';
 import type { PageRole } from '../schema/page.js';
 
@@ -138,7 +142,16 @@ export function pageRenderSpec(format: BookFormat, casing: Casing, place: PagePl
   return { target, box: pixels(box, surface), ...encoding(target, box) };
 }
 
-/** What a target renders of a drawing the book makes whole (the spine, an endpaper): all of it. */
+/** What a target renders of the endpapers' drawing: a hard cover's all of it; a soft cover's garde, its finished page
+ *  (the whole inner face of the cover leaf), and for the printer its bleed too (the back of the cover sheet). */
+export function endpaperRenderSpec(book: Pick<Book, 'format' | 'binding' | 'cover'>, target: RenderTarget): RenderSpec {
+  const mm = endpaperSizeMm(book);
+  if (!isSoft(book) || target === 'print') return wholeRenderSpec(surfacePx(mm), target);
+  const g = pageGeometry(book.format, 'left');
+  return { target, box: pixels(g.trim, g.surface), ...encoding(target, g.trim) };
+}
+
+/** What a target renders of a drawing the book makes whole (the spine, a hard cover's endpaper): all of it. */
 export function wholeRenderSpec(size: Size, target: RenderTarget): RenderSpec {
   const mmBox = { w: size.w / px(1), h: size.h / px(1) };
   return { target, box: { x: 0, y: 0, w: size.w, h: size.h }, ...encoding(target, mmBox) };

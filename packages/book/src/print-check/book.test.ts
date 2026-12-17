@@ -1,13 +1,15 @@
-// The print check of a soft book (F-065b, F-097, F-097b): its lines — interior pages a multiple of four, with the
-// pages missing and their fix; too thick to staple —, none for a hard book; its covers checked as pages, without the
-// hinge rule (d).
+// The print check of a soft book (F-065b, F-097, F-097b, R2B-02): its lines — a stapled book's interior pages a
+// multiple of four, with the pages missing and their fix; too thick to staple, « Dos carré collé » its fix; a perfect
+// bound book too thin, stapled its fix —, none for a hard book; a stapled cover checked as a page, without the hinge
+// rule (d); a perfect bound one with its comfort score as its hinge.
 import { describe, expect, it } from 'vitest';
 import { fillSheets, SADDLE_MAX_PAGES } from '../binding.js';
 import { createBook } from '../create.js';
-import { softBook, squareBook } from '../fixtures.js';
+import { perfectBook, softBook, squareBook } from '../fixtures.js';
+import { PERFECT_HINGE_MM, PERFECT_MIN_PAGES } from '../formats.js';
 import { insertBlank } from '../structure.js';
 import { PX_PER_MM } from '../units.js';
-import { bookAlerts, fillLabel } from './book.js';
+import { bookAlerts, fillLabel, rebindLabel } from './book.js';
 import { printCheck } from './check.js';
 import { rect, withLayers } from './test-support.js';
 
@@ -31,8 +33,10 @@ describe('bookAlerts', () => {
     expect(bookAlerts(six)).toEqual([
       {
         rule: 'sheets',
-        message: 'Un livre non relié est agrafé par feuilles de 4 pages : il manque 2 pages intérieures.',
+        message:
+          'Pour l’imprimer, un livre agrafé se plie par feuilles de 4 pages : il manque 2 pages intérieures (sinon, l’imprimeur ajoute des pages blanches).',
         fill: 2,
+        rebind: null,
       },
     ]);
     expect(fillLabel(2)).toBe('Ajouter 2 pages');
@@ -40,16 +44,34 @@ describe('bookAlerts', () => {
     expect(bookAlerts(fillSheets(six).book)).toEqual([]);
   });
 
-  it('says a soft book past 64 interior pages is too thick to staple, with no fix', () => {
+  it('says a stapled book past 64 interior pages is too thick, « Dos carré collé » its fix (its finish kept)', () => {
     expect(bookAlerts(soft(SADDLE_MAX_PAGES + 4))).toEqual([
       {
         rule: 'thick',
         message:
-          'Plus de 64 pages intérieures : un livre agrafé aussi épais s’imprime mal ; un imprimeur te proposera un dos carré collé.',
+          'Plus de 64 pages intérieures : un livre agrafé aussi épais s’imprime mal ; choisis plutôt « Dos carré collé ».',
         fill: 0,
+        rebind: { kind: 'perfectbound', finish: 'print' },
       },
     ]);
+    expect(rebindLabel({ kind: 'perfectbound', finish: 'print' })).toBe('Passer en dos carré collé');
     expect(bookAlerts(soft(SADDLE_MAX_PAGES + 2)).map(a => a.rule)).toEqual(['sheets', 'thick']);
+  });
+
+  it('says a perfect bound book under 32 interior pages is too thin to glue, stapled its fix; never the × 4', () => {
+    const perfect = (n: number) => perfectBook(n).book;
+    expect(bookAlerts(perfect(PERFECT_MIN_PAGES - 2))).toEqual([
+      {
+        rule: 'thin',
+        message:
+          'Moins de 32 pages intérieures : un dos carré collé aussi fin tient mal ; un livre agrafé lui convient mieux.',
+        fill: 0,
+        rebind: { kind: 'softcover', finish: 'paper' },
+      },
+    ]);
+    expect(rebindLabel({ kind: 'softcover', finish: 'paper' })).toBe('Passer en non relié (agrafé)');
+    expect(bookAlerts(perfect(PERFECT_MIN_PAGES))).toEqual([]);
+    expect(bookAlerts(perfect(SADDLE_MAX_PAGES + 6))).toEqual([]);
   });
 });
 
@@ -75,5 +97,20 @@ describe('a soft cover’s print check', () => {
     const short = rect(front, 50, 3, 20, 20);
     const rules = printCheck({ ...withLayers(front, short), important: [short.id] }, book).map(a => a.rule);
     expect(rules).toEqual(['safe', 'bleed']);
+  });
+});
+
+describe('a perfect bound cover’s print check', () => {
+  const { book, pages } = perfectBook(40);
+  it('flags an element in its comfort score along the spine, as a hard cover’s hinge', () => {
+    const front = pages[0];
+    const b = book.format.bleedMm;
+    const inScore = (p: typeof front, x: number) =>
+      printCheck(withLayers(p, rect(p, x, 100, 2, 20)), book).filter(a => a.rule === 'hinge');
+    expect(inScore(front, b + 1)).toHaveLength(1);
+    expect(inScore(front, b + PERFECT_HINGE_MM + 10)).toEqual([]);
+    const back = pages[pages.length - 1];
+    const w = back.draw.canvas.width / PX_PER_MM;
+    expect(inScore(back, w - b - 3)).toHaveLength(1);
   });
 });

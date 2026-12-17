@@ -15,7 +15,7 @@ import {
   typeOf,
   type MphFiles,
 } from './mph.js';
-import { softBook, squareBook } from './fixtures.js';
+import { perfectBook, softBook, squareBook } from './fixtures.js';
 import type { Page } from './schema/page.js';
 import { json, sound, ulid, withPicture } from './test-support.js';
 
@@ -119,6 +119,13 @@ describe('readMph', () => {
     if (!r.ok) throw new Error(r.issues.join());
     expect(r.book.binding).toEqual({ kind: 'softcover', finish: 'print' });
     expect(r.pages[0].draw.canvas.width).toBe(r.pages[1].draw.canvas.width);
+  });
+  it('reads a perfect bound project, in the same version 2', () => {
+    const perfect = perfectBook(4);
+    const r = readMph(filesOf(perfect.book, perfect.pages, []), { id: ulid(9), now: NOW });
+    if (!r.ok) throw new Error(r.issues.join());
+    expect(r.book.binding).toEqual({ kind: 'perfectbound', finish: 'paper' });
+    expect(r.book.schemaVersion).toBe(2);
   });
   it('refuses a project without its mph.json, or with a broken skeleton', () => {
     expect(readMph({ ...filesOf(), info: undefined }, { id: ulid(9), now: NOW })).toMatchObject({ reason: 'invalid' });

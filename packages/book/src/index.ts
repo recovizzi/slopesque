@@ -13,7 +13,7 @@
 //   spreads.ts, text-page.ts the spreads of the page list; the « Page texte » zone at the margins
 //   create.ts, fixtures.ts   a new book; the small books the tests share (`@slopesque/book/fixtures`)
 //   reshape.ts               « Dupliquer vers un autre format »: a book and its pages made again at another shape
-//   binding.ts               « Relié » / « Non relié »: the covers laid again, a soft book's pages four to a sheet
+//   binding.ts               the three bindings: the covers laid again, a stapled book's pages four to a sheet
 //   rich-key.ts              the key of a rich layer's picture: up to date or stale (invariant 9)
 //   name-fold.ts, slug.ts, publish-name.ts   file slugs and the name of the published address
 //   project.ts               the index's summary of a book, its publication state, the reminders, a book's copy
@@ -99,16 +99,7 @@ export {
   type NewBook,
 } from './create.js';
 export { reshapeBook, reshapePage, reshapeTo, type BookReshape } from './reshape.js';
-export {
-  fillSheets,
-  pagesToFill,
-  rebindBook,
-  rebindPage,
-  SADDLE_MAX_PAGES,
-  SADDLE_PAGES,
-  sameBinding,
-  tooThickToStaple,
-} from './binding.js';
+export * from './binding.js';
 export { foldName } from './name-fold.js';
 export { FALLBACK_SLUG, SLUG_MAX, SlugSchema, slugFromTitle } from './slug.js';
 export {
@@ -220,7 +211,7 @@ export {
   type PrintZones,
   type Side,
 } from './print-check/index.js';
-export { bookAlerts, fillLabel, type BookAlert } from './print-check/index.js';
+export { bookAlerts, fillLabel, rebindLabel, type BookAlert } from './print-check/index.js';
 // the spine and the endpapers (cover/)
 export {
   DARK_INK,
@@ -249,6 +240,7 @@ export {
   spineLayout,
   spineSizeMm,
   spineSizePx,
+  spineTextPages,
   type EndpaperLook,
   type SpineLayout,
   coverSpineMm,
@@ -261,6 +253,7 @@ export {
   type CoverTemplate,
 } from './cover/index.js';
 export {
+  endpaperRenderSpec,
   EPUB_LARGE_SIDE,
   EPUB_SIDE,
   HD_SIDE,

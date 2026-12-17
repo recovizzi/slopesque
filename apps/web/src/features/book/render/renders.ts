@@ -7,7 +7,7 @@
 import {
   drawingHash,
   endpaperDocument,
-  endpaperSizePx,
+  endpaperRenderSpec,
   pageRenderSpec,
   placeOf,
   renderKey,
@@ -158,7 +158,7 @@ export class BookRenders {
   spec(what: string, target: RenderTarget): RenderSpec | null {
     const b = this.current;
     if (what === SPINE) return wholeRenderSpec(spineSizePx(b), target);
-    if (what === ENDPAPER) return wholeRenderSpec(endpaperSizePx(b), target);
+    if (what === ENDPAPER) return endpaperRenderSpec(b, target);
     const index = b.pages.findIndex(p => p.id === what);
     if (index < 0) return null;
     return pageRenderSpec(

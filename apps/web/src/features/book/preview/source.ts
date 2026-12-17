@@ -4,15 +4,15 @@
 // target (`screen`, `screen-hd`; small: `screen-low`).
 // A page with no small picture yet is shown first by its thumbnail, made larger (the M0 decision: the preview opens at
 // once), while its picture is rendered; then the engine is told to take it. The spread shown is rendered first.
-import { isSoft, sheetsOf, type Book } from '@slopesque/book';
+import { hasSpine, sheetsOf, type Book } from '@slopesque/book';
 import type { EngineBook, Level, TextureKey } from '@slopesque/book-reader';
 import { ENDPAPER, PRIORITY, screenTarget, SPINE, type BookRenders } from '../render';
 import type { Reader } from './reader';
 
-/** What the render pipeline calls the thing a texture shows: a page's id, the spine (none: a soft book), the
+/** What the render pipeline calls the thing a texture shows: a page's id, the spine (none: a stapled book), the
  *  endpapers. */
 export function thingOf(book: Pick<Book, 'pages' | 'binding'>, key: TextureKey): string | null {
-  if (key === 'spine') return isSoft(book) ? null : SPINE;
+  if (key === 'spine') return hasSpine(book) ? SPINE : null;
   if (key === 'endpaper-front' || key === 'endpaper-back') return ENDPAPER;
   return book.pages[Number(key.slice(1))]?.id ?? null;
 }

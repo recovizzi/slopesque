@@ -1,8 +1,9 @@
 // A manifest sent for publication (T-192, T-193): its version within what the server's reader reads (newer: « Le
 // serveur n'est pas encore à jour… », older: « Mets l'extension à jour. »), brought up to date (a version 1 is a hard
-// bound book's), then the schema of packages/book (types, lengths, languages, colours), its coherence (a soft book
-// has neither board nor spine), and every file named by its fingerprint (SHA-256) — the server writes
-// the addresses (`f/<sha256>.webp|mp3`) itself. Refused whole, with the first reason, before any file is asked for.
+// bound book's), then the schema of packages/book (types, lengths, languages, colours; the three bindings), its
+// coherence (a soft book has no board; a hard or perfect bound book has a spine, a stapled one none), and every file
+// named by its fingerprint (SHA-256) — the server writes the addresses (`f/<sha256>.webp|mp3`) itself. Refused whole,
+// with the first reason, before any file is asked for.
 import {
   BookManifestSchema,
   manifestFiles,

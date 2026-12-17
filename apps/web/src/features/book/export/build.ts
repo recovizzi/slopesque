@@ -1,13 +1,14 @@
 // A book's files (spec « Tout se fabrique dans le panneau », T-170, T-172, T-174, F-179): what the single file, the
-// site archive and the publication carry — each page, the spine (a hard cover's: a soft one has none, nor a board in
-// its manifest) and the endpapers as the 3D book's textures (full and
-// small, from the render pipeline: rendered only when not in its cache), the sounds' MP3, the pages' words, and the
-// manifest that names each file by its SHA-256 and carries the build hash. Made once, here; each output then places
-// the files (`data:` addresses, folders, the server's addresses). One picture at a time, its progress said after each
-// page (then the spine, the endpapers, each sound), stopped when asked: nothing kept.
+// site archive and the publication carry — each page, the spine (none for a stapled book; no board in a soft one's
+// manifest) and the endpapers as the 3D book's textures (full and small, from the render pipeline: rendered only when
+// not in its cache), the sounds' MP3, the pages' words, and the manifest that names each file by its SHA-256 and
+// carries the build hash. Made once, here; each output then places the files (`data:` addresses, folders, the
+// server's addresses). One picture at a time, its progress said after each page (then the spine, the endpapers, each
+// sound), stopped when asked: nothing kept.
 import {
   BookManifestSchema,
   bookBuildHash,
+  hasSpine,
   isSoft,
   MANIFEST_VERSION,
   manifestIssues,
@@ -78,8 +79,8 @@ export async function buildBook(job: BuildJob): Promise<BuiltBook> {
   const { renders, signal } = job;
   const book = renders.book;
   const full: RenderTarget = (job.quality ?? book.presentation.textureQuality) === 'hd' ? 'screen-hd' : 'screen';
-  const soft = isSoft(book);
-  const things = [...book.pages.map(p => p.id), ...(soft ? [] : [SPINE]), ENDPAPER];
+  const withSpine = hasSpine(book);
+  const things = [...book.pages.map(p => p.id), ...(withSpine ? [SPINE] : []), ENDPAPER];
   const total = things.length + book.sound.sounds.length;
   let done = 0;
   const step = () => {
@@ -108,7 +109,7 @@ export async function buildBook(job: BuildJob): Promise<BuiltBook> {
   };
   const pages: TextureRef[] = [];
   for (const p of book.pages) pages.push(await texture(p.id));
-  const spine = soft ? null : await texture(SPINE);
+  const spine = withSpine ? await texture(SPINE) : null;
   const endpaper = await texture(ENDPAPER);
   const sounds = new Map<string, string>();
   for (const s of book.sound.sounds) {
@@ -117,6 +118,11 @@ export async function buildBook(job: BuildJob): Promise<BuiltBook> {
     sounds.set(s.id, await keep(blob, 'audio'));
     step();
   }
+  // What the reader takes of the binding: `binding` (its kind, a soft cover's finish); `cover`, the board's geometry,
+  // null for both soft bindings; `textures.spine`, a hard or perfect bound book's spine (perfect bound: as wide as
+  // `perfectSpineMm` of its interior pages, as long as the page), null for a stapled one; `textures.endpapers[0]`,
+  // the endpapers' picture — a hard cover's board less its reveal; a soft cover's garde at the finished page's size
+  // and ratio, laid edge to edge over the whole inside of each cover leaf, no rim of the outside showing.
   const content: Omit<BookManifest, 'build'> = {
     manifestVersion: MANIFEST_VERSION,
     title: book.title,
@@ -124,7 +130,7 @@ export async function buildBook(job: BuildJob): Promise<BuiltBook> {
     lang: book.language,
     format: book.format,
     binding: book.binding,
-    cover: soft ? null : book.cover,
+    cover: isSoft(book) ? null : book.cover,
     sheets: sheetsOf(book),
     textures: { pages, spine, endpapers: [endpaper] },
     sound: manifestSound(

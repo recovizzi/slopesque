@@ -2,9 +2,10 @@
 // The cover's properties (TS-COU-03): the spine auto (« Titre et auteur ») or mine (its text, its colour, back to the
 // cover's), its line « 7 mm pour 4 pages · couleur du fond », the alert of a thin spine; the endpapers auto, a colour
 // (from the auto one), an image chosen through the file chooser and kept by the studio. A book not bound (F-062b): no
-// « Tranche », its endpapers the inside of its soft cover.
+// « Tranche », its endpapers the inside of its soft cover. A perfect bound book (R2B-02): its « Dos » from its pages,
+// plain under 5 mm and the note says why, its text from 5 mm; its inside a garde as a stapled book's.
 import { lighten, type Book } from '@slopesque/book';
-import { softBook, squareBook } from '@slopesque/book/fixtures';
+import { perfectBook, softBook, squareBook } from '@slopesque/book/fixtures';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -124,5 +125,27 @@ describe('a book not bound', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Couleur' }));
     expect(onPatch).toHaveBeenLastCalledWith({ endpapers: { mode: 'color', color: lighten('#2a6fdb', 0.6) } });
     expect(screen.getByRole('group', { name: 'Couleur de l’intérieur de la couverture' })).toBeTruthy();
+  });
+});
+
+describe('a perfect bound book', () => {
+  it('has its « Dos »: plain under 5 mm, the note says why; as thick as it will be', () => {
+    render(<Host start={perfectBook(40).book} />);
+    expect(screen.getByRole('heading', { name: 'Dos' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Tranche' })).toBeNull();
+    expect(screen.getByText(/3 mm pour 40 pages/)).toBeTruthy();
+    expect(
+      screen.getByText('Dos trop fin pour du texte : 3 mm, il faut au moins 5 mm (≈ 74 pages).').closest('.note'),
+    ).toBeTruthy();
+    const strip = document.querySelector<HTMLElement>('.mph-spine-strip');
+    expect(strip?.textContent).toBe('');
+    expect(document.querySelector<HTMLElement>('.mph-spine')?.style.getPropertyValue('--mph-spine-w')).toBe('3mm');
+    expect(screen.getByRole('heading', { name: 'Intérieur de la couverture' })).toBeTruthy();
+  });
+  it('writes its title from 5 mm, nothing to say', () => {
+    render(<Host start={perfectBook(80).book} />);
+    expect(document.querySelector('.mph-spine-strip')?.textContent).toBe('Le grand recueil · gente personne');
+    expect(screen.getByText(/5,4 mm pour 80 pages/)).toBeTruthy();
+    expect(screen.queryByText(/Dos trop fin/)).toBeNull();
   });
 });

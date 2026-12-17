@@ -3,13 +3,21 @@ import {
   BLEED_MM,
   COVER_GEOMETRY,
   coverMarks,
+  hasSpine,
+  isSoft,
+  isStapled,
   makeFormat,
   MIN_BLOCK_MM,
   pageGeometry,
   pageSurfacePx,
+  PERFECT_COVER_MM,
+  PERFECT_MIN_PAGES,
+  PERFECT_PAGE_MM,
+  perfectSpineMm,
   SAFE_MM,
   sheetCount,
   spineSideOf,
+  SPINE_TEXT_MIN_MM,
   spineWidthMm,
   TRIM_MM,
 } from './formats.js';
@@ -121,5 +129,29 @@ describe('the spine', () => {
   });
   it('grows with the sheets', () => {
     expect(spineWidthMm(100, COVER_GEOMETRY)).toBeGreaterThan(spineWidthMm(50, COVER_GEOMETRY));
+  });
+});
+
+describe('the bindings’ predicates', () => {
+  const HARD_B = { kind: 'hardcover' } as const;
+  const STAPLED = { kind: 'softcover', finish: 'print' } as const;
+  const PERFECT = { kind: 'perfectbound', finish: 'paper' } as const;
+  it('says soft, stapled and with a spine, from a binding or what carries one', () => {
+    expect([HARD_B, STAPLED, PERFECT].map(b => [isSoft(b), isStapled(b), hasSpine(b)])).toEqual([
+      [false, false, true],
+      [true, true, false],
+      [true, false, true],
+    ]);
+    expect(isSoft({ binding: PERFECT })).toBe(true);
+    expect(hasSpine({ binding: STAPLED })).toBe(false);
+  });
+  it('gives a perfect bound spine from its interior pages and its cover (the research’s examples)', () => {
+    const spines = [24, 32, 64, 74, 100, 200].map(n => Math.round(perfectSpineMm(n) * 100) / 100);
+    expect(spines).toEqual([2.04, 2.52, 4.44, 5.04, 6.6, 12.6]);
+    expect(perfectSpineMm(0)).toBeCloseTo(PERFECT_COVER_MM, 9);
+    expect(PERFECT_PAGE_MM).toBeCloseTo(0.06, 9);
+    expect([PERFECT_MIN_PAGES, SPINE_TEXT_MIN_MM]).toEqual([32, 5]);
+    expect(perfectSpineMm(74)).toBeGreaterThanOrEqual(SPINE_TEXT_MIN_MM);
+    expect(perfectSpineMm(72)).toBeLessThan(SPINE_TEXT_MIN_MM);
   });
 });

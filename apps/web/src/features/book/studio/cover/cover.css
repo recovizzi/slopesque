@@ -1,5 +1,6 @@
 /* Ma Petite Histoire, the cover's properties (openspec add-book-app, « Couvertures, tranche et gardes »): the spine as
-   it will look — its colour and its ink come from the book (--mph-spine-bg, --mph-spine-ink, set by the view) —, the
+   it will look — its colour, its ink and its width come from the book (--mph-spine-bg, --mph-spine-ink, --mph-spine-w,
+   set by the view: as thick on the screen as it will be in the hand) —, the
    auto endpapers' swatch (--mph-endpaper), the endpapers' picture and its button. Its geometry named at the top. */
 .mph-cover-props {
   --mph-spine-font: 'Lora', Georgia, 'Times New Roman', serif; /* the spine's preview, a book's face */
@@ -17,7 +18,8 @@
 }
 .mph-spine-strip {
   overflow: hidden;
-  padding: var(--space-1) var(--space-3);
+  min-height: var(--mph-spine-w);
+  padding: max(0px, calc((var(--mph-spine-w) - 1lh) / 2)) var(--space-3);
   border-radius: var(--radius-xs);
   box-shadow: inset 0 0 0 1px var(--shade-15);
   background: var(--mph-spine-bg);

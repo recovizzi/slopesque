@@ -78,7 +78,7 @@ describe('a manifest sent for publication', () => {
 
   it('reads a soft bound book’s, without board nor spine; a version 1 as a hard bound book’s', () => {
     const textures = { pages: [0, 1, 2, 3].map(texture), spine: null, endpapers: [] };
-    const soft = read(fixtureManifest(textures, null, true));
+    const soft = read(fixtureManifest(textures, null, 'softcover'));
     expect(soft.ok && soft.manifest.binding).toEqual({ kind: 'softcover', finish: 'print' });
     expect(soft.ok && soft.files.size).toBe(8);
     const { binding: _, ...v1 } = { ...manifest(), manifestVersion: 1 };
@@ -91,13 +91,31 @@ describe('a manifest sent for publication', () => {
     const soft = { ...manifest(), binding: { kind: 'softcover', finish: 'paper' }, cover: null };
     expect(read(soft)).toEqual({
       ok: false,
-      error: 'Manifeste invalide (textures.spine : un livre non relié n’a pas de dos).',
+      error: 'Manifeste invalide (textures.spine : un livre agrafé n’a pas de dos).',
     });
     const bare = { ...manifest(), textures: { ...manifest().textures, spine: null } };
     expect(read(bare)).toEqual({
       ok: false,
-      error: 'Manifeste invalide (textures.spine : manquant pour un livre relié).',
+      error: 'Manifeste invalide (textures.spine : manquant pour un livre avec un dos).',
     });
+  });
+
+  it('reads a perfect bound book’s, with its spine and no board; refuses it with a board or without its spine', () => {
+    const textures = { pages: [0, 1, 2, 3].map(texture), spine: texture(4), endpapers: [] };
+    const perfect = fixtureManifest(textures, null, 'perfectbound');
+    const r = read(perfect);
+    expect(r.ok && r.manifest.binding).toEqual({ kind: 'perfectbound', finish: 'paper' });
+    expect(r.ok && r.manifest.cover).toBeNull();
+    expect(r.ok && r.files.size).toBe(10);
+    expect(read({ ...perfect, cover: manifest().cover })).toEqual({
+      ok: false,
+      error: 'Manifeste invalide (cover : une couverture souple n’a pas de carton).',
+    });
+    expect(read({ ...perfect, textures: { ...textures, spine: null } })).toEqual({
+      ok: false,
+      error: 'Manifeste invalide (textures.spine : manquant pour un livre avec un dos).',
+    });
+    expect(read({ ...perfect, binding: { kind: 'perfectbound', finish: 'gloss' } }).ok).toBe(false);
   });
 
   it('refuses a version the reader does not read, an address instead of a fingerprint, one file of two kinds', () => {

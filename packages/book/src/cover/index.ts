@@ -20,6 +20,7 @@ export {
   spineAlert,
   spineLayout,
   spineSizeMm,
+  spineTextPages,
   type SpineLayout,
 } from './spine.js';
 export {

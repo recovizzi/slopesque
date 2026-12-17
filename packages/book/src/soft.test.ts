@@ -10,9 +10,10 @@ import { pageMarks, trimBoxPx } from './marks.js';
 import { printZones } from './print-check/zones.js';
 import { endpaperSizePx } from './cover/documents.js';
 import { BYTES_PER_PIXEL, outputWeights, pictureSize } from './render/estimate.js';
-import { pageRenderSpec, placeOf, printBoxMm } from './render/targets.js';
+import { endpaperRenderSpec, pageRenderSpec, placeOf, printBoxMm } from './render/targets.js';
 import { BookManifestSchema, MANIFEST_VERSION, upgradeManifest } from './schema/manifest.js';
 import { manifest } from './test-support.js';
+import { px } from './units.js';
 
 const { book, pages } = softBook();
 const hard = squareBook().book;
@@ -61,9 +62,15 @@ describe('a soft cover’s geometry', () => {
     expect(printZones(pages[last], book).bleedSides).toEqual(['top', 'bottom', 'left']);
     expect(printZones(squareBook().pages[0], hard).hinge).not.toBeNull();
   });
-  it('has the finished page as its inner face (the endpapers), no 3 mm wrap', () => {
-    expect(endpaperSizeMm(book)).toEqual(book.format.trimMm);
+  it('has its garde edge to edge: drawn as a page and its bleed, the finished page on screen, all of it printed', () => {
+    const b = book.format.bleedMm;
+    expect(endpaperSizeMm(book)).toEqual({ w: book.format.trimMm.w + 2 * b, h: book.format.trimMm.h + 2 * b });
     expect(endpaperSizeMm(hard).w).toBeGreaterThan(hard.format.trimMm.w - 1);
+    const screen = endpaperRenderSpec(book, 'screen').box;
+    expect(screen.x).toBe(Math.round(px(b)));
+    expect(screen.w).toBe(Math.round(px(b + book.format.trimMm.w)) - Math.round(px(b)));
+    expect(endpaperRenderSpec(book, 'print').box).toEqual({ x: 0, y: 0, ...endpaperSizePx(book) });
+    expect(endpaperRenderSpec(hard, 'screen').box).toEqual({ x: 0, y: 0, ...endpaperSizePx(hard) });
   });
   it('weighs no spine; its printer’s cover the covers (no wrap) and their inner faces', () => {
     const soft = outputWeights(book, { readerBytes: 0 });
@@ -79,7 +86,11 @@ describe('a soft cover’s geometry', () => {
 describe('the manifest’s binding (D-17)', () => {
   const textures = manifest().textures;
   it('is version 2: a soft book’s without board nor spine, coherent', () => {
-    const m = fixtureManifest({ ...textures, pages: Array.from({ length: 6 }, () => textures.pages[0]) }, null, true);
+    const m = fixtureManifest(
+      { ...textures, pages: Array.from({ length: 6 }, () => textures.pages[0]) },
+      null,
+      'softcover',
+    );
     expect(MANIFEST_VERSION).toBe(2);
     expect(BookManifestSchema.parse(m)).toEqual(m);
     expect(m.cover).toBeNull();
@@ -91,8 +102,8 @@ describe('the manifest’s binding (D-17)', () => {
     const soft = { ...manifest(), binding: { kind: 'softcover', finish: 'paper' } } as const;
     const ours = (issues: string[]) => issues.filter(i => /^(cover|textures\.spine) /.test(i));
     expect(ours(manifestIssues(soft))).toEqual([
-      'textures.spine : un livre non relié n’a pas de dos',
-      'cover : un livre non relié n’a pas de carton',
+      'textures.spine : un livre agrafé n’a pas de dos',
+      'cover : une couverture souple n’a pas de carton',
     ]);
     const bare = { ...manifest(), cover: null, textures: { ...textures, spine: null } };
     expect(ours(manifestIssues(bare)).map(i => i.split(' ')[0])).toEqual(['textures.spine', 'cover']);
