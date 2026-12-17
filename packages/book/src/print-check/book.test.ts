@@ -32,6 +32,8 @@ describe('bookAlerts', () => {
     const six = soft(6);
     expect(bookAlerts(six)).toEqual([
       {
+        key: 'sheets:6',
+        checked: false,
         rule: 'sheets',
         message:
           'Pour l’imprimer, un livre agrafé se plie par feuilles de 4 pages : il manque 2 pages intérieures (sinon, l’imprimeur ajoute des pages blanches).',
@@ -47,6 +49,8 @@ describe('bookAlerts', () => {
   it('says a stapled book past 64 interior pages is too thick, « Dos carré collé » its fix (its finish kept)', () => {
     expect(bookAlerts(soft(SADDLE_MAX_PAGES + 4))).toEqual([
       {
+        key: 'thick:68',
+        checked: false,
         rule: 'thick',
         message:
           'Plus de 64 pages intérieures : un livre agrafé aussi épais s’imprime mal ; choisis plutôt « Dos carré collé ».',
@@ -62,6 +66,8 @@ describe('bookAlerts', () => {
     const perfect = (n: number) => perfectBook(n).book;
     expect(bookAlerts(perfect(PERFECT_MIN_PAGES - 2))).toEqual([
       {
+        key: 'thin:30',
+        checked: false,
         rule: 'thin',
         message:
           'Moins de 32 pages intérieures : un dos carré collé aussi fin tient mal ; un livre agrafé lui convient mieux.',

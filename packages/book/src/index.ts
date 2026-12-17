@@ -212,6 +212,7 @@ export {
   type Side,
 } from './print-check/index.js';
 export { bookAlerts, fillLabel, rebindLabel, type BookAlert } from './print-check/index.js';
+export { keptKeys, MAX_CHECKED, toggleKey } from './print-check/index.js';
 // the spine and the endpapers (cover/)
 export {
   DARK_INK,

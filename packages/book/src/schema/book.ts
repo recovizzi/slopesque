@@ -7,6 +7,7 @@ import { PublishNameSchema } from '../publish-name.js';
 import { SlugSchema } from '../slug.js';
 import {
   AssetIdSchema,
+  CheckedSchema,
   HashSchema,
   HexColourSchema,
   IsoSchema,
@@ -86,6 +87,8 @@ export const BookSchema = z.strictObject({
   publish: PublishedSchema.nullable(),
   backup: z.strictObject({ lastAt: IsoSchema.nullable() }),
   renderOverrides: RenderOverridesSchema.nullable(),
+  /** The keys of its own print lines marked « Contrôlé » (print-check/keys.ts). */
+  checked: CheckedSchema,
   createdAt: IsoSchema,
   updatedAt: IsoSchema,
   lastEditedPageId: UlidSchema,

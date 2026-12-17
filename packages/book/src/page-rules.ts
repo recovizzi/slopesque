@@ -4,6 +4,7 @@ import { hasAnimation, kindOf, pinnedBottom, richLayers, richTextOf } from './dr
 import { pageSurfacePx } from './formats.js';
 import type { Book } from './schema/book.js';
 import type { Page } from './schema/page.js';
+import { keptKeys } from './print-check/keys.js';
 
 /** Layers a page's drawing may have. */
 export const MAX_PAGE_LAYERS = 10;
@@ -35,11 +36,12 @@ export function pageIssues(page: Page, book: Book): string[] {
   }
   for (const id of page.important) if (!ids.has(id)) issues.push(`important: no layer ${id}`);
   if (new Set(page.important).size !== page.important.length) issues.push('important: duplicate ids');
+  if (keptKeys(page.checked, ids).length !== page.checked.length) issues.push('checked: a key of no layer, or twice');
   return issues;
 }
 
 /** The page with its references to layers repaired: a `mainText` that is no rich layer goes, an `important` id with
- *  no layer, or twice, goes. */
+ *  no layer, or twice, goes, and so does a key checked of no layer, or twice (print-check/keys.ts). */
 export function repairPage(page: Page): Page {
   const main = page.mainText === null ? undefined : page.draw.layers.find(l => l.id === page.mainText);
   const ids = layerIds(page);
@@ -47,5 +49,6 @@ export function repairPage(page: Page): Page {
     ...page,
     mainText: main && kindOf(main) === 'rich' ? page.mainText : null,
     important: [...new Set(page.important)].filter(id => ids.has(id)),
+    checked: keptKeys(page.checked, ids),
   };
 }

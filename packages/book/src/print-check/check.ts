@@ -4,11 +4,13 @@
 // at its printed size, strong under 200; (d) `hinge`: an element in a cover's hinge (a layer covering the whole board,
 // a background, folds as it must); (e) `stroke`: a stroke under 0.25 pt; (f) `text-size`: a rich text whose smallest
 // size, its fitting's scale applied, is under the book's least size. A text cut and a strong lack of resolution are
-// dangers (red); the rest warnings (orange). Hidden layers are not printed: never checked.
+// dangers (red); the rest warnings (orange). Hidden layers are not printed: never checked. Each alert keyed by what it
+// measures (keys.ts), marked « Contrôlé » when the page checked that key.
 import { richTextOf, type DrawDocument, type DrawRect, type Layer } from '../draw-seam.js';
 import { minTextSize } from '@slopesque/shared';
 import type { Book } from '../schema/book.js';
 import type { Page } from '../schema/page.js';
+import { alertKey, dpiKey, sidesKey, sizeKey, strokeKey } from './keys.js';
 import { boxOf, imageDpi, leavesOf, thinnestStrokePt } from './measure.js';
 import * as say from './messages.js';
 import { isImportant, printZones, type PrintZones, type Side } from './zones.js';
@@ -26,8 +28,10 @@ export const PRINT_FIX_LABELS: Readonly<Record<PrintFix, string>> = {
 };
 
 export interface PrintAlert {
-  /** The rule and the layer: one alert of a list. */
+  /** This alert: its rule, what it measures and its layer (keys.ts). */
   key: string;
+  /** Marked « Contrôlé » (its key in the page's `checked`): listed, never counted. */
+  checked: boolean;
   rule: PrintRule;
   level: PrintLevel;
   /** The top-level layers at fault (choosing the alert chooses them). */
@@ -58,6 +62,17 @@ const overlaps = (a: DrawRect, b: DrawRect) =>
 
 const contains = (outer: DrawRect, inner: DrawRect) => !outside(inner, outer);
 
+/** The sides of `r` the box goes past. */
+const pastSides = (b: DrawRect, r: DrawRect): Side[] =>
+  (
+    [
+      ['top', b.y < r.y - EDGE_EPS],
+      ['right', right(b) > right(r) + EDGE_EPS],
+      ['bottom', bottom(b) > bottom(r) + EDGE_EPS],
+      ['left', b.x < r.x - EDGE_EPS],
+    ] as const
+  ).flatMap(([side, past]) => (past ? [side] : []));
+
 /** The edges of the cut this box touches (it reaches the cut, and goes into the page along that edge) without reaching
  *  the drawing's edge. */
 export function shortSides(b: DrawRect, z: PrintZones): Side[] {
@@ -86,40 +101,65 @@ function richMinPt(leaf: Layer, book: Book): number | null {
  *  keep their fix, as an image's do — its lock keeps it from a stray gesture, not from a fix asked for (fix.ts). */
 export const fixesLocked = (l: Layer) => l.pin === 'bottom';
 
-/** The alerts of one top-level layer. */
-function layerAlerts(doc: DrawDocument, l: Layer, page: Pick<Page, 'important'>, book: Book, z: PrintZones) {
-  const out: Omit<PrintAlert, 'key' | 'layerIds'>[] = [];
+/** An alert found, before its key: what it measured (and the leaf at fault under a composition). */
+type Found = Omit<PrintAlert, 'key' | 'checked' | 'layerIds'> & { measure: string; leaf?: string };
+
+/** The alerts of one top-level layer, each keyed (keys.ts) and marked when the page checked it. */
+function layerAlerts(
+  doc: DrawDocument,
+  l: Layer,
+  page: Pick<Page, 'important' | 'checked'>,
+  book: Book,
+  z: PrintZones,
+) {
+  const out: Found[] = [];
   const fix = (f: PrintFix) => (l.locked && !fixesLocked(l) ? null : f);
   const b = boxOf(doc, l);
-  if (b && isImportant(page, l) && outside(b, z.safe))
-    out.push({ rule: 'safe', level: 'danger', message: say.safeSentence(l), fix: fix('into-safe') });
-  if (b && shortSides(b, z).length)
-    out.push({ rule: 'bleed', level: 'warn', message: say.bleedSentence(l), fix: fix('extend-bleed') });
+  if (b && isImportant(page, l) && outside(b, z.safe)) {
+    const measure = sidesKey(pastSides(b, z.safe));
+    out.push({ rule: 'safe', level: 'danger', message: say.safeSentence(l), fix: fix('into-safe'), measure });
+  }
+  const short = b ? shortSides(b, z) : [];
+  if (short.length) {
+    const measure = sidesKey(short);
+    out.push({ rule: 'bleed', level: 'warn', message: say.bleedSentence(l), fix: fix('extend-bleed'), measure });
+  }
   const dpi = imageDpi(doc, l);
   if (dpi !== null && dpi < GOOD_DPI - 1e-6) {
     const strong = dpi < POOR_DPI - 1e-6;
     const message = say.resolutionSentence(l, dpi, strong);
-    out.push({ rule: 'resolution', level: strong ? 'danger' : 'warn', message, fix: fix('shrink-image') });
+    const level = strong ? 'danger' : 'warn';
+    out.push({ rule: 'resolution', level, message, fix: fix('shrink-image'), measure: dpiKey(dpi) });
   }
-  if (b && z.hinge && overlaps(b, z.hinge) && !(l.pin === 'bottom' || contains(b, z.trim)))
-    out.push({ rule: 'hinge', level: 'warn', message: say.hingeSentence(l), fix: fix('into-safe') });
+  if (b && z.hinge && overlaps(b, z.hinge) && !(l.pin === 'bottom' || contains(b, z.trim))) {
+    const measure = z.hinge.x + z.hinge.w / 2 < z.surface.w / 2 ? 'left' : 'right';
+    out.push({ rule: 'hinge', level: 'warn', message: say.hingeSentence(l), fix: fix('into-safe'), measure });
+  }
   const pt = thinnestStrokePt(doc, l);
   if (pt !== null && pt < MIN_STROKE_PT - 1e-9)
-    out.push({ rule: 'stroke', level: 'warn', message: say.strokeSentence(l, pt), fix: null });
+    out.push({ rule: 'stroke', level: 'warn', message: say.strokeSentence(l, pt), fix: null, measure: strokeKey(pt) });
   for (const { leaf } of leavesOf(doc, l)) {
     const min = richMinPt(leaf, book);
     if (min !== null && min < book.defaults.minFontSizePt - 1e-9) {
       const message = say.textSizeSentence(leaf, min, book.defaults.minFontSizePt);
-      out.push({ rule: 'text-size', level: 'warn', message, fix: null });
+      const at = leaf.id === l.id ? undefined : leaf.id;
+      out.push({ rule: 'text-size', level: 'warn', message, fix: null, measure: sizeKey(min), leaf: at });
     }
   }
-  return out.map(a => ({ ...a, key: `${a.rule}:${l.id}`, layerIds: [l.id] }));
+  return out.map(({ measure, leaf, ...a }) => {
+    const key = leaf ? alertKey(a.rule, measure, leaf, l.id) : alertKey(a.rule, measure, l.id);
+    return { ...a, key, checked: page.checked.includes(key), layerIds: [l.id] };
+  });
 }
 
 const LEVEL_ORDER: Record<PrintLevel, number> = { danger: 0, warn: 1 };
 
-/** The print check of a page of this book: the dangers first, then by rule, then from the top layer down. */
-export function printCheck(page: Pick<Page, 'id' | 'role' | 'draw' | 'important'>, book: Book): PrintAlert[] {
+/** The print check of a page of this book: the dangers first, then by rule, then from the top layer down; those the
+ *  page checked marked so. */
+export function printCheck(
+  page: Pick<Page, 'id' | 'role' | 'draw' | 'important' | 'checked'>,
+  book: Book,
+): PrintAlert[] {
   const z = printZones(page, book);
   const doc = page.draw;
   const alerts = doc.layers
@@ -131,10 +171,12 @@ export function printCheck(page: Pick<Page, 'id' | 'role' | 'draw' | 'important'
   );
 }
 
-/** How many alerts of each gravity (the page list's dot, kept in the page's reference). */
+/** How many alerts still to check of each gravity (the page list's dot, kept in the page's reference): a checked one
+ *  is never counted. */
 export function printAlertCounts(alerts: readonly PrintAlert[]): { warn: number; danger: number } {
+  const open = alerts.filter(a => !a.checked);
   return {
-    warn: alerts.filter(a => a.level === 'warn').length,
-    danger: alerts.filter(a => a.level === 'danger').length,
+    warn: open.filter(a => a.level === 'warn').length,
+    danger: open.filter(a => a.level === 'danger').length,
   };
 }

@@ -28,6 +28,11 @@ function withDescription(json: unknown): unknown {
   return { ...json, presentation: { ...json.presentation, description: '' } };
 }
 
+/** A book or a page kept before the print alerts could be marked « Contrôlé »: none marked. */
+function withChecked(json: unknown): unknown {
+  return isRecord(json) && !('checked' in json) ? { ...json, checked: [] } : json;
+}
+
 /** A skeleton of version 1, before the binding: hard bound, as every book was. */
 function upgraded(json: unknown): unknown {
   if (!isRecord(json) || json.schemaVersion !== 1) return json;
@@ -36,7 +41,7 @@ function upgraded(json: unknown): unknown {
 
 /** A stored `book.json` (of this version or an older one, upgraded): validated, repaired where it can be, checked. */
 export function loadBook(json: unknown): Loaded<Book> {
-  const parsed = BookSchema.safeParse(withDescription(withReviewFlags(upgraded(json))));
+  const parsed = BookSchema.safeParse(withChecked(withDescription(withReviewFlags(upgraded(json)))));
   if (!parsed.success) return { ok: false, issues: describe(parsed.error.issues) };
   const value = repairBook(parsed.data);
   const issues = bookIssues(value);
@@ -46,10 +51,10 @@ export function loadBook(json: unknown): Loaded<Book> {
 /** A stored `pages/<id>.json` of this book: its drawing read by the drawing model first (migrated, repaired), then
  *  the page validated, repaired, checked. */
 export function loadPage(json: unknown, book: Book): Loaded<Page> {
-  const stored =
-    typeof json === 'object' && json !== null && 'draw' in json ? { ...json, draw: readDrawing(json.draw) } : null;
+  const kept = withChecked(json);
+  const stored = isRecord(kept) && 'draw' in kept ? { ...kept, draw: readDrawing(kept.draw) } : null;
   if (stored && !stored.draw.ok) return { ok: false, issues: stored.draw.issues.map(i => `draw.${i}`) };
-  const parsed = PageSchema.safeParse(stored && stored.draw.ok ? { ...stored, draw: stored.draw.doc } : json);
+  const parsed = PageSchema.safeParse(stored && stored.draw.ok ? { ...stored, draw: stored.draw.doc } : kept);
   if (!parsed.success) return { ok: false, issues: describe(parsed.error.issues) };
   const value = repairPage(parsed.data);
   const issues = pageIssues(value, book);
