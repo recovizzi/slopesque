@@ -1,22 +1,16 @@
 // The rich text in the options of Sélection (spec draw-app « Calque texte riche »), when the profile and the host
 // write rich texts: a plain text chosen, « Texte riche » (it becomes one, then is written); a rich text chosen,
-// « Écrire » (its « Texte » level), its vertical alignment (the profile's `rich.valign`) and « Texte simple » (asked
-// first when the plain text would lose something: several styles, a list, a picture); in a compact bar (a narrow
-// panel) the last two behind its « ⋯ », « Écrire » left in the bar.
-import { editRich, plainLoses, type Layer, type VAlign } from '@slopesque/draw';
+// « Écrire » (its « Texte » level) and « Texte simple » (asked first when the plain text would lose something: several
+// styles, a list, a picture); in a compact bar (a narrow panel) the last one behind its « ⋯ », « Écrire » left in the
+// bar. Its alignments, horizontal and vertical, are the writing's tools (the host's box), side by side.
+import { plainLoses, type Layer } from '@slopesque/draw';
 import { Button } from '../../../../design';
 import { askEditor } from '../store/ask';
 import { useEditor, useEditorStore } from '../store/context';
 import { frameDoc } from '../store/levels';
 import type { EditorStore } from '../store/state';
-import { OptionChoice, OptionsMore } from '../tools/option-parts';
+import { OptionsMore } from '../tools/option-parts';
 import { makePlain, makeRich, openRich, writesRich } from './session';
-
-const VALIGNS = [
-  { value: 'top', icon: 'valignTop', label: 'En haut' },
-  { value: 'center', icon: 'valignMiddle', label: 'Au milieu' },
-  { value: 'bottom', icon: 'valignBottom', label: 'En bas' },
-] as const;
 
 /** « Texte simple »: asked first when the plain text would lose something. */
 async function toPlainAsked(store: EditorStore, id: string) {
@@ -41,7 +35,6 @@ async function toPlainAsked(store: EditorStore, id: string) {
 export function RichOptions({ one, compact }: { one: Layer; compact: boolean }) {
   const store = useEditorStore();
   const on = useEditor(writesRich);
-  const valign = useEditor(s => s.profile.rich?.valign ?? false);
   if (!on || (one.kind !== 'text' && one.kind !== 'rich')) return null;
   if (one.kind === 'text')
     return (
@@ -49,7 +42,6 @@ export function RichOptions({ one, compact }: { one: Layer; compact: boolean }) 
         Texte riche
       </Button>
     );
-  const setValign = (v: VAlign) => store.getState().apply(editRich(frameDoc(store.getState()), one.id, { valign: v }));
   return (
     <>
       <Button size="xs" icon="pencil" onClick={() => openRich(store, one.id)}>
@@ -57,20 +49,9 @@ export function RichOptions({ one, compact }: { one: Layer; compact: boolean }) 
       </Button>
       <OptionsMore compact={compact}>
         {() => (
-          <>
-            {valign && (
-              <OptionChoice
-                label="Alignement vertical"
-                value={one.valign}
-                choices={VALIGNS}
-                compact={false}
-                onChange={setValign}
-              />
-            )}
-            <Button size="xs" variant="ghost" tone="glass" onClick={() => void toPlainAsked(store, one.id)}>
-              Texte simple
-            </Button>
-          </>
+          <Button size="xs" variant="ghost" tone="glass" onClick={() => void toPlainAsked(store, one.id)}>
+            Texte simple
+          </Button>
         )}
       </OptionsMore>
     </>

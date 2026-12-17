@@ -1,10 +1,11 @@
 // The bar's menus (Tools.tsx): a button that opens its menu to the right (ToolMenu); the paragraph's style (Texte,
-// Titre 1, Titre 2); the alignment — its icon the caret's, justified in a book, and the text's place in its box when
-// the host lets it be chosen (DocBox: top, middle, bottom) —; the lists (checklists when the profile has them); the
-// blocks (quote, code block when it has code, separator).
+// Titre 1, Titre 2); the alignment — its icon the caret's, justified in a book —, and beside it, the same kind of
+// button, the vertical alignment — the text's place in its box when the host lets it be chosen (DocBox: top, middle,
+// bottom), its icon the place's —; the lists (checklists when the profile has them); the blocks (quote, code block
+// when it has code, separator).
 import type { Editor } from '@tiptap/react';
 import type { ReactNode } from 'react';
-import { IconButton, MenuButton, MenuItem, MenuSection, type IconName } from '../../../design';
+import { IconButton, MenuButton, MenuItem, type IconName } from '../../../design';
 import { ALIGNS } from '../model';
 import type { BoxAlign } from '../view/book-look';
 import { ALIGN_KEYS, setAlign } from './align';
@@ -90,52 +91,42 @@ export interface PlaceChoice {
   onChange: (v: BoxAlign) => void;
 }
 
-export function AlignMenu({
-  editor,
-  align,
-  justify,
-  place,
-}: {
-  editor: Editor;
-  align: BookAlign;
-  justify: boolean;
-  place?: PlaceChoice;
-}) {
+export function AlignMenu({ editor, align, justify }: { editor: Editor; align: BookAlign; justify: boolean }) {
   const aligns = justify ? [...ALIGNS, JUSTIFY] : ALIGNS;
-  const items = (close: () => void) =>
-    aligns.map(o => (
-      <MenuItem
-        key={o.value}
-        icon={o.icon}
-        keys={ALIGN_KEYS[o.value]}
-        checked={align === o.value}
-        onClick={() => (close(), setAlign(editor, o.value))}
-      >
-        {o.label}
-      </MenuItem>
-    ));
   return (
     <ToolMenu icon={aligns.find(o => o.value === align)?.icon ?? 'alignLeft'} label="Alignement">
       {close =>
-        place ? (
-          <>
-            <MenuSection title="Lignes">{items(close)}</MenuSection>
-            <MenuSection title="Dans la boîte">
-              {PLACES.map(o => (
-                <MenuItem
-                  key={o.value}
-                  icon={o.icon}
-                  checked={place.value === o.value}
-                  onClick={() => (close(), place.onChange(o.value))}
-                >
-                  {o.label}
-                </MenuItem>
-              ))}
-            </MenuSection>
-          </>
-        ) : (
-          items(close)
-        )
+        aligns.map(o => (
+          <MenuItem
+            key={o.value}
+            icon={o.icon}
+            keys={ALIGN_KEYS[o.value]}
+            checked={align === o.value}
+            onClick={() => (close(), setAlign(editor, o.value))}
+          >
+            {o.label}
+          </MenuItem>
+        ))
+      }
+    </ToolMenu>
+  );
+}
+
+/** « Alignement vertical »: the text's place in its box, beside « Alignement », the same kind of button. */
+export function PlaceMenu({ place }: { place: PlaceChoice }) {
+  return (
+    <ToolMenu icon={PLACES.find(o => o.value === place.value)?.icon ?? 'valignTop'} label="Alignement vertical">
+      {close =>
+        PLACES.map(o => (
+          <MenuItem
+            key={o.value}
+            icon={o.icon}
+            checked={place.value === o.value}
+            onClick={() => (close(), place.onChange(o.value))}
+          >
+            {o.label}
+          </MenuItem>
+        ))
       }
     </ToolMenu>
   );
