@@ -82,11 +82,12 @@ describe('pnpm deploy:prod --books --dry-run', () => {
     assert.match(r.stderr, /PROD_BOOKS_URL \(https:\/\/domaine-des-livres, sans chemin\)/);
   });
 
-  it("--check shows the machine's BOOKS_PUBLIC_URL and every block's upstream", () => {
+  it("--check shows the machine's BOOKS_PUBLIC_URL, every block's upstream and the exposure", () => {
     const r = deploy(['--check', '--books']);
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /BOOKS_PUBLIC_URL de la machine/);
-    assert.match(r.stdout, /caddy\.sh check/);
+    assert.match(r.stdout, /sh -s check .*< "\$D\/caddy\.sh"/);
+    assert.match(r.stdout, /sh -s exposure.*< "\$D\/compose\.sh"/);
     assert.doesNotMatch(r.stdout, /books\.env|caddy\.sh install/);
   });
 });

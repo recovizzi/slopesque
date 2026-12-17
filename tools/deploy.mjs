@@ -6,10 +6,13 @@
 // How it reaches the deploy account: directly with your key if it is authorized (as the CI), else through
 // `sudo -iu <deploy account>` from your own account (your sudo password, once). A private temporary folder on the
 // machine carries the files (secrets read through redirections: never in a command line), removed at the end.
-//   --check       nothing changed: the reverse proxy (Caddy) and its sites (each upstream: a container's name or not),
-//                 the machine's PUBLIC_URL, the containers;
+//   --check       nothing changed, nothing written on the machine (the scripts read from the temporary folder): the
+//                 reverse proxy (Caddy) and its sites (each upstream: a container's name or not), the stack's exposure
+//                 (each container's published ports and networks: none on the host with PROXY_NETWORK), the machine's
+//                 PUBLIC_URL and BOOKS_PUBLIC_URL, the containers;
 //   --init        once: the machine's infra/.env (random secrets, PROD_PUBLIC_URL in https, TRUST_PROXY, the port on
-//                 127.0.0.1, the GIF keys) and, after the server started, Slopesque's site in Caddy (infra/caddy.sh);
+//                 127.0.0.1 for a Caddy on the host's network, the GIF keys), PROXY_NETWORK when Caddy is on a Docker
+//                 network (then no port on the host) and, after the server started, Slopesque's site in Caddy (infra/caddy.sh);
 //   --books       Ma Petite Histoire's published books (add-book-app): BOOKS_PUBLIC_URL (PROD_BOOKS_URL, https) in the
 //                 machine's infra/.env, the server restarted with it, and Slopesque's site in Caddy written again with the
 //                 books' block (infra/Caddyfile.template); with --init on a new machine, both at once;
@@ -29,6 +32,15 @@ import { readEnv, ROOT } from './env.mjs';
 import { githubRepo, latestServerTag, serverImage } from './published.mjs';
 
 const { env } = readEnv();
+// the machine's files (infra/), sent at each deploy; the Release workflow sends the same ones (.github/workflows)
+const MACHINE_FILES = [
+  'docker-compose.prod.yml',
+  'docker-compose.proxy.yml',
+  'docker-compose.port.yml',
+  'compose.sh',
+  'deploy.sh',
+  'caddy.sh',
+];
 /** @param {string} k */
 const get = k => (process.env[k] || env[k] || '').replace(/\s+#.*$/, '').trim();
 const host = get('DEPLOY_SSH_HOST'),
@@ -80,7 +92,8 @@ console.log(
 if (process.argv[2] === 'admin') {
   const args = process.argv.slice(3).map(quote).join(' ');
   if (!args) fail('Usage : pnpm prod:admin <commande> [options] (pnpm prod:admin help pour la liste)');
-  const inner = `cd ~/${dir}/infra && docker compose -f docker-compose.prod.yml $(grep -qE '^PROXY_NETWORK=.+' .env && echo -f docker-compose.proxy.yml) --env-file .env exec -T server admin ${args}`;
+  // the server's container found by its compose labels: the same whatever compose files the machine runs
+  const inner = `c=$(docker ps -q --filter label=com.docker.compose.project=slopesque --filter label=com.docker.compose.service=server); [ -n "$c" ] || { echo "✖ le serveur ne tourne pas sur la machine"; exit 1; }; docker exec -i "$c" admin ${args}`;
   run('ssh', ['-t', '-q', ...login, direct ? inner : `sudo -iu ${user} sh -c ${quote(inner)}`]);
   process.exit(0);
 }
@@ -112,8 +125,7 @@ function latestServer() {
 const bundle = mkdtempSync(join(tmpdir(), 'slopesque-deploy-'));
 /** @param {string} name @param {string} text @param {number} [mode] */
 const put = (name, text, mode = 0o600) => writeFileSync(join(bundle, name), text, { mode });
-for (const f of ['docker-compose.prod.yml', 'docker-compose.proxy.yml', 'deploy.sh', 'caddy.sh'])
-  put(f, readFileSync(join(ROOT, 'infra', f), 'utf8'));
+for (const f of MACHINE_FILES) put(f, readFileSync(join(ROOT, 'infra', f), 'utf8'));
 let tag = '';
 if (!check) {
   const url = get('PROD_PUBLIC_URL');
@@ -141,6 +153,8 @@ if (!check) {
     put(
       'machine.env',
       `# Slopesque on this machine (written once by \`pnpm deploy:prod --init\`; never in the repository). No backup.
+# the server's port on the machine, only without PROXY_NETWORK (Caddy on the host's network): on 127.0.0.1 alone; with
+# PROXY_NETWORK (added below when Caddy is on a Docker network), no port on the machine at all
 PUBLIC_PORT=23180
 PUBLIC_BIND=127.0.0.1
 PUBLIC_URL=${url}
@@ -184,18 +198,22 @@ const lines = [
   'trap \'rm -rf "$D"\' EXIT',
   ...(direct ? ['as_() { sh -c "$1"; }'] : ['sudo -v', `as_() { sudo -iu ${user} sh -c "$1"; }`]),
   `as_ 'docker info --format "docker {{.ServerVersion}}" > /dev/null'`,
-  `as_ 'mkdir -p ${infra}'`,
-  `for f in docker-compose.prod.yml docker-compose.proxy.yml deploy.sh caddy.sh; do as_ "cat > ${infra}/$f" < "$D/$f"; done`,
 ];
 if (check)
-  // a broken site fails the check, after the rest is shown
+  // read only: the scripts run from the temporary folder (sh -s, on stdin), the machine's infra/ left as it is; a
+  // broken site or a data service on a port fails the check, after the rest is shown
   lines.push(
     'bad=0',
-    `as_ 'sh ${infra}/caddy.sh check ${caddyDir}' || bad=1`,
+    `as_ 'sh -s check ${caddyDir}' < "$D/caddy.sh" || bad=1`,
+    `as_ 'if cd ${infra} 2>/dev/null && test -f .env; then sh -s exposure; else echo "Exposition : pas encore de infra/.env"; fi' < "$D/compose.sh" || bad=1`,
     `as_ 'u=$(grep -E "^PUBLIC_URL=" ${infra}/.env 2>/dev/null | cut -d= -f2-); echo "PUBLIC_URL de la machine : \${u:-(pas encore de infra/.env)}"; b=$(grep -E "^BOOKS_PUBLIC_URL=" ${infra}/.env 2>/dev/null | cut -d= -f2-); echo "BOOKS_PUBLIC_URL de la machine : \${b:-(aucune : publication des livres désactivée)}"; echo "conteneurs :"; docker ps --format "  {{.Names}}  ({{.Image}})"'`,
     'exit $bad',
   );
 else {
+  lines.push(
+    `as_ 'mkdir -p ${infra}'`,
+    `for f in ${MACHINE_FILES.join(' ')}; do as_ "cat > ${infra}/$f" < "$D/$f"; done`,
+  );
   if (init)
     lines.push(
       `as_ 'cd ${infra} && if [ -f .env ]; then cat > /dev/null; echo "infra/.env déjà là : gardé tel quel"; else umask 077 && cat > .env && echo "infra/.env écrit (secrets tirés au hasard)"; fi' < "$D/machine.env"`,
@@ -233,10 +251,7 @@ try {
     ...(direct ? ['-o', `User=${user}`] : []),
     ...[
       'run.sh',
-      'docker-compose.prod.yml',
-      'docker-compose.proxy.yml',
-      'deploy.sh',
-      'caddy.sh',
+      ...MACHINE_FILES,
       ...(init && !check ? ['machine.env'] : []),
       ...((init || books) && !check ? ['site.caddyfile'] : []),
       ...(books ? ['books.env'] : []),

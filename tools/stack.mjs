@@ -1,12 +1,15 @@
 // @ts-check
 // `pnpm stack:up` / `stack:down` / `stack:logs`: the production stack (infra/docker-compose.prod.yml) on this machine's
-// Docker, built from the sources. infra/.env (git-ignored) is written once with random secrets if missing.
+// Docker, built from the sources, its server on the host's port PUBLIC_PORT (infra/docker-compose.port.yml: never a
+// proxy's network here). infra/.env (git-ignored) is written once with random secrets if missing.
 import { randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './env.mjs';
 
+// the e2e suites against this stack (tests/e2e/server.mjs, E2E_STACK=1) name the same files
+const STACK_FILES = ['docker-compose.prod.yml', 'docker-compose.port.yml'];
 const envFile = join(ROOT, 'infra/.env'),
   cmd = process.argv[2] ?? 'up';
 // the published books on a second origin of the same server (add-book-app): 127.0.0.1 next to localhost, no DNS
@@ -43,9 +46,13 @@ KLIPY_API_KEY_WITH_AD=
 }
 /** @param {string[]} a */
 const compose = (...a) =>
-  spawnSync('docker', ['compose', '-f', join(ROOT, 'infra/docker-compose.prod.yml'), '--env-file', envFile, ...a], {
-    stdio: 'inherit',
-  }).status ?? 1;
+  spawnSync(
+    'docker',
+    ['compose', ...STACK_FILES.flatMap(f => ['-f', join(ROOT, 'infra', f)]), '--env-file', envFile, ...a],
+    {
+      stdio: 'inherit',
+    },
+  ).status ?? 1;
 if (cmd === 'up') {
   const code = compose('up', '-d', '--build', '--wait');
   if (code === 0)

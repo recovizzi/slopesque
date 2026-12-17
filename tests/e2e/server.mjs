@@ -21,6 +21,8 @@ export const compose = [
   '-f',
   path.resolve(import.meta.dirname, '../../infra/docker-compose.prod.yml'),
   '-f',
+  path.resolve(import.meta.dirname, '../../infra/docker-compose.port.yml'), // the port 23180, as `pnpm stack:up`
+  '-f',
   path.resolve(import.meta.dirname, 'stack.override.yml'),
   '--env-file',
   path.resolve(import.meta.dirname, '../../infra/.env'),

@@ -6,7 +6,8 @@
 #   server      its image on GHCR: ghcr.io/<owner>/slopesque-server:<v> and :latest
 #   deploy      environment « production »: waits for your approval (Actions → this run → Review deployments), then
 #               over SSH to the machine: infra/deploy.sh (as `pnpm deploy:prod`): that very image, on the reverse
-#               proxy's network when infra/.env names it, a health check, the old images pruned (the last 3 kept); its secrets: DEPLOY_SSH_KEY, DEPLOY_SSH_HOST, DEPLOY_SSH_PORT, DEPLOY_SSH_USER,
+#               proxy's network with no port on the machine when infra/.env names it, a health check inside the
+#               server's container, the old images pruned (the last 3 kept); its secrets: DEPLOY_SSH_KEY, DEPLOY_SSH_HOST, DEPLOY_SSH_PORT, DEPLOY_SSH_USER,
 #               DEPLOY_SSH_KNOWN_HOSTS, DEPLOY_DIR (MANQUES.md). Missing secrets skip the job, with the reason.
 #   publish     the release page, with what was made
 # Run again by hand for a tag already pushed: Actions → Release → Run workflow (AMO accepts a version only once).
@@ -172,9 +173,10 @@ jobs:
           image=ghcr.io/${GITHUB_REPOSITORY,,}-server:$VERSION
           opts=(-i ~/.ssh/deploy -o BatchMode=yes -o StrictHostKeyChecking=yes)
           ssh "${opts[@]}" -p "${SSH_PORT:-22}" "$SSH_USER@$SSH_HOST" "mkdir -p $dir/infra"
-          scp "${opts[@]}" -P "${SSH_PORT:-22}" infra/docker-compose.prod.yml infra/docker-compose.proxy.yml infra/deploy.sh infra/caddy.sh "$SSH_USER@$SSH_HOST:$dir/infra/"
+          scp "${opts[@]}" -P "${SSH_PORT:-22}" infra/docker-compose.prod.yml infra/docker-compose.proxy.yml infra/docker-compose.port.yml infra/compose.sh infra/deploy.sh infra/caddy.sh "$SSH_USER@$SSH_HOST:$dir/infra/"
           # the same script as `pnpm deploy:prod`: this version's image pulled, the stack started (on the proxy's network
-          # when infra/.env names it), the health checked, the 3 last images kept
+          # only, no port on the machine, when infra/.env names it), the health checked inside the server's container,
+          # the exposure shown, the 3 last images kept
           ssh "${opts[@]}" -p "${SSH_PORT:-22}" "$SSH_USER@$SSH_HOST" "sh $dir/infra/deploy.sh $image pull"
           rm -f ~/.ssh/deploy
           echo "- 🚀 déployé : $image (santé vérifiée)" >> "$GITHUB_STEP_SUMMARY"

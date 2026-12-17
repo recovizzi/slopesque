@@ -3,10 +3,13 @@
 #   sh caddy.sh check  <dir>                 what Caddy serves: its container, its network, each site's blocks (Slopesque,
 #                                            the published books) and their upstream —
 #                                            a container's name on its network, or not (an address, a missing container:
-#                                            the check fails)
+#                                            the check fails; an address on 127.0.0.1 passes only when Caddy runs on the
+#                                            host's network)
 #   sh caddy.sh network <dir> <env-file>     PROXY_NETWORK added to <env-file> when Caddy is on a Docker network (before
 #                                            the server starts: it joins that network as « slopesque-server »)
-#   sh caddy.sh install <dir> <env-file>     the site read on stdin ({{UPSTREAM}} filled in), checked, Caddy reloaded
+#   sh caddy.sh install <dir> <env-file>     the site read on stdin, {{UPSTREAM}} filled in as <env-file> says (PROXY_NETWORK:
+#                                            the container slopesque-server:23100, which publishes no port; else
+#                                            127.0.0.1:PUBLIC_PORT, Caddy on the host's network), checked, Caddy reloaded
 # <dir>: the folder of the sites' files (mounted in Caddy's container).
 set -eu
 cmd=$1 dir=$2
@@ -28,8 +31,7 @@ if [ "$cmd" = network ]; then
 fi
 
 if [ "$cmd" = check ]; then
-  echo "curl sur la machine : $(command -v curl > /dev/null && echo oui || echo 'NON (le contrôle de santé en a besoin)')"
-  names=" $( [ -n "$net" ] && docker network inspect -f '{{range .Containers}}{{.Name}} {{end}}' "$net") "
+  names=" $(if [ -n "$net" ]; then docker network inspect -f '{{range .Containers}}{{.Name}} {{end}}' "$net"; fi) "
   bad=0
   for f in "$dir"/*; do
     [ -f "$f" ] || continue
@@ -41,6 +43,8 @@ if [ "$cmd" = check ]; then
       [ -n "$up" ] || continue
       host=${up#*://}; host=${host%%:*}
       if printf '%s' "$names" | grep -q " $host "; then echo "  ✓ $(basename "$f") : $site → $up (conteneur $host sur $net)";
+      elif [ "$mode" = host ] && { [ "$host" = 127.0.0.1 ] || [ "$host" = localhost ]; }; then
+        echo "  ✓ $(basename "$f") : $site → $up (Caddy sur le réseau de la machine)"
       else echo "  ✖ $(basename "$f") : $site → $up (pas un conteneur nommé sur ${net:-le réseau de Caddy})"; bad=1; fi
     done <<EOF
 $pairs
@@ -51,8 +55,17 @@ fi
 
 if [ "$cmd" = install ]; then
   envf=$3
-  if [ -n "$net" ]; then upstream=slopesque-server:23100
-  else upstream=127.0.0.1:$(grep -E '^PUBLIC_PORT=' "$envf" | cut -d= -f2); fi
+  # the upstream follows the server's compose files (infra/compose.sh): on the proxy's network, or on the host's port
+  proxy=$(sed -n 's/^PROXY_NETWORK=\(..*\)$/\1/p' "$envf" | tail -n 1)
+  if [ -n "$proxy" ]; then
+    case " $nets " in
+      *" $proxy "*) upstream=slopesque-server:23100 ;;
+      *) echo "✖ PROXY_NETWORK=$proxy (infra/.env) n'est pas un réseau de Caddy ($nets) : site inchangé"; exit 1 ;;
+    esac
+  elif [ -n "$net" ]; then
+    echo "✖ Caddy est sur le réseau $net mais infra/.env n'a pas PROXY_NETWORK (sh caddy.sh network, puis redéployer) : site inchangé"; exit 1
+  elif [ "$mode" = host ]; then upstream=127.0.0.1:$(grep -E '^PUBLIC_PORT=' "$envf" | cut -d= -f2)
+  else echo "✖ Caddy n'est ni sur un réseau Docker nommé ni sur celui de la machine ($mode) : site inchangé"; exit 1; fi
   file="$dir/slopesque${ext:-.caddyfile}"
   old=$(mktemp); [ -f "$file" ] && cp "$file" "$old" || : > "$old"
   sed "s#{{UPSTREAM}}#$upstream#g" > "$file"

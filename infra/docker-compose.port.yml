@@ -1,0 +1,7 @@
+# The server's port on the host, when infra/.env names no reverse proxy's network (no PROXY_NETWORK): Caddy on the host's
+# network joins 127.0.0.1 (PUBLIC_BIND=127.0.0.1, written by `pnpm deploy:prod --init`), a machine without a domain serves
+# IP:port (PUBLIC_BIND=0.0.0.0, the default), `pnpm stack:up` and the e2e suites against it serve localhost:23180.
+# With PROXY_NETWORK, docker-compose.proxy.yml instead: no port on the host at all.
+services:
+  server:
+    ports: ['${PUBLIC_BIND:-0.0.0.0}:${PUBLIC_PORT:-23180}:23100']

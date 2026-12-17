@@ -509,6 +509,14 @@ par défaut, à confirmer par le développement » ; l'orchestrateur les aligne 
       (sans fin, sans compte), régénéré par un script, sous un budget de poids ; aucune trace de Slopesque sur l'hôte des
       livres (404, 503, chrome du lecteur, titres, méta, image d'aperçu, en-têtes) : l'audit, ses corrections et un test
       qui parcourt les réponses ; texte et captures dans le compte rendu — Opus (R3-PUBLISH) · F-164e, F-164f, T-187
+- [x] 11.15 [infra] R3-14 — le serveur derrière Caddy sans port sur la machine : `docker-compose.prod.yml` sans port,
+      `docker-compose.proxy.yml` (le réseau du proxy) **ou** `docker-compose.port.yml` (le port, sans `PROXY_NETWORK` ;
+      `pnpm stack:up` et les e2e contre la pile gardent `:23180`), `infra/compose.sh` qui choisit et dit l'exposition ;
+      santé vérifiée dans le conteneur (`deploy.sh`, `healthcheck` du compose), `pnpm prod:admin` par le conteneur ;
+      `caddy.sh install` sur l'amont que dit `PROXY_NETWORK` (les deux blocs sur le conteneur) ; `--check` en lecture
+      seule avec l'exposition ; le workflow Release envoie les nouveaux fichiers ; la migration de la machine (ordre de la
+      recréation et du rechargement de Caddy) dans `RELEASE.md`, `ADMIN.md` et les étapes de `MANQUES.md` ; tests sur le
+      faux docker (`deploy.sh`, `compose.sh`, `caddy.sh`, le `run.sh` de `--dry-run` joué) — Opus (R3-INFRA) · règle 1
 - [ ] 11.14 [e2e] Porte du round r3 : `pnpm check`, `pnpm build`, toutes les suites e2e, `kit.mjs`, la fumée du
       développement (`dev-smoke`), preuves visuelles (Dessin, Texte riche, Propositions hors du round inchangés) ;
       captures du round r3 montrées à Rémi — Opus (orchestrateur)

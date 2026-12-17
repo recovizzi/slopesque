@@ -1,6 +1,7 @@
 # Added on the machine when the reverse proxy (Caddy) runs in a container: the server joins its Docker network under a
-# fixed container name, the name the proxy's site file uses (slopesque-server:23100). PROXY_NETWORK: in infra/.env,
-# found by infra/caddy.sh. Without it, docker-compose.prod.yml alone (the port on PUBLIC_BIND).
+# fixed container name, the name the proxy's site file uses (slopesque-server:23100), and publishes NO port on the host:
+# only Caddy (on that network) and the data services (on the internal one) reach it. PROXY_NETWORK: in infra/.env, found
+# by infra/caddy.sh. Without it, docker-compose.port.yml instead (the port on PUBLIC_BIND).
 services:
   server:
     container_name: slopesque-server

@@ -1,67 +1,20 @@
 // @ts-check
-// `pnpm test:tools`: the machine's scripts (infra/deploy.sh, infra/caddy.sh) run by `sh` against a fake `docker` and a
-// fake `curl` (each call logged, each answer given by the test): nothing reaches a real Docker or the network.
+// `pnpm test:tools`: the machine's deploy (infra/deploy.sh) and its compose files (infra/compose.sh: the proxy's
+// network or a port on the host, and what the stack exposes), on the fake docker of tools/infra-fakes.mjs.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
+import { DATA_SERVICES, INFRA, runScript, scratchDir, stackPs } from './infra-fakes.mjs';
 
-const INFRA = join(import.meta.dirname, '..', 'infra');
-const scratch = mkdtempSync(join(tmpdir(), 'slopesque-infra-test-'));
-after(() => rmSync(scratch, { recursive: true, force: true }));
+const scratch = scratchDir();
+after(scratch.done);
 
-/** The fake docker: the first rule whose every `has` is in its arguments answers `out` (exit `code`, 0 by default). */
-const FAKE_DOCKER = `#!/usr/bin/env node
-const fs = require('node:fs');
-const args = process.argv.slice(2), line = args.join(' ');
-fs.appendFileSync(process.env.FAKE_DOCKER_LOG, JSON.stringify(args) + '\\n');
-for (const r of JSON.parse(fs.readFileSync(process.env.FAKE_DOCKER_RULES, 'utf8')))
-  if (r.has.every(h => line.includes(h))) {
-    process.stdout.write(r.out ?? '');
-    process.exit(r.code ?? 0);
-  }
-`;
-
-/**
- * Runs an infra script copied into a fresh folder (with its `.env`), the fakes first on the PATH.
- * @param {string} script @param {string[]} args @param {{ has: string[], out?: string, code?: number }[]} rules
- * @param {{ env?: string, files?: Record<string, string> }} [setup]
- */
-function runScript(script, args, rules, { env = '', files = {} } = {}) {
-  const dir = mkdtempSync(join(scratch, 'run-'));
-  const bin = join(dir, 'bin');
-  mkdirSync(bin);
-  writeFileSync(join(bin, 'docker'), FAKE_DOCKER);
-  writeFileSync(join(bin, 'curl'), '#!/bin/sh\nexit 0\n');
-  for (const f of ['docker', 'curl']) chmodSync(join(bin, f), 0o755);
-  writeFileSync(join(dir, 'rules.json'), JSON.stringify(rules));
-  copyFileSync(join(INFRA, script), join(dir, script));
-  writeFileSync(join(dir, '.env'), env);
-  for (const [name, text] of Object.entries(files)) {
-    mkdirSync(join(dir, name, '..'), { recursive: true });
-    writeFileSync(join(dir, name), text);
-  }
-  const log = join(dir, 'docker.log');
-  writeFileSync(log, '');
-  const r = spawnSync('sh', [join(dir, script), ...args], {
-    cwd: dir,
-    encoding: 'utf8',
-    env: {
-      ...process.env,
-      PATH: `${bin}:${process.env.PATH}`,
-      FAKE_DOCKER_LOG: log,
-      FAKE_DOCKER_RULES: join(dir, 'rules.json'),
-    },
-  });
-  /** @type {string[][]} */
-  const calls = readFileSync(log, 'utf8')
-    .split('\n')
-    .filter(Boolean)
-    .map(l => JSON.parse(l));
-  return { status: r.status, out: r.stdout + r.stderr, calls, dir };
-}
+const PROXIED = 'PUBLIC_PORT=23180\nPUBLIC_BIND=127.0.0.1\nPROXY_NETWORK=proxy\n';
+const HOST_PORT = 'PUBLIC_PORT=23180\nPUBLIC_BIND=127.0.0.1\n';
+/** The server as docker ps shows it: on the proxy's network without a port, or on 127.0.0.1:23180. */
+const SERVER_PROXIED = 'server|slopesque-server|23100/tcp|proxy,slopesque_default';
+const SERVER_ON_PORT = 'server|slopesque-server-1|127.0.0.1:23180->23100/tcp|slopesque_default';
 
 describe('deploy.sh', () => {
   const image = 'ghcr.io/owner/slopesque-server:0.10.0';
@@ -75,15 +28,62 @@ describe('deploy.sh', () => {
     '2026-11-25 10:00:00 +0000 UTC|ghcr.io/owner/slopesque-server:<none>',
     '2026-12-02 10:00:00 +0000 UTC|postgres:17',
   ].join('\n');
-  const deploy = () =>
-    runScript('deploy.sh', [image, 'pull'], [{ has: ['images'], out: `${images}\n` }], { env: 'PUBLIC_PORT=23180\n' });
+  /** @param {{ env?: string, health?: number, server?: string }} [o] */
+  const deploy = ({ env = PROXIED, health = 0, server = SERVER_PROXIED } = {}) =>
+    runScript(
+      scratch.dir,
+      'deploy.sh',
+      [image, 'pull'],
+      [
+        { has: ['images'], out: `${images}\n` },
+        { has: ['exec', '-T', 'server', 'wget'], code: health },
+        stackPs([server, ...DATA_SERVICES]),
+      ],
+      { env, with: ['compose.sh'] },
+    );
+  /** @param {string[][]} calls */
+  const composeCalls = calls => calls.filter(c => c[0] === 'compose');
 
-  it('pulls the image, starts the stack and checks its health', () => {
+  it('pulls the image, starts the stack and checks its health inside the server’s container', () => {
     const { status, out, calls } = deploy();
     assert.equal(status, 0, out);
     assert.match(out, /✓ serveur en bonne santé/);
     assert.ok(calls.some(c => c.includes('pull') && c.includes('server')));
     assert.ok(calls.some(c => c.includes('up') && c.includes('--wait')));
+    const health = calls.find(c => c.includes('wget'));
+    assert.ok(health?.join(' ').endsWith('exec -T server wget -q -O /dev/null http://127.0.0.1:23100/api/health'));
+    assert.doesNotMatch(readFileSync(join(INFRA, 'deploy.sh'), 'utf8'), /curl|PUBLIC_PORT/); // no host port needed
+  });
+
+  it('with PROXY_NETWORK: the proxy’s compose file, never the host port’s', () => {
+    for (const c of composeCalls(deploy().calls)) {
+      assert.ok(c.includes('docker-compose.proxy.yml'), c.join(' '));
+      assert.ok(!c.includes('docker-compose.port.yml'), c.join(' '));
+    }
+  });
+
+  it('without PROXY_NETWORK: the host port’s compose file (Caddy on the host’s network)', () => {
+    const { status, out, calls } = deploy({ env: HOST_PORT, server: SERVER_ON_PORT });
+    assert.equal(status, 0, out);
+    for (const c of composeCalls(calls)) {
+      assert.ok(c.includes('docker-compose.port.yml'), c.join(' '));
+      assert.ok(!c.includes('docker-compose.proxy.yml'), c.join(' '));
+    }
+    assert.match(out, /✓ slopesque-server-1 : port publié 127\.0\.0\.1:23180->23100\/tcp : la machine seulement/);
+  });
+
+  it('shows the exposure once healthy', () => {
+    const { out } = deploy();
+    assert.match(out, /Exposition : le serveur sur le réseau du proxy proxy seulement/);
+    assert.match(out, /✓ slopesque-server : aucun port publié : joignable sur le réseau proxy seulement/);
+  });
+
+  it('fails with the server’s logs when it never answers', () => {
+    const { status, out, calls } = deploy({ health: 1 });
+    assert.equal(status, 1, out);
+    assert.match(out, /✖ le serveur ne répond pas dans son conteneur/);
+    assert.ok(calls.some(c => c.includes('logs') && c.includes('server')));
+    assert.ok(!calls.some(c => c[0] === 'rmi'), 'no image removed after a failed deploy');
   });
 
   it('keeps the image deployed and the 2 other ones created last, the way back: removes the older ones', () => {
@@ -102,47 +102,95 @@ describe('deploy.sh', () => {
   });
 });
 
-describe('caddy.sh check', () => {
-  /** Caddy in a container on the `proxy` network, its sites mounted from `sites/`. */
-  const caddy = (/** @type {string} */ dir, /** @type {string} */ onNetwork) => [
-    { has: ['ps', '--format'], out: 'caddy caddy:2-alpine\n' },
-    { has: ['inspect', 'NetworkMode'], out: 'proxy\n' },
-    { has: ['inspect', 'NetworkSettings.Networks'], out: 'proxy \n' },
-    { has: ['inspect', '.Args'], out: 'caddy run --config /etc/caddy/Caddyfile\n' },
-    { has: ['inspect', '.Mounts'], out: `${dir}/sites|/etc/caddy/sites\n` },
-    { has: ['network', 'inspect'], out: `${onNetwork} \n` },
-  ];
-  /** @param {string} upstream @param {string} onNetwork @param {string} [books] a second block's upstream */
-  function check(upstream, onNetwork, books) {
-    const site =
-      `example.test {\n  reverse_proxy ${upstream}\n}\n` +
-      (books ? `# the books\nlivres.example.test {\n  @write not method GET HEAD\n  reverse_proxy ${books}\n}\n` : '');
-    const dir = mkdtempSync(join(scratch, 'caddy-'));
-    mkdirSync(join(dir, 'sites'));
-    writeFileSync(join(dir, 'sites', 'slopesque.caddyfile'), site);
-    const rules = caddy(dir, onNetwork);
-    return runScript('caddy.sh', ['check', join(dir, 'sites')], rules);
-  }
+describe('compose.sh exposure', () => {
+  /** @param {string} env @param {string} server @param {string[]} [data] */
+  const exposure = (env, server, data = DATA_SERVICES) =>
+    runScript(scratch.dir, 'compose.sh', ['exposure'], [stackPs([server, ...data])], { env });
 
-  it('succeeds when every site joins a container named on Caddy’s network', () => {
-    const { status, out } = check('slopesque-server:23100', 'caddy slopesque-server');
-    assert.match(out, /✓ slopesque\.caddyfile : example\.test → slopesque-server:23100/);
+  it('with PROXY_NETWORK: the server on that network, no port published anywhere', () => {
+    const { status, out } = exposure(PROXIED, SERVER_PROXIED);
     assert.equal(status, 0, out);
+    assert.match(
+      out,
+      /✓ slopesque-server : aucun port publié : joignable sur le réseau proxy seulement ; réseaux proxy/,
+    );
+    assert.match(out, /✓ slopesque-postgres-1 : aucun port publié \(réseau interne\)/);
+    assert.doesNotMatch(out, /[✖⚠]/);
   });
 
-  it('fails when a site joins a container missing from the network', () => {
-    const { status, out } = check('slopesque-server:23100', 'caddy');
-    assert.match(out, /✖ slopesque\.caddyfile : example\.test → slopesque-server:23100/);
+  it('with PROXY_NETWORK, a server still on a host port (before the first deploy that drops it): a warning', () => {
+    const { status, out } = exposure(
+      PROXIED,
+      'server|slopesque-server|127.0.0.1:23180->23100/tcp|proxy,slopesque_default',
+    );
+    assert.equal(status, 0, out);
+    assert.match(
+      out,
+      /⚠ slopesque-server : port publié 127\.0\.0\.1:23180->23100\/tcp : aucun attendu avec PROXY_NETWORK/,
+    );
+  });
+
+  it('fails when the server is off the proxy’s network', () => {
+    const { status, out } = exposure(PROXIED, 'server|slopesque-server|23100/tcp|slopesque_default');
     assert.equal(status, 1, out);
+    assert.match(out, /✖ slopesque-server : pas sur le réseau du proxy proxy/);
   });
 
-  it("checks each block of the site: Slopesque's and the published books'", () => {
-    const ok = check('slopesque-server:23100', 'caddy slopesque-server', 'slopesque-server:23100');
-    assert.match(ok.out, /✓ slopesque\.caddyfile : example\.test → slopesque-server:23100/);
-    assert.match(ok.out, /✓ slopesque\.caddyfile : livres\.example\.test → slopesque-server:23100/);
-    assert.equal(ok.status, 0, ok.out);
-    const bad = check('slopesque-server:23100', 'caddy slopesque-server', '127.0.0.1:23180');
-    assert.match(bad.out, /✖ slopesque\.caddyfile : livres\.example\.test → 127\.0\.0\.1:23180/);
-    assert.equal(bad.status, 1, bad.out);
+  it('fails when a data service publishes a port', () => {
+    const { status, out } = exposure(PROXIED, SERVER_PROXIED, [
+      'postgres|slopesque-postgres-1|0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp|slopesque_default',
+    ]);
+    assert.equal(status, 1, out);
+    assert.match(out, /✖ slopesque-postgres-1 : port publié 0\.0\.0\.0:5432->5432\/tcp \[::\]:5432->5432\/tcp/);
+  });
+
+  it('without PROXY_NETWORK: the port on 127.0.0.1 passes, on every interface warns, none fails', () => {
+    assert.equal(exposure(HOST_PORT, SERVER_ON_PORT).status, 0);
+    const wide = exposure(HOST_PORT, 'server|slopesque-server-1|0.0.0.0:23180->23100/tcp, [::]:23180->23100/tcp|x');
+    assert.equal(wide.status, 0, wide.out);
+    assert.match(wide.out, /⚠ slopesque-server-1 : port publié .* ouvert sur toutes les interfaces/);
+    const none = exposure(HOST_PORT, 'server|slopesque-server-1|23100/tcp|slopesque_default');
+    assert.equal(none.status, 1, none.out);
+    assert.match(none.out, /✖ .* injoignable/);
+  });
+});
+
+describe('compose.sh <docker compose arguments>', () => {
+  /** @param {string} env */
+  const compose = env => runScript(scratch.dir, 'compose.sh', ['ps'], [], { env }).calls[0];
+
+  it('passes them on with the files infra/.env asks for', () => {
+    assert.deepEqual(compose(PROXIED), [
+      'compose',
+      '-f',
+      'docker-compose.prod.yml',
+      '-f',
+      'docker-compose.proxy.yml',
+      '--env-file',
+      '.env',
+      'ps',
+    ]);
+    assert.ok(compose(HOST_PORT).includes('docker-compose.port.yml'));
+    assert.ok(compose('PROXY_NETWORK=\n').includes('docker-compose.port.yml'), 'an empty PROXY_NETWORK is none');
+  });
+});
+
+describe('the compose files', () => {
+  const read = (/** @type {string} */ f) => readFileSync(join(INFRA, f), 'utf8');
+
+  it('publish the server’s port in docker-compose.port.yml only, never with the proxy’s network', () => {
+    assert.doesNotMatch(read('docker-compose.prod.yml'), /^\s*ports:/m);
+    assert.doesNotMatch(read('docker-compose.proxy.yml'), /^\s*ports:/m);
+    assert.match(
+      read('docker-compose.port.yml'),
+      /ports: \['\$\{PUBLIC_BIND:-0\.0\.0\.0\}:\$\{PUBLIC_PORT:-23180\}:23100'\]/,
+    );
+  });
+
+  it('check the server’s health inside its container', () => {
+    assert.match(
+      read('docker-compose.prod.yml'),
+      /test: \['CMD', 'wget', .*'http:\/\/127\.0\.0\.1:23100\/api\/health'\]/,
+    );
   });
 });

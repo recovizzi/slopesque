@@ -1,6 +1,8 @@
 # Slopesque behind Caddy (https with the domain's certificate, renewed by Caddy): copied by `pnpm deploy:prod --init`
-# into the machine's reverse proxy (DEPLOY_CADDY_DIR), {{DOMAIN}} and {{UPSTREAM}} filled in from your .env. The
-# WebSocket (Socket.IO) goes through as is; the server reads the player's address in X-Forwarded-For (TRUST_PROXY=true).
+# into the machine's reverse proxy (DEPLOY_CADDY_DIR), the domains filled in from your .env and the upstream by the
+# machine's caddy.sh: the server's container on the proxy's network (PROXY_NETWORK: it publishes no port on the machine),
+# else 127.0.0.1:PUBLIC_PORT for a Caddy on the machine's network. The WebSocket (Socket.IO) goes through as is; the
+# server reads the player's address in X-Forwarded-For (TRUST_PROXY=true).
 {{DOMAIN}} {
 	encode zstd gzip
 	request_body {

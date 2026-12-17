@@ -15,15 +15,20 @@ sauvegarde n'existe : ce qui est effacé l'est pour de bon.
 `pnpm prod:admin` lit dans ton `.env` (non versionné) l'alias SSH de la machine (`DEPLOY_SSH_HOST`, défini dans ton
 `~/.ssh/config`), le compte de déploiement (`DEPLOY_USER`) et son dossier (`DEPLOY_DIR`, `slopesque` par défaut). Il se
 connecte en SSH, passe sur le compte de déploiement (`sudo` : tu tapes son mot de passe) et lance la commande dans le
-conteneur `server`. `pnpm prod:admin help` liste les commandes.
+conteneur du serveur (trouvé par ses étiquettes Compose : aucun port de la machine n'est nécessaire, le serveur n'en
+publie aucun derrière Caddy). `pnpm prod:admin help` liste les commandes.
 
 **À la main**, si besoin (même chose, en trois étapes) :
 
 ```sh
 ssh <ton alias>                                    # la machine
 sudo -iu <compte de déploiement>                   # le compte qui fait tourner la pile
-cd ~/slopesque/infra && docker compose -f docker-compose.prod.yml --env-file .env exec server admin <commande>
+sh ~/slopesque/infra/compose.sh exec server admin <commande>
 ```
+
+Sur la machine, toute commande `docker compose` de la pile passe par `infra/compose.sh`, qui prend les fichiers que le
+`infra/.env` demande (le réseau du proxy, ou le port sur la machine ; voir RELEASE.md, « L'exposition du serveur ») :
+`sh ~/slopesque/infra/compose.sh ps`, `… logs -f server`, `… exposure` (ce que la pile expose).
 
 Les commandes qui effacent demandent de taper « oui » ; `--yes` le saute (scripts). Une option avec des espaces se met
 entre guillemets : `pnpm prod:admin rooms:create --name "Le salon du jeudi"`.

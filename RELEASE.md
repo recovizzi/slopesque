@@ -50,8 +50,9 @@ vX.Y.Z ──▶ plan ──┬─▶ extension   zip Chrome, .crx Linux, .xpi s
 - **plan** vérifie que le tag et les versions des `package.json` concordent, puis lit la portée.
 - **Le déploiement attend ton feu vert** (environnement `production`, toi comme relecteur obligatoire). Dans la
   page de l'exécution, **Review deployments → production → Approve**. Il :
-  1. copie le compose sur la machine ;
-  2. tire **l'image exacte de cette version** (jamais reconstruite), redémarre la pile et vérifie la santé ;
+  1. copie les fichiers de la machine (`infra/` : les compose, `compose.sh`, `deploy.sh`, `caddy.sh`) ;
+  2. tire **l'image exacte de cette version** (jamais reconstruite), redémarre la pile et vérifie la santé **dans le
+     conteneur du serveur** (aucun port de la machine n'est nécessaire), puis affiche son exposition ;
   3. ne garde que les 3 dernières images créées : celle-ci et les deux d'avant (le retour arrière).
 - Sans les secrets de déploiement, le job est sauté avec la raison ; `pnpm deploy:prod` reste possible à la main.
 - Les secrets ne servent qu'aux tags `v*` (et à `main` pour relancer à la main) : une pull request n'y a jamais accès.
@@ -126,11 +127,12 @@ temporaire privé sur la machine (les secrets jamais en ligne de commande), supp
 
 ```sh
 pnpm deploy:prod --dry-run --init  # ce qui tournerait sur la machine, affiché : rien n'est envoyé
-pnpm deploy:prod --check         # lecture seule : Caddy (son conteneur, son réseau, chaque site et le conteneur
-                                 # qu'il joint), le PUBLIC_URL de la machine, les conteneurs ; en échec si un site ne
-                                 # joint aucun conteneur
+pnpm deploy:prod --check         # lecture seule, rien n'est écrit sur la machine : Caddy (son conteneur, son réseau,
+                                 # chaque site et le conteneur qu'il joint), l'exposition de la pile (les ports publiés
+                                 # et les réseaux de chaque conteneur), le PUBLIC_URL de la machine, les conteneurs ;
+                                 # en échec si un site ne joint aucun conteneur ou si un service de données a un port
 pnpm deploy:prod --init          # la première fois : le infra/.env de la machine (secrets tirés au hasard, https,
-                                 # TRUST_PROXY, port local seulement, réseau du proxy), l'image, puis le site Caddy
+                                 # TRUST_PROXY, réseau du proxy), l'image, puis le site Caddy
 pnpm deploy:prod                 # la dernière version publiée du serveur : son image tirée de GHCR, santé vérifiée
 pnpm deploy:prod --image 0.2.0   # une version publiée : son image tirée de GHCR (ce que fait le workflow Release)
 pnpm deploy:prod --image local   # l'image du serveur construite ici, envoyée, démarrée, santé vérifiée
@@ -146,9 +148,49 @@ version, la commande le dit et demande `--image local` ou `--image X.Y.Z`.
 
 Le reverse proxy (Caddy, en conteneur) sert le domaine en https et joint le serveur **par son nom de conteneur**,
 `slopesque-server:23100`, sur son réseau Docker (`PROXY_NETWORK` dans le `infra/.env` de la machine,
-`infra/docker-compose.proxy.yml`) ; le site est `slopesque.caddyfile` dans le dossier des sites de Caddy. Le port
-`127.0.0.1:23180` reste ouvert sur la machine seulement (contrôle de santé, admin). L'extension propose ce domaine au premier lancement : la variable `PUBLIC_URL` du dépôt, lue au
-build de la release.
+`infra/docker-compose.proxy.yml`) ; le site est `slopesque.caddyfile` dans le dossier des sites de Caddy, ses deux
+blocs (Slopesque et les livres publiés) sur ce même conteneur. L'extension propose ce domaine au premier lancement : la
+variable `PUBLIC_URL` du dépôt, lue au build de la release.
+
+### L'exposition du serveur
+
+Avec `PROXY_NETWORK`, le serveur **ne publie aucun port sur la machine** : seul Caddy le joint, sur le réseau du
+proxy, et Postgres, Redis et RustFS restent sur le réseau interne de la pile. Ce qui passait par `127.0.0.1:23180`
+passe par le conteneur : le contrôle de santé (`wget` dans le conteneur du serveur, et le `healthcheck` du compose
+qu'attend `up --wait`), l'admin (`pnpm prod:admin`, le conteneur trouvé par ses étiquettes). Sans `PROXY_NETWORK`
+(Caddy sur le réseau de la machine, ou une machine sans domaine), le serveur garde son port, `PUBLIC_BIND:PUBLIC_PORT`
+(`127.0.0.1` pour un Caddy sur la machine ; `0.0.0.0`, le défaut, pour une machine servie en `IP:port`) ; la pile
+locale (`pnpm stack:up`) aussi, sur `:23180`.
+
+Les fichiers de la machine (`infra/`) : `docker-compose.prod.yml` (la pile, sans port), puis **l'un des deux**
+`docker-compose.proxy.yml` (le réseau du proxy, aucun port) ou `docker-compose.port.yml` (le port sur la machine).
+`infra/compose.sh` choisit d'après le `infra/.env` : sur la machine, toute commande compose passe par lui
+(`sh ~/slopesque/infra/compose.sh ps`, `… logs -f server`) ; un `docker compose -f docker-compose.prod.yml` seul
+relancerait le serveur hors du réseau du proxy. `sh compose.sh exposure` dit ce que la pile expose ; `pnpm deploy:prod
+--check` l'affiche aussi.
+
+**Passer une machine existante sans port (la première fois)** — la machine du projet a aujourd'hui `PROXY_NETWORK`, le
+site Caddy sur `slopesque-server:23100` et, en plus, le port `127.0.0.1:23180` :
+
+1. `pnpm deploy:prod --check` (lecture seule) : chaque bloc du site en ✓ sur `slopesque-server:23100`, et
+   l'exposition « ⚠ slopesque-server : port publié 127.0.0.1:23180->23100/tcp : aucun attendu avec PROXY_NETWORK ».
+   Un bloc en ✖ sur une adresse (`127.0.0.1:…`) : s'arrêter là, le site ne joint pas le conteneur.
+2. Si un de tes scripts ou une supervision appelle `127.0.0.1:23180` **sur la machine**, le passer par le conteneur
+   (`sh ~/slopesque/infra/compose.sh exec -T server wget -qO- http://127.0.0.1:23100/api/health`) ou par l'adresse
+   publique : ce port va disparaître.
+3. Le premier déploiement de la version qui porte ce changement (la release, ou `pnpm deploy:prod`) recrée le
+   conteneur du serveur sans le port. **Caddy n'est pas rechargé** et n'a pas à l'être : il joint déjà le serveur par
+   son nom, que le nouveau conteneur garde, sur le même réseau ; la coupure est celle de tout déploiement (le temps
+   du redémarrage). Le journal du déploiement finit par « ✓ slopesque-server : aucun port publié ».
+4. `pnpm deploy:prod --check` : l'exposition en ✓ ; `https://<ton domaine>/api/health` répond ; sur la machine,
+   `ss -ltn | grep 23180` ne montre plus rien. `PUBLIC_PORT` et `PUBLIC_BIND` restent dans le `infra/.env` de la
+   machine, sans effet tant que `PROXY_NETWORK` y est.
+5. Ensuite seulement, `pnpm deploy:prod --books` (plus bas) : le serveur est recréé avec `BOOKS_PUBLIC_URL`, **puis**
+   le site récrit avec ses deux blocs sur le conteneur et Caddy rechargé (le bloc de Slopesque ne change pas d'amont :
+   rien ne casse entre les deux).
+
+Revenir à une version d'avant ce changement (relancer la release d'un ancien tag) recopie ses propres fichiers : le
+port `127.0.0.1:23180` revient avec elle, et son `deploy.sh` vérifie la santé par lui.
 
 ### Les livres publiés (Ma Petite Histoire)
 
