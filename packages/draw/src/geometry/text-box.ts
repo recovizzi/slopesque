@@ -4,9 +4,10 @@
 // the text takes for it to hold in the box: the largest, in hundredths (5 % at least), at which its lines hold in the
 // box's height and its longest word in its width. Widths and heights are the editor's measure's (a run measured as a
 // text of that run alone, n lines as a text of n lines), so the layout is the one painted; without a measure, the
-// model's estimate. A point text (no box) is its lines as written, at scale 1, and so is an empty box (nothing to hold
-// yet). Pure, memoised by layer and measure.
-import type { TextLayer } from '../types.js';
+// model's estimate; and where its lines start in the box (its `valign`: the room left under them, none, half or all of
+// it above). A point text (no box) is its lines as written, at scale 1, and an empty box holds at scale 1 (nothing to
+// hold yet). Pure, memoised by layer and measure.
+import type { TextLayer, VAlign } from '../types.js';
 import { estimateText, type TextMeasure } from './bounds.js';
 
 /** The fitting's steps: hundredths, down to 5 %. */
@@ -19,7 +20,11 @@ export interface TextLayout {
   lines: string[];
   /** Every size of the text multiplied by it (≤ 1): 1 when the text holds as it is. */
   scale: number;
+  /** Where its first line starts under the box's top (px): the room left, none, half or all of it (`valign`). */
+  top: number;
 }
+
+const ROOM: Record<VAlign, number> = { top: 0, center: 0.5, bottom: 1 };
 
 /** A text's lines as written (its breaks). */
 export const writtenLines = (text: string): string[] => text.split(/\r?\n/);
@@ -47,7 +52,7 @@ const memo = new WeakMap<TextLayer, Map<TextMeasure, TextLayout>>();
 /** The text's layout: its lines and the scale of its sizes (see the head comment). */
 export function layoutText(l: TextLayer, measure: TextMeasure = estimateText): TextLayout {
   const box = l.box;
-  if (!box || !l.text) return { lines: writtenLines(l.text), scale: 1 };
+  if (!box) return { lines: writtenLines(l.text), scale: 1, top: 0 };
   const known = memo.get(l)?.get(measure);
   if (known) return known;
   const point = { ...l, box: null };
@@ -65,7 +70,7 @@ export function layoutText(l: TextLayer, measure: TextMeasure = estimateText): T
   const holds = (k: number) => longest * k <= box.w + SLACK && height(wrapped(k).length, k) <= box.h + SLACK;
   const { steps } = BOX_FIT;
   let found: number = steps;
-  if (!holds(1)) {
+  if (l.text && !holds(1)) {
     let lo = Math.round(BOX_FIT.min * steps);
     let hi: number = steps;
     if (holds(lo / steps))
@@ -77,7 +82,9 @@ export function layoutText(l: TextLayer, measure: TextMeasure = estimateText): T
     found = lo;
   }
   const scale = found / steps;
-  const out = { lines: wrapped(scale), scale };
+  const lines = wrapped(scale);
+  const top = Math.max(0, box.h - height(lines.length, scale)) * ROOM[box.valign];
+  const out = { lines, scale, top };
   const byMeasure = memo.get(l) ?? new Map<TextMeasure, TextLayout>();
   byMeasure.set(measure, out);
   memo.set(l, byMeasure);

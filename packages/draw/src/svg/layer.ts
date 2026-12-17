@@ -66,17 +66,18 @@ function pathEl(p: Path, fill: string | null): string {
   });
 }
 
-/** A text's lines (a text box's wrapped, at its fitting's size) from the top of its box. */
+/** A text's lines (a text box's wrapped, at its fitting's size, where its `valign` puts them) from the top of its
+ *  box. */
 function textEl(l: TextLayer, fill: string | null, family: FamilyOf, measure: TextMeasure): string {
   const { w, h } = measure(l);
-  const { lines, scale } = layoutText(l, measure);
+  const { lines, scale, top } = layoutText(l, measure);
   const size = l.size * scale;
   const lineH = size * l.lineHeight;
   const x = l.align === 'left' ? -w / 2 : l.align === 'right' ? w / 2 : 0;
   const anchor = l.align === 'left' ? 'start' : l.align === 'right' ? 'end' : 'middle';
   const s = l.stroke && l.stroke.width > 0 ? l.stroke : null;
   const spans = lines
-    .map((line, i) => `<tspan x="${num(x)}" y="${num(-h / 2 + (i + 0.5) * lineH)}">${escapeText(line)}</tspan>`)
+    .map((line, i) => `<tspan x="${num(x)}" y="${num(-h / 2 + top + (i + 0.5) * lineH)}">${escapeText(line)}</tspan>`)
     .join('');
   return el(
     'text',

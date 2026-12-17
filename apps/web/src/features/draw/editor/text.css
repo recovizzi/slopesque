@@ -38,6 +38,28 @@
   position: absolute;
   z-index: var(--z-raised);
 }
+.draw-box-note-body {
+  position: relative; /* over its tip */
+}
+/* its tip, pointing at the box (under it or over it; none when the note lies over the box) */
+.draw-box-note[data-side='below']::before,
+.draw-box-note[data-side='above']::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--tip) - 6px);
+  width: 12px;
+  height: 12px;
+  background: var(--surface);
+  transform: rotate(45deg);
+}
+.draw-box-note[data-side='below']::before {
+  top: -5px;
+  box-shadow: -1px -1px 0 var(--border);
+}
+.draw-box-note[data-side='above']::after {
+  bottom: -5px;
+  box-shadow: 1px 1px 0 var(--border);
+}
 .draw-fit-note {
   display: flex;
   flex-wrap: wrap;
@@ -49,4 +71,5 @@
   border-radius: var(--radius-sm);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
 }

@@ -1,9 +1,10 @@
 // The print check (spec F-097, TS-IMP-01…04): each rule, its exact limits (10 / 9.9 mm in Impression, 5 / 4.9 mm in
 // Écran; 300 / 299 / 199 dpi), turned, scaled and cropped images, a cover's hinge, thin strokes, small texts.
-import { makeComp, makeText, setPin } from '@slopesque/draw';
+import { makeComp, makeText, setPin, type Layer } from '@slopesque/draw';
 import { describe, expect, it } from 'vitest';
 import { px } from '../units.js';
 import { printAlertCounts, printCheck, type PrintAlert } from './check.js';
+import { PX_PER_PT } from './measure.js';
 import { ASSET, bookIn, image, pageAt, rect, rich, withAsset, withLayers } from './test-support.js';
 
 const screen = bookIn('screen');
@@ -196,6 +197,15 @@ describe('(f) a text too small for a young reader', () => {
   it('a run’s own size counts', () => {
     expect(small(1, 8)).toHaveLength(1);
     expect(small(1, 10)).toEqual([]);
+  });
+  it('a text box too, at the size its fitting draws it; a point text never', () => {
+    const style = { font: 'inter', size: 12 * PX_PER_PT, weight: 400, italic: false, align: 'left' } as const;
+    const at = { x: px(50), y: px(50) };
+    const boxed = (text: string) => makeText(p.draw, { ...style, text }, at, { w: px(40), h: px(8), valign: 'top' });
+    const sizes = (l: Layer) => printCheck(withLayers(p, l), screen).filter(a => a.rule === 'text-size');
+    expect(sizes(boxed('Il était une fois'))).toEqual([]);
+    expect(sizes(boxed('Il était une fois une petite fille. '.repeat(8)))).toMatchObject([{ level: 'warn' }]);
+    expect(sizes(makeText(p.draw, { ...style, size: 8 * PX_PER_PT, text: 'Petit' }, at))).toEqual([]);
   });
 });
 

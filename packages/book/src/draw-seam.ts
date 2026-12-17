@@ -95,6 +95,7 @@ export {
   FULL_PROFILE,
   layerBounds,
   layerMatrix,
+  layoutText,
   makeImage,
   makeRich,
   makeText,

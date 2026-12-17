@@ -33,19 +33,16 @@ export interface PageMarks {
   snap: boolean;
 }
 
-/** What the host's box gets: the layer as the level opened, the view's zoom, where its tools and its note go, the
- *  style a new text starts in; it says each change of the text (with the blobs of the pictures it brings), and asks
- *  to close (its own Escape). */
+/** What the host's box gets: the layer as the level opened, the view's zoom, where its tools and its note go; it says
+ *  each change of the text (with the blobs of the pictures it brings), and asks to close (its own Escape). */
 export interface RichBoxProps {
   layer: RichLayer;
   zoom: number;
   /** The container of its tools, in the place of the editor's tool column (null until mounted). */
   toolbar: HTMLElement | null;
-  /** The container of what it says of its text (its fitting: « Taille réduite… », « Appliquer la taille »), under the
-   *  box, wider than a narrow box, inside the view (null until mounted). */
+  /** The container of what it says of its text (its fitting: « Taille réduite… », « Accepter la taille réduite »),
+   *  under the box, wider than a narrow box, inside the view (null until mounted). */
   note: HTMLElement | null;
-  /** A box just drawn with the Texte tool: the style its text starts in while it is empty (null: the document's). */
-  start: RunStyle | null;
   onChange(patch: RichPatch, blobs?: DrawBlobs): void;
   close(): void;
 }

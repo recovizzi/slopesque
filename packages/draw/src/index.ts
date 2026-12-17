@@ -207,7 +207,7 @@ export { addInkStroke, inkStrokeAt, moveInkStroke, recolourInkStroke, removeInkS
 export { addMaskStroke, clearMask } from './ops/mask.js';
 export { bucketFill } from './ops/bucket.js';
 export { setZone, ZONE_AMOUNT, type ZoneSettings } from './ops/zone.js';
-export { editText, keepFittedSize, styleTexts, type TextStyle } from './ops/text.js';
+export { editText, keepFittedSize, styleTexts, type TextPatch } from './ops/text.js';
 // the rich text layer (its text is its host's: the model reads what it needs, rich-text.ts)
 export { RichDocSchema, TextFontSchema, VALIGNS } from './schema.js';
 export { makeRich } from './layers.js';

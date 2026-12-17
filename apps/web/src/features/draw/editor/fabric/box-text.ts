@@ -1,5 +1,6 @@
 // A text box on Fabric (a text layer with a `box`; the model's geometry/text-box.ts): Fabric's Textbox the size of the
-// box, the text read from its top, its lines wrapped by the model's `wrapLine` with the editor's measure — the lines
+// box, its lines at its top, its middle or its bottom (`valign`: the room under them, none, half or all of it above;
+// the caret and a click count it too), wrapped by the model's `wrapLine` with the editor's measure — the lines
 // the fitting, the bounds and the SVG count —, at the layer's size times the fitting's scale. The writer (text.ts)
 // writes it in place: each change fits the text again (`refit`), the box never moves nor grows. Its handles are any
 // layer's: a gesture's scale goes into the box (the model's setTransform), the text wraps again at its size.
@@ -50,7 +51,17 @@ export class BoxText extends Textbox {
     return lines.flatMap(line => wrapLine(line, desiredWidth / k, width).map(p => this.graphemeSplit(p)));
   }
 
-  /** The box's size, whatever the text's: the text from its top. */
+  /** The first line's top: the box's, lowered by the room its `valign` gives (Fabric's drawing, caret and clicks all
+   *  start there). */
+  override _getTopOffset(): number {
+    const top = -this.height / 2;
+    const valign = this.boxed?.box.valign ?? 'top';
+    if (valign === 'top') return top;
+    const room = Math.max(0, this.height - this.calcTextHeight());
+    return top + (valign === 'center' ? room / 2 : room);
+  }
+
+  /** The box's size, whatever the text's: its lines placed by `_getTopOffset`. */
   override initDimensions() {
     super.initDimensions();
     const l = this.boxed;

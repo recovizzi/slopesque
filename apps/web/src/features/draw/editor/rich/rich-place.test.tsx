@@ -30,7 +30,7 @@ function writing(narrow: boolean) {
   const store = storeOf(plus(base, rich), PROFILE);
   store.setState({
     host: { ...store.getState().host, rich: plugin },
-    writingRich: { id: rich.id, patch: null, blobs: new Map(), created: null, start: null },
+    writingRich: { id: rich.id, patch: null, blobs: new Map() },
   });
   const { container } = render(
     <EditorContext value={store}>

@@ -1,20 +1,11 @@
 // The Texte tool's gestures on the canvas (spec « Texte et polices »), away from any text (the engine keeps those for
 // itself): a click writes a point text there, at once; a press dragged past a few pixels draws a rectangle (its ends
-// snapped as Formes' are, Ctrl: free) that becomes a text box once released — its text wraps in it, resizing it never
-// scales the text, a full box shrinks it (the model's text-box.ts) —: in an editor that writes rich texts (a book's
-// page) a rich text box, written in the host's box at once, else a plain one written in place. Both start in the
+// snapped as Formes' are, Ctrl: free) that becomes a text box once released, written in place — its text wraps in
+// it, resizing it never scales the text, a full box shrinks it (the model's text-box.ts), its lines at the top, the
+// middle or the bottom (the tool's vertical alignment) —, the same in Dessin and on a book's page. Both start in the
 // tool's style — its font, its size in points (the profile's `text.pxPerPt`), bold, italic, alignment — in the
 // secondary colour (else the primary, else black); past the profile's layer limit, nothing is written: its message.
-import {
-  inkColour,
-  makeRich,
-  makeText,
-  richOfLines,
-  type Pt,
-  type RunStyle,
-  type TextFont,
-  type TextLayer,
-} from '@slopesque/draw';
+import { makeText, type Pt, type TextFont, type TextLayer, type VAlign } from '@slopesque/draw';
 import type { PointerTool, ToolContext } from './types';
 
 export interface TextOptions {
@@ -24,6 +15,8 @@ export interface TextOptions {
   bold: boolean;
   italic: boolean;
   align: TextLayer['align'];
+  /** A text box's lines: at its top, its middle or its bottom. */
+  valign: VAlign;
 }
 
 /** A press moved this far (screen px) draws a box. */
@@ -60,11 +53,7 @@ export function textSession(ctx: ToolContext<TextOptions>): PointerTool {
     dragged = false;
     ctx.preview(null);
   };
-  const style = () => {
-    const o = ctx.options();
-    const pt = pointsOfOptions(o, ctx);
-    return { o, pt, px: pt * ctx.profile.text.pxPerPt };
-  };
+  const px = () => pointsOfOptions(ctx.options(), ctx) * ctx.profile.text.pxPerPt;
   return {
     down(e) {
       press = { p: at(e), screen: e.screen };
@@ -73,30 +62,20 @@ export function textSession(ctx: ToolContext<TextOptions>): PointerTool {
     move(e) {
       if (!press) return;
       dragged ||= Math.hypot(e.screen.x - press.screen.x, e.screen.y - press.screen.y) >= DRAG_BOX;
-      if (dragged) ctx.preview({ marks: [{ d: outline(boxOf(press.p, at(e), style().px)), fill: false }] });
+      if (dragged) ctx.preview({ marks: [{ d: outline(boxOf(press.p, at(e), px())), fill: false }] });
     },
     up(e) {
       const from = press;
       const drew = dragged;
       stop();
-      const { o, pt, px } = style();
-      const doc = ctx.doc();
-      const rich = drew && ctx.writesRich();
-      if (ctx.refuseFull(rich ? 'rich' : 'text')) return;
+      if (ctx.refuseFull('text')) return;
+      const o = ctx.options();
       const weight = o.bold ? BOLD : REGULAR;
-      const s = { text: '', font: o.font, size: px, weight, italic: o.italic, align: o.align };
+      const s = { text: '', font: o.font, size: px(), weight, italic: o.italic, align: o.align };
+      const doc = ctx.doc();
       if (!drew || !from) return ctx.write(makeText(doc, s, { x: e.p.x, y: e.p.y }));
-      const box = boxOf(from.p, at(e), px);
-      if (!rich) return ctx.write(makeText(doc, s, { x: box.x, y: box.y }, { w: box.w, h: box.h }));
-      const run: RunStyle = {
-        font: o.font,
-        size: pt,
-        colour: inkColour(doc.palette, 'secondary').slice(0, 7),
-        bold: o.bold,
-        italic: o.italic,
-      };
-      const text = richOfLines([{ text: '', style: run, align: o.align, leading: null }]);
-      ctx.writeRich(makeRich(doc, { w: box.w, h: box.h, doc: text, valign: 'top' }, { x: box.x, y: box.y }), run);
+      const box = boxOf(from.p, at(e), s.size);
+      ctx.write(makeText(doc, s, { x: box.x, y: box.y }, { w: box.w, h: box.h, valign: o.valign }));
     },
     cancel: stop,
   };

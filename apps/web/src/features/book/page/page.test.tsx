@@ -135,6 +135,8 @@ describe('the rich text’s plug-in', () => {
     expect(fitNote(1, 18, 10)).toBeNull();
     expect(fitNote(0.82, 14.8, 10)).toEqual({ scale: 0.82, alert: null });
     expect(fitNote(0.5, 9.04, 10)).toEqual({ scale: 0.5, alert: 'Texte trop petit pour un jeune lecteur (9 pt).' });
+    // the reduced size accepted: the text holds, too small still — the alert stays, alone
+    expect(fitNote(1, 9, 10)).toEqual({ scale: 1, alert: 'Texte trop petit pour un jeune lecteur (9 pt).' });
     expect(BOOK_PAGE_PROFILE.rich).toBeTruthy();
   });
 });

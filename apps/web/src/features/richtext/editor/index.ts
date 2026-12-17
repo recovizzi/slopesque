@@ -15,6 +15,5 @@ export {
 } from './profile';
 export type { DialectDraft } from './codec';
 export type { EditorRoom } from './room';
-export type { StartStyle } from './fit-size';
 export type { ToolsExtras } from './Tools';
 export type { DocEditorHandle, DraftStore } from './types';

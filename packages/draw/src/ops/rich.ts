@@ -121,7 +121,7 @@ export function toRich(doc: DrawDocument, id: Id, o: RichScale & { measure?: Tex
         w: Math.max(1, (box?.w ?? 1) * Math.abs(l.t.scaleX)),
         h: Math.max(1, (box?.h ?? 1) * k),
         doc: richOfLines(lines),
-        valign: 'top',
+        valign: l.box?.valign ?? 'top',
       },
       { x: l.t.x, y: l.t.y },
     );
@@ -154,7 +154,7 @@ export function toPlain(doc: DrawDocument, id: Id, o: RichScale & RichBase): Dra
       italic: style.italic,
       align,
       lineHeight: first?.leading ?? LINE_HEIGHT,
-      box: { w: l.w, h: l.h },
+      box: { w: l.w, h: l.h, valign: l.valign },
       fill: `${style.colour}ff`,
       stroke: null,
       motion: null,

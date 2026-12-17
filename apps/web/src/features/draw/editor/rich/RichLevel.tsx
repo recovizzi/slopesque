@@ -7,22 +7,22 @@
 // the help), as the canvas is, wherever the view takes it. Narrow, the trail goes right of the tools, whatever their
 // width (a low panel wraps them in a second column).
 import { useState, type ReactNode } from 'react';
-import { layerCorners, type RichLayer, type RunStyle } from '@slopesque/draw';
+import { layerCorners, type RichLayer } from '@slopesque/draw';
 import { Breadcrumb, Button } from '../../../../design';
 import type { RichPlugin } from '../host';
 import { BoxNote, useView } from '../overlay/BoxNote';
 import { useEditor, useEditorStore } from '../store/context';
-import { changeRich, closeRich, writtenRich } from './session';
+import { frameDoc } from '../store/levels';
+import { changeRich, closeRich } from './session';
 
 interface RichBoxParts {
   rich: RichPlugin;
   layer: RichLayer;
-  start: RunStyle | null;
   tools: HTMLElement | null;
   note: HTMLElement | null;
 }
 
-function RichBox({ rich, layer, start, tools, note }: RichBoxParts) {
+function RichBox({ rich, layer, tools, note }: RichBoxParts) {
   const store = useEditorStore();
   const view = useView();
   const [opened] = useState(layer); // the box starts from the layer as the level opened, then writes it itself
@@ -45,7 +45,6 @@ function RichBox({ rich, layer, start, tools, note }: RichBoxParts) {
         zoom={view.zoom}
         toolbar={tools}
         note={note}
-        start={start}
         onChange={(patch, blobs) => changeRich(store, patch, blobs)}
         close={() => closeRich(store)}
       />
@@ -58,8 +57,11 @@ export function RichLevel({ narrow, children }: { narrow: boolean; children: Rea
   const rich = useEditor(s => s.host.rich);
   const [tools, setTools] = useState<HTMLElement | null>(null);
   const [note, setNote] = useState<HTMLElement | null>(null);
-  const layer = useEditor(writtenRich);
-  const start = useEditor(s => s.writingRich?.start ?? null);
+  const layer = useEditor(s => {
+    const id = s.writingRich?.id;
+    const l = id ? frameDoc(s).layers.find(x => x.id === id) : undefined;
+    return l?.kind === 'rich' ? l : null;
+  });
   if (!rich || !layer) return children;
   const trail = (
     <Breadcrumb
@@ -78,7 +80,7 @@ export function RichLevel({ narrow, children }: { narrow: boolean; children: Rea
   );
   return (
     <>
-      <RichBox key={layer.id} rich={rich} layer={layer} start={start} tools={tools} note={note} />
+      <RichBox key={layer.id} rich={rich} layer={layer} tools={tools} note={note} />
       <BoxNote corners={layerCorners(layer) ?? []} slot={setNote} />
       {children}
       {!narrow && trail}
