@@ -4,7 +4,7 @@
 // Annuler gives the binding and the covers back exactly, their past too, Rétablir the new ones; a finish alone changes
 // no page; the cover open is mounted again; what is written follows.
 import { pageSurfacePx, type Binding } from '@slopesque/book';
-import { softBook, squareBook } from '@slopesque/book/fixtures';
+import { stapledBook, squareBook } from '@slopesque/book/fixtures';
 import { setBackground, type Snapshot } from '@slopesque/draw';
 import { describe, expect, it } from 'vitest';
 import { make } from '../../storage/test-support';
@@ -16,7 +16,7 @@ import { createStudio, studioCtx } from './state';
 import type { StudioStore } from './types';
 import { remove } from './structure';
 
-const SOFT: Binding = { kind: 'softcover', finish: 'print' };
+const STAPLED: Binding = { kind: 'stapled', finish: 'print' };
 
 async function open(b = squareBook()) {
   const { made } = await make('memory');
@@ -48,9 +48,9 @@ describe('the binding', () => {
   it('« Non relié »: the covers on a page’s surface, their past gone, « à vérifier », one step', async () => {
     const { x, s } = await open();
     await drawnCover(x);
-    expect(await rebind(x, SOFT)).toBe(true);
+    expect(await rebind(x, STAPLED)).toBe(true);
     const { book, undo, generation } = s.getState();
-    expect(book.binding).toEqual(SOFT);
+    expect(book.binding).toEqual(STAPLED);
     for (const [i, slot] of covers(s).entries()) {
       const role = i === 0 ? 'cover-front' : 'cover-back';
       const size = pageSurfacePx(book.format, book, role);
@@ -69,7 +69,7 @@ describe('the binding', () => {
     const front = await drawnCover(x);
     const back = (await loadPage(x, s.getState().book.pages.at(-1)!.id))!;
     const pages = s.getState().book.pages;
-    await rebind(x, SOFT);
+    await rebind(x, STAPLED);
     const soft = covers(s);
     expect(await undoStructure(x)).toBe(true);
     expect(s.getState().book.binding).toEqual({ kind: 'hardcover' });
@@ -80,20 +80,20 @@ describe('the binding', () => {
     expect(b.page).toBe(back.page);
     expect(s.getState().redo).toHaveLength(1);
     expect(await redoStructure(x)).toBe(true);
-    expect(s.getState().book.binding).toEqual(SOFT);
+    expect(s.getState().book.binding).toEqual(STAPLED);
     expect(covers(s).map(c => c.page)).toEqual(soft.map(c => c.page));
   });
 
   it('a finish alone is one step that changes no page', async () => {
-    const { x, s } = await open(softBook());
+    const { x, s } = await open(stapledBook());
     const coverIds = [s.getState().book.pages[0].id, s.getState().book.pages.at(-1)!.id];
-    expect(await rebind(x, { kind: 'softcover', finish: 'paper' })).toBe(true);
-    expect(s.getState().book.binding).toEqual({ kind: 'softcover', finish: 'paper' });
+    expect(await rebind(x, { kind: 'stapled', finish: 'paper' })).toBe(true);
+    expect(s.getState().book.binding).toEqual({ kind: 'stapled', finish: 'paper' });
     expect(s.getState().undo.at(-1)?.slots).toEqual([]);
     expect(s.getState().book.pages.some(p => p.review)).toBe(false);
-    expect(await rebind(x, { kind: 'softcover', finish: 'paper' })).toBe(false);
+    expect(await rebind(x, { kind: 'stapled', finish: 'paper' })).toBe(false);
     await undoStructure(x);
-    expect(s.getState().book.binding).toEqual({ kind: 'softcover', finish: 'print' });
+    expect(s.getState().book.binding).toEqual({ kind: 'stapled', finish: 'print' });
     expect(coverIds.some(id => s.getState().slots.has(id))).toBe(false); // no cover was read for it
   });
 
@@ -102,7 +102,7 @@ describe('the binding', () => {
     const id = s.getState().book.pages[0].id;
     s.getState().set({ current: id });
     await loadPage(x, id);
-    await rebind(x, SOFT);
+    await rebind(x, STAPLED);
     expect(s.getState().generation).toBe(1);
     await undoStructure(x);
     expect(s.getState().generation).toBe(2);
@@ -112,12 +112,12 @@ describe('the binding', () => {
   it('is written with its covers; steps of the pages before and after it still undo in order', async () => {
     const { x, s, store, b } = await open();
     expect(await remove(x, b.pages[2].id)).toBe(true);
-    await rebind(x, SOFT);
+    await rebind(x, STAPLED);
     await x.saver.flush();
     const read = await store.open(b.book.id);
-    expect(read.ok && read.book.binding).toEqual(SOFT);
+    expect(read.ok && read.book.binding).toEqual(STAPLED);
     const cover = await store.readPage(b.book.id, b.pages[0].id);
-    const size = pageSurfacePx(b.book.format, { binding: SOFT, cover: b.book.cover }, 'cover-front');
+    const size = pageSurfacePx(b.book.format, { binding: STAPLED, cover: b.book.cover }, 'cover-front');
     expect(cover.ok && cover.page.draw.canvas.width).toBe(size.w);
     await undoStructure(x);
     await undoStructure(x);

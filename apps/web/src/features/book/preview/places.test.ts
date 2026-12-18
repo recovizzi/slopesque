@@ -84,8 +84,8 @@ describe('the engine’s book', () => {
     expect(thingOf(book, 'p9')).toBe(id(9));
     expect(thingOf(book, 'p12')).toBeNull();
     expect(thingOf(book, 'spine')).toBe(SPINE);
-    expect(thingOf({ ...book, binding: { kind: 'perfectbound', finish: 'print' } }, 'spine')).toBe(SPINE);
-    expect(thingOf({ ...book, binding: { kind: 'softcover', finish: 'print' } }, 'spine')).toBeNull();
+    expect(thingOf({ ...book, binding: { kind: 'perfectBound', finish: 'print' } }, 'spine')).toBe(SPINE);
+    expect(thingOf({ ...book, binding: { kind: 'stapled', finish: 'print' } }, 'spine')).toBeNull();
     expect(thingOf(book, 'endpaper-back')).toBe(ENDPAPER);
     expect(keysOf(book, id(4))).toEqual(['p4']);
     expect(keysOf(book, ENDPAPER)).toEqual(['endpaper-front', 'endpaper-back']);

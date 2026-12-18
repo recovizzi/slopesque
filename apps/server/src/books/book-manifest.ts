@@ -1,6 +1,6 @@
 // A manifest sent for publication (T-192, T-193): its version within what the server's reader reads (newer: « Le
-// serveur n'est pas encore à jour… », older: « Mets l'extension à jour. »), brought up to date (a version 1 is a hard
-// bound book's), then the schema of packages/book (types, lengths, languages, colours; the three bindings), its
+// serveur n'est pas encore à jour… », older: « Mets l'extension à jour. »), then the schema of packages/book, its
+// current form only (types, lengths, languages, colours; the three bindings), its
 // coherence (a soft book has no board; a hard or perfect bound book has a spine, a stapled one none), and every file
 // named by its fingerprint (SHA-256) — the server writes the addresses (`f/<sha256>.webp|mp3`) itself. Refused whole,
 // with the first reason, before any file is asked for.
@@ -10,7 +10,6 @@ import {
   manifestFiles,
   manifestIssues,
   mapManifestFiles,
-  upgradeManifest,
   type BookManifest,
   type ManifestFileKind,
 } from '@slopesque/book';
@@ -34,7 +33,7 @@ export function readManifest(body: Buffer, versions: { min: number; max: number 
   if (typeof version !== 'number' || !Number.isInteger(version)) return invalid('manifestVersion manquant');
   if (version > versions.max) return { ok: false, error: BOOK_ERRORS.tooNew };
   if (version < versions.min) return { ok: false, error: BOOK_ERRORS.tooOld };
-  const r = BookManifestSchema.safeParse(upgradeManifest(raw));
+  const r = BookManifestSchema.safeParse(raw);
   if (!r.success) {
     const issue = r.error.issues[0]!;
     return invalid(`${issue.path.join('.') || 'manifeste'} : ${issue.message}`);

@@ -10,7 +10,7 @@ import {
 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PRESET } from '../preset.js';
-import { softDims } from '../test-support.js';
+import { stapledDims } from '../test-support.js';
 import { foldMesh } from './fold.js';
 import { blockMaterial, coverMaterial, MphStandard, paperMaterial, patchMaterial } from './materials.js';
 import { sharedUniforms } from './shaders.js';
@@ -29,7 +29,7 @@ const MATERIALS: Record<string, () => Material> = {
   sheet: () => sheetMaterial(shared, DEFAULT_PRESET, size),
   'soft cover': () => softCoverMaterial(shared, DEFAULT_PRESET, size, 'print', 1, grain),
   fold: () => foldMesh(shared, DEFAULT_PRESET, 'paper', grain).material,
-  staple: () => buildStaples(softDims(6), shared, DEFAULT_PRESET).metal,
+  staple: () => buildStaples(stapledDims(6), shared, DEFAULT_PRESET).metal,
 };
 
 /** A material's shaders as it patches them on three's source. */

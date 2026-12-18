@@ -1,13 +1,13 @@
 // A stapled book's staples, pure: their heights along the fold, the centre spread, how much the legs
 // show through a turn, where the crowns ride the fold.
 import { describe, expect, it } from 'vitest';
-import { STAPLES } from '@slopesque/book';
-import { dims, softDims } from '../test-support.js';
+import { DEFAULT_PRESET } from '../preset.js';
+import { dims, stapledDims } from '../test-support.js';
 import { centreSpread, crownPlace, insideZ, LEGS_EASE, legsCover, stapleHeights } from './staples.js';
 
 describe('the staples’ placement', () => {
   it('two by default, at a quarter and three quarters of the height', () => {
-    expect(stapleHeights(20, STAPLES)).toEqual([-5, 5]);
+    expect(stapleHeights(20, DEFAULT_PRESET.staples)).toEqual([-5, 5]);
     expect(stapleHeights(20, { count: 3, inset: 0.2 })).toEqual([-6, 0, 6]);
     expect(stapleHeights(20, { count: 1, inset: 0.25 })).toEqual([0]);
     expect(stapleHeights(20, { count: 0, inset: 0.25 })).toEqual([]);
@@ -15,14 +15,14 @@ describe('the staples’ placement', () => {
 
   it('the centre spread: the middle of the book, its two pages one folded sheet’s', () => {
     // 6 sheets (12 pages): pages 6 | 7, after the front cover and three sheets
-    expect(centreSpread(softDims(6))).toBe(4);
-    expect(centreSpread(softDims(2))).toBe(2);
-    expect(centreSpread(softDims(5))).toBe(3);
+    expect(centreSpread(stapledDims(6))).toBe(4);
+    expect(centreSpread(stapledDims(2))).toBe(2);
+    expect(centreSpread(stapledDims(5))).toBe(3);
   });
 });
 
 describe('how much the legs show', () => {
-  const d = softDims(6);
+  const d = stapledDims(6);
   const c = centreSpread(d);
   it('in view at the centre spread, under a leaf at rest anywhere else (the closed book too)', () => {
     expect(legsCover(d, c, [])).toBe(0);

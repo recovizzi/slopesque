@@ -15,14 +15,14 @@ import {
 import { bookIssues } from './book-rules.js';
 import { insertBlank, removePage } from './structure.js';
 import { coverMarks, pageGeometry, pageSurfacePx, surfacePx } from './geometry.js';
-import { perfectBook, softBook, squareBook } from './fixtures.js';
+import { perfectBook, stapledBook, squareBook } from './fixtures.js';
 import type { Book } from './schema/book.js';
 import type { Binding } from './schema/format.js';
 import type { Page } from './schema/page.js';
 import { json, withPicture } from './test-support.js';
 import { px } from './units.js';
 
-const SOFT: Binding = { kind: 'softcover', finish: 'paper' };
+const SOFT: Binding = { kind: 'stapled', finish: 'paper' };
 const HARD: Binding = { kind: 'hardcover' };
 const A = 'a'.repeat(64);
 
@@ -70,7 +70,7 @@ describe('rebindPage', () => {
       const there = rebindPage(page, book, SOFT);
       expect(rebindPage(there, bound(book, SOFT), HARD)).toEqual({ ...page, history: null });
     }
-    const s = softBook();
+    const s = stapledBook();
     for (const page of [dressed(s.pages[0]), dressed(s.pages.at(-1)!)]) {
       const there = rebindPage(page, s.book, HARD);
       expect(there.draw.canvas.width).toBe(pageSurfacePx(s.book.format, bound(s.book, HARD), page.role).w);
@@ -82,8 +82,8 @@ describe('rebindPage', () => {
     const { book, pages } = squareBook();
     expect(rebindPage(pages[1], book, SOFT)).toBe(pages[1]);
     expect(rebindPage(pages[0], book, HARD)).toBe(pages[0]);
-    const s = softBook();
-    expect(rebindPage(s.pages[0], s.book, { kind: 'softcover', finish: 'paper' })).toBe(s.pages[0]);
+    const s = stapledBook();
+    expect(rebindPage(s.pages[0], s.book, { kind: 'stapled', finish: 'paper' })).toBe(s.pages[0]);
   });
 });
 
@@ -96,21 +96,21 @@ describe('rebindBook', () => {
     expect(soft.cover).toEqual(book.cover);
     expect(soft.spine).toEqual(book.spine);
     expect(rebindBook(book, HARD)).toBe(book);
-    const printed = rebindBook(soft, { kind: 'softcover', finish: 'print' });
-    expect(printed.binding).toEqual({ kind: 'softcover', finish: 'print' });
+    const printed = rebindBook(soft, { kind: 'stapled', finish: 'print' });
+    expect(printed.binding).toEqual({ kind: 'stapled', finish: 'print' });
     expect(printed.pages).toBe(soft.pages);
   });
   it('tells bindings apart by their kind and finish', () => {
     expect(sameBinding(HARD, { kind: 'hardcover' })).toBe(true);
-    expect(sameBinding(SOFT, { kind: 'softcover', finish: 'paper' })).toBe(true);
-    expect(sameBinding(SOFT, { kind: 'softcover', finish: 'print' })).toBe(false);
+    expect(sameBinding(SOFT, { kind: 'stapled', finish: 'paper' })).toBe(true);
+    expect(sameBinding(SOFT, { kind: 'stapled', finish: 'print' })).toBe(false);
     expect(sameBinding(SOFT, HARD)).toBe(false);
   });
 });
 
 describe('a soft book’s sheets', () => {
   it('want a multiple of 4 interior pages: the pages that fill them; a hard book wants none', () => {
-    const { book } = softBook();
+    const { book } = stapledBook();
     expect(pagesToFill(book)).toBe(0);
     const six = insertBlank(insertBlank(book, 1).book, 1).book;
     expect(six.pages.length - 2).toBe(6);
@@ -118,7 +118,7 @@ describe('a soft book’s sheets', () => {
     expect(pagesToFill(bound(six, HARD))).toBe(0);
   });
   it('are filled by « Ajouter 2 pages »: blank pages at the end, a blank page added before kept last', () => {
-    const { book } = softBook();
+    const { book } = stapledBook();
     expect(fillSheets(book)).toEqual({ book, added: [], removed: [] });
     const six = insertBlank(insertBlank(book, 1).book, 1).book;
     const c = fillSheets(six);
@@ -134,16 +134,16 @@ describe('a soft book’s sheets', () => {
     expect(f.added.every(p => f.book.pages.some(r => r.id === p.id))).toBe(true);
   });
   it(`are too many to staple past ${SADDLE_MAX_PAGES} interior pages`, () => {
-    let { book } = softBook();
+    let { book } = stapledBook();
     while (book.pages.length - 2 <= SADDLE_MAX_PAGES) book = insertBlank(book, 1).book;
     expect(tooThickToStaple(book)).toBe(true);
     expect(tooThickToStaple(bound(book, HARD))).toBe(false);
-    expect(tooThickToStaple(softBook().book)).toBe(false);
+    expect(tooThickToStaple(stapledBook().book)).toBe(false);
   });
 });
 
 describe('the three bindings', () => {
-  const PERFECT: Binding = { kind: 'perfectbound', finish: 'print' };
+  const PERFECT: Binding = { kind: 'perfectBound', finish: 'print' };
   it('round-trips the covers’ drawings across hard, stapled and perfect bound, losslessly', () => {
     const { book, pages } = squareBook();
     for (const page of [dressed(pages[0]), dressed(pages.at(-1)!)]) {
@@ -170,12 +170,12 @@ describe('the three bindings', () => {
     const perfect = rebindBook(book, PERFECT);
     expect(perfect.pages.map(p => p.review)).toEqual(book.pages.map(p => p.role.startsWith('cover')));
     expect([perfect.cover, perfect.spine]).toEqual([book.cover, book.spine]);
-    const { book: soft } = softBook();
+    const { book: soft } = stapledBook();
     expect(rebindBook(soft, PERFECT).pages).toBe(soft.pages);
     expect(coversMove(SOFT, PERFECT)).toBe(false);
     expect(coversMove(HARD, PERFECT)).toBe(true);
-    expect(sameBinding(PERFECT, { kind: 'perfectbound', finish: 'print' })).toBe(true);
-    expect(sameBinding(PERFECT, { kind: 'softcover', finish: 'print' })).toBe(false);
+    expect(sameBinding(PERFECT, { kind: 'perfectBound', finish: 'print' })).toBe(true);
+    expect(sameBinding(PERFECT, { kind: 'stapled', finish: 'print' })).toBe(false);
   });
   it('wants no multiple of 4 nor a staple’s limit of a perfect bound book', () => {
     const { book } = perfectBook(SADDLE_MAX_PAGES + 6);
@@ -187,8 +187,8 @@ describe('the three bindings', () => {
 
 describe('a soft book', () => {
   it('has its covers drawn at a page’s size, and stays valid as JSON', () => {
-    const { book, pages } = softBook();
+    const { book, pages } = stapledBook();
     for (const p of pages) expect([p.draw.canvas.width, p.draw.canvas.height]).toEqual([2622, 2622]);
-    expect(json(book).binding).toEqual({ kind: 'softcover', finish: 'print' });
+    expect(json(book).binding).toEqual({ kind: 'stapled', finish: 'print' });
   });
 });

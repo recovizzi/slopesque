@@ -2,7 +2,7 @@
 // a page on either side of the binding, the spine's and the endpapers' whole drawings, the paper under a render, the
 // fingerprints, the pages' words.
 import { describe, expect, it } from 'vitest';
-import { drawnBook, softBook, squareBook } from '../fixtures.js';
+import { drawnBook, stapledBook, squareBook } from '../fixtures.js';
 import { loadPage } from '../load.js';
 import { SHAPES } from '../schema/format.js';
 import { coverMarks, pageSurfacePx, placeOf } from '../geometry.js';
@@ -152,7 +152,7 @@ describe('fingerprints and words', () => {
 
 describe('a soft book’s covers rendered', () => {
   it('like a page: the cut on screen and in the thumbnail, the bleed but the spine’s side to print', () => {
-    const { book } = softBook();
+    const { book } = stapledBook();
     const roles = book.pages.map(p => p.role);
     const last = book.pages.length - 1;
     const front = (t: Parameters<typeof pageRenderSpec>[3]) => pageRenderSpec(book.format, book, placeOf(roles, 0), t);

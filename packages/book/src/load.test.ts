@@ -14,25 +14,24 @@ describe('loadBook', () => {
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.issues.map(i => i.split(':')[0])).toEqual(expect.arrayContaining(['slug', 'title']));
   });
-  it('reads a book kept before the « à vérifier » flag: its pages unflagged', () => {
+  it('reads only the current form: no upgrade from a development form, a newer version refused', () => {
     const b = book();
-    const old = { ...json(b), pages: b.pages.map(({ review: _, ...ref }) => ref) };
-    expect(loadBook(old)).toEqual({ ok: true, value: b, repaired: false });
+    const { binding: _b, ...v1 } = { ...json(b), schemaVersion: 1 };
+    expect(loadBook(v1).ok).toBe(false);
+    expect(loadBook({ ...json(b), schemaVersion: 3 }).ok).toBe(false);
+    const { review: _r, ...ref } = b.pages[0];
+    const { description: _d, ...presentation } = b.presentation;
+    const { pageTurnSoundId: _t, ...sound } = b.sound;
+    const { checked: _c, ...unchecked } = json(b) as Record<string, unknown>;
+    const older = [
+      { ...json(b), pages: [ref, ...b.pages.slice(1)] },
+      { ...json(b), presentation },
+      { ...json(b), sound },
+      unchecked,
+    ];
+    for (const o of older) expect(loadBook(o).ok).toBe(false);
     const flagged = { ...b, pages: b.pages.map(p => ({ ...p, review: true })) };
     expect(loadBook(json(flagged))).toMatchObject({ ok: true, value: flagged });
-    expect(loadBook({ ...json(b), pages: [3, ...b.pages] }).ok).toBe(false);
-  });
-  it("reads a book kept before the link's description: an empty one", () => {
-    const b = book();
-    const { description: _, ...presentation } = b.presentation;
-    expect(loadBook({ ...json(b), presentation })).toEqual({ ok: true, value: b, repaired: false });
-  });
-  it('reads a book of version 1 as hard bound, at version 2; refuses a newer one', () => {
-    const b = book();
-    const { binding: _, ...v1 } = { ...json(b), schemaVersion: 1 };
-    expect(loadBook(v1)).toEqual({ ok: true, value: b, repaired: false });
-    expect(b.binding).toEqual({ kind: 'hardcover' });
-    expect(loadBook({ ...v1, schemaVersion: 3 }).ok).toBe(false);
   });
   it('refuses what is not an object', () => {
     for (const x of [null, 3, 'book', [], undefined]) expect(loadBook(x).ok).toBe(false);
@@ -61,12 +60,11 @@ describe('loadBook', () => {
     const r = loadBook({ ...json(b), sound: { ...b.sound, cues: [cue] } });
     expect(r.ok && r.repaired && r.value.sound.cues).toEqual([]);
   });
-  it('reads a book kept before the page turn’s choice: none by default, the reader’s own rustle', () => {
+  it('reads the page turn’s choice as written: null, the reader’s own rustle', () => {
     expect(pageTurnOf(EMPTY_SOUND_PLAN)).toBe(PAGE_TURN_NONE);
     const b = book();
-    const { pageTurnSoundId: _, ...older } = { ...b.sound, pageTurnSound: true };
-    const r = loadBook({ ...json(b), sound: older });
-    expect(r).toEqual({ ok: true, value: { ...b, sound: { ...older, pageTurnSoundId: null } }, repaired: false });
+    const plan = { ...b.sound, pageTurnSound: true, pageTurnSoundId: null };
+    const r = loadBook({ ...json(b), sound: plan });
     expect(r.ok && pageTurnOf(r.value.sound)).toBe(PAGE_TURN_RUSTLE);
   });
 });
@@ -87,6 +85,10 @@ describe('loadPage', () => {
     expect(loadPage({ ...json(page), name: '' }, b).ok).toBe(false);
     expect(loadPage(null, b).ok).toBe(false);
     expect(loadPage({ ...json(page), role: 'cover-front' }, b).ok).toBe(false);
+  });
+  it('refuses a page of a development form (no `checked`): no default', () => {
+    const { checked: _, ...older } = json(page) as Record<string, unknown>;
+    expect(loadPage(older, b).ok).toBe(false);
   });
   it('repairs a reference to a layer that is gone', () => {
     const r = loadPage({ ...json(page), important: ['gone'], mainText: 'gone' }, b);

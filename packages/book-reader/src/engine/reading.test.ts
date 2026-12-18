@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PRESET } from '../preset.js';
-import { dims, perfectDims, softDims } from '../test-support.js';
+import { dims, perfectDims, stapledDims } from '../test-support.js';
 import { newRotation, releaseRotation, rotateBy, turnedAway } from '../motion/rotation.js';
 import { Reading } from './reading.js';
 
@@ -111,7 +111,7 @@ describe('a reading', () => {
 });
 
 describe('a soft cover’s reading (« non relié »)', () => {
-  const soft = softDims(6);
+  const soft = stapledDims(6);
   const closed = () => {
     const r = new Reading(soft, DEFAULT_PRESET, { start: 0, reduced: false });
     r.goTo(0);

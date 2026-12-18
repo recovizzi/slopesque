@@ -23,7 +23,8 @@ interface ReaderFile {
 }
 export interface ReaderBuild {
   hash: string;
-  /** The manifest versions this server publishes: the reader's range, within what its schema validates. */
+  /** The manifest versions this server publishes: the reader's range, within what its schema validates (its current
+   *  version only). */
   versions: { min: number; max: number };
   /** Served under `/_/<name>`: the code and the style sheet under their hashed names, the fonts by their own. */
   files: Map<string, ReaderFile>;
@@ -66,7 +67,13 @@ export function readReader(dir: string): ReaderBuild | string {
   ]);
   for (const f of readdirSync(dir).filter(f => /^[\w.-]+\.woff2$/.test(f)))
     files.set(f, { body: readFileSync(join(dir, f)), type: 'font/woff2' });
-  return { hash, versions: { min, max: Math.min(max, MANIFEST_VERSION) }, files, script, style };
+  return {
+    hash,
+    versions: { min: Math.max(min, MANIFEST_VERSION), max: Math.min(max, MANIFEST_VERSION) },
+    files,
+    script,
+    style,
+  };
 }
 
 @Injectable()

@@ -5,7 +5,7 @@
 // « Tranche », its endpapers the inside of its soft cover. A perfect bound book: its « Dos » from its pages,
 // plain under 5 mm and the note says why, its text from 5 mm; its inside a garde as a stapled book's.
 import { lighten, type Book } from '@slopesque/book';
-import { perfectBook, softBook, squareBook } from '@slopesque/book/fixtures';
+import { perfectBook, stapledBook, squareBook } from '@slopesque/book/fixtures';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -135,7 +135,7 @@ describe('« Gardes »', () => {
 describe('a book not bound', () => {
   it('has no « Tranche » — no width, no alert — and calls its endpapers « Gardes », printed on the back of the cover sheet', async () => {
     const onPatch = vi.fn();
-    const b = softBook().book;
+    const b = stapledBook().book;
     render(<Host start={{ ...b, cover: { ...b.cover, boardMm: 1 } }} onPatch={onPatch} />);
     expect(screen.queryByText('Tranche')).toBeNull();
     expect(screen.queryByRole('group', { name: 'Tranche' })).toBeNull();

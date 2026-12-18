@@ -23,11 +23,11 @@ export interface BookSource {
 
 /** How the book is bound (as `Book.binding`): a hard cover — boards, overhang, spine —, a soft one like a magazine's,
  *  its covers leaves that bend like the pages, printed (a light sheen) or of paper (matte), or a soft cover glued
- *  around a flat spine (`perfectbound`). */
+ *  around a flat spine (`perfectBound`). */
 export type EngineBinding =
   | { kind: 'hardcover' }
-  | { kind: 'softcover'; finish: 'print' | 'paper' }
-  | { kind: 'perfectbound'; finish: 'print' | 'paper' };
+  | { kind: 'stapled'; finish: 'print' | 'paper' }
+  | { kind: 'perfectBound'; finish: 'print' | 'paper' };
 
 export const HARDCOVER: EngineBinding = { kind: 'hardcover' };
 

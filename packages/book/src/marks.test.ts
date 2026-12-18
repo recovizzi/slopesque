@@ -1,7 +1,7 @@
 // The marks of a page in the editor (F-057, F-068, F-095) and the page's profile (F-081…F-085c, F-083).
 import { describe, expect, it } from 'vitest';
 import { backgroundOf, copyBackground } from './background.js';
-import { softBook, squareBook } from './fixtures.js';
+import { stapledBook, squareBook } from './fixtures.js';
 import { pageMarks, trimBoxPx } from './marks.js';
 import { BOOK_PAGE_PROFILE } from './page/profile.js';
 import { setPin } from '@slopesque/draw';
@@ -70,7 +70,7 @@ describe('a page’s background', () => {
 
 describe('the marks of a soft book’s page', () => {
   it('are a page’s: trim, safety zone, bleed, the binding’s shade; no wrap, fold nor hinge', () => {
-    const { book } = softBook();
+    const { book } = stapledBook();
     const hard = squareBook().book;
     const last = book.pages.length - 1;
     for (const [i, spine] of [

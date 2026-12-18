@@ -207,24 +207,27 @@ Spec : T-193, T-197, F-161, R-14.
 
 ### Requirement: Versions du manifeste
 Le manifeste SHALL porter sa version (`manifestVersion`) ; le lecteur du serveur MUST lire toutes les versions d'une
-plage `[min, max]`, en les montant à la lecture. La version 2 (round r2) ajoute la reliure, ses trois valeurs comprises
-(le dos carré collé du round r2b y entre : la v2 n'avait pas été publiée) ; la plage est `[1, 2]` et un
-manifeste de version 1 se lit et s'accepte comme un livre relié. Le serveur MUST refuser un manifeste plus récent que son lecteur
+plage `[min, max]`. La version 2 porte la reliure (`hardcover`, `stapled`, `perfectBound`) ; la plage est `[2, 2]` :
+seule la forme actuelle se lit (book-storage, « Les formes lues des fichiers »), le serveur ne monte aucun manifeste
+et n'accepte que les noms de reliure actuels. Le serveur MUST refuser un manifeste plus récent que son lecteur
 (« Le serveur n'est pas encore à jour pour publier ce livre. ») ou plus ancien que `min` (« Mets l'extension à
-jour. »). La plage MUST couvrir au moins les versions publiées depuis 30 jours, pour que tout livre encore en ligne
-reste lisible après une mise à jour du serveur.
+jour. »). Dès la première release, la plage MUST couvrir au moins les versions publiées depuis 30 jours, pour que tout
+livre encore en ligne reste lisible après une mise à jour du serveur (sa politique sera décidée avec celle de la
+compatibilité entre versions publiées).
 Spec : T-192, D-07.
 
 #### Scenario: Extension plus récente que le serveur
-- **WHEN** Léa publie avec une extension dont le manifeste est en version 2 et que le serveur ne lit que jusqu'à 1
+- **WHEN** Léa publie avec une extension dont le manifeste est en version 3 et que le serveur ne lit que jusqu'à 2
 - **THEN** la sortie dit « Le serveur n'est pas encore à jour pour publier ce livre. » et rien n'est envoyé
 
-#### Scenario: Un livre publié avant la reliure
-- **WHEN** le serveur passe au lecteur qui lit les versions 1 et 2 alors qu'un livre de version 1 est en ligne
-- **THEN** Hugo le lit toujours, relié comme avant ; une republication depuis une extension à jour l'envoie en version 2
+#### Scenario: Un manifeste d'une forme de développement
+- **WHEN** un client envoie un manifeste de version 1, ou de version 2 dont la reliure dit `softcover`
+- **THEN** le serveur le refuse (version 1 : « Mets l'extension à jour. » ; reliure inconnue : « Manifeste invalide
+  (binding…). ») avant de demander un fichier
 
 #### Scenario: Mise à jour du serveur
-- **WHEN** le serveur passe à un lecteur qui lit les versions 1 à 2, alors qu'un livre en version 1 est en ligne depuis 10 jours
+- **WHEN** après la première release, le serveur passe à un lecteur qui lit les versions 2 à 3, alors qu'un livre en
+  version 2 est en ligne depuis 10 jours
 - **THEN** Hugo lit toujours ce livre
 
 ### Requirement: Identifiant interne et nom d'un livre

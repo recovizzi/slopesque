@@ -69,20 +69,20 @@ Spec : T-106, F-103b.
 
 ### Requirement: Lecture du manifeste
 Le lecteur SHALL lire le livre dans son **manifeste** (titre, auteur, langue, format, **reliure**, textures, texte,
-présentation, sons, préréglage résolu, empreinte de construction). Depuis sa version 2, le manifeste porte la reliure
-(relié ; agrafé ou dos carré collé, avec leur finition — le dos carré collé entre dans la même version 2, round r2b) ;
-un manifeste de version 1 MUST se lire comme un livre **relié**, pour que les
-livres déjà téléchargés ou publiés marchent toujours. Il MUST lire toute version de manifeste de sa plage `[min, max]`,
-une ancienne version montée à la lecture. Il MUST reconnaître seul son mode : textures en `data:` (fichier unique) ou
+présentation, sons, préréglage résolu, empreinte de construction). Le manifeste est en version 2 et porte la reliure
+(`binding` : `hardcover`, ou `stapled` et `perfectBound` avec leur finition). Le lecteur MUST lire les versions de sa
+plage `[min, max]`, aujourd'hui `[2, 2]`, dans leur forme actuelle seulement (book-storage, « Les formes lues des
+fichiers ») : une version hors de la plage, une reliure d'un autre nom, un préréglage sans l'un de ses groupes
+MUST être refusés (« Manifeste incomplet : … »), sans valeur inventée. Il MUST reconnaître seul son mode : textures en `data:` (fichier unique) ou
 chemins de fichiers (archive site, livre publié). Le contrat de la page est fixe : le manifeste dans `<script
 type="application/json" id="mph-manifest">`, les identifiants des éléments de la page partagés par le gabarit et le
 lecteur (`@slopesque/book/page-ids`). Tout texte du livre (titre, auteur, texte d'accessibilité) MUST être posé par
 `textContent`, jamais interprété comme du HTML.
 Spec : T-172, T-192, T-193, D-17.
 
-#### Scenario: Un livre d'avant la reliure
-- **WHEN** Hugo ouvre un livre téléchargé avec un manifeste de version 1
-- **THEN** le lecteur le montre relié, avec ses plats et sa tranche, comme avant
+#### Scenario: Un manifeste d'une forme de développement
+- **WHEN** Hugo ouvre un livre téléchargé dont le manifeste est en version 1, ou dont la reliure dit `softcover`
+- **THEN** le lecteur ne montre pas le livre et dit pourquoi ; il ne le lit pas relié par défaut
 
 #### Scenario: Un titre piégé
 - **WHEN** le titre d'un livre est `<img src=x onerror=alert(1)>`
@@ -146,7 +146,7 @@ Un livre **agrafé** SHALL avoir **deux agrafes métalliques** au pli, à enviro
 B, « pour ajouter simplement un côté réaliste ») : leur dos visible au milieu du livre ouvert (sur la planche centrale,
 le long du pli) et leurs pattes visibles sur le dos du livre fermé. Une géométrie fine et légère (un fil plié), un métal
 au léger reflet, ombrée ; leurs valeurs (nombre, positions, longueur, section, couleur, brillance) dans un groupe
-`staples` du préréglage, avec des valeurs par défaut pour les préréglages d'avant, réglées dans `?book-lab`. Le relié et
+`staples` du préréglage, réglées dans `?book-lab`. Le relié et
 le dos carré collé MUST NOT en avoir. Les agrafes MUST NOT changer la couleur de ce qui les entoure (round r3, R3-08 ;
 Rémi : une couleur grise autour d'elles « comme si la couleur de l'agrafe se répercutait sur la lumière et les
 ombres ») : leur ombre de contact est un assombrissement étroit de la surface, jamais une couleur, et ni leur matière
@@ -616,7 +616,8 @@ arrivée, fonds, l'aspect de la couverture souple : son poids, ses finitions « 
 du livre agrafé, groupe `staples`) : un préréglage global versionné dans le paquet du moteur, et une surcharge par livre gardée dans le
 projet. Le manifeste d'un livre exporté ou publié MUST porter le préréglage **résolu**, pour que le lecteur montre
 exactement ce que l'aperçu montrait. `?book-lab` règle ces paramètres en direct à travers la même interface. Un
-paramètre ajouté au préréglage MUST avoir sa valeur par défaut pour un préréglage ou une surcharge enregistrés avant lui.
+préréglage ne se lit que complet, dans sa forme actuelle (aucune valeur par défaut pour une forme de développement) ;
+une surcharge porte des groupes entiers, un groupe absent reste celui du préréglage global.
 Spec : F-106, T-061, T-011b.
 
 #### Scenario: Une surcharge du livre
@@ -794,7 +795,8 @@ Spec : F-173e, T-274.
 Le lecteur SHALL embarquer un **bruit de page** (un froissement de papier synthétisé, un MP3 de 3,7 Ko) que l'auteur
 active par livre (désactivé par défaut). Activé, il MUST jouer à **chaque tournage**, hors de la file des bruitages et
 sans l'atténuer. Le livre peut **remplacer** le froissement par un de ses sons (round r4, R4-08) : le manifeste nomme
-ce son (`sound.pageTurnSoundId`, l'identifiant d'un son de `sound.sounds` ; `null` ou absent : le froissement) ; le
+ce son (`sound.pageTurnSoundId`, toujours écrit : l'identifiant d'un son de `sound.sounds`, ou `null` : le
+froissement) ; le
 lecteur MUST le décoder dès le départ, le jouer à chaque tournage à son volume relatif, **au plus ses 3 premières
 secondes** (un fondu de 150 ms s'il est coupé ; Q8-03 ⭐), au plus 3 bruits de page à la fois (un 4ᵉ arrête le plus
 ancien en fondu court) (valeurs par défaut, à confirmer par le développement) ; un son absent ou illisible MUST laisser
@@ -809,8 +811,8 @@ Spec : F-174, F-174b.
 - **WHEN** l'auteur a choisi son son « Grincement » (5 s) comme bruit de page et Hugo tourne une page du livre téléchargé
 - **THEN** les 3 premières secondes du grincement jouent, puis s'éteignent en fondu ; le froissement intégré ne joue pas
 
-#### Scenario: Un livre d'avant
-- **WHEN** Hugo ouvre un livre dont le manifeste n'a pas `pageTurnSoundId` et dont le bruit de page est activé
+#### Scenario: Le froissement par défaut
+- **WHEN** Hugo ouvre un livre dont le manifeste a `pageTurnSoundId: null` et dont le bruit de page est activé
 - **THEN** le froissement intégré joue à chaque tournage
 
 ### Requirement: Sons du livre fermé

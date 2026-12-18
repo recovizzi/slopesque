@@ -46,12 +46,12 @@ export const portraitBook = (): BookWithPages => fixtureBook('portrait');
 export const landscapeBook = (): BookWithPages => fixtureBook('landscape');
 
 /** The square book, not bound: a soft cover (printed finish), its covers pages like the others. */
-export const softBook = (): BookWithPages =>
+export const stapledBook = (): BookWithPages =>
   createBook({
     title: 'Le petit journal',
     author: 'gente personne',
     shape: 'square',
-    binding: { kind: 'softcover', finish: 'print' },
+    binding: { kind: 'stapled', finish: 'print' },
     interiorPages: 4,
     now: NOW,
     newId: counter(SHAPES.length + 2),
@@ -64,7 +64,7 @@ export const perfectBook = (interiorPages = 80): BookWithPages =>
     title: 'Le grand recueil',
     author: 'gente personne',
     shape: 'square',
-    binding: { kind: 'perfectbound', finish: 'paper' },
+    binding: { kind: 'perfectBound', finish: 'paper' },
     interiorPages,
     now: NOW,
     newId: counter(SHAPES.length + 3),
@@ -190,7 +190,7 @@ export function fixtureManifest(
   sound: BookManifest['sound'] = null,
   kind: BindingKind = 'hardcover',
 ): BookManifest {
-  const { book } = kind === 'softcover' ? softBook() : kind === 'perfectbound' ? perfectBook(4) : squareBook();
+  const { book } = kind === 'stapled' ? stapledBook() : kind === 'perfectBound' ? perfectBook(4) : squareBook();
   const soft = isSoft(book);
   return {
     manifestVersion: MANIFEST_VERSION,

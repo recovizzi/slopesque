@@ -7,7 +7,7 @@ import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { createBook } from '../create.js';
 import { endpaperSizeMm } from '../cover/endpapers.js';
-import { perfectBook, softBook } from '../fixtures.js';
+import { perfectBook, stapledBook } from '../fixtures.js';
 import { PERFECT_GLUE_MM, perfectSpineMm, placeOf, type Rect } from '../geometry.js';
 import { pageRenderSpec } from '../render/targets.js';
 import { PX_PER_MM } from '../units.js';
@@ -17,7 +17,7 @@ import { flatJpeg, keptWriter } from './pdf-test-support.js';
 import { PT_PER_MM } from '../units.js';
 
 const JPEG = flatJpeg(8, 8);
-const SOFT = { kind: 'softcover', finish: 'paper' } as const;
+const SOFT = { kind: 'stapled', finish: 'paper' } as const;
 const soft = (interiorPages: number) =>
   createBook({ title: 'Le petit journal', author: 'Léa', shape: 'square', interiorPages, binding: SOFT }).book;
 
@@ -41,7 +41,7 @@ const sources = (p: PlannedPage) => p.pictures.map(x => (x.source.kind === 'page
 
 describe('a soft book’s printer’s cover (F-193b)', () => {
   const options = { paperMm: 0.1, boardMm: 2.5, spineColor: '#3366cc', marks: true };
-  const { book } = softBook();
+  const { book } = stapledBook();
   const last = book.pages.length - 1;
 
   it('is two pages: TrimBox 2W × H, BleedBox 3 mm more on each edge, the marks’ room around', async () => {

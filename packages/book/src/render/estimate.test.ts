@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { endpaperSizePx, spineSizePx } from '../cover/documents.js';
-import { perfectBook, softBook, squareBook } from '../fixtures.js';
+import { perfectBook, stapledBook, squareBook } from '../fixtures.js';
 import { book, sound } from '../test-support.js';
 import {
   BASE64_GROWTH,
@@ -66,7 +66,7 @@ describe('outputWeights (F-137, F-143, T-173)', () => {
 
 describe('outputWeights of a soft book', () => {
   it('weighs no spine; its printer’s cover the covers (no wrap) and their inner faces', () => {
-    const { book: soft } = softBook();
+    const { book: soft } = stapledBook();
     const hard = squareBook().book;
     const roles = soft.pages.map(p => p.role);
     const last = soft.pages.length - 1;
@@ -84,7 +84,7 @@ describe('outputWeights of a perfect bound book', () => {
   it('weigh its spine and its gardes in the printer’s cover', () => {
     const perfect = outputWeights(perfectBook(40).book, { readerBytes: 0 });
     const stapled = outputWeights(
-      { ...perfectBook(40).book, binding: { kind: 'softcover', finish: 'paper' } },
+      { ...perfectBook(40).book, binding: { kind: 'stapled', finish: 'paper' } },
       {
         readerBytes: 0,
       },

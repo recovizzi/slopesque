@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { bindingZ, leafKind, type BookDims } from '../book/layout.js';
 import { DEFAULT_PRESET } from '../preset.js';
 import { QUALITY, segmentsFor, type Quality } from '../quality.js';
-import { dims, perfectDims, restPose, settings, softDims } from '../test-support.js';
+import { dims, perfectDims, restPose, settings, stapledDims } from '../test-support.js';
 import { BLOCK_COLUMNS, blockColumnAt, blockDip, pageDip } from './block-top.js';
 import { newFlipper, requestTurn, stepFlipper, type Flipper } from './flipper.js';
 import { leafPoint, leafPoses, openness, type LeavesState } from './leaf-pose.js';
@@ -47,7 +47,7 @@ function clearance(d: BookDims, s: LeavesState, dip: Dip): number {
 const LEVELS = Object.keys(QUALITY) as Quality[];
 const BOOKS: [string, (n: number) => BookDims][] = [
   ['hardcover', n => dims(n)],
-  ['stapled', n => softDims(n)],
+  ['stapled', n => stapledDims(n)],
   ['perfect bound', n => perfectDims(n)],
 ];
 

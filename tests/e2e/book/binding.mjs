@@ -186,7 +186,7 @@ async function exports(L) {
   const file = await download(p, win, /^Télécharger le-petit-journal\.html/);
   const m = readHtml(file).manifest;
   check(
-    m?.manifestVersion === 2 && m.binding?.kind === 'softcover' && m.binding.finish === 'paper',
+    m?.manifestVersion === 2 && m.binding?.kind === 'stapled' && m.binding.finish === 'paper',
     `book binding: the single HTML's manifest says the binding (${JSON.stringify(m?.binding)})`,
   );
   check(

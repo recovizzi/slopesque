@@ -48,7 +48,7 @@ describe('« Nouveau livre »: the binding', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Papier' }));
     await userEvent.type(screen.getByRole('textbox', { name: /^Titre/ }), 'Le journal{Enter}');
     const made = onCreate.mock.calls[0]?.[0];
-    expect(made.book.binding).toEqual({ kind: 'softcover', finish: 'paper' });
+    expect(made.book.binding).toEqual({ kind: 'stapled', finish: 'paper' });
     expect(made.pages).toHaveLength(18);
     const size = pageSurfacePx(made.book.format, made.book, 'interior');
     expect([made.pages[0].draw.canvas.width, made.pages[0].draw.canvas.height]).toEqual([size.w, size.h]);
@@ -62,7 +62,7 @@ describe('« Nouveau livre »: the binding', () => {
     expect(pressed('Finition de la couverture')).toEqual(['Impression']);
     expect(document.querySelector('.mph-new-sheet.is-soft')).not.toBeNull();
     await userEvent.type(screen.getByRole('textbox', { name: /^Titre/ }), 'Le recueil{Enter}');
-    expect(onCreate.mock.calls[0]?.[0].book.binding).toEqual({ kind: 'perfectbound', finish: 'print' });
+    expect(onCreate.mock.calls[0]?.[0].book.binding).toEqual({ kind: 'perfectBound', finish: 'print' });
   });
 });
 
@@ -82,24 +82,24 @@ function Host({ start, onChange }: { start: Binding; onChange(b: Binding): void 
 describe('the binding’s choice', () => {
   it('gives the finish last chosen back, keeps it between the soft ones, and nothing for a choice already made', async () => {
     const onChange = vi.fn();
-    render(<Host start={{ kind: 'softcover', finish: 'paper' }} onChange={onChange} />);
+    render(<Host start={{ kind: 'stapled', finish: 'paper' }} onChange={onChange} />);
     expect(within(screen.getByRole('group', { name: 'Reliure' })).getAllByRole('button')).toHaveLength(3);
     await userEvent.click(screen.getByRole('button', { name: /^Non relié/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Papier' }));
     expect(onChange).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: /^Dos carré collé/ }));
-    expect(onChange).toHaveBeenLastCalledWith({ kind: 'perfectbound', finish: 'paper' });
+    expect(onChange).toHaveBeenLastCalledWith({ kind: 'perfectBound', finish: 'paper' });
     await userEvent.click(screen.getByRole('button', { name: 'Impression' }));
-    expect(onChange).toHaveBeenLastCalledWith({ kind: 'perfectbound', finish: 'print' });
+    expect(onChange).toHaveBeenLastCalledWith({ kind: 'perfectBound', finish: 'print' });
     await userEvent.click(screen.getByRole('button', { name: /^Relié/ }));
     expect(onChange).toHaveBeenLastCalledWith({ kind: 'hardcover' });
     await userEvent.click(screen.getByRole('button', { name: /^Non relié/ }));
-    expect(onChange).toHaveBeenLastCalledWith({ kind: 'softcover', finish: 'print' });
+    expect(onChange).toHaveBeenLastCalledWith({ kind: 'stapled', finish: 'print' });
   });
 
   it('says a binding in a few words', () => {
     expect(bindingLabel({ kind: 'hardcover' })).toBe('Relié');
-    expect(bindingLabel({ kind: 'softcover', finish: 'print' })).toBe('Non relié (agrafé), couverture Impression');
-    expect(bindingLabel({ kind: 'perfectbound', finish: 'paper' })).toBe('Dos carré collé, couverture Papier');
+    expect(bindingLabel({ kind: 'stapled', finish: 'print' })).toBe('Non relié (agrafé), couverture Impression');
+    expect(bindingLabel({ kind: 'perfectBound', finish: 'paper' })).toBe('Dos carré collé, couverture Papier');
   });
 });

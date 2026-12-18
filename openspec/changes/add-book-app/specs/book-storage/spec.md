@@ -91,13 +91,11 @@ Spec : T-131, T-132, T-133b, F-124.
 ### Requirement: Le projet en un fichier .mph
 Un livre SHALL pouvoir sortir de l'extension dans un fichier **`.mph`** : un zip qui contient `mph.json` (la version
 du format et celle de l'extension), `book.json`, `pages/<id>.json`, `assets/` et `thumbs/`, **sans les versions**. Le
-format est en **version 2** depuis la reliure (round r2 : son `book.json` porte la reliure ; le dos carré collé du
-round r2b dans la même version) : un `.mph` de version 1
-MUST s'importer, comme un livre **relié** ; un `.mph` plus récent que l'extension MUST être refusé avec le message qui
-le dit (« fait avec une version plus récente »). Le choix du bruit de page (round r4, R4-08 : le froissement intégré ou
-un son du livre, `pageTurnSoundId`) entre dans la même version 2 : un `.mph` qui ne l'a pas se lit avec le
-froissement. Il
-MUST se télécharger depuis le menu d'une carte, la sortie « Projet à partager (.mph) » de Terminer, et la sauvegarde.
+format est en **version 2** (son `book.json` porte la reliure, le choix du bruit de page `pageTurnSoundId` et les
+alertes contrôlées). Seule sa **forme actuelle** se lit (« Les formes lues des fichiers ») : un `.mph` d'une version
+plus ancienne, ou d'une forme de la version 2 d'avant sa forme actuelle, MUST être refusé comme un fichier invalide ;
+un `.mph` plus récent que l'extension MUST être refusé avec le message qui le dit (« fait avec une version plus
+récente »). Il MUST se télécharger depuis le menu d'une carte, la sortie « Projet à partager (.mph) » de Terminer, et la sauvegarde.
 Importer un `.mph` (bouton « Nouveau livre ▾ » ou dépôt sur l'accueil) MUST créer un **nouveau** livre (nouvel
 identifiant, publication remise à zéro : un ami qui l'importe publie sous sa propre adresse) après avoir validé chaque
 fichier (schémas, empreintes, invariants) ; un fichier invalide MUST être refusé avec un message, sans rien créer.
@@ -108,9 +106,9 @@ Spec : F-017, F-144b, F-127, T-138, D-17.
 - **WHEN** Léa télécharge « Pipo le petit nuage » en `.mph` et Hugo l'importe dans son application
 - **THEN** Hugo a un nouveau livre identique, non publié, qu'il peut modifier et publier sous son propre nom d'adresse
 
-#### Scenario: Un .mph d'avant la reliure
-- **WHEN** Hugo importe un `.mph` de version 1
-- **THEN** il a un nouveau livre relié, identique à celui du fichier
+#### Scenario: Un .mph d'une forme de développement
+- **WHEN** Hugo importe un `.mph` de version 1, ou de version 2 dont le `book.json` n'a pas `pageTurnSoundId`
+- **THEN** l'import est refusé (« Ce projet est abîmé : il ne s’ouvre pas. ») ; aucun livre n'est créé
 
 #### Scenario: Un livre non relié partagé
 - **WHEN** Léa télécharge un livre non relié à la finition « Papier » en `.mph` et Hugo l'importe
@@ -151,3 +149,24 @@ Spec : F-127, F-024, T-136.
 #### Scenario: Le rappel
 - **WHEN** un livre modifié n'a pas été sauvegardé depuis 31 jours
 - **THEN** sa carte et la bulle de l'application montrent le rappel de sauvegarde
+
+### Requirement: Les formes lues des fichiers
+Tant que Ma Petite Histoire n'est pas publiée, ses fichiers SHALL être lus dans leur **forme actuelle seulement**
+(décision 90, Q9-01 B : « ne pas laisser d'artefact de compatibilité avec des versions de développement ») : le livre
+(`book.json`, ses pages), le `.mph`, le manifeste d'un livre exporté ou publié, le préréglage du lecteur et sa surcharge,
+le document du Dessin en version 3. Aucune montée ni valeur par défaut ne MUST compléter un fichier d'une forme
+intermédiaire du développement : il est refusé par le chemin « invalide » de son lecteur (un livre qui ne s'ouvre pas,
+un `.mph` refusé, un manifeste refusé par le serveur ou le lecteur). Les numéros de version restent ceux d'aujourd'hui
+(livre 2, `.mph` 2, manifeste 2, préréglage 1, page 1, document du Dessin 3 ; les montées du Dessin depuis ses versions
+publiées v1 et v2 restent). **Dès la première release**, la compatibilité entre les versions publiées MUST être
+assurée : un fichier écrit par une version publiée se lit dans toute version suivante ; sa politique (durée, montées,
+plage du lecteur du serveur) sera décidée avant la deuxième release qui change un format.
+Spec : D-17, T-138, T-192.
+
+#### Scenario: Un livre d'une forme de développement
+- **WHEN** Léa ouvre un livre enregistré avant que son `book.json` ait `pageTurnSoundId`
+- **THEN** l'atelier dit « Ce livre ne s’ouvre pas. » ; aucune valeur n'est inventée
+
+#### Scenario: Un préréglage incomplet
+- **WHEN** un manifeste arrive au serveur avec un préréglage sans le groupe `staples`
+- **THEN** le serveur le refuse (« Manifeste invalide (preset.staples : …). ») ; rien n'est publié

@@ -341,7 +341,12 @@ reliures souples, la **finition** de leur couverture et de leur quatrième : **�
 d'impression, par défaut) ou **« Papier »** (mat, le grain du papier des pages). Le code MUST demander à
 `@slopesque/book` ce qu'une reliure implique, par trois prédicats, et ne jamais comparer son genre ailleurs : `isSoft`
 (couvertures souples : agrafé et dos carré collé), `isStapled` (agrafé seulement) et `hasSpine` (relié et dos carré
-collé). La reliure MUST se choisir dans « Nouveau livre » et se changer dans Propriétés › Livre. Changer la reliure
+collé). Les noms enregistrés (livre, `.mph`, manifeste, préréglage) MUST être un seul vocabulaire, le même dans le
+modèle, le serveur, le lecteur, l'application, les tests et cette spec, sans alias (décision 101 b) — le genre de la
+reliure : `hardcover` (« Relié »), `stapled` (« Non relié (agrafé) »), `perfectBound` (« Dos carré collé ») ; la
+famille **souple** (`isSoft` : `stapled` et `perfectBound`) n'est pas un genre ; les groupes du préréglage :
+`softCover` (la couverture des deux reliures souples), `staples` (les agrafes de `stapled`), `perfectBound` (le bloc de
+`perfectBound`) ; les mots de l'interface ne changent pas. La reliure MUST se choisir dans « Nouveau livre » et se changer dans Propriétés › Livre. Changer la reliure
 d'un livre MUST être **un pas de l'historique de la structure** (il s'annule, sans confirmation) ; une note MUST dire ce
 qui change (les repères des couvertures, la tranche ou le dos) ; les deux couvertures prennent la marque « à
 vérifier » quand leur surface change (pas entre les deux reliures souples, qui ont la même ; la finition y est
@@ -349,7 +354,7 @@ gardée). Le changement MUST NOT
 perdre de contenu : les documents des deux couvertures changent de taille (le carton et ses rabats ↔ une page et son
 fond perdu) sans qu'aucun calque ne bouge par rapport au format fini (ce qui sort de la planche est voilé, gardé), et les
 réglages de la tranche et de la géométrie du carton restent dans le livre : revenir à l'autre reliure rend exactement
-le livre d'avant. Un livre enregistré avant la reliure MUST s'ouvrir **relié**. La reliure suit le livre partout : une
+le livre d'avant. La reliure suit le livre partout : une
 version garde la sienne, « Dupliquer » et « Dupliquer vers un autre format » la gardent, un `.mph` la porte. La
 miniature de la couverture (accueil, liste des pages, versions) MUST montrer sa face visible : pour une reliure souple,
 la page de couverture au ratio du format. Un livre agrafé se plie par feuilles de 4 pages : son nombre de pages
@@ -374,9 +379,10 @@ Spec : F-040b, F-069c, F-069d, F-069e, F-065b, D-17, F-016, F-123.
 - **THEN** aucun calque des couvertures ne bouge et elles ne prennent pas la marque « à vérifier » ; la finition reste
   « Papier » ; l'encart Tranche apparaît avec un dos de 5,4 mm ; `Ctrl+Z` rend le livre agrafé
 
-#### Scenario: Un livre d'avant la reliure
-- **WHEN** Léa ouvre un livre enregistré avant le round r2, ou importe un `.mph` de cette époque
-- **THEN** le livre est relié, sa couverture inchangée
+#### Scenario: Les noms enregistrés
+- **WHEN** Léa crée un livre « Non relié (agrafé) », finition « Papier », puis le passe en « Dos carré collé »
+- **THEN** son `book.json` porte `{ "kind": "stapled", "finish": "paper" }`, puis `{ "kind": "perfectBound", "finish":
+  "paper" }` ; un `book.json` qui porte un autre genre (`softcover`, `perfectbound`) ne s'ouvre pas
 
 ### Requirement: L'éditeur de page est le Dessin au profil livre
 Chaque page SHALL être un document du Dessin, édité par le vrai éditeur du Dessin monté avec le profil « page de
@@ -702,8 +708,7 @@ l'onglet Impression (round r3 ; l'onglet Page jusque-là) MUST dire chaque risqu
 la zone de sécurité », « Réduire l'image ») ; choisir une alerte choisit l'élément. Les alertes **contrôlées** (« Alertes
 contrôlées ») restent listées mais MUST NOT compter dans la pastille de leur page ni dans « N pages à vérifier ». Un
 livre en profil Écran MUST
-rappeler, avant le PDF imprimeur, que ses marges sont réduites. Les pages d'un livre enregistré avant la marque « à
-vérifier » sont lues comme vérifiées.
+rappeler, avant le PDF imprimeur, que ses marges sont réduites.
 Spec : F-097, F-097b, F-097e, F-098, F-095, F-065b.
 
 #### Scenario: Une image trop petite
@@ -821,8 +826,7 @@ les 5 dernières et « Toutes les versions… » ; une version est aussi créée
 (« Publié le 14 déc. »). La fenêtre des versions MUST montrer pour chacune sa miniature, son nom, sa date et son
 origine, et offrir « Restaurer » (qui enregistre d'abord l'état courant), « Ouvrir en lecture » (dans l'aperçu 3D, sans
 restaurer ; l'aperçu fermé, la fenêtre des versions se rouvre) et « Supprimer ». Une version ne recopie ni les images ni
-les pages inchangées. Une version garde la reliure du livre : la restaurer rend aussi sa reliure ; une version
-enregistrée avant la reliure se lit reliée.
+les pages inchangées. Une version garde la reliure du livre : la restaurer rend aussi sa reliure.
 Spec : F-120, F-121, F-122, F-123, F-124.
 
 #### Scenario: Restaurer une version

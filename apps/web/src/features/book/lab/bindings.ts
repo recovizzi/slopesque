@@ -9,8 +9,8 @@ export type LabFinish = 'print' | 'paper';
 
 export const KIND_LABEL: Readonly<Record<LabKind, string>> = {
   hardcover: 'Relié',
-  softcover: 'Non relié (agrafé)',
-  perfectbound: 'Dos carré collé',
+  stapled: 'Non relié (agrafé)',
+  perfectBound: 'Dos carré collé',
 };
 export const FINISH_LABEL: Readonly<Record<LabFinish, string>> = { print: 'Impression', paper: 'Papier' };
 
@@ -23,16 +23,16 @@ export function bindingOf(kind: LabKind, finish: LabFinish): EngineBinding {
   return { kind, finish };
 }
 
-/** The binding the address asks: `?binding=hardcover|softcover|perfectbound` and `?finish=print|paper`; `print` and
+/** The binding the address asks: `?binding=hardcover|stapled|perfectBound` and `?finish=print|paper`; `print` and
  *  `paper` alone, a stapled book in that finish; anything else, a hard cover. */
 export function labBinding(binding: string | null, finish: string | null = null): EngineBinding {
-  if (binding === 'print' || binding === 'paper') return bindingOf('softcover', binding);
+  if (binding === 'print' || binding === 'paper') return bindingOf('stapled', binding);
   const f: LabFinish = finish === 'paper' ? 'paper' : 'print';
-  return binding === 'softcover' || binding === 'perfectbound' ? bindingOf(binding, f) : { kind: 'hardcover' };
+  return binding === 'stapled' || binding === 'perfectBound' ? bindingOf(binding, f) : { kind: 'hardcover' };
 }
 
 export const finishOf = (b: EngineBinding): LabFinish => (b.kind === 'hardcover' ? 'print' : b.finish);
 
 /** The pages a book of this binding is shown with: a perfect bound one, never fewer than a glued spine holds. */
 export const samplePages = (b: EngineBinding, pages: number): number =>
-  b.kind === 'perfectbound' && pages < PERFECT_MIN_PAGES ? PERFECT_SAMPLE_PAGES : pages;
+  b.kind === 'perfectBound' && pages < PERFECT_MIN_PAGES ? PERFECT_SAMPLE_PAGES : pages;

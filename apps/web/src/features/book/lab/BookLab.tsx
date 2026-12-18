@@ -2,7 +2,7 @@
 // F-108): the 3D engine on a demo book (square, portrait, landscape; pages drawn by the engine) or on an exported book,
 // every number of its preset tuned live (Tweakpane), the debugging helpers, the replayable scenarios. `?test=1`: the
 // engine's test mode (`window.__MPH_TEST__`); `?theme=light|dark`: the page's theme; `?shape=`, `?binding=`
-// (`hardcover`, `softcover`, `perfectbound`; `print`, `paper`: stapled) and `?finish=`, `?pages=`, `?bg=`: the book
+// (`hardcover`, `stapled`, `perfectBound`; `print`, `paper`: stapled) and `?finish=`, `?pages=`, `?bg=`: the book
 // shown first. Scripts drive it through `window.bookLab`.
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { BookShape, RenderPreset } from '@slopesque/book';

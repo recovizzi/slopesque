@@ -14,7 +14,7 @@ import { bindingZ, restZ, sheetsBySide, type BookDims } from '../book/layout.js'
 import type { EngineBinding } from '../book/source.js';
 import { bindTextures, placeholders } from '../engine/bind.js';
 import { DEFAULT_PRESET } from '../preset.js';
-import { dims, PERFECT, perfectDims, restPose, settings, softDims } from '../test-support.js';
+import { dims, PERFECT, perfectDims, restPose, settings, stapledDims } from '../test-support.js';
 import { pageKey, type TextureKey } from '../textures/keys.js';
 import { newFlipper, requestTurn, stepFlipper, type Flipper } from '../turns/flipper.js';
 import { leafPoses } from '../turns/leaf-pose.js';
@@ -24,7 +24,7 @@ import { foldDepth } from './fold.js';
 import { sharedUniforms } from './shaders.js';
 
 const shared = sharedUniforms();
-const STAPLED: EngineBinding = { kind: 'softcover', finish: 'paper' };
+const STAPLED: EngineBinding = { kind: 'stapled', finish: 'paper' };
 const book = (d: BookDims, binding: EngineBinding) => buildBook(d, binding, shared, DEFAULT_PRESET, [8, 2]);
 const pose = (b: BookMeshes, f: Flipper) => poseBook(b, shared, restPose(b.dims, f));
 
@@ -72,7 +72,7 @@ describe('the leaves at the binding', () => {
   it('every leaf that curls takes it, in every binding (a landing fold drew a dark slit at the gutter in each)', () => {
     const books: [BookDims, EngineBinding][] = [
       [dims(6), { kind: 'hardcover' }],
-      [softDims(6), STAPLED],
+      [stapledDims(6), STAPLED],
       [perfectDims(24), PERFECT],
     ];
     for (const [d, binding] of books)
@@ -91,13 +91,13 @@ describe('the leaves at the binding', () => {
 
 describe('a stapled book’s fold', () => {
   it('only a stapled book has one: a perfect bound book its flat spine, a hard cover its boards', () => {
-    expect(fold(book(softDims(6), STAPLED))).toBeTruthy();
+    expect(fold(book(stapledDims(6), STAPLED))).toBeTruthy();
     const glued = book(perfectDims(24), PERFECT);
     expect(glued.covers.kind === 'soft' && [glued.covers.fold, !!glued.covers.spine]).toEqual([null, true]);
   });
 
   it('closed: a half round from the back cover’s binding edge to the front’s, its normals outward', () => {
-    const d = softDims(6);
+    const d = stapledDims(6);
     const b = book(d, STAPLED);
     pose(b, newFlipper(0));
     const m = fold(b);
@@ -122,7 +122,7 @@ describe('a stapled book’s fold', () => {
   });
 
   it('the staples’ crowns sit on it, no shadow round them', () => {
-    const d = softDims(6);
+    const d = stapledDims(6);
     const b = book(d, STAPLED);
     pose(b, newFlipper(0));
     const s = b.staples!;
@@ -133,7 +133,7 @@ describe('a stapled book’s fold', () => {
   });
 
   it('in the covers’ colours: the front cover’s picture and the back cover’s', () => {
-    const d = softDims(4);
+    const d = stapledDims(4);
     const b = book(d, STAPLED);
     const textures = new Map<TextureKey, Texture>();
     const get = (k: TextureKey) => textures.get(k) ?? textures.set(k, new DataTexture()).get(k)!;

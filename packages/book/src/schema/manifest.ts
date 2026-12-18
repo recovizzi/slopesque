@@ -1,6 +1,5 @@
 // The manifest of an exported or published book: what the reader reads (without zod, in its own bundle); the server
-// checks it with this schema, an older version brought up to date first (`upgradeManifest`). The reader accepts a
-// range of `manifestVersion`s.
+// checks it with this schema, its current form only. The reader accepts a range of `manifestVersion`s.
 import { z } from 'zod';
 import { CountSchema, HashSchema, IsoSchema, LanguageSchema, NameSchema, UnitSchema, VersionSchema } from './common.js';
 import { BindingSchema, CoverGeometrySchema, FormatSchema } from './format.js';
@@ -8,8 +7,7 @@ import { PresentationSchema } from './presentation.js';
 import { RenderPresetSchema } from './preset.js';
 import { SOUND_KINDS } from './sound.js';
 
-/** 2: the binding (`binding`; a soft book's `cover` and `textures.spine` null). A manifest of version 1 is a hard
- *  bound book's. */
+/** 2: the binding (`binding`; a soft book's `cover` and `textures.spine` null). */
 export const MANIFEST_VERSION = 2;
 
 /** A texture: where it is (a `data:` URI in a single file, a relative path in an archive, a fingerprint online). */
@@ -73,11 +71,3 @@ export const BookManifestSchema = z.strictObject({
   build: z.strictObject({ hash: HashSchema, extensionVersion: VersionSchema, date: IsoSchema }),
 });
 export type BookManifest = z.infer<typeof BookManifestSchema>;
-
-const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
-
-/** A manifest of an older version brought up to this one (others as they are): version 1 is a hard bound book's. */
-export function upgradeManifest(json: unknown): unknown {
-  if (!isRecord(json) || json.manifestVersion !== 1) return json;
-  return { ...json, manifestVersion: MANIFEST_VERSION, binding: { kind: 'hardcover' } };
-}

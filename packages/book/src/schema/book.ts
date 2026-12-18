@@ -21,7 +21,7 @@ import { PresentationSchema } from './presentation.js';
 import { RenderOverridesSchema } from './preset.js';
 import { SoundPlanSchema } from './sound.js';
 
-/** 2: the binding (`binding`; a book of version 1 is hard bound: `load.ts`). */
+/** 2: the binding (`binding`). Only this version is read. */
 export const BOOK_VERSION = 2;
 
 /** A font of the book: the rich text's own reference (`fontRef` of @slopesque/shared), one type for the book, its

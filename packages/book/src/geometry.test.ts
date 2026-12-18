@@ -26,7 +26,7 @@ import {
   spineWidthMm,
   TRIM_MM,
 } from './geometry.js';
-import { perfectBook, softBook, squareBook } from './fixtures.js';
+import { perfectBook, stapledBook, squareBook } from './fixtures.js';
 import { pageMarks } from './marks.js';
 import { FormatSchema } from './schema/format.js';
 import { HARDCOVER } from './schema/format.js';
@@ -141,8 +141,8 @@ describe('the spine', () => {
 
 describe('the bindings’ predicates', () => {
   const HARD_B = { kind: 'hardcover' } as const;
-  const STAPLED = { kind: 'softcover', finish: 'print' } as const;
-  const PERFECT = { kind: 'perfectbound', finish: 'paper' } as const;
+  const STAPLED = { kind: 'stapled', finish: 'print' } as const;
+  const PERFECT = { kind: 'perfectBound', finish: 'paper' } as const;
   it('says soft, stapled and with a spine, from a binding or what carries one', () => {
     expect([HARD_B, STAPLED, PERFECT].map(b => [isSoft(b), isStapled(b), hasSpine(b)])).toEqual([
       [false, false, true],
@@ -165,7 +165,7 @@ describe('the bindings’ predicates', () => {
 
 describe('a soft book’s covers', () => {
   it('are a page’s: the cut and its bleed, its binding on the spine side, no fold nor hinge', () => {
-    const { book } = softBook();
+    const { book } = stapledBook();
     const front = coverMarks(book.format, book, 'cover-front');
     const back = coverMarks(book.format, book, 'cover-back');
     const g = pageGeometry(book.format, 'left');
@@ -187,7 +187,7 @@ describe('a perfect bound book’s covers', () => {
     const zones = pageMarks(book, 0).zones.map(z => z.kind);
     expect(zones).toContain('hinge');
     expect(zones).not.toContain('gutter');
-    expect(pageMarks(softBook().book, 0).zones.map(z => z.kind)).toContain('gutter');
+    expect(pageMarks(stapledBook().book, 0).zones.map(z => z.kind)).toContain('gutter');
     expect(pageMarks(book, 1).zones.map(z => z.kind)).toContain('gutter');
     expect(pages[0].draw.canvas.width).toBe(pages[1].draw.canvas.width);
   });
@@ -215,7 +215,7 @@ describe('the places of a book', () => {
       fold: null,
       hinge: null,
     });
-    const { book: soft } = softBook();
+    const { book: soft } = stapledBook();
     expect(placeMarks(soft.format, soft, { role: 'cover-front' }).face).toEqual(pageGeometry(soft.format, 'left').trim);
   });
 });

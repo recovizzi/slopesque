@@ -87,7 +87,7 @@ export function demoBook(o: Partial<DemoOptions> & { shape: BookShape }): Engine
   const hue = (seed * 53) % 360;
   const binding = o.binding ?? HARDCOVER;
   const soft = binding.kind !== 'hardcover';
-  const glued = binding.kind === 'perfectbound';
+  const glued = binding.kind === 'perfectBound';
   // a glued spine as wide as the printer makes it, the page's height; a title only when it is wide enough
   const spineMm = glued
     ? { w: perfectSpineMm(2 * sheets), h: trimMm.h }

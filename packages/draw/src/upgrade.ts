@@ -1,12 +1,12 @@
 // Reading a document of an older version (openspec add-draw-motion, design.md § 2; add-book-app, design.md § 3): a v1
 // or v2 document becomes a v3 one — `v: 3`, `motion: null` (v1) and `pin: null` (v1, v2) on each layer that has
-// none, in the whole tree (a composition's layers) and on each stamp's element —, and a text (a layer, an evolution's
-// step) written before text boxes, of any version, gets `box: null` for its `boxWidth` (never set: a point text, as it
-// showed); nothing else changes. Pure, idempotent (a current document, or anything else, is given back as it is) and
-// with structural sharing, memoised by object: an old layer read twice gives the same new layer, a layer that already
-// has its fields is kept as it is (an undo step kept in an older version applied to a newer document brings old
-// layers among new ones: kept-history.ts, `upgradeLayers`). It reads JSON, never throws, and checks nothing:
-// `parseDocument` validates what it gives.
+// none, in the whole tree (a composition's layers) and on each stamp's element —, and its texts (a layer, an
+// evolution's step) get `box: null` for their `boxWidth` (never set: a point text, as it showed); nothing else changes.
+// A v3 document is read in its current form only. Pure, idempotent (a current document, or anything else, is given
+// back as it is) and with structural sharing, memoised by object: an old layer read twice gives the same new layer, a
+// layer that already has its fields is kept as it is (an undo step kept in an older version applied to a newer
+// document brings old layers among new ones: kept-history.ts, `upgradeLayers`). It reads JSON, never throws, and
+// checks nothing: `parseDocument` validates what it gives.
 import { DOCUMENT_VERSION } from './schema/parts.js';
 
 type Obj = Record<string, unknown>;
@@ -89,10 +89,9 @@ function withFields(d: Obj): Obj {
  *  none lacks one): what an older undo step brings back into a newer document (kept-history.ts). */
 export const upgradeLayers = (json: unknown): unknown => (isObj(json) ? withFields(json) : json);
 
-/** A stored document in the current version (see the head comment); what is not a v1, v2 or v3 document is given
- *  back. */
+/** A stored document in the current version (see the head comment); what is not a v1 or v2 document (a v3 one too)
+ *  is given back. */
 export function upgradeDocument(json: unknown): unknown {
-  if (!isObj(json) || (json.v !== 1 && json.v !== 2 && json.v !== DOCUMENT_VERSION)) return json;
-  if (json.v === DOCUMENT_VERSION) return withFields(json);
+  if (!isObj(json) || (json.v !== 1 && json.v !== 2)) return json;
   return memo(json, d => ({ ...withFields(d), v: DOCUMENT_VERSION }));
 }

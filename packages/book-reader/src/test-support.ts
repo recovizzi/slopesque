@@ -14,11 +14,11 @@ export const dims = (
 ): BookDims => bookDims(TRIM_MM[shape], sheets, COVER_GEOMETRY, DEFAULT_PRESET.book, binding);
 
 /** A soft cover's dimensions (« non relié »). */
-export const softDims = (sheets = 6, shape: keyof typeof TRIM_MM = 'square'): BookDims =>
-  bookDims(TRIM_MM[shape], sheets, COVER_GEOMETRY, DEFAULT_PRESET.book, SOFT, DEFAULT_PRESET.softCover.thicknessCm);
+export const stapledDims = (sheets = 6, shape: keyof typeof TRIM_MM = 'square'): BookDims =>
+  bookDims(TRIM_MM[shape], sheets, COVER_GEOMETRY, DEFAULT_PRESET.book, STAPLED, DEFAULT_PRESET.softCover.thicknessCm);
 
-const SOFT: EngineBinding = { kind: 'softcover', finish: 'print' };
-export const PERFECT: EngineBinding = { kind: 'perfectbound', finish: 'print' };
+const STAPLED: EngineBinding = { kind: 'stapled', finish: 'print' };
+export const PERFECT: EngineBinding = { kind: 'perfectBound', finish: 'print' };
 
 /** A perfect bound book's dimensions (« dos carré collé »). */
 export const perfectDims = (sheets = 24, shape: keyof typeof TRIM_MM = 'square'): BookDims =>

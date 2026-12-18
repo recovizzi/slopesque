@@ -29,14 +29,6 @@ const SoftCoverSchema = z.strictObject({
 });
 export type SoftCoverPreset = z.infer<typeof SoftCoverSchema>;
 
-/** The soft cover's values for a preset saved before them (the reader's default preset says the same). */
-export const SOFT_COVER: SoftCoverPreset = {
-  thicknessCm: 0.03,
-  stiffness: 1.6,
-  print: { roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.3, grain: 0.02 },
-  paper: { roughness: 0.92, clearcoat: 0, clearcoatRoughness: 0.5, grain: 0.06 },
-};
-
 /** The staples of a stapled book (« non relié »), at its fold: how many, the outer ones' distance from the head and the
  *  foot (a part of the height; the others spread evenly between), the crown's length and the wire's thickness, the
  *  metal's colour, roughness and shine (its reflection of the room, times the scene's), the shadow they cast on the
@@ -53,18 +45,6 @@ const StaplesSchema = z.strictObject({
 });
 export type StaplesPreset = z.infer<typeof StaplesSchema>;
 
-/** The staples' values for a preset saved before them (the reader's default preset says the same). */
-export const STAPLES: StaplesPreset = {
-  count: 2,
-  inset: 0.25,
-  lengthCm: 1.2,
-  wireCm: 0.07,
-  color: '#c5c9cf',
-  roughness: 0.3,
-  shine: 2,
-  shadow: 0.5,
-};
-
 /** A perfect bound book's block, glued at its spine: its pages open less flat than a stapled book's — they rise near
  *  the gutter (`riseCm` at most) and settle `reachCm` from it. */
 const PerfectBoundSchema = z.strictObject({
@@ -72,9 +52,6 @@ const PerfectBoundSchema = z.strictObject({
   reachCm: PositiveSchema,
 });
 export type PerfectBoundPreset = z.infer<typeof PerfectBoundSchema>;
-
-/** The perfect bound block's values for a preset saved before them (the reader's default preset says the same). */
-export const PERFECT_BOUND: PerfectBoundPreset = { riseCm: 0.12, reachCm: 1.4 };
 
 export const RenderPresetSchema = z.strictObject({
   presetVersion: z.literal(1),
@@ -101,8 +78,8 @@ export const RenderPresetSchema = z.strictObject({
     spineGapCm: nonNegative,
     blockSettleMs: PositiveSchema,
     /** How far from the binding the top pages of an open book reach their block's height: the higher block's top
-     *  page dips into the gutter to meet the other at the binding. Default for the books saved before it. */
-    gutterCm: PositiveSchema.default(1.5),
+     *  page dips into the gutter to meet the other at the binding. */
+    gutterCm: PositiveSchema,
   }),
   materials: z.strictObject({
     cover: z.strictObject({
@@ -119,9 +96,9 @@ export const RenderPresetSchema = z.strictObject({
     turnShadow: UnitSchema,
     curlShadow: UnitSchema,
   }),
-  softCover: SoftCoverSchema.default(() => structuredClone(SOFT_COVER)),
-  staples: StaplesSchema.default(() => structuredClone(STAPLES)),
-  perfectBound: PerfectBoundSchema.default(() => structuredClone(PERFECT_BOUND)),
+  softCover: SoftCoverSchema,
+  staples: StaplesSchema,
+  perfectBound: PerfectBoundSchema,
   curl: z.strictObject({
     radiusRatio: PositiveSchema,
     liftRatio: nonNegative,
@@ -140,10 +117,10 @@ export const RenderPresetSchema = z.strictObject({
     /** The last part of a turn where the curl flattens, for a clean landing. */
     landing: UnitSchema,
     /** A page held: the smoothing of its follow of the hand (ms), the hand's pull before it moves (a part of the
-     *  page's width), the outer part of the page a hand can take. Defaults for the books saved before them. */
-    followMs: nonNegative.default(70),
-    deadZone: UnitSchema.default(0.04),
-    grabZone: UnitSchema.default(0.5),
+     *  page's width), the outer part of the page a hand can take. */
+    followMs: nonNegative,
+    deadZone: UnitSchema,
+    grabZone: UnitSchema,
   }),
   lights: z.strictObject({
     envIntensity: nonNegative,
@@ -192,13 +169,8 @@ export const RenderPresetSchema = z.strictObject({
 });
 export type RenderPreset = z.infer<typeof RenderPresetSchema>;
 
-/** The author's overrides: any of the preset's top-level groups, whole (a group they lack stays the base's: no
- *  default put in its place). */
-export const RenderOverridesSchema = RenderPresetSchema.partial().extend({
-  softCover: SoftCoverSchema.optional(),
-  staples: StaplesSchema.optional(),
-  perfectBound: PerfectBoundSchema.optional(),
-});
+/** The author's overrides: any of the preset's top-level groups, whole (a group they lack stays the base's). */
+export const RenderOverridesSchema = RenderPresetSchema.partial();
 export type RenderOverrides = z.infer<typeof RenderOverridesSchema>;
 
 /** The preset a book is shown with: `base` (the reader's default), its groups replaced by the overrides' ones. */
