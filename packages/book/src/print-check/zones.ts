@@ -4,7 +4,7 @@
 // board's three free edges, its wrap beyond them; a soft cover: an interior page's) and the band along a cover's spine
 // (a hard cover's hinge, a perfect bound cover's comfort score). What is important for the safety zone: a text always
 // (`text` and `rich` layers: important by default, and not to be unmarked), another layer when the page lists it.
-import { coverMarks, coverSpineSide, pageGeometry, spineSideOf, type Rect } from '../formats.js';
+import { coverMarks, coverSpineSide, pageGeometry, spineSideOf, type Rect } from '../geometry.js';
 import type { Layer } from '../draw-seam.js';
 import type { Book } from '../schema/book.js';
 import type { Page } from '../schema/page.js';

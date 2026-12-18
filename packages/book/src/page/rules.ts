@@ -1,10 +1,10 @@
 // The invariants of a page (spec § 5.4: 2 and 9) and their repair on load. The drawing's own invariants (references,
 // layer ids, one pinned layer at the bottom) are the drawing model's; here, what the book asks of it.
-import { hasAnimation, kindOf, pinnedBottom, richLayers, richTextOf } from './draw-seam.js';
-import { pageSurfacePx } from './formats.js';
-import type { Book } from './schema/book.js';
-import type { Page } from './schema/page.js';
-import { keptKeys } from './print-check/keys.js';
+import { hasAnimation, kindOf, pinnedBottom, richLayers, richTextOf } from '../draw-seam.js';
+import { pageSurfacePx } from '../geometry.js';
+import type { Book } from '../schema/book.js';
+import type { Page } from '../schema/page.js';
+import { keptKeys } from '../print-check/keys.js';
 
 /** Layers a page's drawing may have. */
 export const MAX_PAGE_LAYERS = 10;

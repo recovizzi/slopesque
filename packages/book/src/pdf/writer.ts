@@ -6,7 +6,7 @@
 // made, a page's pictures straight from the caller's arrays, so a page is let go before the next is rendered; only
 // the objects' offsets and the pages' numbers are kept until the end (the page tree, the cross-reference table).
 // Millimetres in, from the top left corner, as the book measures; points out, from the bottom left, as PDF does.
-import type { Rect, Size } from '../formats.js';
+import type { Rect, Size } from '../geometry.js';
 import { srgbProfile, SRGB_PROFILE_NAME } from './icc.js';
 import { jpegInfo } from './jpeg.js';
 

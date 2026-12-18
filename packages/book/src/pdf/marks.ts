@@ -1,7 +1,7 @@
 // The marks of a printer's PDF (spec F-192, F-193, T-261, T-262): trim marks at the four corners of the finished page
 // and fold marks over the cover's folds, drawn outside the bleed (never on what is printed), in the room the MediaBox
 // keeps for them around the bleed. Millimetres, in the page's frame.
-import type { Rect } from '../formats.js';
+import type { Rect } from '../geometry.js';
 import type { PdfLine } from './writer.js';
 
 /** A mark starts this far from the bleed and is this long. */

@@ -3,7 +3,15 @@
 // its hinge hatched and veiled, its safety zone; a soft cover's, an interior page's (its binding's side on the spine;
 // a perfect bound cover's comfort score hatched there). In the drawing's pixels; painted and snapped to by the editor,
 // never rendered. The shape is the editor's `PageMarks` (its host gives them as they are).
-import { coverMarks, coverSpineSide, isSoft, pageGeometry, spineSideOf, type Rect, type SpineSide } from './formats.js';
+import {
+  coverMarks,
+  coverSpineSide,
+  isSoft,
+  pageGeometry,
+  spineSideOf,
+  type Rect,
+  type SpineSide,
+} from './geometry.js';
 import type { Book } from './schema/book.js';
 import { px } from './units.js';
 

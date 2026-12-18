@@ -3,7 +3,7 @@
 // faces; its manifest without board nor spine, a version 1 manifest a hard book's.
 import { describe, expect, it } from 'vitest';
 import { endpaperSizeMm } from './cover/endpapers.js';
-import { coverMarks, pageGeometry } from './formats.js';
+import { coverMarks, pageGeometry } from './geometry.js';
 import { softBook, squareBook, fixtureManifest } from './fixtures.js';
 import { manifestFiles, manifestIssues } from './manifest-rules.js';
 import { pageMarks, trimBoxPx } from './marks.js';

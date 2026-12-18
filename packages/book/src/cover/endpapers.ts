@@ -3,7 +3,7 @@
 // for 3 mm on its three free edges. A soft cover (stapled or perfect bound) has no board and no turn-in: they are its
 // garde, the whole back of the cover sheet edge to edge — drawn like a page, the finished page and its bleed on the
 // four sides; a screen shows its finished page, the printer gets its bleed too (render/targets.ts).
-import { isSoft, pageGeometry } from '../formats.js';
+import { isSoft, pageGeometry } from '../geometry.js';
 import type { Book } from '../schema/book.js';
 import { lighten, solidOf } from './colour.js';
 

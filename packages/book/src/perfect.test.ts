@@ -13,7 +13,7 @@ import {
   perfectSpineMm,
   SPINE_TEXT_MARGIN_MM,
   SPINE_TEXT_MIN_MM,
-} from './formats.js';
+} from './geometry.js';
 import { manifestIssues } from './manifest-rules.js';
 import { pageMarks } from './marks.js';
 import { outputWeights } from './render/estimate.js';

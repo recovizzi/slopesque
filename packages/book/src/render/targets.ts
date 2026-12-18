@@ -23,7 +23,7 @@ import {
   type Rect,
   type Size,
   type SpineSide,
-} from '../formats.js';
+} from '../geometry.js';
 import { px } from '../units.js';
 import type { Book } from '../schema/book.js';
 import type { BookFormat } from '../schema/format.js';
@@ -136,7 +136,7 @@ function encoding(target: RenderTarget, mmBox: Size): Omit<RenderSpec, 'target' 
   }
 }
 
-/** What a target renders of the page at `place` (its drawing at the size its role has: formats.ts). */
+/** What a target renders of the page at `place` (its drawing at the size its role has: geometry.ts). */
 export function pageRenderSpec(format: BookFormat, casing: Casing, place: PagePlace, target: RenderTarget): RenderSpec {
   const { box, surface } = boxMm(format, casing, place, target);
   return { target, box: pixels(box, surface), ...encoding(target, box) };

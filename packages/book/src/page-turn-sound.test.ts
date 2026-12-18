@@ -5,8 +5,8 @@ import { squareBook } from './fixtures.js';
 import { MPH_VERSION, readMph, type MphFiles } from './mph.js';
 import { BookManifestSchema } from './schema/manifest.js';
 import { EMPTY_SOUND_PLAN, type SoundPlan } from './schema/sound.js';
-import { changeSound, choosePageTurn, PAGE_TURN_NONE, PAGE_TURN_RUSTLE, pageTurnOf } from './sound-edit.js';
-import { dropSound, repairSound, soundIssues } from './sound-rules.js';
+import { changeSound, choosePageTurn, PAGE_TURN_NONE, PAGE_TURN_RUSTLE, pageTurnOf } from './sound/edit.js';
+import { dropSound, repairSound, soundIssues } from './sound/rules.js';
 import { manifestSound } from './sound/manifest.js';
 import { book, json, manifest, sound, ulid } from './test-support.js';
 

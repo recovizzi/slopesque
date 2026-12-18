@@ -1,7 +1,7 @@
 // Reading a stored book or page: the schema, then the repair of what can be, then the invariants; never throws.
 import { readDrawing } from './draw-seam.js';
 import { bookIssues, repairBook } from './book-rules.js';
-import { pageIssues, repairPage } from './page-rules.js';
+import { pageIssues, repairPage } from './page/rules.js';
 import { BOOK_VERSION, BookSchema, type Book } from './schema/book.js';
 import { HARDCOVER } from './schema/format.js';
 import { PageSchema, type Page } from './schema/page.js';

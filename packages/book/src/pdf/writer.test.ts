@@ -2,7 +2,7 @@
 // exact sizes, the printer's boxes, the JPEGs passed through, the sRGB output intent, the writing as it goes.
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream, type PDFPage } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
-import { TRIM_MM, type Rect } from '../formats.js';
+import { TRIM_MM, type Rect } from '../geometry.js';
 import { MARK_ROOM_MM, trimMarks } from './marks.js';
 import { flatJpeg, INFO, keptWriter } from './pdf-test-support.js';
 import { pdfDate, PdfError, pdfNumber, pdfText, PT_PER_MM, type PdfPage } from './writer.js';

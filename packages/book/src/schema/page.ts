@@ -1,4 +1,4 @@
-// A page: its own file (`pages/<id>.json`). A cover is a page too, with a bigger surface (formats.ts). The drawing is
+// A page: its own file (`pages/<id>.json`). A cover is a page too, with a bigger surface (geometry.ts). The drawing is
 // the Dessin's document, in pixels at 300 dpi.
 import { z } from 'zod';
 import { DrawDocumentSchema, KeptStepSchema } from '../draw-seam.js';

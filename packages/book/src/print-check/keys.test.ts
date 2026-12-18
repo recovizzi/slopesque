@@ -7,7 +7,7 @@ import { createBook } from '../create.js';
 import { perfectBook } from '../fixtures.js';
 import { loadBook, loadPage } from '../load.js';
 import { MPH_VERSION, readMph } from '../mph.js';
-import { pageIssues, repairPage } from '../page-rules.js';
+import { pageIssues, repairPage } from '../page/rules.js';
 import { insertBlank } from '../structure.js';
 import { json } from '../test-support.js';
 import { bookAlerts } from './book.js';

@@ -5,7 +5,7 @@
 // synchronous: a short hash of the canonical JSON (FNV-1a, two 32-bit lanes), not a cryptographic one.
 import type { FontRef } from '@slopesque/shared';
 import { richLayers, type DrawDocument, type RichLayer } from './draw-seam.js';
-import { canonicalJson } from './page/build-hash.js';
+import { canonicalJson } from './html/build-hash.js';
 import type { Book } from './schema/book.js';
 
 /** The renderer's version: a new one makes every picture again. */

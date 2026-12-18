@@ -8,7 +8,7 @@ import { softCoverTemplate } from '../cover/print-soft-cover.js';
 import { endpaperSizeMm } from '../cover/endpapers.js';
 import { createBook } from '../create.js';
 import { softBook } from '../fixtures.js';
-import { makeFormat, type Rect } from '../formats.js';
+import { makeFormat, type Rect } from '../geometry.js';
 import { SHAPES } from '../schema/format.js';
 import { pageRenderSpec, placeOf } from '../render/targets.js';
 import { PX_PER_MM } from '../units.js';

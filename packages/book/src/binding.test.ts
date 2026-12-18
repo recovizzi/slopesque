@@ -14,7 +14,7 @@ import {
 } from './binding.js';
 import { bookIssues } from './book-rules.js';
 import { insertBlank, removePage } from './structure.js';
-import { coverMarks, pageGeometry, pageSurfacePx, surfacePx } from './formats.js';
+import { coverMarks, pageGeometry, pageSurfacePx, surfacePx } from './geometry.js';
 import { perfectBook, softBook, squareBook } from './fixtures.js';
 import type { Book } from './schema/book.js';
 import type { Binding } from './schema/format.js';

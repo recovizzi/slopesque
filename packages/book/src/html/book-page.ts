@@ -8,7 +8,7 @@
 import type { Language } from '../schema/common.js';
 import type { BookManifest } from '../schema/manifest.js';
 import { escapeHtml, scriptCode, scriptJsonParts, styleCode } from './escape.js';
-import { BOOK_PAGE_IDS } from './ids.js';
+import { BOOK_PAGE_IDS } from './contract.js';
 
 export { BOOK_PAGE_IDS };
 

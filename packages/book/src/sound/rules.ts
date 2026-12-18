@@ -3,7 +3,7 @@
 // sounds. Deleting a page deletes its cue, deleting a sound takes it off its cues and off the page turn (`dropSound`,
 // `dropPageCue`); a stored plan with a hole in its cues is repaired on load, one whose page turn names no sound is
 // refused.
-import type { PageSoundCue, SoundPlan } from './schema/sound.js';
+import type { PageSoundCue, SoundPlan } from '../schema/sound.js';
 
 const isEmpty = (cue: PageSoundCue): boolean =>
   !cue.silence && cue.ambianceSoundId === null && cue.effectSoundId === null;

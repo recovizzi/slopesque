@@ -3,7 +3,7 @@
 // tout le livre »): the colour, and the pinned layer in place of theirs (a copy of its own, its picture's record with
 // it) — between pages of one size only (a cover's surface is not an interior page's).
 import { newId as newLayerId } from '@slopesque/draw';
-import { MAX_PAGE_LAYERS } from './page-rules.js';
+import { MAX_PAGE_LAYERS } from './page/rules.js';
 import type { Page } from './schema/page.js';
 
 /** The page's background colour (`#rrggbbaa`, null: none) and its pinned picture layer. */

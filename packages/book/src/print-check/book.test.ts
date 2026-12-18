@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { fillSheets, SADDLE_MAX_PAGES } from '../binding.js';
 import { createBook } from '../create.js';
 import { perfectBook, softBook, squareBook } from '../fixtures.js';
-import { PERFECT_HINGE_MM, PERFECT_MIN_PAGES } from '../formats.js';
+import { PERFECT_HINGE_MM, PERFECT_MIN_PAGES } from '../geometry.js';
 import { insertBlank } from '../structure.js';
 import { PX_PER_MM } from '../units.js';
 import { bookAlerts, fillLabel, rebindLabel } from './book.js';

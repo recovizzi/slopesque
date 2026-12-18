@@ -3,12 +3,12 @@
 // the side of the binding (left on a right-hand page, right on a left-hand one). In millimetres in the page's frame
 // (its bleed included, as the drawing), and in the drawing's pixels.
 import { emptyBookDoc } from '@slopesque/shared';
-import { addLayer, asRichDoc, makeRich, resizeRich, setLocked, setTransform, type DrawDocument } from './draw-seam.js';
-import { pageGeometry, spineSideOf, type Rect } from './formats.js';
-import { BOOK_PAGE_PROFILE } from './page-profile.js';
-import type { BookFormat } from './schema/format.js';
-import type { Page } from './schema/page.js';
-import { px } from './units.js';
+import { addLayer, asRichDoc, makeRich, resizeRich, setLocked, setTransform, type DrawDocument } from '../draw-seam.js';
+import { pageGeometry, spineSideOf, type Rect } from '../geometry.js';
+import { BOOK_PAGE_PROFILE } from './profile.js';
+import type { BookFormat } from '../schema/format.js';
+import type { Page } from '../schema/page.js';
+import { px } from '../units.js';
 
 export const ZONE_MARGINS = ['narrow', 'normal', 'wide'] as const;
 export type ZoneMargin = (typeof ZONE_MARGINS)[number];

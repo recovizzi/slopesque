@@ -4,7 +4,7 @@
 // page, a cover's board) and its picture's size; the words of the page; the sounds its cue plays and the corner of its
 // sound button, outside the safety zone. Pure: the pictures are rendered by the web, which writes the files (xhtml.ts,
 // opf.ts) as they come.
-import { coverMarks, pageGeometry, spineSideOf, type Rect, type Size } from '../formats.js';
+import { coverMarks, pageGeometry, spineSideOf, type Rect, type Size } from '../geometry.js';
 import type { Book } from '../schema/book.js';
 import type { Language } from '../schema/common.js';
 import type { PageRole } from '../schema/page.js';

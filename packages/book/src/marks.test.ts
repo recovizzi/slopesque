@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { backgroundOf, copyBackground } from './background.js';
 import { pageMarks, trimBoxPx } from './marks.js';
-import { BOOK_PAGE_PROFILE } from './page-profile.js';
+import { BOOK_PAGE_PROFILE } from './page/profile.js';
 import { setPin } from '@slopesque/draw';
 import { book, pages, withPicture } from './test-support.js';
 import { px } from './units.js';

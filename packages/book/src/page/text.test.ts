@@ -3,10 +3,10 @@
 // text; a pinned background stays under it); a cover, a text page or a full page stay as they are; the drawing's step
 // undone, the page is no text page, redone it is one again.
 import { describe, expect, it } from 'vitest';
-import { createBook } from './create.js';
-import { MAX_PAGE_LAYERS, pageIssues } from './page-rules.js';
-import { isTextPage, makeTextPage, withMainText } from './text-page.js';
-import { withPicture } from './test-support.js';
+import { createBook } from '../create.js';
+import { MAX_PAGE_LAYERS, pageIssues } from './rules.js';
+import { isTextPage, makeTextPage, withMainText } from './text.js';
+import { withPicture } from '../test-support.js';
 
 const made = () => {
   const { book, pages } = createBook({ title: 'Pipo', author: 'Léa', shape: 'square', interiorPages: 4 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { cueOf, cuesUsing, dropPageCue, dropSound, repairSound, soundIssues } from './sound-rules.js';
-import { EMPTY_SOUND_PLAN, type PageSoundCue, type SoundPlan } from './schema/sound.js';
-import { sound, ulid } from './test-support.js';
+import { cueOf, cuesUsing, dropPageCue, dropSound, repairSound, soundIssues } from './rules.js';
+import { EMPTY_SOUND_PLAN, type PageSoundCue, type SoundPlan } from '../schema/sound.js';
+import { sound, ulid } from '../test-support.js';
 
 const [p1, p2, p3] = [ulid(1), ulid(2), ulid(3)];
 const pageIds = new Set([p1, p2, p3]);

@@ -1,10 +1,10 @@
 // The studio's changes to the sound plan (openspec add-book-app, book-app « Sons d'un livre », « Poser les sons sur
 // les pages »; spec F-170…F-172, F-175): a sound added, changed or taken out, an ambience, « Silence » or an effect put
 // on a page, moved to another or taken off, the page turn's sound chosen. Each gives the plan to keep, never against
-// invariant 8 (sound-rules.ts): a mark the plan does not know is refused (the same plan comes back), « Silence » and an
+// invariant 8 (rules.ts): a mark the plan does not know is refused (the same plan comes back), « Silence » and an
 // ambience take each other's place on a page, a cue left with nothing goes.
-import type { PageSoundCue, Sound, SoundPlan } from './schema/sound.js';
-import { cueOf } from './sound-rules.js';
+import type { PageSoundCue, Sound, SoundPlan } from '../schema/sound.js';
+import { cueOf } from './rules.js';
 
 /** The two tracks of a page: its ambience (or « Silence ») and its effect. */
 export type SoundTrack = 'ambiance' | 'effect';

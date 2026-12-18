@@ -2,11 +2,11 @@
 // alone on the left; the « Page texte » zone at the margins, wider on the binding's side.
 import { describe, expect, it } from 'vitest';
 import { createBook } from './create.js';
-import { makeFormat } from './formats.js';
-import { pageIssues } from './page-rules.js';
+import { makeFormat } from './geometry.js';
+import { pageIssues } from './page/rules.js';
 import type { PageRef } from './schema/page.js';
 import { pageLabel, spreadOf, spreadPages, spreadsOf } from './spreads.js';
-import { adjustMainText, mainZoneMm, mainZonePx, withMainText, zoneMarginOf } from './text-page.js';
+import { adjustMainText, mainZoneMm, mainZonePx, withMainText, zoneMarginOf } from './page/text.js';
 import { px } from './units.js';
 
 const refs = (n: number) => Array.from({ length: n }, (_, i) => ({ id: String(i) }) as PageRef);

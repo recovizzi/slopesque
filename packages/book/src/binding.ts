@@ -6,13 +6,13 @@
 // page ») covers the new surface again. A soft book's sheets fold four pages each: its interior pages are a multiple
 // of four, a rule the print check states and one gesture fixes (blank pages at the end); a thick one prints badly.
 import { coverBox, pinnedBottom, reframe } from './draw-seam.js';
-import { coverMarks, coverSpineSide, isSoft, isStapled, pageSurfacePx, type Casing, type Rect } from './formats.js';
+import { coverMarks, coverSpineSide, isSoft, isStapled, pageSurfacePx, type Casing, type Rect } from './geometry.js';
 import { interiorOf } from './book-rules.js';
 import { insertBlank, type StructureChange, type StructureOptions } from './structure.js';
 import type { Book } from './schema/book.js';
 import type { Binding } from './schema/format.js';
 import type { Page } from './schema/page.js';
-import { unlocked } from './text-page.js';
+import { unlocked } from './page/text.js';
 import { px } from './units.js';
 
 /** The pages a saddle stitched sheet holds. */

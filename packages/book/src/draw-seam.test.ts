@@ -3,7 +3,7 @@
 import { makeComp, makeRich, makeShape, makeText, parseDocument, setPin, type DrawDocument } from '@slopesque/draw';
 import { describe, expect, it } from 'vitest';
 import { blankDrawing, drawingText, kindOf, PAGE_FORMAT, pinnedBottom, readDrawing } from './draw-seam.js';
-import { pageIssues, repairPage } from './page-rules.js';
+import { pageIssues, repairPage } from './page/rules.js';
 import type { Page } from './schema/page.js';
 import { book, json, pages } from './test-support.js';
 

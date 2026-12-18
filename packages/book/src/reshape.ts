@@ -7,11 +7,11 @@
 // again; every page is marked « à vérifier ». Locked layers are moved too, and stay locked: the reshaping is no gesture.
 import { coverBox, pinnedBottom, reframe } from './draw-seam.js';
 import { EMPTY_HASH } from './create.js';
-import { makeFormat, pageSurfacePx } from './formats.js';
+import { makeFormat, pageSurfacePx } from './geometry.js';
 import { SHAPES, type BookFormat, type BookShape } from './schema/format.js';
 import type { Book } from './schema/book.js';
 import type { Page } from './schema/page.js';
-import { placeMainText, unlocked, zoneMarginOf } from './text-page.js';
+import { placeMainText, unlocked, zoneMarginOf } from './page/text.js';
 
 /** The skeleton and each page made again for the copy (the web's `Reshape`). */
 export interface BookReshape {

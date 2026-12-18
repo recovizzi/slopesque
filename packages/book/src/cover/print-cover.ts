@@ -1,11 +1,11 @@
 // The printer's cover in one piece (spec F-193, T-262): a generic case-wrap template, from left to right the flap, the
 // back cover, its hinge, the spine, the front cover's hinge, the front cover and its flap, the flaps also above and
 // below. Made of the two covers' drawings as they are — their whole surface: the board's face and its wrap on the
-// three free edges (formats.ts `coverMarks`) — on each side of the spine. The hinges are the bands of the faces along
+// three free edges (geometry.ts `coverMarks`) — on each side of the spine. The hinges are the bands of the faces along
 // the spine (`hingeMm`: nothing important there), so a thicker book only widens the spine. The spine is the printer's:
 // the sheets times the paper's thickness, plus the two boards, both figures the printer's own (to check with its
 // template). Millimetres, from the sheet's top left corner.
-import { coverMarks, type Casing, type Rect, type Size } from '../formats.js';
+import { coverMarks, type Casing, type Rect, type Size } from '../geometry.js';
 import type { BookFormat } from '../schema/format.js';
 
 /** A sheet of the printer's paper, by default (mm). */

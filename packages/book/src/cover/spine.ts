@@ -1,4 +1,4 @@
-// The spine (spec F-063, F-064, F-069b): its width from the sheets (formats.ts `spineWidthMm`; a perfect bound book's
+// The spine (spec F-063, F-064, F-069b): its width from the sheets (geometry.ts `spineWidthMm`; a perfect bound book's
 // from its pages, `perfectSpineMm`), said « 7 mm pour 14 pages »; its text — « Titre · Auteur » (auto), or the text
 // chosen — written along it, vertical, in the book's font; its colour — the front cover's background (auto), or the
 // colour chosen. The text's size follows the width; a text too long for the spine's length loses the author first
@@ -15,7 +15,7 @@ import {
   SPINE_TEXT_MARGIN_MM,
   SPINE_TEXT_MIN_MM,
   spineWidthMm,
-} from '../formats.js';
+} from '../geometry.js';
 import { frNumber } from '../print-check/messages.js';
 import type { Book } from '../schema/book.js';
 import { inkOn, solidOf } from './colour.js';

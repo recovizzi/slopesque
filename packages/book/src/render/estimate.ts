@@ -3,7 +3,7 @@
 // the reader's code once. An estimate — a page of flat colours weighs less, a photograph more —, shown in the outputs'
 // list, the warning of the single file past 30 MB and the publication's limit before anything is sent.
 import { spineSizePx } from '../cover/documents.js';
-import { hasSpine, isSoft } from '../formats.js';
+import { hasSpine, isSoft } from '../geometry.js';
 import type { Book } from '../schema/book.js';
 import {
   endpaperRenderSpec,

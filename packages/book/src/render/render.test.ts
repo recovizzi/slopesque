@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { drawnBook, squareBook } from '../fixtures.js';
 import { loadPage } from '../load.js';
 import { SHAPES } from '../schema/format.js';
-import { coverMarks, pageSurfacePx } from '../formats.js';
+import { coverMarks, pageSurfacePx } from '../geometry.js';
 import { px } from '../units.js';
 import type { Book } from '../schema/book.js';
 import { endpaperDocument, spineDocument, spineSizePx } from '../cover/documents.js';

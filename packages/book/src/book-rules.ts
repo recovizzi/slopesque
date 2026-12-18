@@ -1,8 +1,8 @@
 // The invariants of the book's skeleton (spec § 5.4: 1, 6, 8 and the format), and their repair on load. The schema
 // checks each field; these rules check the book across its fields. A rule that can be repaired is, so that a book
 // stored with a hole still opens; what cannot (an odd number of pages) is left to `bookIssues`.
-import { canonicalFormat, sameFormat } from './formats.js';
-import { repairSound, soundIssues } from './sound-rules.js';
+import { canonicalFormat, sameFormat } from './geometry.js';
+import { repairSound, soundIssues } from './sound/rules.js';
 import type { Book } from './schema/book.js';
 import type { PageRef, PageRole } from './schema/page.js';
 

@@ -5,11 +5,11 @@ import { makeRich, makeShape, setPin, type Layer } from '@slopesque/draw';
 import { describe, expect, it } from 'vitest';
 import { EMPTY_HASH } from './create.js';
 import { estimateText, layerBounds } from './draw-seam.js';
-import { pageSurfacePx } from './formats.js';
+import { pageSurfacePx } from './geometry.js';
 import { reshapeBook, reshapePage, reshapeTo } from './reshape.js';
 import type { Page } from './schema/page.js';
 import { book, json, pages } from './test-support.js';
-import { mainZonePx } from './text-page.js';
+import { mainZonePx } from './page/text.js';
 
 const text = {
   v: 1,

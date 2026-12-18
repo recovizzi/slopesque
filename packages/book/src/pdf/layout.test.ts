@@ -5,7 +5,7 @@
 import { PDFDocument, type PDFPage } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { bigBook, squareBook } from '../fixtures.js';
-import { COVER_GEOMETRY, coverMarks, pageGeometry, sheetCount, spineWidthMm, type Rect } from '../formats.js';
+import { COVER_GEOMETRY, coverMarks, pageGeometry, sheetCount, spineWidthMm, type Rect } from '../geometry.js';
 import { pageRenderSpec, placeOf } from '../render/targets.js';
 import { PX_PER_MM } from '../units.js';
 import { coverPlan, printPlan, screenPlan, type PlannedPage } from './layout.js';

@@ -6,7 +6,7 @@ import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { softCoverTemplate } from '../cover/print-soft-cover.js';
 import { perfectBook } from '../fixtures.js';
-import { makeFormat, PERFECT_GLUE_MM, perfectSpineMm, type Rect } from '../formats.js';
+import { makeFormat, PERFECT_GLUE_MM, perfectSpineMm, type Rect } from '../geometry.js';
 import { SHAPES } from '../schema/format.js';
 import { coverPlan, type PlannedPage } from './layout.js';
 import { MARK_ROOM_MM } from './marks.js';

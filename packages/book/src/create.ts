@@ -1,7 +1,7 @@
 // A new book: its skeleton and its blank pages (« Nouveau livre »). The ids and the date come from the caller when it
 // must be deterministic (tests, fixtures).
 import { blankDrawing } from './draw-seam.js';
-import { COVER_GEOMETRY, makeFormat, pageSurfacePx, type Casing } from './formats.js';
+import { COVER_GEOMETRY, makeFormat, pageSurfacePx, type Casing } from './geometry.js';
 import { newUlid, type Ulid } from './ids.js';
 import { slugFromTitle } from './slug.js';
 import { BOOK_VERSION, type Book } from './schema/book.js';

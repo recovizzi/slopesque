@@ -7,7 +7,7 @@
 // cover's on the right, each the garde's whole drawing (its finished page and its bleed, cover/endpapers.ts) cut at the
 // fold — or, perfect bound, short of the glue's band, left blank around the spine. The sheet is the open spread and 3 mm
 // of bleed on its four edges; no board, no turn-in. Millimetres, from the sheet's top left corner.
-import { coverSpineSide, PERFECT_GLUE_MM, type Rect, type Size } from '../formats.js';
+import { coverSpineSide, PERFECT_GLUE_MM, type Rect, type Size } from '../geometry.js';
 import { printBoxMm } from '../render/targets.js';
 import type { BookFormat } from '../schema/format.js';
 

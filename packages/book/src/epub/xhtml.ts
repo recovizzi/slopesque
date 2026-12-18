@@ -3,7 +3,7 @@
 // of contents — the cover, the beginning, the end —, the landmarks, the list of pages). Every text of a player is
 // escaped, and stripped of what XML cannot hold.
 import type { Language } from '../schema/common.js';
-import { escapeHtml } from '../page/escape.js';
+import { escapeHtml } from '../html/escape.js';
 import { EPUB_PATHS, fromPackage, fromPage } from './files.js';
 import type { EpubImage, EpubModel, EpubPage } from './model.js';
 

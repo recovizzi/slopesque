@@ -3,7 +3,7 @@
 // a manifest around given textures (the server's publication tests). `@slopesque/book/fixtures`.
 import { createBook, type BookWithPages } from './create.js';
 import { SHAPES, type BindingKind, type BookShape } from './schema/format.js';
-import { hasSpine, isSoft } from './formats.js';
+import { hasSpine, isSoft } from './geometry.js';
 import { newUlid, type Ulid } from './ids.js';
 import { MANIFEST_VERSION, type BookManifest } from './schema/manifest.js';
 import type { RenderPreset } from './schema/preset.js';

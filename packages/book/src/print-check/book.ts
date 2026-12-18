@@ -6,7 +6,7 @@
 // `PERFECT_MIN_PAGES` its spine is too thin to glue well; stapled instead, one gesture). A hard book: nothing to say.
 // Each line keyed by its rule and the interior pages it measured, marked « Contrôlé » when the book checked that key.
 import { pagesToFill, SADDLE_MAX_PAGES, SADDLE_PAGES, tooThickToStaple } from '../binding.js';
-import { isSoft, isStapled, PERFECT_MIN_PAGES } from '../formats.js';
+import { isSoft, isStapled, PERFECT_MIN_PAGES } from '../geometry.js';
 import { interiorOf } from '../book-rules.js';
 import type { Book } from '../schema/book.js';
 import type { Binding } from '../schema/format.js';

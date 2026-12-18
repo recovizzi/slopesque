@@ -20,7 +20,7 @@ import {
   SPINE_TEXT_MIN_MM,
   spineWidthMm,
   TRIM_MM,
-} from './formats.js';
+} from './geometry.js';
 import { FormatSchema } from './schema/format.js';
 import { HARDCOVER } from './schema/format.js';
 

@@ -13,7 +13,7 @@ import {
   type Path,
 } from '@slopesque/draw';
 import { createBook, type BookWithPages } from './create.js';
-import { coverMarks, pageGeometry, spineSideOf, type Rect } from './formats.js';
+import { coverMarks, pageGeometry, spineSideOf, type Rect } from './geometry.js';
 import { px } from './units.js';
 import type { BookShape } from './schema/format.js';
 import type { Page } from './schema/page.js';

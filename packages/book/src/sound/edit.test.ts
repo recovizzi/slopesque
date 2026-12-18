@@ -1,19 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_SOUND_PLAN, type SoundPlan } from './schema/sound.js';
-import {
-  addSound,
-  changeSound,
-  clearMark,
-  markOf,
-  moveMark,
-  putMark,
-  SILENCE,
-  soundsBytes,
-  trackOf,
-} from './sound-edit.js';
-import { friezeOf, hearingAt } from './sound-frieze.js';
-import { soundIssues } from './sound-rules.js';
-import { book, sound, ulid } from './test-support.js';
+import { EMPTY_SOUND_PLAN, type SoundPlan } from '../schema/sound.js';
+import { addSound, changeSound, clearMark, markOf, moveMark, putMark, SILENCE, soundsBytes, trackOf } from './edit.js';
+import { friezeOf, hearingAt } from './frieze.js';
+import { soundIssues } from './rules.js';
+import { book, sound, ulid } from '../test-support.js';
 
 const forest = { ...sound('ambiance', ulid(10)), name: 'Forêt' };
 const sea = { ...sound('ambiance', ulid(11)), name: 'Mer', bytes: 2_000_000 };

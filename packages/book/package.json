@@ -10,12 +10,12 @@
       "default": "./dist/index.js"
     },
     "./geometry": {
-      "types": "./dist/formats.d.ts",
-      "default": "./dist/formats.js"
+      "types": "./dist/geometry.d.ts",
+      "default": "./dist/geometry.js"
     },
     "./page-ids": {
-      "types": "./dist/page/ids.d.ts",
-      "default": "./dist/page/ids.js"
+      "types": "./dist/html/contract.d.ts",
+      "default": "./dist/html/contract.js"
     },
     "./sound": {
       "types": "./dist/sound/index.d.ts",

@@ -10,7 +10,7 @@ import {
   type RichLayer,
   type Transform,
 } from '@slopesque/draw';
-import { makeFormat } from '../formats.js';
+import { makeFormat } from '../geometry.js';
 import type { Book } from '../schema/book.js';
 import type { MarginProfile } from '../schema/format.js';
 import type { Page } from '../schema/page.js';

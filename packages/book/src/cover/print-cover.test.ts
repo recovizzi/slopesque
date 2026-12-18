@@ -2,7 +2,7 @@
 // up to the sheet's, the spine from the sheets and the printer's figures, the covers' surfaces as the editor draws
 // them, a thicker book widening the spine alone.
 import { describe, expect, it } from 'vitest';
-import { COVER_GEOMETRY, coverMarks, makeFormat, sheetCount, TRIM_MM } from '../formats.js';
+import { COVER_GEOMETRY, coverMarks, makeFormat, sheetCount, TRIM_MM } from '../geometry.js';
 import { coverSpineMm, coverTemplate, PRINT_PAPER_MM, type CoverTemplate } from './print-cover.js';
 import { HARDCOVER } from '../schema/format.js';
 

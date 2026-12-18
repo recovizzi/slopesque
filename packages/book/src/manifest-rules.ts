@@ -3,7 +3,7 @@
 // spine for a hard cover and a perfect bound one and none for a stapled one, indices within the pages, cues naming
 // sounds of their kind (the page turn's sound, a sound of the manifest: its schema). The server refuses a manifest with
 // an issue; the panel checks its own before sending anything.
-import { hasSpine, isSoft } from './formats.js';
+import { hasSpine, isSoft } from './geometry.js';
 import type { BookManifest, TextureRef } from './schema/manifest.js';
 
 export type ManifestFileKind = 'texture' | 'audio';

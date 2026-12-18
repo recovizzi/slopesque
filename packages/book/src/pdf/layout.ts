@@ -30,7 +30,7 @@ import {
   spineWidthMm,
   type Rect,
   type Size,
-} from '../formats.js';
+} from '../geometry.js';
 import { printBoxMm } from '../render/targets.js';
 import type { Book } from '../schema/book.js';
 import { spreadsOf } from '../spreads.js';

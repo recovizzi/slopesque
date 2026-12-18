@@ -1,8 +1,8 @@
 // The invariants of spec § 5.4 and their repair.
 import { describe, expect, it } from 'vitest';
 import { bookIssues, interiorOf, repairBook } from './book-rules.js';
-import { pageIssues, repairPage, MAX_PAGE_LAYERS } from './page-rules.js';
-import { makeFormat } from './formats.js';
+import { pageIssues, repairPage, MAX_PAGE_LAYERS } from './page/rules.js';
+import { makeFormat } from './geometry.js';
 import { blankDrawing } from './draw-seam.js';
 import { makeComp, makeInk, makeShape } from '@slopesque/draw';
 import type { Book } from './schema/book.js';

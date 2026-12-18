@@ -1,25 +1,28 @@
 // @slopesque/book — the pure model of « Ma Petite Histoire »: no DOM, no React, no three, no I/O. A book is a skeleton
 // (`book.json`) and pages (`pages/<id>.json`), each page a drawing of `@slopesque/draw` in pixels at 300 dpi.
-//   units.ts, ids.ts         millimetres and pixels; ULIDs
+//   units.ts, ids.ts         millimetres, points and pixels; ULIDs
 //   schema/                  the zod schemas (types inferred): format, page, book, sound, presentation, preset, meta,
 //                            manifest, version; `draw-seam.ts` is the one file that reads the drawing's document
-//   book-rules.ts, page-rules.ts, sound-rules.ts, load.ts   the invariants of spec § 5.4, their repair, loading
-//   sound-edit.ts, sound-frieze.ts   the studio's changes to the sound plan, what its frieze and Page tab show
+//   book-rules.ts, load.ts   the book's invariants (spec § 5.4) and their repair; loading a book and its pages
+//   geometry.ts              the formats, the margin profiles, the geometry of a page and of a cover, the spine
+//                            (`@slopesque/book/geometry`, without zod: the reader's bundle)
+//   page/                    a page of the book: the editor's profile, its invariants, the « Page texte » zone
 //   sound/                   the ambience timeline, the sounds of a place, the effects' queue, the manifest's sound
-//                            (`@slopesque/book/sound`, without zod: the reader's bundle)
-//   formats.ts               the formats, the margin profiles, the geometry of a page and of a cover, the spine
-//   page-profile.ts, marks.ts the editor's profile of a page, its marks
+//                            (`@slopesque/book/sound`, without zod: the reader's bundle); the sound plan's invariants,
+//                            the studio's changes to it and what its frieze and Page tab show (not in that entry)
+//   marks.ts                 the marks of a page in the editor
 //   structure.ts, background.ts pages inserted, copied, removed, moved; a background copied
-//   spreads.ts, text-page.ts the spreads of the page list; the « Page texte » zone at the margins
+//   spreads.ts               the spreads of the page list
 //   create.ts, fixtures.ts   a new book; the small books the tests share (`@slopesque/book/fixtures`)
 //   reshape.ts               « Dupliquer vers un autre format »: a book and its pages made again at another shape
-//   binding.ts               the three bindings: the covers laid again, a stapled book's pages four to a sheet
-//   rich-key.ts              the key of a rich layer's picture: up to date or stale (invariant 9)
+//   binding.ts               the three bindings: the covers laid again, a stapled book's pages four to a signature
+//   rich-key.ts              the key of a rich layer's picture (invariant 9)
 //   name-fold.ts, slug.ts, publish-name.ts   file slugs and the name of the published address
 //   project.ts               the index's summary of a book, its publication state, the reminders, a book's copy
 //   mph.ts                   the files of a book's project (`.mph` and the device's folder), read into a new book
 //   manifest-rules.ts        a manifest's files and coherence (checked by the server before it publishes)
-//   page/                    the page of a book (`bookPage`: a single file, an archive, the server) and its build hash
+//   html/                    the HTML page of a book (`bookPage`: a single file, an archive, the server), its build
+//                            hash and its contract with the reader (`@slopesque/book/page-ids`)
 //   print-check/             the print check of a page: its zones, its alerts and their fixes; the book's binding lines
 //   cover/                   the spine and the endpapers: their text, colours and small drawings; the printer's cover
 //   render/                  what a book is rendered to: each target's box and encoding, the paper under a render, the
@@ -38,9 +41,9 @@ export * from './schema/book.js';
 export * from './schema/meta.js';
 export * from './schema/manifest.js';
 export * from './schema/version.js';
-export * from './formats.js';
+export * from './geometry.js';
 export { pageLabel, spreadOf, spreadPages, spreadsOf, type Spread } from './spreads.js';
-export { BOOK_PAGE_PROFILE, PAGE_SIDE } from './page-profile.js';
+export { BOOK_PAGE_PROFILE, PAGE_SIDE } from './page/profile.js';
 export { pageMarks, trimBoxPx, type MarkLine, type MarkZone, type PageMarkSet } from './marks.js';
 export {
   duplicatePage,
@@ -67,10 +70,10 @@ export {
   zoneMarginOf,
   type TextPageRefusal,
   type ZoneMargin,
-} from './text-page.js';
+} from './page/text.js';
 export { bookIssues, interiorOf, repairBook } from './book-rules.js';
-export { MAX_PAGE_LAYERS, pageIssues, repairPage } from './page-rules.js';
-export { cueOf, cuesUsing, dropPageCue, dropSound, repairSound, soundIssues } from './sound-rules.js';
+export { MAX_PAGE_LAYERS, pageIssues, repairPage } from './page/rules.js';
+export { cueOf, cuesUsing, dropPageCue, dropSound, repairSound, soundIssues } from './sound/rules.js';
 export * from './sound/index.js';
 export {
   addSound,
@@ -91,8 +94,8 @@ export {
   type PageTurnChoice,
   type SoundMark,
   type SoundTrack,
-} from './sound-edit.js';
-export { friezeOf, hearingAt, type FriezePage, type FriezeSpread, type PageHearing } from './sound-frieze.js';
+} from './sound/edit.js';
+export { friezeOf, hearingAt, type FriezePage, type FriezeSpread, type PageHearing } from './sound/frieze.js';
 export { loadBook, loadPage, reconcilePages, type Loaded } from './load.js';
 export {
   blankPage,
@@ -191,9 +194,9 @@ export {
   defaultDescription,
   type BookPageInput,
   type BookPageLinks,
-} from './page/book-page.js';
-export { bookBuildHash, canonicalJson, sha256Hex } from './page/build-hash.js';
-export { escapeHtml } from './page/escape.js';
+} from './html/book-page.js';
+export { bookBuildHash, canonicalJson, sha256Hex } from './html/build-hash.js';
+export { escapeHtml } from './html/escape.js';
 // the print check (print-check/)
 export {
   applyPrintFix,

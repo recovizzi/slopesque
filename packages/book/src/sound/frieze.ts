@@ -3,11 +3,11 @@
 // the pages by spread, under each its ambience — the sound heard there, « Silence », or nothing yet before the first
 // ambience —, a flag where a cue starts it, the left page of a spread whose right page plays something else (« En
 // paysage, la page de droite l'emporte »), and its effect. Also what the Page tab says is heard on a page.
-import type { PageRef } from './schema/page.js';
-import type { SoundPlan } from './schema/sound.js';
-import { slotCues } from './sound/manifest.js';
-import { ambianceAt, soundsForSpread } from './sound/timeline.js';
-import { spreadsOf } from './spreads.js';
+import type { PageRef } from '../schema/page.js';
+import type { SoundPlan } from '../schema/sound.js';
+import { slotCues } from './manifest.js';
+import { ambianceAt, soundsForSpread } from './timeline.js';
+import { spreadsOf } from '../spreads.js';
 
 export interface FriezePage {
   /** Its slot (its index in the book). */
