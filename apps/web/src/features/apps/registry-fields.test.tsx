@@ -51,6 +51,26 @@ describe('housekeeping', () => {
     expect(sweep).toHaveBeenCalledTimes(2);
   });
 
+  test('one still running when the account changes sets no dot for the new one', async () => {
+    const tick = () => new Promise(r => setTimeout(r));
+    const verdicts = new Map<string, () => void>();
+    housekeeping.poll = ctx => {
+      verdicts.set(ctx.scope, () => ctx.dot(true));
+      return Promise.resolve();
+    };
+    const apps = useApps.getState();
+    apps.load('http://s|me');
+    await tick();
+    apps.load('http://s|other');
+    await tick();
+    act(() => useApps.getState().launch('poll'));
+    act(() => useApps.getState().toRoom());
+    verdicts.get('http://s|me')?.();
+    expect(useApps.getState().dots).toEqual({});
+    verdicts.get('http://s|other')?.();
+    expect(useApps.getState().dots).toEqual({ poll: true });
+  });
+
   test('every app’s, never blocking, a failure silent and logged once per app', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const done = vi.fn(() => Promise.resolve());
