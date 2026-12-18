@@ -959,7 +959,27 @@ Rémi a essayé `feat/book-app` à `7eefb9b7` (proposal, décisions 86 à 89 ; s
 - **La garde comme une page (R5-01).** La correction du round r4 (l'habillage gardé sur le GPU, §19d) ne suffit pas
   dans le navigateur de Rémi : la garde réapparaît encore après un tournage par-dessus. Règle : la garde n'a **pas de
   chemin à elle** ; elle est une face de feuille comme les autres, avec le même préchargement, la même conservation et
-  le même budget que les pages ; la cause réelle et sa correction sont écrites ici à la fusion.
+  le même budget que les pages. **La cause réelle n'était pas une texture.** Relevée image par image dans le Lab, sous
+  le vrai GPU de la machine (Chromium, ANGLE sur D3D12, Intel Iris Xe) comme sous SwiftShader : la texture de la garde
+  reste la même, en pleine définition, sans aucun envoi au GPU de tout l'aller-retour — elle suit déjà le chemin des
+  pages (la même réserve de textures, le même plan : un tournage d'avance, le même budget). Ce qui « se charge », c'est
+  le **bloc de pages** : son épaisseur suit les feuilles de son côté une fois le tournage fini, puis se tasse en
+  150 ms ; en revenant sur la garde, la page qui la quitte était encore comptée dans le bloc gauche, dont le dessus —
+  un papier uni, sans l'ombre de la page qui tourne — couvrait la garde pendant tout le tournage et jusqu'à ce qu'il
+  se soit tassé : la garde « apparaissait » alors d'un coup (écart de 14 à 44 sur 255 au point mesuré). Une page ne le
+  montre jamais : elle est posée **sur** son bloc, la garde **dessous** (le carton d'un relié, le sol d'une couverture
+  souple). Les tests du round r4 comparaient les textures (identité, définition), jamais l'image : ils ne pouvaient pas
+  le voir. Un livre en dos carré collé de l'échantillon (48 pages) ne le montrait pas : le bloc d'une seule feuille y
+  est trop mince pour être dessiné. **Règle** : un bloc sur lequel plus aucune feuille ne repose (toutes celles de son
+  côté tournent ou sont soulevées par un coin) n'est plus dessiné, dès la première image du tournage — la garde se
+  montre sous la page qui la quitte, avec l'ombre de celle-ci, comme une page sous une page ; tout autre bloc garde
+  son épaisseur et son tassement (`blockSheets`, `turns/leaf-pose.ts`). Aucune mémoire de plus ; le plan des textures
+  ne change pas (l'habillage reste gardé en pleine définition pour la vie du livre où il tient, §19d). Tests : le
+  livre posé image par image dans chaque reliure (`scene/garde.test.ts`), et dans le Lab, chaque image de la
+  couverture ouverte, d'une page tournée sur la garde puis du retour, devant et derrière, lue telle quelle et garde
+  seule (`bookLab.gardeCheck`, `tests/e2e/book/lab-garde.mjs`) ; l'aperçu du panneau, le HTML hors ligne (Chromium)
+  et le livre publié reviennent sur la garde d'une planche 2 : une fois la page posée, la garde ne change plus
+  (`garde-return.mjs`).
 - **La passe de qualité.** Sur la méthode d'ARCH-004 : mesures du code ajouté, revues par zone, constats dans
   `.ai-docs/apps-011/work/AUDIT-MPH.md`, « À faire » corrigés sans changement de comportement, de protocole, de schéma
   ni de format, « À décider » au lot 9 (`.ai-docs/apps-011/QUESTIONS-9.md`), docs remises à jour, relecture à neuf ;

@@ -99,7 +99,9 @@ charnière creusée le long du dos, une tranche qui relie les plats et porte le 
 faces, deux **blocs de pages** dont l'épaisseur suit le nombre de feuilles de chaque côté, et une ombre de contact
 au sol. La largeur de la tranche MUST croître avec le nombre de feuilles. Une feuille au repos MUST être posée sur
 son bloc ; pendant un tournage, sa base MUST passer de la hauteur du bloc droit à celle du bloc gauche, les blocs
-changeant d'épaisseur à la fin du tournage (150 ms) ; les pages sont centrées verticalement sur le carton. La scène MUST
+changeant d'épaisseur à la fin du tournage (150 ms) — sauf un bloc sur lequel plus aucune feuille ne repose : il MUST
+NOT être dessiné dès le début du tournage, pour que la **garde** se montre sous la page qui la quitte comme une page
+sous une page, sans apparition (round r5, R5-01) ; les pages sont centrées verticalement sur le carton. La scène MUST
 compter ces objets et eux seuls (pas d'ombre portée plein écran par défaut). Un livre **agrafé** MUST n'avoir ni
 plats, ni débord, ni charnière, ni tranche : sa couverture et sa quatrième sont des **feuilles** de la taille d'une page
 (« Couvertures souples »), les blocs de pages sont posés au sol, et le côté du dos est le pli des feuilles, tenu par
@@ -132,6 +134,12 @@ Spec : F-157, T-005, T-005b, T-005c, T-006, T-007.
 #### Scenario: Ouvert au milieu
 - **WHEN** le livre de 24 pages est ouvert sur la planche du milieu
 - **THEN** les blocs gauche et droit ont la même épaisseur
+
+#### Scenario: Retour sur la garde
+- **WHEN** Léa, sur la planche 2 d'un livre relié, agrafé ou en dos carré collé, revient sur la garde et la page 1, ou
+  tourne la dernière page vers la garde de fin puis revient
+- **THEN** la garde se montre sous la page à mesure que celle-ci se soulève, avec son ombre, et ne change pas quand la
+  page se pose : rien ne la couvre que la page qui tourne, et sa texture reste la même, en pleine définition
 
 ### Requirement: Les agrafes du livre agrafé
 Un livre **agrafé** SHALL avoir **deux agrafes métalliques** au pli, à environ ¼ et ¾ de sa hauteur (round r2b, Q7-03

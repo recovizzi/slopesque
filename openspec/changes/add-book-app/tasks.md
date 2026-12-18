@@ -598,7 +598,7 @@ de régression ; les règles de test de `CLAUDE.perso.md` (« Tests et travail e
 - [x] 13.0 [docs] Le round r5 écrit dans ce changement (proposal, design §19e, ces tâches) ; le lot 8 inscrit
       (`QUESTIONS-8.md` « Réponses », ses mots) ; les confirmations de Rémi inscrites (`CONFIRM.md`, la fiche de la
       tâche) — Opus (orchestrateur)
-- [ ] 13.1 [book-reader] R5-01 — **la garde traitée comme une page** : la garde (devant et derrière) passe par le même
+- [x] 13.1 [book-reader] R5-01 — **la garde traitée comme une page** : la garde (devant et derrière) passe par le même
       chemin de texture que les pages (préchargement, conservation, budget), sans cas particulier ; aucune apparition en
       tournant une page par-dessus la garde puis en revenant, pour chaque reliure (relié, agrafé, dos carré collé),
       dans le Lab, l'aperçu, le HTML hors ligne et le livre publié ; la **vraie cause** trouvée (au besoin sous un
