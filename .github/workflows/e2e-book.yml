@@ -1,0 +1,49 @@
+# The whole `book` e2e suite, its lab with it (≈ 70 min under SwiftShader), on demand only: Actions → E2E livre
+# complet → Run workflow. Pull requests and pushes run its short pass (ci.yml, the step set `smoke`); before every
+# release, the full gate runs it locally (RELEASE.md). Firefox: the suite opens the downloaded book there too, offline
+# (T-175).
+name: E2E livre complet
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-book-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  book:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 150
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: slopesque, POSTGRES_PASSWORD: dev-only-postgres, POSTGRES_DB: slopesque }
+        ports: ['23432:5432']
+        options: --health-cmd "pg_isready -U slopesque" --health-interval 2s --health-retries 30
+      redis:
+        image: redis:7-alpine
+        ports: ['23379:6379']
+      rustfs:
+        image: rustfs/rustfs:1.0.6
+        env: { RUSTFS_ACCESS_KEY: slopesque, RUSTFS_SECRET_KEY: dev-only-rustfs-secret, RUSTFS_VOLUMES: /data }
+        ports: ['23900:9000']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm --filter @slopesque/e2e exec playwright install --with-deps chromium firefox
+      - run: pnpm --filter @slopesque/e2e exec node all.mjs --suites book
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-book-shots
+          path: tests/e2e/shots/

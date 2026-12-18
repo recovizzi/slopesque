@@ -1,8 +1,9 @@
 // EPUBCheck, the W3C's validator of EPUB files (Java), pinned by its version and the checksum of its release
 // (openspec add-book-app, « EPUB validé dans la CI », T-253): downloaded once into node_modules/.cache/epubcheck/,
-// checked, unzipped; then run on EPUB files, its messages read from its JSON report. The CI installs it in a step of
-// its own (`node apps/web/scripts/epubcheck.mjs install`) and runs it on the fixture books through the web's tests
-// (features/book/export/epubcheck.test.ts); without Java, a local `pnpm check` skips it and says so.
+// checked, unzipped; then run on EPUB files, its messages read from its JSON report. The CI's EPUBCheck job installs it
+// (`node apps/web/scripts/epubcheck.mjs install`, its folder cached by version) and runs it on the fixture books
+// through the web's test features/book/export/epubcheck.test.ts (`EPUBCHECK=run`: never skipped there); without Java,
+// a local `pnpm check` skips it and says so.
 //   node scripts/epubcheck.mjs install           download and check the pinned release (nothing when it is there)
 //   node scripts/epubcheck.mjs <file.epub>…      validate files: exit 1 on an error or a fatal
 import { execFile, spawnSync } from 'node:child_process';

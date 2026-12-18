@@ -1,9 +1,25 @@
-// The e2e suites, in the order they run (each starts its own server and room: none depends on another), and how one
-// is run from another script (all.mjs, visual/visual.mjs record): its output echoed or not, its checks counted.
+// The e2e suites, in the order they run (each starts its own server and room: none depends on another), their named
+// step sets, and how one is run from another script (all.mjs, visual/visual.mjs record): its output echoed or not, its
+// checks counted.
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 
 export const SUITES = ['run', 'polls', 'proposals', 'cards', 'holdem', 'coinche', 'decks', 'draw', 'book'];
+
+/** Named sets of steps for the suites that have a step filter (steps.mjs): in a set, a suite it names runs those steps
+ *  alone (`--only`), every other suite whole (`node all.mjs --set <name>`). `smoke`: the book's short pass, run by the
+ *  CI on every pull request and push — a book made, written in the studio, its preview, its outputs, published; the
+ *  whole book suite, its lab with it, runs on demand and in the full gate before every release (RELEASE.md). */
+export const STEP_SETS = {
+  smoke: { book: ['firstBooks', 'studio', 'preview', 'outputs', 'publish'] },
+};
+
+/** The arguments `suite` gets in the set `set` (none without a set or for a suite the set does not name). */
+export function setArgs(set, suite) {
+  if (set && !STEP_SETS[set]) throw new Error(`unknown step set « ${set} » — the sets: ${Object.keys(STEP_SETS)}`);
+  const steps = set ? STEP_SETS[set][suite] : undefined;
+  return steps ? ['--only', steps.join(',')] : [];
+}
 
 const E2E = import.meta.dirname;
 

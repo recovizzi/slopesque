@@ -1,10 +1,10 @@
-// The suites' list and the count of their checks (suites.mjs), read by all.mjs and visual record; the step filter of
-// book.mjs and draw.mjs (steps.mjs).
+// The suites' list, their named step sets and the count of their checks (suites.mjs), read by all.mjs and visual
+// record; the step filter of book.mjs and draw.mjs (steps.mjs).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { it } from 'node:test';
-import { SUITES, tally } from './suites.mjs';
+import { STEP_SETS, SUITES, setArgs, tally } from './suites.mjs';
 import { parseOnly, runSteps, wantedBy } from './steps.mjs';
 
 it('lists every suite file of the folder, once', () => {
@@ -15,6 +15,35 @@ it('lists every suite file of the folder, once', () => {
   for (const s of SUITES) assert.ok(fs.existsSync(path.join(import.meta.dirname, `${s}.mjs`)), s);
   for (const f of files) assert.ok(SUITES.includes(f.replace(/\.mjs$/, '')), `${f}: a suite missing from SUITES`);
   assert.equal(new Set(SUITES).size, SUITES.length);
+});
+
+/** The step names of a suite, as its table writes them (`{ name: '…'` — the suite runs when imported). */
+const stepsOf = suite =>
+  [...fs.readFileSync(path.join(import.meta.dirname, `${suite}.mjs`), 'utf8').matchAll(/\{\s*name: '(\w+)'/g)].map(
+    m => m[1],
+  );
+
+it('names in each step set real steps of real suites, in the suite’s order', () => {
+  assert.ok(STEP_SETS.smoke.book.length >= 4);
+  for (const [set, bySuite] of Object.entries(STEP_SETS))
+    for (const [suite, steps] of Object.entries(bySuite)) {
+      assert.ok(SUITES.includes(suite), `${set}: ${suite}`);
+      const all = stepsOf(suite);
+      assert.ok(all.length > 10, `${suite}: its steps read`);
+      for (const s of steps) assert.ok(all.includes(s), `${set}: ${suite} has no step « ${s} »`);
+      assert.deepEqual(
+        steps,
+        all.filter(s => steps.includes(s)),
+        `${set}: in ${suite}'s order`,
+      );
+    }
+});
+
+it('gives a suite of a step set its --only, every other suite nothing', () => {
+  assert.deepEqual(setArgs('smoke', 'book'), ['--only', STEP_SETS.smoke.book.join(',')]);
+  assert.deepEqual(setArgs('smoke', 'run'), []);
+  assert.deepEqual(setArgs(undefined, 'book'), []);
+  assert.throws(() => setArgs('nope', 'book'), /unknown step set « nope »/);
 });
 
 it('counts the checks a suite printed: the lines starting with ✓ or ✗', () => {

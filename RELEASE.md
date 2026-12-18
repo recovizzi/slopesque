@@ -11,6 +11,21 @@ pnpm release 0.2.0 --min-extension    # le serveur refusera les extensions plus 
 pnpm release minor --dry-run          # les vérifications et le plan, sans rien changer
 ```
 
+## Avant la release : la porte complète, obligatoire
+
+La CI des demandes de fusion et de `main` ne lance que le **court passage** de la suite du livre (l'ensemble d'étapes
+`smoke` de `tests/e2e/suites.mjs`) ; la suite du livre **entière, Lab compris** (≈ 70 min), n'y tourne jamais. Elle est
+donc **obligatoire avant chaque release**, sur le commit à publier, avec tout le reste :
+
+```sh
+pnpm check                                   # format, types, lint, tests (services lancés : pnpm services:up)
+pnpm build && pnpm --filter @slopesque/e2e e2e   # toutes les suites, celle du livre entière, Lab compris
+```
+
+Toutes les suites doivent être vertes (le bilan de `all.mjs` : « 0 suite(s) en échec »). À défaut d'une machine
+locale, le workflow **E2E livre complet** (Actions → E2E livre complet → Run workflow, sur `main`) lance la suite du
+livre entière ; les autres suites sont celles de la CI. Une suite qui échoue arrête la release : on corrige d'abord.
+
 ## Ce que fait la commande
 
 1. **Vérifie.**
@@ -45,8 +60,11 @@ vX.Y.Z ──▶ plan ──┬─▶ extension   zip Chrome, .crx Linux, .xpi s
 
 - **extension** construit la version publiée (`SLOPESQUE_RELEASE=1` : « Slopesque », sa clé, son id Firefox, ses
   icônes) ; `pnpm build` en local donne « Slopesque (dev) », installable à côté.
+  Une sonde (`tools/release-probe.mjs`) refuse ensuite un paquet qui garde une trace du développement : l'interrupteur
+  du mode test du livre, le livre d'exemple, les labos.
   La relecture de Mozilla (et du Chrome Web Store) peut demander pourquoi la CSP permet `'wasm-unsafe-eval'` : la
   réponse, et le texte à coller dans « Notes to reviewer », sont dans `apps/extension/AMO-REVIEW.md`.
+- Chaque job a sa limite de temps (`timeout-minutes`), comme ceux de la CI.
 - **plan** vérifie que le tag et les versions des `package.json` concordent, puis lit la portée.
 - **Le déploiement attend ton feu vert** (environnement `production`, toi comme relecteur obligatoire). Dans la
   page de l'exécution, **Review deployments → production → Approve**. Il :

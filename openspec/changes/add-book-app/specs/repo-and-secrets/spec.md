@@ -59,6 +59,28 @@ Spec : T-194, R-06.
 - **THEN** aucun port ni conteneur de plus n'est ouvert : les livres passent par le même proxy et le même conteneur du
   serveur, joint sur le réseau du proxy (les deux blocs du site sur `slopesque-server:23100`)
 
+### Requirement: Les tests de bout en bout dans la CI
+La CI de chaque demande de fusion et de chaque poussée sur `main` SHALL lancer toutes les suites e2e sauf celle du
+livre, et du livre un **court passage** : l'ensemble d'étapes nommé `smoke`, défini une fois dans
+`tests/e2e/suites.mjs` (un livre créé, écrit dans l'atelier, son aperçu, ses sorties, publié ; quelques minutes) et
+lancé par `node all.mjs --set smoke`. La suite du livre **complète, Lab compris**, MUST NOT tourner sur une demande de
+fusion ni sur une poussée : elle tourne **à la demande** (`workflow_dispatch`, workflow « E2E livre complet ») et
+MUST passer dans la **porte locale avant chaque release** (`RELEASE.md`). Chaque job de chaque workflow MUST avoir une
+limite de temps (`timeout-minutes`). La validation des EPUB par EPUBCheck (Java) MUST tourner dans **son propre job**
+(l'outil gardé en cache par sa version) ; `pnpm check` la laisse à ce job dans la CI (`EPUBCHECK=skip`). Un test des
+outils (`tools/workflows.test.mjs`) MUST le vérifier (décision 99).
+Spec : T-253.
+
+#### Scenario: Une demande de fusion
+- **WHEN** un développeur ouvre une demande de fusion
+- **THEN** la CI lance les suites e2e et le court passage du livre, sans le Lab, chaque job borné dans le temps, et
+  EPUBCheck dans son propre job
+
+#### Scenario: Avant une release
+- **WHEN** le développeur prépare une release
+- **THEN** la porte locale lance toutes les suites, celle du livre entière, Lab compris (ou le workflow « E2E livre
+  complet »), avant `pnpm release`
+
 ## MODIFIED Requirements
 
 ### Requirement: Déploiement sur le serveur du projet

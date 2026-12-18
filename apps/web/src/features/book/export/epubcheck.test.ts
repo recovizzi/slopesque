@@ -1,6 +1,7 @@
 // EPUBCheck on the EPUBs of the three fixture books, as the panel makes them (T-253): no error. And a broken one (its
 // cover picture declared at an address that is not in the file) is caught. Without Java — or without network for its
-// first download — a local run skips it and says why; in the CI (`CI` set) that is a failure.
+// first download — a local run skips it and says why; `EPUBCHECK=run` (the CI's EPUBCheck job) makes that a failure,
+// `EPUBCHECK=skip` (the CI's `pnpm check`, which leaves it to that job) skips it.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -12,7 +13,8 @@ import { makeEpub } from './epub';
 import { epubJob } from './test-support';
 
 const SHAPES: BookShape[] = ['square', 'portrait', 'landscape'];
-const required = !!process.env.CI;
+const required = process.env.EPUBCHECK === 'run';
+const left = process.env.EPUBCHECK === 'skip';
 
 /** The jar, or the reason it cannot run here. */
 async function ready(): Promise<{ jar: string } | { why: string }> {
@@ -26,9 +28,10 @@ async function ready(): Promise<{ jar: string } | { why: string }> {
 
 describe('EPUBCheck on the fixture books', () => {
   it('finds no error in their EPUBs, and finds the broken one', async ctx => {
+    if (left) return ctx.skip('EPUBCheck : son propre job de la CI le lance.');
     const r = await ready();
     if ('why' in r) {
-      const message = `EPUBCheck sauté : ${r.why} (la CI le lance).`;
+      const message = `EPUBCheck sauté : ${r.why} (le job EPUBCheck de la CI le lance).`;
       if (required) throw new Error(message);
       process.stderr.write(`\n${message}\n\n`); // the reporter keeps a passing or skipped test's console quiet
       return ctx.skip(message);
