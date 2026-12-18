@@ -5,7 +5,7 @@
 import { check, shot, until } from '../lib.mjs';
 import { overflows } from '../page.mjs';
 import { BOOKS } from './home.mjs';
-import { back, cards, eachScreen, newBookWindow, openBook, pane, toHome } from './setup.mjs';
+import { back, cards, eachScreen, EDITOR_LOAD, newBookWindow, openBook, pane, toHome } from './setup.mjs';
 
 export async function kept(L, first) {
   const f = first.frame;
@@ -66,7 +66,8 @@ export async function sizes(L) {
       await win.getByRole('button', { name: 'Fermer', exact: true }).click();
       await win.waitFor({ state: 'detached' });
       await app.locator('.mph-book-open', { hasText: BOOKS[2] }).click();
-      await app.locator('.mph-studio .mph-editor-pane').waitFor({ timeout: 15000 });
+      // the drawing's editor read, not « Lecture de la page… »
+      await app.locator('.mph-studio .draw-editor').waitFor({ timeout: EDITOR_LOAD });
       await fits(f, `the book open, ${name}`);
       await shot(p.page, `92-book-studio-${name}`);
       await back(f, BOOKS[2]);
