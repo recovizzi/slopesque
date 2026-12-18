@@ -4,13 +4,7 @@
 // the generic one (a font its host brings too: its bytes are the host's).
 import type { DrawDocument, FontKey, SvgFont, SvgFonts } from '@slopesque/draw';
 import { fontBytes, fontOf, isHostFont, type FontFile } from '../../../../fonts';
-
-const CHUNK = 0x8000;
-export function toBase64(bytes: Uint8Array): string {
-  let s = '';
-  for (let i = 0; i < bytes.length; i += CHUNK) s += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
-  return btoa(s);
-}
+import { toBase64 } from '../../../../lib/bytes';
 
 /** A file covers a weight: its own (« 400 »), or within its range (« 400 700 »). */
 export function covers(file: FontFile, weight: number): boolean {
