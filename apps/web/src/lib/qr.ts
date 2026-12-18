@@ -2,7 +2,9 @@
 // it, in byte mode (UTF-8); drawn by design/primitives/QrCode.tsx. The library is loaded on demand (`loadQr`: once, a
 // chunk of its own, out of the panel's start), asked for as soon as what shows a code loads (the publication), so
 // that it is there when the code is drawn; until then `qrReady()` is false and nothing is computed.
-type QrMaker = typeof import('qrcode-generator').default;
+import type qrcode from 'qrcode-generator';
+
+type QrMaker = typeof qrcode;
 
 export type QrLevel = 'L' | 'M' | 'Q' | 'H';
 
