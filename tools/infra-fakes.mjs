@@ -45,12 +45,13 @@ export function runScript(scratch, script, args, rules, { env = '', files = {}, 
   }
   const fakes = fakeBin(dir, rules);
   const r = spawnSync('sh', [join(dir, script), ...args], { cwd: dir, encoding: 'utf8', input: stdin, env: fakes.env });
-  return { status: r.status, out: r.stdout + r.stderr, calls: fakes.calls(), dir };
+  return { status: r.status, out: r.stdout + r.stderr, calls: fakes.calls(), sleeps: fakes.sleeps(), dir };
 }
 
 /**
- * The fakes in `<dir>/bin`: docker (its calls logged), a curl that always fails (a script that still needs it shows)
- * and a sudo that runs `sudo -iu <account> <command…>` as is. Returns the environment that puts them first.
+ * The fakes in `<dir>/bin`: docker (its calls logged), a curl that always fails (a script that still needs it shows),
+ * a sudo that runs `sudo -iu <account> <command…>` as is and a sleep that returns at once (its calls logged: a script's
+ * waiting loop costs no time). Returns the environment that puts them first.
  * @param {string} dir @param {Rule[]} rules
  */
 export function fakeBin(dir, rules) {
@@ -59,15 +60,19 @@ export function fakeBin(dir, rules) {
   writeFileSync(join(bin, 'docker'), FAKE_DOCKER);
   writeFileSync(join(bin, 'curl'), '#!/bin/sh\nexit 7\n');
   writeFileSync(join(bin, 'sudo'), '#!/bin/sh\n[ "$1" = -v ] && exit 0\nshift 2\nexec "$@"\n');
-  for (const f of ['docker', 'curl', 'sudo']) chmodSync(join(bin, f), 0o755);
+  writeFileSync(join(bin, 'sleep'), '#!/bin/sh\necho "$*" >> "$FAKE_SLEEP_LOG"\nexit 0\n');
+  for (const f of ['docker', 'curl', 'sudo', 'sleep']) chmodSync(join(bin, f), 0o755);
   const log = join(dir, 'docker.log');
   writeFileSync(log, '');
+  const sleepLog = join(dir, 'sleep.log');
+  writeFileSync(sleepLog, '');
   writeFileSync(join(dir, 'rules.json'), JSON.stringify(rules));
   return {
     env: {
       ...process.env,
       PATH: `${bin}:${process.env.PATH}`,
       FAKE_DOCKER_LOG: log,
+      FAKE_SLEEP_LOG: sleepLog,
       FAKE_DOCKER_RULES: join(dir, 'rules.json'),
     },
     /** @returns {string[][]} each docker call's arguments */
@@ -76,6 +81,8 @@ export function fakeBin(dir, rules) {
         .split('\n')
         .filter(Boolean)
         .map(l => JSON.parse(l)),
+    /** @returns {string[]} the arguments of each `sleep` call */
+    sleeps: () => readFileSync(sleepLog, 'utf8').split('\n').filter(Boolean),
   };
 }
 

@@ -1,9 +1,10 @@
-// The books host's home book (openspec add-book-app, R3-12): `/` of the books' origin opened by a browser without the
+// The books host's home book (openspec add-book-app): `/` of the books' origin opened by a browser without the
 // extension, at 780 and 360 px wide — the presentation book « Ma Petite Histoire » in the server's 3D reader (its
 // title, its Open Graph picture, the canvas drawing it), nowhere the game's name (the page, its words, its headers);
 // the book read cover to back cover, a shot at each place. The API host's own `/` stays the server's page.
 import { chromium } from 'playwright';
-import { BOOKS_URL, check, SERVER, shot, until } from '../lib.mjs';
+import { BOOKS_URL, check, SERVER, shot, SOFT_GL, until } from '../lib.mjs';
+import { api, goTo, idle, state } from './engine.mjs';
 
 const SIZES = [
   { w: 780, h: 620 },
@@ -25,10 +26,8 @@ async function read(browser, size) {
   );
   if (!ready) return { ...seen, close: () => page.close() };
   // the test's clock: the book's arrival played out (its loading bar gone) before reading
-  seen.arrived = await page.evaluate(() => {
-    window.__MPH_TEST__.advance(4000);
-    return window.__MPH_TEST__.getState().arrived;
-  });
+  await api(page, () => window.__MPH_TEST__.advance(4000));
+  seen.arrived = (await state(page)).arrived;
   seen.arrived &&= await until(
     () =>
       page
@@ -38,22 +37,18 @@ async function read(browser, size) {
     5000,
   );
   for (let position = 0; ; position++) {
-    const state = await page.evaluate(async p => {
-      window.__MPH_TEST__.goToSpread(p);
-      await window.__MPH_TEST__.whenIdle();
-      return window.__MPH_TEST__.getState();
-    }, position);
-    if (state.position !== position) break;
-    seen.labels.push(state.label);
+    await goTo(page, position);
+    await idle(page);
+    const spread = await state(page);
+    if (spread.position !== position) break;
+    seen.labels.push(spread.label);
     await shot(page, `97-book-home-${size.w}-${String(position).padStart(2, '0')}`);
   }
   return { ...seen, close: () => page.close() };
 }
 
 export async function homeBook() {
-  const browser = await chromium.launch({
-    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  });
+  const browser = await chromium.launch({ args: SOFT_GL });
   for (const size of SIZES) {
     const s = await read(browser, size);
     check(

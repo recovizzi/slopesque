@@ -1,4 +1,4 @@
-// What the acceptance run found (openspec add-book-app, task 7.11; TESTS.md « La chasse aux trous des interfaces »),
+// What the acceptance run found (openspec add-book-app, task 7.11),
 // each checked here: « Nouveau livre » with « Créer » in view in a low panel; a title and an author of 120 characters
 // without a space on the home, nothing wider than the panel; the sample book's thumbnails made though its pages were
 // never written; a sound dragged over the page says « Dépose ton son », never the editor's « Dépose ton image »; the
@@ -8,7 +8,7 @@ import { check, shot, until } from '../lib.mjs';
 import { overflows } from '../page.mjs';
 import { chooseOutput, openFinish } from './outputs.mjs';
 import { openSample, SAMPLE } from './preview.mjs';
-import { back, create, newBookWindow, openBook, pane, panel } from './setup.mjs';
+import { back, create, newBookWindow, openBook, pane, panel, toHome } from './setup.mjs';
 
 const LONG = 'Anticonstitutionnellement'.repeat(5).slice(0, 120);
 
@@ -22,11 +22,7 @@ const inView = el =>
 async function newBook(L) {
   const p = await panel(L, { w: 780, h: 420 });
   await openBook(p.frame);
-  const app = pane(p.frame);
-  if (await app.locator('.mph-studio').count()) {
-    await app.getByRole('button', { name: 'Retour' }).click();
-    await app.locator('.mph-home').waitFor({ timeout: 10000 });
-  }
+  await toHome(p.frame);
   const dialog = await newBookWindow(p.frame);
   check(
     await inView(dialog.getByRole('button', { name: 'Créer' })),

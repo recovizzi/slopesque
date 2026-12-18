@@ -2,6 +2,7 @@
 // of it, nor of the panel), the brush's smoothing is whole at 60 and 100; and the glass is readable over a white board
 // (openspec add-draw-motion, « Verre lisible sur tout fond »: text 4,5:1).
 import { check } from '../lib.mjs';
+import { settled } from '../contrast.mjs';
 import { pane } from './setup.mjs';
 
 /** Every tool of the column by its shortcut (the main ones and the rare ones behind « ⋯ »). */
@@ -86,7 +87,7 @@ const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 /** The glass's title and labels over a pure white board: the contrast of their ink on their glass (its tint at its
  *  opacity, over white — the worst case), the element's own opacity included. */
 export async function contrastOverWhite(p, name) {
-  await p.page.waitForTimeout(600); // the bar's rise (opacity) is over
+  await settled(p.frame); // the bar's rise (opacity) is over
   const worst = await p.frame.evaluate(() => {
     const px = css => {
       const c = document.createElement('canvas');

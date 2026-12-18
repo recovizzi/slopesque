@@ -7,7 +7,7 @@
 // note said once. Light and dark.
 import { check, shot, until } from '../lib.mjs';
 import { BOOKS } from './home.mjs';
-import { back, openBook, pane, panel } from './setup.mjs';
+import { back, EDITOR_LOAD, openBook, pane, panel } from './setup.mjs';
 import { drag, layerNames, tool } from '../draw/setup.mjs';
 
 const nav = app => app.locator('.mph-page-nav-label').innerText();
@@ -19,7 +19,7 @@ async function openTitled(f, title) {
   const app = pane(f);
   const card = app.locator('.mph-book-open', { hasText: title });
   if (await card.count()) await card.click();
-  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: EDITOR_LOAD });
   return app;
 }
 

@@ -1,7 +1,7 @@
 // Back to the front garde in any reader in its test mode (`window.__MPH_TEST__`: the panel's preview, the single HTML
 // file — the published reader's bundle): the first spread's garde read on the canvas, then the page lying over it turned
-// back by a drag, frame by frame: once the page has landed, the garde no longer changes (R5-01: the block of the sheet
-// leaving it covered it until the block had settled, and it seemed to load). The lab reads every frame of the turn too
+// back by a drag, frame by frame: once the page has landed, the garde no longer changes (the block of the sheet
+// leaving it must not cover it until the block has settled: it would seem to load). The lab reads every frame of the turn too
 // (`lab-garde.mjs`).
 import { check } from '../lib.mjs';
 

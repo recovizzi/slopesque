@@ -1,7 +1,9 @@
 // What the steps of the Ma Petite Histoire suite share: the app opened from the launcher (ready: its tile opens it
-// without the development build's « Bientôt » switch, checked at the first opening, TS-APP-02), its pane, a book made
-// from the home, a toast waited for, a panel of a size.
+// without the development build's « Bientôt » switch, checked at the first opening), its pane, a book made
+// from the home, a toast waited for, a panel of a size, the screens of a step shot in each tone.
 import { launch } from '../apps.mjs';
+import { settled } from '../contrast.mjs';
+import { drag, tool } from '../draw/setup.mjs';
 import { scheme } from '../page.mjs';
 import { check, quiet, setViewport, until } from '../lib.mjs';
 
@@ -33,7 +35,7 @@ export async function openBook(frame, { welcome: keep = 'skip' } = {}) {
       () => true,
       () => false,
     );
-    check(opened, 'book: its tile opens Ma Petite Histoire, the « Bientôt » apps not asked for (TS-APP-02)');
+    check(opened, 'book: its tile opens Ma Petite Histoire, the « Bientôt » apps not asked for');
   }
   await shown.waitFor({ timeout: 15000 });
   if (keep === 'keep' || !(await welcome(frame).count())) return;
@@ -107,4 +109,64 @@ export async function panel(P, { w, h, colors = 'light' }) {
   const p = { page, frame: await P.clickIcon(page, { size: { w, h } }) };
   await scheme(p, colors);
   return p;
+}
+
+/** The drawing editor's first load in a panel (its code and its fonts): the wait for `.draw-editor` to show. */
+export const EDITOR_LOAD = 20000;
+
+/** The panel sizes of the screens' steps (the last is a low panel). */
+export const SCREEN_SIZES = [
+  { w: 360, h: 620 },
+  { w: 780, h: 620 },
+  { w: 1280, h: 620 },
+  { w: 780, h: 420, low: true },
+];
+
+/** The screens of a step: for each size one panel is opened (`open(p, size)`), then for each tone (light, dark) the
+ *  page takes the colour scheme, its animations end, and `shoot(p, tone, size)` runs; the panel closes. `shoot` leaves
+ *  the panel as `open` left it. Resolves to the number of screens shot. */
+export async function eachScreen(L, sizes, open, shoot, tones = ['light', 'dark']) {
+  let screens = 0;
+  for (const size of sizes) {
+    const p = await panel(L, { w: size.w, h: size.h, colors: tones[0] });
+    await open(p, size);
+    for (const tone of tones) {
+      await scheme(p, tone);
+      await settled(p.frame);
+      await shoot(p, tone, size);
+      screens++;
+    }
+    await p.page.close();
+  }
+  return screens;
+}
+
+/** The app's home: « Retour » from a book's studio when the app reopened on one. */
+export async function toHome(frame) {
+  const app = pane(frame);
+  if (await app.locator('.mph-studio').count()) await app.getByRole('button', { name: 'Retour' }).first().click();
+  await app.locator('.mph-home').waitFor({ timeout: 10000 });
+}
+
+/** A new book `title` whose first page is drawn (a stroke), then made a text page, its text box open: the panel (kept
+ *  open), the app's pane and the text's editor box. */
+export async function textPageBook(L, title) {
+  const p = await panel(L, { w: 780, h: 620 });
+  await openBook(p.frame);
+  const app = pane(p.frame);
+  await toHome(p.frame);
+  await create(p.frame, await newBookWindow(p.frame), title);
+  const board = await app.locator('.draw-free').boundingBox();
+  const c = { x: board.x + board.width / 2, y: board.y + board.height / 2 };
+  await tool(app, 'Pinceau').click();
+  await drag(p, [
+    { x: c.x - 60, y: c.y - 20 },
+    { x: c.x, y: c.y + 20 },
+  ]);
+  await tool(app, 'Sélection').click();
+  await app.locator('.mph-page-title').getByRole('button').click();
+  await p.frame.getByRole('menuitem', { name: 'Faire de cette page une page texte' }).click();
+  const box = app.locator('.draw-rich-box .ProseMirror');
+  await box.waitFor({ timeout: 10000 });
+  return { p, app, box };
 }

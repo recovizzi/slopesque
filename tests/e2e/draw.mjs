@@ -57,6 +57,7 @@ const SETUPS = {
       return createRoom('Dessin (e2e)');
     },
   },
+  /** Léa alone, or with Hugo as the room's host when a step wants him (`hugo` in `wanted`): the host enters first. */
   lea: {
     needs: ['room'],
     build: async ({ room, wanted }) => {

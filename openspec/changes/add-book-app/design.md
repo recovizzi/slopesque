@@ -234,6 +234,11 @@ perte de contexte) ; Tiptap dans un conteneur mis à l'échelle (sélection, cur
 prévu (qualité par défaut plus basse, mise en page Fabric du texte riche, édition à l'échelle 1 dans un calque
 superposé).
 
+Les choix faits, ces bancs ont été **supprimés** (décision 100, Q9-11 A ; la règle « Jetable ») avec leurs trois
+dépendances du paquet e2e (`@zumer/snapdom`, `modern-screenshot`, `three`) : ils importaient l'application par des
+chemins relatifs, hors de ses gardes, et n'étaient lancés par rien. Leurs résultats et les décisions restent ci-dessous ;
+`tests/e2e/bench/` ne garde que le banc de lecture du Dessin animé.
+
 **Résultats (2026-12-14, WSL sans GPU : SwiftShader dans Chromium, llvmpipe dans Firefox ; les chiffres d'un vrai GPU
 seront meilleurs)** et décisions :
 
@@ -984,6 +989,23 @@ Rémi a essayé `feat/book-app` à `7eefb9b7` (proposal, décisions 86 à 89 ; s
   `.ai-docs/apps-011/work/AUDIT-MPH.md`, « À faire » corrigés sans changement de comportement, de protocole, de schéma
   ni de format, « À décider » au lot 9 (`.ai-docs/apps-011/QUESTIONS-9.md`), docs remises à jour, relecture à neuf ;
   puis la porte complète (§13.9), celle que 7.14 attend.
+- **Le contrôle du Lab et la CI (décisions 98 à 100).** Le Lab de la suite `book` est découpé en neuf étapes
+  (`labColours`, `labHand`, `labDressing`, `labRotation`, `labStaples`, `labTurns`, `labBands`, `labGarde`,
+  `labReload`), chacune sur les trois reliures, sur une page construite une fois (`labPage`) : `--only labGarde` ne
+  paie plus que la garde, et chaque partie a son temps. La garde et le retour sans rechargement se lisent sur une page de
+  280 × 200 (sous SwiftShader, chaque image dessinée coûte ses pixels ; les textures n'en dépendent pas). La garde est
+  lue **par les pixels** sur le relié et **par la pose** du livre sur les deux autres
+  (`gardePose` : le bloc de son côté ou une feuille au repos dessinés sur elle, sans dessin), avec le **témoin**
+  `gardeWitness` (les blocs posés par leur ancienne règle) que le contrôle doit voir — sur le relié par les pixels, en
+  agrafé par la pose ; en dos carré collé, le bloc d'une feuille de l'exemple est trop mince pour être dessiné, le
+  défaut n'y apparaissait pas (`lab/garde-pose.test.ts` le dit aussi). Les très grandes pages (3072 px) sur le seul
+  relié ; les deux autres font le même parcours dans les images du Lab (2048 px). Mesuré sous SwiftShader : la garde de 502 s à 57–85 s, le
+  retour de 889 s à 86 s, le Lab entier d'environ 2 670 s à 1 270 s, les mêmes 70 vérifications. La CI : à chaque demande de fusion et poussée, les
+  autres suites et l'ensemble `smoke` du livre (`firstBooks`, `studio`, `preview`, `outputs`, `publish` ;
+  `node all.mjs --set smoke`) ; la suite du livre entière dans le workflow « E2E livre complet » (à la demande) et dans
+  la porte locale avant chaque release (`RELEASE.md`, rappelée par le plan de `pnpm release`) ; `timeout-minutes` sur
+  chaque job (`tools/workflows.test.mjs`) ; EPUBCheck dans son job, son dossier en cache par version
+  (`EPUBCHECK=run` ; `pnpm check` de la CI : `EPUBCHECK=skip`).
 
 ### 19f. Lot 9 : les formes de développement retirées, les noms des reliures (décisions 90, 101 b)
 

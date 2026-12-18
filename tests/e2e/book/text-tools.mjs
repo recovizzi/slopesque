@@ -8,8 +8,8 @@
 // tools in one column or two, the zoom) in reach over the text, as it opens and zoomed in until the text covers the
 // whole editor, and « ✓ Terminé » ends the writing.
 import { check, shot, until } from '../lib.mjs';
-import { drag, layerNames, tool } from '../draw/setup.mjs';
-import { create, newBookWindow, openBook, pane, panel } from './setup.mjs';
+import { layerNames, tool } from '../draw/setup.mjs';
+import { EDITOR_LOAD, openBook, pane, panel, textPageBook } from './setup.mjs';
 
 const TITLE = 'Les menus du texte';
 const saved = app => until(async () => (await app.locator('.mph-save').innerText()) === 'Enregistré', 15000);
@@ -96,25 +96,7 @@ async function writing(p, app) {
 }
 
 async function textPage(L) {
-  const p = await panel(L, { w: 780, h: 620 });
-  await openBook(p.frame);
-  const app = pane(p.frame);
-  if (await app.locator('.mph-studio').count()) {
-    await app.getByRole('button', { name: 'Retour' }).click();
-    await app.locator('.mph-home').waitFor({ timeout: 10000 });
-  }
-  await create(p.frame, await newBookWindow(p.frame), TITLE);
-  const board = await app.locator('.draw-free').boundingBox();
-  const c = { x: board.x + board.width / 2, y: board.y + board.height / 2 };
-  await tool(app, 'Pinceau').click();
-  await drag(p, [
-    { x: c.x - 60, y: c.y - 20 },
-    { x: c.x, y: c.y + 20 },
-  ]);
-  await tool(app, 'Sélection').click();
-  await app.locator('.mph-page-title').getByRole('button').click();
-  await p.frame.getByRole('menuitem', { name: 'Faire de cette page une page texte' }).click();
-  const box = app.locator('.draw-rich-box .ProseMirror');
+  const { p, app, box } = await textPageBook(L, TITLE);
   check(
     await until(async () => (await box.count()) === 1, 10000),
     'book text tools: « Faire de cette page une page texte » — its text written at once',
@@ -174,7 +156,7 @@ async function toolsAt(L, w, h, typed) {
   const p = await panel(L, { w, h });
   await openBook(p.frame);
   const app = pane(p.frame);
-  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: EDITOR_LOAD });
   const where = `${w} × ${h}`;
   const rest = await covered(app);
   check(rest.length === 0, `book text tools: ${where} — the page's controls in reach (${rest.join(', ') || 'all'})`);
@@ -219,7 +201,7 @@ async function darkAt(L, w, h) {
   const p = await panel(L, { w, h, colors: 'dark' });
   await openBook(p.frame);
   const app = pane(p.frame);
-  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: EDITOR_LOAD });
   await writing(p, app);
   await done(p, app, w, h, 'dark');
   await p.page.close();

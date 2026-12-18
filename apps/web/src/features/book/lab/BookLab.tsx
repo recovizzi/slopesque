@@ -15,6 +15,8 @@ import {
   DebugLayer,
   foldCheck,
   gardeCheck,
+  gardePose,
+  gardeWitness,
   gutterColumn,
   labPasses,
   leavesCheck,
@@ -24,6 +26,7 @@ import {
   type CurlCheck,
   type FoldCheck,
   type GardeCheck,
+  type GardePose,
   type GardeSide,
   type GutterCheck,
   type LabPasses,
@@ -53,6 +56,10 @@ export interface BookLab {
   bandsCheck(): BandsCheck | null;
   /** A garde no sheet rests on, read with what lies over it and alone (null: it is not to be seen lying open). */
   gardeCheck(side: GardeSide): GardeCheck | null;
+  /** The same garde by the book's pose, without drawing: its block or a sheet at rest drawn over it. */
+  gardePose(side: GardeSide): GardePose | null;
+  /** The witness of the garde's checks on or off: the blocks posed by their old rule, which covered the garde. */
+  gardeWitness(on: boolean): void;
   /** The textures a position shows (its pages, its endpapers, a hard cover's covers when open). */
   seenAt(position: number): string[];
 }
@@ -146,6 +153,7 @@ function Lab({ initial, test }: { initial: LabChoice; test: boolean }) {
         c.pages = samplePages(c.binding, c.pages);
         return { book: bookOf(c, preset.current), choice: c, n: was.n + 1 };
       });
+    let witness: (() => void) | null = null;
     window.bookLab = {
       engine: () => engine.current,
       open,
@@ -160,6 +168,11 @@ function Lab({ initial, test }: { initial: LabChoice; test: boolean }) {
       foldCheck: () => (engine.current ? foldCheck(engine.current) : null),
       bandsCheck: () => (engine.current ? bandsCheck(engine.current) : null),
       gardeCheck: side => (engine.current ? gardeCheck(engine.current, side) : null),
+      gardePose: side => (engine.current ? gardePose(engine.current, side) : null),
+      gardeWitness: on => {
+        witness?.();
+        witness = on && engine.current ? gardeWitness(engine.current) : null;
+      },
       seenAt: p => (engine.current ? seenAt(engine.current.dims, p) : []),
     };
     return () => void delete window.bookLab;

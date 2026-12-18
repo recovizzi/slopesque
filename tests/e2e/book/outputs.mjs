@@ -1,5 +1,5 @@
-// « Terminer » and its downloads (openspec add-book-app, book-export; TS-TEL-*, TESTS.md §3): a drawn book given a
-// sound (its `.mph` downloaded, an ambience added to it and a short effect its page turn plays — R4-08 —, imported back
+// « Terminer » and its downloads (openspec add-book-app, book-export): a drawn book given a
+// sound (its `.mph` downloaded, an ambience added to it and a short effect its page turn plays, imported back
 // as « Pipo en forêt »); its window — the
 // presentation beside the small live book, then the five outputs —; each download made by the panel and read back
 // by its structure (files.mjs): the single HTML (then opened offline in Chromium and Firefox: offline.mjs), the site
@@ -13,11 +13,11 @@ import { readEpub, readHtml, readMph, readPdf, readSite, sha256, within } from '
 import { importFile } from './mph.mjs';
 import { silentMp3 } from './offline.mjs';
 import { openSample, SAMPLE } from './preview.mjs';
-import { cardAction, openBook, pane, panel, titles } from './setup.mjs';
+import { cardAction, EDITOR_LOAD, openBook, pane, panel, titles } from './setup.mjs';
 
 export const SOUND_BOOK = 'Pipo en forêt';
 const SOUND_ID = '01JF0000000000000000000SND';
-/** The effect the page turn of « Pipo en forêt » plays (R4-08). */
+/** The effect the page turn of « Pipo en forêt » plays. */
 export const TURN_ID = '01JF000000000000000000PAGE';
 const CACHE = path.join(ROOT, 'tests/e2e/.cache/book');
 /** The bleed (mm) the printer's pages carry on their top, bottom and outer edges. */
@@ -74,7 +74,7 @@ export async function openFinish(f, title) {
   }
   if (!(await studio.count())) {
     await app.locator('.mph-book-open', { hasText: title }).first().click();
-    await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+    await app.locator('.mph-studio .draw-editor').waitFor({ timeout: EDITOR_LOAD });
   }
   await app
     .getByRole('region', { name: 'Ma Petite Histoire' })
@@ -109,17 +109,17 @@ async function html(p, win) {
   const h = readHtml(file);
   check(
     h.manifest && h.outside.length === 0 && !h.module && h.refsInline,
-    `book outputs: the single HTML — its manifest inline, every file a data: address, nothing loaded from elsewhere (X-H1; ${h.outside.join(', ') || 'none outside'})`,
+    `book outputs: the single HTML — its manifest inline, every file a data: address, nothing loaded from elsewhere (${h.outside.join(', ') || 'none outside'})`,
   );
   check(
     h.sounds.length === 2 &&
       h.sounds.every(x => x.startsWith('data:audio/mpeg;base64')) &&
       h.manifest.sound?.pageTurnSoundId === TURN_ID,
-    `book outputs: the ambience and the page turn's effect in the single file as data:audio/mpeg, the page turn playing that effect (X-H5, R4-08; ${h.sounds.join(', ')})`,
+    `book outputs: the ambience and the page turn's effect in the single file as data:audio/mpeg, the page turn playing that effect (${h.sounds.join(', ')})`,
   );
   check(
     h.lang === 'fr' && h.title?.includes(SOUND_BOOK) && h.og && h.icon,
-    `book outputs: its head — lang ${h.lang}, « ${h.title} », og:description, an icon in data: (X-H7)`,
+    `book outputs: its head — lang ${h.lang}, « ${h.title} », og:description, an icon in data:`,
   );
   await win.getByRole('button', { name: 'Archive site web', exact: true }).click();
   const s = readSite(await download(p, win, /^Télécharger pipo-en-foret-site\.zip/));
@@ -136,26 +136,27 @@ async function epub(p, win, pages) {
   const e = await readEpub(await download(p, win, /^Télécharger l’EPUB/));
   check(
     e.first.name === 'mimetype' && e.first.method === 0 && e.first.extra === 0,
-    `book outputs: the EPUB's first entry « mimetype », stored, no extra field (X-E1; ${JSON.stringify(e.first)})`,
+    `book outputs: the EPUB's first entry « mimetype », stored, no extra field (${JSON.stringify(e.first)})`,
   );
   check(
     e.opf && e.meta.length === 0 && e.nav && e.cover,
-    `book outputs: the EPUB's OPF, its metadata, nav.xhtml and its cover image (X-E2, X-E3, X-E5; missing ${e.meta.join(', ') || 'nothing'})`,
+    `book outputs: the EPUB's OPF, its metadata, nav.xhtml and its cover image (missing ${e.meta.join(', ') || 'nothing'})`,
   );
   check(
     e.spine === pages && e.sides.startsWith('R') && !e.sides.includes('-'),
-    `book outputs: the spine — one entry per page, each with its side (X-E4; ${e.spine} for ${pages}: ${e.sides})`,
+    `book outputs: the spine — one entry per page, each with its side (${e.spine} for ${pages}: ${e.sides})`,
   );
   check(
     e.orphans.length === 0 && e.absent.length === 0 && e.viewports,
-    `book outputs: every picture and sound in the OPF and back, each viewport its JPEG's size (X-E6, X-E7)`,
+    `book outputs: every picture and sound in the OPF and back, each viewport its JPEG's size`,
   );
   check(
     e.audio.length === 1 && e.audio[0].loop && !e.audio[0].auto,
-    `book outputs: one <audio>, looped, never autoplay — the page turn's sound not in the EPUB (X-E9, R4-08; ${JSON.stringify(e.audio)})`,
+    `book outputs: one <audio>, looped, never autoplay — the page turn's sound not in the EPUB (${JSON.stringify(e.audio)})`,
   );
-  if (e.epubcheck === null) console.log('  (book outputs: no Java or no EPUBCheck jar here — X-E10 left to the CI)');
-  else check(e.epubcheck.length === 0, `book outputs: EPUBCheck — no error (X-E10; ${e.epubcheck.join(' | ')})`);
+  if (e.epubcheck === null)
+    console.log('  (book outputs: no Java or no EPUBCheck jar here — left to the CI’s EPUBCheck job)');
+  else check(e.epubcheck.length === 0, `book outputs: EPUBCheck — no error (${e.epubcheck.join(' | ')})`);
 }
 
 async function pdfs(p, win, pages) {
@@ -163,7 +164,7 @@ async function pdfs(p, win, pages) {
   const screen = await readPdf(await download(p, win, /^Télécharger le PDF écran/));
   check(
     screen.head === '%PDF-' && screen.pages.length === pages && screen.jpegs >= pages && screen.srgb && !screen.cmyk,
-    `book outputs: the screen PDF — ${screen.pages.length} pages for ${pages}, a JPEG each, sRGB intent, no CMYK (X-P1, X-P5, X-P6)`,
+    `book outputs: the screen PDF — ${screen.pages.length} pages for ${pages}, a JPEG each, sRGB intent, no CMYK `,
   );
   await win.getByRole('checkbox', { name: /En planches/ }).check();
   const spreads = await readPdf(await download(p, win, /^Télécharger le PDF écran/));
@@ -189,7 +190,7 @@ async function pdfs(p, win, pages) {
   const t = print.pages[0]?.trim;
   check(
     print.pages.length === pages - 2 && boxes && Math.abs(print.pages[0].bleed.h - t.h - 2 * BLEED) < 0.01,
-    `book outputs: the printer PDF — ${print.pages.length} interior pages, MediaBox ⊇ BleedBox ⊇ TrimBox, ${BLEED} mm of bleed, the crop marks' room (X-P3; trim ${t?.w.toFixed(2)} × ${t?.h.toFixed(2)} mm)`,
+    `book outputs: the printer PDF — ${print.pages.length} interior pages, MediaBox ⊇ BleedBox ⊇ TrimBox, ${BLEED} mm of bleed, the crop marks' room (trim ${t?.w.toFixed(2)} × ${t?.h.toFixed(2)} mm)`,
   );
   const cover = await readPdf(await download(p, win, /^Couverture \(/));
   check(
@@ -203,7 +204,7 @@ async function mph(p, win) {
   const m = readMph(await download(p, win, /^Télécharger pipo-en-foret\.mph/));
   check(
     m.info && m.book && m.pages > 0 && m.assets && m.mp3 && !m.versions,
-    `book outputs: the .mph — mph.json, book.json, ${m.pages} pages, its assets by their SHA-256 (the MP3 too), no versions (X-M1)`,
+    `book outputs: the .mph — mph.json, book.json, ${m.pages} pages, its assets by their SHA-256 (the MP3 too), no versions`,
   );
 }
 

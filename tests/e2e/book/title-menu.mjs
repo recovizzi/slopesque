@@ -1,12 +1,12 @@
-// The page's button over the editor (R1-01, Q6-01 B): « Page 3 ▾ » shown bare — no glass frame around it, the button
+// The page's button over the editor « Page 3 ▾ » shown bare — no glass frame around it, the button
 // its own glass —, kept in a narrow panel (360 px, where the Dessin hides its title), its menu scrolled to its last
-// entry in a low panel (360 × 420). Light and dark, 780 and 360 px. Its place (R2-01): above the tool bar as in a wide
+// entry in a low panel (360 × 420). Light and dark, 780 and 360 px. Its place: above the tool bar as in a wide
 // panel while the height allows (360 × 620), right of it only when the height is short (360 × 420), never under the
-// top bar's buttons; there, the tool bar rises into the top row the button left (R3-01: no empty strip above it), and
+// top bar's buttons; there, the tool bar rises into the top row the button left (no empty strip above it), and
 // at both heights the column ends above the colours.
 import { check, shot, until } from '../lib.mjs';
 import { BOOKS } from './home.mjs';
-import { openBook, pane, panel } from './setup.mjs';
+import { EDITOR_LOAD, openBook, pane, panel } from './setup.mjs';
 
 const title = app => app.locator('.draw-title.is-menu');
 
@@ -28,7 +28,7 @@ const placeOf = app =>
       place: above ? 'above' : beside ? 'beside' : 'elsewhere',
       clear,
       short: ed.classList.contains('is-short'),
-      // R3-01: beside the title, the tools start in the top row, as high as the top bar's buttons (no empty strip
+      // beside the title, the tools start in the top row, as high as the top bar's buttons (no empty strip
       // above them); above or beside it, the column ends above the colours
       risen: Math.abs(tools.top - top.top) <= 1,
       overColours: tools.bottom > bottom.top - 1,
@@ -41,7 +41,7 @@ async function openStudio(L, size) {
   await openBook(p.frame);
   const card = app.locator('.mph-book-open', { hasText: BOOKS[0] });
   if (await card.count()) await card.click();
-  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: EDITOR_LOAD });
   await p.page.mouse.move(5, 5);
   return { ...p, app };
 }
@@ -60,14 +60,14 @@ export async function titleMenu(L) {
         shown && bare && (await button.count()) === 1 && (await button.isVisible()),
         `book studio (${w} px, ${colors}): the page’s button over the editor, shown bare (no frame), kept when narrow`,
       );
-      await shot(p.page, `R1-01-after-title-${colors}-${w}`);
+      await shot(p.page, `title-menu-after-title-${colors}-${w}`);
       if (w === 360) {
         const at = await placeOf(p.app);
         check(
           at.place === 'above' && at.clear && !at.short && !at.overColours,
           `book studio (360 × 620, ${colors}): the page’s button above the tool bar, as wide — the height allows it (${JSON.stringify(at)})`,
         );
-        await shot(p.page, `R3-01-after-h620-${colors}-360`);
+        await shot(p.page, `title-menu-after-h620-${colors}-360`);
       }
       await p.page.close();
     }
@@ -75,13 +75,13 @@ export async function titleMenu(L) {
     const p = await openStudio(L, { w: 360, h: 420, colors });
     await until(async () => (await title(p.app).count()) === 1);
     // the tool column measured again once risen (one more tool in it)
-    await p.page.waitForTimeout(300);
+    await until(async () => (await placeOf(p.app)).risen, 3000);
     const at = await placeOf(p.app);
     check(
       at.place === 'beside' && at.clear && at.short && at.risen && !at.overColours,
-      `book studio (360 × 420, ${colors}): the height short, the page’s button right of the tool bar, the tools risen into the top row — no empty strip above them, none over the colours (R3-01, ${JSON.stringify(at)})`,
+      `book studio (360 × 420, ${colors}): the height short, the page’s button right of the tool bar, the tools risen into the top row — no empty strip above them, none over the colours (${JSON.stringify(at)})`,
     );
-    await shot(p.page, `R3-01-after-h420-${colors}-360`);
+    await shot(p.page, `title-menu-after-h420-${colors}-360`);
     await p.page.close();
   }
 
@@ -109,6 +109,6 @@ export async function titleMenu(L) {
     seen.hit && seen.bottom <= seen.room,
     `book studio (360 × 420): the page’s menu scrolls to its last entry (${JSON.stringify(seen)})`,
   );
-  await shot(p.page, 'R1-01-after-menu-light-360x420');
+  await shot(p.page, 'title-menu-after-menu-light-360x420');
   await p.page.close();
 }

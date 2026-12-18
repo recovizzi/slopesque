@@ -108,7 +108,7 @@ export async function textBoxShots(L) {
         `draw: Texte — ${w} px ${colors}: the full box's note shown`,
       );
       check(await inside(fitNote(app)), `draw: Texte — ${w} px ${colors}: the note inside the panel`);
-      await shot(p.page, `R3-05-dessin-fit-note-${colors}-${w}`);
+      await shot(p.page, `draw-text-box-fit-note-${colors}-${w}`);
       await p.page.close();
     }
 }

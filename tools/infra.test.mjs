@@ -79,8 +79,10 @@ describe('deploy.sh', () => {
   });
 
   it('fails with the server’s logs when it never answers', () => {
-    const { status, out, calls } = deploy({ health: 1 });
+    const { status, out, calls, sleeps } = deploy({ health: 1 });
     assert.equal(status, 1, out);
+    assert.equal(sleeps.length, 9, 'waited between the 10 tries');
+    assert.equal(calls.filter(c => c.includes('wget')).length, 10, 'tried 10 times');
     assert.match(out, /✖ le serveur ne répond pas dans son conteneur/);
     assert.ok(calls.some(c => c.includes('logs') && c.includes('server')));
     assert.ok(!calls.some(c => c[0] === 'rmi'), 'no image removed after a failed deploy');

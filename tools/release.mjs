@@ -3,8 +3,9 @@
 // `pnpm release [patch|minor|major|X.Y.Z] [--only extension|server] [--min-extension] [--dry-run] [--yes]` — a new version of
 // Slopesque, from main, in one command (the principle of inspare's release script, for GitHub). See RELEASE.md.
 //   1. checks: clean working directory, on main up to date with origin, the CI green on its last commit;
-//   2. shows the commits since the last version, asks what is missing (the bump, what to release), shows the plan and
-//      waits for one confirmation;
+//   2. shows the commits since the last version, asks what is missing (the bump, what to release), shows the plan — its
+//      first line the full gate that must have passed on this commit (every e2e suite, the book's whole) — and waits
+//      for one confirmation;
 //   3. one version for the whole project: every package.json bumped, commit `chore(release): vX.Y.Z`, an annotated tag
 //      vX.Y.Z whose message says what to release (« portée : tout | extension | serveur »), pushed;
 //   4. the tag starts the Release workflow on GitHub: the extension's packages, the server's image, then the
@@ -190,6 +191,8 @@ const parts = {
   serveur: "l'image du serveur et son déploiement ; l'extension ne change pas",
 }[scope];
 console.log(`\nPlan :
+  avant       la porte complète verte sur ce commit : pnpm check, puis toutes les suites e2e, celle du livre entière,
+              Lab compris (RELEASE.md « Avant la release »)
   version     v${current} → ${tag}  (tous les package.json)
   commit      chore(release): ${tag}
   tag         ${tag} (annoté, portée : ${scope})

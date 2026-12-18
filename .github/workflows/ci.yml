@@ -1,7 +1,8 @@
-# Every pull request and every push to main: types, lint, tests, the server against real services, a secret scan.
-# No secret is used here, so pull requests from forks run the same checks (repo-and-secrets). The books' EPUBs are
-# validated by EPUBCheck (pinned, on the runner's Java) within `pnpm check`; the e2e job also has Firefox, where the
-# `book` suite opens the downloaded book offline.
+# Every pull request and every push to main: types, lint, tests, the server against real services, a secret scan; the
+# books' EPUBs validated by EPUBCheck (pinned, on the runner's Java) in a job of their own; every e2e suite but the
+# book's, which runs its short pass (the step set `smoke` of tests/e2e/suites.mjs). The whole book suite, its lab with
+# it, runs on demand (e2e-book.yml) and in the full gate before every release (RELEASE.md). No secret is used here, so
+# pull requests from forks run the same checks (repo-and-secrets).
 name: CI
 
 on:
@@ -20,6 +21,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-26.04
+    timeout-minutes: 30
     services: &services
       postgres:
         image: postgres:17-alpine
@@ -49,24 +51,44 @@ jobs:
         run: pnpm install --frozen-lockfile
       - &build
         run: pnpm build
-      - name: EPUBCheck, the pinned release (its checksum checked), on the runner's Java
-        run: |
-          java -version
-          node apps/web/scripts/epubcheck.mjs install
-      # the web's tests run it on the fixture books' EPUBs (features/book/export/epubcheck.test.ts; CI: never skipped)
+      # EPUBCheck runs in its own job (epubcheck below)
       - run: pnpm check
+        env: { EPUBCHECK: skip }
       - name: The server starts and every service answers
         run: |
           (cd apps/server && node dist/main.js > ../../server.log 2>&1 &)
           for i in $(seq 1 30); do curl -sf localhost:23100/api/health > health.json && break; sleep 1; done
           cat health.json || { cat server.log; exit 1; }
-          node -e "const h=require('./health.json'); const s=h.services; if (s.postgres!=='ok'||s.redis!=='ok'||s.storage!=='ok') { console.error('service down', s); process.exit(1); }"
+          node -e "const h=require('./health.json'); const s=h.services; if (s.postgres!=='ok'||s.redis!=='ok'||s.storage!=='ok'||s.books!=='ok') { console.error('service down', s); process.exit(1); }"
       - name: Secret scan (gitleaks, whole history)
         run: node tools/scan-secrets.mjs
 
-  e2e:
-    # two players with the built extension (Chromium) against the built server and its services
+  epubcheck:
+    # the fixture books' EPUBs, as the panel makes them, validated by the pinned EPUBCheck (T-253: never skipped here)
     runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - *pnpm
+      - *node
+      - *install
+      - uses: actions/cache@v5
+        with:
+          path: node_modules/.cache/epubcheck
+          # its version and checksum are pinned in this file
+          key: epubcheck-${{ hashFiles('apps/web/scripts/epubcheck.mjs') }}
+      - name: EPUBCheck, the pinned release (its checksum checked), on the runner's Java
+        run: |
+          java -version
+          node apps/web/scripts/epubcheck.mjs install
+      - run: pnpm --filter '@slopesque/web^...' build
+      - run: pnpm --filter @slopesque/web exec vitest run src/features/book/export/epubcheck.test.ts
+        env: { EPUBCHECK: run }
+
+  e2e:
+    # two players with the built extension (Chromium) against the built server and its services; the book's short pass
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
     needs: check
     services: *services
     steps:
@@ -75,9 +97,8 @@ jobs:
       - *node
       - *install
       - *build
-      # Firefox: the `book` suite opens the downloaded book there too, offline (T-175)
-      - run: pnpm --filter @slopesque/e2e exec playwright install --with-deps chromium firefox
-      - run: pnpm --filter @slopesque/e2e e2e
+      - run: pnpm --filter @slopesque/e2e exec playwright install --with-deps chromium
+      - run: pnpm --filter @slopesque/e2e exec node all.mjs --set smoke
         # the Propositions suite runs its SQL in the Postgres container: here, the job's service, not the dev one
         env: { E2E_PG_CONTAINER: '${{ job.services.postgres.id }}' }
       - if: always()

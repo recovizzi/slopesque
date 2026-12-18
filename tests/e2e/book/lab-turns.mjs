@@ -2,9 +2,7 @@
 // place them): never under the page below, no opening at the gutter, coming down from its middle on, close to the
 // page in its last tenth. Run by `lab.mjs` on each binding.
 import { check } from '../lib.mjs';
-
-const api = (page, fn, arg) => page.evaluate(fn, arg);
-const idle = page => api(page, () => window.__MPH_TEST__.whenIdle());
+import { api, idle } from './engine.mjs';
 
 /** A turn each way from a middle spread, measured at every frame (1/60 s) as the engine's materials place the leaves;
  *  then forward again, drawn, the gutter read (`gutterFrames`). */

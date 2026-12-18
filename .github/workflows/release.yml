@@ -36,6 +36,7 @@ env:
 jobs:
   plan:
     runs-on: ubuntu-26.04
+    timeout-minutes: 5
     outputs:
       version: ${{ steps.plan.outputs.version }}
       extension: ${{ steps.plan.outputs.extension }}
@@ -63,6 +64,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.extension == 'true'
     runs-on: ubuntu-26.04
+    timeout-minutes: 60
     environment: release
     env:
       VERSION: ${{ needs.plan.outputs.version }}
@@ -81,6 +83,8 @@ jobs:
           SLOPESQUE_RELEASE: '1' # « Slopesque »: its key, its gecko id, its icons (else the « (dev) » variant)
           VITE_SERVER_URL: ${{ vars.PUBLIC_URL }} # the server the extension proposes at its first launch (a repository variable, not in the code)
       - run: pnpm --filter @slopesque/extension run lint
+      - name: Nothing of the development in the release (the book's test switch, the sample book, the labs)
+        run: node tools/release-probe.mjs apps/extension/dist/extension apps/extension/dist/extension-firefox
       - run: mkdir -p release && cp apps/extension/dist/slopesque-extension.zip release/slopesque-chrome-$VERSION.zip
 
       - name: Archive the sources for AMO
@@ -123,6 +127,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.server == 'true'
     runs-on: ubuntu-26.04
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write
@@ -145,6 +150,7 @@ jobs:
   deploy:
     needs: [plan, server]
     runs-on: ubuntu-26.04
+    timeout-minutes: 20
     environment: production
     env:
       VERSION: ${{ needs.plan.outputs.version }}
@@ -185,6 +191,7 @@ jobs:
     needs: [plan, extension, server, deploy]
     if: always() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
     runs-on: ubuntu-26.04
+    timeout-minutes: 10
     permissions:
       contents: write
     env:

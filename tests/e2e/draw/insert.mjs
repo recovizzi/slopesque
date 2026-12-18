@@ -1,21 +1,17 @@
 // « Insérer » in the Dessin (openspec add-book-app, « Insérer »: the same tool as a book's page, by the editor's
 // profile, its pickers given by the app): in the column, its options Image, Sticker and Emoji; an image covering the
 // board, a sticker of the room and an emoji at its centre, each a new layer; one Annuler takes the last back. In a
-// wide panel and a 360 px one, the interface frosted (light) and dark. The shots `R2B-06-draw-insert-*`.
+// wide panel and a 360 px one, the interface frosted (light) and dark. The shots `draw-insert-*`.
 import { check, shot, until } from '../lib.mjs';
+import { settled } from '../contrast.mjs';
+import { setTone as setGlassTone } from '../glass.mjs';
 import { chooseFile, png } from '../page.mjs';
 import { blank, openApp, toHome } from './setup.mjs';
 
-const toneOf = app => app.locator('.draw-editor').getAttribute('data-glass');
-const themeButton = app => app.getByRole('button', { name: /^Interface (sombre|givrée) — passer/ });
 /** The layers' count (« 2/10 »: in their panel, its folded title or its pill). */
 const layerCount = async app => Number((await app.locator('.draw-count').first().innerText()).split('/')[0]);
+const setTone = (app, tone) => setGlassTone(app, tone, '.draw-editor');
 const LIGHT = { frost: 'light', dark: 'dark' };
-
-async function setTone(app, tone) {
-  if ((await toneOf(app)) !== tone) await themeButton(app).click();
-  return until(async () => (await toneOf(app)) === tone);
-}
 
 /** A sticker added to the room's library by the chat's field (it waits above the field: sent). */
 export async function roomSticker(p) {
@@ -62,8 +58,8 @@ async function insertAt(p, w, tone) {
     `${where} — offers an image, a sticker, an emoji (${names.join(', ')})`,
   );
   await p.page.mouse.move(0, 0); // the tool's tip gone, its bar faded in
-  await p.page.waitForTimeout(600);
-  await shot(p.page, `R2B-06-draw-insert-tool-${at}`);
+  await settled(p.frame);
+  await shot(p.page, `draw-insert-tool-${at}`);
 
   await app.getByLabel('Image à insérer').setInputFiles({
     name: 'paysage.png',
@@ -71,7 +67,7 @@ async function insertAt(p, w, tone) {
     buffer: await png(f, 900, 400, '#2a9d8f'),
   });
   check(await until(async () => (await layerCount(app)) === 1, 10000), `${where} — « Image »: a new layer`);
-  await shot(p.page, `R2B-06-draw-insert-image-${at}`);
+  await shot(p.page, `draw-insert-image-${at}`);
 
   await options.getByRole('button', { name: 'Sticker' }).click();
   const grid = f.locator('.picture-stickers .image-grid-item');
@@ -79,20 +75,20 @@ async function insertAt(p, w, tone) {
     await until(async () => (await grid.count()) >= 1, 8000),
     `${where} — « Sticker »: the room's stickers, as on a book's page`,
   );
-  await shot(p.page, `R2B-06-draw-insert-stickers-${at}`);
+  await shot(p.page, `draw-insert-stickers-${at}`);
   await grid.first().click();
   check(await until(async () => (await layerCount(app)) === 2, 10000), `${where} — a sticker: a new layer`);
-  await shot(p.page, `R2B-06-draw-insert-sticker-${at}`);
+  await shot(p.page, `draw-insert-sticker-${at}`);
 
   await options.getByRole('button', { name: 'Emoji' }).click();
   const pop = f.locator('.emoji-pop:not([hidden])');
   const emoji = pop.locator('button.emoji[aria-label^="🦊,"]').first();
   await pop.locator('input[type="search"]').fill('renard');
   await emoji.waitFor({ timeout: 10000 });
-  await shot(p.page, `R2B-06-draw-insert-emoji-picker-${at}`);
+  await shot(p.page, `draw-insert-emoji-picker-${at}`);
   await emoji.click();
   check(await until(async () => (await layerCount(app)) === 3, 10000), `${where} — an emoji: a new layer`);
-  await shot(p.page, `R2B-06-draw-insert-emoji-${at}`);
+  await shot(p.page, `draw-insert-emoji-${at}`);
 
   const undo = app.getByRole('button', { name: /^Annuler/ });
   if (await undo.isVisible().catch(() => false)) await undo.click();

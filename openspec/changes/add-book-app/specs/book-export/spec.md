@@ -100,8 +100,9 @@ Il MUST s'ouvrir par double-clic, **hors ligne**, en `file://`, dans un navigate
 et MUST ne faire **aucune requête réseau** (ni CDN, ni police distante). Les textures en `data:` MUST être décodées sans
 `fetch` (base64 → octets → `Blob` → image). Les polices des pages MUST ne pas être embarquées (leur texte est déjà dans
 les images). Un son du livre choisi comme bruit de page (round r4) y est **une fois**, parmi les sons ; le froissement
-intégré vient du lecteur. La CI MUST vérifier ce fichier dans **Chromium et Firefox** : ouverture hors ligne sans aucune requête,
-couverture rendue, une page qui tourne, sons décodés.
+intégré vient du lecteur. La suite e2e `book` complète (lancée à la demande dans la CI et dans la porte locale avant
+chaque release, « Les tests de bout en bout dans la CI ») MUST vérifier ce fichier dans **Chromium et Firefox** :
+ouverture hors ligne sans aucune requête, couverture rendue, une page qui tourne, sons décodés.
 Spec : F-140, F-141, F-144, F-179, T-162, T-170, T-171, T-175.
 
 #### Scenario: Réseau coupé
@@ -109,7 +110,7 @@ Spec : F-140, F-141, F-144, F-179, T-162, T-170, T-171, T-175.
 - **THEN** le canvas rend la couverture, une page tourne, et aucune requête n'est partie
 
 #### Scenario: Le même fichier dans Firefox
-- **WHEN** la CI ouvre le fichier téléchargé par la suite `book` en `file://` dans Firefox, réseau coupé
+- **WHEN** la suite `book` complète ouvre le fichier qu'elle a téléchargé en `file://` dans Firefox, réseau coupé
 - **THEN** aucune requête n'est partie, la couverture est rendue, une page tourne et les sons sont décodés
 
 #### Scenario: Chez la grand-mère
@@ -231,8 +232,9 @@ Spec : F-182, T-254.
 - **THEN** elle voit les trois applications annoncées et la note « Kindle ne lit pas ce format : utilise le PDF écran. »
 
 ### Requirement: EPUB validé dans la CI
-Les EPUB des livres de fixture SHALL passer **EPUBCheck sans erreur** dans la CI, l'outil téléchargé en une version et
-une empreinte figées. En local, `pnpm check` MUST sauter ce pas avec un message clair quand Java manque.
+Les EPUB des livres de fixture SHALL passer **EPUBCheck sans erreur** dans la CI, dans son propre job, l'outil
+téléchargé en une version et une empreinte figées (et gardé en cache par sa version). En local, `pnpm check` MUST
+sauter ce pas avec un message clair quand Java manque.
 Spec : T-253.
 
 #### Scenario: Sans Java en local

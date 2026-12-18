@@ -42,10 +42,29 @@ export async function rectangle(p) {
   return app;
 }
 
-export async function outputs({ m, h }) {
+/** The export window of a rectangle drawn in `m` (its panel in front), opened. */
+async function exportRectangle(m) {
   await m.page.bringToFront();
   await rectangle(m);
   await openExport(m);
+}
+
+/** « Envoyer » on the chat's card; true once Hugo (`h`) reads the drawing as a picture. */
+async function sendToChat(m, h) {
+  const before = await pictures(h);
+  await press(m, 'Envoyer dans le chat', 'Envoyer');
+  return until(async () => (await pictures(h)) === before + 1, 15000);
+}
+
+/** The export window closed, back to Dessin's home. */
+async function leaveExport(m) {
+  await exportWindow(m.frame).getByRole('button', { name: 'Fermer', exact: true }).click();
+  await exportWindow(m.frame).waitFor({ state: 'detached' });
+  await toHome(m);
+}
+
+export async function outputs({ m, h }) {
+  await exportRectangle(m);
   const f = m.frame;
   check(
     (await card(f, 'Envoyer dans le chat').count()) === 1 &&
@@ -58,12 +77,7 @@ export async function outputs({ m, h }) {
   await shot(m.page, '75a-draw-export');
 
   // ---- sent to the chat, read by Hugo
-  const before = await pictures(h);
-  await press(m, 'Envoyer dans le chat', 'Envoyer');
-  check(
-    await until(async () => (await pictures(h)) === before + 1, 15000),
-    'draw: « Envoyer » — Hugo reads the drawing in the chat as a picture from Léa',
-  );
+  check(await sendToChat(m, h), 'draw: « Envoyer » — Hugo reads the drawing in the chat as a picture from Léa');
   await exportWindow(f).waitFor({ state: 'attached' });
 
   // ---- a sticker, an emoji: the counts move
@@ -81,21 +95,13 @@ export async function outputs({ m, h }) {
     `draw: « Ajouter » to the emoji — the card's count goes from ${emoji} to ${emoji + 1}`,
   );
   await shot(m.page, '75b-draw-export-added');
-  await exportWindow(f).getByRole('button', { name: 'Fermer', exact: true }).click();
-  await exportWindow(f).waitFor({ state: 'detached' });
-  await toHome(m);
+  await leaveExport(m);
 }
 
 /** A drawing of Léa's sent to the chat and read by Hugo (what `outputs` sends first), made alone: the seed of a step
  *  run without it. */
 export async function sentDrawing(m, h) {
-  await m.page.bringToFront();
-  await rectangle(m);
-  await openExport(m);
-  const before = await pictures(h);
-  await press(m, 'Envoyer dans le chat', 'Envoyer');
-  await until(async () => (await pictures(h)) === before + 1, 15000);
-  await exportWindow(m.frame).getByRole('button', { name: 'Fermer', exact: true }).click();
-  await exportWindow(m.frame).waitFor({ state: 'detached' });
-  await toHome(m);
+  await exportRectangle(m);
+  await sendToChat(m, h);
+  await leaveExport(m);
 }

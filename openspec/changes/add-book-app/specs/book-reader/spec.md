@@ -630,12 +630,26 @@ Le moteur SHALL avoir un **mode test** (`?test=1` dans le lecteur, une option du
 particules, densité de pixels 1, grain désactivé, tampon de dessin conservé. En mode test seulement, `window.__MPH_TEST__`
 MUST exposer `goToSpread(i)`, `simulateDrag(from, to, steps)`, `setZoom(z, point)`, `getState()` et `whenIdle()` ;
 hors mode test, rien n'est exposé. Les captures du moteur MUST être des **preuves visuelles** prises en mode test par la
-suite e2e, comparées entre deux passes pour mesurer leur bruit, jamais des références versionnées.
+suite e2e, comparées entre deux passes pour mesurer leur bruit, jamais des références versionnées. Le contrôle du Lab
+(`?book-lab` en mode test, étapes `lab*` de la suite `book`) MUST vérifier la garde image par image, à l'aller et au
+retour, devant et derrière : **par les pixels** dans une reliure (le relié : la garde lue telle qu'elle est dessinée,
+puis seule) et **par la géométrie** dans les deux autres (le bloc de son côté et les feuilles au repos, tels que le
+moteur les pose, sans dessin), avec un **témoin** : les blocs posés par leur ancienne règle (la feuille qui quitte la
+garde encore comptée jusqu'au tassement), que le contrôle MUST voir sur la garde — par les pixels en relié, par la
+géométrie en agrafé (en dos carré collé, le bloc d'une feuille de l'exemple est trop mince pour être dessiné). Les très
+grandes pages (3072 px : aucune image rechargée en vue) MUST être vérifiées sur le seul livre relié, le budget des
+textures ne dépendant pas de la reliure (décision 98).
 Spec : T-110, T-111, T-112, T-275.
 
 #### Scenario: Une page à moitié
 - **WHEN** le test ouvre la planche 2, simule un glisser depuis le coin haut jusqu'à la moitié et avance l'horloge
 - **THEN** deux captures successives de cette scène sont identiques au bruit mesuré près
+
+#### Scenario: Le témoin de la garde
+- **WHEN** le contrôle du Lab pose les blocs par leur ancienne règle, puis revient sur la garde d'un livre relié et
+  d'un livre agrafé
+- **THEN** il voit un bloc sur la garde (des pixels couverts en relié, le bloc dessiné en agrafé), et sans le témoin,
+  rien que la page qui tourne
 
 #### Scenario: Rien hors du mode test
 - **WHEN** Hugo ouvre un livre publié sans `?test=1`

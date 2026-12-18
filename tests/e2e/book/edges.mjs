@@ -1,11 +1,11 @@
-// The studio's holes (openspec add-book-app; TESTS.md « La chasse aux trous des interfaces »): the panel sizes the other
+// The studio's holes (openspec add-book-app): the panel sizes the other
 // steps leave out (1 000 × 620, 780 × 420) with nothing wider than the panel; a title of 120 characters without a space
 // and one that looks like markup, at 360 px, shown as text and kept in the bar; Échap closes the properties' drawer
 // before anything else; the same book in two panels — the second read only, saying why.
 import { check, shot, until } from '../lib.mjs';
 import { overflows } from '../page.mjs';
 import { BOOKS } from './home.mjs';
-import { back, openBook, pane, panel } from './setup.mjs';
+import { back, EDITOR_LOAD, openBook, pane, panel } from './setup.mjs';
 
 const fits = async (f, what) => {
   const out = await overflows(f, '.app-pane[data-app="book"]');
@@ -20,8 +20,8 @@ async function openTitled(f, title) {
   const app = pane(f);
   const card = app.locator('.mph-book-open', { hasText: title });
   if (await card.count()) await card.click();
-  await app.locator('.mph-studio .mph-editor-pane').waitFor({ timeout: 20000 });
-  await app.locator('.mph-studio .draw-editor, .mph-studio .mph-page-still').first().waitFor({ timeout: 20000 });
+  await app.locator('.mph-studio .mph-editor-pane').waitFor({ timeout: EDITOR_LOAD });
+  await app.locator('.mph-studio .draw-editor, .mph-studio .mph-page-still').first().waitFor({ timeout: EDITOR_LOAD });
   return app;
 }
 
