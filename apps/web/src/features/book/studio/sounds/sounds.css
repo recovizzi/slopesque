@@ -59,11 +59,6 @@
   border-radius: 50%;
   background: var(--mph-fz-colour);
 }
-.mph-sound-name {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-}
 .mph-sound-actions {
   display: inline-flex;
   align-items: center;
