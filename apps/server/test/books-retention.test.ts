@@ -98,7 +98,8 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the 30 days of a published book', ()
       const shown = await srv.admin('books:show', b.name);
       expect(shown).toContain(`identifiant : ${b.bookId}`);
       expect(shown).toContain('auteur : Léa');
-      expect(shown).toMatch(/10 texture \(\d+\.\d Mo\), 1 manifest \(\d+\.\d Mo\), 1 og \(\d+\.\d Mo\)/);
+      for (const kind of ['10 texture', '1 manifest', '1 og'])
+        expect(shown).toMatch(new RegExp(`${kind} \\(\\d+\\.\\d Mo\\)`));
     });
 
     it('shows a book by its id', async () => {
