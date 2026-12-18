@@ -20,7 +20,7 @@ export const BAND_STEP = 24;
 const KEEP = 0.9;
 
 /** The canvas's pixels in a rectangle (CSS pixels), just after a picture. */
-function readRect(e: BookEngine, r: { x: number; y: number; w: number; h: number }): Uint8Array {
+export function readRect(e: BookEngine, r: { x: number; y: number; w: number; h: number }): Uint8Array {
   const gl = e.stage.renderer.getContext();
   const { h, dpr } = e.stage.size;
   const [x0, y0] = [Math.round(r.x * dpr), Math.round((h - r.y - r.h) * dpr)];

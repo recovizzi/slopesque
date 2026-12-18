@@ -14,6 +14,7 @@ import {
   curlEquivalence,
   DebugLayer,
   foldCheck,
+  gardeCheck,
   gutterColumn,
   labPasses,
   leavesCheck,
@@ -22,6 +23,8 @@ import {
   type ColourCheck,
   type CurlCheck,
   type FoldCheck,
+  type GardeCheck,
+  type GardeSide,
   type GutterCheck,
   type LabPasses,
   type LeavesCheck,
@@ -48,6 +51,8 @@ export interface BookLab {
   foldCheck(): FoldCheck | null;
   /** The pages along the binding read with the blocks and without them (a block showing through: a band). */
   bandsCheck(): BandsCheck | null;
+  /** A garde no sheet rests on, read with what lies over it and alone (null: it is not to be seen lying open). */
+  gardeCheck(side: GardeSide): GardeCheck | null;
   /** The textures a position shows (its pages, its endpapers, a hard cover's covers when open). */
   seenAt(position: number): string[];
 }
@@ -144,6 +149,7 @@ function Lab({ initial, test }: { initial: LabChoice; test: boolean }) {
       gutterCheck: () => (engine.current ? gutterColumn(engine.current) : null),
       foldCheck: () => (engine.current ? foldCheck(engine.current) : null),
       bandsCheck: () => (engine.current ? bandsCheck(engine.current) : null),
+      gardeCheck: side => (engine.current ? gardeCheck(engine.current, side) : null),
       seenAt: p => (engine.current ? seenAt(engine.current.dims, p) : []),
     };
     return () => void delete window.bookLab;

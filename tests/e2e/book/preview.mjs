@@ -1,7 +1,8 @@
 // « Voir le livre » and, first, the welcome animation (welcome.mjs) (F-101 to F-103, F-123, T-110, T-111, TS-LEC-17
 // to 25). The preview of a drawn book (« Livre d'exemple », the development build's) from its studio by Ctrl+Entrée, the engine in
 // its test mode: its real pages rendered, the scenes of the engine — the closed cover, spread 2, a page lifted halfway
-// from its top corner, the zoom ×2, the spine, the three backgrounds — each drawn twice the same, pixel for pixel;
+// from its top corner, the zoom ×2, the spine, the three backgrounds — each drawn twice the same, pixel for pixel; back
+// to the front garde, the garde no longer changing once the page has landed (`garde-return.mjs`);
 // Escape closes the preview, not the panel: the studio again. Tab on the page opens it, « Éditer cette page » comes
 // back on the page aimed at; a version « Ouvrir en lecture », read only. Then the preview's screens in light and dark,
 // at 360, 780 and 1280 px, and in a low panel.
@@ -10,6 +11,7 @@ import path from 'node:path';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 import { check, shot, until } from '../lib.mjs';
+import { gardeReturn } from './garde-return.mjs';
 import { openBook, pane, panel, titles } from './setup.mjs';
 import { welcomeOnce } from './welcome.mjs';
 
@@ -134,6 +136,8 @@ export async function preview(L) {
     await scene(f, `background-${kind}`);
     check((await state(f)).background === kind, `book: the background « ${kind} »`);
   }
+
+  await gardeReturn(f, 'book: the preview', '.mph-preview-canvas');
 
   check(await closed(f, p.page), 'book: Escape closes the preview, the panel stays: the studio again (F-103)');
   await f.addStyleTag({ content: '.mph-preview-head, .mph-preview-foot { visibility: visible; }' });
