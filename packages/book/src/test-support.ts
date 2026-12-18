@@ -32,7 +32,7 @@ export const PRESET: RenderPreset = FIXTURE_PRESET;
 export const manifest = (): BookManifest => ({
   manifestVersion: MANIFEST_VERSION,
   title: 'Pipo le petit nuage',
-  author: 'Rémi Covizzi',
+  author: 'Léa Martin',
   lang: 'fr',
   format: book().format,
   binding: book().binding,

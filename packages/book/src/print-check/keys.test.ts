@@ -1,4 +1,4 @@
-// The print alerts marked « Contrôlé » (F-097e, R3-07): a key names one alert by what it measures, rounded (dpi to the
+// The print alerts marked « Contrôlé » (F-097e): a key names one alert by what it measures, rounded (dpi to the
 // ten below, sides, a stroke to 0.05 pt, a size to the half point; a book's line by its interior pages); a checked
 // alert stays listed and is never counted; a defect that changes comes back unchecked; a key goes with its layer, and
 // is kept by the page, the book and the `.mph`; a book or a page kept before the mark reads with none.

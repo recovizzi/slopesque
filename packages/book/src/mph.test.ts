@@ -17,6 +17,8 @@ import {
 } from './mph.js';
 import { perfectBook, softBook, squareBook } from './fixtures.js';
 import type { Page } from './schema/page.js';
+import { EMPTY_SOUND_PLAN, type SoundPlan } from './schema/sound.js';
+import { choosePageTurn } from './sound/edit.js';
 import { json, sound, ulid, withPicture } from './test-support.js';
 
 const A = 'a'.repeat(64),
@@ -147,5 +149,23 @@ describe('readMph', () => {
       ok: false,
       reason: 'missing-asset',
     });
+  });
+});
+
+describe('the page turn’s sound in a project', () => {
+  it('goes through a .mph; one naming no sound of the book refused', () => {
+    const door = { ...sound('effect', ulid(1)), name: 'Porte', durationS: 1.2 };
+    const plan: SoundPlan = { ...EMPTY_SOUND_PLAN, sounds: [door, sound('ambiance', ulid(3))] };
+    const { book: b, pages } = squareBook();
+    const files = (p: SoundPlan): MphFiles => ({
+      info: { mphVersion: MPH_VERSION, extensionVersion: '0.3.0' },
+      book: json({ ...b, sound: p }),
+      page: id => json(pages.find(x => x.id === id)),
+      assets: new Set([door.assetId]),
+    });
+    const read = readMph(files(choosePageTurn(plan, door.id)), { id: ulid(9), now: new Date(0) });
+    expect(read.ok && read.book.sound.pageTurnSoundId).toBe(door.id);
+    const wrong = readMph(files({ ...plan, pageTurnSoundId: ulid(8) }), { id: ulid(9), now: new Date(0) });
+    expect(wrong).toMatchObject({ ok: false, reason: 'invalid' });
   });
 });

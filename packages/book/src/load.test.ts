@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadBook, loadPage, reconcilePages } from './load.js';
+import { EMPTY_SOUND_PLAN } from './schema/sound.js';
+import { PAGE_TURN_NONE, PAGE_TURN_RUSTLE, pageTurnOf } from './sound/edit.js';
 import { book, json, pages, sound, ulid } from './test-support.js';
 
 describe('loadBook', () => {
@@ -58,6 +60,14 @@ describe('loadBook', () => {
     const cue = { pageId: ulid(9), ambianceSoundId: null, silence: true, effectSoundId: null };
     const r = loadBook({ ...json(b), sound: { ...b.sound, cues: [cue] } });
     expect(r.ok && r.repaired && r.value.sound.cues).toEqual([]);
+  });
+  it('reads a book kept before the page turn’s choice: none by default, the reader’s own rustle', () => {
+    expect(pageTurnOf(EMPTY_SOUND_PLAN)).toBe(PAGE_TURN_NONE);
+    const b = book();
+    const { pageTurnSoundId: _, ...older } = { ...b.sound, pageTurnSound: true };
+    const r = loadBook({ ...json(b), sound: older });
+    expect(r).toEqual({ ok: true, value: { ...b, sound: { ...older, pageTurnSoundId: null } }, repaired: false });
+    expect(r.ok && pageTurnOf(r.value.sound)).toBe(PAGE_TURN_RUSTLE);
   });
 });
 

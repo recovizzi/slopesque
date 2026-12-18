@@ -7,8 +7,8 @@ import {
   resolvePreset,
   SOFT_COVER,
   STAPLES,
-} from './schema/preset.js';
-import { PRESET } from './test-support.js';
+} from './preset.js';
+import { PRESET } from '../test-support.js';
 
 describe('render preset, older', () => {
   it('reads a preset saved before the held page’s settings: their defaults', () => {

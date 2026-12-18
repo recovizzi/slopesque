@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { cueOf, cuesUsing, dropPageCue, dropSound, repairSound, soundIssues } from './rules.js';
 import { EMPTY_SOUND_PLAN, type PageSoundCue, type SoundPlan } from '../schema/sound.js';
-import { sound, ulid } from '../test-support.js';
+import { loadBook } from '../load.js';
+import { book, json, sound, ulid } from '../test-support.js';
 
 const [p1, p2, p3] = [ulid(1), ulid(2), ulid(3)];
 const pageIds = new Set([p1, p2, p3]);
@@ -100,5 +101,20 @@ describe('sound plan edits', () => {
     expect(next.sounds.map(s => s.id)).toEqual([amb2.id, fx.id]);
     expect(next.cues).toEqual([cue(p1, { effectSoundId: fx.id }), cue(p3, { silence: true })]);
     expect(soundIssues(next, pageIds)).toEqual([]);
+  });
+});
+
+describe('the page turn’s sound in the plan', () => {
+  const door = { ...sound('effect', ulid(1)), name: 'Porte', durationS: 1.2 };
+  const forest = sound('ambiance', ulid(3));
+  const own: SoundPlan = { ...EMPTY_SOUND_PLAN, sounds: [door, forest] };
+  const none = new Set<string>();
+
+  it('an id naming no sound breaks the invariant, never repaired: the book is refused', () => {
+    expect(soundIssues({ ...own, pageTurnSoundId: door.id }, none)).toEqual([]);
+    const wrong = { ...own, pageTurnSoundId: ulid(9) };
+    expect(soundIssues(wrong, none)).toEqual([`sound.pageTurnSoundId: no sound ${ulid(9)}`]);
+    expect(repairSound(wrong, none).pageTurnSoundId).toBe(ulid(9));
+    expect(loadBook({ ...json(book()), sound: wrong })).toMatchObject({ ok: false });
   });
 });

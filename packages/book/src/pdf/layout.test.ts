@@ -1,10 +1,10 @@
-// The book's PDFs planned and written, read back by pdf-lib (F-191…F-193, T-261, T-262, TESTS.md X-P1…X-P4): the
-// screen PDF a page a page or in spreads as the open book, the printer's boxes to the hundredth of a millimetre and its
-// trim marks outside the bleed, a hard book's printer's cover in one page with its fold marks (a soft book's:
-// soft-cover.test.ts).
+// The book's PDFs planned and written, read back by pdf-lib (F-191…F-193, T-261, T-262): the screen PDF a page a page
+// or in spreads as the open book, the printer's boxes to the hundredth of a millimetre and its trim marks outside the
+// bleed, a hard book's printer's cover in one page with its fold marks (a soft or perfect bound book's: in
+// cover-plan.test.ts).
 import { PDFDocument, type PDFPage } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
-import { bigBook, squareBook } from '../fixtures.js';
+import { bigBook, softBook, squareBook } from '../fixtures.js';
 import { COVER_GEOMETRY, coverMarks, pageGeometry, sheetCount, spineWidthMm, type Rect } from '../geometry.js';
 import { pageRenderSpec, placeOf } from '../render/targets.js';
 import { PX_PER_MM } from '../units.js';
@@ -29,14 +29,14 @@ const mm = (b: { x: number; y: number; width: number; height: number }): Rect =>
   w: b.width / PT_PER_MM,
   h: b.height / PT_PER_MM,
 });
-/** Within a hundredth of a millimetre (X-P2). */
+/** Within a hundredth of a millimetre. */
 const closeMm = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThan(0.01);
 const contains = (a: Rect, b: Rect) =>
   a.x <= b.x + 1e-6 && a.y <= b.y + 1e-6 && a.x + a.w >= b.x + b.w - 1e-6 && a.y + a.h >= b.y + b.h - 1e-6;
 const sources = (p: PlannedPage) => p.pictures.map(x => (x.source.kind === 'page' ? x.source.index : x.source.kind));
 
 describe('the screen PDF (F-191)', () => {
-  it('has a page a page of the book, at its finished size — a cover at its board’s face (X-P1, X-P2)', async () => {
+  it('has a page a page of the book, at its finished size — a cover at its board’s face', async () => {
     const b = squareBook().book;
     const plan = screenPlan(b, false);
     const pages = await written(plan);
@@ -77,10 +77,20 @@ describe('the screen PDF (F-191)', () => {
     closeMm(mm(pages[14].getMediaBox()).w, coverMarks(b.format, b, 'cover-back').face.w);
     expect(plan[3].pictures.map(p => p.box.x)).toEqual([0, 216]);
   });
+
+  it('a soft book shows its covers at their finished size, a page’s; in spreads n/2 + 3 pages', () => {
+    const { book: soft } = softBook();
+    const last = soft.pages.length - 1;
+    const plan = screenPlan(soft, false);
+    expect(plan[0].size).toEqual(soft.format.trimMm);
+    expect(plan[last].size).toEqual(soft.format.trimMm);
+    const interior = soft.pages.length - 2;
+    expect(screenPlan(soft, true)).toHaveLength(interior / 2 + 3);
+  });
 });
 
 describe('the printer’s PDF (F-192, T-261)', () => {
-  it('has an interior page a page, MediaBox ⊇ BleedBox ⊇ TrimBox to the hundredth of a millimetre (X-P1, X-P3)', async () => {
+  it('has an interior page a page, MediaBox ⊇ BleedBox ⊇ TrimBox to the hundredth of a millimetre', async () => {
     const b = book(24);
     for (const marks of [true, false]) {
       const plan = printPlan(b, marks);
@@ -119,7 +129,7 @@ describe('the printer’s PDF (F-192, T-261)', () => {
     });
   });
 
-  it('draws its trim marks outside the bleed, inside the page; none when not asked (X-P3)', () => {
+  it('draws its trim marks outside the bleed, inside the page; none when not asked', () => {
     const [p] = printPlan(book(4), true);
     const bleed = p.bleed!;
     expect(p.marks).toHaveLength(8);
@@ -146,7 +156,7 @@ describe('the printer’s cover (F-193, T-262)', () => {
     return plan[0];
   };
 
-  it('is one page: flap, back, hinge, spine, hinge, front, flap, its sheet the TrimBox (X-P4)', async () => {
+  it('is one page: flap, back, hinge, spine, hinge, front, flap, its sheet the TrimBox', async () => {
     const b = book(24);
     const plan = hardCover(b);
     const [page] = await written([plan]);

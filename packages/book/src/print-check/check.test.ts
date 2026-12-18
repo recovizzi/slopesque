@@ -1,4 +1,4 @@
-// The print check (spec F-097, TS-IMP-01…04): each rule, its exact limits (10 / 9.9 mm in Impression, 5 / 4.9 mm in
+// The print check (spec F-097): each rule, its exact limits (10 / 9.9 mm in Impression, 5 / 4.9 mm in
 // Écran; 300 / 299 / 199 dpi), turned, scaled and cropped images, a cover's hinge, thin strokes, small texts.
 import { makeComp, makeText, setPin, type Layer } from '@slopesque/draw';
 import { describe, expect, it } from 'vitest';

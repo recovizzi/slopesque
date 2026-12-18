@@ -1,4 +1,4 @@
-// The print check's fixes (spec F-097, TS-IMP-05): each one applied leaves no alert of its rule, keeps what it must
+// The print check's fixes (spec F-097): each one applied leaves no alert of its rule, keeps what it must
 // (the band's other edges, the image's centre), and never moves a locked layer.
 import { makeImage } from '@slopesque/draw';
 import { describe, expect, it } from 'vitest';

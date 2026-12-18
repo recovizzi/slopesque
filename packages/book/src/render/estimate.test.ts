@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { spineSizePx } from '../cover/documents.js';
+import { endpaperSizePx, spineSizePx } from '../cover/documents.js';
+import { perfectBook, softBook, squareBook } from '../fixtures.js';
 import { book, sound } from '../test-support.js';
 import {
   BASE64_GROWTH,
@@ -9,7 +10,7 @@ import {
   soundsWeight,
   texturesWeight,
 } from './estimate.js';
-import { pageRenderSpec } from './targets.js';
+import { pageRenderSpec, placeOf } from './targets.js';
 
 describe('pictureSize', () => {
   it('scales the box to its long side, never past 1:1', () => {
@@ -59,5 +60,36 @@ describe('outputWeights (F-137, F-143, T-173)', () => {
     expect(heard.publish - quiet.publish).toBe(1_050_000);
     expect(heard.epub - quiet.epub).toBe(1_050_000);
     expect(heard.pdfScreen).toBe(quiet.pdfScreen);
+  });
+});
+
+describe('outputWeights of a soft book', () => {
+  it('weighs no spine; its printer’s cover the covers (no wrap) and their inner faces', () => {
+    const { book: soft } = softBook();
+    const hard = squareBook().book;
+    const roles = soft.pages.map(p => p.role);
+    const last = soft.pages.length - 1;
+    const weights = outputWeights(soft, { readerBytes: 0 });
+    const was = outputWeights(hard, { readerBytes: 0 });
+    const print = (i: number) => pictureSize(pageRenderSpec(soft.format, soft, placeOf(roles, i), 'print'));
+    const inside = endpaperSizePx(soft);
+    const pixels = [print(0), print(last), inside, inside].reduce((n, s) => n + s.w * s.h, 0);
+    expect(Math.abs(weights.pdfCover - pixels * BYTES_PER_PIXEL.print)).toBeLessThan(3);
+    expect(weights.pdfPrint).toBe(was.pdfPrint);
+  });
+});
+
+describe('outputWeights of a perfect bound book', () => {
+  it('weigh its spine and its gardes in the printer’s cover', () => {
+    const perfect = outputWeights(perfectBook(40).book, { readerBytes: 0 });
+    const stapled = outputWeights(
+      { ...perfectBook(40).book, binding: { kind: 'softcover', finish: 'paper' } },
+      {
+        readerBytes: 0,
+      },
+    );
+    expect(perfect.pdfCover).toBeGreaterThan(stapled.pdfCover);
+    expect(perfect.publish).toBeGreaterThan(stapled.publish);
+    expect(perfect.pdfPrint).toBe(stapled.pdfPrint);
   });
 });

@@ -2,7 +2,7 @@
 // a page on either side of the binding, the spine's and the endpapers' whole drawings, the paper under a render, the
 // fingerprints, the pages' words.
 import { describe, expect, it } from 'vitest';
-import { drawnBook, squareBook } from '../fixtures.js';
+import { drawnBook, softBook, squareBook } from '../fixtures.js';
 import { loadPage } from '../load.js';
 import { SHAPES } from '../schema/format.js';
 import { coverMarks, pageSurfacePx } from '../geometry.js';
@@ -11,7 +11,7 @@ import type { Book } from '../schema/book.js';
 import { endpaperDocument, spineDocument, spineSizePx } from '../cover/documents.js';
 import { onPaper } from './paper.js';
 import { drawingHash, renderKey } from './render-key.js';
-import { pageRenderSpec, placeOf, RENDER_TARGETS, wholeRenderSpec } from './targets.js';
+import { pageRenderSpec, placeOf, printBoxMm, RENDER_TARGETS, wholeRenderSpec } from './targets.js';
 import { pagesText } from './text.js';
 
 const { book, pages } = squareBook();
@@ -147,5 +147,21 @@ describe('fingerprints and words', () => {
     expect(text.map(t => t.pageIndex)).toEqual([1, 2, 3, 4]);
     expect(text[0].plain).toContain('Pipo');
     expect(pagesText(pages)).toEqual([]);
+  });
+});
+
+describe('a soft book’s covers rendered', () => {
+  it('like a page: the cut on screen and in the thumbnail, the bleed but the spine’s side to print', () => {
+    const { book } = softBook();
+    const roles = book.pages.map(p => p.role);
+    const last = book.pages.length - 1;
+    const front = (t: Parameters<typeof pageRenderSpec>[3]) => pageRenderSpec(book.format, book, placeOf(roles, 0), t);
+    const interior = (t: Parameters<typeof pageRenderSpec>[3]) =>
+      pageRenderSpec(book.format, book, placeOf(roles, 1), t);
+    for (const t of ['screen', 'screen-low', 'thumb', 'epub', 'pdf-screen'] as const)
+      expect(front(t).box).toEqual(interior(t).box);
+    const print = front('print').box;
+    expect(print.w).toBe(Math.round((printBoxMm(book.format, 'left').w * 300) / 25.4));
+    expect(pageRenderSpec(book.format, book, placeOf(roles, last), 'print').box.x).toBe(0);
   });
 });

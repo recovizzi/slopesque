@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { manifestFiles, manifestIssues, mapManifestFiles } from './manifest-rules.js';
-import type { BookManifest } from './schema/manifest.js';
-import { fixtureManifest } from './fixtures.js';
+import { BookManifestSchema, type BookManifest } from './schema/manifest.js';
+import { fixtureManifest, squareBook } from './fixtures.js';
 import { manifest } from './test-support.js';
 
 const tex = (n: number) => ({ full: `p${n}`, low: `p${n}-lo`, w: 2048, h: 2048 });
@@ -83,6 +83,47 @@ describe('manifestIssues', () => {
       'sound.cues.2 : un silence et une ambiance ensemble',
       'sound.cues.2.ambiance : aucune ambiance « gull »',
       'sound.cues.2.effect : aucun bruitage « nothing »',
+    ]);
+  });
+});
+
+describe('the manifest’s binding (D-17)', () => {
+  const t = manifest().textures;
+  it('a soft book’s has neither board nor spine, and is coherent', () => {
+    const m = fixtureManifest({ ...t, pages: Array.from({ length: 6 }, () => t.pages[0]) }, null, 'softcover');
+    expect(BookManifestSchema.parse(m)).toEqual(m);
+    expect(m.cover).toBeNull();
+    expect(m.textures.spine).toBeNull();
+    expect(manifestIssues(m)).toEqual([]);
+    expect(manifestFiles(m).some(f => f.where.startsWith('textures.spine'))).toBe(false);
+  });
+  it('refuses a soft book with a board or a spine, a hard one without', () => {
+    const soft = { ...manifest(), binding: { kind: 'softcover', finish: 'paper' } } as const;
+    const ours = (issues: string[]) => issues.filter(i => /^(cover|textures\.spine) /.test(i));
+    expect(ours(manifestIssues(soft))).toEqual([
+      'textures.spine : un livre agrafé n’a pas de dos',
+      'cover : une couverture souple n’a pas de carton',
+    ]);
+    const bare = { ...manifest(), cover: null, textures: { ...t, spine: null } };
+    expect(ours(manifestIssues(bare)).map(i => i.split(' ')[0])).toEqual(['textures.spine', 'cover']);
+  });
+  it('a perfect bound book’s has a spine and no board', () => {
+    const textures = { ...t, pages: Array.from({ length: 6 }, () => t.pages[0]) };
+    const m = fixtureManifest(textures, null, 'perfectbound');
+    expect(m.binding).toEqual({ kind: 'perfectbound', finish: 'paper' });
+    expect(m.cover).toBeNull();
+    expect(m.textures.spine).not.toBeNull();
+    expect(manifestIssues(m)).toEqual([]);
+  });
+  it('refuses a perfect bound book with a board, or no spine', () => {
+    const textures = { ...t, pages: Array.from({ length: 6 }, () => t.pages[0]) };
+    const m = fixtureManifest(textures, null, 'perfectbound');
+    const ours = (issues: string[]) => issues.filter(i => /^(cover|textures\.spine) /.test(i));
+    expect(ours(manifestIssues({ ...m, cover: squareBook().book.cover }))).toEqual([
+      'cover : une couverture souple n’a pas de carton',
+    ]);
+    expect(ours(manifestIssues({ ...m, textures: { ...m.textures, spine: null } }))).toEqual([
+      'textures.spine : manquant pour un livre avec un dos',
     ]);
   });
 });

@@ -1,6 +1,6 @@
 // A version's record (the storage of the web writes it in `versions/<id>/version.json`).
 import { describe, expect, it } from 'vitest';
-import { VersionRecordSchema } from './schema/version.js';
+import { VersionRecordSchema } from './version.js';
 
 describe('VersionRecordSchema', () => {
   const record = {

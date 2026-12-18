@@ -1,6 +1,6 @@
 // A stage background changed to another kind keeps what means the same in both.
 import { describe, expect, it } from 'vitest';
-import { backgroundOfKind, STAGE_SWATCHES } from './schema/presentation.js';
+import { backgroundOfKind, STAGE_SWATCHES } from './presentation.js';
 
 describe('backgroundOfKind', () => {
   it('keeps what means the same from one kind to another', () => {

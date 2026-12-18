@@ -1,4 +1,4 @@
-// The print check of a soft book (F-065b, F-097, F-097b, R2B-02): its lines — a stapled book's interior pages a
+// The print check of a soft book (F-065b, F-097, F-097b): its lines — a stapled book's interior pages a
 // multiple of four, with the pages missing and their fix; too thick to staple, « Dos carré collé » its fix; a perfect
 // bound book too thin, stapled its fix —, none for a hard book; a stapled cover checked as a page, without the hinge
 // rule (d); a perfect bound one with its comfort score as its hinge.

@@ -1,9 +1,11 @@
-// The EPUB's text files, read back by their structure (TESTS.md § 3.3: X-E2 … X-E9) on the fixture books.
+// The EPUB's text files, read back by their structure on the fixture books.
 import { describe, expect, it } from 'vitest';
 import { fixtureBook } from '../fixtures.js';
 import { SHAPES } from '../schema/format.js';
 import type { Book } from '../schema/book.js';
-import { sound, ulid } from '../test-support.js';
+import { EMPTY_SOUND_PLAN, type SoundPlan } from '../schema/sound.js';
+import { choosePageTurn } from '../sound/edit.js';
+import { book as plainBook, sound, ulid } from '../test-support.js';
 import { EPUB_CONTAINER, EPUB_PATHS } from './files.js';
 import { epubModel, type EpubImage, type EpubModel } from './model.js';
 import { epubClosingFiles, epubPackageOpf } from './opf.js';
@@ -46,7 +48,7 @@ const jpegs = (m: EpubModel): EpubImage[] => m.pages.map(p => ({ ...p.size, type
 const attr = (xml: string, re: RegExp) => [...xml.matchAll(re)].map(x => x[1]);
 
 describe('the EPUB model', () => {
-  it.each(SHAPES)('places every page of the %s book on its side, covers included (X-E4)', shape => {
+  it.each(SHAPES)('places every page of the %s book on its side, covers included', shape => {
     const m = model(fixtureBook(shape).book);
     expect(m.pages.map(p => p.role)).toEqual([
       'cover-front',
@@ -88,34 +90,31 @@ describe('the EPUB model', () => {
     expect(() => epubModel({ book: fixtureBook('square').book, texts: [], side: 1600, now: NOW })).toThrow();
   });
 
-  it.each(SHAPES)(
-    'puts the %s book’s sound button in the outer bottom corner, outside the safety zone (X-E9)',
-    shape => {
-      const m = model(withSounds(fixtureBook(shape).book));
-      for (const p of m.pages.filter(q => q.button)) {
-        const b = p.button!;
-        const s = p.safe;
-        const apart = b.x >= s.x + s.w || b.x + b.w <= s.x || b.y >= s.y + s.h || b.y + b.h <= s.y;
-        expect(apart).toBe(true);
-        expect(b.x >= 0 && b.y >= 0 && b.x + b.w <= p.box.w && b.y + b.h <= p.box.h).toBe(true);
-        expect(b.y + b.h).toBeGreaterThan(s.y + s.h);
-        expect(p.spread === 'right' ? b.x > s.x + s.w / 2 : b.x < s.x).toBe(true);
-        expect(b.w).toBeGreaterThan(2);
-      }
-    },
-  );
+  it.each(SHAPES)('puts the %s book’s sound button in the outer bottom corner, outside the safety zone', shape => {
+    const m = model(withSounds(fixtureBook(shape).book));
+    for (const p of m.pages.filter(q => q.button)) {
+      const b = p.button!;
+      const s = p.safe;
+      const apart = b.x >= s.x + s.w || b.x + b.w <= s.x || b.y >= s.y + s.h || b.y + b.h <= s.y;
+      expect(apart).toBe(true);
+      expect(b.x >= 0 && b.y >= 0 && b.x + b.w <= p.box.w && b.y + b.h <= p.box.h).toBe(true);
+      expect(b.y + b.h).toBeGreaterThan(s.y + s.h);
+      expect(p.spread === 'right' ? b.x > s.x + s.w / 2 : b.x < s.x).toBe(true);
+      expect(b.w).toBeGreaterThan(2);
+    }
+  });
 });
 
 describe('the EPUB’s files', () => {
   const m = model(withSounds(fixtureBook('square').book));
   const images = jpegs(m);
 
-  it('names the package from the container (X-E2)', () => {
+  it('names the package from the container', () => {
     expect(EPUB_CONTAINER).toContain(`full-path="${EPUB_PATHS.package}"`);
     expect(epubClosingFiles(m, images).map(f => f.path)).toContain(EPUB_PATHS.package);
   });
 
-  it('writes the package’s metadata, fixed layout and spreads (X-E3)', () => {
+  it('writes the package’s metadata, fixed layout and spreads', () => {
     const opf = epubPackageOpf(m, images);
     for (const s of [
       '<meta property="rendition:layout">pre-paginated</meta>',
@@ -132,7 +131,7 @@ describe('the EPUB’s files', () => {
     );
   });
 
-  it('declares every file once with its type, the cover picture as such; nothing else (X-E7)', () => {
+  it('declares every file once with its type, the cover picture as such; nothing else', () => {
     const opf = epubPackageOpf(m, [{ ...images[0], type: 'png' }, ...images.slice(1)]);
     const hrefs = attr(opf, / href="([^"]+)"/g).map(h => `EPUB/${h}`);
     const written = [
@@ -148,7 +147,7 @@ describe('the EPUB’s files', () => {
     expect(opf.match(/properties="scripted"/g)).toHaveLength(3);
   });
 
-  it('gives each page its viewport, its picture, its words hidden and escaped (X-E6, X-E8)', () => {
+  it('gives each page its viewport, its picture, its words hidden and escaped', () => {
     const page = epubPageXhtml(m, m.pages[1], images[1]);
     expect(page).toContain(`<meta name="viewport" content="width=${images[1].w}, height=${images[1].h}"/>`);
     expect(page).toContain(
@@ -162,7 +161,7 @@ describe('the EPUB’s files', () => {
     expect(epubPageXhtml(m, m.pages[3], images[3])).not.toContain('mph-text');
   });
 
-  it('gives a page that plays a sound its audio and its button, never autoplay; the others none (X-E9)', () => {
+  it('gives a page that plays a sound its audio and its button, never autoplay; the others none', () => {
     const two = epubPageXhtml(m, m.pages[2], images[2]);
     expect(two).toMatch(
       /<audio class="mph-audio" src="..\/audio\/[0-9a-z]+\.mp3" preload="none" loop="loop" data-volume="0.4"><\/audio>/,
@@ -185,7 +184,7 @@ describe('the EPUB’s files', () => {
     expect(epubPackageOpf(quiet, jpegs(quiet))).not.toMatch(/scripted|audio\/mpeg|application\/javascript/);
   });
 
-  it('navigates to the cover, the beginning and the end; lists the pages (X-E5)', () => {
+  it('navigates to the cover, the beginning and the end; lists the pages', () => {
     const nav = epubNavXhtml(m);
     expect(nav).toContain('<nav epub:type="toc" id="toc">');
     const toc = nav.slice(nav.indexOf('<nav epub:type="toc"'), nav.indexOf('</nav>'));
@@ -208,5 +207,17 @@ describe('the EPUB’s files', () => {
     expect(epubNavXhtml(en)).toContain('>Beginning</a>');
     expect(epubPageXhtml(en, en.pages[2], jpegs(en)[2])).toContain(`aria-label="Play the page&#39;s sound"`);
     expect(epubPackageOpf(en, jpegs(en))).toContain('<dc:language>en</dc:language>');
+  });
+});
+
+describe('the EPUB and the page turn’s sound', () => {
+  it('is left as it is: a sound only the page turn plays is not in it', () => {
+    const door = { ...sound('effect', ulid(1)), name: 'Porte', durationS: 1.2 };
+    const plan: SoundPlan = { ...EMPTY_SOUND_PLAN, sounds: [door, sound('ambiance', ulid(3))] };
+    const b = plainBook();
+    const epub = (p: SoundPlan) =>
+      epubModel({ book: { ...b, sound: p }, texts: b.pages.map(() => ''), side: 1600, now: new Date(0) });
+    expect(epub(choosePageTurn(plan, door.id))).toEqual(epub(plan));
+    expect(epub(choosePageTurn(plan, door.id)).sounds).toEqual([]);
   });
 });

@@ -11,6 +11,7 @@ import {
   pageGeometry,
   pageSurfacePx,
   PERFECT_COVER_MM,
+  PERFECT_HINGE_MM,
   PERFECT_MIN_PAGES,
   PERFECT_PAGE_MM,
   perfectSpineMm,
@@ -21,6 +22,8 @@ import {
   spineWidthMm,
   TRIM_MM,
 } from './geometry.js';
+import { perfectBook, softBook } from './fixtures.js';
+import { pageMarks } from './marks.js';
 import { FormatSchema } from './schema/format.js';
 import { HARDCOVER } from './schema/format.js';
 
@@ -153,5 +156,35 @@ describe('the bindings’ predicates', () => {
     expect([PERFECT_MIN_PAGES, SPINE_TEXT_MIN_MM]).toEqual([32, 5]);
     expect(perfectSpineMm(74)).toBeGreaterThanOrEqual(SPINE_TEXT_MIN_MM);
     expect(perfectSpineMm(72)).toBeLessThan(SPINE_TEXT_MIN_MM);
+  });
+});
+
+describe('a soft book’s covers', () => {
+  it('are a page’s: the cut and its bleed, its binding on the spine side, no fold nor hinge', () => {
+    const { book } = softBook();
+    const front = coverMarks(book.format, book, 'cover-front');
+    const back = coverMarks(book.format, book, 'cover-back');
+    const g = pageGeometry(book.format, 'left');
+    expect(front).toEqual({ surface: g.surface, face: g.trim, safe: g.safe, fold: null, hinge: null });
+    expect(back.safe).toEqual(pageGeometry(book.format, 'right').safe);
+    expect(back.hinge).toBeNull();
+  });
+});
+
+describe('a perfect bound book’s covers', () => {
+  it('are drawn as a page, its comfort score along the spine in place of the gutter', () => {
+    const { book, pages } = perfectBook(40);
+    const front = coverMarks(book.format, book, 'cover-front');
+    const g = pageGeometry(book.format, 'left');
+    expect(front.surface).toEqual(g.surface);
+    expect(front.hinge).toEqual({ x: g.trim.x, y: g.trim.y, w: PERFECT_HINGE_MM, h: g.trim.h });
+    const back = coverMarks(book.format, book, 'cover-back');
+    expect(back.hinge!.x + back.hinge!.w).toBeCloseTo(back.face.x + back.face.w, 9);
+    const zones = pageMarks(book, 0).zones.map(z => z.kind);
+    expect(zones).toContain('hinge');
+    expect(zones).not.toContain('gutter');
+    expect(pageMarks(softBook().book, 0).zones.map(z => z.kind)).toContain('gutter');
+    expect(pageMarks(book, 1).zones.map(z => z.kind)).toContain('gutter');
+    expect(pages[0].draw.canvas.width).toBe(pages[1].draw.canvas.width);
   });
 });

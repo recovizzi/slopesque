@@ -1,4 +1,4 @@
-// « Dupliquer vers un autre format » (spec F-044, TS-NEW-07): square → landscape, the layers' centres in proportion
+// « Dupliquer vers un autre format » (spec F-044): square → landscape, the layers' centres in proportion
 // and their sizes kept, the background covering the new page, the main text zone laid again at the margins, every page
 // « à vérifier », the original untouched.
 import { makeRich, makeShape, setPin, type Layer } from '@slopesque/draw';

@@ -1,20 +1,24 @@
-// The spine and the endpapers (spec F-062…F-064, F-069b; TS-COU-03…05): the spine's width and its line, its text auto
+// The spine and the endpapers (spec F-062…F-064, F-069b): the spine's width and its line, its text auto
 // or chosen — the author dropped, then smaller, then cut —, its colour, the alert under 6 mm; the endpapers' colours;
 // their small drawings.
 import { layerBounds } from '@slopesque/draw';
 import { describe, expect, it } from 'vitest';
 import { createBook } from '../create.js';
+import { perfectBook, softBook, squareBook } from '../fixtures.js';
+import { perfectSpineMm, SPINE_TEXT_MARGIN_MM, SPINE_TEXT_MIN_MM } from '../geometry.js';
+import { endpaperRenderSpec } from '../render/targets.js';
 import type { Book } from '../schema/book.js';
 import { book } from '../test-support.js';
 import { px } from '../units.js';
 import { DARK_INK, inkOn, LIGHT_INK, lighten, PAPER, solidOf } from './colour.js';
-import { ENDPAPER_PICTURE_ID, endpaperDocument, SPINE_TEXT_ID, spineDocument } from './documents.js';
+import { ENDPAPER_PICTURE_ID, endpaperDocument, endpaperSizePx, SPINE_TEXT_ID, spineDocument } from './documents.js';
 import { endpaperLook, endpaperSizeMm } from './endpapers.js';
-import { sheetsOf, SPINE_MIN_PT, spineAlert, spineLayout, spineSizeMm } from './spine.js';
+import { sheetsOf, SPINE_MIN_PT, spineAlert, spineLayout, spineSizeMm, spineTextPages } from './spine.js';
 
 const BLUE = '#2a6fdbff';
+const MM_PER_PT = 25.4 / 72;
 const withPages = (n: number): Book =>
-  createBook({ title: 'Pipo', author: 'Rémi', shape: 'square', interiorPages: n }).book;
+  createBook({ title: 'Pipo', author: 'Léa', shape: 'square', interiorPages: n }).book;
 
 describe('the covers’ colours', () => {
   it('reads `#rrggbb` and `#rrggbbaa`; transparent or none is paper', () => {
@@ -42,7 +46,7 @@ describe('the spine', () => {
     const s = spineLayout(withPages(14), BLUE);
     expect(s.widthMm).toBeCloseTo(7, 9);
     expect(s.label).toBe('7 mm pour 14 pages');
-    expect(s).toMatchObject({ text: 'Pipo · Rémi', reduced: false, truncated: false, thin: false });
+    expect(s).toMatchObject({ text: 'Pipo · Léa', reduced: false, truncated: false, thin: false });
     expect(s).toMatchObject({ color: '#2a6fdb', ink: LIGHT_INK, colorFrom: 'cover' });
     expect(s.heightMm).toBeCloseTo(216 + 7, 9);
     expect(s.font).toEqual({ kind: 'builtin', key: 'patrick' });
@@ -59,7 +63,7 @@ describe('the spine', () => {
     const b = withPages(12);
     const long = (title: string) => spineLayout({ ...b, title }, BLUE);
     const fits = long('Pipo le petit nuage qui voulait voir la mer et les mouettes du port, très loin');
-    expect(fits.text).toBe('Pipo le petit nuage qui voulait voir la mer et les mouettes du port, très loin · Rémi');
+    expect(fits.text).toBe('Pipo le petit nuage qui voulait voir la mer et les mouettes du port, très loin · Léa');
     const t120 = 'Pipo '.repeat(24).trim();
     const smaller = long(t120);
     expect(smaller).toMatchObject({ text: t120, reduced: true, truncated: false });
@@ -125,7 +129,7 @@ describe('the small drawings', () => {
     expect(t).toMatchObject({
       id: SPINE_TEXT_ID,
       kind: 'text',
-      text: 'Pipo · Rémi',
+      text: 'Pipo · Léa',
       font: 'patrick',
       fill: '#ffffffff',
     });
@@ -155,5 +159,55 @@ describe('the small drawings', () => {
     expect(box.x + box.w).toBeGreaterThanOrEqual(d.canvas.width - 0.001);
     expect(box.y + box.h).toBeGreaterThanOrEqual(d.canvas.height - 0.001);
     expect(endpaperDocument({ ...book(), endpapers: { mode: 'image', assetId: id } }, BLUE).layers).toEqual([]);
+  });
+});
+
+describe('a perfect bound spine', () => {
+  it('is as wide as its pages make it, as long as the page', () => {
+    const { book } = perfectBook(80);
+    expect(spineSizeMm(book)).toEqual({ w: perfectSpineMm(80), h: 216 });
+    const s = spineLayout(book, BLUE);
+    expect(s.label).toBe('5,4 mm pour 80 pages');
+    expect(s).toMatchObject({ plain: false, thin: false, text: 'Le grand recueil · gente personne' });
+    expect(s.sizePt * MM_PER_PT).toBeLessThanOrEqual(s.widthMm - 2 * SPINE_TEXT_MARGIN_MM + 1e-9);
+    expect(spineAlert(s)).toBeNull();
+  });
+
+  it('stays plain under 5 mm, and says why: its width, the least one, the pages that give it', () => {
+    const { book } = perfectBook(64);
+    const s = spineLayout(book, BLUE);
+    expect(s).toMatchObject({ plain: true, thin: false, text: '', color: '#2a6fdb' });
+    expect(spineTextPages()).toBe(74);
+    expect(spineAlert(s)).toBe('Dos trop fin pour du texte : 4,4 mm, il faut au moins 5 mm (≈ 74 pages).');
+    expect(spineDocument(book, BLUE).layers).toEqual([]);
+    const wide = perfectBook(spineTextPages()).book;
+    expect(spineLayout(wide, BLUE).widthMm).toBeGreaterThanOrEqual(SPINE_TEXT_MIN_MM);
+    expect(spineLayout(wide, BLUE).plain).toBe(false);
+  });
+
+  it('draws its text along it, the drawing its width × the page’s height', () => {
+    const { book } = perfectBook(120);
+    const d = spineDocument(book, BLUE);
+    expect(d.canvas.width).toBe(Math.round(px(perfectSpineMm(120))));
+    expect(d.canvas.height).toBe(Math.round(px(216)));
+    expect(d.layers).toHaveLength(1);
+  });
+});
+
+describe('the endpapers of a soft or perfect bound book', () => {
+  it('are edge to edge: drawn as a page and its bleed, the finished page on screen, all of it printed', () => {
+    const { book: soft } = softBook();
+    const hard = squareBook().book;
+    const b = soft.format.bleedMm;
+    expect(endpaperSizeMm(soft)).toEqual({ w: soft.format.trimMm.w + 2 * b, h: soft.format.trimMm.h + 2 * b });
+    expect(endpaperSizeMm(hard).w).toBeGreaterThan(hard.format.trimMm.w - 1);
+    const screen = endpaperRenderSpec(soft, 'screen').box;
+    expect(screen.x).toBe(Math.round(px(b)));
+    expect(screen.w).toBe(Math.round(px(b + soft.format.trimMm.w)) - Math.round(px(b)));
+    expect(endpaperRenderSpec(soft, 'print').box).toEqual({ x: 0, y: 0, ...endpaperSizePx(soft) });
+    expect(endpaperRenderSpec(hard, 'screen').box).toEqual({ x: 0, y: 0, ...endpaperSizePx(hard) });
+  });
+  it('are a perfect bound book’s as a stapled one’s', () => {
+    expect(endpaperSizeMm(perfectBook(40).book)).toEqual(endpaperSizeMm(softBook().book));
   });
 });

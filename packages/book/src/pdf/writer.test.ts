@@ -1,14 +1,14 @@
-// The streaming PDF writer read back by pdf-lib (TESTS.md § 3.4: X-P1, X-P2, X-P3, X-P5, X-P6, X-P7): pages and their
-// exact sizes, the printer's boxes, the JPEGs passed through, the sRGB output intent, the writing as it goes.
+// The streaming PDF writer read back by pdf-lib: pages and their exact sizes, the printer's boxes, the JPEGs passed through, the sRGB output intent, the writing as it goes.
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream, type PDFPage } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { TRIM_MM, type Rect } from '../geometry.js';
+import { jpegInfo } from './jpeg.js';
 import { MARK_ROOM_MM, trimMarks } from './marks.js';
 import { flatJpeg, INFO, keptWriter } from './pdf-test-support.js';
 import { pdfDate, PdfError, pdfNumber, pdfText, PT_PER_MM, type PdfPage } from './writer.js';
 
 const MM_PER_PT = 1 / PT_PER_MM;
-/** Within a hundredth of a millimetre (X-P2). */
+/** Within a hundredth of a millimetre. */
 const closeMm = (pt: number, mm: number) => expect(Math.abs(pt * MM_PER_PT - mm)).toBeLessThan(0.01);
 const boxMm = (b: { x: number; y: number; width: number; height: number }) => ({
   x: b.x * MM_PER_PT,
@@ -41,8 +41,8 @@ const screenPage = (jpeg: Uint8Array): PdfPage => ({
 });
 
 describe('the PDF writer', () => {
-  it('writes a page a page of the book, at its finished size, its JPEG passed through (X-P1, X-P2, X-P5)', async () => {
-    const jpeg = flatJpeg(1701, 1701); // 216 mm at 200 dpi
+  it('writes a page a page of the book, at its finished size, its JPEG passed through', async () => {
+    const jpeg = flatJpeg(16, 16);
     const k = keptWriter();
     for (let i = 0; i < 6; i++) k.writer.addPage(screenPage(jpeg));
     k.writer.end();
@@ -54,15 +54,15 @@ describe('the PDF writer', () => {
       expect(page.getWidth()).toBeCloseTo(612.28, 2);
       const [im] = images(page);
       expect(im.dict.lookup(PDFName.of('Filter'))).toBe(PDFName.of('DCTDecode'));
-      expect([num(im.dict, 'Width'), num(im.dict, 'Height')]).toEqual([1701, 1701]);
-      expect(Math.round(1701 / (216 / 25.4))).toBe(200);
+      const header = jpegInfo(jpeg)!;
+      expect([num(im.dict, 'Width'), num(im.dict, 'Height')]).toEqual([header.width, header.height]);
       expect(Buffer.from(im.contents).equals(Buffer.from(jpeg))).toBe(true);
     }
     expect(doc.getTitle()).toBe(INFO.title);
     expect(doc.getAuthor()).toBe('Léa');
   });
 
-  it('declares an sRGB output intent, colour as ICC-based RGB, never CMYK (X-P6)', async () => {
+  it('declares an sRGB output intent, colour as ICC-based RGB, never CMYK', async () => {
     const k = keptWriter();
     k.writer.addPage(screenPage(flatJpeg(16, 16)));
     k.writer.end();
@@ -78,13 +78,13 @@ describe('the PDF writer', () => {
     expect(Buffer.from(k.bytes()).toString('latin1')).not.toMatch(/DeviceCMYK/);
   });
 
-  it('gives a printer’s page its boxes: MediaBox ⊇ BleedBox ⊇ TrimBox, 3 mm of bleed, marks outside it (X-P3)', async () => {
+  it('gives a printer’s page its boxes: MediaBox ⊇ BleedBox ⊇ TrimBox, 3 mm of bleed, marks outside it', async () => {
     const bleed = 3,
       room = MARK_ROOM_MM;
     const trim = { x: room + bleed, y: room + bleed, ...SQUARE };
     const bleedBox = { x: room, y: room, w: SQUARE.w + 2 * bleed, h: SQUARE.h + 2 * bleed };
     const size = { w: bleedBox.w + 2 * room, h: bleedBox.h + 2 * room };
-    const jpeg = flatJpeg(2622, 2622); // 222 mm at 300 dpi
+    const jpeg = flatJpeg(16, 16);
     const marks = trimMarks(trim, bleedBox);
     const k = keptWriter();
     k.writer.addPage({ size, bleed: bleedBox, trim, images: [{ jpeg, box: bleedBox }], marks });
@@ -102,7 +102,8 @@ describe('the PDF writer', () => {
     ])
       expect(Math.abs(a - b)).toBeLessThan(0.01);
     const [im] = images(page);
-    expect(num(im.dict, 'Width') / (bleedBox.w / 25.4)).toBeCloseTo(300, 0);
+    const header = jpegInfo(jpeg)!;
+    expect([num(im.dict, 'Width'), num(im.dict, 'Height')]).toEqual([header.width, header.height]);
     expect(marks).toHaveLength(8);
     const outside = (x: number, y: number) =>
       x <= bleedBox.x || x >= bleedBox.x + bleedBox.w || y <= bleedBox.y || y >= bleedBox.y + bleedBox.h;
@@ -169,7 +170,7 @@ describe('the PDF writer', () => {
     expect(() => keptWriter().writer.addPage(bad)).toThrow(/images\[0\]: a clip/);
   });
 
-  it('writes as it goes: each page’s JPEG handed on as it is, the file whole at the end (X-P7)', async () => {
+  it('writes as it goes: each page’s JPEG handed on as it is, the file whole at the end', async () => {
     const k = keptWriter();
     const jpegs = Array.from({ length: 48 }, (_, i) => flatJpeg(8, 8, [i * 5, 100, 200]));
     let before = k.chunks.length;

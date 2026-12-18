@@ -87,11 +87,11 @@ describe('bookPage, files (an archive, the server)', () => {
     expect(metaOf(html, 'og:type')).toBe('book');
     expect(metaOf(html, 'og:url')).toBe('http://books.test/pipo/');
     expect(metaOf(html, 'og:image')).toBe('http://books.test/pipo/og.jpg');
-    expect(metaOf(html, 'description')).toBe('Un livre de Rémi Covizzi, à feuilleter page à page.');
+    expect(metaOf(html, 'description')).toBe('Un livre de Léa Martin, à feuilleter page à page.');
     expect(metaOf(html, 'og:description')).toBe(metaOf(html, 'description'));
     const en = files({ ...manifest(), lang: 'en' }).join('');
     expect(en).toContain('<html lang="en">');
-    expect(metaOf(en, 'description')).toBe('A book by Rémi Covizzi, to leaf through page by page.');
+    expect(metaOf(en, 'description')).toBe('A book by Léa Martin, to leaf through page by page.');
     expect(en).toContain('<noscript>This book needs JavaScript to open.</noscript>');
   });
 

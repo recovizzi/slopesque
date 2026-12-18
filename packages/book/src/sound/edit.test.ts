@@ -1,8 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_SOUND_PLAN, type SoundPlan } from '../schema/sound.js';
-import { addSound, changeSound, clearMark, markOf, moveMark, putMark, SILENCE, soundsBytes, trackOf } from './edit.js';
+import {
+  addSound,
+  changeSound,
+  choosePageTurn,
+  clearMark,
+  markOf,
+  moveMark,
+  PAGE_TURN_NONE,
+  PAGE_TURN_RUSTLE,
+  pageTurnOf,
+  putMark,
+  SILENCE,
+  soundsBytes,
+  trackOf,
+} from './edit.js';
 import { friezeOf, hearingAt } from './frieze.js';
-import { soundIssues } from './rules.js';
+import { dropSound, soundIssues } from './rules.js';
 import { book, sound, ulid } from '../test-support.js';
 
 const forest = { ...sound('ambiance', ulid(10)), name: 'Forêt' };
@@ -109,5 +123,30 @@ describe('the frieze (friezeOf) and what a page hears (hearingAt)', () => {
     expect(hearingAt(p, b.pages, 3)).toEqual({ kind: 'ambiance', soundId: forest.id, from: 2 });
     expect(hearingAt(p, b.pages, 6)).toEqual({ kind: 'silence', from: 5 });
     expect(hearingAt(p, b.pages, 0)).toEqual({ kind: 'none' });
+  });
+});
+
+describe('the page turn’s sound (pageTurnOf, choosePageTurn)', () => {
+  const door = { ...sound('effect', ulid(1)), name: 'Porte', durationS: 1.2 };
+  const wood = sound('ambiance', ulid(3));
+  const own: SoundPlan = { ...EMPTY_SOUND_PLAN, sounds: [door, wood] };
+
+  it('is chosen among none, the rustle and the book’s sounds (any kind); an unknown sound refused', () => {
+    const rustle = choosePageTurn(own, PAGE_TURN_RUSTLE);
+    expect(rustle).toMatchObject({ pageTurnSound: true, pageTurnSoundId: null });
+    const chosen = choosePageTurn(rustle, door.id);
+    expect(chosen).toMatchObject({ pageTurnSound: true, pageTurnSoundId: door.id });
+    expect(pageTurnOf(chosen)).toBe(door.id);
+    expect(pageTurnOf(choosePageTurn(chosen, wood.id))).toBe(wood.id);
+    expect(choosePageTurn(chosen, PAGE_TURN_NONE)).toMatchObject({ pageTurnSound: false, pageTurnSoundId: null });
+    expect(choosePageTurn(chosen, ulid(9))).toBe(chosen);
+    expect(choosePageTurn(chosen, door.id)).toBe(chosen);
+  });
+
+  it('is kept when its sound is replaced or compressed again; back to the rustle when it is deleted', () => {
+    const chosen = choosePageTurn(own, door.id);
+    expect(changeSound(chosen, door.id, { durationS: 30, quality: 'light' }).pageTurnSoundId).toBe(door.id);
+    expect(dropSound(chosen, wood.id).pageTurnSoundId).toBe(door.id);
+    expect(dropSound(chosen, door.id)).toMatchObject({ pageTurnSound: true, pageTurnSoundId: null });
   });
 });

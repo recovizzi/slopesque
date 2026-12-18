@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_SOUND_PLAN, type PageSoundCue } from '../schema/sound.js';
-import { sound, ulid } from '../test-support.js';
+import { EMPTY_SOUND_PLAN, type PageSoundCue, type SoundPlan } from '../schema/sound.js';
+import { BookManifestSchema } from '../schema/manifest.js';
+import { manifest, sound, ulid } from '../test-support.js';
+import { choosePageTurn } from './edit.js';
 import { manifestSound } from './manifest.js';
 import { EMPTY_QUEUE, enqueueEffect, nextEffect, type EffectQueue } from './queue.js';
 import { ambianceAt, ambianceSpans, soundsForSpread, type SlotCue } from './timeline.js';
@@ -142,5 +144,23 @@ describe('the plan in the manifest (manifestSound)', () => {
   it('is null for a book without sound, kept for the page-turn noise alone', () => {
     expect(manifestSound(EMPTY_SOUND_PLAN, [cover], () => 'x')).toBeNull();
     expect(manifestSound({ ...EMPTY_SOUND_PLAN, pageTurnSound: true }, [cover], () => 'x')?.sounds).toEqual([]);
+  });
+});
+
+describe('the page turn’s sound in the manifest', () => {
+  it('is in it; its schema refuses an id naming none of its sounds; an older one without it is refused', () => {
+    const door = { ...sound('effect', ulid(1)), name: 'Porte', durationS: 1.2 };
+    const plan: SoundPlan = { ...EMPTY_SOUND_PLAN, sounds: [door, sound('ambiance', ulid(3))] };
+    const played = manifestSound(choosePageTurn(plan, door.id), [], s => `f/${s.id}.mp3`);
+    expect(played?.pageTurnSoundId).toBe(door.id);
+    const m = { ...manifest(), sound: played };
+    expect(BookManifestSchema.safeParse(m).success).toBe(true);
+    const unknown = BookManifestSchema.safeParse({ ...m, sound: played && { ...played, pageTurnSoundId: 'x' } });
+    expect(unknown.success || unknown.error.issues[0]).toMatchObject({
+      path: ['sound', 'pageTurnSoundId'],
+      message: 'aucun son de sound.sounds',
+    });
+    const { pageTurnSoundId: _, ...older } = played!;
+    expect(BookManifestSchema.safeParse({ ...m, sound: older }).success).toBe(false);
   });
 });

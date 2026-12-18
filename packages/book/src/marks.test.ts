@@ -1,6 +1,7 @@
 // The marks of a page in the editor (F-057, F-068, F-095) and the page's profile (F-081…F-085c, F-083).
 import { describe, expect, it } from 'vitest';
 import { backgroundOf, copyBackground } from './background.js';
+import { softBook, squareBook } from './fixtures.js';
 import { pageMarks, trimBoxPx } from './marks.js';
 import { BOOK_PAGE_PROFILE } from './page/profile.js';
 import { setPin } from '@slopesque/draw';
@@ -64,5 +65,27 @@ describe('a page’s background', () => {
     expect(copied.draw.assets['c'.repeat(64)]).toEqual(source.draw.assets['c'.repeat(64)]);
     const bare = { ...one, draw: { ...one.draw, layers: [] } };
     expect(backgroundOf(copyBackground(bare, copied)).layer).toBeNull();
+  });
+});
+
+describe('the marks of a soft book’s page', () => {
+  it('are a page’s: trim, safety zone, bleed, the binding’s shade; no wrap, fold nor hinge', () => {
+    const { book } = softBook();
+    const hard = squareBook().book;
+    const last = book.pages.length - 1;
+    for (const [i, spine] of [
+      [0, 'left'],
+      [last, 'right'],
+    ] as const) {
+      const m = pageMarks(book, i);
+      expect(new Set(m.lines.map(l => l.kind))).toEqual(new Set(['trim', 'safe']));
+      expect(new Set(m.zones.map(z => z.kind))).toEqual(new Set(['bleed', 'gutter']));
+      const gutter = m.zones.find(z => z.kind === 'gutter')!.rect;
+      const trim = trimBoxPx(book, i);
+      expect(spine === 'left' ? gutter.x : gutter.x + gutter.w).toBeCloseTo(
+        spine === 'left' ? trim.x : trim.x + trim.w,
+      );
+    }
+    expect(pageMarks(hard, 0).zones.some(z => z.kind === 'hinge')).toBe(true);
   });
 });

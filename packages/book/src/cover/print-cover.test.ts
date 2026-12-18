@@ -1,4 +1,4 @@
-// The printer's cover in one piece (F-193, T-262, TESTS.md X-P4): its parts in the spec's order, their widths adding
+// The printer's cover in one piece (F-193, T-262): its parts in the spec's order, their widths adding
 // up to the sheet's, the spine from the sheets and the printer's figures, the covers' surfaces as the editor draws
 // them, a thicker book widening the spine alone.
 import { describe, expect, it } from 'vitest';
@@ -45,7 +45,7 @@ describe('the printer’s cover in one piece', () => {
     close(t.spine.x, t.back.w);
   });
 
-  it('is 2 × (board + flap) + 2 × hinge + spine wide, the spine sheets × paper + 2 × board (X-P4)', () => {
+  it('is 2 × (board + flap) + 2 × hinge + spine wide, the spine sheets × paper + 2 × board', () => {
     for (const interior of [4, 12, 48, 120])
       for (const [paper, board] of [
         [0.1, 2.5],
