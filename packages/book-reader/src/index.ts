@@ -26,7 +26,7 @@ export {
 export { DEFAULT_PRESET, resolvePreset } from './preset.js';
 export { spreadLabel, word, type Lang, type Words } from './i18n.js';
 export { QUALITY, type Quality } from './quality.js';
-export { pageKey, type Level, type TextureKey } from './textures/lod.js';
+export { pageKey, type Level, type TextureKey } from './textures/keys.js';
 export { webgl2Available } from './support.js';
 export { attachAudio, type AttachOptions } from './audio/attach.js';
 export { BookAudio, type AudioHost } from './audio/book-audio.js';

@@ -6,7 +6,8 @@ import type { WebGLRenderer } from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { BookSource, Picture } from '../book/source.js';
 import { dims } from '../test-support.js';
-import { gpuBytes, keptDressing, lodPlan, seenAt, type Level, type TextureKey } from '../textures/lod.js';
+import { gpuBytes, keptDressing, lodPlan, seenAt } from '../textures/lod.js';
+import type { Level, TextureKey } from '../textures/keys.js';
 import { TextureStore } from './texture-store.js';
 
 interface Fake {

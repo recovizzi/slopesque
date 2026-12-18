@@ -8,7 +8,7 @@
 import { DataTexture, RGBAFormat, SRGBColorSpace, type Texture } from 'three';
 import { coverBackSlot, coverFrontSlot } from '../book/layout.js';
 import type { BookMeshes } from '../scene/book-mesh.js';
-import { pageKey, type TextureKey } from '../textures/lod.js';
+import { pageKey, type TextureKey } from '../textures/keys.js';
 
 /** A one-pixel texture of a colour (sRGB bytes). */
 function plain(r: number, g: number, b: number): DataTexture {

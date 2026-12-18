@@ -4,7 +4,7 @@ import type { Background } from '@slopesque/book';
 import type { AudioSnapshot } from '../audio/types.js';
 import type { EngineBinding, EngineBook } from '../book/source.js';
 import type { Quality } from '../quality.js';
-import type { Level } from '../textures/lod.js';
+import type { Level } from '../textures/keys.js';
 
 export interface EngineOptions {
   /** The canvas the host made (the engine builds no element of the page). */

@@ -12,13 +12,7 @@
 // they turn) and their insides (the first and the last spreads).
 import type { PictureSize } from '../book/source.js';
 import { coverBackSlot, coverFrontSlot, spreadView, type BookDims } from '../book/layout.js';
-
-export type Level = 'low' | 'full';
-
-/** A texture of the book: a page or a cover's surface (`p<slot>`), the spine, an endpaper. */
-export type TextureKey = `p${number}` | 'spine' | 'endpaper-front' | 'endpaper-back';
-
-export const pageKey = (slot: number): TextureKey => `p${slot}`;
+import { pageKey, type Level, type TextureKey } from './keys.js';
 
 /** Bytes on the GPU for a texture of this size, its mipmaps included. */
 export const gpuBytes = (w: number, h: number): number => Math.ceil((w * h * 4 * 4) / 3);

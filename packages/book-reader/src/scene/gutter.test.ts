@@ -15,7 +15,7 @@ import type { EngineBinding } from '../book/source.js';
 import { bindTextures, placeholders } from '../engine/bind.js';
 import { DEFAULT_PRESET } from '../preset.js';
 import { dims, PERFECT, perfectDims, restPose, settings, softDims } from '../test-support.js';
-import { pageKey, type TextureKey } from '../textures/lod.js';
+import { pageKey, type TextureKey } from '../textures/keys.js';
 import { newFlipper, requestTurn, stepFlipper, type Flipper } from '../turns/flipper.js';
 import { leafPoses } from '../turns/leaf-pose.js';
 import { buildBook, curledLeaves, type BookMeshes } from './book-mesh.js';

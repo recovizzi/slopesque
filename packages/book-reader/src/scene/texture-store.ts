@@ -5,7 +5,8 @@
 // smaller now, stays shown until its replacement is on the GPU: never a placeholder in between.
 import { Texture, type WebGLRenderer } from 'three';
 import type { BookSource, Picture, PictureSize } from '../book/source.js';
-import { gpuBytes, type Level, type TextureKey } from '../textures/lod.js';
+import { gpuBytes } from '../textures/lod.js';
+import type { Level, TextureKey } from '../textures/keys.js';
 import { pictureSettings } from './materials.js';
 
 interface OnGpu {

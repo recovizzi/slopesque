@@ -3,7 +3,7 @@
 // lost context does not come back. The pictures of the spreads near (±2) are kept, the others freed.
 import { coverBackSlot, spreadView, type BookDims } from '../book/layout.js';
 import type { EngineBook, Picture } from '../book/source.js';
-import { pageKey, type TextureKey } from '../textures/lod.js';
+import { pageKey, type TextureKey } from '../textures/keys.js';
 
 export interface FlatReader {
   position(): number;

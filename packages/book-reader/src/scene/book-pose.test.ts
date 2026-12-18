@@ -8,7 +8,7 @@ import { bindTextures, placeholders } from '../engine/bind.js';
 import { DEFAULT_PRESET } from '../preset.js';
 import { dims, restPose, settings, softDims } from '../test-support.js';
 import { newFlipper, requestTurn, stepFlipper, type Flipper } from '../turns/flipper.js';
-import { pageKey, type TextureKey } from '../textures/lod.js';
+import { pageKey, type TextureKey } from '../textures/keys.js';
 import { buildBook, curledLeaves, tuneBook, type BookMeshes } from './book-mesh.js';
 import { poseBook } from './book-pose.js';
 import { sharedUniforms } from './shaders.js';
