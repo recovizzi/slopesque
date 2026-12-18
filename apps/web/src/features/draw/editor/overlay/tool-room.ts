@@ -1,7 +1,8 @@
 // How many buttons the tool column has room for above the bottom row (the colours) in the editor `el`, its padding,
-// border and the gaps between its buttons counted: in a low editor
-// (a book's page in a low panel) the column keeps « ⋯ » in reach, its last main tools moved into it (ToolColumn).
-// Null: nothing measured (no layout: a test), every tool shown.
+// border and the gaps between its buttons counted (the library's rule for a column that wraps, `toolbarRows`): in a
+// low editor (a book's page in a low panel) the column keeps « ⋯ » in reach, its last main tools moved into it
+// (ToolColumn). Null: nothing measured (no layout: a test), every tool shown.
+import { toolbarRows } from '../../../../design';
 import type { ToolDef } from '../tools/types';
 
 export function toolRoom(el: HTMLElement): number | null {
@@ -18,7 +19,8 @@ export function toolRoom(el: HTMLElement): number | null {
   const gap = px(css.rowGap); // between two buttons
   const chrome = px(css.paddingTop) + px(css.paddingBottom) + px(css.borderTopWidth) + px(css.borderBottomWidth);
   const space = item / 4; // kept above the colours
-  return Math.floor((bottom - column.getBoundingClientRect().top - chrome - space + gap) / (item + gap));
+  const room = bottom - column.getBoundingClientRect().top - space;
+  return toolbarRows({ room, item, gap, chrome, count: Infinity }); // no cap: `fold` fits the tools to it
 }
 
 /** The main tools shown in a column of `room` buttons (« ⋯ » one of them), the active one kept; the others folded. */

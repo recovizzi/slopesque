@@ -113,6 +113,7 @@ export { Toast, Toaster, type ToastItem, type ToastProps, type ToasterProps } fr
 export { Toolbar, type ToolbarProps } from './composites/Toolbar';
 export { UnitInput, type UnitInputProps } from './composites/UnitInput';
 export { Who } from './composites/Who';
+export { toolbarRows } from './composites/toolbar-rows';
 export { Announce, type AnnounceProps } from './game/Announce';
 export { Felt, type FeltProps } from './game/Felt';
 export { HostNext, type HostNextProps } from './game/HostNext';

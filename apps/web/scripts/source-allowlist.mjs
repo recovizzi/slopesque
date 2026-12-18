@@ -186,6 +186,8 @@ export const NO_KIT = {
     'a hook, no view: the long press of Dessin’s « ‹ Précédent » / « Suivant › », which goes to an end (tested)',
   useMedia: 'a hook, no view: the Marquee stands still with it, the Paquets de cartes narrow (tested)',
   useNow: 'a hook, no view: the clock under Countdown and Elapsed, which the ?kit page shows (tested)',
+  toolbarRows:
+    'a function, no view: the rows of a Toolbar that wraps, which the ?kit page shows; Dessin’s tool column measures its room with it (tested)',
 };
 
 /** An export of design/index.ts no test of design/ uses: { export: why }. */
