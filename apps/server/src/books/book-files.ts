@@ -5,7 +5,7 @@
 import { Inject, Injectable, type Logger } from '@nestjs/common';
 import { GetObjectCommand, ListObjectsV2Command, PutObjectCommand, type S3Client } from '@aws-sdk/client-s3';
 import { ENV, type Env } from '../config/config.module.js';
-import { removeFiles } from '../media/sweep.js';
+import { removeObjects } from '../storage/remove-objects.js';
 import { StorageService } from '../storage/storage.service.js';
 import type { BookFileKind } from '../db/schema.js';
 
@@ -109,16 +109,11 @@ export class BookFiles {
 
   /** Deletes these objects (by batches): the bytes really freed; a failure is counted in one warning. */
   remove(log: Pick<Logger, 'warn'>, objects: { key: string; bytes: number }[]) {
-    const gone = objects.map(o => ({
-      bucket: this.bucket,
-      object_key: o.key,
-      full_key: null,
-      still_key: null,
-      bytes: o.bytes,
-      full_bytes: null,
-      still_bytes: null,
-    }));
-    return removeFiles(this.storage, log, gone);
+    return removeObjects(
+      this.storage,
+      log,
+      objects.map(o => ({ bucket: this.bucket, ...o })),
+    );
   }
 
   /** Deletes a book's every file (its prefix): the bytes freed. */
