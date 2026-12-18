@@ -5,12 +5,11 @@
 // no Annuler / Rétablir, nothing of the room (GIF, sticker, emoji, mention, table, link, code) —, its history driven by
 // the handle, each change said to the host, its fitting's scale said once it changes, its draft kept where the host
 // says.
-import { act, render, screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import type { Editor } from '@tiptap/core';
-import { createRef } from 'react';
 import { emptyBookDoc, type BookDoc } from '@slopesque/shared';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { mountBox, page, tiptap } from './test/box';
 
 const loaded = vi.hoisted(() => new Set<string>());
 vi.mock('../fonts', async orig => ({
@@ -19,69 +18,26 @@ vi.mock('../fonts', async orig => ({
   loadBundledFonts: () => Promise.resolve(),
 }));
 
-const { DocBox } = await import('./DocBox');
-const { BOOK_PARTS } = await import('./profile');
-type BookDraft = import('../model').BookDraft;
-type Handle = import('./DocBox').DocBoxHandle<BookDraft>;
-type Profile = import('./profile').DocProfile<'book'>;
-
-const BOOK: Profile = { dialect: 'book', parts: BOOK_PARTS, upload: null, mentions: { specials: false } };
-const ROOM = {
-  emoji: [],
-  stickers: [],
-  online: true,
-  mentions: () => [],
-  upload: () => Promise.reject(new Error('no upload')),
-  fail: () => {},
-};
-const LOOK = {
-  font: { kind: 'builtin', key: 'lora' },
-  size: 14,
-  color: '#222222',
-  leading: 1.3,
-  ptPx: 300 / 72,
-} as const;
-const page = (text: string): BookDoc => ({
-  v: 1,
-  dialect: 'book',
-  content: [{ type: 'paragraph', attrs: { align: null, leading: null }, content: [{ type: 'text', text, marks: [] }] }],
-});
-
 function mount(
   doc: BookDoc = page('Il était une fois'),
   more: { onValign?: (v: string) => void; tone?: 'plain' | 'glass' } = {},
 ) {
-  const tools = document.body.appendChild(document.createElement('aside'));
-  const kept: BookDraft[] = [];
-  let now: BookDraft = { doc, pictures: {} };
-  const store = { get: () => now, set: (d: BookDraft) => void kept.push((now = d)) };
-  const handle = createRef<Handle>(),
-    onChange = vi.fn(),
+  const onChange = vi.fn(),
     onFit = vi.fn();
-  const view = render(
-    <DocBox
-      profile={BOOK}
-      draft={store}
-      room={ROOM}
-      tools={tools}
-      look={LOOK}
-      box={{ w: 600, h: 400, valign: 'center' }}
-      fit
-      onFit={onFit}
-      bookFonts={['Ma Police']}
-      palette={['#aa3300', '#0055ff']}
-      onValign={more.onValign}
-      tone={more.tone}
-      onChange={onChange}
-      handle={handle}
-      zoom={0.5}
-    />,
-  );
-  return { tools, kept, handle, onChange, onFit, view };
+  const box = mountBox(doc, {
+    box: { w: 600, h: 400, valign: 'center' },
+    fit: true,
+    onFit,
+    bookFonts: ['Ma Police'],
+    palette: ['#aa3300', '#0055ff'],
+    onValign: more.onValign,
+    tone: more.tone,
+    onChange,
+    zoom: 0.5,
+  });
+  return { ...box, onChange, onFit };
 }
 const textbox = () => screen.getByRole('textbox', { name: 'Texte de la page' });
-/** The box's Tiptap editor, which keeps itself on its element. */
-const tiptap = () => (textbox() as HTMLElement & { editor?: Editor }).editor!;
 
 afterEach(() => {
   document.body.replaceChildren();

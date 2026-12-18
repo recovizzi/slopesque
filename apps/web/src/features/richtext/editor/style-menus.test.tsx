@@ -3,12 +3,10 @@
 // now first, typed directly (a precise value within the book's bounds; Enter closes the menu), then the recommended
 // values in a list; in a short panel « Plus d'outils » holds them as two settings whose rows show their value and open
 // that same panel as a submenu, the blocks staying plain items.
-import { act, render, screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import type { Editor } from '@tiptap/core';
-import { createRef } from 'react';
-import type { BookDoc } from '@slopesque/shared';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { mountBox, page, tiptap } from './test/box';
 
 const short = vi.hoisted(() => ({ on: false }));
 vi.mock('../useShort', async orig => ({
@@ -16,58 +14,11 @@ vi.mock('../useShort', async orig => ({
   useShort: () => [short.on, () => {}],
 }));
 
-const { DocBox } = await import('./DocBox');
-const { BOOK_PARTS } = await import('./profile');
-type BookDraft = import('../model').BookDraft;
-type Handle = import('./DocBox').DocBoxHandle<BookDraft>;
-
-const ROOM = {
-  emoji: [],
-  stickers: [],
-  online: true,
-  mentions: () => [],
-  upload: () => Promise.reject(new Error('no upload')),
-  fail: () => {},
-};
-const LOOK = {
-  font: { kind: 'builtin', key: 'lora' },
-  size: 14,
-  color: '#222222',
-  leading: 1.3,
-  ptPx: 300 / 72,
-} as const;
-const DOC: BookDoc = {
-  v: 1,
-  dialect: 'book',
-  content: [
-    {
-      type: 'paragraph',
-      attrs: { align: null, leading: null },
-      content: [{ type: 'text', text: 'Il était', marks: [] }],
-    },
-  ],
-};
+const DOC = page('Il était');
 
 function mount() {
-  const tools = document.body.appendChild(document.createElement('aside'));
-  let now: BookDraft = { doc: DOC, pictures: {} };
-  const store = { get: () => now, set: (d: BookDraft) => void (now = d) };
-  const handle = createRef<Handle>();
-  render(
-    <DocBox
-      profile={{ dialect: 'book', parts: BOOK_PARTS, upload: null, mentions: { specials: false } }}
-      draft={store}
-      room={ROOM}
-      tools={tools}
-      look={LOOK}
-      box={{ w: 600, h: 400, valign: 'top' }}
-      fit={false}
-      handle={handle}
-    />,
-  );
-  const editor = (screen.getByRole('textbox', { name: 'Texte de la page' }) as HTMLElement & { editor?: Editor })
-    .editor!;
-  act(() => void editor.commands.selectAll());
+  const { tools, handle } = mountBox(DOC);
+  act(() => void tiptap().commands.selectAll());
   return { bar: within(tools), handle };
 }
 const first = (h: ReturnType<typeof mount>['handle']) => h.current!.final().doc.content[0];

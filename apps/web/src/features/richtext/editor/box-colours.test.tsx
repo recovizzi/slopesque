@@ -4,10 +4,8 @@
 // and keep saying what they are; their window is on the theme's surface (the glass tone's from a glass bar); the box
 // draws its own caret, 2 px on the screen at the page's zoom, in the text's colour, only while the text has the focus
 // and nothing is selected.
-import { act, render, screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import type { Editor } from '@tiptap/core';
-import type { BookDoc } from '@slopesque/shared';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('../fonts', async orig => ({
@@ -16,61 +14,15 @@ vi.mock('../fonts', async orig => ({
   loadBundledFonts: () => Promise.resolve(),
 }));
 
-import { DocBox } from './DocBox';
-import { BOOK_PARTS } from './profile';
 import { setRun } from './styles';
+import { mountBox, page, tiptap } from './test/box';
 
-type BookDraft = import('../model').BookDraft;
-
-const ROOM = {
-  emoji: [],
-  stickers: [],
-  online: true,
-  mentions: () => [],
-  upload: () => Promise.reject(new Error('no upload')),
-  fail: () => {},
-};
-const LOOK = {
-  font: { kind: 'builtin', key: 'lora' },
-  size: 14,
-  color: '#222222',
-  leading: 1.3,
-  ptPx: 300 / 72,
-} as const;
-const DOC: BookDoc = {
-  v: 1,
-  dialect: 'book',
-  content: [
-    {
-      type: 'paragraph',
-      attrs: { align: null, leading: null },
-      content: [{ type: 'text', text: 'Il était une fois', marks: [] }],
-    },
-  ],
-};
+const DOC = page('Il était une fois');
 
 function mount(tone?: 'glass') {
-  const tools = document.body.appendChild(document.createElement('aside'));
-  let now: BookDraft = { doc: DOC, pictures: {} };
-  const store = { get: () => now, set: (d: BookDraft) => void (now = d) };
-  const view = render(
-    <DocBox
-      profile={{ dialect: 'book', parts: BOOK_PARTS, upload: null, mentions: { specials: false } }}
-      draft={store}
-      room={ROOM}
-      tools={tools}
-      tone={tone}
-      look={LOOK}
-      box={{ w: 600, h: 400, valign: 'top' }}
-      fit={false}
-      palette={['#aa3300', '#0055ff']}
-      zoom={0.5}
-    />,
-  );
+  const { tools, view } = mountBox(DOC, { tone, palette: ['#aa3300', '#0055ff'], zoom: 0.5 });
   return { tools: within(tools), view };
 }
-const tiptap = () =>
-  (screen.getByRole('textbox', { name: 'Texte de la page' }) as HTMLElement & { editor?: Editor }).editor!;
 const bar = (button: HTMLElement) => button.querySelector<HTMLElement>('.icon-btn-swatch')!;
 const swatch = (button: HTMLElement) => bar(button).style.getPropertyValue('--icon-btn-swatch');
 
