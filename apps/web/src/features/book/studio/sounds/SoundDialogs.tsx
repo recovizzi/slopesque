@@ -1,6 +1,7 @@
 // The windows of a sound's « ⋯ » (openspec add-book-app, book-app « Poser les sons sur les pages »; spec F-171,
 // F-175): « Renommer… », « Volume relatif… » (the slider changes it at once: listen to hear it), « Supprimer… » — its
-// confirmation says how many pages carry it, and deleting it takes it off them.
+// confirmation says how many pages carry it (and that the page turn goes back to the rustle when it was its sound),
+// and deleting it takes it off them.
 import { changeSound, dropSound, type Sound } from '@slopesque/book';
 import { useState } from 'react';
 import { Button, ConfirmDialog, Field, Modal, ModalButtons, Slider, TextInput } from '../../../../design';
@@ -15,6 +16,8 @@ export interface SoundDialogProps {
   sound: Sound;
   /** The pages that carry it. */
   pages: number;
+  /** It is the page turn's sound. */
+  turnsPages?: boolean;
   onClose(): void;
   say(message: string): void;
 }
@@ -25,7 +28,7 @@ export function carriedBy(pages: number): string {
   return `Il est posé sur ${pages === 1 ? 'une page' : `${pages} pages`} : il en sera retiré.`;
 }
 
-export function SoundDialog({ live, kind, sound, pages, onClose, say }: SoundDialogProps) {
+export function SoundDialog({ live, kind, sound, pages, turnsPages, onClose, say }: SoundDialogProps) {
   if (kind === 'delete')
     return (
       <ConfirmDialog
@@ -39,6 +42,7 @@ export function SoundDialog({ live, kind, sound, pages, onClose, say }: SoundDia
         }}
       >
         {carriedBy(pages)}
+        {turnsPages && ' Il sert aussi de bruit de page : le froissement le remplacera.'}
       </ConfirmDialog>
     );
   if (kind === 'volume') return <VolumeDialog live={live} sound={sound} onClose={onClose} />;

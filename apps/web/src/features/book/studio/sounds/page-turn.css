@@ -1,0 +1,12 @@
+/* The page turn's choice (PageTurn.tsx): the list takes the row, its ▶ beside it. A sound's name in the list
+   (SoundList.tsx), its kind and the « Bruit de page » mark, which goes under the name when the row is narrow. */
+.mph-page-turn-choice {
+  flex: 1;
+  min-width: 0;
+}
+.mph-sound-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}

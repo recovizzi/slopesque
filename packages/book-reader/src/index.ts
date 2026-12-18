@@ -41,5 +41,6 @@ export { attachAudio, type AttachOptions } from './audio/attach.js';
 export { BookAudio, DUCK_MS, FADE_MS, type AudioHost } from './audio/book-audio.js';
 export { HOVER_MS, mountSoundControl, speakerLook, type SoundControl, type SoundTarget } from './audio/control.js';
 export { onFirstGesture } from './audio/gesture.js';
+export { RUSTLE, rustleBytes } from './audio/turn.js';
 export type { AudioSnapshot } from './audio/types.js';
 export { placeOf } from './engine/place.js';

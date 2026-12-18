@@ -30,6 +30,7 @@ export function manifestSound(
     duckRatio: plan.duckRatio,
     effectQueueMax: plan.effectQueueMax,
     pageTurnSound: plan.pageTurnSound,
+    pageTurnSoundId: plan.pageTurnSoundId,
     defaultVolume: plan.defaultVolume,
   };
 }

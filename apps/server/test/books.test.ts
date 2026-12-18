@@ -240,6 +240,19 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: publishing a book', () => {
     expect((await commit(t2.url, t2.ticket)).answer).toMatchObject({ ok: true, value: { name: other } });
   });
 
+  it('publishes a page turn that plays a sound of the book; refuses one naming none of its sounds', async () => {
+    const lea = await author();
+    const ok = await publish(lea, unique('tourne'), await smallBook({ turn: 2_000 }));
+    const served = await load(`${srv.BOOKS}/${ok.name}/manifest.json`);
+    const m = (await served.json()) as { sound: { pageTurnSoundId: string | null } };
+    expect(m.sound.pageTurnSoundId).toBe('page');
+    const wrong = await smallBook({ turn: 2_000 });
+    wrong.manifest.sound!.pageTurnSoundId = 'nothing';
+    await expect(publish(lea, unique('inconnu'), wrong)).rejects.toThrow(
+      'manifest refused: Manifeste invalide (sound.pageTurnSoundId : aucun son de sound.sounds).',
+    );
+  });
+
   it("refuses another account's book, a member of no room, a book too heavy", async () => {
     const lea = await author();
     const mine = await publish(lea, unique('a-lea'), await smallBook());

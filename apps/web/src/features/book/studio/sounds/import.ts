@@ -2,7 +2,8 @@
 // T-270): the file read by the browser first (its length guesses its kind), then compressed to MP3 in the encoder's
 // worker with its progress — cancellable —, kept as a file of the book, and added to its list; or put in place of a
 // sound of the list (« Remplacer », « Qualité » — compressed again from the sound kept —), its pages keeping it.
-import { addSound, changeSound, newUlid, type Sound } from '@slopesque/book';
+// Brought in from the page turn's choice, it is chosen for it in the same step.
+import { addSound, changeSound, choosePageTurn, newUlid, type Sound } from '@slopesque/book';
 import { decodeSound, encodeSound, type DecodedSound, type EncodeOptions, type SoundQuality } from '../../sound';
 import type { BookAssets } from '../assets';
 import type { Session } from '../session/structure';
@@ -16,9 +17,12 @@ export interface SoundCodec {
 
 export const BROWSER_CODEC: SoundCodec = { decode: decodeSound, encode: encodeSound };
 
-/** What the import window was opened for: a new sound, one replaced by another file, one compressed again. */
+/** What the import window was opened for: a new sound (`turn`: for the page turn, chosen for it once imported), one
+ *  replaced by another file, one compressed again. */
 export type SoundImport =
-  { kind: 'new'; file: File } | { kind: 'replace'; file: File; soundId: string } | { kind: 'quality'; soundId: string };
+  | { kind: 'new'; file: File; turn?: boolean }
+  | { kind: 'replace'; file: File; soundId: string }
+  | { kind: 'quality'; soundId: string };
 
 let asked = 0;
 
@@ -38,6 +42,9 @@ export function nameOfFile(name: string): string {
   return bare ? bare[0].toLocaleUpperCase('fr-FR') + bare.slice(1) : 'Son';
 }
 
+/** What the file fields take: the formats the spec names (F-170); the browser says if it reads them. */
+export const SOUND_ACCEPT = 'audio/*,.mp3,.m4a,.aac,.ogg,.oga,.opus,.wav,.flac';
+
 /** A dragged file a sound may come from, by the type the drag tells (its name is known only at the drop). */
 export const isSoundType = (type: string) => type.startsWith('audio/');
 
@@ -48,6 +55,8 @@ export interface Made {
   name: string;
   kind: Sound['kind'];
   quality: SoundQuality;
+  /** A new sound chosen for the page turn in the same step. */
+  turn?: boolean;
 }
 
 /** The sound compressed, kept as a file of the book and given to the plan; the sound as the book now has it. Rejects
@@ -75,6 +84,6 @@ export async function makeSound(
     return kept;
   }
   const sound: Sound = { id: newUlid(), name, kind: what.kind, volume: 1, ...file };
-  editPlan(x, plan => addSound(plan, sound));
+  editPlan(x, plan => (what.turn ? choosePageTurn(addSound(plan, sound), sound.id) : addSound(plan, sound)));
   return sound;
 }

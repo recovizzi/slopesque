@@ -45,6 +45,7 @@ export function soundOf(
     duckRatio: 0.6,
     effectQueueMax: 3,
     pageTurnSound: false,
+    pageTurnSoundId: null,
     defaultVolume: 1,
     ...o,
   };

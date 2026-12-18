@@ -88,6 +88,7 @@ export function fixtureHtml(binding = null) {
     duckRatio: 0.6,
     effectQueueMax: 3,
     pageTurnSound: false,
+    pageTurnSoundId: null,
     defaultVolume: 0.6,
   };
   // a soft cover's manifest says its binding (version 2), without board (a stapled one without spine either)

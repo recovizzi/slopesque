@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 // « Terminer » over a book in memory, opened from the studio's bar (openspec add-book-app, book-export « Terminer »,
-// « Tout se fabrique dans le panneau »; T-104): the presentation changes the book; the five outputs with their weights,
+// « Tout se fabrique dans le panneau »; T-104): the presentation changes the book, its page turn's noise chosen as in
+// the Sons tab (R4-08), without the import; the five outputs with their weights,
 // the chosen one under the list, in its place when narrow; a download with its progress, stopped by « Annuler »
 // (nothing saved, no version) or saved with its version; the heavy single file said, « Passer en Standard » offered.
 import { squareBook } from '@slopesque/book/fixtures';
@@ -91,6 +92,19 @@ describe('1 · Présentation', () => {
     expect(description.getAttribute('placeholder')).toMatch(/^Un livre/);
     await userEvent.type(description, 'Un nuage curieux');
     expect((description as HTMLInputElement).value).toBe('Un nuage curieux');
+  });
+
+  it('the page turn’s noise: the Sons tab’s choice, without the import', async () => {
+    const { win } = await finish();
+    const choice = within(win).getByRole<HTMLSelectElement>('combobox', { name: 'Bruit de page' });
+    expect(choice.value).toBe('none');
+    const options = within(choice)
+      .getAllByRole('option')
+      .map(o => o.textContent);
+    expect(options).toEqual(['Aucun', 'Froissement (intégré)']);
+    await userEvent.selectOptions(choice, 'rustle');
+    expect(choice.value).toBe('rustle');
+    expect(within(win).getByRole('button', { name: 'Écouter le bruit de page' })).toHaveProperty('disabled', false);
   });
 });
 

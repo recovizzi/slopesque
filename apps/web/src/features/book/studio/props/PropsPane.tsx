@@ -74,7 +74,9 @@ export function PropsPane({ live, assets, column, say, onPreview }: PropsPanePro
   if (column)
     return (
       <aside className="mph-props is-column" aria-label="Propriétés">
-        <ScrollArea viewClassName="mph-props-view">{body}</ScrollArea>
+        <ScrollArea className="mph-props-scroll" viewClassName="mph-props-view">
+          {body}
+        </ScrollArea>
       </aside>
     );
   return (

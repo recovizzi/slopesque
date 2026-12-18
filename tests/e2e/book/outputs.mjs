@@ -1,5 +1,6 @@
 // « Terminer » and its downloads (openspec add-book-app, book-export; TS-TEL-*, TESTS.md §3): a drawn book given a
-// sound (its `.mph` downloaded, an ambience added to it, imported back as « Pipo en forêt »); its window — the
+// sound (its `.mph` downloaded, an ambience added to it and a short effect its page turn plays — R4-08 —, imported back
+// as « Pipo en forêt »); its window — the
 // presentation beside the small live book, then the five outputs —; each download made by the panel and read back
 // by its structure (files.mjs): the single HTML (then opened offline in Chromium and Firefox: offline.mjs), the site
 // archive, the EPUB (EPUBCheck when Java is there), the screen PDF in pages and in spreads, the printer's interior
@@ -16,11 +17,14 @@ import { cardAction, openBook, pane, panel, titles } from './setup.mjs';
 
 export const SOUND_BOOK = 'Pipo en forêt';
 const SOUND_ID = '01JF0000000000000000000SND';
+/** The effect the page turn of « Pipo en forêt » plays (R4-08). */
+export const TURN_ID = '01JF000000000000000000PAGE';
 const CACHE = path.join(ROOT, 'tests/e2e/.cache/book');
 /** The bleed (mm) the printer's pages carry on their top, bottom and outer edges. */
 const BLEED = 3;
 
-/** The sample's `.mph`, an ambience added on its first interior page, imported back under its own title. */
+/** The sample's `.mph`, an ambience added on its first interior page and an effect of half a second for its page turn,
+ *  imported back under its own title. */
 async function soundBook(p) {
   const f = p.frame,
     app = pane(f);
@@ -33,18 +37,24 @@ async function soundBook(p) {
   const files = unzipSync(fs.readFileSync(await (await done).path()));
   const mp3 = new Uint8Array(silentMp3());
   const asset = sha256(mp3);
+  const turn = new Uint8Array(silentMp3().subarray(0, 417 * 19));
+  const turnAsset = sha256(turn);
   const book = JSON.parse(strFromU8(files['book.json']));
   book.title = SOUND_BOOK;
   book.slug = 'pipo-en-foret';
   book.sound = {
     ...book.sound,
-    sounds: [{ id: SOUND_ID, name: 'Forêt', assetId: asset, kind: 'ambiance', durationS: 1, bytes: mp3.length }].map(
-      s => ({ ...s, quality: 'normal', volume: 0.8 }),
-    ),
+    sounds: [
+      { id: SOUND_ID, name: 'Forêt', assetId: asset, kind: 'ambiance', durationS: 1, bytes: mp3.length },
+      { id: TURN_ID, name: 'Page', assetId: turnAsset, kind: 'effect', durationS: 0.5, bytes: turn.length },
+    ].map(s => ({ ...s, quality: 'normal', volume: 0.8 })),
     cues: [{ pageId: book.pages[1].id, ambianceSoundId: SOUND_ID, silence: false, effectSoundId: null }],
+    pageTurnSound: true,
+    pageTurnSoundId: TURN_ID,
   };
   files['book.json'] = strToU8(JSON.stringify(book));
   files[`assets/${asset}.mp3`] = mp3;
+  files[`assets/${turnAsset}.mp3`] = turn;
   const buffer = Buffer.from(zipSync(files));
   await importFile(p, { name: 'pipo-en-foret.mph', mimeType: 'application/zip', buffer });
   check(
@@ -102,8 +112,10 @@ async function html(p, win) {
     `book outputs: the single HTML — its manifest inline, every file a data: address, nothing loaded from elsewhere (X-H1; ${h.outside.join(', ') || 'none outside'})`,
   );
   check(
-    h.sounds.length === 1 && h.sounds[0].startsWith('data:audio/mpeg;base64'),
-    `book outputs: the ambience in the single file as data:audio/mpeg (X-H5; ${h.sounds.join(', ')})`,
+    h.sounds.length === 2 &&
+      h.sounds.every(x => x.startsWith('data:audio/mpeg;base64')) &&
+      h.manifest.sound?.pageTurnSoundId === TURN_ID,
+    `book outputs: the ambience and the page turn's effect in the single file as data:audio/mpeg, the page turn playing that effect (X-H5, R4-08; ${h.sounds.join(', ')})`,
   );
   check(
     h.lang === 'fr' && h.title?.includes(SOUND_BOOK) && h.og && h.icon,
@@ -140,7 +152,7 @@ async function epub(p, win, pages) {
   );
   check(
     e.audio.length === 1 && e.audio[0].loop && !e.audio[0].auto,
-    `book outputs: one <audio>, looped, never autoplay (X-E9; ${JSON.stringify(e.audio)})`,
+    `book outputs: one <audio>, looped, never autoplay — the page turn's sound not in the EPUB (X-E9, R4-08; ${JSON.stringify(e.audio)})`,
   );
   if (e.epubcheck === null) console.log('  (book outputs: no Java or no EPUBCheck jar here — X-E10 left to the CI)');
   else check(e.epubcheck.length === 0, `book outputs: EPUBCheck — no error (X-E10; ${e.epubcheck.join(' | ')})`);

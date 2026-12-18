@@ -1,7 +1,8 @@
 // What a manifest holds besides its schema (T-193): its files (each texture and sound, where it is referenced) and
 // its coherence — its pages two a sheet and the covers (what the reader checks too), a board for a hard cover only, a
 // spine for a hard cover and a perfect bound one and none for a stapled one, indices within the pages, cues naming
-// sounds of their kind. The server refuses a manifest with an issue; the panel checks its own before sending anything.
+// sounds of their kind (the page turn's sound, a sound of the manifest: its schema). The server refuses a manifest with
+// an issue; the panel checks its own before sending anything.
 import { hasSpine, isSoft } from './formats.js';
 import type { BookManifest, TextureRef } from './schema/manifest.js';
 

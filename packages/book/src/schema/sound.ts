@@ -1,6 +1,6 @@
 // The sounds of a book (ambiences and effects) and the plan that places them on its pages (SoundPlan). The plan sits
 // in the book's skeleton, so the timeline is computed without loading a page. A cue's pages and sounds are checked
-// together by `bookIssues` (invariants.ts).
+// together by `bookIssues` (invariants.ts). The page turn plays the reader's own rustle, or a sound of the book.
 import { z } from 'zod';
 import { AssetIdSchema, CountSchema, NameSchema, PositiveSchema, UnitSchema } from './common.js';
 import { UlidSchema } from '../ids.js';
@@ -41,6 +41,9 @@ export const SoundPlanSchema = z.strictObject({
   duckRatio: UnitSchema,
   effectQueueMax: z.number().int().min(1).max(10),
   pageTurnSound: z.boolean(),
+  /** The sound of `sounds` the page turn plays (its first `PAGE_TURN_PLAY_S` seconds); null: the reader's own paper
+   *  rustle. A book kept before the choice existed reads null. */
+  pageTurnSoundId: UlidSchema.nullable(),
   defaultVolume: UnitSchema,
 });
 export type SoundPlan = z.infer<typeof SoundPlanSchema>;
@@ -52,5 +55,9 @@ export const EMPTY_SOUND_PLAN: SoundPlan = {
   duckRatio: 0.6,
   effectQueueMax: 3,
   pageTurnSound: false,
+  pageTurnSoundId: null,
   defaultVolume: 0.6,
 };
+
+/** The most of a book's sound a page turn plays, seconds (a longer one is cut short, never refused). */
+export const PAGE_TURN_PLAY_S = 3;

@@ -1,15 +1,17 @@
 // The window that brings a sound into the book (openspec add-book-app, book-app « Sons d'un livre »; spec F-170,
-// F-171, F-175, T-271): the file read first — refused with the reason when the browser can't —, then its name, its kind
+// F-171, F-175, T-271): the file read first — refused with the reason when the browser can't —, a small player to hear
+// it (or the sound kept, to compress it again) under its name, stopped when the window closes, then its name, its kind
 // guessed by its length (more than 20 s: an ambience), its quality and the size it will have; « Importer » compresses
 // it in the encoder's worker, the progress in a Meter, « Annuler » stopping it with nothing kept. The same window
 // replaces a sound by another file (its pages keep it) or compresses one again at another quality.
-import type { Sound } from '@slopesque/book';
+import { PAGE_TURN_PLAY_S, type Sound } from '@slopesque/book';
 import { useEffect, useRef, useState } from 'react';
 import {
   Button,
   Field,
   LoadingState,
   Meter,
+  MiniPlayer,
   Modal,
   ModalButtons,
   Note,
@@ -17,12 +19,20 @@ import {
   TextInput,
 } from '../../../../design';
 import { formatBytes } from '../../../../lib/bytes';
-import { estimateBytes, guessKind, SoundRefused, type DecodedSound, type SoundQuality } from '../../sound';
+import {
+  estimateBytes,
+  guessKind,
+  SoundRefused,
+  useFilePlayer,
+  type DecodedSound,
+  type SoundQuality,
+} from '../../sound';
 import type { BookAssets } from '../assets';
 import type { Live } from '../session/live';
 import { useStudio } from '../session/state';
 import { BROWSER_CODEC, makeSound, nameOfFile, type SoundCodec, type SoundImport } from './import';
 import { formatDuration, KIND_WORDS, QUALITY_WORDS } from './model';
+import { LONG_TURN } from './PageTurn';
 
 /** The advised length of each kind, seconds (spec T-271: said, never refused). */
 export const ADVISED_S: Readonly<Record<Sound['kind'], number>> = { ambiance: 5 * 60, effect: 15 };
@@ -78,6 +88,7 @@ function ImportWindow({
   onClose(): void;
 }) {
   const plan = useStudio(s => s.book.sound);
+  const title = useStudio(s => s.book.title);
   const [was] = useState(() => (asked.kind === 'new' ? null : (plan.sounds.find(s => s.id === asked.soundId) ?? null)));
   const file = asked.kind === 'quality' ? null : asked.file;
   const [phase, setPhase] = useState<Phase>({ kind: 'reading' });
@@ -87,7 +98,10 @@ function ImportWindow({
   const [quality, setQuality] = useState<SoundQuality>(() =>
     asked.kind === 'quality' && was ? (was.quality === 'normal' ? 'light' : 'normal') : (was?.quality ?? 'normal'),
   );
+  const [kept, setKept] = useState<Blob | null>(null);
+  const player = useFilePlayer(file ?? kept, title, file?.name ?? was?.name ?? '');
   const decoded = useRef<DecodedSound | null>(null);
+  const turn = asked.kind === 'new' && !!asked.turn;
   const abort = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -100,6 +114,7 @@ function ImportWindow({
     void source
       .then(blob => {
         if (!blob) throw new SoundRefused('Ce son n’est plus dans le livre.');
+        if (alive && !file) setKept(blob);
         return codec.decode(blob);
       })
       .then(
@@ -107,7 +122,7 @@ function ImportWindow({
           if (!alive) return;
           decoded.current = sound;
           setDuration(sound.durationS);
-          if (asked.kind === 'new') setKind(guessKind(sound.durationS));
+          if (asked.kind === 'new') setKind(turn ? 'effect' : guessKind(sound.durationS));
           setPhase({ kind: 'ready' });
         },
         (e: unknown) =>
@@ -117,7 +132,7 @@ function ImportWindow({
       alive = false;
       abort.current?.abort();
     };
-  }, [file, was, assets, codec, asked.kind]);
+  }, [file, was, assets, codec, asked.kind, turn]);
 
   const estimate = formatBytes(estimateBytes(durationS, quality));
   const start = () => {
@@ -126,12 +141,13 @@ function ImportWindow({
     const ctl = new AbortController();
     abort.current = ctl;
     setPhase({ kind: 'encoding', done: 0 });
+    player.pause();
     makeSound(
       live,
       assets,
       codec,
       sound,
-      { name, kind, quality, replace: was?.id ?? null },
+      { name, kind, quality, replace: was?.id ?? null, turn },
       {
         signal: ctl.signal,
         onProgress: done => setPhase({ kind: 'encoding', done }),
@@ -161,6 +177,7 @@ function ImportWindow({
     : was &&
       `${was.name} · ${formatDuration(was.durationS)} · ${formatBytes(was.bytes)} · ${QUALITY_WORDS[was.quality]}`;
   const busy = phase.kind === 'encoding';
+  const forTurn = asked.kind === 'new' ? turn : plan.pageTurnSound && plan.pageTurnSoundId === was?.id;
   return (
     <Modal
       title={TITLES[asked.kind]}
@@ -174,6 +191,19 @@ function ImportWindow({
       }}
     >
       <p className="mph-sound-import-file">{about}</p>
+      <audio {...player.media} />
+      {(file ?? kept) && phase.kind !== 'failed' && (
+        <MiniPlayer
+          className="mph-sound-import-player"
+          playing={player.playing}
+          position={player.position}
+          duration={player.duration || durationS}
+          label={file?.name ?? was?.name ?? 'le son'}
+          disabled={player.failed || phase.kind !== 'ready'}
+          onToggle={player.toggle}
+          onSeek={player.seek}
+        />
+      )}
       {phase.kind === 'reading' && <LoadingState>Lecture du son…</LoadingState>}
       {phase.kind === 'failed' && <Note tone="alert">{phase.message}</Note>}
       {(phase.kind === 'ready' || busy) && (
@@ -200,6 +230,7 @@ function ImportWindow({
           ) : (
             asked.kind === 'replace' && <Note>Ses pages le gardent ; il reste {KIND_WORDS[kind].toLowerCase()}.</Note>
           )}
+          {forTurn && durationS > PAGE_TURN_PLAY_S && <Note>{LONG_TURN}</Note>}
           {durationS > ADVISED_S[kind] && <Note tone="pending">{ADVICE[kind]}</Note>}
           <Field as="div" label="Qualité">
             <Segmented

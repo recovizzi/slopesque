@@ -1,8 +1,8 @@
-// The studio's changes to the sound plan (openspec add-book-app, book-app « Sons d'un livre », « Poser les sons sur les
-// pages »; spec F-170…F-172, F-175): a sound added, changed or taken out, an ambience, « Silence » or an effect put on a page,
-// moved to another or taken off. Each gives the plan to keep, never against invariant 8 (sound-rules.ts): a mark the
-// plan does not know is refused (the same plan comes back), « Silence » and an ambience take each other's place on a
-// page, a cue left with nothing goes.
+// The studio's changes to the sound plan (openspec add-book-app, book-app « Sons d'un livre », « Poser les sons sur
+// les pages »; spec F-170…F-172, F-175): a sound added, changed or taken out, an ambience, « Silence » or an effect put
+// on a page, moved to another or taken off, the page turn's sound chosen. Each gives the plan to keep, never against
+// invariant 8 (sound-rules.ts): a mark the plan does not know is refused (the same plan comes back), « Silence » and an
+// ambience take each other's place on a page, a cue left with nothing goes.
 import type { PageSoundCue, Sound, SoundPlan } from './schema/sound.js';
 import { cueOf } from './sound-rules.js';
 
@@ -82,12 +82,29 @@ export const addSound = (plan: SoundPlan, sound: Sound): SoundPlan =>
 /** What may change of a sound: its name, its volume, and its file (replaced, or its quality changed). */
 export type SoundChange = Partial<Pick<Sound, 'name' | 'volume' | 'assetId' | 'durationS' | 'bytes' | 'quality'>>;
 
+/** The sound changed (its file replaced or compressed again: still the page turn's if it was). */
 export function changeSound(plan: SoundPlan, id: string, change: SoundChange): SoundPlan {
   const at = plan.sounds.findIndex(s => s.id === id);
   if (at < 0) return plan;
   const sounds = [...plan.sounds];
   sounds[at] = { ...sounds[at], ...change };
   return { ...plan, sounds };
+}
+
+/** The page turn's choice: no noise, the reader's own rustle, or a sound of the book (its id: a ULID, upper case). */
+export const PAGE_TURN_NONE = 'none';
+export const PAGE_TURN_RUSTLE = 'rustle';
+export type PageTurnChoice = string;
+
+export const pageTurnOf = (plan: SoundPlan): PageTurnChoice =>
+  !plan.pageTurnSound ? PAGE_TURN_NONE : (plan.pageTurnSoundId ?? PAGE_TURN_RUSTLE);
+
+/** The page turn chosen; refused (the same plan) for a sound the book does not have. */
+export function choosePageTurn(plan: SoundPlan, choice: PageTurnChoice): SoundPlan {
+  if (choice === pageTurnOf(plan)) return plan;
+  if (choice === PAGE_TURN_NONE) return { ...plan, pageTurnSound: false, pageTurnSoundId: null };
+  if (choice === PAGE_TURN_RUSTLE) return { ...plan, pageTurnSound: true, pageTurnSoundId: null };
+  return plan.sounds.some(s => s.id === choice) ? { ...plan, pageTurnSound: true, pageTurnSoundId: choice } : plan;
 }
 
 /** What the book's sounds weigh, bytes. */

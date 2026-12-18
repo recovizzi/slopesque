@@ -7,11 +7,14 @@ import { createContext, use } from 'react';
 import type { OutputContext } from '../export';
 import type { BookRenders } from '../render';
 import type { BookStore } from '../storage';
+import type { BookAssets } from '../studio/assets';
 import type { Live } from '../studio/session/live';
 
 export interface FinishContext {
   live: Live;
   store: BookStore;
+  /** The book's sounds and pictures, as the studio holds them (the page-turn sound's choice listens to them). */
+  assets: BookAssets;
   renders: BookRenders;
   /** Whether the book can be written here (its presentation, its versions). */
   writable: boolean;

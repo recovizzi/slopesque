@@ -20,6 +20,7 @@ function fakeAudio(volume = 0.6): SoundTarget & { s: AudioSnapshot } {
     audible: false,
     gains: { master: volume, duck: 1, ambiance: 0 },
     turns: 0,
+    turnSound: null,
   };
   const set = (patch: Partial<AudioSnapshot>) => {
     Object.assign(s, patch);

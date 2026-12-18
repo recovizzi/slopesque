@@ -276,6 +276,7 @@ describe('manifest', () => {
       duckRatio: 0.6,
       effectQueueMax: 3,
       pageTurnSound: false,
+      pageTurnSoundId: null,
       defaultVolume: 0.6,
     };
     expect(BookManifestSchema.safeParse({ ...manifest(), sound }).success).toBe(true);

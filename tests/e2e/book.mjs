@@ -7,7 +7,9 @@
 // titles, Échap, the same book in two panels); and every screen in light and dark, at 360, 780 and 1280 px, and in a
 // low panel; turns the automatic backup on; sees the welcome animation and the preview of a drawn book, the 3D engine's
 // scenes in its test mode, and the engine in its lab (colours, a page held by hand, the dressing kept, the closed book
-// settling after a turn; hard bound, stapled and perfect bound); imports sounds, puts them on pages and hears them in the preview; finishes a book with a
+// settling after a turn; hard bound, stapled and perfect bound); imports sounds, puts them on pages and hears them in
+// the preview; listens to a sound in the import window and chooses the page turn's own sound
+// (book/page-turn-sound.mjs); finishes a book with a
 // sound (« Terminer »: its presentation, its five outputs, each file read back by its structure) and opens the single
 // file it downloaded in `file://`, offline, in Chromium and Firefox (and stapled and perfect bound fixtures: their binding read); goes
 // through what the acceptance run found (book/recette.mjs); makes a drawn page a text page and uses the text's menus at
@@ -37,6 +39,7 @@ import { autoBackup, manifest } from './book/backups.mjs';
 import { preview } from './book/preview.mjs';
 import { lab } from './book/lab.mjs';
 import { sounds } from './book/sound.mjs';
+import { offlineTurn, pageTurnSound } from './book/page-turn-sound.mjs';
 import { fixtureHtml, offline } from './book/offline.mjs';
 import { outputs } from './book/outputs.mjs';
 import { outputScreens } from './book/outputs-screens.mjs';
@@ -71,6 +74,7 @@ await autoBackup(L);
 await preview(L);
 await lab();
 await sounds(L);
+await pageTurnSound(L);
 await offline(fixtureHtml(), 'the fixture single file', { fixture: true });
 await offline(fixtureHtml({ kind: 'softcover', finish: 'paper' }), 'the soft fixture single file', {
   fixture: true,
@@ -80,7 +84,9 @@ await offline(fixtureHtml({ kind: 'perfectbound', finish: 'print' }), 'the perfe
   fixture: true,
   binding: 'perfectbound',
 });
-await offline(await outputs(L), 'the downloaded single file');
+const single = await outputs(L);
+await offline(single, 'the downloaded single file');
+await offlineTurn(single);
 await outputScreens(L);
 await recette(L);
 await textTools(L);

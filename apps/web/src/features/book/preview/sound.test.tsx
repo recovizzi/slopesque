@@ -44,6 +44,7 @@ function fakeAudio() {
       waiting: [],
       gains: { master: 1, duck: 1, ambiance: 1 },
       turns: 0,
+      turnSound: null,
     }),
     start: () => {
       state.started = state.audible = true;

@@ -1,11 +1,20 @@
 // @vitest-environment happy-dom
 // The sounds' changes in the structure's history (openspec add-book-app, book-app « Poser les sons sur les pages »,
 // « Structure du livre »; F-172, F-175): each kind of change — import, replace, rename, relative volume, placed on a
-// page, moved, taken off, the crossfade, the page-turn noise, delete — one step, undone and redone; a slider moved
-// makes one step; a deleted sound comes back whole, its file still in the book; undoing a change of the sounds leaves
-// the page open where it is, a change of the structure before it still opens its page again; Ctrl+Z / Ctrl+Y and
-// Ctrl+Maj+Z in the Sons tab (not in a field being typed in), « Annuler (pages) » / « Rétablir (pages) ».
-import { changeSound, clearMark, dropSound, moveMark, putMark, type Book, type SoundPlan } from '@slopesque/book';
+// page, moved, taken off, the crossfade, the page-turn noise and its sound, delete — one step, undone and redone; a
+// slider moved makes one step; a deleted sound comes back whole, its file still in the book; undoing a change of the
+// sounds leaves the page open where it is, a change of the structure before it still opens its page again; Ctrl+Z /
+// Ctrl+Y and Ctrl+Maj+Z in the Sons tab (not in a field being typed in), « Annuler (pages) » / « Rétablir (pages) ».
+import {
+  changeSound,
+  choosePageTurn,
+  clearMark,
+  dropSound,
+  moveMark,
+  putMark,
+  type Book,
+  type SoundPlan,
+} from '@slopesque/book';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -61,6 +70,7 @@ describe('the sounds in the structure’s history', () => {
     ['taken off a page', o => editPlan(o.live, p => clearMark(p, o.id(3), 'effect'))],
     ['crossfade', o => editPlan(o.live, p => ({ ...p, crossfadeMs: 4500 }), 'crossfade')],
     ['page-turn noise', o => editPlan(o.live, p => ({ ...p, pageTurnSound: !p.pageTurnSound }))],
+    ['page-turn sound', o => editPlan(o.live, p => choosePageTurn(p, o.gull.id))],
     ['delete', o => editPlan(o.live, p => dropSound(p, o.gull.id))],
   ];
 
