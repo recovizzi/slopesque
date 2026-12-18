@@ -57,9 +57,10 @@ function mount(over: Partial<PageHostProps> = {}) {
 describe('the page’s host', () => {
   it('the Dessin’s editor on the page: its marks to the engine, its name top left, no « Fermer »', async () => {
     const { fake, b } = mount();
-    await waitFor(() => expect(fake.engines.at(-1)?.page).not.toBeNull());
-    const marks = fake.engines.at(-1)!.page!;
+    await waitFor(() => expect(fake.engines.at(-1)?.hostMarksSet).not.toBeNull());
+    const marks = fake.engines.at(-1)!.hostMarksSet!;
     expect(marks.shown).toBe(true);
+    expect(new Set(marks.lines.map(l => l.style))).toEqual(new Set(['solid', 'accent']));
     expect(screen.getByText('Page 1 ▾')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Fermer' })).toBeNull();
     expect(fake.engines.at(-1)!.shown?.canvas.width).toBe(b.pages[1].draw.canvas.width);
@@ -110,7 +111,7 @@ describe('the rich text’s plug-in', () => {
     const env: PageText = {
       book: b.book,
       look: { font: { kind: 'builtin', key: 'andika' }, size: 18, color: '#222222', leading: 1.3, ptPx: PT_PX },
-      bookFonts: [],
+      hostFonts: [],
       palette: [],
       fonts: [],
       picture: () => null,

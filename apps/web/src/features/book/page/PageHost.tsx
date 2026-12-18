@@ -8,7 +8,15 @@
 // Texte riche's bar, opened in it, wears the same glass, so both always show one theme. One editor at a time: its
 // owner gives it a `key` per page. Imports no storage, preview, export or publication: its owner gives it what it
 // reads and keeps.
-import { BOOK_PAGE_PROFILE, bookTextLook, pageMarks, type Book, type Page } from '@slopesque/book';
+import {
+  BOOK_PAGE_PROFILE,
+  bookTextLook,
+  pageMarks,
+  type Book,
+  type MarkLine,
+  type Page,
+  type PageMarkSet,
+} from '@slopesque/book';
 import { coverBox, setPin, type BlobId, type DrawDocument, type Id, type Snapshot } from '@slopesque/draw';
 import { useEffect, useMemo, useState, type ReactNode, type RefObject } from 'react';
 import { useDeviceGlass } from '../../../app/glass';
@@ -20,10 +28,28 @@ import {
   type EditorMessage,
   type EngineKit,
   type HostHistory,
+  type HostMarks,
 } from '../../draw/editor';
 import { ROOM_PICTURES } from '../../pickers';
 import { fontSources, useBookFaces, type BookFace } from './fonts';
 import { pageRich, PageTextProvider, PT_PX, type KeptFile, type PageText } from './text';
+
+/** How the editor draws each of the print's lines: the trim plain, the safe area dashed in the accent, a fold or a hinge
+ *  dashed. */
+const LINE_STYLE: Record<MarkLine['kind'], HostMarks['lines'][number]['style']> = {
+  trim: 'solid',
+  safe: 'accent',
+  fold: 'dashed',
+  hinge: 'dashed',
+};
+
+/** The page's marks as the editor takes them: its lines styled, its zones as plain rectangles; snapped to. */
+const hostMarksOf = (m: PageMarkSet, shown: boolean): HostMarks => ({
+  lines: m.lines.map(l => ({ axis: l.axis, at: l.at, style: LINE_STYLE[l.kind] })),
+  zones: m.zones.map(z => ({ rect: z.rect })),
+  shown,
+  snap: true,
+});
 
 export interface PageHostProps {
   book: Book;
@@ -118,7 +144,7 @@ export function PageHost(p: PageHostProps) {
     () => ({
       book,
       look: { ...bookTextLook(book), ptPx: PT_PX },
-      bookFonts: book.customFonts.map(f => f.family),
+      hostFonts: book.customFonts.map(f => f.family),
       palette,
       fonts: fontSources(faces),
       picture: ref => {
@@ -134,10 +160,7 @@ export function PageHost(p: PageHostProps) {
     [book, keep, say, faces, palette, blobs, assets, urls],
   );
   const rich = useMemo(() => pageRich(env, page.name), [env, page.name]);
-  const marks = useMemo(
-    () => ({ ...pageMarks(book, p.index), shown: p.marksShown, snap: true }),
-    [book, p.index, p.marksShown],
-  );
+  const marks = useMemo(() => hostMarksOf(pageMarks(book, p.index), p.marksShown), [book, p.index, p.marksShown]);
   const fonts = useMemo(() => book.customFonts.map(f => ({ family: f.family })), [book.customFonts]);
 
   const { writeOnOpen, onWriting } = p;

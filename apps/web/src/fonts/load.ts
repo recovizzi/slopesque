@@ -5,8 +5,8 @@
 // them all to show each name in its font. A font its host brings (`book:<family>`) is the host's to declare in the
 // page's fonts: the loader asks the page for its faces (regular, bold, italic); declared later (a font imported
 // while the editor is open), `refresh` asks again and the texts in it are painted again.
-import type { TextFont } from '@slopesque/draw';
-import { fontOf, fontStack, isHostFont } from './families';
+import { isHostFont, type HostFont, type TextFont } from '@slopesque/draw';
+import { fontOf, fontStack } from './families';
 
 /** Where the faces go (the document's FontFaceSet). */
 export interface FaceSet {
@@ -75,7 +75,7 @@ export class FontLoader {
     return loading;
   }
 
-  private bundled(key: Exclude<TextFont, `book:${string}`>) {
+  private bundled(key: Exclude<TextFont, HostFont>) {
     const font = fontOf(key);
     return Promise.all(
       font.files.map(file => {
@@ -87,7 +87,7 @@ export class FontLoader {
   }
 
   /** A host's font: the faces it declared, regular, bold and italic (none: its fallback). */
-  private hosts(key: `book:${string}`) {
+  private hosts(key: HostFont) {
     const stack = fontStack(key);
     return Promise.all(['', 'bold ', 'italic '].map(s => this.faces().load(`${s}16px ${stack}`)));
   }

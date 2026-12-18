@@ -84,7 +84,7 @@ export function useCanvas(kit: EngineKit, parts: CanvasParts, onChange: DrawEdit
     let shown = shownDoc(s);
     engine.show(shown, s.blobs, s.frame);
     engine.select(s.selection);
-    engine.pageMarks(marksOf(s));
+    engine.hostMarks(marksOf(s));
     place();
     const unsubscribe = store.subscribe(next => {
       const prev = s;
@@ -94,7 +94,7 @@ export function useCanvas(kit: EngineKit, parts: CanvasParts, onChange: DrawEdit
         engine.show((shown = view), next.blobs, next.frame);
       if (next.selection !== prev.selection) engine.select(next.selection);
       if (next.node !== prev.node) engine.chooseNode(next.node);
-      if (marksOf(next) !== marksOf(prev)) engine.pageMarks(marksOf(next));
+      if (marksOf(next) !== marksOf(prev)) engine.hostMarks(marksOf(next));
     });
     // a font ready: a text's state between two steps measured again (fonts/measure.ts `currentMeasure`), shown when
     // the frame view changed by it — not while a text is being written: then at the store's next change

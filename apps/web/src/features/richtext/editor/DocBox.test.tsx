@@ -28,7 +28,7 @@ function mount(
     box: { w: 600, h: 400, valign: 'center' },
     fit: true,
     onFit,
-    bookFonts: ['Ma Police'],
+    hostFonts: ['Ma Police'],
     palette: ['#aa3300', '#0055ff'],
     onValign: more.onValign,
     tone: more.tone,

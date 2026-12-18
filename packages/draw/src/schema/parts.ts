@@ -33,14 +33,24 @@ export const FormatKeySchema = z.enum(FORMAT_KEYS);
 /** The bundled fonts: their keys are shared (`@slopesque/shared`), their files and names are the editor's. */
 export { FONT_KEYS };
 export const FontKeySchema = z.enum(FONT_KEYS);
+/** What starts the key of a font a host brings: the stored encoding of a text layer's font. */
+export const HOST_FONT_PREFIX = 'book:';
 /** The longest name of a font a host brings. */
 export const FONT_NAME_MAX = 120;
 /** A font a text is written in: a bundled one (its key), or one its host brings (`book:` then its family name: a
  *  book's imported font, its bytes the host's), compared and kept as a string. */
 export const TextFontSchema = z.union([
   FontKeySchema,
-  z.templateLiteral(['book:', z.string().min(1).max(FONT_NAME_MAX)]),
+  z.templateLiteral([HOST_FONT_PREFIX, z.string().min(1).max(FONT_NAME_MAX)]),
 ]);
+/** A font its host brings, as a text layer keeps it. */
+export type HostFont = `${typeof HOST_FONT_PREFIX}${string}`;
+/** The text layer's key of a host's font, by its family name. */
+export const hostFontKey = (family: string): HostFont => `${HOST_FONT_PREFIX}${family}`;
+/** Whether a text layer's font is one its host brings (not a bundled one). */
+export const isHostFont = (f: string): f is HostFont => f.startsWith(HOST_FONT_PREFIX);
+/** A host's font's family name. */
+export const hostFamily = (f: HostFont): string => f.slice(HOST_FONT_PREFIX.length);
 /** Where a layer is pinned: `bottom`, the level's background — always first, nothing under it, one per level. */
 export const PINS = ['bottom'] as const;
 export const PinSchema = z.enum(PINS);

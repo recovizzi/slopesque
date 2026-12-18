@@ -9,7 +9,7 @@ import { createRef } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { MenuItem } from '../../../design';
 import type { EngineKit } from './engine/types';
-import { NO_HOST, type HostFont, type HostHistory, type PageMarks } from './host';
+import { NO_HOST, type HostFont, type HostHistory, type HostMarks } from './host';
 import { snapperOf } from './snapping';
 import { plus, storeOf, withRects } from './test/docs';
 import { fakeKit } from './test/fake-engine';
@@ -53,12 +53,12 @@ function mount(o: HostProps & { profile?: EditorProfile; document?: DrawDocument
   return { view, root, handle, onChange, engine, doc, choose, ids, fake: fake.current };
 }
 
-const MARKS: PageMarks = {
+const MARKS: HostMarks = {
   lines: [
-    { axis: 'x', at: 40, kind: 'trim' },
-    { axis: 'y', at: 60, kind: 'safe' },
+    { axis: 'x', at: 40, style: 'solid' },
+    { axis: 'y', at: 60, style: 'accent' },
   ],
-  zones: [{ rect: { x: 0, y: 0, w: 40, h: 600 }, kind: 'bleed' }],
+  zones: [{ rect: { x: 0, y: 0, w: 40, h: 600 } }],
   shown: true,
   snap: true,
 };
@@ -82,8 +82,8 @@ describe('the title menu', () => {
 
 describe('the marks', () => {
   test('given to the engine; none without them', () => {
-    expect(mount({ marks: MARKS }).engine().page).toBe(MARKS);
-    expect(mount().engine().page).toBeNull();
+    expect(mount({ marks: MARKS }).engine().hostMarksSet).toBe(MARKS);
+    expect(mount().engine().hostMarksSet).toBeNull();
   });
 
   test('a layer moved snaps to their lines, the guides and the grid off; not when they do not snap', () => {

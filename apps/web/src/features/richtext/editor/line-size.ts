@@ -1,12 +1,12 @@
 // A book's line sized by its text (openspec: add-book-app, « Boîte d'écriture »): a paragraph or a heading whose every
-// run says a size smaller than its own takes the smallest (`lineSizeCss`, view/book-look.ts), so its line box and its
+// run says a size smaller than its own takes the smallest (`lineSizeCss`, view/box-look.ts), so its line box and its
 // spacing follow its text — the same in the writing box as in its picture (BookDocView) —; a node decoration, nothing
 // written in the document.
 import { Extension } from '@tiptap/core';
 import type { Node as PmNode } from '@tiptap/pm/model';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
-import { lineSizeCss } from '../view/book-look';
+import { lineSizeCss } from '../view/box-look';
 
 const LINES = ['paragraph', 'heading'];
 

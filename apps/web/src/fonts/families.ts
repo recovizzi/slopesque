@@ -5,7 +5,7 @@
 // licence's URL. Imported with `?url`, Vite emits them into the build, under `fonts/<key>/` (vite.config.ts). The SVG
 // export embeds the files a text uses (`fontFiles`, `fontBytes`). A text may also be written in a font its host
 // brings (`book:<family>`, a book's imported font): its faces are the host's, declared in the page's fonts by it.
-import { FONT_KEYS, type FontKey, type TextFont } from '@slopesque/draw';
+import { FONT_KEYS, hostFamily, isHostFont, type FontKey, type TextFont } from '@slopesque/draw';
 import { ENTRIES, OFL } from './entries';
 
 export interface FontFile {
@@ -38,11 +38,6 @@ export const FONTS: readonly FontFamily[] = FONT_KEYS.map(key => ({ key, licence
 
 export const fontOf = (key: FontKey): FontFamily => FONTS.find(f => f.key === key) ?? FONTS[0];
 
-const BOOK = 'book:';
-/** A font its host brings (`book:<family>`), not one of ours. */
-export const isHostFont = (f: TextFont): f is `book:${string}` => f.startsWith(BOOK);
-/** A host's font's family name. */
-export const hostFamily = (f: `book:${string}`) => f.slice(BOOK.length);
 /** The bundled font of a text's font (Inter for a host's: what its fallback is measured like until it is ready). */
 export const bundledOf = (f: TextFont): FontKey => (isHostFont(f) ? 'inter' : f);
 

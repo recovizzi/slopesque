@@ -3,13 +3,13 @@
 // measures its fitting, and makes its picture; the next job then. A small store the stage follows; the jobs' answers
 // are promises.
 import type { BookDoc, DocPicture } from '@slopesque/shared';
-import type { BookLook, BoxGeometry } from '../../richtext';
+import type { BoxLook, BoxGeometry } from '../../richtext';
 import type { FontSource } from './serialize';
 
 export interface RasterJob {
   doc: BookDoc;
   pictures: Readonly<Record<string, DocPicture | null>>;
-  look: BookLook;
+  look: BoxLook;
   box: BoxGeometry;
   /** The fitting on: the scale measured (else 1). */
   fit: boolean;

@@ -20,14 +20,14 @@ import {
 import { cls, cssVars, Icon } from '../../../design';
 import { familyOf, useFonts } from '../fonts';
 import { goneLabel } from '../model';
-import { boxStyle, lineSizeCss, sizeCss, type BookLook, type BoxGeometry } from './book-look';
+import { boxStyle, lineSizeCss, sizeCss, type BoxLook, type BoxGeometry } from './box-look';
 import { frameVars } from './DocFigure';
 
 export interface BookDocViewProps {
   doc: BookDoc;
   /** The pictures its media show, by fingerprint (null: gone). */
   pictures: Readonly<Record<string, DocPicture | null>>;
-  look: BookLook;
+  look: BoxLook;
   box: BoxGeometry;
   /** The fitting's scale (the layer's `fit.scale`); 1 by default. */
   scale?: number;

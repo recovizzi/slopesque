@@ -23,7 +23,7 @@ export { sendDoc } from './send';
 export { useRoomForEditor } from './room-source';
 export { useDocContext } from './useDocContext';
 export { BookDocView } from './view/BookDocView';
-export type { BookLook, BoxGeometry } from './view/book-look';
+export type { BoxLook, BoxGeometry } from './view/box-look';
 export { DocCardView } from './view/DocCardView';
 export type { DocContext } from './view/DocInline';
 export { docMediaPicture } from './viewer-picture';

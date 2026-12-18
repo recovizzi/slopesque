@@ -6,7 +6,7 @@
 // Enough for a plain text to become rich and back (ops/rich.ts) and for the blobs its pictures name to be the
 // document's; the rest of the dialect is its host's.
 import type { FontRef } from '@slopesque/shared';
-import { FONT_KEYS, FONT_NAME_MAX } from './schema/parts.js';
+import { FONT_KEYS, FONT_NAME_MAX, hostFamily, hostFontKey, isHostFont } from './schema/parts.js';
 import type { BlobId, FontKey, RichDoc, RichMark, RichNode, TextFont } from './types.js';
 
 /** The dialect's version and name this model writes. */
@@ -24,12 +24,11 @@ const COLOUR = /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/;
  *  functions go from one to the other. */
 export type RichFont = FontRef;
 
-const BOOK = 'book:';
 const isKey = (x: unknown): x is FontKey => (FONT_KEYS as readonly unknown[]).includes(x);
 
 /** A text layer's font (a string: `inter`, `book:<family>`) as the dialect names it. */
 export const richFontOf = (f: TextFont): RichFont =>
-  isKey(f) ? { kind: 'builtin', key: f } : { kind: 'book', family: f.slice(BOOK.length) };
+  isHostFont(f) ? { kind: 'book', family: hostFamily(f) } : { kind: 'builtin', key: f };
 
 /** The dialect's font as a text layer's; null when a layer cannot hold it (an unknown key, a family too long). */
 export function textFontOf(f: unknown): TextFont | null {
@@ -37,7 +36,7 @@ export function textFontOf(f: unknown): TextFont | null {
   if (f.kind === 'builtin') return 'key' in f && isKey(f.key) ? f.key : null;
   if (f.kind !== 'book' || !('family' in f) || typeof f.family !== 'string') return null;
   const family = f.family.trim();
-  return family && family.length <= FONT_NAME_MAX ? `${BOOK}${family}` : null;
+  return family && family.length <= FONT_NAME_MAX ? hostFontKey(family) : null;
 }
 
 /** A paragraph's horizontal alignment. */

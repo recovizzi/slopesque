@@ -8,7 +8,7 @@ import { DecorationSet } from '@tiptap/pm/view';
 import { StarterKit } from '@tiptap/starter-kit';
 import { BOOK_DOC_LIMITS, BOOK_HEADING_SCALE } from '@slopesque/shared';
 import { afterEach, describe, expect, test } from 'vitest';
-import { lineSizeCss } from '../view/book-look';
+import { lineSizeCss } from '../view/box-look';
 import { keepFittedSizes } from './fit-size';
 import { bookStyles } from './styles';
 

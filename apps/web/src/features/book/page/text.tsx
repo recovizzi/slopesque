@@ -7,14 +7,14 @@
 // drawn by its picture, made by the raster's queue at the box's size, the fitting measured there; the picture's key
 // says when it is to be made again (rich-key.ts).
 import { asRichDoc, PX_PER_PT, richKeyContext, richPictureKey, richTextOf, type Book } from '@slopesque/book';
-import type { Asset, BlobId, RichLayer, RunStyle } from '@slopesque/draw';
+import { hostFontKey, type Asset, type BlobId, type RichLayer, type RunStyle } from '@slopesque/draw';
 import { bookDocBlobs, bookDocFonts, emptyBookDoc, minTextSize, type DocPicture } from '@slopesque/shared';
 import { createContext, use, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { blobId } from '../../../lib/blob-id';
 import { FitNote, type HostHistory, type RichBoxProps, type RichPlugin } from '../../draw/editor';
 import { loadFonts } from '../../../fonts';
-import type { BookDraft, BookLook } from '../../richtext';
+import type { BookDraft, BoxLook } from '../../richtext';
 import { BOOK_PARTS, DocBox, type DocBoxHandle, type DocProfile, type EditorRoom } from '../../richtext/editor';
 import { rasterQueue, type FontSource } from '../raster';
 
@@ -34,9 +34,9 @@ export interface KeptFile {
 /** What the page's texts need of their host. */
 export interface PageText {
   book: Book;
-  look: BookLook;
+  look: BoxLook;
   /** The book's own families and its palette, offered in the bar. */
-  bookFonts: readonly string[];
+  hostFonts: readonly string[];
   palette: readonly string[];
   fonts: readonly FontSource[];
   /** A picture of the text, as the page has it (null: gone). */
@@ -136,7 +136,8 @@ function BookTextBox({ layer, zoom, toolbar, note: noteSlot, onChange }: RichBox
             onChange({ fit: { on: true, scale } });
           },
         })}
-        bookFonts={env.bookFonts}
+        label="Texte de la page"
+        hostFonts={env.hostFonts}
         palette={env.palette}
         zoom={zoom}
         onChange={changed}
@@ -200,7 +201,7 @@ const PARAGRAPH_GAP = 0.6;
 export function pageRich(env: PageText, pageName: string): RichPlugin {
   const ctx = richKeyContext(env.book);
   const base: RunStyle = {
-    font: env.look.font.kind === 'builtin' ? env.look.font.key : `book:${env.look.font.family}`,
+    font: env.look.font.kind === 'builtin' ? env.look.font.key : hostFontKey(env.look.font.family),
     size: env.look.size,
     colour: env.look.color,
     bold: false,

@@ -57,6 +57,7 @@ export function mountBox(doc: BookDoc, over: Partial<DocBoxProps> = {}) {
       look={LOOK}
       box={{ w: 600, h: 400, valign: 'top' }}
       fit={false}
+      label="Texte de la page"
       handle={handle}
       {...over}
     />,

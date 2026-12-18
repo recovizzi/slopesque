@@ -29,6 +29,8 @@ export function useDocEditor<K extends DocDialect>(
   profile: DocProfile<K>,
   bridge: { current: SuggestBridge | null },
   onLink: () => void,
+  /** The editable's accessible name, given by the host. */
+  label = 'Texte du document',
 ) {
   type D = DialectDraft[K];
   const room = useEditorRoom(),
@@ -63,9 +65,8 @@ export function useDocEditor<K extends DocDialect>(
       content: codec.to(start, new Set(custom.map(c => c.name))),
       editorProps: {
         attributes: {
-          ...(profile.dialect === 'book'
-            ? { class: 'rt-doc rt-editor rt-book', 'aria-label': 'Texte de la page' }
-            : { class: 'rt-doc rt-editor', 'aria-label': 'Texte du document' }),
+          class: profile.dialect === 'book' ? 'rt-doc rt-editor rt-book' : 'rt-doc rt-editor',
+          'aria-label': label,
           'aria-multiline': 'true',
         },
         transformPasted: (slice, view) => {

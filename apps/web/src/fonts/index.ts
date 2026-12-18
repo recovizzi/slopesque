@@ -12,9 +12,9 @@ export {
   fontLabel,
   fontOf,
   fontStack,
-  isHostFont,
   type FontFamily,
   type FontFile,
 } from './families';
+export { isHostFont } from '@slopesque/draw';
 export { drawFonts, fontReady, fontsGeneration, loadFonts, onFontReady } from './load';
 export { matchFont } from './match';
