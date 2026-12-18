@@ -1,6 +1,6 @@
-// The publication's configuration (add-book-app, T-188), read once: whether the server publishes books (BOOKS_PUBLIC_URL
-// given), the books' origin and host, how long a book stays online, its weight at most, the books per account, and
-// what `hello` says of it. The domain lives in the environment only, never in the repository.
+// The publication's configuration (add-book-app, T-188), read once: whether the server publishes books
+// (BOOKS_PUBLIC_URL given), the books' origin and host, how long a book stays online, its weight at most, the books
+// per account, and what `hello` says of it. The domain lives in the environment only, never in the repository.
 import { Inject, Injectable } from '@nestjs/common';
 import { booksHost, DAY, type BookHosting } from '@slopesque/shared';
 import { ENV, type Env } from '../config/config.module.js';
@@ -11,6 +11,7 @@ export class BooksConfig {
   readonly origin: string | null;
   /** The books' host as a request's `Host` is compared with it. */
   readonly host: string | null;
+  private readonly protocol: string;
   readonly lifetimeMs: number;
   readonly maxBytes: number;
   readonly bookLimit: number;
@@ -21,6 +22,7 @@ export class BooksConfig {
 
   constructor(@Inject(ENV) private readonly env: Env) {
     this.origin = env.BOOKS_PUBLIC_URL === null ? null : new URL(env.BOOKS_PUBLIC_URL).origin;
+    this.protocol = this.origin === null ? '' : new URL(this.origin).protocol;
     this.host = booksHost(env);
     this.lifetimeMs = env.BOOKS_TTL_DAYS * DAY;
     this.maxBytes = env.BOOKS_MAX_MB * 1024 * 1024;
@@ -56,7 +58,7 @@ export class BooksConfig {
   isBooksHost(header: string | string[] | undefined) {
     if (this.host === null || typeof header !== 'string' || !header) return false;
     try {
-      return new URL(`${new URL(this.origin!).protocol}//${header}`).host.toLowerCase() === this.host;
+      return new URL(`${this.protocol}//${header}`).host.toLowerCase() === this.host;
     } catch {
       return false;
     }

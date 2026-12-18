@@ -1,8 +1,8 @@
 // The server (openspec: plan-slopesque-v1, refactor-architecture): one module per domain (design decision 12) — the
 // configuration and Postgres (global), the accounts, the pictures, the rooms' hub (with the chat and the rooms' core),
-// the activities (each a module with its own gateway), Ma Petite Histoire's published books, the extension icon's badge (POST /api/unread); the
-// connection's gateway and the accounts' intents, which reach the rooms being played, are the application's; and the
-// background jobs (UpkeepModule: RustFS's check and watch, the retention), the server's only.
+// the activities (each a module with its own gateway), Ma Petite Histoire's published books, the extension icon's
+// badge (POST /api/unread); the connection's gateway and the accounts' intents, which reach the rooms being played,
+// are the application's; and the background jobs (UpkeepModule: RustFS's check and watch, the retention), the server's only.
 import { Module } from '@nestjs/common';
 import { AccountsModule } from './accounts/accounts.module.js';
 import { AccountsGateway } from './accounts/accounts.gateway.js';

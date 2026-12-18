@@ -3,7 +3,7 @@
 // abandoned, a version replaced, a book taken by another's name, an account deleted); an upload under way keeps its
 // files. Idempotent: what a failure leaves, the next pass takes.
 import { Injectable, Logger } from '@nestjs/common';
-import { BookFiles, bookKey } from './book-files.js';
+import { BookFiles, bookKey, leftToSweep } from './book-files.js';
 import { BookStore } from './book-store.js';
 import { BooksConfig } from './books-config.js';
 
@@ -31,7 +31,8 @@ export class BookSweep {
     try {
       const ended = await this.store.expired();
       out.books = ended.length;
-      for (const b of ended) out.bytes += await this.files.removeBook(this.log, b.id).catch(() => 0);
+      for (const b of ended)
+        out.bytes += await this.files.removeBook(this.log, b.id).catch(leftToSweep(this.log, `« ${b.name} »`));
       if (ended.length)
         this.log.log(`${ended.length} livre(s) expiré(s) supprimé(s), ${megabytes(out.bytes)} Mo libérés`);
       const kept = new Set((await this.store.referenced()).map(f => bookKey(f.bookId, f.kind, f.sha256)));

@@ -15,7 +15,7 @@ import { ENV, type Env } from '../config/config.module.js';
 import { clientIp } from '../realtime/client-ip.js';
 import { booksHeaders, CACHE } from './book-headers.js';
 import { BOOK_FILE_TYPES, BookFiles, bookKey, BooksStorageDown } from './book-files.js';
-import { BookReader } from './book-reader.js';
+import { BookReader, type ReaderBuild } from './book-reader.js';
 import { ROBOTS, SITE_CSS, sitePages } from './book-site.js';
 import { HOME_PATH, HomeBook } from './home-book.js';
 import { BookStore, type BookRow } from './book-store.js';
@@ -97,15 +97,7 @@ export class BooksHost {
     const { json, manifest } = await this.manifest(book);
     if (rest === '/manifest.json') return this.send(req, res, 200, BOOK_FILE_TYPES.manifest.type, json, CACHE.none);
     const url = this.config.url(book.name);
-    const html = bookPage({
-      mode: 'files',
-      manifest,
-      icon: null,
-      links: { url, image: `${url}og.jpg` },
-      reader: { script: `/_/${this.reader.build.script}`, style: `/_/${this.reader.build.style}` },
-      manifestUrl: 'manifest.json',
-    });
-    return this.send(req, res, 200, HTML, Buffer.from(html.join('')), CACHE.none);
+    return this.page(req, res, this.reader.build, manifest, { url, image: `${url}og.jpg` }, 'manifest.json');
   }
 
   /** `/`: the home book in the server's reader, or a few words without it. */
@@ -115,14 +107,21 @@ export class BooksHost {
     if (!home || !build) return this.send(req, res, 200, HTML, this.pages.home, CACHE.hour);
     if (this.fresh(req, res, `home-${home.manifest.build.hash}`)) return;
     const url = this.config.homeUrl;
-    const html = bookPage({
-      mode: 'files',
-      manifest: home.manifest,
-      icon: null,
-      links: { url, image: `${url}${HOME_PATH}og.jpg` },
-      reader: { script: `/_/${build.script}`, style: `/_/${build.style}` },
-      manifestUrl: `${HOME_PATH}manifest.json`,
-    });
+    const links = { url, image: `${url}${HOME_PATH}og.jpg` };
+    return this.page(req, res, build, home.manifest, links, `${HOME_PATH}manifest.json`);
+  }
+
+  /** A book's page assembled around the server's reader. */
+  private page(
+    req: Request,
+    res: Response,
+    build: ReaderBuild,
+    manifest: BookManifest,
+    links: { url: string; image: string },
+    manifestUrl: string,
+  ) {
+    const reader = { script: `/_/${build.script}`, style: `/_/${build.style}` };
+    const html = bookPage({ mode: 'files', manifest, icon: null, links, reader, manifestUrl });
     return this.send(req, res, 200, HTML, Buffer.from(html.join('')), CACHE.none);
   }
 

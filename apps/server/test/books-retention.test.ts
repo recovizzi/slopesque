@@ -73,30 +73,69 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the 30 days of a published book', ()
     expect(await bucketKeys(`${his.bookId}/`)).toEqual([]);
   });
 
-  it('lists, shows, counts and deletes the books from the console', async () => {
-    const lea = await author('Léa');
-    const b = await publish(lea, unique('console'), await smallBook());
-    expect(await srv.admin('books:list')).toContain(b.name);
-    expect(await srv.admin('books:list', '--account', lea.id)).toContain(`${srv.BOOKS}/${b.name}/`);
-    expect(await srv.admin('books:list', '--expiring')).not.toContain(b.name);
-    await srv.db`update books set expires_at = now() + interval '2 days' where id = ${b.bookId}`;
-    expect(await srv.admin('books:list', '--expiring')).toContain(b.name);
-    for (const key of [b.name, b.bookId]) {
-      const shown = await srv.admin('books:show', key);
+  // each command is a process of its own that starts the application: a few per test
+  describe('the console', () => {
+    const published = async () => publish(await author('Léa'), unique('console'), await smallBook());
+
+    it('lists the books online, with their dates, whole or of an account', async () => {
+      const lea = await author('Léa');
+      const b = await publish(lea, unique('console'), await smallBook());
+      const listed = await srv.admin('books:list');
+      expect(listed).toContain(b.name);
+      expect(listed).toMatch(/publié le .+, jusqu'au /);
+      expect(await srv.admin('books:list', '--account', lea.id)).toContain(`${srv.BOOKS}/${b.name}/`);
+    });
+
+    it('lists the books ending within 7 days only with --expiring', async () => {
+      const b = await published();
+      expect(await srv.admin('books:list', '--expiring')).not.toContain(b.name);
+      await srv.db`update books set expires_at = now() + interval '2 days' where id = ${b.bookId}`;
+      expect(await srv.admin('books:list', '--expiring')).toContain(b.name);
+    });
+
+    it('shows a book by its name, with the weight of its files by kind', async () => {
+      const b = await published();
+      const shown = await srv.admin('books:show', b.name);
       expect(shown).toContain(`identifiant : ${b.bookId}`);
       expect(shown).toContain('auteur : Léa');
-    }
-    expect(await srv.admin('books:stats')).toMatch(/En ligne : \d+ livre\(s\)/);
-    expect(await srv.admin('services:check')).toContain('Livres publiés : configuré');
-    expect(await srv.admin('books:show', 'personne-ici')).toContain('Aucun livre en ligne sous ce nom.');
-    expect(await srv.admin('books:delete', b.name, '--yes')).toContain('Livre supprimé');
-    expect(await srv.db`select 1 from admin_log where command = 'books:delete' and target = ${b.name}`).toHaveLength(1);
-    expect((await load(`${srv.BOOKS}/${b.name}/`)).status).toBe(404);
-    expect(await bucketKeys(`${b.bookId}/`)).toEqual([]);
-    expect(await srv.admin('books:delete', b.name, '--yes')).toContain('Aucun livre en ligne sous ce nom.');
-    const health = (await (await load(`${srv.URL}/api/health`)).json()) as { services: { books: string } };
-    expect(health.services.books).toBe('ok');
-  }, 120_000); // a dozen consoles, each a process of its own that starts the application
+      for (const kind of ['10 texture', '1 manifest', '1 og'])
+        expect(shown).toMatch(new RegExp(`${kind} \\(\\d+\\.\\d Mo\\)`));
+    });
+
+    it('shows a book by its id', async () => {
+      const b = await published();
+      expect(await srv.admin('books:show', b.bookId)).toContain(`identifiant : ${b.bookId}`);
+    });
+
+    it('says no book is online under an unknown name, even one that looks like an id', async () => {
+      expect(await srv.admin('books:show', 'personne-ici')).toContain('Aucun livre en ligne sous ce nom.');
+      expect(await srv.admin('books:show', '-'.repeat(36))).toContain('Aucun livre en ligne sous ce nom.');
+    });
+
+    it('counts the books and says the state of the publication', async () => {
+      await published();
+      const stats = await srv.admin('books:stats');
+      expect(stats).toMatch(/En ligne : \d+ livre\(s\)/);
+      expect(stats).toContain('Livres publiés : configuré');
+      expect(await srv.admin('services:check')).toContain('Livres publiés : configuré');
+    });
+
+    it('deletes a book at once: row, files, name, a line in the log', async () => {
+      const b = await published();
+      expect(await srv.admin('books:delete', b.name, '--yes')).toContain('Livre supprimé');
+      expect(await srv.db`select 1 from admin_log where command = 'books:delete' and target = ${b.name}`).toHaveLength(
+        1,
+      );
+      expect((await load(`${srv.BOOKS}/${b.name}/`)).status).toBe(404);
+      expect(await bucketKeys(`${b.bookId}/`)).toEqual([]);
+      expect(await srv.admin('books:delete', b.name, '--yes')).toContain('Aucun livre en ligne sous ce nom.');
+    });
+
+    it('keeps the publication ok in the health check', async () => {
+      const health = (await (await load(`${srv.URL}/api/health`)).json()) as { services: { books: string } };
+      expect(health.services.books).toBe('ok');
+    });
+  });
 });
 
 describe.skipIf(!dbUp)('Ma Petite Histoire: the storage down', () => {

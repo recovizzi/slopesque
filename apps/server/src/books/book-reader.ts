@@ -1,7 +1,7 @@
 // The reader the server serves (D-07, D-11, T-192): built once in the server's image (the package
 // `@slopesque/book-reader`, its `dist/`: `reader.iife.js`, `reader.css`, `reader.json { hash, manifestVersions:
-// [min, max] }` and its fonts), read at start, never sent by a player. BOOKS_READER_DIR names another folder (the tests'
-// small reader). Without a reader the server publishes nothing (« Publication indisponible pour le moment. ») and says
+// [min, max] }` and its fonts), read at start, never sent by a player. BOOKS_READER_DIR names another folder (the
+// tests' small reader). Without a reader the server publishes nothing (« Publication indisponible pour le moment. ») and says
 // why at start; the rest runs.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -17,7 +17,7 @@ const ReaderJson = z.object({
 });
 
 /** A file of the reader as served under `/_/`. */
-export interface ReaderFile {
+interface ReaderFile {
   body: Buffer;
   type: string;
 }
@@ -31,11 +31,12 @@ export interface ReaderBuild {
   style: string;
 }
 
-/** The folder of an installed package, found as Node finds it (from this file up), or null. */
-function packageDir(name: string): string | null {
-  for (let d = dirname(fileURLToPath(import.meta.url)); ; d = dirname(d)) {
-    if (existsSync(join(d, 'node_modules', name, 'package.json'))) return join(d, 'node_modules', name);
-    if (dirname(d) === d) return null;
+/** The folder of the reader built by `@slopesque/book-reader`, as Node resolves the package, or null. */
+function packageReaderDir(): string | null {
+  try {
+    return dirname(fileURLToPath(import.meta.resolve('@slopesque/book-reader/dist/reader.json')));
+  } catch {
+    return null;
   }
 }
 
@@ -75,10 +76,8 @@ export class BookReader {
   readonly build: ReaderBuild | null;
 
   constructor(@Inject(ENV) env: Env) {
-    const dir = env.BOOKS_READER_DIR ?? packageDir('@slopesque/book-reader');
-    const r = dir
-      ? readReader(join(dir, env.BOOKS_READER_DIR ? '' : 'dist'))
-      : 'lecteur absent (@slopesque/book-reader)';
+    const dir = env.BOOKS_READER_DIR ?? packageReaderDir();
+    const r = dir ? readReader(dir) : 'lecteur absent (@slopesque/book-reader)';
     this.build = typeof r === 'string' ? null : r;
     if (typeof r === 'string' && env.BOOKS_PUBLIC_URL !== null)
       this.log.warn(`${r} : publication des livres indisponible`);

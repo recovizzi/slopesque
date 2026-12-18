@@ -3,9 +3,9 @@
 // backgrounds are dark). Read by link previews: served cross-origin, cached a day.
 import sharp from 'sharp';
 import type { Presentation } from '@slopesque/book';
+import { NIGHT } from './book-site.js';
 
-export const OG_SIZE = { w: 1200, h: 630 } as const;
-const NIGHT = '#1b2133';
+const OG_SIZE = { w: 1200, h: 630 } as const;
 
 export const ogBackground = (p: Presentation) => (p.background.kind === 'solid' ? p.background.color : NIGHT);
 

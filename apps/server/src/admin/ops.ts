@@ -1,6 +1,6 @@
 // Admin commands: the stats and the upkeep (media:stats, purge:run, services:check).
 import { sql } from 'drizzle-orm';
-import { BooksStatus } from '../books/books-status.js';
+import { booksStateLine, BooksStatus } from '../books/books-status.js';
 import { CacheService } from '../cache/cache.service.js';
 import { ENV, type Env } from '../config/config.module.js';
 import { configuredGifKeys } from '../health/gif-keys.js';
@@ -64,7 +64,7 @@ export const opsCommands: Record<string, Command> = {
             : '';
       console.log(
         `Postgres : ok\nRedis : ${cache.state}\nRustFS : ${s3}\nGIF : ${gifKeys || 'aucune clé'}\n` +
-          `Livres publiés : ${books === 'off' ? 'non configuré : publication désactivée' : books === 'ok' ? 'configuré' : 'configuré, indisponible (stockage ou lecteur)'}\n` +
+          `Livres publiés : ${booksStateLine(books)}\n` +
           `Place : ${(u.ratio * 100).toFixed(1)} % de ${(u.quotaBytes / 1024 ** 3).toFixed(0)} Go${full}\n` +
           'Sauvegardes : aucune',
       );

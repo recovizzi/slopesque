@@ -4,7 +4,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { testDatabaseUrl, testRedisUrl } from '../support/service-urls.js';
+import { testBucket, testDatabaseUrl, testRedisUrl } from '../support/service-urls.js';
+import { CONFIGURED_STORAGE } from '../support/services.js';
 
 const TESTS = fileURLToPath(new URL('..', import.meta.url));
 
@@ -27,6 +28,14 @@ describe("the tests' services", () => {
     expect(testRedisUrl(null)).toBeNull();
     const once = testRedisUrl('redis://localhost:23379')!;
     expect(testRedisUrl(once)).toBe(once);
+  });
+
+  it('the buckets: the configured name with -test, never the development one', () => {
+    expect(testBucket('slopesque-books')).toBe('slopesque-books-test');
+    expect(testBucket('slopesque-books-test')).toBe('slopesque-books-test');
+    for (const name of ['S3_BUCKET_CHAT', 'S3_BUCKET_DURABLE', 'S3_BUCKET_BOOKS'])
+      expect(process.env[name], name).toMatch(/-test$/);
+    expect(CONFIGURED_STORAGE.booksBucket).toBe(process.env.S3_BUCKET_BOOKS);
   });
 
   it('no test reads the configuration for its services but support/services.ts', () => {

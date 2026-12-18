@@ -4,9 +4,9 @@
 // its route (2 MB a manifest, 10 MB a file; under Caddy's 40 MB), in memory, never written.
 import { raw, type NextFunction, type Request, type Response } from 'express';
 import { BOOK_ERRORS, BOOK_UPLOAD } from '@slopesque/shared';
-import type { BookUploads } from './book-uploads.js';
+import { UPLOAD_ERRORS, type BookUploads } from './book-uploads.js';
 
-export const UPLOAD_PATH = '/api/books/upload/';
+const UPLOAD_PATH = '/api/books/upload/';
 
 const parsers = {
   manifest: raw({ type: () => true, limit: BOOK_UPLOAD.manifestBytes }),
@@ -24,9 +24,7 @@ export function bookUploadBody(uploads: BookUploads) {
     parse(req, res, (e?: unknown) => {
       if (!e) return next();
       const status = (e as { status?: number }).status ?? 400;
-      res
-        .status(status)
-        .json({ ok: false, error: status === 413 ? 'Fichier trop gros.' : 'Envoi illisible : réessaie.' });
+      res.status(status).json({ ok: false, error: status === 413 ? UPLOAD_ERRORS.tooBig : UPLOAD_ERRORS.unreadable });
     });
   };
 }

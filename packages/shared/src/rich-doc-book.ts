@@ -7,6 +7,7 @@
 // chat ever sees it. Same shape rules as the chat's (rich-doc.ts): ProseMirror's shape, every field always written.
 import { z } from 'zod';
 import { FONT_KEYS, type FontKey } from './fonts.js';
+import { nestingBlocks, walk } from './rich-doc-shared.js';
 import { RICH_DOC_LIMITS, type DocMediaAlign, type DocMediaSize } from './rich-doc.js';
 
 /** What a book's document holds at most, and its styles' bounds: a size in points, a line's spacing (a factor of the
@@ -123,13 +124,7 @@ const block: z.ZodType<BookBlock> = z.lazy(() =>
       attrs: z.strictObject({ ...line, level: z.union([z.literal(1), z.literal(2)]) }),
       content: many(inline),
     }),
-    z.strictObject({ type: z.literal('blockquote'), content: many(block).min(1) }),
-    z.strictObject({ type: z.literal('bulletList'), content: many(listItem).min(1) }),
-    z.strictObject({
-      type: z.literal('orderedList'),
-      attrs: z.strictObject({ start: z.number().int().min(1).max(9999) }),
-      content: many(listItem).min(1),
-    }),
+    ...nestingBlocks(block, listItem, L.nodes),
     z.strictObject({ type: z.literal('horizontalRule') }),
   ]),
 );
@@ -167,19 +162,13 @@ export const emptyBookDoc = (): BookDoc => ({
 });
 
 type Node = BookRootBlock | BookInline | BookListItem;
-function* walk(xs: readonly Node[], depth = 1): Generator<[Node, number]> {
-  for (const x of xs) {
-    yield [x, depth];
-    if ('content' in x) yield* walk(x.content, depth + 1);
-  }
-}
 
 /** What a well-shaped book document still may not be: too many nodes, nested too deep, too many pictures. Said in
  *  French, or null. */
 export function checkBookDoc(doc: BookDoc): string | null {
   let nodes = 0,
     pictures = 0;
-  for (const [x, depth] of walk(doc.content)) {
+  for (const [x, depth] of walk<Node>(doc.content)) {
     if (++nodes > L.nodes) return 'Ce texte est trop long.';
     if (depth > 2 * L.depth + 2) return `Trop de niveaux de listes ou de citations (${L.depth} au plus).`;
     if (x.type === 'media' && ++pictures > L.media) return `${L.media} images au plus dans un texte.`;
@@ -195,7 +184,7 @@ export const bookDocBlobs = (doc: BookDoc): string[] => [
 /** The fonts the document names (its runs' own; the book's default is the caller's), each once. */
 export function bookDocFonts(doc: BookDoc): FontRef[] {
   const seen = new Map<string, FontRef>();
-  for (const [x] of walk(doc.content))
+  for (const [x] of walk<Node>(doc.content))
     if (x.type === 'text')
       for (const m of x.marks)
         if (m.type === 'textStyle' && m.attrs.font) seen.set(JSON.stringify(m.attrs.font), m.attrs.font);

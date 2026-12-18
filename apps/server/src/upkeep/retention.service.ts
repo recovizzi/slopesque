@@ -18,7 +18,7 @@ export interface Purged {
   pictures: number;
   /** The published books ended, deleted with their files. */
   books: number;
-  /** The megabytes the books' step freed (the books ended, the files of none). */
+  /** The bytes the books' step freed (the books ended, the files no book references). */
   bookBytes: number;
 }
 

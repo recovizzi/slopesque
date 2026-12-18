@@ -19,10 +19,10 @@ import {
 import { CacheService } from '../cache/cache.service.js';
 import { UserError } from '../errors.js';
 import { StorageService } from '../storage/storage.service.js';
-import { BookFiles } from './book-files.js';
+import { BookFiles, leftToSweep } from './book-files.js';
 import { BookReader } from './book-reader.js';
 import { BookStore } from './book-store.js';
-import { BookUploads } from './book-uploads.js';
+import { BookUploads, UPLOAD_ERRORS } from './book-uploads.js';
 import { bookOnline } from './book-view.js';
 import { BooksConfig } from './books-config.js';
 
@@ -79,8 +79,7 @@ export class BooksService {
     if ((await this.storage.check()) !== 'ok') throw new UserError(BOOK_ERRORS.unavailable);
     if ((await this.storage.usage()).level === 'full') throw new UserError(BOOK_ERRORS.full);
     if (ask.bytes > this.config.maxBytes) throw new UserError(bookWeightError(ask.bytes, this.config.maxBytes));
-    if (ask.fileCount > BOOK_UPLOAD.maxFiles)
-      throw new UserError(`Livre refusé : plus de ${BOOK_UPLOAD.maxFiles} fichiers.`);
+    if (ask.fileCount > BOOK_UPLOAD.maxFiles) throw new UserError(UPLOAD_ERRORS.tooManyFiles);
     const bookId = await this.bookFor(accountId, ask.bookId);
     if ((await this.store.countMine(accountId, bookId)) >= this.config.bookLimit)
       throw new UserError(bookQuotaError(this.config.bookLimit));
@@ -115,7 +114,7 @@ export class BooksService {
   async unpublish(accountId: string, bookId: string): Promise<null> {
     const row = await this.store.remove(bookId, accountId);
     if (!row) throw new UserError(BOOK_ERRORS.offline);
-    await this.files.removeBook(this.log, bookId).catch(() => 0);
+    await this.files.removeBook(this.log, bookId).catch(leftToSweep(this.log, `« ${row.name} »`));
     this.log.log(`« ${row.name} » retiré par son auteur`);
     return null;
   }

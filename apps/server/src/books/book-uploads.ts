@@ -4,17 +4,16 @@
 // manifest the server writes (the files' addresses, the build hash for its own reader) and the preview picture stored,
 // and the book switched to its new version in one transaction. The files of an abandoned upload wait for a retry,
 // then the sweep takes them.
-import { createHash } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
-import { bookBuildHash, mapManifestFiles, type BookManifest } from '@slopesque/book';
-import { BOOK_ERRORS, bookQuotaError, bookWeightError, type BookOnline } from '@slopesque/shared';
+import { BOOK_ERRORS, BOOK_UPLOAD, bookQuotaError, bookWeightError, type BookCommitResult } from '@slopesque/shared';
 import { UserError } from '../errors.js';
+import { sha256 } from '../hash.js';
 import { checkAudio, checkTexture } from './book-bytes.js';
-import { BOOK_FILE_TYPES, BookFiles, bookKey } from './book-files.js';
-import { readManifest } from './book-manifest.js';
+import { BOOK_FILE_TYPES, BookFiles, bookKey, leftToSweep } from './book-files.js';
+import { readManifest, servedManifest } from './book-manifest.js';
 import { BookReader } from './book-reader.js';
 import { BookStore, type BookFileRow } from './book-store.js';
-import { BookTickets, type BookTicket } from './book-tickets.js';
+import { BookTickets, type UploadTicket } from './book-tickets.js';
 import { bookOnline } from './book-view.js';
 import { BooksConfig } from './books-config.js';
 import { ogBackground, ogImage } from './og-image.js';
@@ -23,11 +22,13 @@ export const UPLOAD_ERRORS = {
   manifestFirst: "Envoie d'abord le manifeste.",
   unexpected: 'Fichier refusé : le manifeste ne le nomme pas.',
   damaged: 'Fichier abîmé : son empreinte ne correspond pas. Réessaie.',
+  tooManyFiles: `Livre refusé : plus de ${BOOK_UPLOAD.maxFiles} fichiers.`,
+  tooBig: 'Fichier trop gros.',
+  unreadable: 'Envoi illisible : réessaie.',
 } as const;
 
-export type Committed = BookOnline | { reason: 'taken' } | { reason: 'missing'; missing: string[] };
-
-const sha256 = (b: Buffer) => createHash('sha256').update(b).digest('hex');
+/** What a commit gives: the value of the protocol's answer (the book online, or why not). */
+type Committed = Extract<BookCommitResult, { ok: true }>['value'];
 
 @Injectable()
 export class BookUploads {
@@ -53,7 +54,7 @@ export class BookUploads {
     return this.tickets.get(ticket) !== null;
   }
 
-  private ticket(ticket: string): BookTicket {
+  private ticket(ticket: string): UploadTicket {
     const t = this.tickets.get(ticket);
     if (!t) throw new UserError(BOOK_ERRORS.ticket);
     return t;
@@ -108,7 +109,11 @@ export class BookUploads {
     const weight = rows.reduce((n, f) => n + f.bytes, t.manifest.bytes);
     if (weight > this.config.maxBytes) throw new UserError(bookWeightError(weight, this.config.maxBytes));
 
-    const { manifest, hash } = await this.published(t.manifest.manifest, build.hash);
+    const { manifest, hash } = await servedManifest(
+      t.manifest.manifest,
+      (sha, kind) => `f/${sha}.${BOOK_FILE_TYPES[kind].ext}`,
+      build.hash,
+    );
     const json = Buffer.from(JSON.stringify(manifest));
     const cover = await this.files.readBuffer(
       bookKey(t.bookId, 'texture', t.manifest.manifest.textures.pages[0]!.full),
@@ -141,15 +146,9 @@ export class BookUploads {
     const old = r.previous
       .map(f => ({ key: bookKey(t.bookId, f.kind, f.sha256), bytes: f.bytes }))
       .filter(f => !kept.has(f.key));
-    if (old.length) await this.files.remove(this.log, old).catch(() => 0);
+    if (old.length)
+      await this.files.remove(this.log, old).catch(leftToSweep(this.log, `« ${r.row.name} » (ancienne version)`));
     this.log.log(`« ${r.row.name} » publié (${r.row.pages} pages, ${(r.row.bytes / 1024 / 1024).toFixed(1)} Mo)`);
     return bookOnline(this.config, r.row);
-  }
-
-  /** The manifest as served: each file at its address under the book, the build hash for the server's reader. */
-  private async published(m: BookManifest, readerHash: string) {
-    const mapped = mapManifestFiles(m, (sha, kind) => `f/${sha}.${BOOK_FILE_TYPES[kind].ext}`);
-    const hash = await bookBuildHash(mapped, readerHash);
-    return { manifest: { ...mapped, build: { ...mapped.build, hash } }, hash };
   }
 }

@@ -4,9 +4,9 @@
 // images and the stickers it shows) an hour after their upload, a poll's while its poll lasts, a card's freed 6 hours
 // after (a deal keeps it), a proposition's draft image 7 days after its upload.
 import type { Logger } from '@nestjs/common';
-import { DeleteObjectsCommand } from '@aws-sdk/client-s3';
 import { sql } from 'drizzle-orm';
 import type { Db } from '../db/db.module.js';
+import { removeObjects } from '../storage/remove-objects.js';
 import type { StorageService } from '../storage/storage.service.js';
 import { EXPIRING, HELD_TO_EXPIRY, type Usage } from './formats.js';
 
@@ -21,8 +21,6 @@ export type Gone = {
   still_bytes: number | null;
 };
 const RETURNING = sql`returning m.bucket, m.object_key, m.full_key, m.still_key, m.bytes, m.full_bytes, m.still_bytes`;
-/** At most this many keys in one DeleteObjects call (the S3 limit). */
-const BATCH = 1000;
 
 /** A list of usages, as the SQL compares them. */
 const usages = (list: readonly Usage[]) =>
@@ -31,43 +29,18 @@ const usages = (list: readonly Usage[]) =>
     sql`, `,
   );
 
-/** The files of the pictures deleted (every version together): the bytes really freed. The files the storage did not
- *  delete (the errors of its answer, a failed call, no storage) are counted in a warning: the row is gone, so nothing
- *  will ask for them again, but they stay in their bucket. */
-export async function removeFiles(storage: Pick<StorageService, 's3'>, log: Pick<Logger, 'warn'>, gone: Gone[]) {
-  const files = gone.flatMap(g => [
-    { bucket: g.bucket, key: g.object_key, bytes: Number(g.bytes) },
-    ...(g.full_key ? [{ bucket: g.bucket, key: g.full_key, bytes: Number(g.full_bytes ?? 0) }] : []),
-    ...(g.still_key ? [{ bucket: g.bucket, key: g.still_key, bytes: Number(g.still_bytes ?? 0) }] : []),
-  ]);
-  const byBucket = new Map<string, string[]>();
-  for (const f of files) byBucket.set(f.bucket, [...(byBucket.get(f.bucket) ?? []), f.key]);
-  const failed = new Set<string>(),
-    reasons = new Set<string>();
-  let failures = 0;
-  const fail = (bucket: string, keys: readonly (string | undefined)[], reason: string) => {
-    failures += keys.length;
-    for (const k of keys) if (k !== undefined) failed.add(`${bucket}/${k}`);
-    reasons.add(`${bucket} : ${reason}`);
-  };
-  for (const [Bucket, keys] of byBucket)
-    for (let i = 0; i < keys.length; i += BATCH) {
-      const batch = keys.slice(i, i + BATCH);
-      if (!storage.s3) {
-        fail(Bucket, batch, 'stockage non configuré');
-        continue;
-      }
-      try {
-        const r = await storage.s3.send(
-          new DeleteObjectsCommand({ Bucket, Delete: { Objects: batch.map(Key => ({ Key })), Quiet: true } }),
-        );
-        for (const e of r.Errors ?? []) fail(Bucket, [e.Key], e.Code ?? e.Message ?? 'erreur');
-      } catch (e) {
-        fail(Bucket, batch, (e as Error).message);
-      }
-    }
-  if (failures) log.warn(`${failures} fichier(s) non supprimé(s) (${[...reasons].join(' ; ')})`);
-  return files.filter(f => !failed.has(`${f.bucket}/${f.key}`)).reduce((n, f) => n + f.bytes, 0);
+/** The files of the pictures deleted (every version together): the bytes really freed; the failures are counted in a
+ *  warning (removeObjects): the row is gone, so nothing will ask for them again, but they stay in their bucket. */
+export function removeFiles(storage: Pick<StorageService, 's3'>, log: Pick<Logger, 'warn'>, gone: Gone[]) {
+  return removeObjects(
+    storage,
+    log,
+    gone.flatMap(g => [
+      { bucket: g.bucket, key: g.object_key, bytes: Number(g.bytes) },
+      ...(g.full_key ? [{ bucket: g.bucket, key: g.full_key, bytes: Number(g.full_bytes ?? 0) }] : []),
+      ...(g.still_key ? [{ bucket: g.bucket, key: g.still_key, bytes: Number(g.still_bytes ?? 0) }] : []),
+    ]),
+  );
 }
 
 const megabytes = (bytes: number) => (bytes / 1024 / 1024).toFixed(1);

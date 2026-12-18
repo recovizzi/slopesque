@@ -20,3 +20,9 @@ export function testRedisUrl(configured: string | null, testDb?: string) {
   u.pathname = `/${testDb ?? (named > 0 ? named : 1)}`;
   return u.toString();
 }
+
+/** The bucket of the tests for a configured one: its name with `-test` (unchanged when it already has it), so a
+ *  sweep of the tests never lists the development's objects. The server creates it at its start. */
+export function testBucket(configured: string) {
+  return configured.endsWith('-test') ? configured : `${configured}-test`;
+}

@@ -4,6 +4,7 @@
 // shape (checkDoc), and a custom emoji renamed in it. The text is read the same way from a book's document (its
 // dialect, rich-doc-book.ts: the page's text for accessibility and search). Pure (rich-doc.test.ts).
 import { renameEmojiIn } from './emoji-rename.js';
+import { walk } from './rich-doc-shared.js';
 import type { FontKey } from './fonts.js';
 import type { MentionClaim } from './mentions.js';
 import type { BookDoc, BookInline, BookRootBlock } from './rich-doc-book.js';
@@ -82,19 +83,11 @@ export function docText(doc: RichDoc | BookDoc): { text: string; claims: Mention
   return { text, claims };
 }
 
-/** Every node of the document, depth first, with its depth (1: a block of the document). */
-function* walk(xs: readonly Node[], depth = 1): Generator<[Node, number]> {
-  for (const x of xs) {
-    yield [x, depth];
-    if ('content' in x) yield* walk(x.content, depth + 1);
-  }
-}
-
 /** Its characters: the text, each mention's « @Nom », the captions — not the title, nor the line breaks, nor the
  *  media. */
 export function docChars(doc: RichDoc): number {
   let n = 0;
-  for (const [x] of walk(doc.content))
+  for (const [x] of walk<Node>(doc.content))
     if (x.type === 'text') n += charCount(x.text);
     else if (x.type === 'mention') n += 1 + charCount(x.attrs.label);
     else if (x.type === 'media') n += charCount(x.attrs.caption ?? '');
@@ -116,7 +109,7 @@ export const docMedia = (doc: RichDoc): DocMediaAttrs[] =>
 /** Its links' addresses, each once, in their order (the Propositions' CSV). */
 export function docLinks(doc: RichDoc): string[] {
   const hrefs = new Set<string>();
-  for (const [x] of walk(doc.content))
+  for (const [x] of walk<Node>(doc.content))
     if (x.type === 'text') for (const m of x.marks) if (m.type === 'link') hrefs.add(m.attrs.href);
   return [...hrefs];
 }
@@ -124,7 +117,7 @@ export function docLinks(doc: RichDoc): string[] {
 /** The bundled fonts its runs are written in, each once, in their order (loaded before it shows). */
 export function docFonts(doc: RichDoc): FontKey[] {
   const keys = new Set<FontKey>();
-  for (const [x] of walk(doc.content))
+  for (const [x] of walk<Node>(doc.content))
     if (x.type === 'text') for (const m of x.marks) if (m.type === 'font') keys.add(m.attrs.key);
   return [...keys];
 }
@@ -141,7 +134,7 @@ export function cardBlocks(doc: RichDoc, max = 4): DocRootBlock[] {
 }
 
 /** Its mentions' count. */
-const mentionCount = (doc: RichDoc) => [...walk(doc.content)].filter(([x]) => x.type === 'mention').length;
+const mentionCount = (doc: RichDoc) => [...walk<Node>(doc.content)].filter(([x]) => x.type === 'mention').length;
 
 const ELLIPSIS = '…';
 /** The title shown (the chat's card, a reply's quote, the message's text in a view): its title, else its first line
@@ -185,7 +178,7 @@ export function linkAllowed(href: string): boolean {
  *  http(s); a media whose kind and reference disagree. */
 export function checkDoc(doc: RichDoc): string | null {
   let nodes = 0;
-  for (const [x, depth] of walk(doc.content)) {
+  for (const [x, depth] of walk<Node>(doc.content)) {
     nodes++;
     if (nodes > L.nodes) return 'Ce document est trop long.';
     // a list (depth n), its item (n + 1), the item's paragraph (n + 2), its text (n + 3): six levels of lists

@@ -1,4 +1,4 @@
-// The books host's home book (add-book-app, R3-12) and its addresses: read from its folder — every file by its
+// The books host's home book (add-book-app) and its addresses: read from its folder — every file by its
 // fingerprint, within its weight, its manifest checked as an upload's and served under `/_/home/` —, refused with why
 // otherwise; the book shipped in the repository readable, French, light, and naming no game around it; and every
 // public book address on BOOKS_PUBLIC_URL's origin, never PUBLIC_URL's (the upload's API aside).

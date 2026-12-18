@@ -5,6 +5,7 @@
 // The pure helpers that read it (its text, its characters, its title, its media) are in rich-doc-text.ts; its « livre »
 // dialect, which neither the server nor the chat sees, in rich-doc-book.ts.
 import { z } from 'zod';
+import { nestingBlocks } from './rich-doc-shared.js';
 import { FONT_KEYS, type FontKey } from './fonts.js';
 import { SPECIAL_MENTIONS } from './mentions.js';
 import type { GifRef } from './protocol/chat.js';
@@ -154,13 +155,7 @@ const block: z.ZodType<DocBlock> = z.lazy(() =>
       attrs: z.strictObject({ level: z.union([z.literal(1), z.literal(2)]), align: alignKept }),
       content: many(inline),
     }),
-    z.strictObject({ type: z.literal('blockquote'), content: many(block).min(1) }),
-    z.strictObject({ type: z.literal('bulletList'), content: many(listItem).min(1) }),
-    z.strictObject({
-      type: z.literal('orderedList'),
-      attrs: z.strictObject({ start: z.number().int().min(1).max(9999) }),
-      content: many(listItem).min(1),
-    }),
+    ...nestingBlocks(block, listItem, L.nodes),
     z.strictObject({ type: z.literal('taskList'), content: many(taskItem).min(1) }),
     z.strictObject({ type: z.literal('codeBlock'), content: many(codeText) }),
     z.strictObject({ type: z.literal('horizontalRule') }),
