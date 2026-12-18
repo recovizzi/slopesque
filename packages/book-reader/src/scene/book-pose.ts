@@ -2,13 +2,14 @@
 // the top of its block, the others hidden under it, the top ones meeting at the binding; a turning one curled and
 // held there; a soft cover's leaves under their block or on its top), given to their materials; the boards turned
 // about the spine (rigid, T-024); the spine bowed between them; a perfect bound one's flat spine between its covers;
-// a stapled book's fold and staples; the blocks at their shown heights (they settle in 150 ms after a turn), the
-// higher one dipping into the gutter with its top page; the turning page's shadow given to the pages below.
+// a stapled book's fold and staples; the blocks at their shown heights (they settle in 150 ms after a turn; none on a
+// side every sheet is leaving: the garde shows under them as a page does), the higher one dipping into the gutter with
+// its top page; the turning page's shadow given to the pages below.
 import { bindingZ, leafCurls, leafWidth } from '../book/layout.js';
 import { curlFrame, liftAngle } from '../curl/curl.js';
 import { clamp } from '../math.js';
 import { turnProgress, type Turn } from '../turns/flipper.js';
-import { leafPoses, openness, turnCurl, type LeavesState } from '../turns/leaf-pose.js';
+import { blockSheets, leafPoses, openness, turnCurl, type LeavesState } from '../turns/leaf-pose.js';
 import { curledLeaves, type BlockMesh, type BookMeshes } from './book-mesh.js';
 import { poseFold } from './fold.js';
 import { bendStrip } from './strip.js';
@@ -81,8 +82,9 @@ export function poseBook(b: BookMeshes, shared: SharedUniforms, pose: Pose): voi
     u.uReach.value = pose.gutterCm;
     u.uColumns.value = pose.segments[0];
   };
-  block(b.blocks.left, pose.shown.left, -1);
-  block(b.blocks.right, pose.shown.right, 1);
+  const drawn = blockSheets(d, pose);
+  block(b.blocks.left, drawn.left, -1);
+  block(b.blocks.right, drawn.right, 1);
   const c = b.covers;
   if (b.staples && c.kind === 'soft')
     poseStaples(b.staples, d, f, pose.shown, {

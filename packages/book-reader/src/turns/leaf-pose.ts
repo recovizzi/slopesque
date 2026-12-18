@@ -97,6 +97,17 @@ export function turnCurl(d: BookDims, s: LeavesState, t: Turn): CurlParams {
   });
 }
 
+/** The blocks' sheets as drawn: as shown (they settle after a turn), but none on a side where no sheet rests — every
+ *  sheet there turning (or lifted by a corner): what lies under them shows as they leave, the garde as a page does,
+ *  never a block's top in its place until the block has settled. */
+export function blockSheets(d: BookDims, s: Pick<LeavesState, 'flipper' | 'shown'>): { left: number; right: number } {
+  const f = s.flipper;
+  const turning = new Set(f.turns.map(t => t.leaf));
+  const rests = (onLeft: boolean) =>
+    [...Array(d.leaves).keys()].some(l => l < f.left === onLeft && !turning.has(l) && leafKind(d, l) === 'sheet');
+  return { left: rests(true) ? s.shown.left : 0, right: rests(false) ? s.shown.right : 0 };
+}
+
 /** A turning leaf's lift over the leaves it lies on, per leaf turning above it (cm). */
 const LAYER = 0.002;
 
