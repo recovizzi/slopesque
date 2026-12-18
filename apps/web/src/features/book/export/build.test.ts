@@ -3,7 +3,7 @@
 // single file holding everything in `data:` addresses, nothing loaded from elsewhere; the site archive's relative
 // paths; the EPUB's pictures from the pipeline, their size read from the files. The pages are rendered by a stand-in.
 import { BookManifestSchema, manifestFiles, type Sound } from '@slopesque/book';
-import { drawnBook, perfectBook, softBook } from '@slopesque/book/fixtures';
+import { drawnBook, perfectBook, stapledBook } from '@slopesque/book/fixtures';
 import { unzipSync } from 'fflate';
 import { describe, expect, it, vi } from 'vitest';
 import { BookRenders, type Rasterizer } from '../render';
@@ -91,7 +91,7 @@ describe("a book's files", () => {
   });
 
   it('a soft book’s: its binding, no board; a spine only perfect bound; its covers a page’s texture (D-17)', async () => {
-    for (const made of [softBook(), perfectBook(8)]) {
+    for (const made of [stapledBook(), perfectBook(8)]) {
       const store = MemoryBooks.open(`test-build-${++n}`);
       await store.create(made);
       const renders = new BookRenders(store, made.book.id, made.book, raster);
@@ -105,7 +105,7 @@ describe("a book's files", () => {
         progress,
       });
       const m = built.manifest;
-      const perfect = made.book.binding.kind === 'perfectbound';
+      const perfect = made.book.binding.kind === 'perfectBound';
       expect(m).toMatchObject({ manifestVersion: 2, binding: made.book.binding, cover: null });
       expect(m.textures.spine === null).toBe(!perfect);
       expect(m.textures.pages[0]).toMatchObject({ w: m.textures.pages[1].w, h: m.textures.pages[1].h });

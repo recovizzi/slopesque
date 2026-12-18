@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PRESET } from '../preset.js';
-import { dims, softDims } from '../test-support.js';
+import { dims, stapledDims } from '../test-support.js';
 import {
   leafCurls,
   leafSize,
@@ -50,7 +50,7 @@ describe('the book’s dimensions and spreads', () => {
   });
 
   it('a soft cover: covers the page’s size, a little heavier than a sheet, curling; no overhang, board or spine', () => {
-    const d = softDims(6);
+    const d = stapledDims(6);
     expect(d.soft).toBe(true);
     expect([d.o, d.rc, d.hinge, d.wrap, d.wrapEdge]).toEqual([0, 0, 0, 0, 0]);
     expect([d.boardW, d.boardH]).toEqual([d.W, d.H]);

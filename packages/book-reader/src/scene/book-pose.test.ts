@@ -6,14 +6,14 @@ import type { BookDims } from '../book/layout.js';
 import type { EngineBinding } from '../book/source.js';
 import { bindTextures, placeholders } from '../engine/bind.js';
 import { DEFAULT_PRESET } from '../preset.js';
-import { dims, restPose, settings, softDims } from '../test-support.js';
+import { dims, restPose, settings, stapledDims } from '../test-support.js';
 import { newFlipper, requestTurn, stepFlipper, type Flipper } from '../turns/flipper.js';
 import { pageKey, type TextureKey } from '../textures/keys.js';
 import { buildBook, curledLeaves, tuneBook, type BookMeshes } from './book-mesh.js';
 import { poseBook } from './book-pose.js';
 import { sharedUniforms } from './shaders.js';
 
-const PRINT: EngineBinding = { kind: 'softcover', finish: 'print' };
+const PRINT: EngineBinding = { kind: 'stapled', finish: 'print' };
 const shared = sharedUniforms();
 
 const book = (d: BookDims, binding: EngineBinding) => buildBook(d, binding, shared, DEFAULT_PRESET, [8, 2]);
@@ -34,7 +34,7 @@ const softCovers = (b: BookMeshes) => {
 
 describe('a soft cover’s objects', () => {
   it('two leaves on the sheets’ plane, in their finish: no board, no spine, a fold in the same finish', () => {
-    const d = softDims(4);
+    const d = stapledDims(4);
     const b = book(d, PRINT);
     const c = softCovers(b);
     expect(c.finish).toBe('print');
@@ -44,7 +44,7 @@ describe('a soft cover’s objects', () => {
     expect([c.spine, c.fold?.material.clearcoat]).toEqual([null, DEFAULT_PRESET.softCover.print.clearcoat]);
     expect(curledLeaves(b).map(([leaf]) => leaf)).toEqual([0, 1, 2, 3, 4, 5]);
     expect(c.front.material.clearcoat).toBe(DEFAULT_PRESET.softCover.print.clearcoat);
-    const paper = softCovers(book(d, { kind: 'softcover', finish: 'paper' }));
+    const paper = softCovers(book(d, { kind: 'stapled', finish: 'paper' }));
     expect(paper.front.material.clearcoat).toBe(0);
     expect(paper.front.material.roughness).toBe(DEFAULT_PRESET.softCover.paper.roughness);
     // the front cover's outside is its recto, the back cover's its verso
@@ -59,7 +59,7 @@ describe('a soft cover’s objects', () => {
   });
 
   it('the lab’s finish values set live', () => {
-    const b = book(softDims(4), PRINT);
+    const b = book(stapledDims(4), PRINT);
     const preset = structuredClone(DEFAULT_PRESET);
     preset.softCover.print = { roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.1, grain: 0.2 };
     tuneBook(b, preset);
@@ -68,7 +68,7 @@ describe('a soft cover’s objects', () => {
   });
 
   it('closed on its cover: the cover on the block, the back cover on the ground, both flat', () => {
-    const d = softDims(4);
+    const d = stapledDims(4);
     const b = book(d, PRINT);
     pose(b, newFlipper(0));
     const { front, back } = softCovers(b);
@@ -86,7 +86,7 @@ describe('a soft cover’s objects', () => {
   });
 
   it('its cover turning curls like a page, rises from the block to the ground, and shades the page below', () => {
-    const d = softDims(4);
+    const d = stapledDims(4);
     const b = book(d, PRINT);
     const { front } = softCovers(b);
     pose(b, turning(d, 0, 1, 450));
@@ -99,7 +99,7 @@ describe('a soft cover’s objects', () => {
   });
 
   it('stiffer than a page: the same turn curls it with a wider radius, the preset’s stiffness times', () => {
-    const d = softDims(4);
+    const d = stapledDims(4);
     const b = book(d, PRINT);
     const { front } = softCovers(b);
     const radius = (stiffness: number) => {
@@ -123,7 +123,7 @@ describe('a soft cover’s objects', () => {
   });
 
   it('its textures: the front cover shows the cover then its inside, the back cover its inside then the cover', () => {
-    const d = softDims(4);
+    const d = stapledDims(4);
     const b = book(d, PRINT);
     const textures = new Map<TextureKey, Texture>();
     const get = (k: TextureKey) => textures.get(k) ?? textures.set(k, new DataTexture()).get(k)!;

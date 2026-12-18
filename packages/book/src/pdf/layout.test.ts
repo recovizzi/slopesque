@@ -4,7 +4,7 @@
 // cover-plan.test.ts).
 import { PDFDocument, type PDFPage } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
-import { bigBook, softBook, squareBook } from '../fixtures.js';
+import { bigBook, stapledBook, squareBook } from '../fixtures.js';
 import { COVER_GEOMETRY, coverMarks, pageGeometry, placeOf, sheetCount, spineWidthMm, type Rect } from '../geometry.js';
 import { pageRenderSpec } from '../render/targets.js';
 import { PX_PER_MM } from '../units.js';
@@ -79,7 +79,7 @@ describe('the screen PDF (F-191)', () => {
   });
 
   it('a soft book shows its covers at their finished size, a page’s; in spreads n/2 + 3 pages', () => {
-    const { book: soft } = softBook();
+    const { book: soft } = stapledBook();
     const last = soft.pages.length - 1;
     const plan = screenPlan(soft, false);
     expect(plan[0].size).toEqual(soft.format.trimMm);

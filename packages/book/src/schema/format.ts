@@ -45,8 +45,8 @@ export type CoverFinish = z.infer<typeof FinishSchema>;
  *  the board's geometry, unused, and a stapled one the spine's settings, so that binding it back gives them back. */
 export const BindingSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('hardcover') }),
-  z.strictObject({ kind: z.literal('softcover'), finish: FinishSchema }),
-  z.strictObject({ kind: z.literal('perfectbound'), finish: FinishSchema }),
+  z.strictObject({ kind: z.literal('stapled'), finish: FinishSchema }),
+  z.strictObject({ kind: z.literal('perfectBound'), finish: FinishSchema }),
 ]);
 export type Binding = z.infer<typeof BindingSchema>;
 export type BindingKind = Binding['kind'];

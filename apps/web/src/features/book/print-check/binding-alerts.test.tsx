@@ -9,9 +9,9 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { BindingAlerts } from './BindingAlerts';
 
-const SOFT = { kind: 'softcover', finish: 'paper' } as const;
+const STAPLED = { kind: 'stapled', finish: 'paper' } as const;
 const soft = (interiorPages: number) =>
-  createBook({ title: 'Le petit journal', author: 'Léa', shape: 'square', interiorPages, binding: SOFT }).book;
+  createBook({ title: 'Le petit journal', author: 'Léa', shape: 'square', interiorPages, binding: STAPLED }).book;
 
 describe('BindingAlerts', () => {
   it('shows nothing when the binding asks nothing', () => {
@@ -33,7 +33,7 @@ describe('BindingAlerts', () => {
     await userEvent.click(within(list).getByRole('button', { name: 'Ajouter 2 pages' }));
     expect(fix.fill).toHaveBeenCalledOnce();
     await userEvent.click(within(list).getByRole('button', { name: 'Passer en dos carré collé' }));
-    expect(fix.rebind).toHaveBeenCalledWith({ kind: 'perfectbound', finish: 'paper' });
+    expect(fix.rebind).toHaveBeenCalledWith({ kind: 'perfectBound', finish: 'paper' });
   });
 
   it('says a perfect bound book too thin to glue, its fix stapled', async () => {
@@ -41,7 +41,7 @@ describe('BindingAlerts', () => {
     render(<BindingAlerts alerts={bookAlerts(perfectBook(12).book)} fix={fix} onCheck={null} />);
     expect(screen.getByText(/Moins de 32 pages intérieures/)).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Passer en non relié (agrafé)' }));
-    expect(fix.rebind).toHaveBeenCalledWith({ kind: 'softcover', finish: 'paper' });
+    expect(fix.rebind).toHaveBeenCalledWith({ kind: 'stapled', finish: 'paper' });
   });
 
   it('checks a line, and gives it back: « Contrôler », then « Contrôlé », tinted', async () => {

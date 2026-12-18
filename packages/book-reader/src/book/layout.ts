@@ -62,7 +62,7 @@ export function bookDims(
   const n = Math.max(1, sheets);
   const ts = Math.max(b.sheetThicknessCm, b.minBlockCm / n);
   const block = n * ts;
-  if (binding.kind !== 'hardcover') return softDims(W, H, n, binding.kind === 'perfectbound', ts, softCm);
+  if (binding.kind !== 'hardcover') return softDims(W, H, n, binding.kind === 'perfectBound', ts, softCm);
   const tc = b.boardThicknessCm;
   return {
     soft: false,

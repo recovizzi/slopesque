@@ -2,7 +2,7 @@
 // show through a turn, where the crowns ride the fold.
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PRESET } from '../preset.js';
-import { dims, softDims } from '../test-support.js';
+import { dims, stapledDims } from '../test-support.js';
 import { centreSpread, crownPlace, insideZ, LEGS_EASE, legsCover, stapleHeights } from './staples.js';
 
 describe('the staples’ placement', () => {
@@ -15,14 +15,14 @@ describe('the staples’ placement', () => {
 
   it('the centre spread: the middle of the book, its two pages one folded sheet’s', () => {
     // 6 sheets (12 pages): pages 6 | 7, after the front cover and three sheets
-    expect(centreSpread(softDims(6))).toBe(4);
-    expect(centreSpread(softDims(2))).toBe(2);
-    expect(centreSpread(softDims(5))).toBe(3);
+    expect(centreSpread(stapledDims(6))).toBe(4);
+    expect(centreSpread(stapledDims(2))).toBe(2);
+    expect(centreSpread(stapledDims(5))).toBe(3);
   });
 });
 
 describe('how much the legs show', () => {
-  const d = softDims(6);
+  const d = stapledDims(6);
   const c = centreSpread(d);
   it('in view at the centre spread, under a leaf at rest anywhere else (the closed book too)', () => {
     expect(legsCover(d, c, [])).toBe(0);

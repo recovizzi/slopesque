@@ -155,8 +155,8 @@ async function dressing(page, kind) {
     Object.keys(before).length >= 2 && same,
     `book lab (${kind}): the dressing (${Object.keys(before).join(', ')}) kept in full, never sent again through the turns`,
   );
-  if (kind === 'softcover') check(!spines.some(Boolean), 'book lab (softcover): no spine’s texture at any position');
-  if (kind === 'perfectbound') check(spines.every(Boolean), 'book lab (perfectbound): its spine’s texture kept');
+  if (kind === 'stapled') check(!spines.some(Boolean), 'book lab (stapled): no spine’s texture at any position');
+  if (kind === 'perfectBound') check(spines.every(Boolean), 'book lab (perfectBound): its spine’s texture kept');
 }
 
 /** The closed book turned by `px` from its middle, held still, let go. */
@@ -174,7 +174,7 @@ async function turnClosed(page, px) {
 
 async function rotation(page, kind) {
   const tag = kind;
-  const spineless = kind === 'softcover';
+  const spineless = kind === 'stapled';
   // 72° from its face: near the spine's view of a hard cover or a perfect bound one; a stapled book has none
   const side = await turnClosed(page, 160);
   const quarter = Math.abs(Math.abs(side.rotation.yaw) - Math.PI / 2) < 1e-9;
@@ -236,9 +236,9 @@ async function checks(page, kind) {
   await heldPage(page);
   await dressing(page, kind);
   await rotation(page, kind);
-  await staples(page, kind === 'softcover');
+  await staples(page, kind === 'stapled');
   if (kind !== 'hardcover') await softCurl(page);
-  if (kind === 'perfectbound') await gluedSpine(page);
+  if (kind === 'perfectBound') await gluedSpine(page);
   await turnFrames(page, kind);
   await bands(page, kind);
   await gardes(page, kind);
@@ -256,13 +256,13 @@ export async function lab() {
   await page.goto(`${ORIGIN}/index.html?book-lab&test=1&theme=light&shape=square&bg=solid&pages=12`);
   await page.waitForFunction(() => window.__MPH_TEST__ && window.bookLab, null, { timeout: 120000 });
   await checks(page, 'hardcover');
-  for (const kind of ['softcover', 'perfectbound']) {
+  for (const kind of ['stapled', 'perfectBound']) {
     await api(page, k => window.bookLab.open({ binding: { kind: k, finish: 'print' } }), kind);
     await page.waitForFunction(k => window.__MPH_TEST__?.getState().binding.kind === k, kind);
     await checks(page, kind);
   }
   const pages = await api(page, () => window.bookLab.engine().dims.sheets * 2);
-  check(pages >= 32, `book lab (perfectbound): its sample has the pages a glued spine holds (${pages})`);
+  check(pages >= 32, `book lab (perfectBound): its sample has the pages a glued spine holds (${pages})`);
   check(errors.length === 0, `book lab: no error in the page${errors.length ? ` (${errors.join(' · ')})` : ''}`);
   await browser.close();
 }

@@ -98,8 +98,8 @@ function soundOf(v: unknown): ManifestSound | null {
 function bindingOf(v: unknown): EngineBinding {
   if (isObject(v) && v.kind === 'hardcover') return HARDCOVER;
   if (isObject(v) && (v.finish === 'print' || v.finish === 'paper')) {
-    if (v.kind === 'softcover') return { kind: 'softcover', finish: v.finish };
-    if (v.kind === 'perfectbound') return { kind: 'perfectbound', finish: v.finish };
+    if (v.kind === 'stapled') return { kind: 'stapled', finish: v.finish };
+    if (v.kind === 'perfectBound') return { kind: 'perfectBound', finish: v.finish };
   }
   throw new ManifestError('Manifeste incomplet : binding');
 }

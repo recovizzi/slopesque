@@ -81,21 +81,21 @@ describe('the manifest read by the reader', () => {
     expect(readManifest(sample(true), null).binding).toEqual({ kind: 'hardcover' });
     const m = sample(true);
     const textures = { ...m.textures, spine: null };
-    const b = readManifest({ ...m, binding: { kind: 'softcover', finish: 'paper' }, cover: null, textures }, null);
-    expect(b.binding).toEqual({ kind: 'softcover', finish: 'paper' });
+    const b = readManifest({ ...m, binding: { kind: 'stapled', finish: 'paper' }, cover: null, textures }, null);
+    expect(b.binding).toEqual({ kind: 'stapled', finish: 'paper' });
     expect(b.source.size('spine', 'full')).toBeNull();
     expect(await b.source.load('spine', 'full')).toBeNull();
-    for (const binding of [{ kind: 'softcover', finish: 'gloss' }, { kind: 'softcover' }, 'soft', null, undefined])
+    for (const binding of [{ kind: 'stapled', finish: 'gloss' }, { kind: 'stapled' }, 'soft', null, undefined])
       expect(() => readManifest({ ...m, binding }, null)).toThrow(/binding/);
   });
 
   it('reads a perfect bound book: its finish, no board, its spine’s texture', async () => {
-    const m = { ...sample(true), binding: { kind: 'perfectbound', finish: 'print' }, cover: null };
+    const m = { ...sample(true), binding: { kind: 'perfectBound', finish: 'print' }, cover: null };
     const b = readManifest(m, null);
-    expect(b.binding).toEqual({ kind: 'perfectbound', finish: 'print' });
+    expect(b.binding).toEqual({ kind: 'perfectBound', finish: 'print' });
     expect(b.source.size('spine', 'full')).toEqual({ w: 2048, h: 1024 });
     expect(await b.source.load('spine', 'full')).toBeInstanceOf(Blob);
-    expect(() => readManifest({ ...m, binding: { kind: 'perfectbound' } }, null)).toThrow(/binding/);
+    expect(() => readManifest({ ...m, binding: { kind: 'perfectBound' } }, null)).toThrow(/binding/);
   });
 
   it('refuses a preset without one of its groups: no default put in its place', () => {

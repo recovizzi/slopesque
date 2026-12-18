@@ -13,8 +13,8 @@ import { useStudio } from '../session/state';
 /** What a binding means for the book, and what changing it does. */
 export const BINDING_NOTES: Readonly<Record<Binding['kind'], string>> = {
   hardcover: 'Couvertures en carton avec rabats, et un dos.',
-  softcover: 'Couvertures repérées comme des pages, sans dos, agrafées au pli.',
-  perfectbound: 'Couvertures repérées comme des pages, et un dos plat aussi large que les pages l’épaississent.',
+  stapled: 'Couvertures repérées comme des pages, sans dos, agrafées au pli.',
+  perfectBound: 'Couvertures repérées comme des pages, et un dos plat aussi large que les pages l’épaississent.',
 };
 export const REBIND_NOTE = 'Changer refait les repères des couvertures (à vérifier) ; Annuler revient en arrière.';
 

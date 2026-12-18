@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { BookDims } from '../book/layout.js';
 import { Reading } from '../engine/reading.js';
 import { DEFAULT_PRESET } from '../preset.js';
-import { dims, perfectDims, softDims } from '../test-support.js';
+import { dims, perfectDims, stapledDims } from '../test-support.js';
 import { dragTo, release, turnProgress } from '../turns/flipper.js';
 import { leafPoses, leavesOf } from '../turns/leaf-pose.js';
 import { checkLeaves, movedBetween, type LeavesCheck } from './turn-check.js';
@@ -15,7 +15,7 @@ const FRAME = 1000 / 60;
 const SEGMENTS: [number, number] = [48, 12];
 const BOOKS: [string, () => BookDims][] = [
   ['hard cover', () => dims(6)],
-  ['soft cover', () => softDims(6)],
+  ['soft cover', () => stapledDims(6)],
   ['perfect bound', () => perfectDims(24)],
 ];
 

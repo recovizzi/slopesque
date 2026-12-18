@@ -15,7 +15,7 @@ import {
   typeOf,
   type MphFiles,
 } from './mph.js';
-import { perfectBook, softBook, squareBook } from './fixtures.js';
+import { perfectBook, stapledBook, squareBook } from './fixtures.js';
 import type { Page } from './schema/page.js';
 import { EMPTY_SOUND_PLAN, type SoundPlan } from './schema/sound.js';
 import { choosePageTurn } from './sound/edit.js';
@@ -117,17 +117,17 @@ describe('readMph', () => {
     expect(MPH_VERSION).toBe(2);
   });
   it('reads a soft bound project, its covers pages', () => {
-    const soft = softBook();
+    const soft = stapledBook();
     const r = readMph(filesOf(soft.book, soft.pages, []), { id: ulid(9), now: NOW });
     if (!r.ok) throw new Error(r.issues.join());
-    expect(r.book.binding).toEqual({ kind: 'softcover', finish: 'print' });
+    expect(r.book.binding).toEqual({ kind: 'stapled', finish: 'print' });
     expect(r.pages[0].draw.canvas.width).toBe(r.pages[1].draw.canvas.width);
   });
   it('reads a perfect bound project, in the same version 2', () => {
     const perfect = perfectBook(4);
     const r = readMph(filesOf(perfect.book, perfect.pages, []), { id: ulid(9), now: NOW });
     if (!r.ok) throw new Error(r.issues.join());
-    expect(r.book.binding).toEqual({ kind: 'perfectbound', finish: 'paper' });
+    expect(r.book.binding).toEqual({ kind: 'perfectBound', finish: 'paper' });
     expect(r.book.schemaVersion).toBe(2);
   });
   it('refuses a project without its mph.json, or with a broken skeleton', () => {

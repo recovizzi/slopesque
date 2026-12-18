@@ -7,7 +7,7 @@ import { perfectSpineMm } from '@slopesque/book/geometry';
 import type { BookDims } from '../book/layout.js';
 import { bindTextures, placeholders } from '../engine/bind.js';
 import { DEFAULT_PRESET } from '../preset.js';
-import { PERFECT, perfectDims, restPose, settings, softDims } from '../test-support.js';
+import { PERFECT, perfectDims, restPose, settings, stapledDims } from '../test-support.js';
 import { dressing, texturesOf } from '../textures/lod.js';
 import type { TextureKey } from '../textures/keys.js';
 import { newFlipper, requestTurn, stepFlipper, type Flipper } from '../turns/flipper.js';
@@ -48,7 +48,7 @@ describe('a perfect bound book’s dimensions', () => {
     expect(d.ts * d.sheets).toBeCloseTo(d.block, 6);
     // twice the pages, a wider spine
     expect(perfectDims(48).spine).toBeGreaterThan(d.spine);
-    const stapled = softDims(24);
+    const stapled = stapledDims(24);
     expect([stapled.stapled, stapled.spined]).toEqual([true, false]);
   });
 });
@@ -117,6 +117,6 @@ describe('a perfect bound book’s objects', () => {
     const d = perfectDims(6);
     expect(dressing(d)).toContain('spine');
     expect(texturesOf(d, 0)).toContain('spine');
-    expect(dressing(softDims(6))).not.toContain('spine');
+    expect(dressing(stapledDims(6))).not.toContain('spine');
   });
 });

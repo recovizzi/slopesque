@@ -91,7 +91,7 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: publishing a book', () => {
 
   it('publishes a soft bound book: no spine among its files, its binding in the manifest served', async () => {
     const lea = await author();
-    const book = await smallBook({ soft: true });
+    const book = await smallBook({ stapled: true });
     expect(book.manifest.textures.spine).toBeNull();
     const online = await publish(lea, unique('journal'), book);
     const rows = await srv.db`select sha256 from book_files where book_id = ${online.bookId} and kind = 'texture'`;

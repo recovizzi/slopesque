@@ -66,7 +66,7 @@ export function fixtureHtml(binding = null) {
   const trim = TRIM_MM.square;
   const sheets = 2;
   const soft = binding !== null && binding.kind !== 'hardcover';
-  const glued = binding?.kind === 'perfectbound';
+  const glued = binding?.kind === 'perfectBound';
   const cover = soft
     ? trim
     : coverMarks(
@@ -164,7 +164,7 @@ async function open(type, args, file) {
 
 /** X-H2, X-H3 and X-H5 on `file` in Chromium and Firefox (X-H4: Firefox is the CI's too). `fixture`: the file is
  *  fixtureHtml()'s, its cover the orange looked for; another book's cover is checked drawn over its background.
- *  `binding`: the binding the reader must read from its manifest (`hardcover`, `softcover`, `perfectbound`). */
+ *  `binding`: the binding the reader must read from its manifest (`hardcover`, `stapled`, `perfectBound`). */
 export async function offline(file, label = 'the single file', { fixture = false, binding = 'hardcover' } = {}) {
   const html = fs.readFileSync(file, 'utf8');
   check(

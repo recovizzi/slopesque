@@ -146,6 +146,6 @@ export async function gluedSpine(page) {
   const [closed, open] = [await seen(0), await seen(5)];
   check(
     closed.spine && !open.spine && closed.rise === 0 && open.rise > 0,
-    `book lab (perfectbound): its flat spine on the closed book, under the open one; its pages rise near the gutter when open (${open.rise})`,
+    `book lab (perfectBound): its flat spine on the closed book, under the open one; its pages rise near the gutter when open (${open.rise})`,
   );
 }

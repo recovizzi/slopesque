@@ -4,7 +4,7 @@
 import { layerBounds } from '@slopesque/draw';
 import { describe, expect, it } from 'vitest';
 import { createBook } from '../create.js';
-import { perfectBook, softBook, squareBook } from '../fixtures.js';
+import { perfectBook, stapledBook, squareBook } from '../fixtures.js';
 import { perfectSpineMm, SPINE_TEXT_MARGIN_MM, SPINE_TEXT_MIN_MM } from '../geometry.js';
 import { endpaperRenderSpec } from '../render/targets.js';
 import type { Book } from '../schema/book.js';
@@ -196,7 +196,7 @@ describe('a perfect bound spine', () => {
 
 describe('the endpapers of a soft or perfect bound book', () => {
   it('are edge to edge: drawn as a page and its bleed, the finished page on screen, all of it printed', () => {
-    const { book: soft } = softBook();
+    const { book: soft } = stapledBook();
     const hard = squareBook().book;
     const b = soft.format.bleedMm;
     expect(endpaperSizeMm(soft)).toEqual({ w: soft.format.trimMm.w + 2 * b, h: soft.format.trimMm.h + 2 * b });
@@ -208,6 +208,6 @@ describe('the endpapers of a soft or perfect bound book', () => {
     expect(endpaperRenderSpec(hard, 'screen').box).toEqual({ x: 0, y: 0, ...endpaperSizePx(hard) });
   });
   it('are a perfect bound book’s as a stapled one’s', () => {
-    expect(endpaperSizeMm(perfectBook(40).book)).toEqual(endpaperSizeMm(softBook().book));
+    expect(endpaperSizeMm(perfectBook(40).book)).toEqual(endpaperSizeMm(stapledBook().book));
   });
 });

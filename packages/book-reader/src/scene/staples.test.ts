@@ -6,14 +6,14 @@ import type { BookDims } from '../book/layout.js';
 import { centreSpread } from '../book/staples.js';
 import type { EngineBinding } from '../book/source.js';
 import { DEFAULT_PRESET } from '../preset.js';
-import { dims, restPose, settings, softDims } from '../test-support.js';
+import { dims, restPose, settings, stapledDims } from '../test-support.js';
 import { newFlipper, requestTurn, stepFlipper, type Flipper } from '../turns/flipper.js';
 import { buildBook, disposeBook, tuneBook, type BookMeshes } from './book-mesh.js';
 import { poseBook } from './book-pose.js';
 import { sharedUniforms } from './shaders.js';
 
 const shared = sharedUniforms();
-const STAPLED: EngineBinding = { kind: 'softcover', finish: 'paper' };
+const STAPLED: EngineBinding = { kind: 'stapled', finish: 'paper' };
 
 const book = (d: BookDims, binding: EngineBinding) => buildBook(d, binding, shared, DEFAULT_PRESET, [8, 2]);
 
@@ -28,7 +28,7 @@ const staples = (b: BookMeshes) => {
 
 describe('the staples’ objects', () => {
   it('a stapled book has them, two by default; a hard cover none', () => {
-    const s = staples(book(softDims(6), STAPLED));
+    const s = staples(book(stapledDims(6), STAPLED));
     expect(s.inside.children).toHaveLength(2);
     expect(s.crowns).toHaveLength(2);
     expect(s.metal.metalness).toBe(1);
@@ -38,7 +38,7 @@ describe('the staples’ objects', () => {
   });
 
   it('the legs show at the centre spread, in the gutter, on its pages; the crowns on the closed book’s fold', () => {
-    const d = softDims(6);
+    const d = stapledDims(6);
     const b = book(d, STAPLED);
     const s = staples(b);
     pose(b, newFlipper(centreSpread(d)));
@@ -57,7 +57,7 @@ describe('the staples’ objects', () => {
   });
 
   it('the wire faces outward: its triangles wound to the side its normals point to', () => {
-    const s = staples(book(softDims(6), STAPLED));
+    const s = staples(book(stapledDims(6), STAPLED));
     const g = s.geometries[1]!;
     const pos = g.getAttribute('position');
     const nor = g.getAttribute('normal');
@@ -70,7 +70,7 @@ describe('the staples’ objects', () => {
   });
 
   it('a leaf of the centre spread turning: the legs stay in view, sink as it lands on them, hidden once it has', () => {
-    const d = softDims(6);
+    const d = stapledDims(6);
     const b = book(d, STAPLED);
     const s = staples(b);
     const turn = requestTurn(newFlipper(centreSpread(d)), settings(d), 1);
@@ -91,7 +91,7 @@ describe('the staples’ objects', () => {
   });
 
   it('the crowns ride the fold as the cover opens: on its apex, shown with it', () => {
-    const d = softDims(6);
+    const d = stapledDims(6);
     const b = book(d, STAPLED);
     const s = staples(b);
     const c = b.covers;
@@ -109,7 +109,7 @@ describe('the staples’ objects', () => {
   });
 
   it('their count and length from the preset, the metal’s colour live', () => {
-    const d = softDims(6);
+    const d = stapledDims(6);
     const b = book(d, STAPLED);
     const s = staples(b);
     const geometries = s.geometries;

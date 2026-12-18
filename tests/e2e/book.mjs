@@ -116,17 +116,17 @@ const STEPS = [
   {
     name: 'offlineSoft',
     run: () =>
-      offline(fixtureHtml({ kind: 'softcover', finish: 'paper' }), 'the soft fixture single file', {
+      offline(fixtureHtml({ kind: 'stapled', finish: 'paper' }), 'the soft fixture single file', {
         fixture: true,
-        binding: 'softcover',
+        binding: 'stapled',
       }),
   },
   {
     name: 'offlinePerfect',
     run: () =>
-      offline(fixtureHtml({ kind: 'perfectbound', finish: 'print' }), 'the perfect bound fixture single file', {
+      offline(fixtureHtml({ kind: 'perfectBound', finish: 'print' }), 'the perfect bound fixture single file', {
         fixture: true,
-        binding: 'perfectbound',
+        binding: 'perfectBound',
       }),
   },
   { name: 'outputs', needs: ['lea'], makes: ['soundBook', 'single'], run: ({ lea }) => outputs(lea.L) },

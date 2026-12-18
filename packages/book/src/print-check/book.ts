@@ -36,7 +36,7 @@ export const fillLabel = (n: number): string => `Ajouter ${n} page${plural(n)}`;
 
 /** « Passer en dos carré collé », the other fix's button. */
 export const rebindLabel = (b: Binding): string =>
-  b.kind === 'perfectbound' ? 'Passer en dos carré collé' : 'Passer en non relié (agrafé)';
+  b.kind === 'perfectBound' ? 'Passer en dos carré collé' : 'Passer en non relié (agrafé)';
 
 /** The finish a soft binding keeps from this one: a soft binding's own, kept when it changes to the other soft one. */
 const softFinish = (b: Binding) => (b.kind === 'hardcover' ? 'print' : b.finish);
@@ -57,7 +57,7 @@ export function bookAlerts(book: Pick<Book, 'binding' | 'pages' | 'checked'>): B
       rule: 'thick',
       message: `Plus de ${SADDLE_MAX_PAGES} pages intérieures : un livre agrafé aussi épais s’imprime mal ; choisis plutôt « Dos carré collé ».`,
       fill: 0,
-      rebind: { kind: 'perfectbound', finish: softFinish(book.binding) },
+      rebind: { kind: 'perfectBound', finish: softFinish(book.binding) },
     });
   const interior = interiorOf(book.pages).length;
   if (isSoft(book) && !isStapled(book) && interior < PERFECT_MIN_PAGES)
@@ -65,7 +65,7 @@ export function bookAlerts(book: Pick<Book, 'binding' | 'pages' | 'checked'>): B
       rule: 'thin',
       message: `Moins de ${PERFECT_MIN_PAGES} pages intérieures : un dos carré collé aussi fin tient mal ; un livre agrafé lui convient mieux.`,
       fill: 0,
-      rebind: { kind: 'softcover', finish: softFinish(book.binding) },
+      rebind: { kind: 'stapled', finish: softFinish(book.binding) },
     });
   return out.map(a => {
     const key = bookAlertKey(a.rule, interior);

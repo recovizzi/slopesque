@@ -7,7 +7,7 @@ import type { BookDims } from '../book/layout.js';
 import type { EngineBinding } from '../book/source.js';
 import { Reading } from '../engine/reading.js';
 import { DEFAULT_PRESET } from '../preset.js';
-import { dims, PERFECT, perfectDims, softDims } from '../test-support.js';
+import { dims, PERFECT, perfectDims, stapledDims } from '../test-support.js';
 import { leavesOf } from '../turns/leaf-pose.js';
 import { buildBook, curledLeaves, type BookMeshes } from './book-mesh.js';
 import { poseBook } from './book-pose.js';
@@ -17,7 +17,7 @@ const shared = sharedUniforms();
 const SEGMENTS: [number, number] = [8, 2];
 const BINDINGS: [string, BookDims, EngineBinding][] = [
   ['hard cover', dims(6), { kind: 'hardcover' }],
-  ['stapled', softDims(6), { kind: 'softcover', finish: 'print' }],
+  ['stapled', stapledDims(6), { kind: 'stapled', finish: 'print' }],
   ['perfect bound', perfectDims(24), PERFECT],
 ];
 

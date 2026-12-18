@@ -27,7 +27,7 @@ const LAZY_WINDOW = 8000;
 loadChunksFirst();
 
 const MB = 1024 * 1024;
-const PERFECT = { kind: 'perfectbound', finish: 'paper' } as const;
+const PERFECT = { kind: 'perfectBound', finish: 'paper' } as const;
 const made = vi.hoisted(() => ({
   next: null as null | ((f: { blob: Blob; name: string }) => void),
   asked: [] as { what: string; options: unknown }[],
@@ -227,7 +227,7 @@ describe('« PDF » › Imprimeur of a soft book (F-065b, F-193b)', () => {
       author: 'Léa',
       shape: 'square',
       interiorPages: 6,
-      binding: { kind: 'softcover', finish: 'print' },
+      binding: { kind: 'stapled', finish: 'print' },
     });
 
   it('reports the missing pages first; « Ajouter 2 pages » adds them at the end', async () => {

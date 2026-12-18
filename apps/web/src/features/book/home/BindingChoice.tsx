@@ -9,8 +9,8 @@ import { Choice, Field, Segmented } from '../../../design';
 
 export const BINDING_WORDS: Readonly<Record<Binding['kind'], { title: string; help: string }>> = {
   hardcover: { title: 'Relié', help: 'Couverture rigide, avec un dos' },
-  softcover: { title: 'Non relié (agrafé)', help: 'Souple, comme un magazine' },
-  perfectbound: { title: 'Dos carré collé', help: 'Souple, avec un dos plat collé' },
+  stapled: { title: 'Non relié (agrafé)', help: 'Souple, comme un magazine' },
+  perfectBound: { title: 'Dos carré collé', help: 'Souple, avec un dos plat collé' },
 };
 
 export const FINISH_WORDS: Readonly<Record<CoverFinish, { label: string; help: string }>> = {
@@ -24,7 +24,7 @@ export const bindingLabel = (b: Binding): string =>
     ? BINDING_WORDS.hardcover.title
     : `${BINDING_WORDS[b.kind].title}, couverture ${FINISH_WORDS[b.finish].label}`;
 
-const KINDS: readonly Binding['kind'][] = ['hardcover', 'softcover', 'perfectbound'];
+const KINDS: readonly Binding['kind'][] = ['hardcover', 'stapled', 'perfectBound'];
 
 export interface BindingChoiceProps {
   value: Binding;

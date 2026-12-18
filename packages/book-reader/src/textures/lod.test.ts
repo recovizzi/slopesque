@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { lowSize } from '../book/source.js';
-import { dims, perfectDims, softDims } from '../test-support.js';
+import { dims, perfectDims, stapledDims } from '../test-support.js';
 import {
   allTextures,
   dressing,
@@ -41,7 +41,7 @@ describe('the textures’ levels of detail', () => {
   });
 
   it('what one turn can show in full at every position — the spread just left, a garde, a first or last page —, within the budget', () => {
-    const books = [dims, softDims, perfectDims];
+    const books = [dims, stapledDims, perfectDims];
     for (const make of books)
       for (const sheets of [6, 24, 60])
         for (const budget of [128, 256])
@@ -70,7 +70,7 @@ describe('the textures’ levels of detail', () => {
     const sizeOf = (side: number) => (_: TextureKey, l: Level) =>
       l === 'full' ? { w: side, h: side } : lowSize({ w: side, h: side });
     expect(fullScale(dims(12), 256 * MB, sizeOf(2048))).toBe(1);
-    expect(fullScale(softDims(12), 256 * MB, sizeOf(2048))).toBe(1);
+    expect(fullScale(stapledDims(12), 256 * MB, sizeOf(2048))).toBe(1);
     const panel = fullScale(dims(12), 128 * MB, sizeOf(2048));
     expect(panel).toBeGreaterThan(0.8);
     expect(panel).toBeLessThan(0.9);
@@ -81,8 +81,8 @@ describe('the textures’ levels of detail', () => {
 
   it('what a position shows: a hard cover’s covers at every open spread (their wrap), a soft one’s only closed', () => {
     expect(seenAt(dims(6), 3)).toEqual(['p4', 'p5', 'p0', 'p13']);
-    expect(seenAt(softDims(6), 3)).toEqual(['p4', 'p5']);
-    expect(withinTurn(softDims(6), 2)).toEqual(['p2', 'p3', 'endpaper-front', 'p1', 'p4', 'p5']);
+    expect(seenAt(stapledDims(6), 3)).toEqual(['p4', 'p5']);
+    expect(withinTurn(stapledDims(6), 2)).toEqual(['p2', 'p3', 'endpaper-front', 'p1', 'p4', 'p5']);
   });
 
   it('a 48-page book read from end to end in the panel never passes 128 MB', () => {
@@ -102,7 +102,7 @@ describe('the textures’ levels of detail', () => {
   });
 
   it('a soft cover: no spine anywhere; its covers and their insides kept the same way', () => {
-    const d = softDims(12);
+    const d = stapledDims(12);
     expect(texturesOf(d, 0)).toEqual(['p0', `p${2 * 12 + 1}`]);
     expect(dressing(d)).toEqual(['p0', `p${2 * 12 + 1}`, 'endpaper-front', 'endpaper-back']);
     expect(allTextures(d)).not.toContain('spine');

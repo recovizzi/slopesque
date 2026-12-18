@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { fillSheets, SADDLE_MAX_PAGES } from '../binding.js';
 import { createBook } from '../create.js';
-import { perfectBook, softBook, squareBook } from '../fixtures.js';
+import { perfectBook, stapledBook, squareBook } from '../fixtures.js';
 import { PERFECT_HINGE_MM, PERFECT_MIN_PAGES } from '../geometry.js';
 import { insertBlank } from '../structure.js';
 import { PX_PER_MM } from '../units.js';
@@ -13,7 +13,7 @@ import { bookAlerts, fillLabel, rebindLabel } from './book.js';
 import { printCheck } from './check.js';
 import { rect, withLayers } from './test-support.js';
 
-const SOFT = { kind: 'softcover', finish: 'print' } as const;
+const SOFT = { kind: 'stapled', finish: 'print' } as const;
 const soft = (interiorPages: number) =>
   createBook({ title: 'Le petit journal', author: 'Léa', shape: 'square', interiorPages, binding: SOFT }).book;
 
@@ -55,10 +55,10 @@ describe('bookAlerts', () => {
         message:
           'Plus de 64 pages intérieures : un livre agrafé aussi épais s’imprime mal ; choisis plutôt « Dos carré collé ».',
         fill: 0,
-        rebind: { kind: 'perfectbound', finish: 'print' },
+        rebind: { kind: 'perfectBound', finish: 'print' },
       },
     ]);
-    expect(rebindLabel({ kind: 'perfectbound', finish: 'print' })).toBe('Passer en dos carré collé');
+    expect(rebindLabel({ kind: 'perfectBound', finish: 'print' })).toBe('Passer en dos carré collé');
     expect(bookAlerts(soft(SADDLE_MAX_PAGES + 2)).map(a => a.rule)).toEqual(['sheets', 'thick']);
   });
 
@@ -72,17 +72,17 @@ describe('bookAlerts', () => {
         message:
           'Moins de 32 pages intérieures : un dos carré collé aussi fin tient mal ; un livre agrafé lui convient mieux.',
         fill: 0,
-        rebind: { kind: 'softcover', finish: 'paper' },
+        rebind: { kind: 'stapled', finish: 'paper' },
       },
     ]);
-    expect(rebindLabel({ kind: 'softcover', finish: 'paper' })).toBe('Passer en non relié (agrafé)');
+    expect(rebindLabel({ kind: 'stapled', finish: 'paper' })).toBe('Passer en non relié (agrafé)');
     expect(bookAlerts(perfect(PERFECT_MIN_PAGES))).toEqual([]);
     expect(bookAlerts(perfect(SADDLE_MAX_PAGES + 6))).toEqual([]);
   });
 });
 
 describe('a soft cover’s print check', () => {
-  const { book, pages } = softBook();
+  const { book, pages } = stapledBook();
   const hard = squareBook();
   it('has no hinge: an element against the fold is not flagged, as it is on a hard cover', () => {
     const front = pages[0];

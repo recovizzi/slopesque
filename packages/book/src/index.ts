@@ -30,14 +30,19 @@
 //   epub/                    the book as an EPUB 3 in fixed layout: its pages, its XHTML and package document
 //   pdf/                     the streaming PDF writer (`@slopesque/book/pdf`, its own entry: loaded on demand)
 //
-// The bindings' vocabulary (the stored values do not change with the words):
-//   « Relié »               `hardcover`     boards, overhang, a spine; `isSoft` false, `hasSpine` true
-//   « Non relié (agrafé) »  `softcover`     saddle stitched; `isStapled`; the preset's `softCover` and `staples`
-//   « Dos carré collé »     `perfectbound`  glued on a square spine; `isSoft` and `hasSpine`; the preset's `softCover` and
-//                                           `perfectBound`, the `PERFECT_*` figures
-//   soft                    both bindings without boards (`isSoft`): their covers are pages, their endpaper the garde
+// The bindings' vocabulary, one name for each thing in every stored form (`book.json`, `.mph`, manifest, preset), in
+// the server's validation, the reader, the app, the tests and the spec; the interface's words are the French ones:
+//   « Relié »               `hardcover`     boards, overhang, a spine; `hasSpine`; the preset's `book` and
+//                                           `materials.cover`
+//   « Non relié (agrafé) »  `stapled`       saddle stitched; `isSoft` and `isStapled`; the preset's `softCover` and
+//                                           `staples`
+//   « Dos carré collé »     `perfectBound`  glued on a square spine; `isSoft` and `hasSpine`; the preset's `softCover`
+//                                           and `perfectBound` (its block), the `PERFECT_*` figures
+//   « souple »              soft            both bindings without boards (`isSoft`), a family and not a kind: their
+//                                           covers are pages, their endpaper the garde; the preset's `softCover`
 //   sheet                   a leaf, two pages (`sheetCount`, the manifest's `sheets`, a hard spine's width)
 //   signature               a sheet folded into four pages, a stapled book's unit (`SIGNATURE_PAGES`)
+// A kind is the book's adjective in camelCase English (a hardcover, stapled, perfect-bound book).
 export { PX_PER_MM, PX_PER_PT, mm, px } from './units.js';
 export { newUlid, type Ulid } from './ids.js';
 export * from './schema/common.js';

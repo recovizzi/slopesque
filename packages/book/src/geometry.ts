@@ -96,9 +96,9 @@ const bindingKind = (b: BindingOf): Binding['kind'] => ('kind' in b ? b.kind : b
 /** No board, no overhang: covers that bend like the pages (« Non relié (agrafé) » and « Dos carré collé »). */
 export const isSoft = (b: BindingOf): boolean => bindingKind(b) !== 'hardcover';
 /** Saddle stitched (« Non relié (agrafé) »): signatures of four pages, staples, too thick past 64 pages. */
-export const isStapled = (b: BindingOf): boolean => bindingKind(b) === 'softcover';
+export const isStapled = (b: BindingOf): boolean => bindingKind(b) === 'stapled';
 /** A spine to print and to show (« Relié » and « Dos carré collé »). */
-export const hasSpine = (b: BindingOf): boolean => bindingKind(b) !== 'softcover';
+export const hasSpine = (b: BindingOf): boolean => bindingKind(b) !== 'stapled';
 
 export type CoverRole = 'cover-front' | 'cover-back';
 /** The front or the back cover. */

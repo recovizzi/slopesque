@@ -22,8 +22,8 @@ import type { OutputContext } from './outputs';
 import { makeCoverPdf, makePrintPdf, makeScreenPdf } from './pdf-outputs';
 import { flatJpeg } from './test-support';
 
-const SOFT: Binding = { kind: 'softcover', finish: 'print' };
-const PERFECT: Binding = { kind: 'perfectbound', finish: 'print' };
+const STAPLED: Binding = { kind: 'stapled', finish: 'print' };
+const PERFECT: Binding = { kind: 'perfectBound', finish: 'print' };
 
 /** The drawn book, hard bound or bound `binding`: a soft one's covers laid as pages. */
 function drawn(interior: number, binding: Binding | null) {
@@ -162,7 +162,7 @@ const rgbOf = (hex: string) =>
 
 describe('a soft book’s printer’s PDFs (F-193b)', () => {
   it('its cover: two pages, TrimBox 2W × H, BleedBox 2W + 6 × H + 6, no spine', async () => {
-    const { made, ctx, asked, renders } = await opened(24, SOFT);
+    const { made, ctx, asked, renders } = await opened(24, STAPLED);
     const file = await makeCoverPdf(ctx, { paperMm: 0.15, boardMm: 2, marks: false });
     expect(file.name).toBe(`${made.book.slug}-couverture.pdf`);
     const [media, bleed, trim] = await Promise.all(
@@ -189,7 +189,7 @@ describe('a soft book’s printer’s PDFs (F-193b)', () => {
   });
 
   it('its cover’s marks: the cut and the fold, in their room', async () => {
-    const { ctx } = await opened(4, SOFT);
+    const { ctx } = await opened(4, STAPLED);
     const file = await makeCoverPdf(ctx, { paperMm: 0.1, boardMm: 2.5, marks: true });
     const media = await boxes(file.blob, 'MediaBox');
     media.forEach(m => close(m.w, 2 * 216 + 6 + 2 * MARK_ROOM_MM));
@@ -197,7 +197,7 @@ describe('a soft book’s printer’s PDFs (F-193b)', () => {
   });
 
   it('its interior pages: the printer’s PDF unchanged, a page an interior page', async () => {
-    const { ctx, asked } = await opened(8, SOFT);
+    const { ctx, asked } = await opened(8, STAPLED);
     const file = await makePrintPdf(ctx, { marks: false });
     expect(await boxes(file.blob, 'TrimBox')).toHaveLength(8);
     expect(asked.map(a => a.spec.target)).toEqual(Array(8).fill('print'));

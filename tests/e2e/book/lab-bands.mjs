@@ -45,7 +45,7 @@ export async function bands(page, kind) {
     }
   }
   // the old shape: the blocks' top along the smooth curve (as many columns as pixels)
-  const glued = kind === 'perfectbound';
+  const glued = kind === 'perfectBound';
   const control = await api(page, async () => {
     const e = window.bookLab.engine();
     const before = e.afterPose;

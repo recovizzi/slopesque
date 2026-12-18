@@ -79,8 +79,8 @@ describe('a manifest sent for publication', () => {
 
   it('reads a soft bound book’s, without board nor spine', () => {
     const textures = { pages: [0, 1, 2, 3].map(texture), spine: null, endpapers: [] };
-    const soft = read(fixtureManifest(textures, null, 'softcover'));
-    expect(soft.ok && soft.manifest.binding).toEqual({ kind: 'softcover', finish: 'print' });
+    const soft = read(fixtureManifest(textures, null, 'stapled'));
+    expect(soft.ok && soft.manifest.binding).toEqual({ kind: 'stapled', finish: 'print' });
     expect(soft.ok && soft.files.size).toBe(8);
   });
 
@@ -99,7 +99,7 @@ describe('a manifest sent for publication', () => {
   });
 
   it('refuses a soft bound book with a spine, a hard bound one without', () => {
-    const soft = { ...manifest(), binding: { kind: 'softcover', finish: 'paper' }, cover: null };
+    const soft = { ...manifest(), binding: { kind: 'stapled', finish: 'paper' }, cover: null };
     expect(read(soft)).toEqual({
       ok: false,
       error: 'Manifeste invalide (textures.spine : un livre agrafé n’a pas de dos).',
@@ -113,9 +113,9 @@ describe('a manifest sent for publication', () => {
 
   it('reads a perfect bound book’s, with its spine and no board; refuses it with a board or without its spine', () => {
     const textures = { pages: [0, 1, 2, 3].map(texture), spine: texture(4), endpapers: [] };
-    const perfect = fixtureManifest(textures, null, 'perfectbound');
+    const perfect = fixtureManifest(textures, null, 'perfectBound');
     const r = read(perfect);
-    expect(r.ok && r.manifest.binding).toEqual({ kind: 'perfectbound', finish: 'paper' });
+    expect(r.ok && r.manifest.binding).toEqual({ kind: 'perfectBound', finish: 'paper' });
     expect(r.ok && r.manifest.cover).toBeNull();
     expect(r.ok && r.files.size).toBe(10);
     expect(read({ ...perfect, cover: manifest().cover })).toEqual({
@@ -126,7 +126,7 @@ describe('a manifest sent for publication', () => {
       ok: false,
       error: 'Manifeste invalide (textures.spine : manquant pour un livre avec un dos).',
     });
-    expect(read({ ...perfect, binding: { kind: 'perfectbound', finish: 'gloss' } }).ok).toBe(false);
+    expect(read({ ...perfect, binding: { kind: 'perfectBound', finish: 'gloss' } }).ok).toBe(false);
   });
 
   it('refuses a version the reader does not read, an address instead of a fingerprint, one file of two kinds', () => {
