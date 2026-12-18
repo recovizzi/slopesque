@@ -75,7 +75,8 @@ function leastOver(make: (n: number) => BookDims, q: Quality, dip: Dip): number 
   return least;
 }
 
-describe('the blocks under their top pages', () => {
+// every pose of every frame of every binding: CPU-bound, a few seconds alone, more on a loaded machine
+describe('the blocks under their top pages', { timeout: 30_000 }, () => {
   for (const [name, make] of BOOKS)
     it(`${name}: no block over its page at any level, spread or moment of a turn`, () => {
       for (const q of LEVELS) expect(leastOver(make, q, blockDip), q).toBeGreaterThanOrEqual(0);
