@@ -18,7 +18,7 @@ import { charCount, linkAllowed, RICH_DOC_LIMITS } from '@slopesque/shared';
 import type { UploadUsage } from '../../../app/upload';
 import { TextAlign } from './align';
 import { docNode, EmojiNode, MediaNode, MentionNode } from './nodes';
-import { partsOf, type DocProfile } from './profile';
+import { DIALECTS, partsOf, type DocProfile } from './profile';
 import type { EditorRoom } from './room';
 import { bookStyles, FontMark } from './styles';
 import { SuggestExtension, type SuggestBridge, type SuggestChar } from './suggest';
@@ -103,7 +103,7 @@ export function editorExtensions(
   room: Pick<EditorRoom, 'upload' | 'fail'>,
 ) {
   const parts = partsOf(profile),
-    book = profile.dialect === 'book';
+    dialect = DIALECTS[profile.dialect];
   const chars: SuggestChar[] = [...(parts.mentions ? ['@' as const] : []), ...(parts.emoji ? [':' as const] : [])];
   return [
     StarterKit.configure({
@@ -135,11 +135,10 @@ export function editorExtensions(
     ...(parts.emoji ? [EmojiNode] : []),
     ...(parts.mentions ? [MentionNode] : []),
     ...(chars.length ? [SuggestExtension(bridge, chars)] : []),
-    ...(book ? [] : [OverLimit]),
+    ...(dialect.limited ? [OverLimit] : []),
     ...(parts.links ? [LinkKey(onLink)] : []),
-    TextAlign.configure({ justify: book && parts.styles }),
-    ...(parts.fonts && !book ? [FontMark] : []),
-    ...(book ? bookStyles() : []),
+    TextAlign.configure({ justify: parts.styles }),
+    ...(dialect.marks === 'book' ? bookStyles() : parts.fonts ? [FontMark] : []),
     DocUpload(profile.upload, room),
   ];
 }
