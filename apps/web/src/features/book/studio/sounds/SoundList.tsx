@@ -25,7 +25,7 @@ import { askImport, isSoundFile, SOUND_ACCEPT } from './import';
 import { KIND_WORDS, soundColour, soundFacts, soundsTotal } from './model';
 import { pageTurnSound } from './PageTurn';
 import { SoundDialog, type SoundDialogKind } from './SoundDialogs';
-import type { Listen } from './use-listen';
+import type { Listen } from './useListen';
 
 export interface SoundListProps {
   live: Live;

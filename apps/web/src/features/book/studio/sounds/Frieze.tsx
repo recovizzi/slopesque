@@ -51,7 +51,8 @@ export function Frieze({ live, drag, scroller, all, armed, onArmed, onPut, onLis
   const spreads = useMemo(() => friezeOf(book.sound, book.pages), [book.sound, book.pages]);
   const names = useMemo(() => new Map(book.sound.sounds.map(s => [s.id, s])), [book.sound.sounds]);
   const [chosen, setChosen] = useState<{ pageId: string; track: SoundTrack } | null>(null);
-  const [focusOn, setFocusOn] = useState<string | null>(null);
+  // the mark a keyboard move asked the focus for, until it has been given
+  const focusOn = useRef<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
 
   // the spread open in view, in the middle
@@ -62,14 +63,16 @@ export function Frieze({ live, drag, scroller, all, armed, onArmed, onPut, onLis
     const el = box.current?.querySelector<HTMLElement>(`[data-frieze-page="${current}"]`);
     if (view && el) revealIn(view, el, { block: 'nearest', inline: 'center' });
   }, [current, all, scroller]);
-  // a mark moved by the keyboard keeps the focus on its new page
+  // a mark moved by the keyboard keeps the focus on its new page, once
   useEffect(() => {
-    if (!focusOn) return;
+    const on = focusOn.current;
+    if (!on) return;
+    focusOn.current = null;
     const view = scroller.current;
-    const mark = box.current?.querySelector<HTMLElement>(`[data-mark="${focusOn}"]`);
+    const mark = box.current?.querySelector<HTMLElement>(`[data-mark="${on}"]`);
     mark?.focus({ preventScroll: true });
     if (view && mark) revealIn(view, mark);
-  }, [focusOn, book.sound, scroller]);
+  }, [book.sound, scroller]);
   useEffect(() => {
     if (!armed) return;
     const key = (e: KeyboardEvent) => {
@@ -94,10 +97,9 @@ export function Frieze({ live, drag, scroller, all, armed, onArmed, onPut, onLis
     const at = book.pages.findIndex(p => p.id === pageId) + by;
     if (at < 0 || at > last) return;
     const to = book.pages[at].id;
-    if (editPlan(live, p => moveMark(p, pageId, to, track))) {
-      setChosen({ pageId: to, track });
-      setFocusOn(`${track}:${to}`);
-    }
+    focusOn.current = `${track}:${to}`;
+    if (editPlan(live, p => moveMark(p, pageId, to, track))) setChosen({ pageId: to, track });
+    else focusOn.current = null;
   };
   const remove = (pageId: string, track: SoundTrack) => {
     editPlan(live, p => clearMark(p, pageId, track));

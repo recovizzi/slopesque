@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The page turn's noise in the Sons tab (R4-08; book-app « Le bruit de page du livre »): « Aucun » by default; the
+// The page turn's noise in the Sons tab (book-app « Le bruit de page du livre »): « Aucun » by default; the
 // rustle built into the reader, one of the book's effects (no ambience, unless it is the one chosen), or « Importer un
 // son… » — the import window, the effect proposed, the sound chosen once imported, one step —; the list marks the sound
 // that turns the pages; a sound longer than 3 s says only its start is heard; ▶ listens to it, the rustle from the

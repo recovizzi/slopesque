@@ -1,4 +1,4 @@
-// The page turn's noise, chosen (openspec add-book-app, book-app « Le bruit de page du livre », R4-08; F-174, F-174b):
+// The page turn's noise, chosen (openspec add-book-app, book-app « Le bruit de page du livre »; F-174, F-174b):
 // « Aucun » (a new book's), « Froissement (intégré) » (the reader's own), one of the book's effects (or the sound
 // chosen, whatever its kind), and in the Sons tab « Importer un son… » — the import window, the effect proposed, the
 // sound chosen once imported, one step —; ▶ listens to it (the rustle too, from the reader's module); a sound longer
@@ -20,7 +20,7 @@ import type { Live } from '../session/live';
 import { useStudio } from '../session/state';
 import { askImport, isSoundFile, SOUND_ACCEPT } from './import';
 import { editPlan } from './model';
-import { useListen, type Heard } from './use-listen';
+import { useListen, type Heard } from './useListen';
 
 /** « Importer un son… » among the choices (never a sound's id: those are ULIDs, upper case). */
 const IMPORT = 'import';
