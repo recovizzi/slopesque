@@ -534,43 +534,43 @@ dans `.ai-docs/apps-011/work/round-r4/`. Les valeurs que le développement chois
 - [x] 12.0 [docs] Le round r4 écrit dans ce changement (proposal, design §19d, exigences, ces tâches), `SPEC.md` v1.3,
       `TESTS.md` (§2.19 et les essais de Rémi du §6, le son compris) et le lot 8 (`QUESTIONS-8.md`) — Opus (R4-SPEC) ·
       règle 1
-- [ ] 12.1 [book-reader] R4-01 — les agrafes du livre agrafé **posées d'avance** : dans la scène pendant toute la
+- [x] 12.1 [book-reader] R4-01 — les agrafes du livre agrafé **posées d'avance** : dans la scène pendant toute la
       lecture, aucune bascule de visibilité selon la planche, la prise ou le tournage, cachées seulement par ce qui les
       couvre (profondeur, ou progressivement avec la feuille) ; test en mode test de l'aire visible des agrafes à chaque
       image (tournages qui arrivent à la planche du milieu et qui en partent, prise tenue et relâchée : aucun saut) ;
       la planche du milieu au repos et le dos du livre fermé inchangés ; étape e2e du Lab, captures avant / après —
       Opus (R4-ENGINE) · T-005f, T-005d
-- [ ] 12.2 [book-reader] R4-02 — l'**habillage** (les deux faces de la couverture et de la quatrième, les deux gardes,
+- [x] 12.2 [book-reader] R4-02 — l'**habillage** (les deux faces de la couverture et de la quatrième, les deux gardes,
       la tranche ou le dos) envoyé au GPU une fois et gardé en pleine définition tant que le livre est ouvert, à toute
       position, toutes reliures, tout niveau ; une définition moindre (1024 px) plutôt qu'une libération quand le budget
       manque ; la planche d'où l'on vient sans chargement visible ; le coût réel par reliure et par format dans le
       compte rendu ; test du compteur d'envois de textures du mode test (couverture → planche 1 → page 1 tournée
       par-dessus la garde → retour ; la quatrième ; un pas en arrière au milieu) et « aller-retour de 100 pages » vert ;
       aperçu, Lab, HTML hors ligne et livre publié — Opus (R4-ENGINE) · T-092b, T-092, T-026, T-024b
-- [ ] 12.3 [book-reader] R4-03 — **aucune bande claire à la gouttière** à aucun niveau de qualité : captures de chaque
+- [x] 12.3 [book-reader] R4-03 — **aucune bande claire à la gouttière** à aucun niveau de qualité : captures de chaque
       niveau (haute, moyenne, basse) × trois reliures × planches ouvertes (début, milieu, fin) et tournage (tiers,
       moitié, deux tiers) à 780 × 620 et 360 px, **avant** la correction ; le niveau qui montrait les bandes et celui
       qui était propre dits dans le compte rendu ; la correction indépendante de la densité de la grille ; test d'image
       de la colonne de la gouttière à chaque niveau ; le niveau propre identique à ses captures d'avant (au bruit
       près) ; l'explication en français du réglage de qualité (chaque niveau, son choix automatique, le Lab, l'aperçu,
       le HTML hors ligne, le livre publié) dans le compte rendu — Opus (R4-ENGINE) · T-100b, T-100, T-101
-- [ ] 12.4 [web] R4-04 — le curseur du texte riche dans la **couleur du texte** là où il se trouve (passage coloré,
+- [x] 12.4 [web] R4-04 — le curseur du texte riche dans la **couleur du texte** là où il se trouve (passage coloré,
       couleur par défaut du livre, encre du thème hors du livre), dans Ma Petite Histoire, l'application Texte riche et
       Propositions ; test de la couleur calculée du curseur, preuve visuelle des trois hôtes (clair, sombre, deux tons)
       — Opus (R4-RICH) · F-072d
-- [ ] 12.5 [web] [design] R4-05 — le bouton « Couleur du texte » **montre la couleur courante** (barre sous la lettre,
+- [x] 12.5 [web] [design] R4-05 — le bouton « Couleur du texte » **montre la couleur courante** (barre sous la lettre,
       liseré lisible ; « Surligner » de même), son nom accessible dit la couleur ; icône de `design/` (dans `?kit`, son
       test), couleur par une propriété nommée ; tests composant, captures — Opus (R4-RICH) · F-072e, F-072
-- [ ] 12.6 [web] [design] R4-06 — la **fenêtre des couleurs** sur la surface des menus de la barre (ton de verre de
+- [x] 12.6 [web] [design] R4-06 — la **fenêtre des couleurs** sur la surface des menus de la barre (ton de verre de
       l'hôte, sinon le thème) par les pièces de `design/` (aucun re-style ; une variante de pièce, si elle manque, dans
       `design/` avec `?kit` et test) ; le test de contraste de « Le contenu du verre suit son ton » étendu à elle (deux
       tons × deux thèmes) ; captures — Opus (R4-RICH) · F-072e, F-059i
-- [ ] 12.7 [web] R4-07 — un **petit lecteur** dans la fenêtre « Importer un son » / « Remplacer un son », sous le nom
+- [x] 12.7 [web] R4-07 — un **petit lecteur** dans la fenêtre « Importer un son » / « Remplacer un son », sous le nom
       du fichier, au-dessus de « Nom » : lecture / pause, progression déplaçable, temps et durée ; le fichier décodé (le
       MP3 gardé pour « Changer la qualité »), la sortie unique de Slopesque, un seul son du livre à la fois, arrêt à la
       fermeture, à la compression et au panneau caché ; pièces de `design/` d'abord ; tests composant et étape e2e
       `book` — Opus (R4-SOUND) · F-175b, F-175, F-178b
-- [ ] 12.8 [book] [web] [book-reader] [server] R4-08 — le **bruit de page du livre** : `pageTurnSoundId` du plan des
+- [x] 12.8 [book] [web] [book-reader] [server] R4-08 — le **bruit de page du livre** : `pageTurnSoundId` du plan des
       sons (`null` : le froissement ; l'identifiant d'un son du livre ; l'invariant), dans la version 2 du livre, du
       `.mph` et du manifeste (lu `null` quand il manque) ; le choix « Bruit de page » de l'onglet Sons (« Aucun »,
       « Froissement (intégré) », les bruitages, « Importer un son… » en un pas, écoute) et de Terminer › Présentation ;
