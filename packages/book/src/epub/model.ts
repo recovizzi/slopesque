@@ -1,24 +1,27 @@
 // The EPUB of a book, before its files are written (spec § 9.8, F-180…F-185, T-250…T-255): one EPUB page a page of
 // the book, covers included, each on its real side (the front cover and the odd interior pages on the right, the even
 // ones and the back cover on the left: where their binding is not); the part of the page each one shows (the finished
-// page, a cover's board) and its picture's size; the words of the page; the sounds its cue plays and the corner of its
+// page, a cover's board) ; the words of the page; the sounds its cue plays and the corner of its
 // sound button, outside the safety zone. Pure: the pictures are rendered by the web, which writes the files (xhtml.ts,
 // opf.ts) as they come.
+import { EPUB_LARGE_SIDE, EPUB_SIDE, type RenderTarget } from '../render/targets.js';
 import { placeMarks, placeOf, placeSpineSide, type PagePlace, type Rect, type Size } from '../geometry.js';
 import type { Book } from '../schema/book.js';
 import type { Language } from '../schema/common.js';
 import type { PageRole } from '../schema/page.js';
 import type { Sound } from '../schema/sound.js';
 
-/** The long side of the pages' pictures: 1600 px by default, 2048 as an option (T-252). */
-export const EPUB_SIDES = [1600, 2048] as const;
+/** The long side of the pages' pictures: 1600 px by default, 2048 as an option. */
+export const EPUB_SIDES = [EPUB_SIDE, EPUB_LARGE_SIDE] as const;
 export type EpubSide = (typeof EPUB_SIDES)[number];
 
-/** A page's picture as rendered: its size and its type (PNG when it has transparency, T-251). */
+/** The render target of the pictures at this side. */
+export const epubTarget = (side: EpubSide): RenderTarget => (side === EPUB_SIDE ? 'epub' : 'epub-large');
+
+/** A page's picture as rendered: its size. Always a JPEG (the pages are on paper, never transparent). */
 export interface EpubImage {
   w: number;
   h: number;
-  type: 'jpeg' | 'png';
 }
 
 export interface EpubSoundUse {
@@ -41,8 +44,6 @@ export interface EpubPage {
   /** The part of the page's drawing the EPUB shows, in millimetres of the page's frame: the finished page, a cover's
    *  board. The render target of the page. */
   box: Rect;
-  /** Its picture's size: the box at `side` px on its long side. */
-  size: Size;
   /** The safety zone, in millimetres from the box's top left corner. */
   safe: Rect;
   /** The page's words (one text a line; empty: none). */
@@ -78,7 +79,6 @@ export interface EpubInput {
   book: Book;
   /** The words of each page, in the book's order (`drawingText` of its drawing). */
   texts: readonly string[];
-  side: EpubSide;
   now: Date;
 }
 
@@ -92,12 +92,6 @@ const BUTTON_MAX_MM = 12;
 const BUTTON_SHARE = 0.85;
 
 const relative = (r: Rect, to: Rect): Rect => ({ x: r.x - to.x, y: r.y - to.y, w: r.w, h: r.h });
-
-/** A box at `side` px on its long side. */
-export function epubPictureSize(box: Size, side: number): Size {
-  const k = side / Math.max(box.w, box.h);
-  return { w: Math.max(1, Math.round(box.w * k)), h: Math.max(1, Math.round(box.h * k)) };
-}
 
 /** The part of a page the EPUB shows and its safety zone, and the side of the spread it is on (the right one when the
  *  binding is on its left). */
@@ -120,7 +114,7 @@ const day = (d: Date) => d.toISOString().slice(0, 10);
 const second = (d: Date) => `${d.toISOString().slice(0, 19)}Z`;
 
 /** The EPUB of a book: its pages, its sounds, its metadata. */
-export function epubModel({ book, texts, side, now }: EpubInput): EpubModel {
+export function epubModel({ book, texts, now }: EpubInput): EpubModel {
   if (texts.length !== book.pages.length) throw new Error('epubModel: one text a page');
   const labels = LABELS[book.language];
   const plan = book.sound;
@@ -147,7 +141,6 @@ export function epubModel({ book, texts, side, now }: EpubInput): EpubModel {
       label,
       spread,
       box,
-      size: epubPictureSize(box, side),
       safe,
       text: texts[index].trim(),
       sounds: used,

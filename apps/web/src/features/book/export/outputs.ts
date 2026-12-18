@@ -2,7 +2,7 @@
 // the book's render pipeline and its stored sounds, with its progress and its stop, and named by the book's slug. The
 // single file and the site archive share the book's files (build.ts); the EPUB takes its own pictures (JPEG, 1600 or
 // 2048 px). The PDF outputs are in pdf-outputs.ts.
-import { drawingText, jpegInfo, type EpubPage, type EpubSide } from '@slopesque/book';
+import { drawingText, epubTarget, jpegInfo, type EpubPage, type EpubSide } from '@slopesque/book';
 import { PRIORITY, type BookRenders } from '../render';
 import { buildBook, BuildError, type BuiltBook } from './build';
 import { makeEpub, type EpubPicture } from './epub';
@@ -80,12 +80,12 @@ async function pageWords(renders: BookRenders): Promise<string[]> {
 /** A page's EPUB picture: its JPEG at the EPUB's size, and its size read from the file. */
 async function epubPicture(renders: BookRenders, page: EpubPage, side: EpubSide): Promise<EpubPicture> {
   const ref = renders.book.pages[page.index];
-  const blob = ref ? await renders.picture(ref.id, side === 1600 ? 'epub' : 'epub-large') : null;
+  const blob = ref ? await renders.picture(ref.id, epubTarget(side)) : null;
   if (!blob) throw new BuildError(`${page.label} : la page ne se rend pas.`);
   const bytes = new Uint8Array(await blob.arrayBuffer());
   const info = jpegInfo(bytes);
   if (!info) throw new BuildError(`${page.label} : l'image n'est pas un JPEG.`);
-  return { bytes, image: { w: info.width, h: info.height, type: 'jpeg' } };
+  return { bytes, image: { w: info.width, h: info.height } };
 }
 
 /** « Livre numérique (EPUB) »: `<slug>.epub`, its pictures 1600 or 2048 px on their long side. */

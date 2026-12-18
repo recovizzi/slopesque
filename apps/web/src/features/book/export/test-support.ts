@@ -74,10 +74,12 @@ export function exportTexts(shape: BookShape): string[] {
 }
 
 /** The page as the render pipeline would give it: a JPEG of the asked size. */
-export const flatPicture = async (page: EpubPage): Promise<EpubPicture> => ({
-  bytes: flatJpeg(page.size.w, page.size.h),
-  image: { ...page.size, type: 'jpeg' },
-});
+export const flatPicture = async (page: EpubPage, side = 1600): Promise<EpubPicture> => {
+  const k = side / Math.max(page.box.w, page.box.h);
+  const w = Math.max(1, Math.round(page.box.w * k));
+  const h = Math.max(1, Math.round(page.box.h * k));
+  return { bytes: flatJpeg(w, h), image: { w, h } };
+};
 
 export const epubJob = (shape: BookShape, more: Partial<EpubJob> = {}): EpubJob => ({
   book: exportBook(shape),
