@@ -29,7 +29,7 @@ async function open(b = squareBook()) {
   return { x, s, store, made, b, written };
 }
 
-const until = (check: () => void) => vi.waitFor(check, { timeout: 2000 });
+const until = (check: () => void) => vi.waitFor(check);
 
 describe('a big book', () => {
   it('opens on its skeleton; the open page, its spread, then its neighbours read; far pages let go', async () => {

@@ -38,11 +38,13 @@ export interface StudioProps {
   kit?: () => EngineKit;
   /** A layout given (tests): nothing measured. */
   layout?: FrameLayout;
+  /** How long a change waits before it is written (tests: none); default the saver's. */
+  saveDelay?: number;
 }
 
 const say = (message: string) => useStore.getState().toast(message, 'ok');
 
-export function Studio({ store, id, onBack, kit = createFabric, layout }: StudioProps) {
+export function Studio({ store, id, onBack, kit = createFabric, layout, saveDelay }: StudioProps) {
   const [opened, setOpened] = useState<Opened>({ kind: 'loading' });
   const [round, setRound] = useState(0);
   const [shown, setShown] = useState<Shown>(null);
@@ -55,7 +57,14 @@ export function Studio({ store, id, onBack, kit = createFabric, layout }: Studio
       .then(o => {
         if (!live) return;
         if (!o.ok) return setOpened({ kind: 'failed' });
-        const session = openSession({ store, book: o.book, writable: o.writable, thumbs: o.thumbs, kit: kit() });
+        const session = openSession({
+          store,
+          book: o.book,
+          writable: o.writable,
+          thumbs: o.thumbs,
+          kit: kit(),
+          ...(saveDelay !== undefined && { delay: saveDelay }),
+        });
         const renders = new BookRenders(store, id, o.book);
         made = { live: session, assets: bookAssets(store, id), renders, unfeed: feedRenders(session.s, renders) };
         setOpened({ kind: 'open', ...made, writable: o.writable, repaired: o.repaired });
@@ -74,7 +83,7 @@ export function Studio({ store, id, onBack, kit = createFabric, layout }: Studio
         store.close(id),
       );
     };
-  }, [store, id, round, kit]);
+  }, [store, id, round, kit, saveDelay]);
 
   if (opened.kind === 'loading') return <LoadingState className="mph-studio-wait">Ouverture…</LoadingState>;
   if (opened.kind === 'failed')
