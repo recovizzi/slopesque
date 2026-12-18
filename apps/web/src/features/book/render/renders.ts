@@ -35,6 +35,10 @@ export const ENDPAPER = 'endpaper';
 /** The quiet time after a change before the page is rendered again (F-102). */
 export const EDIT_DEBOUNCE_MS = 500;
 
+/** The quiet time after the last render before the renderer's caches are let go: one export's pictures, asked one
+ *  after the other, share them. */
+export const IDLE_RELEASE_MS = 2000;
+
 export type RenderStore = Pick<BookStore, 'readPage' | 'asset' | 'renders'>;
 
 /** The 3D book's texture target of a book: 2048 px, or 3072 when it is shown in HD. */
@@ -54,6 +58,7 @@ export class BookRenders {
   private readonly making = new Map<string, Promise<Blob>>();
   private readonly listeners = new Set<(what: string) => void>();
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
+  private releaseTimer: ReturnType<typeof setTimeout> | undefined;
   private endpaper: { assetId: string; image: Promise<DrawAsset | null> } | null = null;
   private disposed = false;
 
@@ -64,7 +69,13 @@ export class BookRenders {
     private readonly raster: Rasterizer = fabricRasterizer(),
   ) {
     this.current = book;
-    this.queue = new RenderQueue(() => raster.release());
+    this.queue = new RenderQueue(() => this.releaseSoon());
+  }
+
+  /** The queue is empty: the renderer let go once no render comes within the idle delay. */
+  private releaseSoon() {
+    clearTimeout(this.releaseTimer);
+    this.releaseTimer = setTimeout(() => this.raster.release(), IDLE_RELEASE_MS);
   }
 
   get book(): Book {
@@ -189,7 +200,10 @@ export class BookRenders {
   /** The picture already made for the thing's content now (in memory or on the device); null when there is none. */
   async cached(what: string, target: RenderTarget): Promise<Blob | null> {
     const r = await this.ref(what, target);
-    if (!r) return null;
+    return r ? this.kept(r) : null;
+  }
+
+  private async kept(r: NonNullable<Awaited<ReturnType<BookRenders['ref']>>>): Promise<Blob | null> {
     const mem = this.memory.get(r.ref.key);
     if (mem) return mem;
     const kept = await this.store.renders.read(this.id, r.ref).catch(() => null);
@@ -201,10 +215,10 @@ export class BookRenders {
    *  comes (`priority`: queue.ts); null when there is no such thing. */
   async picture(what: string, target: RenderTarget, priority: number = PRIORITY.far): Promise<Blob | null> {
     if (this.disposed) return null;
-    const cached = await this.cached(what, target);
-    if (cached) return cached;
     const r = await this.ref(what, target);
     if (!r) return null;
+    const cached = await this.kept(r);
+    if (cached) return cached;
     const slot = `${what}|${target}`;
     const older = this.newest.get(slot);
     if (older && older !== r.ref.key) this.queue.drop(older);
@@ -214,6 +228,7 @@ export class BookRenders {
       made = this.queue
         .add(r.ref.key, priority, () => this.render(r.doc, r.spec))
         .then(blob => {
+          if (this.disposed) return blob;
           this.memory.put(r.ref.key, blob);
           void this.store.renders.write(this.id, r.ref, blob).catch(() => false);
           return blob;
@@ -236,6 +251,7 @@ export class BookRenders {
 
   /** One render: the drawing's pictures read, its fonts declared, drawn; the pictures let go after it. */
   private async render(doc: DrawDocument, spec: RenderSpec): Promise<Blob> {
+    clearTimeout(this.releaseTimer);
     const blobs = new Map<string, Blob>();
     for (const blobId of referencedBlobs(doc)) {
       const b = await this.blob(blobId);
@@ -250,6 +266,9 @@ export class BookRenders {
     this.disposed = true;
     for (const t of this.timers.values()) clearTimeout(t);
     this.timers.clear();
+    clearTimeout(this.releaseTimer);
+    this.live.clear();
+    this.liveBlobs.clear();
     this.queue.close();
     this.listeners.clear();
     this.memory.clear();
