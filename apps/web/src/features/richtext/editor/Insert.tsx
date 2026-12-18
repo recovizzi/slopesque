@@ -79,7 +79,7 @@ function Picker({ editor, onImage }: { editor: Editor; onImage: (at: number) => 
     );
   if (pick.kind !== 'sticker') return null;
   return (
-    <Floating anchor={pick.anchor} onClose={endPick} maxW={340} portal className="rt-stickers">
+    <Floating anchor={pick.anchor} onClose={endPick} maxW={340} portal surface className="rt-stickers">
       <PanelHead
         title="Stickers du salon"
         aside={

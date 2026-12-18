@@ -52,7 +52,7 @@ describe('RichSelect', () => {
     expect(button().getAttribute('aria-expanded')).toBe('true');
     expect(button().classList.contains('is-open')).toBe(true);
     const pop = list()!.closest('.pop')!;
-    expect(pop.className).toBe('pop rich-select-pop');
+    expect(pop.className).toBe('pop pop-surface rich-select-pop');
     expect(pop.parentElement).toBe(document.body);
     expect(screen.getAllByRole('option').map(o => o.getAttribute('aria-label'))).toEqual(OPTIONS.map(o => o.label));
     const on = option('Classique');

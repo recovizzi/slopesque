@@ -7,8 +7,9 @@
 // (fit.ts) and says its scale (`onFit`). The handle drives its history (the host's own Annuler / Rétablir: F-071e),
 // keeps its draft now and gives it, and makes the fitted size the text's own (« Accepter la taille réduite »:
 // fit-size.ts). Every window it opens goes through the Floating's portal (design.md § 15); a picture's bar keeps its
-// size under the zoom (`zoom`). In a host's glass interface (a book's page, in the Dessin's editor), its bar wears the
-// glass (`tone`): the host's tone, light or dark, so both show one theme.
+// size under the zoom (`zoom`); its caret is its own, readable at any zoom (BoxCaret.tsx). In a host's glass interface
+// (a book's page, in the Dessin's editor), its bar wears the glass (`tone`): the host's tone, light or dark, so both
+// show one theme.
 import { EditorContent } from '@tiptap/react';
 import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { createPortal } from 'react-dom';
@@ -18,6 +19,7 @@ import { fitScale } from '../fit';
 import { useFonts } from '../fonts';
 import { FOLD_BELOW, useShort } from '../useShort';
 import { boxStyle, type BookLook, type BoxAlign, type BoxGeometry } from '../view/book-look';
+import { BoxCaret, useBoxCaret } from './BoxCaret';
 import type { DialectDraft } from './codec';
 import { Insert } from './Insert';
 import { LinkDialog } from './LinkDialog';
@@ -93,6 +95,7 @@ function DocBoxBody<K extends DocDialect>(p: DocBoxProps<K>) {
   const d = useDocEditor(p.draft, p.profile, suggest.bridge, () => setLinking(true));
   const [short, side] = useShort(FOLD_BELOW);
   const { editor } = d;
+  const caret = useBoxCaret(editor);
   useFonts(p.look.font.kind === 'builtin' ? [p.look.font.key] : []);
 
   const scale = useRef<number | null>(null); // the fitting's, as last measured
@@ -143,6 +146,7 @@ function DocBoxBody<K extends DocDialect>(p: DocBoxProps<K>) {
         }}
       >
         <EditorContent editor={editor} />
+        <BoxCaret ref={caret} />
       </div>
       {p.tools &&
         createPortal(
@@ -152,7 +156,7 @@ function DocBoxBody<K extends DocDialect>(p: DocBoxProps<K>) {
               short={short}
               tone={p.tone}
               onLink={() => setLinking(true)}
-              extras={{ base: p.look, bookFonts: p.bookFonts, palette: p.palette, place }}
+              extras={{ base: p.look, bookFonts: p.bookFonts, palette: p.palette, ink: p.look.color, place }}
             />
           </div>,
           p.tools,

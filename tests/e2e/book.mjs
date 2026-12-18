@@ -13,8 +13,9 @@
 // through what the acceptance run found (book/recette.mjs); makes a drawn page a text page and uses the text's menus at
 // every panel size, its level's controls over the text and « ✓ Terminé » in reach, light and dark
 // (book/text-tools.mjs); compares Texte's points with the rich text's, draws text boxes, fills them and keeps their
-// fitted size (book/text-box.mjs); makes a « non relié » book and exports it (book/binding.mjs), a « dos carré collé »
-// one, thick then thin (book/perfect.mjs); clicks low in a tall panel, all of them received (book/bottom-clicks.mjs);
+// fitted size (book/text-box.mjs), writes with the caret seen at the page's zoom and the text's colour shown by its
+// button, its window readable in both tones (book/text-colours.mjs); makes a « non relié » book and exports it
+// (book/binding.mjs), a « dos carré collé » one, thick then thin (book/perfect.mjs); clicks low in a tall panel, all of them received (book/bottom-clicks.mjs);
 // publishes it, a browser without the extension reading it, Hugo (another account) finding its name taken, then
 // withdraws it (404); reads the books host's home book, no name of the game on it (book/home-book.mjs); last, in a book of
 // her own, the page's editor (its theme, the rich text's bar on the same glass, « Insérer », a background's print fix),
@@ -44,6 +45,7 @@ import { homeBook } from './book/home-book.mjs';
 import { recette } from './book/recette.mjs';
 import { textTools } from './book/text-tools.mjs';
 import { textBox } from './book/text-box.mjs';
+import { textColours } from './book/text-colours.mjs';
 import { glassContrast } from './book/contrast.mjs';
 import { binding } from './book/binding.mjs';
 import { perfect } from './book/perfect.mjs';
@@ -83,6 +85,7 @@ await outputScreens(L);
 await recette(L);
 await textTools(L);
 await textBox(L);
+await textColours(L);
 await binding(L);
 await perfect(L);
 await bottomClicks(L);

@@ -1,5 +1,6 @@
-// ?kit: what opens next to its button — a Floating window, a Popover holding a Menu (above its button; below it, open;
-// a choice of a set, ticked: a sort) — and a FloatingMenu against a link of a text (RichText's onLink: the chat's links).
+// ?kit: what opens next to its button — a Floating window (on its own surface), a Popover holding a Menu (above its
+// button; below it, open; a choice of a set, ticked: a sort) — and a FloatingMenu against a link of a text
+// (RichText's onLink: the chat's links).
 import { useState } from 'react';
 import { Button, Floating, FloatingMenu, IconButton, Menu, MenuItem, Note, Popover, RichText } from '../../../design';
 
@@ -94,7 +95,14 @@ export default function Overlays() {
         Ouvrir une fenêtre flottante
       </Button>
       {anchor && (
-        <Floating anchor={anchor} onClose={() => setAnchor(null)} maxW={260} maxH={120} className="kit-floating">
+        <Floating
+          anchor={anchor}
+          onClose={() => setAnchor(null)}
+          maxW={260}
+          maxH={120}
+          surface
+          className="kit-floating"
+        >
           <Note>Une fenêtre près de son bouton : Échap, un clic dehors ou un redimensionnement la ferment.</Note>
         </Floating>
       )}

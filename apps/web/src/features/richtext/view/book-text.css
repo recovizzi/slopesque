@@ -4,7 +4,8 @@
    text's measure (em), from the book's look set on the box: --book-pt (a point in the box's px), --book-size (the
    text's size, points), --book-font, --book-color, --book-leading, the headings' factors --book-h1 and --book-h2, and
    the fitting's --book-scale on the document; its colours are the book's, never the theme's. A picture's bar, out of
-   the text's flow and of the box's clipping, keeps its size under the page's zoom (--rt-box-zoom). */
+   the text's flow and of the box's clipping, keeps its size under the page's zoom (--rt-box-zoom); so does its caret
+   (.rt-caret-frame). */
 .rt-box {
   --rt-box-zoom: 1;
   position: relative;
@@ -82,6 +83,40 @@
 }
 .rt-box .rt-editor {
   min-height: 0;
+}
+/* The box's own caret (editor/BoxCaret.tsx): a frame over the box, three marks at its corners (where the box is on
+   the screen), the caret in the text's colour (set on it), blinking; the browser's caret transparent while it shows. */
+.rt-caret-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rt-caret-at {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.rt-caret-at.is-right {
+  left: 100%;
+}
+.rt-caret-at.is-bottom {
+  top: 100%;
+}
+.rt-caret {
+  position: absolute;
+  background: currentColor;
+  animation: rt-caret-blink 1.1s step-end infinite;
+}
+.rt-caret[hidden] {
+  display: none;
+}
+.rt-box:has(.rt-caret:not([hidden])) .rt-editor {
+  caret-color: transparent;
+}
+@keyframes rt-caret-blink {
+  50% {
+    opacity: 0;
+  }
 }
 .rt-box .rt-media-bar {
   position: fixed; /* at its place under the picture, out of the box's clipping (the page's zoom is its frame) */

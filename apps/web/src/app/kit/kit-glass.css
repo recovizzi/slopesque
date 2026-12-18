@@ -11,8 +11,6 @@
 }
 .kit-floating {
   padding: var(--space-6);
-  background: var(--surface);
-  border: 1px solid var(--border);
 }
 /* pieces that take the width they are given (Meter, Timer), each one after its name */
 .kit-list {

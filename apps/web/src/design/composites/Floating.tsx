@@ -8,12 +8,13 @@
 // needs), else `maxW`. `under`:
 // placed as a menu against a link (lib/floating.ts menuBox: just below it, its left edge on the link's).
 // Its surface: `.pop` (floating.css: fixed, at the floating windows' depth --z-pop, rounded, shadowed, clipped; hidden
-// with `hidden`); its background and border are its content's (the GIF window draws them, the emoji picker its own).
+// with `hidden`); its background and border are its content's (the emoji picker draws its own), unless `surface`:
+// the window's own, the theme's (`.pop-surface`: --surface, its border and text — a colour panel, the GIF window).
 // Opened from the glass (its anchor in a `.glass` or a `.glass-tone`): `.glass-tone`, what it holds in the glass's
 // colours (glass.css: a Menu dark, its text light — openspec ui-library, « Contrôles sur le verre ») and in the tone of
 // the interface it is in (GlassTone: `data-glass`).
-// Props: anchor, onClose, maxW, maxH, fit, hug, under, portal, onPlace, ref, className (its own look: `.gif-pop`), the div's
-// attributes.
+// Props: anchor, onClose, maxW, maxH, fit, hug, under, portal, surface, onPlace, ref, className (its own layout:
+// `.gif-pop`), the div's attributes.
 import { useEffect, useLayoutEffect, useRef, type HTMLAttributes, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import { floatingBox, menuBox } from '../../lib/floating';
@@ -38,6 +39,8 @@ export interface FloatingProps extends HTMLAttributes<HTMLDivElement> {
   /** Placed as a menu against a link: just below it, left edges aligned. */
   under?: boolean;
   portal?: boolean;
+  /** Its own surface: the theme's background, border and text (the glass tone's when opened from the glass). */
+  surface?: boolean;
   /** Its size once placed (for what it holds). */
   onPlace?: (size: { width: number; height: number }) => void;
   ref?: Ref<HTMLDivElement>;
@@ -52,6 +55,7 @@ export function Floating({
   hug = false,
   under = false,
   portal,
+  surface = false,
   onPlace,
   ref,
   className,
@@ -112,7 +116,7 @@ export function Floating({
   const win = (
     <div
       ref={setRef}
-      className={cls('pop', glass && 'glass-tone', className)}
+      className={cls('pop', surface && 'pop-surface', glass && 'glass-tone', className)}
       data-glass={glass ? tone : null}
       {...rest}
     />

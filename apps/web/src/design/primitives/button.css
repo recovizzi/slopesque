@@ -1,6 +1,6 @@
 /* Button (.btn: primary, ghost, danger, danger-fill; xs, sm, big; .on-glass; pressed: filled at xs, framed above;
-   greyed when disabled or aria-disabled; done) and IconButton (.icon-btn). The xs size is still a 24 × 24 px target
-   (--btn-xs-min).
+   greyed when disabled or aria-disabled; done) and IconButton (.icon-btn; a colour tool's bar .icon-btn-swatch, its
+   colour --icon-btn-swatch set by the component). The xs size is still a 24 × 24 px target (--btn-xs-min).
    Custom properties, set on a feature's own class on the button: --btn-bg (background), --btn-ink (text), and its
    geometry at any size: --btn-pad (padding), --btn-text (font size), --btn-weight (600), --btn-gap (between the icon
    and the text, --space-3). No outer margin at any size. */
@@ -164,6 +164,22 @@
 }
 .icon-btn.has-count {
   position: relative;
+}
+/* a colour tool: its colour in a bar under its icon, framed in the button's ink (a white on a light surface, a black on
+   the dark glass), the two centred together */
+.icon-btn.has-swatch {
+  align-content: center;
+  gap: var(--space-1);
+}
+.icon-btn-swatch {
+  width: 20px;
+  height: 4px;
+  border-radius: var(--radius-xs);
+  background: var(--icon-btn-swatch);
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent);
+}
+.icon-btn.sm .icon-btn-swatch {
+  width: 16px;
 }
 .icon-btn.sm {
   width: 26px;

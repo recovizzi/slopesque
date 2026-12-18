@@ -76,6 +76,25 @@ test('Floating: its surface .pop, with its own class', () => {
   anchor.remove();
 });
 
+test("Floating surface: its own, the theme's; opened from the glass, the glass tone's", () => {
+  const anchor = document.body.appendChild(document.createElement('button'));
+  const { unmount } = render(
+    <Floating anchor={anchor} onClose={vi.fn()} surface className="rt-colour" role="dialog" aria-label="Couleur">
+      x
+    </Floating>,
+  );
+  expect(screen.getByRole('dialog', { name: 'Couleur' }).className).toBe('pop pop-surface rt-colour');
+  unmount();
+  anchor.classList.add('glass');
+  render(
+    <Floating anchor={anchor} onClose={vi.fn()} surface role="dialog" aria-label="Couleur">
+      x
+    </Floating>,
+  );
+  expect(screen.getByRole('dialog', { name: 'Couleur' }).className).toBe('pop pop-surface glass-tone');
+  anchor.remove();
+});
+
 test("Floating fit: its height its content's, at most maxH", () => {
   const anchor = document.body.appendChild(document.createElement('button'));
   const tall = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(90);

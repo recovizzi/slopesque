@@ -1,8 +1,9 @@
 // The icons of Ma Petite Histoire (openspec add-book-app): the book (closed, open, cover, spine, spreads), a text page,
 // the three page formats (square, portrait, landscape), the sounds (ambience, sound effect, silence, the wave), the
 // code QR, and the few interface icons its screens ask for (search, settings, filters, printing, full screen, sending,
-// versions, flag) and its text tools (highlight, justify, line height). Drawn as the registry's (24 × 24 grid, stroked
-// with currentColor, 2 px, round ends) and merged into ICONS (icons.tsx).
+// versions, flag) and its text tools (the text's colour and the highlight — their foot left free for the colour's
+// bar, IconButton's `swatch` —, justify, line height). Drawn as the registry's (24 × 24 grid, stroked with
+// currentColor, 2 px, round ends) and merged into ICONS (icons.tsx).
 import type { ReactElement } from 'react';
 
 export const BOOK_ICONS = {
@@ -113,11 +114,11 @@ export const BOOK_ICONS = {
     </>
   ),
   flag: <path d="M5.5 21V4M5.5 4H17l-2.2 4L17 12H5.5" />,
+  textColour: <path d="M5.5 20 12 4l6.5 16M8.2 14h7.6" />,
   highlight: (
     <>
       <path d="m9 15 6.5-11 4 2.3L13 17.5z" />
       <path d="M9 15l-1.5 3.5 3 .2 2.5-1.2" />
-      <path d="M3.5 21h17" />
     </>
   ),
   alignJustify: <path d="M4 6h16M4 10h16M4 14h16M4 18h16" />,

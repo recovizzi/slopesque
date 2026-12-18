@@ -3,8 +3,6 @@
 .gif-pop {
   display: flex;
   flex-direction: column;
-  background: var(--surface);
-  border: 1px solid var(--border);
 }
 .gif-head {
   padding: var(--space-4) var(--space-4) var(--space-2);

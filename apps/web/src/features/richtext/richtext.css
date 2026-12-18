@@ -61,6 +61,7 @@
 .rt-editor {
   min-height: 12em;
   outline: none;
+  caret-color: currentColor; /* the text's colour at the caret, the theme's or a run's */
 }
 .rt-editor p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
@@ -155,8 +156,6 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
-  border: 1px solid var(--border);
-  background: var(--surface);
 }
 
 /* the chat's card */

@@ -66,6 +66,7 @@ export function GifPicker({ anchor, onPick, onClose, source: given }: GifPickerP
       onClose={onClose}
       maxW={380}
       maxH={460}
+      surface
       className="gif-pop"
       role="dialog"
       aria-label="GIF"

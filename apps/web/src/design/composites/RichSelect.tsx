@@ -118,6 +118,7 @@ export function RichSelect<T extends string>({
           fit
           maxW={wide ? Math.max(WIDE, btn.offsetWidth) : btn.offsetWidth}
           maxH={room}
+          surface
           className="rich-select-pop"
         >
           <Options

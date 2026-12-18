@@ -41,6 +41,24 @@ test('aria-pressed only when given', () => {
   expect(renderToStaticMarkup(<IconButton icon="bold" label="Gras" />)).not.toContain('aria-pressed');
 });
 
+test('IconButton swatch: its colour in a bar under its icon, none framed alone; its label unchanged', () => {
+  render(
+    <>
+      <IconButton icon="textColour" label="Couleur du texte" swatch="#aa3300" />
+      <IconButton icon="highlight" label="Surligner" swatch={null} />
+      <IconButton icon="bold" label="Gras" />
+    </>,
+  );
+  const colour = screen.getByRole('button', { name: 'Couleur du texte' });
+  expect(colour.className).toBe('icon-btn has-swatch');
+  const bar = colour.querySelector<HTMLElement>('.icon-btn-swatch')!;
+  expect(bar.style.getPropertyValue('--icon-btn-swatch')).toBe('#aa3300');
+  expect(bar.textContent).toBe('');
+  const none = screen.getByRole('button', { name: 'Surligner' }).querySelector<HTMLElement>('.icon-btn-swatch')!;
+  expect(none.style.getPropertyValue('--icon-btn-swatch')).toBe('transparent');
+  expect(screen.getByRole('button', { name: 'Gras' }).querySelector('.icon-btn-swatch')).toBeNull();
+});
+
 describe('one control height', () => {
   test('IconButton lg, Toolbar lg, Button tone="glass" (a ghost on the glass surface)', () => {
     expect(
