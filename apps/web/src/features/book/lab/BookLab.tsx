@@ -4,7 +4,7 @@
 // engine's test mode (`window.__MPH_TEST__`); `?theme=light|dark`: the page's theme; `?shape=`, `?binding=`
 // (`hardcover`, `softcover`, `perfectbound`; `print`, `paper`: stapled) and `?finish=`, `?pages=`, `?bg=`: the book
 // shown first. Scripts drive it through `window.bookLab`.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { BookShape, RenderPreset } from '@slopesque/book';
 import { BookEngine, DEFAULT_PRESET, type EngineBook } from '@slopesque/book-reader';
 import { DEMO_BACKGROUNDS, demoBook } from '@slopesque/book-reader/demo';
@@ -93,6 +93,9 @@ function Lab({ initial, test }: { initial: LabChoice; test: boolean }) {
   const preset = useRef<RenderPreset>(DEFAULT_PRESET);
   const [shown, setShown] = useState<Shown>(() => ({ book: bookOf(initial, DEFAULT_PRESET), choice: initial, n: 0 }));
 
+  // the quality chosen, read as an engine is built (a choice of it alone sets it in place: `look`)
+  const quality = useEffectEvent(() => shown.choice.quality);
+
   // the engine, a new one for each book shown
   useEffect(() => {
     const c = canvas.current;
@@ -103,6 +106,7 @@ function Lab({ initial, test }: { initial: LabChoice; test: boolean }) {
       keys: window,
       test,
       reducedMotion: reducedMotion(),
+      ...(quality() && { quality: quality() }),
     });
     engine.current = e;
     debug.current = new DebugLayer(e);
@@ -113,7 +117,7 @@ function Lab({ initial, test }: { initial: LabChoice; test: boolean }) {
       e.dispose();
       engine.current = null;
     };
-  }, [shown, test]);
+  }, [shown.book, shown.n, test]);
 
   // the preset's live settings
   useEffect(() => {
@@ -128,6 +132,12 @@ function Lab({ initial, test }: { initial: LabChoice; test: boolean }) {
     });
     return () => pane.current?.dispose();
   }, []);
+
+  const look = (c: Partial<Pick<LabChoice, 'background' | 'quality'>>) => {
+    setShown(was => ({ ...was, choice: { ...was.choice, ...c } }));
+    if (c.background) engine.current?.setBackground(DEMO_BACKGROUNDS[c.background]);
+    if (c.quality) engine.current?.setQuality(c.quality);
+  };
 
   useEffect(() => {
     const open = (choice: Partial<LabChoice>) =>
@@ -168,6 +178,7 @@ function Lab({ initial, test }: { initial: LabChoice; test: boolean }) {
         passes={() => passes.current}
         pane={() => pane.current}
         onChoice={c => window.bookLab?.open(c)}
+        onLook={look}
         onBook={book => setShown(was => ({ book, choice: was.choice, n: was.n + 1 }))}
         onScenario={id => void window.bookLab?.scenario(id)}
       >
@@ -186,6 +197,12 @@ export function bookLab(params: URLSearchParams) {
   const background = bg === 'solid' || bg === 'snow' || bg === 'starry' ? bg : 'starry';
   const binding = labBinding(params.get('binding'), params.get('finish'));
   const pages = samplePages(binding, Math.max(2, Math.min(120, Number(params.get('pages')) || 12)));
-  const initial: LabChoice = { shape, binding, pages, background, side: Number(params.get('side')) || 2048 };
+  const initial: LabChoice = {
+    shape,
+    binding,
+    pages,
+    background,
+    side: Number(params.get('side')) || 2048,
+  };
   return <Lab initial={initial} test={params.get('test') === '1'} />;
 }
