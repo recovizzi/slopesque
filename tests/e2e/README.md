@@ -6,7 +6,7 @@ développement (`pnpm services:up`). Tout se lance depuis la racine ou depuis ce
 
 | Commande | Ce qu'elle fait |
 |---|---|
-| `pnpm build && pnpm --filter @slopesque/e2e e2e` | les neuf suites (`run.mjs`, `polls.mjs`, `proposals.mjs`, `cards.mjs`, `holdem.mjs`, `coinche.mjs`, `decks.mjs`, `draw.mjs`, `book.mjs`) par `all.mjs` : l'une après l'autre, la suivante lancée même après un échec, puis le bilan (vérifications réussies et en échec de chaque suite, le total) ; le journal de chaque suite dans `.cache/e2e/<suite>.log`, les captures dans `shots/` ; `node all.mjs --suites run,polls` pour quelques-unes, `--bail` pour s'arrêter au premier échec |
+| `pnpm build && pnpm --filter @slopesque/e2e e2e` | les neuf suites (`run.mjs`, `polls.mjs`, `proposals.mjs`, `cards.mjs`, `holdem.mjs`, `coinche.mjs`, `decks.mjs`, `draw.mjs`, `book.mjs`) par `all.mjs` : l'une après l'autre, la suivante lancée même après un échec, puis le bilan (vérifications réussies et en échec de chaque suite, le total) ; le journal de chaque suite dans `.cache/e2e/<suite>.log`, les captures dans `shots/` ; `node all.mjs --suites run,polls` pour quelques-unes, `--set smoke` pour le court passage du livre de la CI (les autres suites entières ; l'ensemble `STEP_SETS` de `suites.mjs`), `--bail` pour s'arrêter au premier échec |
 | `pnpm --filter @slopesque/e2e kit` | une capture par section de la page `?kit`, en clair et en sombre : `shots/kit/<section>-<light\|dark>.png` (aucun serveur) |
 | `node compare-shots.mjs <avant> <après>` | deux dossiers de captures comparés au pixel ; `--ignore <bruit>` |
 | `pnpm --filter @slopesque/e2e visual …` | la preuve visuelle d'un changement (plus bas) |
@@ -33,7 +33,7 @@ Les aides communes sont à la racine, pas dans le dossier d'une suite :
 
 | Fichier | Contenu |
 |---|---|
-| `suites.mjs` | `SUITES` (la liste des suites, dans l'ordre), `runSuite`, `tally` : lancer une suite (ses arguments passés par `args`, `--only` compris) et compter ses vérifications (`all.mjs`, `visual record`) |
+| `suites.mjs` | `SUITES` (la liste des suites, dans l'ordre), `STEP_SETS` (des ensembles d'étapes nommés : `smoke`, le court passage du livre de la CI) et `setArgs`, `runSuite`, `tally` : lancer une suite (ses arguments passés par `args`, `--only` compris) et compter ses vérifications (`all.mjs`, `visual record`) |
 | `steps.mjs` | le filtre d'étapes de `book.mjs` et `draw.mjs` : `parseOnly`, `runSteps` (plus bas, « Une étape seule ») |
 | `lib.mjs` | le seul import des suites : réexporte `wait.mjs`, `server.mjs`, `player.mjs` |
 | `wait.mjs` | `check`, `failures`, `until` (le temps réellement couru : un gel de l'hôte n'use pas l'attente) |
@@ -99,14 +99,16 @@ vérification.
 | `soundBook` | « Pipo en forêt », l'exemple avec une ambiance et son propre bruit de page (`outputs` ; graine `soundBookSeed`) |
 | `single` | son HTML en un seul fichier, téléchargé (`outputs` ; graine `singleFile`) |
 | `stapled`, `thick` | « Le petit journal », non relié de 14 pages (`binding` ; graine `stapledBook`) ; « Le grand recueil », dos carré collé de 80 pages (`perfect` ; graine `thickBook`) |
+| `labPage` | le Lab du moteur 3D (`?book-lab&test=1`, le kit construit une fois) dans son propre navigateur, sans serveur ; fermé à la fin, aucune erreur dans la page |
 
 | Étape | Il lui faut |
 |---|---|
-| `manifest`, `lab`, `offlineFixture`, `offlineSoft`, `offlinePerfect` | rien (ni serveur ni joueur) |
+| `manifest`, `offlineFixture`, `offlineSoft`, `offlinePerfect` | rien (ni serveur ni joueur) |
+| `labColours`, `labHand`, `labDressing`, `labRotation`, `labStaples`, `labTurns`, `labBands`, `labGarde`, `labReload` | `labPage` (chacune sur les trois reliures) |
 | `firstBooks` | `lea` (un accueil vide) ; fabrique `bookHome`, `books` |
 | `settings` | `lea`, `bookHome` |
 | `mphRoundTrip`, `kept`, `studio`, `noShift`, `titleMenu`, `edges`, `sizes`, `autoBackup` | `lea`, `books` |
-| `preview`, `sounds`, `pageTurnSound`, `recette`, `textTools`, `textBox`, `textColours`, `pageEditor`, `printTab`, `glassContrast` | `lea` (le livre d'exemple ou leur livre fait par l'étape elle-même) |
+| `welcome`, `preview`, `sounds`, `pageTurnSound`, `recette`, `textTools`, `textBox`, `textColours`, `pageEditor`, `printTab`, `glassContrast` | `lea` (le livre d'exemple ou leur livre fait par l'étape elle-même) |
 | `outputs` | `lea` ; fabrique `soundBook`, `single` |
 | `offline`, `offlineTurn` | `single` |
 | `outputScreens` | `lea`, `soundBook` |

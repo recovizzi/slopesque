@@ -1,9 +1,10 @@
 // Coming back in the 3D engine's lab: the book opened, a page turned over the garde, then back to the garde and
 // to the cover — and the same through the middle of the book —, read frame by frame: every texture the two spreads of
 // a turn show is on the GPU in full when the turn starts and stays the same texture to its end (a picture loading
-// again, or made small while in view, gets another). In 3072 px, where the lab's 256 MB cannot hold one turn's
-// pictures at their own size: they are decoded smaller (`textureScale`) rather than one of them reloading in view.
-// Run by `lab.mjs` on each binding.
+// again, or made small while in view, gets another). The hard cover in 3072 px, where the lab's 256 MB cannot hold one
+// turn's pictures at their own size: they are decoded smaller (`textureScale`) rather than one of them reloading in
+// view; the two others at the lab's size (the budget does not depend on the binding). Run by `lab.mjs` on each
+// binding.
 import { check } from '../lib.mjs';
 import { api, idle } from './engine.mjs';
 
@@ -49,7 +50,9 @@ async function reopen(page, side) {
 }
 
 export async function noReload(page, kind) {
-  await reopen(page, 3072);
+  // the texture budget does not depend on the binding: the very large pages on the hard cover only
+  const large = kind === 'hardcover';
+  if (large) await reopen(page, 3072);
   const leaves = await api(page, () => window.bookLab.engine().dims.leaves);
   const mid = Math.floor(leaves / 2);
   const route = [
@@ -74,8 +77,8 @@ export async function noReload(page, kind) {
   }
   const scale = (await api(page, () => window.__MPH_TEST__.getState())).textureScale;
   check(
-    bad.length === 0 && scale < 1,
-    `book lab (${kind}, 3072 px): no picture loads in view through ${route.length} turns — the cover, a page over the garde, back to it and to the cover, the middle of the book (${bad.join(' · ') || 'none'}); the full pictures decoded at ${(scale * 100).toFixed(0)} % to fit 256 MB`,
+    bad.length === 0 && (!large || scale < 1),
+    `book lab (${kind}${large ? ', 3072 px' : ''}): no picture loads in view through ${route.length} turns — the cover, a page over the garde, back to it and to the cover, the middle of the book (${bad.join(' · ') || 'none'})${large ? `; the full pictures decoded at ${(scale * 100).toFixed(0)} % to fit 256 MB` : ''}`,
   );
-  await reopen(page, 2048);
+  if (large) await reopen(page, 2048);
 }
