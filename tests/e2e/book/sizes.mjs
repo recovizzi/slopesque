@@ -5,7 +5,7 @@
 import { check, shot, until } from '../lib.mjs';
 import { overflows } from '../page.mjs';
 import { BOOKS } from './home.mjs';
-import { back, cards, eachScreen, newBookWindow, openBook, pane } from './setup.mjs';
+import { back, cards, eachScreen, newBookWindow, openBook, pane, toHome } from './setup.mjs';
 
 export async function kept(L, first) {
   const f = first.frame;
@@ -42,7 +42,11 @@ export async function sizes(L) {
   await eachScreen(
     L,
     SIZES,
-    p => openBook(p.frame),
+    // the home, whatever book an earlier step left open
+    async p => {
+      await openBook(p.frame);
+      await toHome(p.frame);
+    },
     async (p, colors, { w, h, low }) => {
       const f = p.frame,
         app = pane(f),
