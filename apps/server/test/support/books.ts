@@ -13,10 +13,12 @@ import { ask, type Player, type Server } from './server.js';
 
 export const sha256 = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 
-/** A WebP of this size, of a colour of its own. */
+let drawn = 0;
+/** A WebP of this size, of a colour of its own (each call draws the next, so the fingerprints differ). */
 export async function webp(width = 32, height = 32) {
-  const [r, g, b] = [0, 0, 0].map(() => Math.floor(Math.random() * 256)) as [number, number, number];
-  return sharp({ create: { width, height, channels: 3, background: { r, g, b } } })
+  const n = ++drawn;
+  const background = { r: n % 256, g: (n >> 8) % 256, b: (n >> 16) % 256 };
+  return sharp({ create: { width, height, channels: 3, background } })
     .webp()
     .toBuffer();
 }
