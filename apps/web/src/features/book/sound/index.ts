@@ -21,4 +21,4 @@ export { bookOutput } from './output';
 export { APP_NAME, BOOK_OWNER, bookSource, type BookSource, type BookSoundPlayer } from './source';
 export { listenTo, type Listening } from './listen';
 export { useFilePlayer, type FilePlayer } from './file-player';
-export { listenDetail, previewDetail, useBookSound } from './use-book-sound';
+export { listenDetail, previewDetail, useBookSound } from './useBookSound';

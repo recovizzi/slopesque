@@ -131,6 +131,17 @@ describe('compressing in the worker', () => {
     await expect(encodeSound(sound(), 'normal', { signal: stop.signal })).rejects.toThrow('annulé');
     expect(workers).toHaveLength(1);
   });
+  test('the sound is consumed by a call: a second call fails clearly, a call refused before the transfer leaves it usable', async () => {
+    const workers = fakeWorker(w => w.reply({ type: 'done', mp3: Uint8Array.of(1) }));
+    const stop = new AbortController();
+    stop.abort(new Error('annulé'));
+    const s = sound();
+    await expect(encodeSound(s, 'normal', { signal: stop.signal })).rejects.toThrow('annulé');
+    expect(workers).toHaveLength(0);
+    await encodeSound(s, 'normal');
+    await expect(encodeSound(s, 'normal')).rejects.toThrow(/already consumed/);
+    expect(workers).toHaveLength(1);
+  });
   test('the encoder failing: a clear error', async () => {
     fakeWorker(w => w.reply({ type: 'error', message: 'oom' }));
     await expect(encodeSound(sound(), 'normal')).rejects.toThrow('La compression du son a échoué : oom');

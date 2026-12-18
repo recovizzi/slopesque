@@ -1,5 +1,5 @@
 // A PDF as the panel makes it: the writer loaded on demand, the pages asked one at a time, the file in parts, the
-// progress, the stop (T-264, X-P7; the file's structure is read back in packages/book).
+// progress, the stop (T-264; the file's structure is read back in packages/book).
 import { TRIM_MM } from '@slopesque/book';
 import type { PdfPage } from '@slopesque/book/pdf';
 import { describe, expect, it } from 'vitest';
@@ -24,8 +24,7 @@ const page = (): PdfPage => ({
 });
 
 describe('a PDF of the book', () => {
-  it('writes the pages asked one at a time into one file, and says how far it is', async () => {
-    const progress: string[] = [];
+  it('writes the pages asked one at a time into one file', async () => {
     let rendering = 0;
     const blob = await makePdf({
       info: INFO,
@@ -36,14 +35,12 @@ describe('a PDF of the book', () => {
         rendering--;
         return page();
       },
-      progress: (done, total) => progress.push(`${done}/${total}`),
     });
     expect(blob.type).toBe('application/pdf');
     const text = new TextDecoder('latin1').decode(new Uint8Array(await blob.arrayBuffer()));
     expect(text.startsWith('%PDF-1.7')).toBe(true);
     expect(text).toContain('/Count 4');
     expect(text.trimEnd().endsWith('%%EOF')).toBe(true);
-    expect(progress).toEqual(['1/4', '2/4', '3/4', '4/4']);
   });
 
   it('stops when asked: no file, no page asked after', async () => {

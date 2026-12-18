@@ -1,9 +1,8 @@
-// The PDF downloads made from the render pipeline (F-191…F-193b, T-264, TESTS.md X-P1, X-P3, X-P4, X-P7; R2B-01,
-// R2B-02): each picture asked for its target, one at a time, the pages and their boxes as planned, the cover's spine
-// in its colour, a stapled book's cover in two pages without a spine and a perfect bound one's with it, the garde
-// clipped edge to edge, the progress after each picture, the stop between two. The pages are rendered by a stand-in (a
-// small JPEG); the files' structure is read back by pdf-lib in packages/book (layout.test.ts), the boxes here from the
-// file's text.
+// The PDF downloads made from the render pipeline (F-191…F-193b, T-264): each picture asked for its target, one at a
+// time, the pages and their boxes as planned, the cover's spine in its colour, a stapled book's cover in two pages
+// without a spine and a perfect bound one's with it, the garde clipped edge to edge, the progress after each picture,
+// the stop between two. The pages are rendered by a stand-in (a small JPEG); the files' structure is read back by
+// pdf-lib in packages/book (layout.test.ts), the boxes here from the file's text.
 import {
   coverTemplate,
   perfectSpineMm,
@@ -99,7 +98,7 @@ describe('the screen PDF', () => {
 });
 
 describe('the printer’s PDF', () => {
-  it('its interior pages at 300 dpi, the bleed on the outer edge, the trim marks’ room when asked (X-P3)', async () => {
+  it('its interior pages at 300 dpi, the bleed on the outer edge, the trim marks’ room when asked', async () => {
     const { made, ctx, asked } = await opened();
     const file = await makePrintPdf(ctx, { marks: true });
     expect(file.name).toBe(`${made.book.slug}-imprimeur.pdf`);
@@ -122,7 +121,7 @@ describe('the printer’s PDF', () => {
     expect((await boxes(plain.blob, 'MediaBox')).map(m => m.w.toFixed(2))).toEqual(Array(4).fill('219.00'));
   });
 
-  it('stops between two pictures when asked: nothing made, nothing more rendered (X-P7)', async () => {
+  it('stops between two pictures when asked: nothing made, nothing more rendered', async () => {
     const { ctx, asked } = await opened(8);
     const stop = new AbortController();
     const made = makePrintPdf(
@@ -141,7 +140,7 @@ describe('the printer’s PDF', () => {
 });
 
 describe('the printer’s cover', () => {
-  it('one page from the two covers and the spine, its spine as the printer’s figures make it (X-P4)', async () => {
+  it('one page from the two covers and the spine, its spine as the printer’s figures make it', async () => {
     const { made, ctx, asked, renders } = await opened(24);
     const file = await makeCoverPdf(ctx, { paperMm: 0.15, boardMm: 2, marks: false });
     expect(file.name).toBe(`${made.book.slug}-couverture.pdf`);
@@ -162,7 +161,7 @@ const rgbOf = (hex: string) =>
   [1, 3, 5].map(i => String(Math.round((parseInt(hex.slice(i, i + 2), 16) / 255) * 1e4) / 1e4)).join(' ');
 
 describe('a soft book’s printer’s PDFs (F-193b)', () => {
-  it('its cover: two pages, TrimBox 2W × H, BleedBox 2W + 6 × H + 6, no spine (X-P4)', async () => {
+  it('its cover: two pages, TrimBox 2W × H, BleedBox 2W + 6 × H + 6, no spine', async () => {
     const { made, ctx, asked, renders } = await opened(24, SOFT);
     const file = await makeCoverPdf(ctx, { paperMm: 0.15, boardMm: 2, marks: false });
     expect(file.name).toBe(`${made.book.slug}-couverture.pdf`);
@@ -205,7 +204,7 @@ describe('a soft book’s printer’s PDFs (F-193b)', () => {
   });
 });
 
-describe('a perfect bound book’s printer’s cover (R2B-02)', () => {
+describe('a perfect bound book’s printer’s cover', () => {
   it('two pages, its spine between the covers on its colour, the garde clipped short of the glue', async () => {
     const { made, ctx, asked, renders } = await opened(24, PERFECT);
     const file = await makeCoverPdf(ctx, { paperMm: 0.06, boardMm: 2, marks: false });
