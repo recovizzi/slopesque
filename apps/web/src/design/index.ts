@@ -93,6 +93,7 @@ export { PageCard, type PageCardProps } from './composites/PageCard';
 export { Panel, PanelHead, type PanelHeadProps, type PanelProps, type PanelTone } from './composites/Panel';
 export { Popover, type PopoverProps } from './composites/Popover';
 export { Reader, type ReaderProps } from './composites/Reader';
+export { RenameDialog, type RenameDialogProps } from './composites/RenameDialog';
 export { RichInput, type RichInputHandle, type RichInputProps, type RichPicture } from './composites/RichInput';
 export { RichSelect, type RichOption, type RichSelectProps } from './composites/RichSelect';
 export { CustomEmoji, RichText, type RichTextProps } from './composites/RichText';

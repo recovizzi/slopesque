@@ -2,45 +2,22 @@
 // deleting one (confirmed), and — the 10 taken — choosing the one to delete before a new one is made, the least
 // recently opened proposed; cancelled, nothing is made nor deleted.
 import { useState } from 'react';
-import { Button, Choice, ConfirmDialog, Field, Modal, ModalButtons, TextInput, useNow } from '../../../design';
+import { Choice, ConfirmDialog, RenameDialog as Rename, useNow } from '../../../design';
 import { MAX_PROJECTS, leastRecent, type ProjectMeta } from './storage';
 import { NAME_MAX, cleanName, layersLabel, openedAgo } from './model';
 
-export function RenameDialog({
-  name,
-  onRename,
-  onCancel,
-}: {
-  name: string;
-  onRename: (name: string) => void;
-  onCancel: () => void;
-}) {
-  const [typed, setTyped] = useState(name);
-  const next = cleanName(typed);
-  return (
-    <Modal
-      title="Renommer le projet"
-      as="form"
-      onClose={onCancel}
-      onSubmit={e => {
-        e.preventDefault();
-        if (next) onRename(next);
-      }}
-    >
-      <Field label="Nom">
-        <TextInput value={typed} maxLength={NAME_MAX} autoFocus onChange={e => setTyped(e.target.value)} />
-      </Field>
-      <ModalButtons>
-        <Button variant="ghost" onClick={onCancel}>
-          Annuler
-        </Button>
-        <Button type="submit" disabled={!next}>
-          Renommer
-        </Button>
-      </ModalButtons>
-    </Modal>
-  );
-}
+/** « Renommer le projet »: its name, cleaned. */
+export const RenameDialog = (p: { name: string; onRename: (name: string) => void; onCancel: () => void }) => (
+  <Rename
+    title="Renommer le projet"
+    label="Nom"
+    value={p.name}
+    maxLength={NAME_MAX}
+    clean={cleanName}
+    onRename={p.onRename}
+    onCancel={p.onCancel}
+  />
+);
 
 export const DeleteDialog = ({
   name,
