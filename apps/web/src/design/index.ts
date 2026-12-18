@@ -14,6 +14,7 @@ export {
   useDismiss,
   useEscape,
   useFileDrop,
+  useFullscreen,
   useKeyed,
   useMedia,
   type FileDropOptions,

@@ -77,6 +77,30 @@ export function useMedia(query: string): boolean {
   );
 }
 
+/** Whether `el` is in full screen — without `el`, whether anything is: the whole panel's (its document) —, and its
+ *  toggle (out of full screen if anything is, else `el`, or the document, into it). A refusal (no gesture of the
+ *  player's, a browser that does not allow it) leaves things as they are. */
+export function useFullscreen(el?: RefObject<HTMLElement | null>): [boolean, () => void] {
+  const shown = useCallback(
+    () =>
+      typeof document !== 'undefined' &&
+      document.fullscreenElement !== null &&
+      (!el || document.fullscreenElement === el.current),
+    [el],
+  );
+  const [on, setOn] = useState(shown);
+  useEffect(() => {
+    const changed = () => setOn(shown());
+    document.addEventListener('fullscreenchange', changed);
+    return () => document.removeEventListener('fullscreenchange', changed);
+  }, [shown]);
+  const toggle = useCallback(() => {
+    if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => {});
+    else void (el ? el.current : document.documentElement)?.requestFullscreen?.().catch(() => {});
+  }, [el]);
+  return [on, toggle];
+}
+
 /** Copying a text with its answer shown for a moment: `copy(text)` sets `state` to `'ok'` (or `'fail'` when the
  *  clipboard refuses), then back to `''` after `ms`; the timer is cancelled when the piece goes. */
 export function useCopy(ms = 1600) {

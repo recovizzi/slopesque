@@ -7,6 +7,7 @@
 // Controlled: `value`, `onChange(text)`. Props: label (accessible name: « Rechercher »), shortcut, className (placement),
 // and the input's own attributes (placeholder, autoFocus, id, onFocus…). Sheet: search-field.css (no custom property).
 import { useEffect, useRef, type ComponentProps } from 'react';
+import { takesKeys } from '../../lib/typing';
 import { cls } from '../cls';
 import { Icon } from '../primitives/Icon';
 import { IconButton } from '../primitives/IconButton';
@@ -26,11 +27,8 @@ export interface SearchFieldProps extends Omit<
   className?: string;
 }
 
-const typing = (t: EventTarget | null) =>
-  t instanceof HTMLElement && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName));
-
 const wanted: Record<SearchShortcut, (e: KeyboardEvent) => boolean> = {
-  '/': e => e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e.target),
+  '/': e => e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !takesKeys(e.target),
   'Ctrl+F': e => (e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'f',
 };
 

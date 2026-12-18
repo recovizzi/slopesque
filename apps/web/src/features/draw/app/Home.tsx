@@ -9,6 +9,7 @@ import { countLine } from './model';
 import { ProjectCard, type CardAction } from './ProjectCard';
 import { MEMORY_ONLY } from './storage';
 import type { ListedProject } from './useProjectList';
+import { takesKeys } from '../../../lib/typing';
 
 export interface HomeProps {
   projects: readonly ListedProject[];
@@ -24,15 +25,11 @@ export interface HomeProps {
   onAction: (id: string, a: CardAction) => void;
 }
 
-/** A field being typed in: its paste is its own (the chat's field, a name). */
-const typing = (t: EventTarget | null) =>
-  t instanceof HTMLElement && (t.isContentEditable || t.closest('input, textarea, [contenteditable]') !== null);
-
 export function Home({ projects, loaded, memory, pasting, onBlank, onPicture, onOpen, onAction }: HomeProps) {
   const now = useNow(60_000);
   const input = useRef<HTMLInputElement>(null);
   const paste = useEffectEvent((e: ClipboardEvent) => {
-    const file = e.clipboardData && !typing(e.target) ? pastedFile(e.clipboardData) : null;
+    const file = e.clipboardData && !takesKeys(e.target) ? pastedFile(e.clipboardData) : null;
     if (!file) return;
     e.preventDefault();
     onPicture(file, file.name && file.name !== 'image.png' ? file.name : null);

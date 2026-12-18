@@ -7,8 +7,16 @@
 // make the panel bigger. « ⊞ » shows every page over the editor (Échap closes it). A sound file dropped anywhere on
 // it opens the import window. PageUp / PageDown change the page, Ctrl+S keeps a version, Ctrl+Entrée — or Tab with the
 // focus on the page — shows the book.
-import { useEffect, useState, type ReactNode } from 'react';
-import { AppFrame, DropZone, cls, useEscape, type AppFrameAction, type FrameLayout } from '../../../design';
+import { useState, type ReactNode } from 'react';
+import {
+  AppFrame,
+  DropZone,
+  cls,
+  useEscape,
+  useFullscreen,
+  type AppFrameAction,
+  type FrameLayout,
+} from '../../../design';
 import type { BookStore } from '../storage';
 import type { BookAssets } from './assets';
 import { BookTitle, PageNav, SaveStatus } from './bar';
@@ -45,21 +53,6 @@ export interface StudioViewProps {
   say(message: string): void;
   /** A layout given (tests, the kit): nothing measured. */
   layout?: FrameLayout;
-}
-
-function useFullscreen(): [boolean, () => void] {
-  const [on, setOn] = useState(() => typeof document !== 'undefined' && document.fullscreenElement !== null);
-  useEffect(() => {
-    const f = () => setOn(document.fullscreenElement !== null);
-    document.addEventListener('fullscreenchange', f);
-    return () => document.removeEventListener('fullscreenchange', f);
-  }, []);
-  // a refusal (no gesture of the player's, a browser that does not allow it) leaves the panel as it is
-  const toggle = () =>
-    void (
-      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()
-    )?.catch(() => {});
-  return [on, toggle];
 }
 
 export function StudioView(p: StudioViewProps) {

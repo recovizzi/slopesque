@@ -13,6 +13,7 @@
 // Sheet: context-menu.css (no custom property).
 import { useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { takesKeys } from '../../lib/typing';
 import { TOUCH_HOLD_MS, TOUCH_SLOP } from '../pointer-drag';
 import { FloatingMenu } from './Menu';
 
@@ -31,9 +32,6 @@ type Opening = { x: number; y: number } | { el: HTMLElement };
 
 /** The pointer a `contextmenu` event came from, where the browser says it (a PointerEvent). */
 const pointerOf = (e: Event) => ('pointerType' in e && typeof e.pointerType === 'string' ? e.pointerType : null);
-
-const typedIn = (t: EventTarget) =>
-  t instanceof HTMLElement && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName));
 
 export function ContextMenu({ label, items, disabled, touchHold = true, children }: ContextMenuProps) {
   const [opening, setOpening] = useState<Opening | null>(null);
@@ -60,7 +58,7 @@ export function ContextMenu({ label, items, disabled, touchHold = true, children
   };
 
   const onContextMenu = (e: MouseEvent<HTMLElement>) => {
-    if (disabled || e.defaultPrevented || typedIn(e.target)) return;
+    if (disabled || e.defaultPrevented || takesKeys(e.target)) return;
     e.preventDefault();
     if (!touchHold && (touching.current || pointerOf(e.nativeEvent) === 'touch')) return;
     // a menu key without a pointer reports no position: the element it was pressed on
@@ -68,7 +66,7 @@ export function ContextMenu({ label, items, disabled, touchHold = true, children
     open(keyboard ? { el: e.target as HTMLElement } : { x: e.clientX, y: e.clientY });
   };
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
-    if (disabled || e.defaultPrevented || typedIn(e.target)) return;
+    if (disabled || e.defaultPrevented || takesKeys(e.target)) return;
     if (e.key !== 'ContextMenu' && !(e.shiftKey && e.key === 'F10')) return;
     e.preventDefault();
     if (e.target instanceof HTMLElement) open({ el: e.target });
@@ -77,7 +75,7 @@ export function ContextMenu({ label, items, disabled, touchHold = true, children
     drop();
     held.current = false;
     touching.current = e.pointerType === 'touch';
-    if (disabled || e.pointerType === 'mouse' || typedIn(e.target)) return;
+    if (disabled || e.pointerType === 'mouse' || takesKeys(e.target)) return;
     if (!touchHold && e.pointerType === 'touch') return;
     const { clientX: x, clientY: y } = e;
     hold.current = {

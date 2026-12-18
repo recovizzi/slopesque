@@ -13,10 +13,7 @@ import { copyEvent, holdsCopy, pasteCopied } from '../layers/clipboard';
 import { useEditorStore } from '../store/context';
 import type { EditorMessage } from '../types';
 import { importFiles } from './imports';
-
-/** A field being typed in: its paste is its own (a colour's code, a layer's name, a text written on the canvas). */
-const typing = (t: Element) =>
-  t instanceof HTMLElement && (t.isContentEditable || t.closest('input, textarea, [contenteditable]') !== null);
+import { takesKeys } from '../../../../lib/typing';
 
 /** The element of the editor `root` a clipboard event is for: its target in the editor, or — sent to the page's body
  *  (no text chosen) — the editor's focused element; null: not the editor's. */
@@ -35,7 +32,7 @@ export function useImports(root: RefObject<HTMLElement | null>, say: (m: EditorM
   const { paste, drop } = store.getState().profile.imports;
   const onPaste = useEffectEvent((e: ClipboardEvent) => {
     const at = clipboardTarget(root.current, e);
-    if (!at || e.defaultPrevented || typing(at) || store.getState().engine?.editing()) return;
+    if (!at || e.defaultPrevented || takesKeys(at) || store.getState().engine?.editing()) return;
     const data = e.clipboardData;
     if (!data) return;
     if (holdsCopy(store, data)) {
