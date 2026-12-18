@@ -38,15 +38,11 @@ export function printZones(
 ): PrintZones {
   const surface = { w: page.draw.canvas.width, h: page.draw.canvas.height };
   const { role } = page;
-  const place: PagePlace = isCover(role)
-    ? { role }
-    : {
-        role: 'interior',
-        number: Math.max(
-          1,
-          book.pages.findIndex(r => r.id === page.id),
-        ),
-      };
+  const number = Math.max(
+    1,
+    book.pages.findIndex(r => r.id === page.id),
+  );
+  const place: PagePlace = isCover(role) ? { role } : { role: 'interior', number };
   const m = placeMarks(book.format, book, place);
   const bleedSides: Side[] = ['top', 'bottom', placeSpineSide(place) === 'left' ? 'right' : 'left'];
   return { surface, trim: pxRect(m.face), safe: pxRect(m.safe), bleedSides, hinge: m.hinge && pxRect(m.hinge) };

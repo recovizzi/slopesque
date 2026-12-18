@@ -56,14 +56,8 @@ const shift = (r: Rect, d: number): Rect => ({ ...r, x: r.x + d, y: r.y + d });
 
 /** The finished size of the page at `index`: a cover's face, else the page's cut. */
 function finished(book: BookShape, index: number): Size {
-  const { face } = placeMarks(
-    book.format,
-    book,
-    placeOf(
-      book.pages.map(p => p.role),
-      index,
-    ),
-  );
+  const roles = book.pages.map(p => p.role);
+  const { face } = placeMarks(book.format, book, placeOf(roles, index));
   return { w: face.w, h: face.h };
 }
 
