@@ -46,15 +46,13 @@ export async function bands(page, kind) {
   const glued = kind === 'perfectBound';
   const control = await api(page, async () => {
     const e = window.bookLab.engine();
-    const before = e.afterPose;
-    e.afterPose = () => {
-      before?.();
+    const off = e.onPose(() => {
       for (const b of [e.meshes.blocks.left, e.meshes.blocks.right]) b.material.mph.uColumns.value = 1e4;
-    };
+    });
     window.__MPH_TEST__.goToSpread(2);
     await window.__MPH_TEST__.whenIdle();
     const r = window.bookLab.bandsCheck();
-    e.afterPose = before;
+    off();
     return r;
   });
   await api(page, () => window.bookLab.engine().setQuality('high'));

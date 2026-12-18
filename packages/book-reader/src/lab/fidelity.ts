@@ -5,6 +5,7 @@ import { CHART, chartPage } from '../demo/index.js';
 import type { BookEngine } from '../engine/engine.js';
 import { screenPoint } from '../engine/test-api.js';
 import { deltaE2000, hexRgb, rgbLab, type Rgb } from './colour.js';
+import { readAround } from './read.js';
 
 export interface PatchReading {
   hex: string;
@@ -40,28 +41,6 @@ async function settle(e: BookEngine, position: number): Promise<void> {
   e.uploads();
 }
 
-/** The mean colour of the canvas around a point (CSS pixels, `radius` device pixels round it), read just after a
- *  picture is drawn. */
-export function readAround(e: BookEngine, x: number, y: number, radius = RADIUS): Rgb {
-  const gl = e.stage.renderer.getContext();
-  const { h, dpr } = e.stage.size;
-  const side = 2 * radius + 1;
-  const px = new Uint8Array(side * side * 4);
-  gl.readPixels(
-    Math.round(x * dpr) - radius,
-    Math.round((h - y) * dpr) - radius,
-    side,
-    side,
-    gl.RGBA,
-    gl.UNSIGNED_BYTE,
-    px,
-  );
-  const sum = [0, 0, 0];
-  for (let i = 0; i < px.length; i += 4) for (let c = 0; c < 3; c++) sum[c]! += px[i + c]!;
-  const n = side * side;
-  return [sum[0]! / n, sum[1]! / n, sum[2]! / n];
-}
-
 /** The demo book's colour chart measured (the engine shows that spread after). */
 export async function colourFidelity(e: BookEngine): Promise<ColourCheck> {
   const chart = chartPage(e.dims.sheets);
@@ -70,7 +49,7 @@ export async function colourFidelity(e: BookEngine): Promise<ColourCheck> {
   const patches = CHART.map(p => {
     // the chart's picture is a left page here: its left edge is the page's outer edge
     const at = screenPoint(e, { side: chart.side, u: 1 - p.x, v: 1 - p.y });
-    const read = readAround(e, at.x, at.y);
+    const read = readAround(e, at.x, at.y, RADIUS);
     return { hex: p.hex, read: hex(read), deltaE: deltaE2000(rgbLab(hexRgb(p.hex)), rgbLab(read)) };
   });
   const values = patches.map(p => p.deltaE);

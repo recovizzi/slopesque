@@ -6,7 +6,7 @@
 // textures and sound are `data:` addresses (`fixtureHtml`) —, its cover an orange the canvas is searched for; the
 // fixture also stapled (« non relié »: its covers the page's size, no spine) and perfect bound (« dos carré collé »:
 // soft covers, a flat spine as wide as its pages make it), the reader reading its binding; in Chromium, back to the
-// front garde, the garde no longer changing once the page has landed (`garde-return.mjs`).
+// front garde, the garde no longer changing once the page has landed (`endpaper-return.mjs`).
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -18,7 +18,7 @@ import { chromium, firefox } from 'playwright';
 import { PNG } from 'pngjs';
 import { check, ROOT, SOFT_GL, until } from '../lib.mjs';
 import { idle, state } from './engine.mjs';
-import { gardeReturn } from './garde-return.mjs';
+import { endpaperReturn } from './endpaper-return.mjs';
 
 const READER = path.join(ROOT, 'packages/book-reader/dist');
 const CACHE = path.join(ROOT, 'tests/e2e/.cache/book');
@@ -205,7 +205,7 @@ export async function offline(file, label = 'the single file', { fixture = false
       turned.to === turned.from + 1,
       `book offline (${name}): a page turns by a drag (${turned.from} → ${turned.to}, « ${turned.label} »)`,
     );
-    if (name === 'Chromium') await gardeReturn(b.page, `book offline (${name}, ${binding})`);
+    if (name === 'Chromium') await endpaperReturn(b.page, `book offline (${name}, ${binding})`);
     if (turned.audio === null)
       console.log(`  (book offline, ${name}: the reader has no sound yet — their decoding is checked once it has)`);
     else

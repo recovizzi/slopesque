@@ -1,12 +1,15 @@
 // A turn in the 3D engine's lab measured frame by frame (`bookLab.leavesCheck`: the leaves as the engine's materials
 // place them): never under the page below, no opening at the gutter, coming down from its middle on, close to the
-// page in its last tenth. Run by `lab.mjs` on each binding.
+// page in its last tenth. Run by `lab.mjs` on each binding; on the first, the curves those checks trust in their
+// TypeScript drawn by the same GLSL: the curl's and the gutter's two copies run on the GPU and compared
+// (`bookLab.curlCheck`, `bookLab.gutterShapeCheck`; spec « Deux copies équivalentes de la courbure »).
 import { check } from '../lib.mjs';
 import { api, idle } from './engine.mjs';
 
 /** A turn each way from a middle spread, measured at every frame (1/60 s) as the engine's materials place the leaves;
  *  then forward again, drawn, the gutter read (`gutterFrames`). */
 export async function turnFrames(page, kind) {
+  if (kind === 'hardcover') await copies(page);
   for (const dir of [1, -1]) {
     await api(page, p => window.__MPH_TEST__.goToSpread(p), 4);
     await idle(page);
@@ -76,5 +79,16 @@ async function gutterFrames(page, kind, length) {
   check(
     least > 3 && slit <= 25,
     `book lab (${kind}): the gutter in ${seen.length} pictures of a turn (${end.length} from its last twelve frames to six after), never the background (ΔE2000 ${least.toFixed(1)} at least), no slit (${slit.toFixed(1)} L* at most)`,
+  );
+}
+
+/** The GLSL copies of the curl and of the gutter (a leaf's height across it, a block's top dipping with its page)
+ *  against their TypeScript, on the GPU: their largest gap under 1e-3 cm. */
+async function copies(page) {
+  const r = await api(page, () => ({ curl: window.bookLab.curlCheck(), gutter: window.bookLab.gutterShapeCheck() }));
+  const cm = x => x?.maxError.toExponential(2);
+  check(
+    r.curl?.maxError < 1e-3 && r.gutter?.maxError < 1e-3,
+    `book lab: the GLSL copies as their TypeScript — the curl ${cm(r.curl)} cm at most (${r.curl?.folds} folds × ${r.curl?.points} points), the gutter ${cm(r.gutter)} cm (${r.gutter?.shapes} shapes × ${r.gutter?.points} points; ${JSON.stringify(r.gutter?.worst)})`,
   );
 }

@@ -8,7 +8,7 @@
 // the centre spread and on the closed book's fold; a perfect bound book's flat spine, its pages rising at the gutter;
 // a turn each way measured frame by frame (`lab-turns.mjs`); the staples never popping through a turn; no block
 // showing through the pages at any quality level (`lab-bands.mjs`); the gardes like pages, nothing but a turning leaf
-// over them at any frame (`lab-garde.mjs`); no picture loading in view, coming back to a garde or a spread just left
+// over them at any frame (`lab-endpaper.mjs`); no picture loading in view, coming back to a garde or a spread just left
 // (`lab-reload.mjs`). One step per check (`labColours` … `labReload`, book.mjs), each on the three bindings in turn, in
 // one page built once (`labPage`).
 import { chromium } from 'playwright';
@@ -18,7 +18,7 @@ import { buildKit, KIT_DIST, serveDist } from '../visual/kit-build.mjs';
 import { gluedSpine, staples } from './lab-binding.mjs';
 import { turnFrames } from './lab-turns.mjs';
 import { bands } from './lab-bands.mjs';
-import { gardes } from './lab-garde.mjs';
+import { endpapers } from './lab-endpaper.mjs';
 import { noReload } from './lab-reload.mjs';
 
 const ORIGIN = 'http://lab.test';
@@ -282,7 +282,7 @@ export const labStaples = eachBinding(async (page, kind) => {
 });
 export const labTurns = eachBinding(turnFrames);
 export const labBands = eachBinding(bands);
-export const labGarde = eachBinding(gardes);
+export const labEndpapers = eachBinding(endpapers);
 export const labReload = eachBinding(noReload);
 
 /** The lab's page closed, no error seen in it through its steps. */

@@ -980,23 +980,23 @@ Rémi a essayé `feat/book-app` à `7eefb9b7` (proposal, décisions 86 à 89 ; s
   montre sous la page qui la quitte, avec l'ombre de celle-ci, comme une page sous une page ; tout autre bloc garde
   son épaisseur et son tassement (`blockSheets`, `turns/leaf-pose.ts`). Aucune mémoire de plus ; le plan des textures
   ne change pas (l'habillage reste gardé en pleine définition pour la vie du livre où il tient, §19d). Tests : le
-  livre posé image par image dans chaque reliure (`scene/garde.test.ts`), et dans le Lab, chaque image de la
+  livre posé image par image dans chaque reliure (`scene/endpaper.test.ts`), et dans le Lab, chaque image de la
   couverture ouverte, d'une page tournée sur la garde puis du retour, devant et derrière, lue telle quelle et garde
-  seule (`bookLab.gardeCheck`, `tests/e2e/book/lab-garde.mjs`) ; l'aperçu du panneau, le HTML hors ligne (Chromium)
+  seule (`bookLab.endpaperCheck`, `tests/e2e/book/lab-endpaper.mjs`) ; l'aperçu du panneau, le HTML hors ligne (Chromium)
   et le livre publié reviennent sur la garde d'une planche 2 : une fois la page posée, la garde ne change plus
-  (`garde-return.mjs`).
+  (`endpaper-return.mjs`).
 - **La passe de qualité.** Sur la méthode d'ARCH-004 : mesures du code ajouté, revues par zone, constats dans
   `.ai-docs/apps-011/work/AUDIT-MPH.md`, « À faire » corrigés sans changement de comportement, de protocole, de schéma
   ni de format, « À décider » au lot 9 (`.ai-docs/apps-011/QUESTIONS-9.md`), docs remises à jour, relecture à neuf ;
   puis la porte complète (§13.9), celle que 7.14 attend.
 - **Le contrôle du Lab et la CI (décisions 98 à 100).** Le Lab de la suite `book` est découpé en neuf étapes
-  (`labColours`, `labHand`, `labDressing`, `labRotation`, `labStaples`, `labTurns`, `labBands`, `labGarde`,
-  `labReload`), chacune sur les trois reliures, sur une page construite une fois (`labPage`) : `--only labGarde` ne
+  (`labColours`, `labHand`, `labDressing`, `labRotation`, `labStaples`, `labTurns`, `labBands`, `labEndpapers`,
+  `labReload`), chacune sur les trois reliures, sur une page construite une fois (`labPage`) : `--only labEndpapers` ne
   paie plus que la garde, et chaque partie a son temps. La garde et le retour sans rechargement se lisent sur une page de
   280 × 200 (sous SwiftShader, chaque image dessinée coûte ses pixels ; les textures n'en dépendent pas). La garde est
   lue **par les pixels** sur le relié et **par la pose** du livre sur les deux autres
-  (`gardePose` : le bloc de son côté ou une feuille au repos dessinés sur elle, sans dessin), avec le **témoin**
-  `gardeWitness` (les blocs posés par leur ancienne règle) que le contrôle doit voir — sur le relié par les pixels, en
+  (`endpaperPose` : le bloc de son côté ou une feuille au repos dessinés sur elle, sans dessin), avec le **témoin**
+  `endpaperWitness` (les blocs posés par leur ancienne règle) que le contrôle doit voir — sur le relié par les pixels, en
   agrafé par la pose ; en dos carré collé, le bloc d'une feuille de l'exemple est trop mince pour être dessiné, le
   défaut n'y apparaissait pas (`lab/garde-pose.test.ts` le dit aussi). Les très grandes pages (3072 px) sur le seul
   relié ; les deux autres font le même parcours dans les images du Lab (2048 px). Mesuré sous SwiftShader : la garde de 502 s à 57–85 s, le

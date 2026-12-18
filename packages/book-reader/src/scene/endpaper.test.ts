@@ -1,4 +1,4 @@
-// A garde shown like a page: turning back to it (or turning its last page away), nothing but the turning leaf lies over
+// An endpaper shown like a page: turning back to it (or turning its last page away), nothing but the turning leaf lies over
 // it — the block of the sheets leaving it is no longer drawn, from the turn's first frame to the end of its settling —,
 // while every other block is drawn as before: under a resting page, at its shown height. A reading stepped frame by
 // frame, the book posed at each, every binding.
@@ -60,9 +60,9 @@ function frames(d: BookDims, binding: Binding, from: number, dir: 1 | -1): Frame
 
 const blockHeight = (d: BookDims, count: number) => Math.max(0.001, count * d.ts - 0.01);
 
-describe('a garde shown like a page', () => {
+describe('an endpaper shown like a page', () => {
   for (const [name, d, binding] of BINDINGS) {
-    it(`${name}: back to the front garde, no block over it at any frame`, () => {
+    it(`${name}: back to the front endpaper, no block over it at any frame`, () => {
       const f = frames(d, binding, 2, -1);
       expect(f.some(x => x.turning.length)).toBe(true);
       expect(f.at(-1)!.left).toBe(1);
@@ -71,7 +71,7 @@ describe('a garde shown like a page', () => {
       for (const x of f) expect([x.blocks.left, x.resting.left]).toEqual([false, []]);
     });
 
-    it(`${name}: the last page turned away from the back garde, no block over it at any frame`, () => {
+    it(`${name}: the last page turned away from the back endpaper, no block over it at any frame`, () => {
       const last = d.leaves - 1;
       const f = frames(d, binding, last - 1, 1);
       expect(f.at(-1)!.left).toBe(last);
@@ -79,7 +79,7 @@ describe('a garde shown like a page', () => {
       for (const x of f) expect([x.blocks.right, x.resting.right]).toEqual([false, []]);
     });
 
-    it(`${name}: a page turned over the garde: its block grows under it once it rests there, as before`, () => {
+    it(`${name}: a page turned over the endpaper: its block grows under it once it rests there, as before`, () => {
       const f = frames(d, binding, 1, 1);
       for (const x of f.filter(y => y.turning.length)) expect(x.blocks.left).toBe(false);
       const end = f.at(-1)!;

@@ -2,13 +2,13 @@
 // en forêt » under a name of her choice (checked as typed: « Libre »), its progress, then its link: copied, its QR
 // code, sent to the chat's field — on the books' origin, never the server's —; a browser without the extension opens
 // the address — the book's page from the books' origin, its Open Graph, its reader, back to its front garde without the
-// garde changing once the page has landed (`garde-return.mjs`) —; Hugo, another account, finds the
+// garde changing once the page has landed (`endpaper-return.mjs`) —; Hugo, another account, finds the
 // name taken; Léa « Retirer… »: the address answers 404 « Ce livre n'est plus en ligne », and the name is free again
 // for Hugo. The publication's screens in light and dark at 360 and 780 px.
 import { chromium } from 'playwright';
 import { fieldValue } from '../field.mjs';
 import { BOOKS_URL, check, SERVER, shot, SOFT_GL, until } from '../lib.mjs';
-import { gardeReturn } from './garde-return.mjs';
+import { endpaperReturn } from './endpaper-return.mjs';
 import { chooseOutput, openFinish, SOUND_BOOK } from './outputs.mjs';
 import { EDITOR_LOAD, newBookWindow, openBook, pane, panel } from './setup.mjs';
 
@@ -49,7 +49,7 @@ async function visit(url) {
   if (seen.canvas) {
     await page.goto(`${url}?test=1`);
     if (await until(() => page.evaluate(() => Boolean(window.__MPH_TEST__)), 20000))
-      await gardeReturn(page, 'book publish: the published reader');
+      await endpaperReturn(page, 'book publish: the published reader');
     else check(false, 'book publish: the published reader in its test mode');
   }
   await browser.close();

@@ -1,16 +1,16 @@
-// Back to the front garde in any reader in its test mode (`window.__MPH_TEST__`: the panel's preview, the single HTML
-// file — the published reader's bundle): the first spread's garde read on the canvas, then the page lying over it turned
-// back by a drag, frame by frame: once the page has landed, the garde no longer changes (the block of the sheet
+// Back to the front endpaper in any reader in its test mode (`window.__MPH_TEST__`: the panel's preview, the single HTML
+// file — the published reader's bundle): the first spread's endpaper read on the canvas, then the page lying over it turned
+// back by a drag, frame by frame: once the page has landed, the endpaper no longer changes (the block of the sheet
 // leaving it must not cover it until the block has settled: it would seem to load). The lab reads every frame of the turn too
-// (`lab-garde.mjs`).
+// (`lab-endpaper.mjs`).
 import { check } from '../lib.mjs';
 
-/** A channel's change past this, the garde changed after the page landed (the rounding of a same picture: 1; a plain
- *  garde, the fixture's, against the block's paper that covered it: 6). */
+/** A channel's change past this, the endpaper changed after the page landed (the rounding of a same picture: 1; a plain
+ *  endpaper, the fixture's, against the block's paper that covered it: 6). */
 const POP = 2;
 
 /** `canvas`: the reader's canvas in `frame` (a page or a frame). */
-export async function gardeReturn(frame, label, canvas = 'canvas') {
+export async function endpaperReturn(frame, label, canvas = 'canvas') {
   const r = await frame.evaluate(async selector => {
     const api = window.__MPH_TEST__;
     const canvas = document.querySelector(selector);
@@ -20,7 +20,7 @@ export async function gardeReturn(frame, label, canvas = 'canvas') {
     api.goToSpread(1);
     await api.whenIdle();
     const rect = api.getState().pages.left;
-    // a grid of points over most of the garde, in the canvas's pixels
+    // a grid of points over most of the endpaper, in the canvas's pixels
     const points = [];
     for (let i = 1; i < 6; i++)
       for (let j = 1; j < 6; j++)
@@ -48,6 +48,6 @@ export async function gardeReturn(frame, label, canvas = 'canvas') {
   }, canvas);
   check(
     r.position === 1 && r.frames === 20 && r.pop <= POP,
-    `${label}: back to the garde, it no longer changes once the page has landed (${r.pop} / 255 at most over ${r.frames} frames, ≤ ${POP})`,
+    `${label}: back to the endpaper, it no longer changes once the page has landed (${r.pop} / 255 at most over ${r.frames} frames, ≤ ${POP})`,
   );
 }

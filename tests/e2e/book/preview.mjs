@@ -1,7 +1,7 @@
 // « Voir le livre » (F-101 to F-103, F-123, T-110, T-111). The preview of a drawn book (« Livre d'exemple », the
 // development build's) from its studio by Ctrl+Entrée, the engine in its test mode: its real pages rendered, the scenes of the engine — the closed cover, spread 2, a page lifted halfway
 // from its top corner, the zoom ×2, the spine, the three backgrounds — each drawn twice the same, pixel for pixel; back
-// to the front garde, the garde no longer changing once the page has landed (`garde-return.mjs`);
+// to the front garde, the garde no longer changing once the page has landed (`endpaper-return.mjs`);
 // Escape closes the preview, not the panel: the studio again. Tab on the page opens it, « Éditer cette page » comes
 // back on the page aimed at; a version « Ouvrir en lecture », read only. Then the preview's screens in light and dark,
 // at 360, 780 and 1280 px, and in a low panel.
@@ -11,7 +11,7 @@ import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 import { check, shot, until } from '../lib.mjs';
 import { api, goTo, idle, state } from './engine.mjs';
-import { gardeReturn } from './garde-return.mjs';
+import { endpaperReturn } from './endpaper-return.mjs';
 import { EDITOR_LOAD, eachScreen, openBook, pane, panel, SCREEN_SIZES, titles, toHome } from './setup.mjs';
 
 export const SAMPLE = 'Pipo le petit nuage';
@@ -126,7 +126,7 @@ export async function preview(L) {
     check((await state(f)).background === kind, `book: the background « ${kind} »`);
   }
 
-  await gardeReturn(f, 'book: the preview', '.mph-preview-canvas');
+  await endpaperReturn(f, 'book: the preview', '.mph-preview-canvas');
 
   check(await closed(f, p.page), 'book: Escape closes the preview, the panel stays: the studio again (F-103)');
   await f.addStyleTag({ content: '.mph-preview-head, .mph-preview-foot { visibility: visible; }' });

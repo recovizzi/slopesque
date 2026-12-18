@@ -1,10 +1,12 @@
-// The lab's debugging switches and checks: the debug layer's flags, the extra passes, the GPU check of the curl, the
-// colour fidelity measured on the demo book's chart (T-133), the preset's JSON (F-106) and its reset.
+// The lab's debugging switches and checks: the debug layer's flags, the extra passes, the GPU checks of the curl and
+// of the gutter (their GLSL against their TypeScript), the colour fidelity measured on the demo book's chart (T-133),
+// the preset's JSON (F-106) and its reset.
 import { useState } from 'react';
 import { DEFAULT_PRESET, type BookEngine } from '@slopesque/book-reader';
 import {
   colourFidelity,
   curlEquivalence,
+  gutterEquivalence,
   FIDELITY_MAX_MEAN,
   type DebugFlags,
   type DebugLayer,
@@ -90,6 +92,16 @@ export function LabChecks({ engine, pane, say }: ChecksProps) {
       });
   };
 
+  const gutter = () => {
+    const e = engine();
+    const r = e ? gutterEquivalence(e.stage.renderer) : null;
+    if (r)
+      say({
+        tone: r.maxError < 1e-3 ? 'ok' : 'alert',
+        text: `Gouttière GLSL ↔ TS : écart max ${r.maxError.toExponential(2)} cm (${r.shapes} formes × ${r.points} points).`,
+      });
+  };
+
   const colours = () => {
     const e = engine();
     if (e)
@@ -105,6 +117,9 @@ export function LabChecks({ engine, pane, say }: ChecksProps) {
     <Stack dir="row" gap={3} wrap>
       <Button size="sm" variant="ghost" onClick={curve}>
         Vérifier la courbure
+      </Button>
+      <Button size="sm" variant="ghost" onClick={gutter}>
+        Vérifier la gouttière
       </Button>
       <Button size="sm" variant="ghost" onClick={colours}>
         Mesurer les couleurs
