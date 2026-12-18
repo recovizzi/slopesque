@@ -1,9 +1,8 @@
 // The EPUB of a book, before its files are written (spec § 9.8, F-180…F-185, T-250…T-255): one EPUB page a page of
 // the book, covers included, each on its real side (the front cover and the odd interior pages on the right, the even
 // ones and the back cover on the left: where their binding is not); the part of the page each one shows (the finished
-// page, a cover's board) ; the words of the page; the sounds its cue plays and the corner of its
-// sound button, outside the safety zone. Pure: the pictures are rendered by the web, which writes the files (xhtml.ts,
-// opf.ts) as they come.
+// page, a cover's board); the words of the page; the sounds its cue plays and the corner of its sound button, outside
+// the safety zone. Pure: the pictures are rendered by the web, which writes the files (xhtml.ts, opf.ts) as they come.
 import { EPUB_LARGE_SIDE, EPUB_SIDE, type RenderTarget } from '../render/targets.js';
 import { placeMarks, placeOf, placeSpineSide, type PagePlace, type Rect, type Size } from '../geometry.js';
 import type { Book } from '../schema/book.js';
@@ -11,14 +10,14 @@ import type { Language } from '../schema/common.js';
 import type { PageRole } from '../schema/page.js';
 import type { Sound } from '../schema/sound.js';
 
-/** The long side of the pages' pictures: 1600 px by default, 2048 as an option. */
+/** The long side of the pages' pictures: 1600 px by default, 2048 as an option (T-252). */
 export const EPUB_SIDES = [EPUB_SIDE, EPUB_LARGE_SIDE] as const;
 export type EpubSide = (typeof EPUB_SIDES)[number];
 
 /** The render target of the pictures at this side. */
 export const epubTarget = (side: EpubSide): RenderTarget => (side === EPUB_SIDE ? 'epub' : 'epub-large');
 
-/** A page's picture as rendered: its size. Always a JPEG (the pages are on paper, never transparent). */
+/** A page's picture as rendered: its size. Always a JPEG: the pages are on paper, never transparent (T-251). */
 export interface EpubImage {
   w: number;
   h: number;
