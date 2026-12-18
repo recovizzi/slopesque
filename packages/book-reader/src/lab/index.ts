@@ -1,8 +1,8 @@
 // @slopesque/book-reader/lab — what only `?book-lab` uses (F-104…F-108): the ambient occlusion and the depth of field
 // (off by default, T-082, T-083), the debugging helpers, the GPU checks of the curl's and the gutter's two copies,
 // the colour fidelity measured on the demo book's chart (T-133), the engine's numbers, its leaves measured at a moment
-// of a turn, the blocks never showing through the pages, nothing but a turning leaf over a garde, what each spread
-// shows of the book's textures.
+// of a turn, the blocks never showing through the pages, nothing but a turning leaf over a garde (drawn, or by its
+// pose; with the witness of the old blocks), what each spread shows of the book's textures.
 import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import type { BookEngine } from '../engine/engine.js';
@@ -19,7 +19,8 @@ export type { LeavesCheck } from './turn-check.js';
 export { gutterColumn, type GutterCheck } from './gutter-check.js';
 export { foldCheck, type FoldCheck } from './fold-check.js';
 export { bandsCheck, BAND_STEP, type BandsCheck } from './bands-check.js';
-export { gardeCheck, type GardeCheck, type GardeSide } from './garde-check.js';
+export { gardeCheck, type GardeCheck } from './garde-check.js';
+export { gardePose, gardeWitness, type GardePose, type GardeSide } from './garde-pose.js';
 export { seenAt } from '../textures/lod.js';
 
 export interface LabPasses {

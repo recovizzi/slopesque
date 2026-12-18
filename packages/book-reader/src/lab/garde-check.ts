@@ -5,10 +5,8 @@ import type { Object3D } from 'three';
 import type { BookEngine } from '../engine/engine.js';
 import { screenOf } from '../engine/test-api.js';
 import { curledLeaves } from '../scene/book-mesh.js';
-import { restingSheets } from '../turns/leaf-pose.js';
 import { readRect } from './bands-check.js';
-
-export type GardeSide = 'front' | 'back';
+import { gardeOpen, type GardeSide } from './garde-pose.js';
 
 export interface GardeCheck {
   /** The pixels read: most of the garde, away from its edges and from the binding. */
@@ -37,11 +35,9 @@ function carrier(e: BookEngine, side: GardeSide): Object3D {
 export function gardeCheck(e: BookEngine, side: GardeSide): GardeCheck | null {
   const d = e.dims;
   const f = e.reading.flipper;
-  const cover = side === 'front' ? 0 : d.leaves - 1;
+  if (!gardeOpen(d, f, side)) return null;
   const onLeft = side === 'front';
   const turning = new Set(f.turns.map(t => t.leaf));
-  if (turning.has(cover) || cover < f.left !== onLeft || f.left <= 0 || f.left >= d.leaves) return null;
-  if (restingSheets(d, f, onLeft).length) return null;
   const sign = onLeft ? -1 : 1;
   const z = d.soft ? 0 : d.tc;
   const corners = [FROM, TO].flatMap(u => [-1, 1].map(v => screenOf(e, sign * u * d.W, (v * KEEP * d.H) / 2, z)));
