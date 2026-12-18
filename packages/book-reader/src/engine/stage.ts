@@ -15,10 +15,10 @@ import {
   WebGLRenderer,
   type ToneMapping,
 } from 'three';
-import type { RenderPreset } from '@slopesque/book';
+import type { Background, RenderPreset } from '@slopesque/book';
 import { cameraPosition, type Frame } from '../camera/framing.js';
 import type { QualitySpec } from '../quality.js';
-import { backdrop, disposeBackdrop, type Backdrop } from '../scene/backgrounds.js';
+import { backdrop, disposeBackdrop, setBackground, type Backdrop } from '../scene/backgrounds.js';
 import { contactShadow } from '../scene/contact-shadow.js';
 import { createLights, disposeLights, prepareEnvironment, tuneLights, type Lights } from '../scene/lights.js';
 import { createPost, disposePost, tunePost, type Post } from '../scene/post.js';
@@ -46,7 +46,15 @@ export class Stage {
   /** The canvas's size in CSS pixels and the pixel ratio drawn with. */
   size = { w: 1, h: 1, dpr: 1 };
 
-  constructor(canvas: HTMLCanvasElement, test: boolean) {
+  /** The background shown (kept to be set again when the quality changes). */
+  background: Background;
+
+  constructor(
+    canvas: HTMLCanvasElement,
+    private readonly test: boolean,
+    background: Background,
+  ) {
+    this.background = background;
     this.renderer = new WebGLRenderer({
       canvas,
       antialias: true,
@@ -73,8 +81,23 @@ export class Stage {
     tunePost(this.post, q, preset.post, grain, seed);
   }
 
-  resize(w: number, h: number, dpr: number): void {
-    this.size = { w: Math.max(1, w), h: Math.max(1, h), dpr };
+  /** A new quality: the light and post-process, the background and the size drawn with, tuned again. */
+  applyQuality(preset: RenderPreset, q: QualitySpec, seed: number): void {
+    this.tune(preset, q, !this.test, seed);
+    this.setBackground(this.background, preset, q, seed);
+    this.resize(q);
+  }
+
+  setBackground(bg: Background, preset: RenderPreset, q: QualitySpec, seed: number): void {
+    this.background = bg;
+    setBackground(this.backdrop, bg, preset.backgrounds, q.particles, seed);
+  }
+
+  /** The canvas's size read again, drawn at the quality's pixel ratio (1 in test mode). */
+  resize(q: QualitySpec): void {
+    const c = this.renderer.domElement;
+    const dpr = this.test ? 1 : Math.min(globalThis.devicePixelRatio || 1, q.dpr);
+    this.size = { w: Math.max(1, c.clientWidth), h: Math.max(1, c.clientHeight), dpr };
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(this.size.w, this.size.h, false);
     this.post.composer.setPixelRatio(dpr);

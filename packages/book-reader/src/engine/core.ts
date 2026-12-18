@@ -16,7 +16,7 @@ import {
   type Governor,
   type Quality,
 } from '../quality.js';
-import { setBackground, tickBackground } from '../scene/backgrounds.js';
+import { tickBackground } from '../scene/backgrounds.js';
 import { buildBook, regrid, type BookMeshes } from '../scene/book-mesh.js';
 import { Pictures } from './pictures.js';
 import { Gestures } from './gestures.js';
@@ -40,7 +40,6 @@ export abstract class EngineCore {
   protected machine: Machine;
   protected governor: Governor;
   protected preset: RenderPreset;
-  protected background: Background;
   protected segments: [number, number];
   protected seed: number;
   protected reduced: boolean;
@@ -54,6 +53,9 @@ export abstract class EngineCore {
   protected paused = false;
   protected disposed = false;
   protected lost = false;
+  protected get background(): Background {
+    return this.stage.background;
+  }
   get store() {
     return this.pictures.store;
   }
@@ -69,12 +71,11 @@ export abstract class EngineCore {
     this.reduced = !!o.reducedMotion;
     this.seed = o.seed ?? (this.test ? 1 : Math.floor(Math.random() * 1e9));
     this.preset = o.book.preset;
-    this.background = o.book.presentation.background;
     this.dims = engineDims(o.book, this.preset);
     const level = o.quality ?? initialQuality(this.preset.quality, { panel: !!o.panel, mobile: !!o.mobile });
     this.governor = newGovernor(level);
     this.segments = segmentsFor(level, this.preset.curl.segments);
-    this.stage = new Stage(o.canvas, this.test);
+    this.stage = new Stage(o.canvas, this.test, o.book.presentation.background);
     this.meshes = buildBook(this.dims, o.book.binding, this.stage.shared, this.preset, this.segments);
     this.stage.scene.add(this.meshes.root);
     const start = o.start ?? (o.book.presentation.startClosed ? 0 : 1);
@@ -271,24 +272,24 @@ export abstract class EngineCore {
     const segments = segmentsFor(level, this.preset.curl.segments);
     if (segments.join() !== this.segments.join()) regrid(this.meshes, segments);
     this.segments = segments;
-    this.stage.tune(this.preset, q, !this.test, this.seed);
-    this.setBackground(this.background);
-    this.resize();
+    this.stage.applyQuality(this.preset, q, this.seed);
+    this.reframe();
     if (announce) this.emit({ type: 'quality', level });
   }
 
   /** The canvas's size read again (the engine watches it; a host may also call this). */
   resize(): void {
-    const c = this.o.canvas;
-    const dpr = this.test ? 1 : Math.min(globalThis.devicePixelRatio || 1, QUALITY[this.quality].dpr);
-    this.stage.resize(c.clientWidth, c.clientHeight, dpr);
-    this.reading.reframe(this.stage.aspect < 1);
-    this.wake();
+    this.stage.resize(QUALITY[this.quality]);
+    this.reframe();
   }
 
   setBackground(bg: Background): void {
-    this.background = bg;
-    setBackground(this.stage.backdrop, bg, this.preset.backgrounds, QUALITY[this.quality].particles, this.seed);
+    this.stage.setBackground(bg, this.preset, QUALITY[this.quality], this.seed);
+    this.wake();
+  }
+
+  private reframe(): void {
+    this.reading.reframe(this.stage.aspect < 1);
     this.wake();
   }
 }

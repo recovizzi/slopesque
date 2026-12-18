@@ -1,9 +1,9 @@
 // The state of a reading, pure (no three, no DOM): the leaves, the blocks, the closed book turned by hand, the arrival,
 // the zoom and pan, the portrait page, the camera's rig; given the gestures (in the book's plane) and the time.
 import type { RenderPreset } from '@slopesque/book';
-import { sheetsBySide, spreadView, type BookDims } from '../book/layout.js';
+import { spreadView, type BookDims } from '../book/layout.js';
 import { clampPan, viewSize, zoomAt, zoomed, type Box, type Frame, type ZoomView } from '../camera/framing.js';
-import { smoothDamp, type Vec2 } from '../math.js';
+import type { Vec2 } from '../math.js';
 import {
   advanceArrival,
   arrivalPose,
@@ -24,6 +24,7 @@ import {
 import * as flip from '../turns/flipper.js';
 import { edgeGrab } from '../turns/hand.js';
 import { flipSettings } from '../turns/settings.js';
+import { Blocks } from './blocks.js';
 import {
   boxFor,
   focusAfter,
@@ -45,16 +46,11 @@ export interface ReadingOptions {
   reduced: boolean;
 }
 
-const DIM = 0.45;
-
 export class Reading {
   flipper: flip.Flipper;
   settings: flip.FlipSettings;
-  /** The blocks' sheets as shown (they settle after a turn) and their speeds. */
-  shown: { left: number; right: number };
-  private shownV = { left: 0, right: 0 };
-  dim = { left: 0, right: 0 };
-  private dimV = { left: 0, right: 0 };
+  /** The page blocks: the sheets shown and the dimming, settling after a turn. */
+  private readonly blocks: Blocks;
   rotation: Rotation = newRotation();
   arrival: Arrival | null = null;
   arrived = false;
@@ -77,7 +73,7 @@ export class Reading {
   ) {
     this.settings = flipSettings(d, preset.curl, opts.reduced);
     this.flipper = flip.newFlipper(0);
-    this.shown = sheetsBySide(d, 0);
+    this.blocks = new Blocks(d);
     this.start = Math.max(0, Math.min(d.leaves, opts.start));
     this.smoothMs = preset.camera.reframeMs;
     this.lastShown = 0;
@@ -87,6 +83,16 @@ export class Reading {
     this.preset = p;
     this.opts.reduced = reduced;
     this.settings = flipSettings(this.d, p.curl, reduced);
+  }
+
+  /** The blocks' sheets as shown. */
+  get shown(): { left: number; right: number } {
+    return this.blocks.shown;
+  }
+
+  /** How dark each page is (the one not looked at, in portrait). */
+  get dim(): { left: number; right: number } {
+    return this.blocks.dim;
   }
 
   get position(): number {
@@ -115,8 +121,7 @@ export class Reading {
   goTo(position: number): void {
     const p = Math.max(0, Math.min(this.d.leaves, position));
     this.flipper = flip.newFlipper(p);
-    this.shown = sheetsBySide(this.d, p);
-    this.shownV = { left: 0, right: 0 };
+    this.blocks.reset(p);
     this.rotation = newRotation();
     this.focus = focusAfter(this.d, p, 1);
     this.arrived = true;
@@ -246,7 +251,16 @@ export class Reading {
       this.flipper = flip.requestTurn(this.flipper, this.settings, this.pendingOpen);
       this.pendingOpen = null;
     }
-    this.settle(ms);
+    this.blocks.settle(
+      {
+        left: this.flipper.left,
+        portrait: this.portrait,
+        focus: this.focus,
+        blockSettleMs: this.preset.book.blockSettleMs,
+        portraitPanMs: this.preset.camera.portraitPanMs,
+      },
+      ms,
+    );
     this.rig = stepRig(this.rig, this.goal(aspect), this.smoothMs, ms, this.preset.camera.portraitPullback);
     const shown = this.position;
     if (shown !== this.lastShown) {
@@ -269,22 +283,6 @@ export class Reading {
     this.rig = rig.frame ? { ...rig, frame: { ...rig.frame, cx: rig.frame.cx + shift } } : rig;
   }
 
-  /** The blocks settle to their new heights; the page not looked at darkens (portrait). */
-  private settle(ms: number): void {
-    const target = sheetsBySide(this.d, this.flipper.left);
-    const t = this.preset.book.blockSettleMs;
-    for (const side of ['left', 'right'] as const) {
-      const s = smoothDamp(this.shown[side], target[side], this.shownV[side], t / 3, ms);
-      this.shown[side] = s.value;
-      this.shownV[side] = s.velocity;
-      const open = this.flipper.left > 0 && this.flipper.left < this.d.leaves;
-      const goal = this.portrait && open && this.focus !== side ? DIM : 0;
-      const k = smoothDamp(this.dim[side], goal, this.dimV[side], this.preset.camera.portraitPanMs / 3, ms);
-      this.dim[side] = k.value;
-      this.dimV[side] = k.velocity;
-    }
-  }
-
   /** Something moves (the loop must go on). */
   moving(aspect: number): boolean {
     if (this.arrival && !this.arrived) return true;
@@ -292,9 +290,7 @@ export class Reading {
     if (this.flipper.turns.some(t => t.motion.kind !== 'drag' || !flip.caughtUp(t))) return true;
     if (this.flipper.queue.length > 0) return true;
     if (!rotationIdle(this.rotation) || this.pendingOpen) return true;
-    const target = sheetsBySide(this.d, this.flipper.left);
-    if (Math.abs(this.shown.left - target.left) > 1e-4 || Math.abs(this.shown.right - target.right) > 1e-4) return true;
-    if (this.shownV.left || this.shownV.right || this.dimV.left || this.dimV.right) return true;
+    if (this.blocks.moving(this.flipper.left)) return true;
     return !rigSettled(this.rig, this.goal(aspect));
   }
 }
