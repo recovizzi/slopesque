@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// « Voir le livre » in the studio (F-101, F-102, F-103, F-123; TS-LEC-19): the bar's button, Ctrl+Entrée and Tab on
+// « Voir le livre » in the studio (F-101, F-102, F-103, F-123): the bar's button, Ctrl+Entrée and Tab on
 // the page open it on the page open, Tab on a control does not; closing comes back on the page shown, « Éditer cette
 // page » on the page aimed at; the newest thumbnails and the book's sounds given; « Ouvrir en lecture » of a version
 // shows that version, read only, and its window comes back after; a page changed is told to the render pipeline. The
@@ -80,7 +80,7 @@ describe('« Voir le livre »', () => {
     expect(navLabel()).toBe('Page 1 / 4');
   });
 
-  it('is the bar’s button alone: the page’s editor has no second one (R1-02)', async () => {
+  it('is the bar’s button alone: the page’s editor has no second one', async () => {
     await show();
     await waitFor(() => {
       if (!document.querySelector('.mph-editor-pane .draw-editor')) throw new Error('no editor yet');

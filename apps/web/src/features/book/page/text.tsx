@@ -61,7 +61,7 @@ const PageTextContext = createContext<PageText | null>(null);
 export const PageTextProvider = PageTextContext.Provider;
 
 /** What the page gives its texts and its pickers (inside its PageTextProvider). */
-export function usePageText(): PageText {
+function usePageText(): PageText {
   const env = use(PageTextContext);
   if (!env) throw new Error('outside a page');
   return env;
