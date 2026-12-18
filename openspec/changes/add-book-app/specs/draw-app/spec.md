@@ -14,7 +14,9 @@ l'hôte), et les props facultatives que seul un hôte qui les donne reçoit (rep
 historique de remplacement, fermeture facultative, sélecteurs de sticker et d'émoji). Une activité pourra le monter avec
 un profil réduit, un ton imposé et son propre bouton d'envoi, sans copier son code. Un document qui contient des
 évolutions ou des compositions se montre et se joue avec tout profil ; seuls les gestes sont éteints. Un hôte qui ne
-donne aucune des nouvelles props MUST obtenir exactement le comportement d'avant.
+donne aucune des nouvelles props MUST obtenir exactement le comportement d'avant, à une exception près : dans un
+panneau trop bas pour toute la colonne d'outils, ses derniers outils SHALL se replier dans « ⋯ » (au lieu de passer
+sous les couleurs), dans le Dessin comme dans l'atelier du livre.
 Spec : T-158, F-080, F-084, F-071d.
 
 #### Scenario: Un profil réduit
@@ -25,6 +27,10 @@ Spec : T-158, F-080, F-084, F-071d.
 #### Scenario: Sans évolution ni composition
 - **WHEN** l'éditeur est monté avec un profil animé sans évolution ni composition, et un ton imposé
 - **THEN** le menu d'un calque n'offre ni « Faire évoluer » ni « Animer ce calque », et il n'y a pas de bouton de thème
+
+#### Scenario: Colonne d'outils dans un panneau bas
+- **WHEN** Léa ouvre un projet dans l'application Dessin dans un panneau de 420 px de haut
+- **THEN** les outils qui ne tiennent pas se replient dans « ⋯ » en bas de la colonne, aucun ne passe sous les couleurs
 
 #### Scenario: Dessin inchangé
 - **WHEN** Léa ouvre un projet dans l'application Dessin après ce changement

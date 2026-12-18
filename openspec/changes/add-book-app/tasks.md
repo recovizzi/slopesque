@@ -631,3 +631,15 @@ de régression ; les règles de test de `CLAUDE.perso.md` (« Tests et travail e
       `db:check`, **toutes** les suites e2e (`run`, `polls`, `proposals`, `cards`, `holdem`, `coinche`, `decks`,
       `draw`, `book`), une à la fois, `kit.mjs` et la fumée du développement ; un échec de timing relancé deux fois,
       un vrai échec corrigé à sa cause — Opus (orchestrateur)
+- [ ] 13.10 [all] **Lot 9 appliqué** (décisions 90 à 101 ; chaque réponse dans la spec de sa capacité avant ou avec son
+      code ; tests de régression) : L10-FORMAT (Q9-01 B : les compatibilités de développement retirées du livre, du
+      `.mph`, du manifeste, du préréglage, du serveur, du lecteur et du Dessin ; Q9-12 b : les noms des reliures
+      renommés partout, sans alias) ; L10-SERVER (Q9-02 B : le poids compté à la réception) ; L7 (Q9-09 C, Q9-10 :
+      ensemble `smoke`, workflows, `timeout-minutes`, EPUBCheck à part, la suite complète à la demande et dans la porte
+      locale de release ; Q9-11 A) ; L9b (Q9-03 A, Q9-12 a et c) ; L9a (Q9-12 f et i) ; L6 (Q9-12 h) ; L9c (Q9-05 A,
+      Q9-06 B, Q9-12 g) ; L9d (Q9-08 A) ; orchestrateur (Q9-07 A dans la spec du Dessin ; Q9-04 A et Q9-12 d, e : rien
+      à changer) — Opus / Sonnet
+- [ ] 13.11 [book-reader] Essai de three.js 0.187 sur une branche jetable (jamais fusionnée) : construction, types, tests
+      du lecteur, étapes `--only` du Lab ; ruptures d'API, écarts visuels (captures du Lab, seuil ΔE), poids, vitesse ;
+      une recommandation (monter maintenant ou garder 0.170) dans `.ai-docs/apps-011/work/round-r5/three-0187.md` — Opus
+

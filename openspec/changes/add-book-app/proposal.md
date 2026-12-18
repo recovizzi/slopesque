@@ -326,6 +326,48 @@ round r5 de `tasks.md` §13 ; design §19e) :
     moderne et maintenable » : la méthode d'ARCH-004 (mesures, revues par zone, « À faire » corrigés sans changement de
     comportement, de protocole, de schéma ni de format ; « À décider » au lot 9), puis la porte complète.
 
+**Lot 9** (la passe de qualité, `.ai-docs/apps-011/QUESTIONS-9.md` ; réponses de Rémi le 2026-12-18, ses mots :
+`.ai-docs/apps-011/work/round-r5/remi-q9-2026-12-18.txt` ; tâches 13.10 et 13.11) :
+
+90. **Aucune compatibilité avec les formes de développement** (Q9-01 B) : « puisque c'était des versions de
+    développement en local il est accepté et logique de ne plus les prendre en charge » : le livre (`book.json`, `.mph`),
+    le manifeste d'un livre publié, le préréglage du lecteur et le document du Dessin ne lisent que leurs **formes
+    actuelles** ; les montées, les valeurs par défaut « pour les livres d'avant », la lecture d'un manifeste v1 (modèle,
+    serveur, lecteur) et la « v3 précoce » du Dessin partent. Les numéros de version restent ceux d'aujourd'hui. **Dès la
+    première release, la compatibilité entre versions publiées est exigée** ; sa politique sera discutée en temps voulu.
+91. **Le poids d'un envoi compté au fil de l'eau** (Q9-02 B) : le serveur compte les octets reçus pour un livre et refuse
+    le fichier qui ferait dépasser sa limite **avant de le stocker**, avec le message d'aujourd'hui.
+92. **La mention de three.js gardée** (Q9-03 A) : le fichier du lecteur garde la mention de licence MIT de three.js
+    (rien de visible).
+93. **La licence de LAME** (Q9-04 A) : le fichier de licence livré avec l'extension suffit pour l'instant ; la
+    présentation des licences sera reprise plus tard.
+94. **« Ajuster la zone aux marges » sur une page** (Q9-05 A) : dans le menu d'une page texte et ses réglages.
+95. **Les échecs dits** (Q9-06 B) : un message bref quand la version gardée à la sortie ou l'état en ligne ne
+    s'enregistrent pas ; l'erreur d'un son illisible dans « Terminer › Présentation » ; un moteur 3D qui ne se charge
+    pas met une erreur **à la place de l'aperçu seulement**, avec « Réessayer ».
+96. **Les outils du Dessin repliés dans un panneau bas** (Q9-07 A) : aussi dans le Dessin, écrit dans sa spec.
+97. **Les numéros de la spec dans le code** (Q9-08 A) : les `F-`, `T-`, `D-` restent ; les « § n.n » partent ; le
+    garde-fou des commentaires écrit l'exception et refuse les numéros de round.
+98. **Le contrôle du Lab moins cher** (Q9-09 C) : les gardes vérifiées par la géométrie sur deux reliures et par les
+    pixels sur une, avec un témoin qui prouve que le contrôle voit encore l'ancien défaut ; les très grandes pages sur
+    le seul livre relié. Rémi : « il faut qu'on améliore notre méthode de test », limitée pour cette V1 aux points
+    soulevés.
+99. **La CI des tests de bout en bout** (Q9-10, validée par Rémi : « Je valide les proposition pour les test ci que tu as
+    fait ») : à chaque demande de fusion et poussée sur `main`, toutes les autres suites et un **court passage du livre**
+    (un ensemble d'étapes nommé `smoke` : créer un livre, écrire, l'aperçu, une sortie, publier) ; la **suite du livre
+    complète, Lab compris**, seulement à la demande (`workflow_dispatch`), et **obligatoire dans la porte locale avant
+    chaque release** (`RELEASE.md`) ; une limite de temps sur chaque job ; le contrôle EPUB dans son propre job.
+100. **Les bancs du premier jalon supprimés** (Q9-11 A), avec leurs trois dépendances ; leurs conclusions restent dans
+    ce design.
+101. **Petites décisions** (Q9-12) : (a) l'EPUB n'écrit plus d'images PNG ; (b) les **noms enregistrés des reliures
+    sont renommés** maintenant, un vocabulaire propre et le même partout (modèle, `.mph`, manifeste, serveur, lecteur,
+    tests, spec), sans alias (décision 90) ; (c) dans le lecteur 2D de secours, − et + font un **zoom simple de la
+    double page**, qu'on peut faire glisser ; (d) three.js reste en 0.170 pour la V1, la 0.187 essayée sur une branche à
+    part ; (e) les deux copies de three.js restent ; (f) Échap annule le glisser d'une page ou d'un son ; (g) les champs
+    en millimètres de la couverture du PDF se ramènent dans leur plage comme les autres nombres ; (h) la transparence
+    d'une couleur de texte est gardée dans les deux sens (texte simple ↔ texte riche) ; (i) les polices fournies ont
+    **leur propre dossier**, hors de l'éditeur du Dessin, garde-fous mis à jour.
+
 ## What Changes
 
 - **Nouvelle application « Ma Petite Histoire »** (`apps/web/src/features/book/`, id `book`, mémoire `device`) :
