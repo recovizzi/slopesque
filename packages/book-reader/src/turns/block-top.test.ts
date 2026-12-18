@@ -1,4 +1,4 @@
-// The blocks under their top pages (R4-03): at every quality level, binding, book thickness and spread, at rest and
+// The blocks under their top pages: at every quality level, binding, book thickness and spread, at rest and
 // while a leaf turns, a block's top never rises over its top page as the page's grid draws it (straight between its
 // columns) — the pale bands along the inner side of the pages in low and medium quality.
 import { describe, expect, it } from 'vitest';

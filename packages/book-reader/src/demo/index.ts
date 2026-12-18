@@ -22,7 +22,7 @@ import {
 } from '../book/source.js';
 import type { Lang } from '../i18n.js';
 import { DEFAULT_PRESET } from '../preset.js';
-import type { Level, TextureKey } from '../textures/lod.js';
+import type { Level, TextureKey } from '../textures/keys.js';
 import { chartPicture, coverPicture, endpaperPicture, pagePicture, spinePicture } from './pictures.js';
 
 export { CHART, CHART_PAPER, PATCHES } from './pictures.js';

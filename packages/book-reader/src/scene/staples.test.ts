@@ -1,4 +1,4 @@
-// A stapled book's staples as objects (R2B-03): built for a stapled book only, placed and shown by the pose, their
+// A stapled book's staples as objects: built for a stapled book only, placed and shown by the pose, their
 // shape and metal from the preset. Three's objects only (no WebGL: nothing is drawn).
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';

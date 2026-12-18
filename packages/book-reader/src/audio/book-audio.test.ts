@@ -242,3 +242,26 @@ describe('the volume', () => {
     expect(r.audio.snapshot()).toMatchObject({ volume: 0.3, muted: true });
   });
 });
+
+describe('disposed of', () => {
+  test('a sound still decoding when the audio is disposed of never plays (ambience, effect, page turn)', async () => {
+    let decoded = () => {};
+    const gate = new Promise<void>(r => (decoded = r));
+    const sound = soundOf(
+      [cue(1, { ambiance: 'forest', effect: 'hello' })],
+      { ...AMB, hello: 2000, page: 300 },
+      {
+        pageTurnSound: true,
+        pageTurnSoundId: 'page',
+      },
+    );
+    const r = await rig(sound, { load: src => gate.then(() => new TextEncoder().encode(src).buffer) });
+    r.audio.start();
+    r.host.emit({ type: 'turn', leaf: 1, dir: 1 });
+    await r.wait();
+    r.audio.dispose();
+    decoded();
+    await r.wait(100);
+    expect(r.mixer.voices).toEqual([]);
+  });
+});

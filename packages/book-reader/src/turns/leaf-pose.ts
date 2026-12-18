@@ -5,7 +5,7 @@
 // shader does (curl, arch, gutter, rise, height), for the checks that sample a turn frame by frame.
 import type { RenderPreset } from '@slopesque/book';
 import { bindingZ, leafKind, restZ, sheetsBySide, type BookDims } from '../book/layout.js';
-import { curlFrame, curlParams, curlVertex, minCurlRadius, type CurlParams } from '../curl/curl.js';
+import { curlFrame, curlParams, curlVertex, minCurlRadius, type CurlFrame, type CurlParams } from '../curl/curl.js';
 import { clamp, lerp, smoothstep } from '../math.js';
 import { turnProgress, type Flipper, type Turn } from './flipper.js';
 
@@ -78,7 +78,7 @@ function softCoverZ(d: BookDims, leaf: number, onLeft: boolean, top: number): nu
 }
 
 /** The leaves that curl: the sheets (1…n) and a soft cover's two (0 and n + 1). */
-export const curlingLeaves = (d: BookDims): number[] =>
+const curlingLeaves = (d: BookDims): number[] =>
   [...Array(d.leaves).keys()].filter(l => d.soft || leafKind(d, l) === 'sheet');
 
 /** A turning leaf's curl (a soft cover's stiffer: a wider radius). */
@@ -97,14 +97,20 @@ export function turnCurl(d: BookDims, s: LeavesState, t: Turn): CurlParams {
   });
 }
 
+/** The sheets at rest on a side, in order: not turning (nor lifted by a corner) — the leaves of its block. What the
+ *  blocks draw, the top pages and the garde's checks all ask this. */
+export function restingSheets(d: BookDims, f: Flipper, onLeft: boolean): number[] {
+  const turning = new Set(f.turns.map(t => t.leaf));
+  return [...Array(d.leaves).keys()].filter(
+    l => l < f.left === onLeft && !turning.has(l) && leafKind(d, l) === 'sheet',
+  );
+}
+
 /** The blocks' sheets as drawn: as shown (they settle after a turn), but none on a side where no sheet rests — every
  *  sheet there turning (or lifted by a corner): what lies under them shows as they leave, the garde as a page does,
  *  never a block's top in its place until the block has settled. */
 export function blockSheets(d: BookDims, s: Pick<LeavesState, 'flipper' | 'shown'>): { left: number; right: number } {
-  const f = s.flipper;
-  const turning = new Set(f.turns.map(t => t.leaf));
-  const rests = (onLeft: boolean) =>
-    [...Array(d.leaves).keys()].some(l => l < f.left === onLeft && !turning.has(l) && leafKind(d, l) === 'sheet');
+  const rests = (onLeft: boolean) => restingSheets(d, s.flipper, onLeft).length > 0;
   return { left: rests(true) ? s.shown.left : 0, right: rests(false) ? s.shown.right : 0 };
 }
 
@@ -120,10 +126,8 @@ export function leafPoses(d: BookDims, s: LeavesState): LeafPose[] {
   const zLeft = restZ(d, Math.max(s.shown.left, s.target.left));
   const zRight = restZ(d, Math.max(s.shown.right, s.target.right));
   // the tops of the stacks: the sheets at rest nearest to the turning ones
-  const resting = (onLeft: boolean) =>
-    [...Array(d.leaves).keys()].filter(l => l < f.left === onLeft && !turning.has(l) && leafKind(d, l) === 'sheet');
-  const restingLeft = resting(true);
-  const restingRight = resting(false);
+  const restingLeft = restingSheets(d, f, true);
+  const restingRight = restingSheets(d, f, false);
   const topLeft = restingLeft.length ? Math.max(...restingLeft) : -1;
   const topRight = restingRight.length ? Math.min(...restingRight) : -1;
   const moving = (dir: 1 | -1) => f.turns.filter(o => o.dir === dir && o.motion.kind !== 'peel');
@@ -183,6 +187,26 @@ export const diveAt = (x: number, reach: number): number => {
   return 1 - (1 - u) * (1 - u);
 };
 
+/** How far a leaf stands over its curl at `x` cm from the binding: its side's height (`dive`: the right's, the left's)
+ *  reached `reachCm` from it, and a glued block's hump (`rise` at `reach` from it). The leaves' vertex shader's
+ *  `mphGutterShape` (`sheet-material.ts`; checked against this on the GPU: `gutterEquivalence` of the lab). */
+export function gutterLift(x: number, dive: readonly [number, number], reachCm: number, rise: number, reach: number) {
+  let z = (x >= 0 ? dive[0] : dive[1]) * diveAt(x, reachCm);
+  if (rise > 0) {
+    const u = Math.abs(x) / reach;
+    z += rise * u * Math.exp(1 - u);
+  }
+  return z;
+}
+
+/** A curl's frame, once per curl (a leaf is sampled at many points). */
+const frames = new WeakMap<CurlParams, CurlFrame>();
+function frameOf(c: CurlParams): CurlFrame {
+  let f = frames.get(c);
+  if (!f) frames.set(c, (f = curlFrame(c)));
+  return f;
+}
+
 /** A point of a leaf (its frame: x from the binding, y from the bottom) placed in the book's (x from the binding,
  *  y from the pages' middle, z up): the same steps as the leaves' vertex shader (`sheet-material.ts`). */
 export function leafPoint(d: BookDims, l: LeafPose, px: number, py: number): { x: number; y: number; z: number } {
@@ -190,13 +214,9 @@ export function leafPoint(d: BookDims, l: LeafPose, px: number, py: number): { x
   let y = py;
   let z = 0;
   if (l.curl) {
-    const v = curlVertex(px, py, curlFrame(l.curl));
+    const v = curlVertex(px, py, frameOf(l.curl));
     [x, y, z] = [v.x, v.y, v.z];
   } else x = l.side * px;
-  z += (x >= 0 ? l.dive[0] : l.dive[1]) * diveAt(x, l.reachCm);
-  if (l.rise > 0) {
-    const u = Math.abs(x) / l.reach;
-    z += l.rise * u * Math.exp(1 - u);
-  }
+  z += gutterLift(x, l.dive, l.reachCm, l.rise, l.reach);
   return { x, y: y - d.H / 2, z: z + l.z };
 }

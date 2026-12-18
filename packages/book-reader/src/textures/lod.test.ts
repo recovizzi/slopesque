@@ -12,9 +12,8 @@ import {
   seenAt,
   texturesOf,
   withinTurn,
-  type Level,
-  type TextureKey,
 } from './lod.js';
+import type { Level, TextureKey } from './keys.js';
 
 const MB = 1024 * 1024;
 const bytes = (_: TextureKey, l: Level) =>

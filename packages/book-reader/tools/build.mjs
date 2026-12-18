@@ -50,6 +50,15 @@ async function esm() {
         },
         formats: ['es'],
       },
+      // the chunk the entries share with three and the scene is the engine's (else named after its first module)
+      rollupOptions: {
+        output: {
+          chunkFileNames: chunk =>
+            chunk.moduleIds.some(id => /[\\/]node_modules[\\/]three[\\/]/.test(id))
+              ? 'engine-[hash].js'
+              : '[name]-[hash].js',
+        },
+      },
     },
   });
   fs.rmSync(old, { recursive: true, force: true });

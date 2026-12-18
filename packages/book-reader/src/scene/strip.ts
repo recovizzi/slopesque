@@ -4,7 +4,7 @@
 // whole height; its u from the back cover's edge (0) to the front's (1).
 import { BufferGeometry, Float32BufferAttribute, type Mesh } from 'three';
 
-export const STRIP_STEPS = 12;
+const STRIP_STEPS = 12;
 
 /** How a strip bows outward: a curve (`bow`: its depth, a share of its width; `off`: how far it stands off the block,
  *  cm), or a half round as deep as half its width. */

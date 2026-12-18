@@ -1,4 +1,4 @@
-// The page turn's noise on the virtual clock (R4-08): the book's sound its author chose, decoded from the start, at
+// The page turn's noise on the virtual clock: the book's sound its author chose, decoded from the start, at
 // its volume, at each turn; its first 3 s at most, cut by a 150 ms fade; 3 at once at most, a 4th fading the oldest
 // out; the rustle when the chosen sound can't be read.
 import { describe, expect, test } from 'vitest';

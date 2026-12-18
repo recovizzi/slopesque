@@ -4,7 +4,7 @@
 import type { CoverGeometry, Presentation, RenderPreset } from '@slopesque/book';
 import type { ManifestSound } from '@slopesque/book/sound';
 import type { Lang } from '../i18n.js';
-import type { Level, TextureKey } from '../textures/lod.js';
+import type { Level, TextureKey } from '../textures/keys.js';
 
 /** A picture the engine can decode (`createImageBitmap`). */
 export type Picture = ImageBitmap | Blob | ImageData | HTMLCanvasElement | HTMLImageElement | OffscreenCanvas;

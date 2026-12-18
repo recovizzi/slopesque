@@ -27,7 +27,7 @@ export const newArrival = (reduced: boolean): Arrival => ({ t: 0, skip: null, re
 const durationOf = (a: Arrival, p: RenderPreset['intro']) => (a.reduced ? p.fadeMs : p.durationMs);
 
 /** The progress 0 → 1 (a skip runs the rest in `skipMs`). */
-export function arrivalProgress(a: Arrival, p: RenderPreset['intro']): number {
+function arrivalProgress(a: Arrival, p: RenderPreset['intro']): number {
   const d = durationOf(a, p);
   const plain = d <= 0 ? 1 : clamp(a.t / d, 0, 1);
   if (!a.skip) return plain;

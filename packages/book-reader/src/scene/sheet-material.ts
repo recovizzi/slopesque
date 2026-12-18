@@ -2,17 +2,10 @@
 // surface (« impression »: a light sheen, a clear coat; « papier »: matte, the paper's grain). One shader patch for
 // both: the curl in the vertex shader, recto and verso two textures chosen by the facing, the shadows of the gutter,
 // of the curl's hollow and of a turning page — those two on a cover's inner face only, never on its outside.
-import {
-  DoubleSide,
-  MeshPhysicalMaterial,
-  MeshStandardMaterial,
-  ShaderChunk,
-  type IUniform,
-  type Texture,
-} from 'three';
+import { DoubleSide, ShaderChunk, type IUniform, type Texture } from 'three';
 import type { RenderPreset } from '@slopesque/book';
 import { CURL_FUNCTIONS, CURL_UNIFORMS } from '../curl/curl-glsl.js';
-import { GLOW_END, withShared } from './materials.js';
+import { after, MphPhysical, MphStandard, patchMaterial, replaceOnce } from './materials.js';
 import type { SharedUniforms } from './shaders.js';
 
 /** The uniforms of one leaf (T-033) and its pictures. */
@@ -42,24 +35,10 @@ export interface SheetUniforms {
 }
 
 /** A sheet's paper (a standard material). */
-export class SheetMaterial extends MeshStandardMaterial {
-  constructor(
-    readonly mph: SheetUniforms,
-    params: ConstructorParameters<typeof MeshStandardMaterial>[0],
-  ) {
-    super(params);
-  }
-}
+export type SheetMaterial = MphStandard<SheetUniforms>;
 
 /** A soft cover's surface (a physical material: its clear coat). */
-export class SoftCoverMaterial extends MeshPhysicalMaterial {
-  constructor(
-    readonly mph: SheetUniforms,
-    params: ConstructorParameters<typeof MeshPhysicalMaterial>[0],
-  ) {
-    super(params);
-  }
-}
+export type SoftCoverMaterial = MphPhysical<SheetUniforms>;
 
 export type LeafMaterial = SheetMaterial | SoftCoverMaterial;
 
@@ -117,7 +96,7 @@ diffuseColor.rgb *= 1.0 - uDim;`;
 /** The leaf's place across the gutter (`leafPoint` of turns/leaf-pose.ts, the same steps): from the binding, each
  *  side reaches its height (`uDive`: the right's, the left's) `uDiveReach` from it; a glued block's pages rise in a
  *  hump, nothing at the binding, `uRise` at `uReach` from it. The normal tilted with the slope. */
-const GUTTER = /* glsl */ `
+export const GUTTER = /* glsl */ `
 uniform vec2 uDive;
 uniform float uDiveReach;
 uniform float uRise;
@@ -140,7 +119,8 @@ void mphGutterShape(inout vec3 pos, inout vec3 normal) {
 /** The normal where a fold is tighter than a cell of the grid (a page landing, its fold at the binding): along that
  *  cell its two sides' normals cancel out, or the far side's shows (facing away: a dark line); there the facet's own
  *  is taken. */
-export const FOLD_NORMAL = ShaderChunk.normal_fragment_begin.replace(
+const FOLD_NORMAL = replaceOnce(
+  ShaderChunk.normal_fragment_begin,
   'vec3 normal = normalize( vNormal );',
   `vec3 normal = normalize(vNormal);
 vec3 mphFacet = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))) * faceDirection;
@@ -151,34 +131,28 @@ normal = normalize(mix(mphFacet, normal, mphTrust));`,
 
 /** The curl and the two faces patched into a lit material (its light stays three's). */
 function curled(m: LeafMaterial, shared: SharedUniforms, key: string): void {
-  m.customProgramCacheKey = () => key;
-  m.onBeforeCompile = shader => {
-    withShared(shader, shared);
-    Object.assign(shader.uniforms, m.mph);
-    shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        `#include <common>\n${CURL_UNIFORMS}\n${CURL_FUNCTIONS}\n${GUTTER}\nvarying vec2 vMphRest;\nvarying vec2 vMphPlane;\nvarying float vMphHollow;`,
-      )
-      .replace(
-        '#include <beginnormal_vertex>',
-        `vec3 mphNormal;\nvec3 mphPos = mphCurl(position.xy, mphNormal);\nfloat mphCurlZ = mphPos.z;\nmphGutterShape(mphPos, mphNormal);\nvec3 objectNormal = mphNormal;\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3(tangent.xyz);\n#endif`,
-      )
-      .replace(
-        '#include <begin_vertex>',
-        `vec3 transformed = mphPos;\nvMphRest = position.xy;\nvMphPlane = vec2(mphPos.x, mphPos.y - uSize.y * 0.5);\nvMphHollow = uCurl > 0.5 ? clamp(mphCurlZ / max(0.001, 2.0 * uR + 0.001), 0.0, 1.0) * (1.0 - abs(mphNormal.z)) : 0.0;`,
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${FRAGMENT_HEAD}`)
-      .replace('#include <map_fragment>', FRAGMENT_MAP)
-      .replace('#include <normal_fragment_begin>', FOLD_NORMAL)
-      .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${GLOW_END}`);
-  };
+  patchMaterial(m, shared, {
+    key,
+    uniforms: m.mph,
+    vertex: {
+      common: after(
+        'common',
+        `${CURL_UNIFORMS}\n${CURL_FUNCTIONS}\n${GUTTER}\nvarying vec2 vMphRest;\nvarying vec2 vMphPlane;\nvarying float vMphHollow;`,
+      ),
+      beginnormal_vertex: `vec3 mphNormal;\nvec3 mphPos = mphCurl(position.xy, mphNormal);\nfloat mphCurlZ = mphPos.z;\nmphGutterShape(mphPos, mphNormal);\nvec3 objectNormal = mphNormal;\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3(tangent.xyz);\n#endif`,
+      begin_vertex: `vec3 transformed = mphPos;\nvMphRest = position.xy;\nvMphPlane = vec2(mphPos.x, mphPos.y - uSize.y * 0.5);\nvMphHollow = uCurl > 0.5 ? clamp(mphCurlZ / max(0.001, 2.0 * uR + 0.001), 0.0, 1.0) * (1.0 - abs(mphNormal.z)) : 0.0;`,
+    },
+    fragment: {
+      common: after('common', FRAGMENT_HEAD),
+      map_fragment: FRAGMENT_MAP,
+      normal_fragment_begin: FOLD_NORMAL,
+    },
+  });
 }
 
 /** A sheet's material: the pages' matte paper. */
 export function sheetMaterial(shared: SharedUniforms, preset: RenderPreset, size: [number, number]): SheetMaterial {
-  const m = new SheetMaterial(uniformsOf(preset, size, 0), {
+  const m = new MphStandard(uniformsOf(preset, size, 0), {
     color: 0xffffff,
     roughness: preset.materials.paper.roughness,
     metalness: 0,
@@ -198,7 +172,7 @@ export function softCoverMaterial(
   outer: 1 | -1,
   grain: Texture,
 ): SoftCoverMaterial {
-  const m = new SoftCoverMaterial(uniformsOf(preset, size, outer), {
+  const m = new MphPhysical(uniformsOf(preset, size, outer), {
     color: 0xffffff,
     metalness: 0,
     side: DoubleSide,

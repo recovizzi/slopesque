@@ -8,7 +8,7 @@
 import type { BookManifest, RenderPreset, TextureRef } from '@slopesque/book';
 import { COVER_GEOMETRY } from '@slopesque/book/geometry';
 import type { ManifestSound } from '@slopesque/book/sound';
-import type { Level, TextureKey } from '../textures/lod.js';
+import type { Level, TextureKey } from '../textures/keys.js';
 import { DEFAULT_PRESET } from '../preset.js';
 import { HARDCOVER, lowSize, type BookSource, type EngineBinding, type EngineBook, type Picture } from './source.js';
 

@@ -1,4 +1,4 @@
-// A stapled book's staples (R2B-03, R4-01), pure: their heights along the fold, the centre spread, how much the legs
+// A stapled book's staples, pure: their heights along the fold, the centre spread, how much the legs
 // show through a turn, where the crowns ride the fold.
 import { describe, expect, it } from 'vitest';
 import { STAPLES } from '@slopesque/book';

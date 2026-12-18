@@ -1,4 +1,4 @@
-// A perfect bound book (« dos carré collé », R2B-02) in the engine: soft covers that curl like the stapled book's,
+// A perfect bound book (« dos carré collé ») in the engine: soft covers that curl like the stapled book's,
 // around a flat glued spine as wide as the printer makes it (`perfectSpineMm`), its spine's texture, its pages rising
 // near the gutter (glued, they open less flat), no staples. Three's objects only (no WebGL: nothing is drawn).
 import { DataTexture, type Texture } from 'three';
@@ -8,7 +8,8 @@ import type { BookDims } from '../book/layout.js';
 import { bindTextures, placeholders } from '../engine/bind.js';
 import { DEFAULT_PRESET } from '../preset.js';
 import { PERFECT, perfectDims, restPose, settings, softDims } from '../test-support.js';
-import { dressing, texturesOf, type TextureKey } from '../textures/lod.js';
+import { dressing, texturesOf } from '../textures/lod.js';
+import type { TextureKey } from '../textures/keys.js';
 import { newFlipper, requestTurn, stepFlipper, type Flipper } from '../turns/flipper.js';
 import { buildBook, curledLeaves, type BookMeshes } from './book-mesh.js';
 import { poseBook } from './book-pose.js';

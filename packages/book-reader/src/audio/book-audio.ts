@@ -34,7 +34,6 @@ export interface BookAudioOptions {
   cleanup?: () => void;
 }
 
-export { DUCK_MS } from './effects.js';
 /** The fade of a pause or a resume (ms). */
 export const FADE_MS = 300;
 
@@ -56,6 +55,7 @@ export class BookAudio {
   private stopping = new Set<Voice>();
   private resumeAt: { id: string; offsetMs: number } | null = null;
   private started = false;
+  private disposed = false;
   private pausedBy: 'host' | 'away' | null = null;
   private turns = 0;
   private vol: number;
@@ -182,9 +182,12 @@ export class BookAudio {
     return ambianceAt(this.o.sound.cues, slot).id;
   }
 
+  /** Everything stopped; a sound still decoding never plays (`active` stays false). */
   dispose(): void {
+    this.disposed = true;
     this.off();
     for (const v of [this.ambience?.voice, ...this.stopping]) v?.stop();
+    this.ambience = null;
     this.effects.dispose();
     this.pageTurns.dispose();
     this.o.mixer.dispose();
@@ -200,7 +203,7 @@ export class BookAudio {
   }
 
   private get active(): boolean {
-    return this.started && !this.pausedBy && this.host.arrived;
+    return this.started && !this.disposed && !this.pausedBy && this.host.arrived;
   }
 
   private handle(e: EngineEvent): void {

@@ -1,10 +1,11 @@
-// A garde as drawn, read twice on the canvas (R5-01) — the picture as it is but for the leaves that turn, then the
+// A garde as drawn, read twice on the canvas — the picture as it is but for the leaves that turn, then the
 // garde alone: wherever no sheet rests on it, nothing but a turning leaf may lie over a garde, as over a page. The
 // block of the sheets leaving it drew its top there until it had settled, after the turn: the garde seemed to load.
 import type { Object3D } from 'three';
 import type { BookEngine } from '../engine/engine.js';
 import { screenOf } from '../engine/test-api.js';
 import { curledLeaves } from '../scene/book-mesh.js';
+import { restingSheets } from '../turns/leaf-pose.js';
 import { readRect } from './bands-check.js';
 
 export type GardeSide = 'front' | 'back';
@@ -40,8 +41,7 @@ export function gardeCheck(e: BookEngine, side: GardeSide): GardeCheck | null {
   const onLeft = side === 'front';
   const turning = new Set(f.turns.map(t => t.leaf));
   if (turning.has(cover) || cover < f.left !== onLeft || f.left <= 0 || f.left >= d.leaves) return null;
-  const sheets = [...Array(d.sheets).keys()].map(i => i + 1);
-  if (sheets.some(l => !turning.has(l) && l < f.left === onLeft)) return null;
+  if (restingSheets(d, f, onLeft).length) return null;
   const sign = onLeft ? -1 : 1;
   const z = d.soft ? 0 : d.tc;
   const corners = [FROM, TO].flatMap(u => [-1, 1].map(v => screenOf(e, sign * u * d.W, (v * KEEP * d.H) / 2, z)));

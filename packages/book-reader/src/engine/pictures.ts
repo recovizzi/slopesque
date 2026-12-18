@@ -8,16 +8,8 @@ import type { BookSource } from '../book/source.js';
 import type { BookMeshes } from '../scene/book-mesh.js';
 import { TextureStore } from '../scene/texture-store.js';
 import type { PictureSize } from '../book/source.js';
-import {
-  fullScale,
-  gpuBytes,
-  keptDressing,
-  lodPlan,
-  scaledSize,
-  texturesOf,
-  type Level,
-  type TextureKey,
-} from '../textures/lod.js';
+import { fullScale, gpuBytes, keptDressing, lodPlan, scaledSize, texturesOf } from '../textures/lod.js';
+import type { Level, TextureKey } from '../textures/keys.js';
 import { bindTextures, disposePlaceholders, placeholders } from './bind.js';
 
 const MB = 1024 * 1024;

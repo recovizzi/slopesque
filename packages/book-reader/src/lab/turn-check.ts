@@ -1,10 +1,10 @@
 // The measures of a moment of the leaves, pure: sampled on each leaf's grid as its vertex shader places it
 // (`leafPoint`). `under`: how far a turning leaf goes under the leaves at rest it lies over (the page below showing
-// through it); `standing`: how high it stands over them (a turn settles when it comes down); `gap`: how far apart the leaves are at the binding (the two blocks' top pages, a turning leaf
-// held there) — the gutter opening on what lies below. `moved`: how far each leaf's points went since another moment
-// (a jump when a turn lands). A scripted turn, sampled frame by frame, keeps them all small.
+// through it); `standing`: how high it stands over them (a turn settles when it comes down); `gap`: how far apart the
+// leaves are at the binding (the two blocks' top pages, a turning leaf held there) — the gutter opening on what lies below. `movedBetween`: how far each leaf's points went since another
+// moment (a jump when a turn lands). A scripted turn, sampled frame by frame, keeps them all small.
 import { bindingZ, type BookDims } from '../book/layout.js';
-import { leafPoint, leafPoses, openness, type LeafPose, type LeavesState } from './leaf-pose.js';
+import { leafPoint, leafPoses, openness, type LeafPose, type LeavesState } from '../turns/leaf-pose.js';
 
 export interface LeavesCheck {
   /** The deepest a turning leaf goes under the leaves at rest beneath it (cm; ≤ 0: never). */
@@ -20,7 +20,7 @@ const COLUMNS = 96;
 const ROWS = 5;
 
 /** A leaf's points, by column then row (book frame). */
-export function leafSamples(d: BookDims, l: LeafPose): { x: number; y: number; z: number }[] {
+function leafSamples(d: BookDims, l: LeafPose): { x: number; y: number; z: number }[] {
   const out = [];
   for (let i = 0; i <= COLUMNS; i++)
     for (let j = 0; j < ROWS; j++) out.push(leafPoint(d, l, d.W * (i / COLUMNS) ** 1.5, (d.H * (j + 0.5)) / ROWS));
@@ -64,10 +64,15 @@ export function checkLeaves(d: BookDims, s: LeavesState): LeavesCheck {
 /** The leaves turning over one another at the binding: a few layers' room. */
 const LAYERS = 0.002;
 
-/** How far the points of each leaf (by leaf; of the leaves `only`, if given) went from one moment to the next, the
- *  most (cm). */
-export function movedBetween(d: BookDims, a: LeavesState, b: LeavesState, only?: readonly number[]): number {
-  const drawn = (s: LeavesState) => leafPoses(d, s).filter(l => l.visible && (!only || only.includes(l.leaf)));
+/** How far the points of each leaf (by leaf; of the leaves `only`, if given) went from one moment to the next (their
+ *  `leafPoses`), the most (cm). */
+export function movedBetween(
+  d: BookDims,
+  a: readonly LeafPose[],
+  b: readonly LeafPose[],
+  only?: readonly number[],
+): number {
+  const drawn = (poses: readonly LeafPose[]) => poses.filter(l => l.visible && (!only || only.includes(l.leaf)));
   const before = new Map(drawn(a).map(l => [l.leaf, leafSamples(d, l)]));
   let most = 0;
   for (const l of drawn(b)) {

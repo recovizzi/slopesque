@@ -115,7 +115,7 @@ const rollLength = (x: number) => (x < 0.1 ? x ** 3 / 6 - x ** 5 / 120 : x - Mat
 const rollSlope = (x: number) => (x < 0.1 ? x ** 2 / 2 - x ** 4 / 24 : 1 - Math.cos(x));
 
 /** The angle a point rolls on the cylinder to land q radii before where it lay: x − sin x = q, x ∈ [0, π]. */
-export function rollAngle(q: number): number {
+function rollAngle(q: number): number {
   if (q <= 0) return 0;
   if (q >= Math.PI) return Math.PI;
   let x = Math.min(Math.cbrt(6 * q), Math.PI);
@@ -124,13 +124,13 @@ export function rollAngle(q: number): number {
 }
 
 /** How far before the grabbed point the axis lies, the pointer at `d` from it: G on the cylinder, or flipped. */
-export function reachOf(d: number, R: number): number {
+function reachOf(d: number, R: number): number {
   if (R < EPS || d >= Math.PI * R) return (d + Math.PI * R) / 2;
   return R * rollAngle(d / R);
 }
 
 /** The largest radius whose axis stays within `room` before the grabbed point (`reachOf` grows with the radius). */
-export function spineRadius(d: number, room: number): number {
+function spineRadius(d: number, room: number): number {
   if (room <= d / 2) return 0;
   if (room <= d) return (2 * room - d) / Math.PI;
   // on the cylinder: R·x = room and x − sin x = d / R, so sin x / x = 1 − d / room
