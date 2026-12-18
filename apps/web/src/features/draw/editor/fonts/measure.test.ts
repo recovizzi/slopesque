@@ -7,7 +7,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { frameDoc } from '../store/levels';
 import { storeOf } from '../test/docs';
 import { countingText, wideCanvas } from '../test/levels';
-import { drawFonts } from './load';
+import { drawFonts } from '../../../../fonts';
 import { currentMeasure } from './measure';
 
 afterEach(() => vi.unstubAllGlobals());

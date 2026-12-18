@@ -7,8 +7,7 @@
 // measure function (an evolving text's state between two steps): `currentMeasure` gives one function per set of ready
 // fonts, a new one when a font becomes ready, so that a state computed with the estimate is computed again.
 import { estimateText, type TextLayer, type TextMeasure } from '@slopesque/draw';
-import { fontStack } from './families';
-import { fontReady, fontsGeneration } from './load';
+import { fontReady, fontsGeneration, fontStack } from '../../../../fonts';
 
 /** Fabric's line box, in font sizes. */
 export const LINE_BOX = 1.13;

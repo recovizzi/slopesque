@@ -33,7 +33,7 @@ import type {
   RenderOptions,
 } from '../engine/render-types';
 import { Lru } from '../anim/lru';
-import { loadFonts } from '../fonts/load';
+import { loadFonts } from '../../../../fonts';
 import { currentMeasure } from '../fonts/measure';
 import { stillBox, stillScale } from '../still';
 import type { DrawBlobs } from '../types';

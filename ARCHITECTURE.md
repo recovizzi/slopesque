@@ -476,7 +476,7 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             reader/ — le lecteur par sources : registerReaderSource / openReader (une source rend son document dans
             ReaderFrame ; `chat` : chat-reader.tsx), l'aperçu à part ; DocReaderHost ne nomme aucune fonctionnalité —,
             DocCard (la carte dans le chat), convert.ts (éditeur ↔ document v1), fonts.ts (les polices fournies du menu
-            « Police », chargées à la demande, prises à l'entrée légère `draw/editor/fonts`))
+            « Police », chargées à la demande, prises à leur entrée `src/fonts`))
             proposals/ (les Propositions, add-proposals-app : ProposalsApp — la liste d'un salon, 20 par page, « Par date » /
             « Par couronnes » —, ProposalCard (DocCardView + couronnes), Rating (CrownRating et ses mots : la moyenne
             des autres n'arrive qu'après mon avis, règle 4), reader.tsx (source `proposal` du lecteur : `proposal:get`,
@@ -498,6 +498,8 @@ lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), m
             n'importe rien de features/ ni d'app/ ; l'extension : ext.ts (`closePanel`, `deviceArea` :
             la mémoire de l'appareil, `permissionsApi`) et site-access.ts (`sitesAccess`, l'accès à tous les sites) ;
             leurs clés et noms de messages sont ceux de `@slopesque/shared/panel-wire`
+fonts/      les polices fournies (seize familles, leurs fichiers et licences, leur chargement FontFace) : le Dessin, le
+            Texte riche et le livre les prennent par leur entrée index.ts seulement ; n'importe rien de features/ ni d'app/
 fx/         effets plein écran (canvas, éléments construits par le DOM ; ils ne lisent pas le store : `playEffect(e, room)`)
 ```
 

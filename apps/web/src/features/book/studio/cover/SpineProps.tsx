@@ -6,7 +6,7 @@
 import { isSoft, spineAlert, spineLayout, type Book, type Spine } from '@slopesque/book';
 import { useEffect } from 'react';
 import { Button, ColorPicker, DrawerHeading, Field, Note, Segmented, TextInput, cssVars } from '../../../../design';
-import { loadFonts } from '../../../draw/editor/fonts';
+import { loadFonts } from '../../../../fonts';
 import { familyOf } from '../../../richtext';
 
 /** A spine's own text at most (packages/book SpineSchema). */

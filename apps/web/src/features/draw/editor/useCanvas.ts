@@ -12,7 +12,7 @@ import { applyNodeEdit } from './engine/nodes';
 import { readTheme } from './engine/theme';
 import type { EngineKit } from './engine/types';
 import { setTransforms, snapperOf } from './snapping';
-import { onFontReady } from './fonts/load';
+import { onFontReady } from '../../../fonts';
 import { useEditorStore } from './store/context';
 import { frameDoc, rootDoc } from './store/levels';
 import { shownDoc } from './rich/session';

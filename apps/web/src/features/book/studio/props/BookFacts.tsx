@@ -3,7 +3,7 @@
 // text and imported fonts —, never a field that would seem to change it.
 import type { Book } from '@slopesque/book';
 import { List, ListRow } from '../../../../design';
-import { FONTS } from '../../../draw/editor/fonts';
+import { FONTS } from '../../../../fonts';
 import { bindingLabel } from '../../home/BindingChoice';
 import { LANGUAGE_WORDS, MARGIN_WORDS } from './words';
 

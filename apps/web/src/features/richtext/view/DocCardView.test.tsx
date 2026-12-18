@@ -7,8 +7,8 @@ import type { DocPicture, RichDoc } from '@slopesque/shared';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
-vi.mock('../../draw/editor/fonts', async orig => ({
-  ...(await orig<typeof import('../../draw/editor/fonts')>()),
+vi.mock('../../../fonts', async orig => ({
+  ...(await orig<typeof import('../../../fonts')>()),
   loadFonts: () => Promise.resolve(),
 }));
 

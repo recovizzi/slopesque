@@ -1,4 +1,4 @@
-// The document's fonts (design.md § 14; spec « Texte et polices »): sixteen families bundled with the editor, each in
+// The bundled fonts (spec « Texte et polices »): sixteen families bundled with the app, each in
 // its folder with its licence (README.md: the packages they come from), the handwritten ones first, the six easy to
 // read for children last (FONT_KEYS' order). A family: its CSS name (declared by load.ts with FontFace, then painted
 // with), its label and kind in the font list, its files (woff2, by weight: a variable file covers a range) and its

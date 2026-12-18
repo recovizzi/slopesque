@@ -23,8 +23,7 @@ import {
 } from 'fabric';
 import { estimateText, type Id, type Pt, type TextLayer } from '@slopesque/draw';
 import type { EngineEvents, EngineMode, EnginePointer, EngineTheme, Written } from '../engine/types';
-import { fontStack } from '../fonts/families';
-import { fontReady, loadFonts } from '../fonts/load';
+import { fontReady, fontStack, loadFonts } from '../../../../fonts';
 import type { Built } from './build';
 import { place } from './place';
 import type { LayerScene } from './scene';

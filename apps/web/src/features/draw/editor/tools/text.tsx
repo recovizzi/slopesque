@@ -19,9 +19,8 @@ import {
   type VAlign,
 } from '@slopesque/draw';
 import { IconButton, RichSelect, type RichOption } from '../../../../design';
-import { EASY_FONTS, FONTS, fontLabel, fontStack } from '../fonts/families';
+import { EASY_FONTS, FONTS, fontLabel, fontStack, loadFonts } from '../../../../fonts';
 import type { HostFont } from '../host';
-import { loadFonts } from '../fonts/load';
 import { currentMeasure } from '../fonts/measure';
 import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { frameDoc } from '../store/levels';

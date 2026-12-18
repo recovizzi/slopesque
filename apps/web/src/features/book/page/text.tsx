@@ -13,7 +13,7 @@ import { createContext, use, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { blobId } from '../../../lib/blob-id';
 import { FitNote, type HostHistory, type RichBoxProps, type RichPlugin } from '../../draw/editor';
-import { loadFonts } from '../../draw/editor/fonts';
+import { loadFonts } from '../../../fonts';
 import type { BookDraft, BookLook } from '../../richtext';
 import { BOOK_PARTS, DocBox, type DocBoxHandle, type DocProfile, type EditorRoom } from '../../richtext/editor';
 import { rasterQueue, type FontSource } from '../raster';

@@ -4,7 +4,7 @@
 import type { Book, FontRef } from '@slopesque/book';
 import { useRef, useState } from 'react';
 import { Button, Field, FileInput, Note, Select } from '../../../../design';
-import { FONTS } from '../../../draw/editor/fonts';
+import { FONTS } from '../../../../fonts';
 import type { BookAssets } from '../assets';
 
 const FONT_LICENCE = 'La licence de cette police est à ta charge : vérifie qu’elle permet de l’employer dans un livre.';

@@ -1,5 +1,5 @@
-// The fonts' loader (design.md § 14: « attendues avant de peindre »): a font's files declared with FontFace and added
-// to the document's fonts — only the drawing editor does it, the first time it needs the font —, loaded once. The
+// The fonts' loader (« attendues avant de peindre »): a font's files declared with FontFace and added to the
+// document's fonts the first time a text needs the font, loaded once. The drawing editor's
 // engine paints a text once its font is `ready` (loaded, or failed: then the generic fallback, said in the console —
 // a missing file never blocks the editor), the renderer awaits the fonts of the texts it draws, the font list loads
 // them all to show each name in its font. A font its host brings (`book:<family>`) is the host's to declare in the
@@ -93,7 +93,7 @@ export class FontLoader {
   }
 }
 
-/** The editor's fonts, in the page's document. */
+/** The bundled fonts and the hosts' ones, in the page's document. */
 export const drawFonts = new FontLoader(
   () => document.fonts,
   (family, source, descriptors) => new FontFace(family, source, descriptors),

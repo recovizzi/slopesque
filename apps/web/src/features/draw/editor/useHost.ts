@@ -2,7 +2,7 @@
 // only when one of them changes; its fonts asked for again when their list changes; each change of the chosen layers
 // told to it.
 import { useEffect, useEffectEvent, useMemo } from 'react';
-import { drawFonts } from './fonts/load';
+import { drawFonts } from '../../../fonts';
 import { NO_HOST, type EditorHost, type HostFont } from './host';
 import type { EditorStore } from './store/state';
 import type { DrawEditorProps } from './types';
