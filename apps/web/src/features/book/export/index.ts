@@ -11,12 +11,8 @@
 //   pdf-outputs.ts    the screen PDF, the printer's interior pages, the printer's cover
 //   parts.ts          a file made of Blob parts, never one array of the whole
 //   words.ts          what the EPUB output says of the reading apps and of Kindle
-export { buildBook, BuildError, type BookFile, type BuildJob, type BuiltBook } from './build';
+export type { BuiltBook } from './build';
 export { bookFiles, makeEpubFile, makeHtml, type MadeFile, type OutputContext } from './outputs';
-export { base64, dataUri, HTML_TYPE, singleHtml, siteArchive, sitePath, ZIP_TYPE } from './html';
-export { READER_BYTES, readerFiles, type ReaderFiles } from './reader-files';
-export { EPUB_TYPE, EpubError, makeEpub, type EpubJob, type EpubPicture } from './epub';
-export { makePdf, PDF_TYPE, type PdfJob } from './pdf';
+export { READER_BYTES } from './reader-files';
 export { makeCoverPdf, makePrintPdf, makeScreenPdf, type CoverPdfOptions } from './pdf-outputs';
-export { BlobParts } from './parts';
-export { EPUB_READERS, EPUB_WORDS } from './words';
+export { EPUB_WORDS } from './words';

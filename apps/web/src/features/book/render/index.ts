@@ -8,16 +8,6 @@
 //   memory.ts    the pictures last used, within a budget
 //   raster.ts    a drawing to a picture (`createFabric()`, `still({ box, maxSide })`), released once idle a while
 //   fonts.ts     a book's imported fonts declared in the page before it is drawn
-export {
-  BookRenders,
-  EDIT_DEBOUNCE_MS,
-  ENDPAPER,
-  IDLE_RELEASE_MS,
-  screenTarget,
-  SPINE,
-  type RenderStore,
-} from './renders';
-export { Dropped, PRIORITY, RenderQueue, type Priority } from './queue';
-export { MEMORY_BUDGET, MemoryRenders } from './memory';
-export { fabricRasterizer, type Rasterizer } from './raster';
-export { declareBookFonts } from './fonts';
+export { BookRenders, ENDPAPER, screenTarget, SPINE, type RenderStore } from './renders';
+export { PRIORITY } from './queue';
+export type { Rasterizer } from './raster';

@@ -6,7 +6,8 @@ import { drawnBook, squareBook } from '@slopesque/book/fixtures';
 import { pageSurfacePx, SPINE_TEXT_ID, type DrawDocument, type Page, type RenderSpec } from '@slopesque/book';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryBooks } from '../storage';
-import { BookRenders, ENDPAPER, IDLE_RELEASE_MS, SPINE, type Rasterizer } from './index';
+import { BookRenders, ENDPAPER, SPINE, type Rasterizer } from './index';
+import { IDLE_RELEASE_MS } from './renders';
 import type { RenderStore } from './renders';
 
 // The fingerprints are made by a cheap string hash: the real ones go through the platform's digest, which the fake

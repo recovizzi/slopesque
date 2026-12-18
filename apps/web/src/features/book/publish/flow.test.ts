@@ -1,8 +1,8 @@
 // The publication's flow against a server in memory (book-publish « Envoi par HTTP, seuls les fichiers manquants »,
-// « Progression, annulation et reprise », « Premier arrivé parmi les livres en ligne »; TS-PUB-05, TS-PUB-07,
-// TS-PUB-11, TS-PUB-20, TS-PUB-23): the weight refused before anything goes; a ticket, the manifest, only the missing
-// files, the commit; a resume after a cut sends only what is still missing; an expired ticket asked again; the name
-// refused at the ticket or taken at the commit; the server's refusals said as they are.
+// « Progression, annulation et reprise », « Premier arrivé parmi les livres en ligne »): the weight refused before
+// anything goes; a ticket, the manifest, only the missing files, the commit; a resume after a cut sends only what is
+// still missing; an expired ticket asked again; the name refused at the ticket or taken at the commit; the server's
+// refusals said as they are.
 import { BOOK_ERRORS } from '@slopesque/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { answerTo, resetNet, sent } from '../../../testing/net';

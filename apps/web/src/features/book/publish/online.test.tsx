@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 // A book online in « Terminer » (book-publish « Partager après la publication », « Mes livres en ligne », « Prolonger,
-// republier, publier de nouveau », « Retirer un livre », « État de publication d'un projet »; TS-PUB-12, TS-PUB-13,
-// TS-PUB-24, TS-PUB-25, TS-PUB-26): its address read only, copied, opened, as a QR code, sent to the chat's field;
-// « Mes livres en ligne » — a book of another device too —, « Prolonger » and « Retirer… », the books' records here
-// following; changed since: « Republier » under the same name and id; offline since: « Publier de nouveau ».
+// republier, publier de nouveau », « Retirer un livre », « État de publication d'un projet »): its address read only,
+// copied, opened, as a QR code, sent to the chat's field; « Mes livres en ligne » — a book of another device too —,
+// « Prolonger » and « Retirer… », the books' records here following; changed since: « Republier » under the same name
+// and id; offline since: « Publier de nouveau ».
 import type { Book, BookWithPages } from '@slopesque/book';
 import { squareBook } from '@slopesque/book/fixtures';
 import { cleanup, screen, waitFor, within } from '@testing-library/react';

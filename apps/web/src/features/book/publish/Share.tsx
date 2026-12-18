@@ -1,7 +1,7 @@
-// A book online shared (book-publish « Partager après la publication »; F-145g, F-145i, F-007, TS-PUB-24): its address
-// read only (a plain field: never `mono`, which turns it to capitals), « Copier le lien », « Ouvrir » (a new tab of the
-// browser), its QR code beside it, and « Envoyer le lien dans le chat »: the link written in the chat's field, ready to
-// send, never sent from here (no chat line of its own: the chat's link preview shows the cover).
+// A book online shared (book-publish « Partager après la publication »; F-145g, F-145i, F-007): its address read only
+// (a plain field: never `mono`, which turns it to capitals), « Copier le lien », « Ouvrir » (a new tab of the browser),
+// its QR code beside it, and « Envoyer le lien dans le chat »: the link written in the chat's field, ready to send,
+// never sent from here (no chat line of its own: the chat's link preview shows the cover).
 import type { ReactNode } from 'react';
 import { useStore } from '../../../app/store';
 import { Button, InputGroup, LinkButton, QrCode, Stack, TextInput, useCopy } from '../../../design';

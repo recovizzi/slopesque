@@ -1,8 +1,8 @@
-// « PDF » › Imprimeur › Couverture (spec F-193, F-193b; R2B-02): a hard book's cover in one piece — its spine from the
-// sheets, the paper's and the board's thickness (the printer's figures, written here), its fold marks if wanted —; a
-// soft book's in two pages — the outside and the inside of its cover, its cut and fold marks if wanted: a stapled
-// one's without a spine, a perfect bound one's with its spine from the pages and the paper's thickness by page (the
-// printer's figure, written here). Each said a generic template, to check with the printer's own.
+// « PDF » › Imprimeur › Couverture (spec F-193, F-193b): a hard book's cover in one piece — its spine from the sheets,
+// the paper's and the board's thickness (the printer's figures, written here), its fold marks if wanted —; a soft
+// book's in two pages — the outside and the inside of its cover, its cut and fold marks if wanted: a stapled one's
+// without a spine, a perfect bound one's with its spine from the pages and the paper's thickness by page (the printer's
+// figure, written here). Each said a generic template, to check with the printer's own.
 import {
   coverSpineMm,
   hasSpine,

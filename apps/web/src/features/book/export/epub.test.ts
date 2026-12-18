@@ -1,6 +1,6 @@
-// The EPUB as the panel makes it, read back from its zip (TESTS.md § 3.3: X-E1, X-E7; the text files' own checks are
-// packages/book's): `mimetype` first and stored, every file of the package there and nothing else, the pages asked
-// one at a time, the progress, the stop.
+// The EPUB as the panel makes it, read back from its zip (the text files' own checks are packages/book's): `mimetype`
+// first and stored, every file of the package there and nothing else, the pages asked one at a time, the progress, the
+// stop.
 import { EPUB_PATHS, type EpubPage } from '@slopesque/book';
 import { unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
@@ -11,7 +11,7 @@ const bytesOf = async (b: Blob) => new Uint8Array(await b.arrayBuffer());
 const text = (b: Uint8Array | undefined) => new TextDecoder().decode(b);
 
 describe('the EPUB', () => {
-  it('starts with `mimetype`, stored, without an extra field (X-E1), and is named by the slug', async () => {
+  it('starts with `mimetype`, stored, without an extra field, and is named by the slug', async () => {
     const { blob, name } = await makeEpub(epubJob('square'));
     expect(name).toBe('pipo-le-petit-nuage.epub');
     expect(blob.type).toBe('application/epub+zip');
@@ -22,7 +22,7 @@ describe('the EPUB', () => {
     expect(text(bytes.subarray(38, 58))).toBe('application/epub+zip');
   });
 
-  it('holds what its package declares and nothing else; pictures and sounds stored (X-E7)', async () => {
+  it('holds what its package declares and nothing else; pictures and sounds stored', async () => {
     const files = unzipSync(await bytesOf((await makeEpub(epubJob('square'))).blob));
     const opf = text(files[EPUB_PATHS.package]);
     const declared = [...opf.matchAll(/ href="([^"]+)"/g)].map(m => `EPUB/${m[1]}`);

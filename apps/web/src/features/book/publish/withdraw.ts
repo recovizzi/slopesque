@@ -1,5 +1,5 @@
-// A book taken offline at once (book-publish « Retirer un livre »; F-149b, F-017, TS-PUB-27): « Retirer… », and a
-// project deleted from the home while its copy is online — its copy withdrawn first, the project deleted only then.
+// A book taken offline at once (book-publish « Retirer un livre »; F-149b, F-017): « Retirer… », and a project deleted
+// from the home while its copy is online — its copy withdrawn first, the project deleted only then.
 import { BOOK_ERRORS } from '@slopesque/shared';
 import { request } from '../../../app/net';
 
