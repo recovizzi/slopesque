@@ -306,6 +306,26 @@ appliquée en attendant ses réponses) :
 85. **Le son à essayer** (Q7-12) : Rémi n'a pas encore essayé le son ; R4-07, R4-08 et les essais du son restés ouverts
     entrent dans ses essais (`TESTS.md` §6).
 
+**Round r5** (essai de Rémi sur `7eefb9b7`, le 2026-12-18 : « on est très proche d'un résultat qui pourrait être
+validé pour une première version en release » ; ses mots : `.ai-docs/apps-011/work/round-r5/remi-2026-12-18.txt` ; le
+round r5 de `tasks.md` §13 ; design §19e) :
+
+86. **La garde comme une page** (R5-01) : « la garde est encore déchargée quand on change de page, ce qui crée toujours
+    l'effet d'apparition après son chargement ; je pense que cette dernière devrait être gérée comme une page, qui elle,
+    peu importe le contenu, n'a visiblement pas de problème d'apparition » : la garde suit **le chemin des pages**
+    (préchargement, conservation), sans cas particulier, pour toutes les reliures et les deux gardes.
+87. **Le lot 8 tranché** : « 1, A. 2, A. 3, A. 4, A. » — le bruit de page est un son de la liste du livre (Q8-01 A),
+    un seul pour tout le livre (Q8-02 A), joué au plus 3 s avec fondu, au plus 3 à la fois (Q8-03 A) ; la qualité 3D
+    est automatique seulement, le Lab seul la force (Q8-04 A). C'est ce que le code fait depuis le round r4.
+88. **Confirmé par Rémi** : plus de bandes blanches sous « haute » (« je confirme ne plus avoir les pages avec les
+    traits blancs en qualité inférieure à high ») ; plus d'apparition des agrafes. Une agrafe **parfois visible à
+    travers la page pendant un tournage lent** est **acceptée pour la V1** (« bien plus propre que l'apparition,
+    acceptable pour la qualité souhaitée pour la V1 ») : rien n'y change.
+89. **Une passe de qualité avant la release** : « faire une passe complète de vérification de niveau de qualité de la
+    codebase pour tous les ajouts apportés par cette lourde feature afin de continuer à maintenir une codebase propre,
+    moderne et maintenable » : la méthode d'ARCH-004 (mesures, revues par zone, « À faire » corrigés sans changement de
+    comportement, de protocole, de schéma ni de format ; « À décider » au lot 9), puis la porte complète.
+
 ## What Changes
 
 - **Nouvelle application « Ma Petite Histoire »** (`apps/web/src/features/book/`, id `book`, mémoire `device`) :

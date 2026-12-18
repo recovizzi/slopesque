@@ -585,3 +585,49 @@ dans `.ai-docs/apps-011/work/round-r4/`. Les valeurs que le développement chois
       l'éditeur du Texte riche ont changé, `kit.mjs` et la fumée du développement, toutes vertes sur `88115287` ;
       les autres suites (`polls`, `cards`, `holdem`, `coinche`, `decks`) passent à la porte complète de 7.14 ;
       captures du round r4 montrées à Rémi, avec le lot 8 — Opus (orchestrateur)
+
+## 13. Round r5 (essai de Rémi sur `7eefb9b7`, 2026-12-18)
+
+Rémi a essayé `feat/book-app` à `7eefb9b7` : « on est très proche d'un résultat qui pourrait être validé pour une
+première version en release » (proposal, décisions 86 à 89 ; design §19e ; ses mots :
+`.ai-docs/apps-011/work/round-r5/remi-2026-12-18.txt`). Le round corrige le dernier défaut du lecteur, inscrit ses
+réponses au lot 8, puis fait **la passe de qualité** de tout ce que la fonctionnalité ajoute (`git diff
+main...feat/book-app`), sur la méthode d'ARCH-004, avant **la porte complète** de 7.14. Chaque correction a son test
+de régression ; les règles de test de `CLAUDE.perso.md` (« Tests et travail en agents ») s'appliquent.
+
+- [x] 13.0 [docs] Le round r5 écrit dans ce changement (proposal, design §19e, ces tâches) ; le lot 8 inscrit
+      (`QUESTIONS-8.md` « Réponses », ses mots) ; les confirmations de Rémi inscrites (`CONFIRM.md`, la fiche de la
+      tâche) — Opus (orchestrateur)
+- [ ] 13.1 [book-reader] R5-01 — **la garde traitée comme une page** : la garde (devant et derrière) passe par le même
+      chemin de texture que les pages (préchargement, conservation, budget), sans cas particulier ; aucune apparition en
+      tournant une page par-dessus la garde puis en revenant, pour chaque reliure (relié, agrafé, dos carré collé),
+      dans le Lab, l'aperçu, le HTML hors ligne et le livre publié ; la **vraie cause** trouvée (au besoin sous un
+      vrai chemin GPU, si SwiftShader la cache) et dite dans le compte rendu ; test de régression (compteur d'envois de
+      textures ou test d'image, aller-retour sur la garde) ; captures avant / après — Opus · T-092b, T-092
+- [x] 13.2 [docs] Lot 8 inscrit : Q8-01 A, Q8-02 A, Q8-03 A, Q8-04 A (« 1, A. 2, A. 3, A. 4, A. »), les options ⭐
+      que le code fait déjà ; design §19d : ses « valeurs par défaut » de R4-08 et du réglage de qualité deviennent des
+      décisions — Opus (orchestrateur)
+- [ ] 13.3 [all] Passe de qualité, **mesures** : graphe d'imports du code ajouté (fan-in, fan-out, cycles), code mort
+      et exports inutilisés, doublons et copies au lieu de `design/` ou des éditeurs, nouvelles exceptions
+      (`source-allowlist.mjs`, `CROSS_IMPORTS`, `size-exception`) encore justifiées, fichiers proches de 300 lignes,
+      dépendances npm (utiles, à jour, sans doublon), code de test ou du Lab qui fuit dans l'extension, histoire dans
+      les commentaires, contournements laissés par les rounds (délais relevés, relances), cohérence des noms entre
+      `packages/book`, `packages/book-reader`, `features/book` et `apps/server/src/books` — Opus
+- [ ] 13.4 [all] Passe de qualité, **revues par zone** en parallèle : `packages/book`, `packages/book-reader`,
+      `features/book` (web), `apps/server/src/books`, les éditeurs partagés et les pièces de `design/` changées, e2e et
+      outils, infra et déploiement ; constats classés dans `.ai-docs/apps-011/work/AUDIT-MPH.md`, chacun « À faire »
+      (aucun changement de comportement, de protocole, de schéma ni de format) ou « À décider » — Opus
+- [ ] 13.5 [all] Toutes les corrections « À faire », par lots aux fichiers disjoints, chacune vérifiée selon les règles
+      de test (lint, types, tests des paquets touchés, étapes `--only`, celles des autres utilisateurs d'une pièce
+      partagée) ; aucune « À décider » appliquée — Opus / Sonnet
+- [ ] 13.6 [docs] Les « À décider » dans `.ai-docs/apps-011/QUESTIONS-9.md` (format du lot 8, une ⭐ chacune, celles
+      qui bloquent la release signalées) — Opus (orchestrateur)
+- [ ] 13.7 [docs] Les docs justes après la passe : `CLAUDE.md` (table du rangement : nouveaux paquets, fonctionnalité,
+      module serveur ; commandes), `apps/web/ARCHITECTURE.md`, `RELEASE.md`, `ADMIN.md`, `tests/e2e/README.md`, ce
+      changement — Sonnet
+- [ ] 13.8 [all] Relecture à neuf de tout le diff de la passe par un relecteur qui n'a écrit aucune correction ; ses
+      constats corrigés ou portés au lot 9 — Opus
+- [ ] 13.9 [e2e] **Porte complète** (celle que 7.14 demande avant la validation de Rémi) : `pnpm check`, `pnpm build`,
+      `db:check`, **toutes** les suites e2e (`run`, `polls`, `proposals`, `cards`, `holdem`, `coinche`, `decks`,
+      `draw`, `book`), une à la fois, `kit.mjs` et la fumée du développement ; un échec de timing relancé deux fois,
+      un vrai échec corrigé à sa cause — Opus (orchestrateur)

@@ -946,6 +946,25 @@ Q8-04) : l'option ⭐ est ce que le round fait. Ce que le développement choisit
   des sons, le manifeste, l'invariant ; `packages/book-reader/src/audio` : le bruit de page seulement ;
   `apps/server/src/books` : la validation).
 
+### 19e. Round r5 : l'essai de Rémi sur `7eefb9b7` (2026-12-18)
+
+Rémi a essayé `feat/book-app` à `7eefb9b7` (proposal, décisions 86 à 89 ; ses mots :
+`.ai-docs/apps-011/work/round-r5/remi-2026-12-18.txt` ; la liste : `tasks.md` §13).
+
+- **Le lot 8 tranché** (Q8-01 A, Q8-02 A, Q8-03 A, Q8-04 A) : les « valeurs par défaut » du §19d pour le bruit de page
+  (R4-08) et le réglage de qualité (R4-03) sont des **décisions** : un son de la liste du livre, un seul par livre,
+  au plus 3 s avec fondu et au plus 3 à la fois ; la qualité choisie seule par le moteur, forcée seulement dans le Lab.
+- **Confirmations** : aucune bande claire sous « haute » ; aucune apparition des agrafes. L'agrafe parfois visible à
+  travers la page pendant un tournage lent est acceptée pour la V1 et ne change pas.
+- **La garde comme une page (R5-01).** La correction du round r4 (l'habillage gardé sur le GPU, §19d) ne suffit pas
+  dans le navigateur de Rémi : la garde réapparaît encore après un tournage par-dessus. Règle : la garde n'a **pas de
+  chemin à elle** ; elle est une face de feuille comme les autres, avec le même préchargement, la même conservation et
+  le même budget que les pages ; la cause réelle et sa correction sont écrites ici à la fusion.
+- **La passe de qualité.** Sur la méthode d'ARCH-004 : mesures du code ajouté, revues par zone, constats dans
+  `.ai-docs/apps-011/work/AUDIT-MPH.md`, « À faire » corrigés sans changement de comportement, de protocole, de schéma
+  ni de format, « À décider » au lot 9 (`.ai-docs/apps-011/QUESTIONS-9.md`), docs remises à jour, relecture à neuf ;
+  puis la porte complète (§13.9), celle que 7.14 attend.
+
 ## Risks / Trade-offs
 
 - **Les extensions cassent Dessin, Texte riche ou Propositions** (R-05) → tout derrière un champ de profil ou une prop
