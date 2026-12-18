@@ -28,6 +28,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { caddySite, httpsHost } from './caddy-site.mjs';
+import { remoteScript } from './deploy-remote.mjs';
 import { readEnv, ROOT } from './env.mjs';
 import { githubRepo, latestServerTag, serverImage } from './published.mjs';
 
@@ -191,47 +192,20 @@ KLIPY_API_KEY_WITH_AD=${get('KLIPY_API_KEY_WITH_AD')}
 // ---- what runs there: the deploy account's commands, the files read through redirections
 const remoteDir = `/tmp/slopesque-deploy-${randomBytes(4).toString('hex')}`;
 const infra = `~/${dir}/infra`;
-const lines = [
-  '#!/bin/sh',
-  'set -eu',
-  `D=${remoteDir}`,
-  'trap \'rm -rf "$D"\' EXIT',
-  ...(direct ? ['as_() { sh -c "$1"; }'] : ['sudo -v', `as_() { sudo -iu ${user} sh -c "$1"; }`]),
-  `as_ 'docker info --format "docker {{.ServerVersion}}" > /dev/null'`,
-];
-if (check)
-  // read only: the scripts run from the temporary folder (sh -s, on stdin), the machine's infra/ left as it is; a
-  // broken site or a data service on a port fails the check, after the rest is shown
-  lines.push(
-    'bad=0',
-    `as_ 'sh -s check ${caddyDir}' < "$D/caddy.sh" || bad=1`,
-    `as_ 'if cd ${infra} 2>/dev/null && test -f .env; then sh -s exposure; else echo "Exposition : pas encore de infra/.env"; fi' < "$D/compose.sh" || bad=1`,
-    `as_ 'u=$(grep -E "^PUBLIC_URL=" ${infra}/.env 2>/dev/null | cut -d= -f2-); echo "PUBLIC_URL de la machine : \${u:-(pas encore de infra/.env)}"; b=$(grep -E "^BOOKS_PUBLIC_URL=" ${infra}/.env 2>/dev/null | cut -d= -f2-); echo "BOOKS_PUBLIC_URL de la machine : \${b:-(aucune : publication des livres désactivée)}"; echo "conteneurs :"; docker ps --format "  {{.Names}}  ({{.Image}})"'`,
-    'exit $bad',
-  );
-else {
-  lines.push(
-    `as_ 'mkdir -p ${infra}'`,
-    `for f in ${MACHINE_FILES.join(' ')}; do as_ "cat > ${infra}/$f" < "$D/$f"; done`,
-  );
-  if (init)
-    lines.push(
-      `as_ 'cd ${infra} && if [ -f .env ]; then cat > /dev/null; echo "infra/.env déjà là : gardé tel quel"; else umask 077 && cat > .env && echo "infra/.env écrit (secrets tirés au hasard)"; fi' < "$D/machine.env"`,
-      `as_ 'sh ${infra}/caddy.sh network ${caddyDir} ${infra}/.env'`,
-    );
-  if (image === 'local')
-    lines.push(
-      'echo "→ chargement de l\'image sur la machine"',
-      `as_ 'gunzip | docker load > /dev/null' < "$D/image.tar.gz"`,
-    );
-  if (books)
-    lines.push(
-      `as_ 'cd ${infra} && test -f .env || { echo "infra/.env absent : lance --init en premier"; exit 1; }; umask 077 && { grep -v "^BOOKS_PUBLIC_URL=" .env; cat; } > .env.new && mv .env.new .env && echo "BOOKS_PUBLIC_URL dans infra/.env"' < "$D/books.env"`,
-    );
-  lines.push(`as_ 'sh ${infra}/deploy.sh ${tag}${image === 'local' ? '' : ' pull'}'`);
-  if (init || books) lines.push(`as_ 'sh ${infra}/caddy.sh install ${caddyDir} ${infra}/.env' < "$D/site.caddyfile"`);
-}
-put('run.sh', `${lines.join('\n')}\n`, 0o700);
+const script = remoteScript({
+  check,
+  init,
+  books,
+  image,
+  tag,
+  infra,
+  caddyDir,
+  direct,
+  user,
+  remoteDir,
+  machineFiles: MACHINE_FILES,
+});
+put('run.sh', script, 0o700);
 
 if (dry) {
   console.log(
