@@ -8,7 +8,7 @@ import { useEditorState, type Editor } from '@tiptap/react';
 import type { ReactNode } from 'react';
 import { BOOK_DOC_LIMITS, type FontRef } from '@slopesque/shared';
 import { IconButton, MenuButton, MenuItem, MenuSection, MenuSub, NumberStepper, ScrollArea } from '../../../design';
-import { BUNDLED_FONTS, bundledFamily, familyOf, loadBundledFonts } from '../fonts';
+import { bundledFamily, familyOf, FONTS, loadBundledFonts } from '../fonts';
 import { runStyle, setLeading, setRun } from './styles';
 import { ToolMenu } from './tool-menus';
 
@@ -49,7 +49,7 @@ export function FontMenu({ editor, bookFonts = [] }: { editor: Editor; bookFonts
           <MenuItem checked={now === null} onClick={pick(close, null)}>
             {DEFAULT}
           </MenuItem>
-          {BUNDLED_FONTS.map(f => (
+          {FONTS.map(f => (
             <MenuItem
               key={f.key}
               checked={same(now, { kind: 'builtin', key: f.key })}

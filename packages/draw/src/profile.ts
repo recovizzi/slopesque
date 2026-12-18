@@ -96,7 +96,7 @@ export interface EditorProfile {
 export const TEXT_PT = RICH_SIZE;
 
 /** A point in the Dessin's px: CSS's (96 px per inch), a size in points looks its size at 100 %. */
-export const CSS_PX_PER_PT = 96 / 72;
+const CSS_PX_PER_PT = 96 / 72;
 
 /** The formats a person chooses (« Fixe » is a host's: never offered). */
 export const DRAW_FORMATS: readonly FormatKey[] = ['free', 'square', 'wide', 'sticker', 'emoji', 'trump', 'back'];

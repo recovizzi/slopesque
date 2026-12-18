@@ -6,7 +6,6 @@ import {
   checkDoc,
   docChars,
   docMedia,
-  emptyBookDoc,
   emptyDoc,
   type BookDoc,
   RICH_DOC_LIMITS,
@@ -38,7 +37,6 @@ export interface BookDraft {
   doc: BookDoc;
   pictures: Record<string, DocPicture | null>;
 }
-export const emptyBookDraft = (): BookDraft => ({ doc: emptyBookDoc(), pictures: {} });
 
 /** Nothing written: no title, no character, no media. */
 export const isBlank = (d: Draft) => !d.doc.title.trim() && !docChars(d.doc) && !docMedia(d.doc).length;

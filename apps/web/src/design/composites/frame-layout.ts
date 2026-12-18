@@ -10,9 +10,9 @@ export interface FrameLayout {
   low: boolean;
 }
 
-export const WIDE_FROM = 900;
-export const NORMAL_FROM = 600;
-export const LOW_HEIGHT = 460;
+const WIDE_FROM = 900;
+const NORMAL_FROM = 600;
+const LOW_HEIGHT = 460;
 
 /** The width tiers, narrowest first: a tier is « at least » another by its rank. */
 export const WIDTHS: readonly FrameWidth[] = ['narrow', 'normal', 'wide'];
