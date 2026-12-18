@@ -1,7 +1,7 @@
 // The files « Terminer » downloads, read back by their structure (openspec add-book-app, book-export):
-// the single HTML (X-H1, X-H5, X-H7), the site archive (its manifest's files all there), the EPUB (X-E1 to X-E7, X-E9,
-// and EPUBCheck when Java and its jar are there: X-E10), the PDFs (the cover's one page) and
-// the `.mph` (X-M1). Each returns what it read, for the checks of outputs.mjs.
+// the single HTML, the site archive (its manifest's files all there), the EPUB (its entries, OPF,
+// spine, pictures and sound, and EPUBCheck when Java and its jar are there), the PDFs (the cover's one page) and
+// the `.mph`. Each returns what it read, for the checks of outputs.mjs.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { jpegInfo } from '@slopesque/book';
@@ -25,7 +25,7 @@ export function manifestRefs(m) {
   return [...t.flatMap(x => [x.full, x.low]), ...(m.sound?.sounds ?? []).map(s => s.src)];
 }
 
-/** X-H1, X-H5, X-H7: one file, nothing loaded from elsewhere, its manifest inline, its sounds `data:`, its head. */
+/** One file, nothing loaded from elsewhere, its manifest inline, its sounds `data:`, its head. */
 export function readHtml(file) {
   const html = fs.readFileSync(file, 'utf8');
   const tags = html.match(/<(script|link|img)\b[^>]*>/g) ?? [];
@@ -63,7 +63,7 @@ export function readSite(file) {
   };
 }
 
-/** What the OPF must say (X-E3). */
+/** What the OPF must say. */
 const META = [
   'pre-paginated',
   'rendition:spread',
@@ -74,7 +74,7 @@ const META = [
   'dcterms:modified',
 ];
 
-/** The EPUB: X-E1 (its first entry, stored, exact), X-E2 to X-E7, X-E9; `pages`: its spine's length. */
+/** The EPUB: its first entry (stored, exact), its OPF, nav, spine, pictures and sound; `pages`: its spine's length. */
 export async function readEpub(file) {
   const bytes = fs.readFileSync(file);
   const first = {
@@ -148,7 +148,7 @@ export const within = (inner, outer) =>
   inner.x + inner.w <= outer.x + outer.w + 0.01 &&
   inner.y + inner.h <= outer.y + outer.h + 0.01;
 
-/** X-M1: the project's files, no versions. */
+/** The `.mph`: the project's files, no versions. */
 export function readMph(file) {
   const files = unzipSync(fs.readFileSync(file));
   const names = Object.keys(files);

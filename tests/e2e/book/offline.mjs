@@ -1,5 +1,5 @@
-// The downloaded book opened offline (openspec add-book-app, « Le livre en un seul fichier HTML », T-175, T-171;
-// X-H2, X-H3, X-H4, X-H5): one HTML file in `file://`, in Chromium and in Firefox, the network cut — no
+// The downloaded book opened offline (openspec add-book-app, « Le livre en un seul fichier HTML », T-175, T-171): one
+// HTML file in `file://`, in Chromium and in Firefox, the network cut — no
 // request at all, no console error; the WebGL canvas draws the cover (the same picture twice, its colour there); a
 // page turns by a drag; the sounds are `data:` addresses the reader decodes. On the single file the panel downloaded
 // (outputs.mjs), and on a fixture made the same way — `bookPage` (inline) around the built reader and a manifest whose
@@ -161,7 +161,7 @@ async function open(type, args, file) {
   return { browser, page, requests, errors, shot };
 }
 
-/** X-H2, X-H3 and X-H5 on `file` in Chromium and Firefox (X-H4: Firefox is the CI's too). `fixture`: the file is
+/** The file opened offline in Chromium and Firefox: no request, its cover drawn, a page turned, its sounds decoded. `fixture`: the file is
  *  fixtureHtml()'s, its cover the orange looked for; another book's cover is checked drawn over its background.
  *  `binding`: the binding the reader must read from its manifest (`hardcover`, `softcover`, `perfectbound`). */
 export async function offline(file, label = 'the single file', { fixture = false, binding = 'hardcover' } = {}) {
@@ -207,7 +207,7 @@ export async function offline(file, label = 'the single file', { fixture = false
     );
     if (name === 'Chromium') await gardeReturn(b.page, `book offline (${name}, ${binding})`);
     if (turned.audio === null)
-      console.log(`  (book offline, ${name}: the reader has no sound yet — X-H5's decoding is checked once it has)`);
+      console.log(`  (book offline, ${name}: the reader has no sound yet — their decoding is checked once it has)`);
     else
       check(
         turned.audio.decoded > 0,
