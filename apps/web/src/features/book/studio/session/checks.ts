@@ -1,11 +1,11 @@
-// The print alerts marked « Contrôlé » (openspec add-book-app, « Alertes contrôlées »; spec F-097e; R3-07): an alert
+// The print alerts marked « Contrôlé » (openspec add-book-app, « Alertes contrôlées »; spec F-097e): an alert
 // checked, or given back, by its key (`@slopesque/book` print-check/keys.ts) — a page's in the page, the book's own
 // lines in the book —, one step of the structure's history (history.ts: undoing it gives back the keys alone, the page
 // keeping its content). The page's dot follows at once: its reference counts only the alerts still to check.
 import { toggleKey, type Page } from '@slopesque/book';
 import { pushed, withAlertCounts } from './history';
 import { loadPage } from './pages';
-import type { Session } from './structure';
+import type { Session } from './types';
 
 /** The alert `key` of the page `pageId` (null: one of the book's lines) checked, or given back; false when its page
  *  does not read. */

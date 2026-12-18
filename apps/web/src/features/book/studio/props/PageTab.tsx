@@ -9,7 +9,8 @@ import { Button, Dot, Field, LoadingState, Note, TextInput } from '../../../../d
 import { CoverProps } from '../cover/CoverProps';
 import { setImportant, setPageColour, setPageImage } from '../actions';
 import type { Live } from '../session/live';
-import { indexOf, useStudio } from '../session/state';
+import { levelColour } from '../../print-check/level';
+import { indexOf, useMountedEditor, useStudio } from '../session/state';
 import { applyBackground, rename, setBook } from '../session/structure';
 import { BackgroundField } from './BackgroundField';
 import { ElementProps } from './ElementProps';
@@ -58,7 +59,7 @@ export function PageTab({ live, assets, sounds, say, naming }: PageTabProps) {
   const writable = useStudio(s => s.writable);
   const index = indexOf(book, id);
   const ref = book.pages[index];
-  const mounted = useStudio(s => s.editorPage === s.current);
+  const editor = useMountedEditor();
   const broken = useStudio(s => s.broken.get(s.current));
   if (!ref) return null;
   if (!slot)
@@ -71,7 +72,6 @@ export function PageTab({ live, assets, sounds, say, naming }: PageTabProps) {
   const { page } = slot;
   const { warn, danger } = printAlertCounts(printCheck(page, book));
   const open = warn + danger;
-  const editor = mounted ? live.editor.current : null;
   const cover = ref.role === 'cover-front' || ref.role === 'cover-back';
   const one = selection.length === 1 ? selection[0] : null;
   return (
@@ -106,7 +106,7 @@ export function PageTab({ live, assets, sounds, say, naming }: PageTabProps) {
           className="mph-print-to-check"
           onClick={() => live.s.getState().set({ propsTab: 'print', printFilter: 'page' })}
         >
-          <Dot color={danger ? 'var(--danger)' : 'var(--warn)'} aria-hidden="true" />
+          <Dot color={levelColour(danger ? 'danger' : 'warn')} aria-hidden="true" />
           Impression : {alertsToCheck(open)}
         </Button>
       )}

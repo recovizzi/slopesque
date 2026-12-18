@@ -9,8 +9,8 @@
 import { drawingHash, EMPTY_HASH, pageAssets, pageRenderSpec, placeOf, type Book, type Page } from '@slopesque/book';
 import type { BlobId, DrawDocument } from '@slopesque/draw';
 import type { EngineKit } from '../../../draw/editor';
-import type { Session } from './structure';
 import { indexOf } from './state';
+import type { Session } from './types';
 
 /** How long the page open waits after a writing before its thumbnail is made. */
 export const THUMB_DELAY = 1500;

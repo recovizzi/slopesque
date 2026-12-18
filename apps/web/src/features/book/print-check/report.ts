@@ -1,4 +1,4 @@
-// The print report of the whole book (spec F-192, F-097, F-097d, F-097e, F-098; TS-IMP-07): each page's print check,
+// The print report of the whole book (spec F-192, F-097, F-097d, F-097e, F-098): each page's print check,
 // read before the printer's PDFs are made and in the Impression tab's « Tout le livre » — never a block. Its pages are
 // read by the caller's reader (the session's pages in memory first: their marks « Contrôlé » as they are now). With the
 // Écran margins, it can be read with the Impression ones instead, the book left as it is (a temporary look, as the
@@ -13,6 +13,9 @@ import {
   type PrintAlert,
 } from '@slopesque/book';
 import { useEffect, useState } from 'react';
+
+/** Which alerts the Impression tab lists: the page open's, or the whole book's. */
+export type PrintFilter = 'page' | 'book';
 
 /** A page with something to check. */
 export interface ReportPage {

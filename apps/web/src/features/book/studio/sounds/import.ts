@@ -6,7 +6,7 @@
 import { addSound, changeSound, choosePageTurn, newUlid, type Sound } from '@slopesque/book';
 import { decodeSound, encodeSound, type DecodedSound, type EncodeOptions, type SoundQuality } from '../../sound';
 import type { BookAssets } from '../assets';
-import type { Session } from '../session/structure';
+import type { Session, SoundImport } from '../session/types';
 import { editPlan } from './model';
 
 /** How a file is read and compressed (tests: a fake one). */
@@ -17,18 +17,10 @@ export interface SoundCodec {
 
 export const BROWSER_CODEC: SoundCodec = { decode: decodeSound, encode: encodeSound };
 
-/** What the import window was opened for: a new sound (`turn`: for the page turn, chosen for it once imported), one
- *  replaced by another file, one compressed again. */
-export type SoundImport =
-  | { kind: 'new'; file: File; turn?: boolean }
-  | { kind: 'replace'; file: File; soundId: string }
-  | { kind: 'quality'; soundId: string };
-
-let asked = 0;
-
-/** The import window opened (on the Sons tab, the properties shown). */
+/** The import window opened (on the Sons tab, the properties shown), a new one each time it is asked. */
 export function askImport(x: Session, what: SoundImport) {
-  x.s.getState().set({ soundImport: { n: ++asked, what }, propsTab: 'sounds', propsOpen: true });
+  const st = x.s.getState();
+  st.set({ soundImport: { n: (st.soundImport?.n ?? 0) + 1, what }, propsTab: 'sounds', propsOpen: true });
 }
 
 /** The name a file offers: its own, without its extension, its dashes and underscores as spaces, a capital first. */

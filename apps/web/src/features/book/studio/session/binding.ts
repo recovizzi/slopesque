@@ -6,8 +6,7 @@
 // binding for the other (« Non relié » ↔ « Dos carré collé »), changes no page. The cover open is mounted again on its new surface.
 import { coversMove, rebindBook, rebindPage, sameBinding, type Binding } from '@slopesque/book';
 import { pushed, slotsOf } from './history';
-import type { PageSlot } from './state';
-import type { Session } from './structure';
+import type { PageSlot, Session } from './types';
 
 /** The book bound with `binding`, one step; false when nothing changes or a cover does not read back. */
 export async function rebind(x: Session, binding: Binding): Promise<boolean> {

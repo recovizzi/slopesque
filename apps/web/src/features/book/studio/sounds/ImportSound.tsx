@@ -30,7 +30,8 @@ import {
 import type { BookAssets } from '../assets';
 import type { Live } from '../session/live';
 import { useStudio } from '../session/state';
-import { BROWSER_CODEC, makeSound, nameOfFile, type SoundCodec, type SoundImport } from './import';
+import type { SoundImport } from '../session/types';
+import { BROWSER_CODEC, makeSound, nameOfFile, type SoundCodec } from './import';
 import { formatDuration, KIND_WORDS, QUALITY_WORDS } from './model';
 import { LONG_TURN } from './PageTurn';
 
