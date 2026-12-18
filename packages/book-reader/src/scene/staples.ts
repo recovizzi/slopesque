@@ -17,9 +17,8 @@ import {
 } from 'three';
 import type { RenderPreset, StaplesPreset } from '@slopesque/book';
 import type { BookDims } from '../book/layout.js';
-import { insideZ, outsidePlace, stapleHeights, staplesShown } from '../book/staples.js';
-import type { Flipper } from '../turns/flipper.js';
-import { foldDepth } from './fold.js';
+import { crownPlace, insideZ, legsCover, stapleHeights } from '../book/staples.js';
+import { turnProgress, type Flipper } from '../turns/flipper.js';
 import { GLOW_END, withShared } from './materials.js';
 import { REVEAL_GLSL, SHARED_GLSL, type SharedUniforms } from './shaders.js';
 
@@ -39,6 +38,8 @@ export interface StapleMeshes {
   /** The metal's reflection of the room, times the scene's. */
   shine: IUniform<number>;
   shadow: ShaderMaterial;
+  /** The shadow's strength under the legs in view (the preset's). */
+  shade: number;
   geometries: BufferGeometry[];
   /** The values the geometries were made for (a change rebuilds them), the wire's thickness among them. */
   made: string;
@@ -161,7 +162,7 @@ export function tuneStaples(s: StapleMeshes, d: BookDims, preset: RenderPreset):
   s.metal.roughness = p.roughness;
   s.shine.value = p.shine;
   s.shadow.uniforms.uCapsule!.value = [Math.max(0, p.lengthCm / 2 - p.wireCm / 2), p.wireCm / 2];
-  s.shadow.uniforms.uStrength!.value = p.shadow;
+  s.shade = p.shadow;
   if (s.made !== shape(p)) fill(s, d, p);
 }
 
@@ -178,6 +179,7 @@ export function buildStaples(d: BookDims, shared: SharedUniforms, preset: Render
     metal: metalMaterial(shared, shine),
     shine,
     shadow: shadowMaterial(shared),
+    shade: preset.staples.shadow,
     crowns: [],
     geometries: [],
     made: '',
@@ -187,18 +189,28 @@ export function buildStaples(d: BookDims, shared: SharedUniforms, preset: Render
   return s;
 }
 
-/** The staples placed for the leaves' state: the legs on the centre spread's blocks, the crowns on the closed book's
- *  fold; each hidden when the pages cover it. */
-export function poseStaples(s: StapleMeshes, d: BookDims, f: Flipper, blocks: { left: number; right: number }): void {
-  const turning = f.turns.filter(t => t.motion.kind !== 'peel').map(t => t.leaf);
-  const shown = staplesShown(d, f.left, turning);
-  s.inside.visible = shown.inside;
-  s.inside.position.z = insideZ(d, blocks);
-  s.outside.visible = shown.outside;
-  // on the fold's outside, where it stands out most
-  const o = outsidePlace(d, f.left);
-  s.outside.position.set(0, 0, o.z);
-  for (const top of s.crowns) top.children[0]?.position.set(o.out * (foldDepth(d) + s.wireCm / 2), 0, 0);
+/** The staples placed for the leaves' state: the legs on the centre spread's binding, sunk into the paper as a leaf
+ *  comes to lie over them and hidden under it (never at once while in view); the crowns on the fold's apex as it opens
+ *  and closes, shown with it. `fold`: the covers' binding edges' heights (the back's, the front's) and whether the fold
+ *  is drawn. */
+export function poseStaples(
+  s: StapleMeshes,
+  d: BookDims,
+  f: Flipper,
+  blocks: { left: number; right: number },
+  fold: { back: number; front: number; shown: boolean },
+): void {
+  const turns = f.turns
+    .filter(t => t.motion.kind !== 'peel')
+    .map(t => ({ leaf: t.leaf, dir: t.dir, p: Math.min(1, Math.max(0, turnProgress(t))) }));
+  const cover = legsCover(d, f.left, turns);
+  s.inside.visible = cover < 1;
+  s.inside.position.z = insideZ(d, blocks, cover, s.wireCm);
+  s.shadow.uniforms.uStrength!.value = s.shade * (1 - cover);
+  s.outside.visible = fold.shown;
+  const c = crownPlace(fold.back, fold.front, s.wireCm);
+  s.outside.position.set(0, 0, c.z);
+  for (const top of s.crowns) top.children[0]?.position.set(c.x, 0, 0);
 }
 
 export function disposeStaples(s: StapleMeshes): void {

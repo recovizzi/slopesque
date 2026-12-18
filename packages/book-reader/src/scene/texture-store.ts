@@ -4,7 +4,7 @@
 // sent again as they are needed. A picture changed at its source (a page edited in the studio), or one the plan wants
 // smaller now, stays shown until its replacement is on the GPU: never a placeholder in between.
 import { Texture, type WebGLRenderer } from 'three';
-import type { BookSource, Picture } from '../book/source.js';
+import type { BookSource, Picture, PictureSize } from '../book/source.js';
 import { gpuBytes, type Level, type TextureKey } from '../textures/lod.js';
 import { pictureSettings } from './materials.js';
 
@@ -16,8 +16,15 @@ interface OnGpu {
 
 const id = (key: TextureKey, level: Level) => `${key}@${level}`;
 
-async function decode(p: Picture): Promise<ImageBitmap> {
-  return createImageBitmap(p, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+/** A picture decoded, at `size` when given (smaller than its own: the budget's share, `fullScale` of lod.ts). */
+async function decode(p: Picture, size: PictureSize | null): Promise<ImageBitmap> {
+  const resize = size ? { resizeWidth: size.w, resizeHeight: size.h, resizeQuality: 'high' as const } : {};
+  return createImageBitmap(p, {
+    imageOrientation: 'flipY',
+    premultiplyAlpha: 'none',
+    colorSpaceConversion: 'none',
+    ...resize,
+  });
 }
 
 export class TextureStore {
@@ -37,6 +44,8 @@ export class TextureStore {
     private readonly source: BookSource,
     private readonly anisotropy: () => number,
     private readonly changed: () => void,
+    /** The size each picture is decoded at (none: its own). */
+    private readonly sizeOf: (key: TextureKey, level: Level) => PictureSize | null = () => null,
   ) {}
 
   /** The pictures the plan wants, decoded as soon as can be (the shown spread first: the plan's order). */
@@ -77,7 +86,7 @@ export class TextureStore {
     const change = this.changes.get(key) ?? 0;
     const job = this.source
       .load(key, level)
-      .then(async p => (p ? decode(p) : null))
+      .then(async p => (p ? decode(p, this.sizeOf(key, level)) : null))
       .catch(() => null)
       .then(bitmap => {
         this.loading.delete(k);

@@ -78,6 +78,8 @@ export interface EngineState {
   rotation: { yaw: number; pitch: number };
   quality: Quality;
   textureBytes: number;
+  /** The full pictures' share of their own definition (below 1: the budget cannot hold one turn's at it). */
+  textureScale: number;
   textures: Record<string, Level>;
   /** Each texture's identity on the GPU: a texture sent again (a reload) gets another. */
   textureIds: Record<string, number>;

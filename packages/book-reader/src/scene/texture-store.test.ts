@@ -6,7 +6,7 @@ import type { WebGLRenderer } from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { BookSource, Picture } from '../book/source.js';
 import { dims } from '../test-support.js';
-import { gpuBytes, keptDressing, lodPlan, type Level, type TextureKey } from '../textures/lod.js';
+import { gpuBytes, keptDressing, lodPlan, seenAt, type Level, type TextureKey } from '../textures/lod.js';
 import { TextureStore } from './texture-store.js';
 
 interface Fake {
@@ -137,5 +137,57 @@ describe('the plan moving with the reading', () => {
       await read(p);
       for (const k of kept) expect(store.ids()[k], `${k} at ${p}`).toBe(first[k]);
     }
+  });
+
+  it('the spread just left, coming back: drawn from the same textures all the way (never loading again)', async () => {
+    const d = dims(12);
+    const { book } = source();
+    const store = new TextureStore(
+      book,
+      () => 4,
+      () => {},
+    );
+    const bytes = (k: TextureKey, l: Level) => {
+      const s = book.size(k, l);
+      return s ? gpuBytes(s.w, s.h) : 0;
+    };
+    // a budget too small to keep the dressing for the book's life: only what one turn can show
+    const budget = 200 * 1024 * 1024;
+    const read = async (p: number) => {
+      store.setPlan(lodPlan(d, p, budget, bytes));
+      await tick();
+      while (store.upload(renderer));
+    };
+    for (const p of [0, 1, 2, 3]) {
+      await read(p);
+      const ids = store.ids();
+      await read(p + 1);
+      await read(p);
+      for (const k of seenAt(d, p)) expect(store.ids()[k], `${k} back at ${p}`).toBe(ids[k]);
+    }
+  });
+});
+
+describe('the full pictures scaled to the budget', () => {
+  it('decoded at the size asked, the small ones at their own', async () => {
+    const asked: (ImageBitmapOptions | undefined)[] = [];
+    vi.stubGlobal('createImageBitmap', async (_p: Blob, o?: ImageBitmapOptions) => {
+      asked.push(o);
+      return { width: o?.resizeWidth ?? 512, height: o?.resizeHeight ?? 512, close() {} };
+    });
+    const { book } = source();
+    const store = new TextureStore(
+      book,
+      () => 4,
+      () => {},
+      (_k, l) => (l === 'full' ? { w: 1500, h: 1400 } : null),
+    );
+    store.setPlan(new Map([['p1', 'full']]));
+    await tick();
+    while (store.upload(renderer));
+    expect(asked.map(o => o?.resizeWidth ?? null).sort()).toEqual([1500, null]);
+    expect(asked.find(o => o?.resizeWidth)?.resizeHeight).toBe(1400);
+    expect(store.bytes()).toBe(gpuBytes(1500, 1400));
+    vi.unstubAllGlobals();
   });
 });
