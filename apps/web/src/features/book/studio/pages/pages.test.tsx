@@ -117,6 +117,19 @@ describe('the page list', () => {
     expect(ids(live)[0]).toBe(b.pages[0].id);
   });
 
+  it('Alt + → twice carries a page into the next spread, the focus kept on it', async () => {
+    const { live, b } = await show('strip');
+    const moved = b.pages[1].id;
+    const focused = () => (document.activeElement as HTMLElement | null)?.dataset.page;
+    thumb('1').focus();
+    fireEvent.keyDown(thumb('1'), { key: 'ArrowRight', altKey: true });
+    await waitFor(() => expect(ids(live).indexOf(moved)).toBe(2));
+    expect(focused()).toBe(moved);
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight', altKey: true });
+    await waitFor(() => expect(ids(live).indexOf(moved)).toBe(3));
+    await waitFor(() => expect(focused()).toBe(moved));
+  });
+
   it('its « ⋯ » opens its menu; Escape gives the focus back to it', async () => {
     const { live, b } = await show('strip');
     const more = screen.getByRole('button', { name: `Actions : ${b.book.pages[2].name}` });

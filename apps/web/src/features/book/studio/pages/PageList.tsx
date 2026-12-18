@@ -38,7 +38,20 @@ export function PageList({ live, shape, onGrid, onRename, say }: PageListProps) 
   const loading = useStudio(s => s.loading);
   const writable = useStudio(s => s.writable);
   const list = useRef<HTMLElement>(null);
-  const drag = usePageDrag(list, (from, to) => void move(live, from, to));
+  // a page moved while it had the focus (Alt + arrows) keeps it, even remounted in another spread
+  const refocus = useRef<string | null>(null);
+  const drag = usePageDrag(list, (from, to) => {
+    const id = book.pages[from]?.id ?? null;
+    const had = document.activeElement instanceof HTMLElement && document.activeElement.dataset.page === id;
+    refocus.current = had ? id : null;
+    move(live, from, to);
+  });
+  useEffect(() => {
+    const id = refocus.current;
+    if (!id) return;
+    refocus.current = null;
+    list.current?.querySelector<HTMLElement>(`[data-page="${id}"]`)?.focus();
+  }, [book]);
   // the page open kept in view (in the middle of the strip)
   useEffect(() => {
     // the list alone scrolls: never the studio around it (whose overflow holds the closed drawer) nor the panel's page
