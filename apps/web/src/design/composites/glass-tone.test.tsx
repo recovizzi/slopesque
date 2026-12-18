@@ -2,7 +2,7 @@
 // The glass's colours (openspec ui-library, « Contrôles sur le verre »): one rule — glass.css redefines the theme's
 // tokens on `.glass` and `.glass-tone` — read by every piece placed on the glass or opened from it: a Menu inside a
 // glass Toolbar, a Menu or a Modal tone="glass", a Floating opened from a button on the glass; a pressed toggle there
-// in the accent. happy-dom computes no colour: the structure here, the colours in the screenshots (.ai-docs) and ?kit.
+// in the accent. happy-dom computes no colour: the structure here, the colours in ?kit's screenshots.
 import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
