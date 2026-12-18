@@ -8,7 +8,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Injectable, Logger } from '@nestjs/common';
-import type { BookManifest } from '@slopesque/book';
+import { HOME_BOOK_MAX_BYTES, type BookManifest } from '@slopesque/book';
 import { sha256 } from '../hash.js';
 import { BOOK_FILE_TYPES } from './book-files.js';
 import { readManifest, servedManifest } from './book-manifest.js';
@@ -17,8 +17,6 @@ import { ogBackground, ogImage } from './og-image.js';
 
 /** The home book's folder in the repository and in the server's image (next to `dist/`). */
 export const HOME_BOOK_DIR = fileURLToPath(new URL('../../home-book/', import.meta.url));
-/** What the home book weighs at most, its files and manifest together. */
-export const HOME_BOOK_MAX_BYTES = 2 * 1024 * 1024;
 /** Where the home book's files are served, relative to `/`. */
 export const HOME_PATH = '_/home/';
 

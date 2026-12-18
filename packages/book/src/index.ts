@@ -164,6 +164,7 @@ export {
   type MphRefusal,
 } from './mph.js';
 export {
+  HOME_BOOK_MAX_BYTES,
   manifestFiles,
   manifestIssues,
   mapManifestFiles,
