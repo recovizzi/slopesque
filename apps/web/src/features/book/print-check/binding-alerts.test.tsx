@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The book's binding lines (F-065b, F-097b, R2B-02): nothing for a book with nothing to say; each line a sentence; the
+// The book's binding lines (F-065b, F-097b): nothing for a book with nothing to say; each line a sentence; the
 // missing pages' fix offered by its count and called back; the thick stapled book's fix « Passer en dos carré collé »,
 // the thin perfect bound book's « Passer en non relié (agrafé) »; no button where the book is not changed.
 import { bookAlerts, createBook } from '@slopesque/book';

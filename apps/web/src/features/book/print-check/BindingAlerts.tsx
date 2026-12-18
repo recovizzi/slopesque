@@ -1,4 +1,4 @@
-// The book's binding lines (spec F-065b, F-097b; R2B-02, R2B-04; `@slopesque/book` `bookAlerts`): what printing asks
+// The book's binding lines (spec F-065b, F-097b; `@slopesque/book` `bookAlerts`): what printing asks
 // of a soft book's pages — a stapled book's interior pages a multiple of four, not too many to staple; a perfect bound
 // book's not too few —, each a sentence with its dot, advice, never a block; under it, its fix when the book can be
 // changed there (`fix`): « Ajouter 2 pages » (blank pages at the end), « Passer en dos carré collé » or « Passer en non
@@ -8,6 +8,7 @@
 import { fillLabel, rebindLabel, type Binding, type BookAlert } from '@slopesque/book';
 import { Button, cls, Dot, Stack } from '../../../design';
 import { CheckToggle } from './CheckToggle';
+import { levelColour } from './level';
 
 /** What the lines' buttons do. */
 export interface BindingFixes {
@@ -32,7 +33,7 @@ export function BindingAlerts({ alerts, fix, onCheck }: BindingAlertsProps) {
       {alerts.map(a => (
         <li key={a.rule} className={cls('mph-print-alert', a.checked && 'is-checked')}>
           <span className="mph-print-line">
-            <Dot color="var(--warn)" aria-hidden="true" />
+            <Dot color={levelColour('warn')} aria-hidden="true" />
             <span>{a.message}</span>
           </span>
           {(fix || onCheck) && (

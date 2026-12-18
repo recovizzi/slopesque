@@ -5,7 +5,7 @@
 // book's author and text size; the Sons tab; the chosen element moved, made opaque or locked by the editor's
 // handle, in millimetres from the finished page.
 import { squareBook } from '@slopesque/book/fixtures';
-import { backgroundOf, PX_PER_MM, trimBoxPx } from '@slopesque/book';
+import { backgroundOf, makeFormat, PX_PER_MM, trimBoxPx } from '@slopesque/book';
 import { emptyDocument, FULL_PROFILE, layerBounds, type DrawDocument } from '@slopesque/draw';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -14,7 +14,7 @@ import type { DrawEditorHandle } from '../../../draw/editor';
 import { fakeKit } from '../../../draw/editor/test/fake-engine';
 import { MemoryBooks } from '../../storage';
 import { withPicture } from '../../storage/test-support';
-import { changeDraw, makeTextPage, setPageColour } from '../actions';
+import { changeDraw, fitAllTextZones, makeTextPage, setPageColour } from '../actions';
 import { bookAssets } from '../assets';
 import { openSession, type Live } from '../session/live';
 import { loadPage } from '../session/pages';
@@ -66,6 +66,24 @@ describe('the actions', () => {
     live.attach(id);
     await setPageColour(live, id, '#fde0e6ff', true);
     expect(apply).toHaveBeenCalledWith(expect.any(Function), { gesture: 'page-colour' });
+  });
+
+  it('« Ajuster les textes aux marges »: each interior page with a main text laid again, and counted', async () => {
+    const { live, b } = await open();
+    const { book } = live.s.getState();
+    const other = makeFormat(book.format.shape, book.format.marginProfile === 'print' ? 'screen' : 'print');
+    expect(await makeTextPage(live, b.pages[1].id)).toBe('made');
+    const withText = async () => {
+      let n = 0;
+      for (const ref of book.pages) {
+        if (ref.role === 'interior' && (await loadPage(live, ref.id))?.page.mainText) n++;
+      }
+      return n;
+    };
+    const expected = await withText();
+    expect(expected).toBeGreaterThan(0);
+    expect(expected).toBeLessThan(book.pages.length);
+    expect(await fitAllTextZones(live, other)).toBe(expected);
   });
 
   it('« Faire de cette page une page texte »: its layers kept over a main text, to be written at once; not twice', async () => {

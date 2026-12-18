@@ -27,6 +27,16 @@ export interface ElementPropsProps {
 
 const round = (n: number) => Math.round(n);
 
+/** One of the element's numbers: its label, what it is for a screen reader, its value, its range, what changes it. */
+interface ElementField {
+  label: string;
+  aria: string;
+  value: number;
+  min: number;
+  max: number;
+  set(v: number): void;
+}
+
 export function ElementProps({ book, index, page, id, editor, onImportant }: ElementPropsProps) {
   const at = page.draw.layers.findIndex(l => l.id === id);
   const layer = page.draw.layers[at];
@@ -61,70 +71,72 @@ export function ElementProps({ book, index, page, id, editor, onImportant }: Ele
   const top = page.draw.layers.length - 1;
   const floor = page.draw.layers[0]?.pin === 'bottom' ? 1 : 0;
   const locked = layer.locked;
+  const fields: ElementField[] = [
+    {
+      label: 'X (mm)',
+      aria: 'Position X en mm',
+      value: round(mm(box.x - trim.x)),
+      min: -1000,
+      max: 1000,
+      set: v => place('x', v),
+    },
+    {
+      label: 'Y (mm)',
+      aria: 'Position Y en mm',
+      value: round(mm(box.y - trim.y)),
+      min: -1000,
+      max: 1000,
+      set: v => place('y', v),
+    },
+    {
+      label: 'Largeur (mm)',
+      aria: 'Largeur en mm',
+      value: round(mm(box.w)),
+      min: 1,
+      max: 2000,
+      set: v => size('w', v),
+    },
+    {
+      label: 'Hauteur (mm)',
+      aria: 'Hauteur en mm',
+      value: round(mm(box.h)),
+      min: 1,
+      max: 2000,
+      set: v => size('h', v),
+    },
+    {
+      label: 'Rotation (°)',
+      aria: 'Rotation en degrés',
+      value: round(t.rotation),
+      min: -180,
+      max: 180,
+      set: v => apply(doc => setTransform(doc, id, { rotation: v })),
+    },
+    {
+      label: 'Opacité (%)',
+      aria: 'Opacité en pour cent',
+      value: round(layer.opacity * 100),
+      min: 0,
+      max: 100,
+      set: v => apply(doc => setOpacity(doc, id, v / 100)),
+    },
+  ];
   return (
     <section className="mph-element" aria-label="Élément choisi">
       <p className="mph-element-name">{layer.name}</p>
       <div className="mph-element-grid">
-        <Field as="div" label="X (mm)">
-          <NumberStepper
-            aria-label="Position X en mm"
-            value={round(mm(box.x - trim.x))}
-            min={-1000}
-            max={1000}
-            disabled={locked}
-            onChange={v => place('x', v)}
-          />
-        </Field>
-        <Field as="div" label="Y (mm)">
-          <NumberStepper
-            aria-label="Position Y en mm"
-            value={round(mm(box.y - trim.y))}
-            min={-1000}
-            max={1000}
-            disabled={locked}
-            onChange={v => place('y', v)}
-          />
-        </Field>
-        <Field as="div" label="Largeur (mm)">
-          <NumberStepper
-            aria-label="Largeur en mm"
-            value={round(mm(box.w))}
-            min={1}
-            max={2000}
-            disabled={locked}
-            onChange={v => size('w', v)}
-          />
-        </Field>
-        <Field as="div" label="Hauteur (mm)">
-          <NumberStepper
-            aria-label="Hauteur en mm"
-            value={round(mm(box.h))}
-            min={1}
-            max={2000}
-            disabled={locked}
-            onChange={v => size('h', v)}
-          />
-        </Field>
-        <Field as="div" label="Rotation (°)">
-          <NumberStepper
-            aria-label="Rotation en degrés"
-            value={round(t.rotation)}
-            min={-180}
-            max={180}
-            disabled={locked}
-            onChange={v => apply(doc => setTransform(doc, id, { rotation: v }))}
-          />
-        </Field>
-        <Field as="div" label="Opacité (%)">
-          <NumberStepper
-            aria-label="Opacité en pour cent"
-            value={round(layer.opacity * 100)}
-            min={0}
-            max={100}
-            disabled={locked}
-            onChange={v => apply(doc => setOpacity(doc, id, v / 100))}
-          />
-        </Field>
+        {fields.map(f => (
+          <Field key={f.label} as="div" label={f.label}>
+            <NumberStepper
+              aria-label={f.aria}
+              value={f.value}
+              min={f.min}
+              max={f.max}
+              disabled={locked}
+              onChange={f.set}
+            />
+          </Field>
+        ))}
       </div>
       <Switch checked={locked} label="Verrouillé" onChange={on => apply(doc => setLocked(doc, id, on))} />
       <Switch checked={page.important.includes(id)} label="Important pour l’impression" onChange={onImportant} />
