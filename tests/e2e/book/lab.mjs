@@ -9,9 +9,11 @@
 // a turn each way measured frame by frame (`lab-turns.mjs`); the staples never popping through a turn; no block
 // showing through the pages at any quality level (`lab-bands.mjs`); the gardes like pages, nothing but a turning leaf
 // over them at any frame (`lab-garde.mjs`); no picture loading in view, coming back to a garde or a spread just left
-// (`lab-reload.mjs`).
+// (`lab-reload.mjs`). One step per check (`labColours` … `labReload`, book.mjs), each on the three bindings in turn, in
+// one page built once (`labPage`).
 import { chromium } from 'playwright';
-import { check } from '../lib.mjs';
+import { check, SOFT_GL } from '../lib.mjs';
+import { api, idle, state } from './engine.mjs';
 import { buildKit, KIT_DIST, serveDist } from '../visual/kit-build.mjs';
 import { gluedSpine, staples } from './lab-binding.mjs';
 import { turnFrames } from './lab-turns.mjs';
@@ -21,10 +23,6 @@ import { noReload } from './lab-reload.mjs';
 
 const ORIGIN = 'http://lab.test';
 const MAX_MEAN = 6;
-
-const api = (page, fn, arg) => page.evaluate(fn, arg);
-const state = page => api(page, () => window.__MPH_TEST__.getState());
-const idle = page => api(page, () => window.__MPH_TEST__.whenIdle());
 
 /** In the page: the engine's pointer, by hand (canvas CSS pixels, the test's clock moved 1/60 s between moves). */
 const POINTER = () => {
@@ -226,43 +224,68 @@ async function softCurl(page) {
   check(curl === 1 && s.position === 1, `book lab (soft): its cover curls as it turns, like a page (curl ${curl})`);
 }
 
-/** Every check on the book shown, of this binding's kind. */
-async function checks(page, kind) {
-  await idle(page);
-  await page.evaluate(POINTER);
-  const binding = (await state(page)).binding;
-  check(binding.kind === kind, `book lab: the book shown is ${binding.kind}`);
-  await colours(page);
-  await heldPage(page);
-  await dressing(page, kind);
-  await rotation(page, kind);
-  await staples(page, kind === 'softcover');
-  if (kind !== 'hardcover') await softCurl(page);
-  if (kind === 'perfectbound') await gluedSpine(page);
-  await turnFrames(page, kind);
-  await bands(page, kind);
-  await gardes(page, kind);
-  await noReload(page, kind);
-}
+/** The three bindings, each step looping over them in this order. */
+const KINDS = ['hardcover', 'softcover', 'perfectbound'];
 
-export async function lab() {
+/** The lab's page, built once for the lab's steps: the kit built and served from the disk, a SwiftShader browser on
+ *  `?book-lab&test=1`, its page errors gathered (read by `closeLab`). */
+export async function labPage() {
   buildKit();
-  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader'] });
+  const browser = await chromium.launch({ args: SOFT_GL });
   const page = await browser.newPage({ viewport: { width: 1100, height: 760 } });
-  page.setDefaultTimeout(120000);
+  // a call bounded by what it does: the slowest waits for every page decoded at 3072 px under SwiftShader
+  page.setDefaultTimeout(60000);
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await serveDist(page, KIT_DIST, ORIGIN);
   await page.goto(`${ORIGIN}/index.html?book-lab&test=1&theme=light&shape=square&bg=solid&pages=12`);
   await page.waitForFunction(() => window.__MPH_TEST__ && window.bookLab, null, { timeout: 120000 });
-  await checks(page, 'hardcover');
-  for (const kind of ['softcover', 'perfectbound']) {
+  return { browser, page, errors };
+}
+
+/** The lab's book of `kind` shown (opened again only when another binding is shown), still, the hand installed. */
+async function labBook(page, kind) {
+  if ((await state(page)).binding.kind !== kind) {
     await api(page, k => window.bookLab.open({ binding: { kind: k, finish: 'print' } }), kind);
     await page.waitForFunction(k => window.__MPH_TEST__?.getState().binding.kind === k, kind);
-    await checks(page, kind);
   }
+  await idle(page);
+  await page.evaluate(POINTER);
+}
+
+/** One of the lab's checks run on each binding in turn. */
+const eachBinding = run => async lab => {
+  for (const kind of KINDS) {
+    await labBook(lab.page, kind);
+    await run(lab.page, kind);
+  }
+};
+
+export const labColours = eachBinding(async (page, kind) => {
+  const binding = (await state(page)).binding;
+  check(binding.kind === kind, `book lab: the book shown is ${binding.kind}`);
+  await colours(page);
+});
+export const labHand = eachBinding(page => heldPage(page));
+export const labDressing = eachBinding(dressing);
+export const labRotation = eachBinding(rotation);
+/** The binding's objects: the staples (or none), a soft cover curling, the perfect bound book's glued spine and its
+ *  pages. */
+export const labStaples = eachBinding(async (page, kind) => {
+  await staples(page, kind === 'softcover');
+  if (kind !== 'hardcover') await softCurl(page);
+  if (kind !== 'perfectbound') return;
+  await gluedSpine(page);
   const pages = await api(page, () => window.bookLab.engine().dims.sheets * 2);
   check(pages >= 32, `book lab (perfectbound): its sample has the pages a glued spine holds (${pages})`);
+});
+export const labTurns = eachBinding(turnFrames);
+export const labBands = eachBinding(bands);
+export const labGarde = eachBinding(gardes);
+export const labReload = eachBinding(noReload);
+
+/** The lab's page closed, no error seen in it through its steps. */
+export async function closeLab({ browser, errors }) {
   check(errors.length === 0, `book lab: no error in the page${errors.length ? ` (${errors.join(' · ')})` : ''}`);
   await browser.close();
 }

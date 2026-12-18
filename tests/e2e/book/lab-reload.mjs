@@ -1,13 +1,11 @@
-// Coming back in the 3D engine's lab (R4-02): the book opened, a page turned over the garde, then back to the garde and
+// Coming back in the 3D engine's lab: the book opened, a page turned over the garde, then back to the garde and
 // to the cover — and the same through the middle of the book —, read frame by frame: every texture the two spreads of
 // a turn show is on the GPU in full when the turn starts and stays the same texture to its end (a picture loading
 // again, or made small while in view, gets another). In 3072 px, where the lab's 256 MB cannot hold one turn's
 // pictures at their own size: they are decoded smaller (`textureScale`) rather than one of them reloading in view.
 // Run by `lab.mjs` on each binding.
 import { check } from '../lib.mjs';
-
-const api = (page, fn, arg) => page.evaluate(fn, arg);
-const idle = page => api(page, () => window.__MPH_TEST__.whenIdle());
+import { api, idle } from './engine.mjs';
 
 /** One turn from `from`, each frame's textures of its two spreads: the ones not in full at its start, the ones
  *  changed since. */

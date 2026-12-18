@@ -1,4 +1,4 @@
-// The pages along the binding in the 3D engine's lab at each quality level (R4-03), read with the blocks of pages and
+// The pages along the binding in the 3D engine's lab at each quality level, read with the blocks of pages and
 // without them (`bookLab.bandsCheck`): the blocks lie under their top pages, hiding them changes no pixel there — a
 // block showing through between two columns of a coarse page grid drew pale bands along the inner side of the pages.
 // Open spreads (the second, the middle, the last but one) and a turn from the second, at its middle; then, as a proof
@@ -6,9 +6,7 @@
 // perfect bound book: its glued pages rise near the gutter, over the block whatever its shape. Run by `lab.mjs` on
 // each binding; the level put back to high.
 import { check } from '../lib.mjs';
-
-const api = (page, fn, arg) => page.evaluate(fn, arg);
-const idle = page => api(page, () => window.__MPH_TEST__.whenIdle());
+import { api, idle } from './engine.mjs';
 
 /** The bands at a spread, or in the middle of a turn from it. */
 async function bandsAt(page, position, turning) {

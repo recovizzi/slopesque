@@ -1,12 +1,9 @@
 // The binding's objects in the 3D engine's lab, read in the page: a stapled book's staples and the cover's fold round
 // its sheets (the staples never appearing nor vanishing through a turn), a perfect bound book's flat spine and its pages rising at the gutter. Run by `lab.mjs`.
 import { check } from '../lib.mjs';
+import { api, idle, state } from './engine.mjs';
 
-const api = (page, fn, arg) => page.evaluate(fn, arg);
-const state = page => api(page, () => window.__MPH_TEST__.getState());
-const idle = page => api(page, () => window.__MPH_TEST__.whenIdle());
-
-/** A stapled book's staples (R2B-03): their legs in the gutter of the centre spread only, their crowns on the closed
+/** A stapled book's staples: their legs in the gutter of the centre spread only, their crowns on the closed
  *  book's fold; a book of another binding has none. */
 export async function staples(page, stapled) {
   const seen = async n => {
@@ -34,7 +31,7 @@ export async function staples(page, stapled) {
   await staplesThrough(page, kind, centre);
 }
 
-/** The staples through the turns onto the centre spread and off it, each way, frame by frame (R4-01): the legs in view
+/** The staples through the turns onto the centre spread and off it, each way, frame by frame: the legs in view
  *  from the first quarter of a turn that uncovers them, hidden only once a leaf lies over them (sunk into the paper
  *  before that, never shown again within the turn); a page held over them: still there; the crowns with the fold as
  *  the cover opens. */
@@ -131,7 +128,7 @@ async function foldColours(page, kind) {
   );
 }
 
-/** A perfect bound book's flat spine (R2B-02): standing along the closed book's fold, under the open book; its
+/** A perfect bound book's flat spine: standing along the closed book's fold, under the open book; its
  *  pages rising near the gutter when open. */
 export async function gluedSpine(page) {
   const seen = async n => {

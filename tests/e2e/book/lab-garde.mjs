@@ -1,13 +1,11 @@
-// The gardes in the 3D engine's lab, frame by frame (R5-01): the front one — the cover opened, a page turned over it,
+// The gardes in the 3D engine's lab, frame by frame: the front one — the cover opened, a page turned over it,
 // then back to it — and the back one the same way from the closed back cover. At every frame, wherever no sheet rests
 // on the garde, nothing but a turning leaf lies over it (`bookLab.gardeCheck`: the picture read with what lies over the
 // garde, then the garde alone): the block of the sheets leaving it drew its top there until it had settled after the
 // turn, and the garde seemed to load as each turn ended. And its texture stays the same one, in full, all along (a
 // picture loading again gets another). Run by `lab.mjs` on each binding.
 import { check } from '../lib.mjs';
-
-const api = (page, fn, arg) => page.evaluate(fn, arg);
-const idle = page => api(page, () => window.__MPH_TEST__.whenIdle());
+import { api, idle } from './engine.mjs';
 
 /** Frames after a turn landed: the blocks settle in 150 ms. */
 const AFTER = 20;
