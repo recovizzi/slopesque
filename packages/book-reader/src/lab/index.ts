@@ -1,8 +1,8 @@
 // @slopesque/book-reader/lab — what only `?book-lab` uses (F-104…F-108): the ambient occlusion and the depth of field
-// (off by default, T-082, T-083), the debugging helpers, the GPU check of the curl's two copies, the colour fidelity
-// measured on the demo book's chart (T-133), the engine's numbers, its leaves measured at a moment of a turn, the
-// blocks never showing through the pages, nothing but a turning leaf over a garde, what each spread shows of
-// the book's textures.
+// (off by default, T-082, T-083), the debugging helpers, the GPU checks of the curl's and the gutter's two copies,
+// the colour fidelity measured on the demo book's chart (T-133), the engine's numbers, its leaves measured at a moment
+// of a turn, the blocks never showing through the pages, nothing but a turning leaf over a garde, what each spread
+// shows of the book's textures.
 import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import type { BookEngine } from '../engine/engine.js';
@@ -12,6 +12,7 @@ import { leavesOf } from '../turns/leaf-pose.js';
 import { checkLeaves, type LeavesCheck } from './turn-check.js';
 
 export { curlEquivalence, type CurlCheck } from './curl-check.js';
+export { gutterEquivalence, type GutterShapeCheck } from './gutter-shape-check.js';
 export { colourFidelity, FIDELITY_MAX_MEAN, type ColourCheck, type PatchReading } from './fidelity.js';
 export { DebugLayer, type DebugFlags } from './debug.js';
 export type { LeavesCheck } from './turn-check.js';
