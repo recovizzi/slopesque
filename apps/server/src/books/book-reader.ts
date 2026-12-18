@@ -1,7 +1,7 @@
 // The reader the server serves (D-07, D-11, T-192): built once in the server's image (the package
 // `@slopesque/book-reader`, its `dist/`: `reader.iife.js`, `reader.css`, `reader.json { hash, manifestVersions:
-// [min, max] }` and its fonts), read at start, never sent by a player. BOOKS_READER_DIR names another folder (the tests'
-// small reader). Without a reader the server publishes nothing (« Publication indisponible pour le moment. ») and says
+// [min, max] }` and its fonts), read at start, never sent by a player. BOOKS_READER_DIR names another folder (the
+// tests' small reader). Without a reader the server publishes nothing (« Publication indisponible pour le moment. ») and says
 // why at start; the rest runs.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

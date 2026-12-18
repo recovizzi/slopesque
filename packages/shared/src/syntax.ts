@@ -1,6 +1,6 @@
 // The writing syntax both sides share, written once: a custom emoji's name and its `:name:` code, the special words
-// of the mentions, and a Texte riche document's inlines mapped — a book's document's too (its dialect). A subpath of the package (`@slopesque/shared/syntax`),
-// import-free at run time like the other pure helpers.
+// of the mentions, and a Texte riche document's inlines mapped — a book's document's too (its dialect). A subpath of
+// the package (`@slopesque/shared/syntax`), import-free at run time like the other pure helpers.
 import { SPECIAL_MENTIONS, type SpecialMention } from './mentions.js';
 import type { DocBlock, DocCellBlock, DocInline, DocRootBlock, RichDoc } from './rich-doc.js';
 import type { BookBlock, BookDoc, BookInline, BookRootBlock } from './rich-doc-book.js';

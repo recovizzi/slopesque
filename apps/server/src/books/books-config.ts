@@ -1,6 +1,6 @@
-// The publication's configuration (add-book-app, T-188), read once: whether the server publishes books (BOOKS_PUBLIC_URL
-// given), the books' origin and host, how long a book stays online, its weight at most, the books per account, and
-// what `hello` says of it. The domain lives in the environment only, never in the repository.
+// The publication's configuration (add-book-app, T-188), read once: whether the server publishes books
+// (BOOKS_PUBLIC_URL given), the books' origin and host, how long a book stays online, its weight at most, the books
+// per account, and what `hello` says of it. The domain lives in the environment only, never in the repository.
 import { Inject, Injectable } from '@nestjs/common';
 import { booksHost, DAY, type BookHosting } from '@slopesque/shared';
 import { ENV, type Env } from '../config/config.module.js';

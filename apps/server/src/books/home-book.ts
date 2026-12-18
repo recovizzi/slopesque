@@ -1,5 +1,5 @@
-// The books host's home book: `/` is a book — « Ma Petite Histoire », what the tool does, told as
-// a children's book — read in the server's reader like a published one, but shipped with the server (the folder
+// The books host's home book: `/` is a book — « Ma Petite Histoire », what the tool does, told as a children's
+// book — read in the server's reader like a published one, but shipped with the server (the folder
 // `home-book/` beside `dist/`, made by `tests/e2e/home-book.mjs`): no account, no row, never ending. Its folder holds
 // `manifest.json` (every file named by its SHA-256, as an upload's) and the files `<sha256>.webp|mp3`; all of it read
 // and checked at start, kept in memory (a weight budget: HOME_BOOK_MAX_BYTES). Served under the server's own `/_/`:

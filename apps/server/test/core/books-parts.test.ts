@@ -145,7 +145,7 @@ describe('a manifest sent for publication', () => {
     });
   });
 
-  it('reads a page turn naming a sound of the book; refuses one naming none (R4-08)', () => {
+  it('reads a page turn naming a sound of the book; refuses one naming none', () => {
     const sound = (pageTurnSoundId: string | null) =>
       fixtureManifest(manifest().textures, {
         sounds: [{ id: 'porte', src: sha('porte'), kind: 'effect', volume: 1 }],

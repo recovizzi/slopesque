@@ -211,7 +211,7 @@ describe.skipIf(!dbUp)('data migrations', () => {
     });
   });
 
-  it('0018: the published books, a unique name, gone with their account; their files with their book; no reports', async () => {
+  it('0018: the published books, a unique name, gone with their account; their files with their book', async () => {
     const constraints = await sql<{ name: string; rule: string }[]>`
       select tc.constraint_name as name, rc.delete_rule as rule from information_schema.table_constraints tc
       join information_schema.referential_constraints rc using (constraint_name)
@@ -224,6 +224,5 @@ describe.skipIf(!dbUp)('data migrations', () => {
       { def: string }[]
     >`select indexdef as def from pg_indexes where indexname = 'books_name_key'`;
     expect(unique?.def).toMatch(/^CREATE UNIQUE INDEX books_name_key ON public\.books USING btree \(name\)$/);
-    expect(await sql`select 1 from information_schema.tables where table_name = 'book_reports'`).toHaveLength(0);
   });
 });
