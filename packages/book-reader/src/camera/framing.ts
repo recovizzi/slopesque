@@ -51,14 +51,7 @@ export function project(f: Frame, fovDeg: number, aspect: number, x: number, y: 
 }
 
 /** The distance at which the box fills `fill` of the limiting dimension (its corners projected; a few halvings). */
-function fitDistance(
-  box: Box,
-  cz: number,
-  aspect: number,
-  fovDeg: number,
-  tiltDeg: number,
-  fill: number,
-): number {
+function fitDistance(box: Box, cz: number, aspect: number, fovDeg: number, tiltDeg: number, fill: number): number {
   const cx = (box.x0 + box.x1) / 2;
   const cy = (box.y0 + box.y1) / 2;
   const tilt = deg(tiltDeg);

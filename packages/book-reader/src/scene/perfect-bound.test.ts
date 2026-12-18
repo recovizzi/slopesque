@@ -1,4 +1,4 @@
-// A perfect bound book (« dos carré collé », R2B-02) in the engine: soft covers that curl like the stapled book's,
+// A perfect bound book (« dos carré collé ») in the engine: soft covers that curl like the stapled book's,
 // around a flat glued spine as wide as the printer makes it (`perfectSpineMm`), its spine's texture, its pages rising
 // near the gutter (glued, they open less flat), no staples. Three's objects only (no WebGL: nothing is drawn).
 import { DataTexture, type Texture } from 'three';

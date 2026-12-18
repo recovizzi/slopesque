@@ -1,7 +1,7 @@
-// A stapled book's staples (« non relié », R2B-03), pure: where they sit along the fold and how much they show. The
+// A stapled book's staples (« non relié »), pure: where they sit along the fold and how much they show. The
 // wire goes through the fold of every sheet: its crown lies on the outside of the fold (seen on the closed book's
 // back), its two legs are bent flat inside, along the gutter of the centre spread (the middle of the book). Both are
-// there all along (R4-01): never put in when a page lands nor taken away when one is held. The legs are hidden only by
+// there all along: never put in when a page lands nor taken away when one is held. The legs are hidden only by
 // a leaf lying over them — one turning onto them sinks them into the paper in its last part (the leaf over them by
 // then), one leaving them lets them rise in its first part —; the crowns ride the fold as it opens and closes.
 import type { StaplesPreset } from '@slopesque/book';

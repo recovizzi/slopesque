@@ -1,6 +1,6 @@
 // The levels of detail of the textures (spec § 4.10, T-090…T-093), pure: which texture is on the GPU, and in which
 // definition, for the spread shown. Every texture exists in 512 px (decoded at the start, kept off the GPU when far).
-// In full definition, first what can come into view within one turn (R4-02): the spread shown and the two next to it,
+// In full definition, first what can come into view within one turn: the spread shown and the two next to it,
 // with what each of them shows of the book's dressing (a hard cover's covers: their wrap shows inside the boards at
 // every open spread) — so that turning a page, or coming back to the one just left, a garde, a first or a last page,
 // never shows a picture loading. Then the book's dressing — its covers, its spine, its endpapers — kept in full for

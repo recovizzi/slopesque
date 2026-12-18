@@ -1,4 +1,4 @@
-// The pages along the binding as drawn, read twice on the canvas — with the blocks of pages, then without them (R4-03).
+// The pages along the binding as drawn, read twice on the canvas — with the blocks of pages, then without them.
 // The blocks lie under their top pages: hiding them changes no pixel there. A block rising over its page between two
 // columns of the page's grid showed as a pale band along the inner side of the page (the low and medium levels).
 import { bindingZ } from '../book/layout.js';

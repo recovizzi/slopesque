@@ -1,4 +1,4 @@
-// A stapled book's staples (R2B-03): metal wire (a physical material, fully metallic: the studio's environment gives
+// A stapled book's staples: metal wire (a physical material, fully metallic: the studio's environment gives
 // its sheen). Inside, in the gutter of the centre spread, the two legs bent flat toward each other, a soft shadow
 // under them on the paper; outside, the crown along the fold of the closed book, on the cover (`scene/fold.ts`), no
 // shadow (a flat one would stand off the round fold: a grey halo round the wire). Cheap: two wires and a quad per

@@ -1,4 +1,4 @@
-// A block's top where it dips into the gutter (R4-03), pure: its top page dips `drop · (1 − u)²` (u = x / reach,
+// A block's top where it dips into the gutter, pure: its top page dips `drop · (1 − u)²` (u = x / reach,
 // `diveAt` of leaf-pose.ts), but the page is drawn on its grid — straight between two of its columns, under that curve
 // — while the block's own grid is finer near the binding: a block following the curve rose over its page between two
 // columns, a pale band along the inner side of the page (the coarser the grid, the wider: the low and medium levels).
