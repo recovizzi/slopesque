@@ -60,6 +60,7 @@ import '../design/composites/sortable.css';
 import '../design/primitives/glass.css';
 import '../design/composites/glide.css';
 import '../design/composites/color-picker.css';
+import '../design/composites/swatches.css';
 import '../design/composites/lightbox.css';
 import '../design/composites/suggest-list.css';
 import '../design/composites/rich-text.css';

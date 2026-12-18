@@ -2,8 +2,6 @@
    the presentation's fields (one column under 600 px); step 2 — the outputs' rows, the open one's body under them, a
    file's progress. The samples of the backgrounds are named here; everything else from the tokens. */
 .mph-finish {
-  --mph-swatch-size: 26px;
-  --mph-swatch-on: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
   --mph-night-top: #2a3566; /* the starry sample: the reader's night */
   --mph-night-bottom: #0d1024;
   --mph-snow-top: #dfeaf5; /* the snowy sample: the reader's frost */

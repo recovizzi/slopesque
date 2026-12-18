@@ -109,6 +109,7 @@ export {
   type SuggestListState,
   type SuggestShown,
 } from './composites/SuggestList';
+export { Swatches, type SwatchesProps } from './composites/Swatches';
 export { Tabs, type TabItem, type TabsProps } from './composites/Tabs';
 export { Tilt, type TiltProps } from './composites/Tilt';
 export { Timer, type TimerProps } from './composites/Timer';

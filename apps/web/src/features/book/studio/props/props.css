@@ -1,10 +1,8 @@
 /* Ma Petite Histoire, the studio's properties (openspec add-book-app, « Propriétés »): a column (wide) or a drawer,
-   the tabs Page · Livre · Sons, their fields, the swatches of the background and the text (a swatch's colour from
-   --swatch), the chosen element. Its geometry named here; colours from the tokens. */
+   the tabs Page · Livre · Sons, their fields, the chosen element (the swatches are the library's). Its geometry
+   named here; colours from the tokens. */
 .mph-props {
   --mph-props-w: 272px; /* the properties' column */
-  --mph-swatch-size: 26px;
-  --mph-swatch-on: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
 }
 .mph-props.is-column {
   flex: none;
@@ -51,29 +49,6 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-3);
-}
-.mph-swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.mph-swatch {
-  width: var(--mph-swatch-size);
-  height: var(--mph-swatch-size);
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--swatch);
-  cursor: pointer;
-}
-.mph-swatch.is-any {
-  background: conic-gradient(var(--danger), var(--warn), var(--ok), var(--accent), var(--danger));
-}
-.mph-swatch.is-on {
-  box-shadow: var(--mph-swatch-on);
-}
-.mph-colour-pop {
-  width: max-content;
 }
 .mph-background-actions,
 .mph-element-order {

@@ -1,0 +1,27 @@
+/* Swatches: a row of round colour buttons (a swatch's colour: --swatch), the chosen one ringed; « Autre couleur » the
+   colour wheel. Its size and its ring named here. */
+.swatches {
+  --swatches-size: 26px;
+  --swatches-on: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.swatch {
+  width: var(--swatches-size);
+  height: var(--swatches-size);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--swatch);
+  cursor: pointer;
+}
+.swatch.is-any {
+  background: conic-gradient(var(--danger), var(--warn), var(--ok), var(--accent), var(--danger));
+}
+.swatch.is-on {
+  box-shadow: var(--swatches-on);
+}
+.swatches-pop {
+  width: max-content;
+}

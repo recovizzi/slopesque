@@ -11,20 +11,7 @@ import {
   type Background,
   type Presentation as Shown,
 } from '@slopesque/book';
-import { useState } from 'react';
-import {
-  Choice,
-  cls,
-  ColorPicker,
-  cssVars,
-  Field,
-  Popover,
-  Pressable,
-  Range,
-  Segmented,
-  Switch,
-  TextInput,
-} from '../../../design';
+import { Choice, cls, Field, Range, Segmented, Swatches, Switch, TextInput } from '../../../design';
 import { BookPreview } from '../preview';
 import { setBook } from '../studio/session/structure';
 import { PageTurnChoice } from '../studio/sounds/PageTurn';
@@ -38,36 +25,14 @@ const KINDS: { kind: Background['kind']; name: string }[] = [
 ];
 
 function StageColour({ value, onChange }: { value: string; onChange(c: string): void }) {
-  const [picking, setPicking] = useState(false);
-  const known = (STAGE_SWATCHES as readonly string[]).includes(value);
   return (
-    <div className="mph-swatches" role="group" aria-label="Couleur du fond">
-      {STAGE_SWATCHES.map(c => (
-        <Pressable
-          key={c}
-          className={cls('mph-swatch', value === c && 'is-on')}
-          style={cssVars({ swatch: c })}
-          aria-label={`Couleur ${c}`}
-          aria-pressed={value === c}
-          onClick={() => onChange(c)}
-        />
-      ))}
-      <Popover
-        open={picking}
-        onClose={() => setPicking(false)}
-        className="mph-colour-pop"
-        trigger={
-          <Pressable
-            className={cls('mph-swatch', 'is-any', !known && 'is-on')}
-            aria-label="Autre couleur"
-            aria-expanded={picking}
-            onClick={() => setPicking(p => !p)}
-          />
-        }
-      >
-        <ColorPicker value={value} onChange={c => onChange(c.slice(0, 7))} label="Couleur du fond" />
-      </Popover>
-    </div>
+    <Swatches
+      label="Couleur du fond"
+      swatches={STAGE_SWATCHES}
+      value={value}
+      onChange={c => onChange(c.slice(0, 7))}
+      any
+    />
   );
 }
 

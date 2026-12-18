@@ -5,17 +5,7 @@
 // author's), its spine and endpapers.
 import { makeFormat, slugFromTitle, TEXT_SWATCHES, type Book, type BookFormat } from '@slopesque/book';
 import { useState } from 'react';
-import {
-  Button,
-  cls,
-  cssVars,
-  Field,
-  NumberStepper,
-  Pressable,
-  Segmented,
-  Select,
-  TextInput,
-} from '../../../../design';
+import { Button, Field, NumberStepper, Segmented, Select, Swatches, TextInput } from '../../../../design';
 import { fitAllTextZones } from '../actions';
 import type { BookAssets } from '../assets';
 import { CoverProps } from '../cover/CoverProps';
@@ -126,18 +116,13 @@ function BookFields({ live, assets, say }: { live: Live; assets: BookAssets; say
           />
         </Field>
       </div>
-      <div className="mph-swatches" role="group" aria-label="Couleur du texte">
-        {TEXT_SWATCHES.map(c => (
-          <Pressable
-            key={c}
-            className={cls('mph-swatch', d.textColor === c && 'is-on')}
-            style={cssVars({ swatch: c })}
-            aria-label={`Couleur du texte ${c}`}
-            aria-pressed={d.textColor === c}
-            onClick={() => set({ defaults: { ...d, textColor: c } })}
-          />
-        ))}
-      </div>
+      <Swatches
+        label="Couleur du texte"
+        swatches={TEXT_SWATCHES}
+        value={d.textColor}
+        onChange={c => set({ defaults: { ...d, textColor: c } })}
+        swatchLabel={c => `Couleur du texte ${c}`}
+      />
       <FontImport book={book} assets={assets} onChange={customFonts => set({ customFonts })} say={say} />
       <CoverProps
         book={book}
