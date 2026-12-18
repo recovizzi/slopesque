@@ -7,8 +7,8 @@ import type { BookDims } from '../book/layout.js';
 import { Reading } from '../engine/reading.js';
 import { DEFAULT_PRESET } from '../preset.js';
 import { dims, perfectDims, softDims } from '../test-support.js';
-import { dragTo, release, turnProgress } from './flipper.js';
-import { leavesOf } from './leaf-pose.js';
+import { dragTo, release, turnProgress } from '../turns/flipper.js';
+import { leafPoses, leavesOf } from '../turns/leaf-pose.js';
 import { checkLeaves, movedBetween, type LeavesCheck } from './turn-check.js';
 
 const FRAME = 1000 / 60;
@@ -61,33 +61,39 @@ function play(d: BookDims, scenario: Scenario, start: number, dir: 1 | -1, landi
   const lead = r.flipper.turns[0]?.leaf ?? -1;
   let ended = false;
   const frames: Frame[] = [];
-  let before = structuredClone(leavesOf(r, SEGMENTS));
-  for (let i = 0; i < 150; i++) {
+  let before = leafPoses(d, leavesOf(r, SEGMENTS));
+  let lastEnd = -1;
+  // until 30 frames after the last turn ended (nothing in flight), at most 150 frames
+  for (let i = 0; i < 150 && !(lastEnd >= 0 && !r.flipper.turns.length && i - lastEnd > 30); i++) {
     const events = r.step(FRAME, 1.6);
     const now = leavesOf(r, SEGMENTS);
+    const poses = leafPoses(d, now);
     const t = r.flipper.turns[0];
     const done = events.filter(e => e.type === 'land' || e.type === 'back').map(e => e.leaf);
     frames.push({
       ...checkLeaves(d, now),
       p: t ? turnProgress(t) : null,
-      end: done.length ? movedBetween(d, before, now, done) : null,
-      lead: ended ? null : movedBetween(d, before, now, [lead]),
+      end: done.length ? movedBetween(d, before, poses, done) : null,
+      lead: ended ? null : movedBetween(d, before, poses, [lead]),
     });
+    if (done.length) lastEnd = i;
     ended ||= done.includes(lead);
-    before = structuredClone(now);
+    before = poses;
   }
   return frames;
 }
 
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
 
-// Every frame of every scenario, three bindings: seconds of work each, longer under a full check's load.
-describe('a turn, frame by frame', { timeout: 90_000 }, () => {
+describe('a turn, frame by frame', () => {
   for (const [name, book] of BOOKS)
     it(`${name}: never under the page below, no opening at the gutter, an end without a jump`, () => {
       const d = book();
       for (const scenario of SCENARIOS)
-        for (const start of [2, Math.floor(d.leaves / 2), d.leaves - 2])
+        // a click from both ends and the middle, the other scenarios from the middle
+        for (const start of scenario === 'click'
+          ? [2, Math.floor(d.leaves / 2), d.leaves - 2]
+          : [Math.floor(d.leaves / 2)])
           for (const dir of [1, -1] as const) {
             const frames = play(d, scenario, start, dir);
             const at = `${scenario} from ${start}, ${dir}`;

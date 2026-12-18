@@ -9,12 +9,12 @@ import type { BookEngine } from '../engine/engine.js';
 import { setExtraPass } from '../scene/post.js';
 import { turnProgress } from '../turns/flipper.js';
 import { leavesOf } from '../turns/leaf-pose.js';
-import { checkLeaves, type LeavesCheck } from '../turns/turn-check.js';
+import { checkLeaves, type LeavesCheck } from './turn-check.js';
 
 export { curlEquivalence, type CurlCheck } from './curl-check.js';
 export { colourFidelity, FIDELITY_MAX_MEAN, type ColourCheck, type PatchReading } from './fidelity.js';
 export { DebugLayer, type DebugFlags } from './debug.js';
-export type { LeavesCheck } from '../turns/turn-check.js';
+export type { LeavesCheck } from './turn-check.js';
 export { gutterColumn, type GutterCheck } from './gutter-check.js';
 export { foldCheck, type FoldCheck } from './fold-check.js';
 export { bandsCheck, BAND_STEP, type BandsCheck } from './bands-check.js';
