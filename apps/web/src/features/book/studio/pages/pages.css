@@ -109,13 +109,10 @@
   place-items: center;
   width: var(--mph-more);
   height: var(--mph-more);
-  padding: 0;
-  border: 0;
   border-radius: var(--radius-pill);
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow-sm);
-  cursor: pointer;
   opacity: 0;
   pointer-events: none;
 }
@@ -151,12 +148,6 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-1);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
   user-select: none;
   -webkit-touch-callout: none; /* a finger's long press picks the page up: no callout of its picture */
 }

@@ -19,16 +19,11 @@
   gap: var(--space-4);
 }
 
-/* the buttons without a look of their own (Pressable) */
+/* the buttons without a look of their own (Pressable `bare`) */
 .mph-sound-handle,
 .mph-fz-thumb,
 .mph-fz-mark,
 .mph-fz-remove {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
   user-select: none;
 }
 
@@ -149,7 +144,6 @@
   display: grid;
   place-items: end center;
   height: var(--mph-fz-legend-top);
-  cursor: pointer;
 }
 .mph-fz-thumb img,
 .mph-fz-blank {
@@ -290,4 +284,9 @@
   margin: 0;
   overflow-wrap: anywhere;
   font-weight: 700;
+}
+/* The page turn's choice (PageTurn.tsx): the list takes the row, its ▶ beside it. */
+.mph-page-turn-choice {
+  flex: 1;
+  min-width: 0;
 }

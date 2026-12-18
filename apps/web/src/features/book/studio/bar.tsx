@@ -21,7 +21,7 @@ export function BookTitle({ live }: { live: Live }) {
   if (!writable) return <span className="mph-studio-title">{book.title}</span>;
   if (!editing)
     return (
-      <Pressable className="mph-studio-title is-button" title="Renommer le livre" onClick={() => setEditing(true)}>
+      <Pressable bare className="mph-studio-title is-button" title="Renommer le livre" onClick={() => setEditing(true)}>
         {book.title}
       </Pressable>
     );
@@ -48,6 +48,7 @@ export function SaveStatus({ live }: { live: Live }) {
         <span className="mph-save">Lecture seule</span>
       ) : save.kind === 'failed' ? (
         <Pressable
+          bare
           className="mph-save is-failed"
           data-urgent
           title={save.message}
@@ -74,7 +75,7 @@ export function PageNav({ live, onGrid }: { live: Live; onGrid(): void }) {
     <nav aria-label="Pages" className="mph-page-nav">
       <Toolbar label="Changer de page" size="lg">
         <IconButton icon="chevronLeft" label="Page précédente" tip disabled={at <= 0} onClick={() => step(live, -1)} />
-        <Pressable className="mph-page-nav-label" title="Toutes les pages" onClick={onGrid}>
+        <Pressable bare className="mph-page-nav-label" title="Toutes les pages" onClick={onGrid}>
           {/^\d+$/.test(label) && <span className="mph-page-nav-word">Page </span>}
           {label} <span className="mph-page-nav-of">/ {interior}</span>
         </Pressable>

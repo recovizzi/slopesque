@@ -1,0 +1,17 @@
+/* Ma Petite Histoire (openspec add-book-app; features/book): what its home, its « Nouveau livre » window and its
+   studio share — a blank cover's colours, the books' font, a cover's geometry and shades —, named once for every
+   sheet of the feature. */
+.mph-home,
+.mph-new,
+.mph-studio {
+  --mph-cover: #8ecdf2; /* a blank cover */
+  --mph-cover-ink: #3a3550; /* the words on it */
+  --mph-book-font: 'Lora', Georgia, 'Times New Roman', serif;
+  --mph-card-min: 280px; /* a card's least column */
+  --mph-cover-w: 84px; /* a square cover on a card */
+  --mph-cover-radius: 2px var(--radius-sm) var(--radius-sm) 2px; /* a board: square at its spine */
+  --mph-cover-shadow: var(--shadow-sm), inset 4px 0 0 var(--shade-15); /* its spine's shade */
+  --mph-sheet-shadow: var(--shadow), inset 5px 0 0 var(--shade-15);
+  --mph-soft-shadow: var(--shadow-sm), inset 1px 0 0 var(--shade-15); /* a soft cover: a sheet, its fold */
+  --drop-inset: var(--space-4);
+}

@@ -156,10 +156,8 @@
   border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--text);
-  font: inherit;
   font-size: var(--text-sm);
   text-align: start;
-  cursor: pointer;
 }
 .mph-pdf-risk.is-danger {
   border-left-color: var(--danger);

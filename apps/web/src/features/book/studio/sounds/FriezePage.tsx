@@ -90,6 +90,7 @@ export function FriezePage(p: FriezePageProps) {
           )}
         >
           <Pressable
+            bare
             className={cls('mph-fz-mark', `is-${info.track}`, !info.colour && 'is-silence')}
             style={info.colour ? cssVars({ 'mph-fz-colour': info.colour }) : undefined}
             aria-label={label}
@@ -105,6 +106,7 @@ export function FriezePage(p: FriezePageProps) {
         </ContextMenu>
         {p.writable && (
           <Pressable
+            bare
             className="mph-fz-remove"
             aria-label={`Retirer ${info.name} de la ${where}`}
             onClick={() => p.onRemove(info.track)}
@@ -122,6 +124,7 @@ export function FriezePage(p: FriezePageProps) {
       data-slot={page.slot}
     >
       <Pressable
+        bare
         className="mph-fz-thumb"
         aria-label={p.armed ? `Poser sur la ${where}` : `Ouvrir la ${where}`}
         aria-current={p.current ? 'page' : undefined}
