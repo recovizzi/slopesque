@@ -1,17 +1,21 @@
 // End-to-end, the Dessin app (openspec: add-draw-app): Léa opens Dessin from the launcher, makes a blank square page,
 // draws a rectangle, undoes and redoes it, saves, closes (the project on the home), reloads the panel (the project is
 // still there, IndexedDB) and reopens it, downloads it as a PNG; the chat folds when Dessin opens in a narrow panel.
-// The editor's other steps (tools, outputs, animation, evolution…) are in draw/, one file per subject, called from here.
-import { startServer } from './lib.mjs';
-import { createRoom, finish, openPair } from './room.mjs';
-import { firstProject } from './draw/project.mjs';
+// The editor's other steps (tools, outputs, animation, evolution…) are in draw/, one file per subject, run from the
+// table below — in a wide panel `m` (the chat stays in its drawer), from the home each time, 620 px high at most
+// (below it the headless window gets no mouse event). `node draw.mjs --only <step>[,<step>]` runs some alone, each
+// after what it `needs` (steps.mjs); a step's name is its function's.
+import { player, startServer } from './lib.mjs';
+import { createRoom, enter, finish, openPair } from './room.mjs';
+import { runSteps } from './steps.mjs';
+import { aProject, firstProject } from './draw/project.mjs';
 import { narrowPanel } from './draw/narrow.mjs';
 import { openApp } from './draw/setup.mjs';
 import { reopen } from './draw/reopen.mjs';
-import { animatedOutputs, fromScratch, gifRange } from './draw/animation.mjs';
+import { animatedOutputs, fromScratch, gifProject, gifRange } from './draw/animation.mjs';
 import { chatFocus, colours } from './draw/colours.mjs';
 import { pencil, richtextReplace, svg } from './draw/integrations.mjs';
-import { outputs } from './draw/outputs.mjs';
+import { outputs, sentDrawing } from './draw/outputs.mjs';
 import { small } from './draw/small.mjs';
 import { bigSvg, exportScroll } from './draw/export-svg.mjs';
 import { playAndMenus } from './draw/menus.mjs';
@@ -43,69 +47,119 @@ import { ink, points, text } from './draw/tools.mjs';
 import { insert } from './draw/insert.mjs';
 import { textBox, textBoxShots } from './draw/text-box.mjs';
 
-await startServer();
-const key = createRoom('Dessin (e2e)');
+/** What the steps need, built once: the server and the room; Léa — her first panel `l` kept: the first steps play in
+ *  it — and Hugo (the host, who reads the chat) when a step needs him, entered first as in the whole suite; the wide
+ *  panel `m`; the products a step needs from an earlier one, seeded when that one does not run (`makes` below). */
+const SETUPS = {
+  room: {
+    build: async () => {
+      await startServer();
+      return createRoom('Dessin (e2e)');
+    },
+  },
+  lea: {
+    needs: ['room'],
+    build: async ({ room, wanted }) => {
+      if (wanted.has('hugo')) {
+        const { H, G: L, h, g: l } = await openPair(room, { label: 'draw: two players in the room' });
+        return { L, l, H, h };
+      }
+      const L = await player('light');
+      return { L, l: await enter(L, 'Léa', room) };
+    },
+  },
+  hugo: { needs: ['lea'], build: ({ lea }) => ({ H: lea.H, h: lea.h }) },
+  /** A project on Dessin's home in Léa's first panel; a panel of hers, Dessin open in it. */
+  project: { needs: ['lea'], build: ({ lea }) => aProject(lea.l) },
+  dessin: {
+    needs: ['lea'],
+    build: async ({ lea }) => {
+      const p = await lea.L.open();
+      await openApp(p.frame);
+      return p;
+    },
+  },
+  m: {
+    needs: ['lea'],
+    build: async ({ lea }) => {
+      const m = await lea.L.open({ w: 1000, h: 620 });
+      await openApp(m.frame);
+      return m;
+    },
+  },
+  /** A drawing of Léa's in the chat (Hugo's pencil opens it); a GIF of 14 frames open in `m`. */
+  sentDrawing: { needs: ['m', 'hugo'], build: ({ m, hugo }) => sentDrawing(m, hugo.h) },
+  gifProject: { needs: ['m'], build: ({ m }) => gifProject(m) },
+};
 
-const { H, G: L, h, g: l } = await openPair(key, { label: 'draw: two players in the room' });
-await firstProject({ l });
-const p = await reopen({ L, l });
-await narrowPanel({ L, p });
-await keptUndo(L);
+/** A step that takes the wide panel only. */
+const wide = (name, fn) => ({ name, needs: ['m'], run: ({ m }) => fn(m) });
+/** A step that takes the wide panel and Léa's player. */
+const both = (name, fn) => ({ name, needs: ['m', 'lea'], run: ({ m, lea }) => fn(m, lea.L) });
+/** A step that opens its own panels. */
+const own = (name, fn) => ({ name, needs: ['lea'], run: ({ lea }) => fn(lea.L) });
 
-// ---- the editor's own steps, in a wide panel (the chat stays in its drawer), from the home each time. 620 px high at
-// most: below it the headless window gets no mouse event
-const m = await L.open({ w: 1000, h: 620 });
-await openApp(m.frame);
-await saving(m);
-await frost(m);
-await glassContrast(m);
-await none(m);
-await ink(m);
-await points(m);
-await text(m);
-await textBox(m);
-await textBoxShots(L);
-await insert(m, L);
-await eraser(m);
-await mix(m);
-await compose(m);
-await colours(m);
-await chatFocus(m);
-await outputs({ m, h });
-await pencil({ m, h });
-await richtextReplace({ m });
-await svg(m);
-await small(L);
-await playAndMenus(m, L);
-await exportScroll(m, L);
-await bigSvg(m);
-await fromScratch(m);
-await gifRange(m);
-await animatedOutputs(m, h);
-await evolution(m);
-await evolveEach(m);
-await evolveGroup(m);
-await evolutionGesture(m);
-await evolutionDebut(m);
-await evolutionMenu(m);
-await evolutionEase(m);
-await evolutionMix(m);
-await evolutionMore(m);
-await spanHandle(m);
-await nested(m);
-await scopeAndKeys(m);
-await copyPaste(m);
-await chain(m);
-await layersFold(m, L);
-await escapeMenu(m);
-await scopeChoice(m);
-await layerSections(m);
-await grabChosen(m);
-await lengthUnits(m);
-await evolveVisible(m);
-await manyCells(m);
-await bannerRow(m);
-await bannerPanels(L);
-await v1Project(L, m);
+const STEPS = [
+  { name: 'firstProject', needs: ['lea'], makes: ['project'], run: ({ lea }) => firstProject({ l: lea.l }) },
+  { name: 'reopen', needs: ['lea', 'project'], makes: ['dessin'], run: ({ lea }) => reopen(lea) },
+  { name: 'narrowPanel', needs: ['lea', 'dessin'], run: ({ lea, dessin }) => narrowPanel({ L: lea.L, p: dessin }) },
+  own('keptUndo', keptUndo),
+  wide('saving', saving),
+  wide('frost', frost),
+  wide('glassContrast', glassContrast),
+  wide('none', none),
+  wide('ink', ink),
+  wide('points', points),
+  wide('text', text),
+  wide('textBox', textBox),
+  own('textBoxShots', textBoxShots),
+  both('insert', insert),
+  wide('eraser', eraser),
+  wide('mix', mix),
+  wide('compose', compose),
+  wide('colours', colours),
+  wide('chatFocus', chatFocus),
+  { name: 'outputs', needs: ['m', 'hugo'], makes: ['sentDrawing'], run: ({ m, hugo }) => outputs({ m, h: hugo.h }) },
+  { name: 'pencil', needs: ['m', 'hugo', 'sentDrawing'], run: ({ m, hugo }) => pencil({ m, h: hugo.h }) },
+  wide('richtextReplace', m => richtextReplace({ m })),
+  wide('svg', svg),
+  own('small', small),
+  both('playAndMenus', playAndMenus),
+  both('exportScroll', exportScroll),
+  wide('bigSvg', bigSvg),
+  wide('fromScratch', fromScratch),
+  { name: 'gifRange', needs: ['m'], makes: ['gifProject'], run: ({ m }) => gifRange(m) },
+  {
+    name: 'animatedOutputs',
+    needs: ['m', 'hugo', 'gifProject'],
+    run: ({ m, hugo }) => animatedOutputs(m, hugo.h),
+  },
+  wide('evolution', evolution),
+  wide('evolveEach', evolveEach),
+  wide('evolveGroup', evolveGroup),
+  wide('evolutionGesture', evolutionGesture),
+  wide('evolutionDebut', evolutionDebut),
+  wide('evolutionMenu', evolutionMenu),
+  wide('evolutionEase', evolutionEase),
+  wide('evolutionMix', evolutionMix),
+  wide('evolutionMore', evolutionMore),
+  wide('spanHandle', spanHandle),
+  wide('nested', nested),
+  wide('scopeAndKeys', scopeAndKeys),
+  wide('copyPaste', copyPaste),
+  wide('chain', chain),
+  both('layersFold', layersFold),
+  wide('escapeMenu', escapeMenu),
+  wide('scopeChoice', scopeChoice),
+  wide('layerSections', layerSections),
+  wide('grabChosen', grabChosen),
+  wide('lengthUnits', lengthUnits),
+  wide('evolveVisible', evolveVisible),
+  wide('manyCells', manyCells),
+  wide('bannerRow', bannerRow),
+  own('bannerPanels', bannerPanels),
+  { name: 'v1Project', needs: ['lea', 'm'], run: ({ lea, m }) => v1Project(lea.L, m) },
+];
 
-await finish(H, L);
+const built = await runSteps(STEPS, SETUPS);
+await finish(...[built.lea?.H, built.lea?.L].filter(Boolean));

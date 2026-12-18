@@ -85,3 +85,17 @@ export async function outputs({ m, h }) {
   await exportWindow(f).waitFor({ state: 'detached' });
   await toHome(m);
 }
+
+/** A drawing of Léa's sent to the chat and read by Hugo (what `outputs` sends first), made alone: the seed of a step
+ *  run without it. */
+export async function sentDrawing(m, h) {
+  await m.page.bringToFront();
+  await rectangle(m);
+  await openExport(m);
+  const before = await pictures(h);
+  await press(m, 'Envoyer dans le chat', 'Envoyer');
+  await until(async () => (await pictures(h)) === before + 1, 15000);
+  await exportWindow(m.frame).getByRole('button', { name: 'Fermer', exact: true }).click();
+  await exportWindow(m.frame).waitFor({ state: 'detached' });
+  await toHome(m);
+}

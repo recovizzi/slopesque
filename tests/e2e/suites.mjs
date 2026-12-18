@@ -14,10 +14,11 @@ export function tally(text) {
 }
 
 /** Runs `<suite>.mjs` in its own Node process; resolves with its exit status, its whole output (stdout and stderr, in
- *  the order they came) and its checks. `echo`: its output shown as it comes. */
-export function runSuite(suite, { env = process.env, echo = false } = {}) {
+ *  the order they came) and its checks. `echo`: its output shown as it comes; `args`: given to the suite (`--only
+ *  <step>` for book.mjs and draw.mjs: steps.mjs). */
+export function runSuite(suite, { env = process.env, echo = false, args = [] } = {}) {
   return new Promise(resolve => {
-    const child = spawn(process.execPath, [path.join(E2E, `${suite}.mjs`)], { cwd: E2E, env });
+    const child = spawn(process.execPath, [path.join(E2E, `${suite}.mjs`), ...args], { cwd: E2E, env });
     let text = '';
     for (const [from, to] of [
       [child.stdout, process.stdout],

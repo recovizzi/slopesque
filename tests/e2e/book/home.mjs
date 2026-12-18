@@ -6,6 +6,12 @@ import { back, cards, create, makeBook, newBookWindow, openBook, pane, titles } 
 
 export const BOOKS = ['Le chat qui dort', 'Voyage en mer', 'La lune rousse'];
 
+/** The three books `firstBooks` makes, in `p`'s panel (the app open on its home), made alone: the seed of a step run
+ *  without it. */
+export async function threeBooks(p) {
+  for (const [i, format] of ['Carré', 'Paysage', 'Portrait'].entries()) await makeBook(p.frame, BOOKS[i], format);
+}
+
 export async function firstBooks(p) {
   const f = p.frame,
     app = pane(f);

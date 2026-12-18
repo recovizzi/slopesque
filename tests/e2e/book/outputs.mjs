@@ -25,7 +25,7 @@ const BLEED = 3;
 
 /** The sample's `.mph`, an ambience added on its first interior page and an effect of half a second for its page turn,
  *  imported back under its own title. */
-async function soundBook(p) {
+export async function soundBook(p) {
   const f = p.frame,
     app = pane(f);
   await openSample(f);
@@ -205,6 +205,25 @@ async function mph(p, win) {
     m.info && m.book && m.pages > 0 && m.assets && m.mp3 && !m.versions,
     `book outputs: the .mph — mph.json, book.json, ${m.pages} pages, its assets by their SHA-256 (the MP3 too), no versions (X-M1)`,
   );
+}
+
+/** « Pipo en forêt » made alone (`soundBook` in a panel of its own): the seed of a step run without `outputs`. */
+export async function soundBookSeed(L) {
+  const p = await panel(L, { w: 780, h: 720 });
+  await openBook(p.frame);
+  await soundBook(p);
+  await p.page.close();
+}
+/** Its single HTML downloaded (what `outputs` returns), alone: the seed of a step that opens that file. */
+export async function singleFile(L) {
+  const p = await panel(L, { w: 780, h: 720 });
+  await openBook(p.frame);
+  const win = await openFinish(p.frame, SOUND_BOOK);
+  await win.getByRole('button', { name: 'Suivant' }).click();
+  await chooseOutput(win, 'Télécharger le livre \\(HTML\\)');
+  const file = await download(p, win, /^Télécharger pipo-en-foret\.html/);
+  await p.page.close();
+  return file;
 }
 
 /** « Versions » lists one per output. */

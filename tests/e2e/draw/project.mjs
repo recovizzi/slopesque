@@ -2,7 +2,7 @@
 // the backgrounds), a rectangle dragged with Formes (a layer row), undone and redone, saved by itself (no
 // « Enregistrer »), Ctrl+S → « Enregistré » and the Toast « Projet enregistré », closed (the project card, 1/10).
 import { check, shot, until } from '../lib.mjs';
-import { centre, openApp, pane } from './setup.mjs';
+import { blank, centre, drag, openApp, pane, tool } from './setup.mjs';
 
 export async function firstProject({ l }) {
   const f = l.frame,
@@ -104,4 +104,21 @@ export async function firstProject({ l }) {
     'draw: closed — the home shows the project card (« Sans titre », 1 calque), 1/10',
   );
   await shot(l.page, '70d-draw-home-1');
+}
+
+/** The project `firstProject` leaves in `l` (a rectangle, saved, closed: its card on the home), made alone: the seed
+ *  of a step run without it. */
+export async function aProject(l) {
+  await openApp(l.frame);
+  const app = await blank(l);
+  const c = await centre(app.locator('.draw-stage'));
+  await tool(app, 'Formes').click();
+  await drag(l, [
+    { x: c.x - 100, y: c.y - 60 },
+    { x: c.x + 100, y: c.y + 60 },
+  ]);
+  await until(async () => (await app.locator('.draw-layer').count()) === 1);
+  await until(async () => (await app.locator('.dw-title').innerText()).includes('Enregistré'));
+  await app.getByRole('button', { name: 'Fermer', exact: true }).click();
+  await until(async () => (await app.locator('.dw-project').innerText()).includes('1 calque'), 8000);
 }

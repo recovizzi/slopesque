@@ -28,6 +28,26 @@ async function spineOnCover(p, app) {
   return page;
 }
 
+/** The thick book `perfect` makes (80 pages, glued), made alone: the seed of a step run without it. */
+export async function thickBook(L) {
+  const p = await panel(L, { w: 780, h: 620 });
+  const app = pane(p.frame);
+  await home(p.frame);
+  const dialog = await newBookWindow(p.frame);
+  await dialog.getByRole('textbox', { name: /^Titre/ }).fill(THICK);
+  await dialog
+    .getByRole('group', { name: 'Reliure' })
+    .getByRole('button', { name: /^Dos carré collé/ })
+    .click();
+  const pages = dialog.getByRole('spinbutton', { name: 'Pages intérieures' });
+  await pages.fill('80');
+  await pages.press('Enter');
+  await dialog.getByRole('button', { name: 'Créer', exact: true }).click();
+  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+  await saved(app);
+  await p.page.close();
+}
+
 /** The thick book made once (light, 780 px), its windows and its cover at each size and colour. */
 async function thick(L) {
   for (const colors of ['light', 'dark'])

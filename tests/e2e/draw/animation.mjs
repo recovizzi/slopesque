@@ -181,6 +181,12 @@ export async function gifRange(p) {
   return app;
 }
 
+/** The GIF of 14 frames of 100 ms `gifRange` leaves open in `p`, made alone: the seed of a step run without it. */
+export async function gifProject(p) {
+  const app = await fromFile(p, { name: 'marche.gif', mimeType: 'image/gif', buffer: makeGif(14) });
+  await until(async () => (await strip(app).count()) === 1 && (await total(app)) === 14, 15000);
+}
+
 /** The animation sent to the chat (Hugo reads it animated), then downloaded as a GIF and as an animated WebP. */
 export async function animatedOutputs(p, h) {
   const f = p.frame;

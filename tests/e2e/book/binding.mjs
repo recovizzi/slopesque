@@ -57,6 +57,21 @@ async function softWindow(f) {
   return dialog;
 }
 
+/** The stapled book `binding` makes (its pages as typed there), made alone: the seed of a step run without it. */
+export async function stapledBook(L) {
+  const p = await panel(L, { w: 780, h: 620 });
+  const app = pane(p.frame);
+  await home(p.frame);
+  const dialog = await softWindow(p.frame);
+  const pages = dialog.getByRole('spinbutton', { name: 'Pages intérieures' });
+  await pages.fill(String(PAGES));
+  await pages.press('Enter');
+  await dialog.getByRole('button', { name: 'Créer', exact: true }).click();
+  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+  await saved(app);
+  await p.page.close();
+}
+
 /** The properties' tab `tab` (Livre, Page), from the drawer when the panel has no column for them. */
 export async function propsTab(app, tab = 'Livre') {
   const open = app.getByRole('button', { name: 'Propriétés', exact: true });

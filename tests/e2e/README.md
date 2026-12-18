@@ -33,7 +33,8 @@ Les aides communes sont à la racine, pas dans le dossier d'une suite :
 
 | Fichier | Contenu |
 |---|---|
-| `suites.mjs` | `SUITES` (la liste des suites, dans l'ordre), `runSuite`, `tally` : lancer une suite et compter ses vérifications (`all.mjs`, `visual record`) |
+| `suites.mjs` | `SUITES` (la liste des suites, dans l'ordre), `runSuite`, `tally` : lancer une suite (ses arguments passés par `args`, `--only` compris) et compter ses vérifications (`all.mjs`, `visual record`) |
+| `steps.mjs` | le filtre d'étapes de `book.mjs` et `draw.mjs` : `parseOnly`, `runSteps` (plus bas, « Une étape seule ») |
 | `lib.mjs` | le seul import des suites : réexporte `wait.mjs`, `server.mjs`, `player.mjs` |
 | `wait.mjs` | `check`, `failures`, `until` (le temps réellement couru : un gel de l'hôte n'use pas l'attente) |
 | `server.mjs` | `startServer({ robotDelay })`, `stopServer`, `admin` (le serveur construit, ou la pile avec `E2E_STACK=1`) |
@@ -68,6 +69,82 @@ bloquent pas), `ROBOT_DELAY_MS` (60 ms par défaut ; 400 pour `cards.mjs`, 900 p
 `coinche.mjs`, par `startServer({ robotDelay })` ; la variable, si elle est donnée, l'emporte).
 
 `run.mjs` vide `shots/` en commençant (captures du kit comprises) ; les autres suites y ajoutent les leurs, `draw.mjs` comprise. `visual record` le vide lui-même. Lancer `kit` après les suites, pas pendant.
+
+## Une étape seule (`--only`)
+
+`book.mjs` et `draw.mjs` sont des tables d'étapes : `node book.mjs --only <étape>[,<étape>]` (de même `draw.mjs`, ou
+`--only=<étape>`) ne lance que ces étapes, dans l'ordre de la suite, chacune après **la mise en place qu'elle déclare**
+et rien d'autre ; sans l'option, toute la suite, comme avant (les mêmes étapes, le même ordre, les mêmes vérifications).
+Une étape inconnue est refusée aussitôt (code 2), la liste des étapes valides affichée. Toujours après `pnpm build`, et
+par `iso.mjs run` pour un agent. Chaque étape affiche sa durée (`(step <nom>: <s> s)`, ligne en retrait : pas une
+vérification).
+
+Le nom d'une étape est **le nom de sa fonction** (`book/sizes.mjs` exporte `kept` et `sizes` : deux étapes) ; une
+fonction lancée plusieurs fois prend un suffixe (`offline` sur les trois livres témoins : `offlineFixture`,
+`offlineSoft`, `offlinePerfect`). Chaque étape déclare ce qu'il lui faut (`needs`) ; une mise en place se construit une
+fois, au premier besoin. Quand une étape a besoin du produit d'une étape précédente (les trois livres de l'accueil, le
+fichier HTML téléchargé…), l'étape qui le fabrique le déclare (`makes`) : dans la suite entière c'est elle qui le
+fabrique, comme toujours ; lancée sans elle, une **graine** (une petite aide rangée à côté de l'étape) le fabrique, sans
+vérification.
+
+### `book.mjs`
+
+| Mise en place | Ce qu'elle construit |
+|---|---|
+| `server`, `room` | le serveur construit ; le salon « Ma Petite Histoire (e2e) » |
+| `lea` | Léa (navigateur avec la permission `downloads`) entrée dans le salon, son premier panneau `l` gardé |
+| `hugo` | Hugo, un autre compte, entré après Léa (elle reste l'hôte) |
+| `bookHome` | Ma Petite Histoire ouverte sur son accueil dans `l` (fabriqué par `firstBooks`) |
+| `books` | les trois livres de l'accueil (`BOOKS` : Carré, Paysage, Portrait) dans `l` (`firstBooks` ; graine `threeBooks`) |
+| `soundBook` | « Pipo en forêt », l'exemple avec une ambiance et son propre bruit de page (`outputs` ; graine `soundBookSeed`) |
+| `single` | son HTML en un seul fichier, téléchargé (`outputs` ; graine `singleFile`) |
+| `stapled`, `thick` | « Le petit journal », non relié de 14 pages (`binding` ; graine `stapledBook`) ; « Le grand recueil », dos carré collé de 80 pages (`perfect` ; graine `thickBook`) |
+
+| Étape | Il lui faut |
+|---|---|
+| `manifest`, `lab`, `offlineFixture`, `offlineSoft`, `offlinePerfect` | rien (ni serveur ni joueur) |
+| `firstBooks` | `lea` (un accueil vide) ; fabrique `bookHome`, `books` |
+| `settings` | `lea`, `bookHome` |
+| `mphRoundTrip`, `kept`, `studio`, `noShift`, `titleMenu`, `edges`, `sizes`, `autoBackup` | `lea`, `books` |
+| `preview`, `sounds`, `pageTurnSound`, `recette`, `textTools`, `textBox`, `textColours`, `pageEditor`, `printTab`, `glassContrast` | `lea` (le livre d'exemple ou leur livre fait par l'étape elle-même) |
+| `outputs` | `lea` ; fabrique `soundBook`, `single` |
+| `offline`, `offlineTurn` | `single` |
+| `outputScreens` | `lea`, `soundBook` |
+| `binding` | `lea` ; fabrique `stapled` |
+| `perfect` | `lea`, `stapled` ; fabrique `thick` |
+| `bottomClicks` | `lea`, `stapled`, `thick` |
+| `publish` | `lea`, `hugo`, `soundBook` |
+| `homeBook` | `server` |
+
+### `draw.mjs`
+
+| Mise en place | Ce qu'elle construit |
+|---|---|
+| `room` | le serveur construit et le salon « Dessin (e2e) » |
+| `lea` | Léa entrée dans le salon, son premier panneau `l` gardé ; Hugo entré avant elle (l'hôte) seulement si une étape lancée a besoin de lui |
+| `hugo` | Hugo et son panneau `h`, qui lit le chat |
+| `m` | le panneau large de Léa (1000 × 620), Dessin ouvert |
+| `project` | un projet sur l'accueil de Dessin dans `l` : un rectangle, enregistré, fermé (`firstProject` ; graine `aProject`) |
+| `dessin` | un panneau de Léa, Dessin ouvert (`reopen`) |
+| `sentDrawing` | un dessin de Léa envoyé dans le chat, lu par Hugo (`outputs` ; graine `sentDrawing`) |
+| `gifProject` | le GIF de 14 images de 100 ms ouvert dans `m` (`gifRange` ; graine `gifProject`) |
+
+| Étape | Il lui faut |
+|---|---|
+| `firstProject` | `lea` (un accueil vide) ; fabrique `project` |
+| `reopen` | `lea`, `project` ; fabrique `dessin` |
+| `narrowPanel` | `lea`, `dessin` |
+| `keptUndo`, `textBoxShots`, `small`, `bannerPanels` | `lea` (leurs propres panneaux) |
+| `insert`, `playAndMenus`, `exportScroll`, `layersFold`, `v1Project` | `m`, `lea` (le panneau large et d'autres panneaux) |
+| `outputs` | `m`, `hugo` ; fabrique `sentDrawing` |
+| `pencil` | `m`, `hugo`, `sentDrawing` |
+| `gifRange` | `m` ; fabrique `gifProject` |
+| `animatedOutputs` | `m`, `hugo`, `gifProject` |
+| toutes les autres (`saving`, `frost`, `glassContrast`, `none`, `ink`, `points`, `text`, `textBox`, `eraser`, `mix`, `compose`, `colours`, `chatFocus`, `richtextReplace`, `svg`, `bigSvg`, `fromScratch`, `evolution`, `evolveEach`, `evolveGroup`, `evolutionGesture`, `evolutionDebut`, `evolutionMenu`, `evolutionEase`, `evolutionMix`, `evolutionMore`, `spanHandle`, `nested`, `scopeAndKeys`, `copyPaste`, `chain`, `escapeMenu`, `scopeChoice`, `layerSections`, `grabChosen`, `lengthUnits`, `evolveVisible`, `manyCells`, `bannerRow`) | `m` (chacune part de l'accueil et y revient) |
+
+Plusieurs étapes à la fois suivent l'ordre de la suite ; une étape ajoutée prend sa ligne dans la table de sa suite,
+avec ce qu'il lui faut, et sa graine si elle reprend le produit d'une autre. `pnpm --filter @slopesque/e2e test`
+vérifie la lecture de l'option et l'ordre des mises en place (`suites.test.mjs`).
 
 ## Captures du kit
 
