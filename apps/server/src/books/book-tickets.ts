@@ -7,7 +7,8 @@ import { randomBytes } from 'node:crypto';
 import { BOOK_UPLOAD } from '@slopesque/shared';
 import type { BookManifest, ManifestFileKind } from '@slopesque/book';
 
-export interface BookTicket {
+/** An upload's ticket as the server keeps it. */
+export interface UploadTicket {
   accountId: string;
   bookId: string;
   name: string;
@@ -17,7 +18,7 @@ export interface BookTicket {
 }
 
 export class BookTickets {
-  private readonly tickets = new Map<string, BookTicket>();
+  private readonly tickets = new Map<string, UploadTicket>();
   private readonly drafts = new Map<string, { accountId: string; until: number }>();
 
   constructor(
@@ -36,7 +37,7 @@ export class BookTickets {
   }
 
   /** The ticket, while valid (null: unknown or expired). */
-  get(ticket: string): BookTicket | null {
+  get(ticket: string): UploadTicket | null {
     const t = this.tickets.get(ticket);
     return t && t.until > this.now() ? t : null;
   }

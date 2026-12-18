@@ -9,7 +9,7 @@ import { STORAGE } from '@slopesque/shared';
 import { ENV, type Env } from '../config/config.module.js';
 import { DB, type Db } from '../db/db.module.js';
 
-type StorageState = 'ok' | 'down' | 'off';
+export type StorageState = 'ok' | 'down' | 'off';
 interface Usage {
   usedBytes: number;
   quotaBytes: number;

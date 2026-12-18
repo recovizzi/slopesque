@@ -1,17 +1,17 @@
-// The books host's home book (add-book-app, R3-12): `/` is a book — « Ma Petite Histoire », what the tool does, told as
+// The books host's home book: `/` is a book — « Ma Petite Histoire », what the tool does, told as
 // a children's book — read in the server's reader like a published one, but shipped with the server (the folder
 // `home-book/` beside `dist/`, made by `tests/e2e/home-book.mjs`): no account, no row, never ending. Its folder holds
 // `manifest.json` (every file named by its SHA-256, as an upload's) and the files `<sha256>.webp|mp3`; all of it read
 // and checked at start, kept in memory (a weight budget: HOME_BOOK_MAX_BYTES). Served under the server's own `/_/`:
 // `/_/home/manifest.json` (no-cache), `/_/home/<sha256>.webp|mp3` (immutable), `/_/home/og.jpg` (its link preview,
 // made from the cover once). Without it (missing, invalid), `/` says a few words instead and the start log says why.
-import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Injectable, Logger } from '@nestjs/common';
-import { bookBuildHash, mapManifestFiles, type BookManifest } from '@slopesque/book';
+import type { BookManifest } from '@slopesque/book';
+import { sha256 } from '../hash.js';
 import { BOOK_FILE_TYPES } from './book-files.js';
-import { readManifest } from './book-manifest.js';
+import { readManifest, servedManifest } from './book-manifest.js';
 import { BookReader } from './book-reader.js';
 import { ogBackground, ogImage } from './og-image.js';
 
@@ -22,7 +22,7 @@ export const HOME_BOOK_MAX_BYTES = 2 * 1024 * 1024;
 /** Where the home book's files are served, relative to `/`. */
 export const HOME_PATH = '_/home/';
 
-export interface HomeFile {
+interface HomeFile {
   body: Buffer;
   type: string;
 }
@@ -36,8 +36,6 @@ export interface HomeBookBuild {
   cover: Buffer;
   bytes: number;
 }
-
-const sha256 = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 
 /** The home book in `dir`, read for a reader of `readerHash` reading the manifest versions `versions`, or why not. */
 export async function readHomeBook(
@@ -62,9 +60,11 @@ export async function readHomeBook(
     bytes += body.length;
   }
   if (bytes > HOME_BOOK_MAX_BYTES) return `livre d'accueil : ${bytes} octets, plus que ${HOME_BOOK_MAX_BYTES}`;
-  const mapped = mapManifestFiles(read.manifest, (sha, kind) => `${HOME_PATH}${sha}.${BOOK_FILE_TYPES[kind].ext}`);
-  const hash = await bookBuildHash(mapped, readerHash);
-  const manifest = { ...mapped, build: { ...mapped.build, hash } };
+  const { manifest } = await servedManifest(
+    read.manifest,
+    (sha, kind) => `${HOME_PATH}${sha}.${BOOK_FILE_TYPES[kind].ext}`,
+    readerHash,
+  );
   const cover = files.get(`${read.manifest.textures.pages[0]!.full}.webp`)!.body;
   return { manifest, json: Buffer.from(JSON.stringify(manifest)), files, cover, bytes };
 }

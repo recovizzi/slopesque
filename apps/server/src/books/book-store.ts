@@ -3,8 +3,9 @@
 // holding it (a name is free at the very hour its book ends, not at the next hourly pass), then switches the book to
 // its new version (the readers see the old one whole until then, the new one whole after).
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, eq, gt, lte, ne, or } from 'drizzle-orm';
+import { and, asc, count, eq, gt, lte, ne, or, sql, sum } from 'drizzle-orm';
 import { DB, type Db } from '../db/db.module.js';
+import { isUniqueViolation } from '../db/unique-violation.js';
 import { accounts, bookFiles, books, roomMembers, type BookFileKind } from '../db/schema.js';
 
 export type BookRow = typeof books.$inferSelect;
@@ -25,11 +26,10 @@ export interface BookVersion {
   files: BookFileRow[];
 }
 /** A commit: the book online (and the files of its previous version, to delete after the switch), or why not. */
-export type Committed = { row: BookRow; previous: BookFileRow[] } | 'taken' | 'quota' | 'owner';
+export type StoreCommit = { row: BookRow; previous: BookFileRow[] } | 'taken' | 'quota' | 'owner';
 
-const UNIQUE = '23505';
-const isUnique = (e: unknown) =>
-  [(e as { code?: string }).code, (e as { cause?: { code?: string } }).cause?.code].includes(UNIQUE);
+/** A book's internal id, as the console is given it. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const online = (now: Date) => gt(books.expiresAt, now);
 
 @Injectable()
@@ -51,14 +51,45 @@ export class BookStore {
   }
 
   /** A book by its name or its internal id (the console), online or not yet purged. */
-  async find(nameOrId: string): Promise<(BookRow & { owner: string | null }) | undefined> {
-    const uuid = /^[0-9a-f-]{36}$/i.test(nameOrId);
+  async find(nameOrId: string): Promise<(BookRow & { owner: string }) | undefined> {
+    const uuid = UUID.test(nameOrId);
     const [row] = await this.db
       .select({ book: books, owner: accounts.name })
       .from(books)
-      .leftJoin(accounts, eq(accounts.id, books.ownerId))
+      .innerJoin(accounts, eq(accounts.id, books.ownerId))
       .where(uuid ? or(eq(books.id, nameOrId), eq(books.name, nameOrId)) : eq(books.name, nameOrId));
     return row && { ...row.book, owner: row.owner };
+  }
+
+  /** The books online with their author's name, the soonest to end first (the console): of one account, or ending
+   *  before a date. */
+  list(filter: { owner?: string; endingBefore?: Date } = {}): Promise<{ book: BookRow; owner: string }[]> {
+    return this.db
+      .select({ book: books, owner: accounts.name })
+      .from(books)
+      .innerJoin(accounts, eq(accounts.id, books.ownerId))
+      .where(
+        and(
+          online(new Date()),
+          filter.owner ? eq(books.ownerId, filter.owner) : undefined,
+          filter.endingBefore ? lte(books.expiresAt, filter.endingBefore) : undefined,
+        ),
+      )
+      .orderBy(asc(books.expiresAt));
+  }
+
+  /** What the books online weigh together: their number, authors, bytes, and how many end before `soon`. */
+  async stats(soon: Date): Promise<{ books: number; authors: number; bytes: number; ending: number }> {
+    const [r] = await this.db
+      .select({
+        n: count(),
+        bytes: sum(books.bytes),
+        ending: sql<number>`count(*) filter (where ${books.expiresAt} <= ${soon.toISOString()}::timestamptz)::int`,
+        authors: sql<number>`count(distinct ${books.ownerId})::int`,
+      })
+      .from(books)
+      .where(online(new Date()));
+    return { books: r?.n ?? 0, authors: r?.authors ?? 0, bytes: Number(r?.bytes ?? 0), ending: r?.ending ?? 0 };
   }
 
   /** My books online, the soonest to end first. */
@@ -85,12 +116,6 @@ export class BookStore {
     return (r?.n ?? 0) > 0;
   }
 
-  /** Is this name held by a book online other than `bookId`? */
-  async taken(name: string, bookId: string | null): Promise<boolean> {
-    const row = await this.online(name);
-    return !!row && row.id !== bookId;
-  }
-
   files(bookId: string): Promise<BookFileRow[]> {
     return this.db
       .select({ kind: bookFiles.kind, sha256: bookFiles.sha256, bytes: bookFiles.bytes })
@@ -107,7 +132,7 @@ export class BookStore {
   }
 
   /** Puts a version online until `expiresAt`, its name taken; the account's quota checked again. */
-  async commit(v: BookVersion, expiresAt: Date, bookLimit: number): Promise<Committed> {
+  async commit(v: BookVersion, expiresAt: Date, bookLimit: number): Promise<StoreCommit> {
     const now = new Date();
     try {
       return await this.db.transaction(async tx => {
@@ -143,7 +168,7 @@ export class BookStore {
         return { row: row!, previous: previous.map(({ kind, sha256, bytes }) => ({ kind, sha256, bytes })) };
       });
     } catch (e) {
-      if (isUnique(e)) return 'taken';
+      if (isUniqueViolation(e)) return 'taken';
       throw e;
     }
   }

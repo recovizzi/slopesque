@@ -29,6 +29,12 @@ export interface Stored {
   at: number;
 }
 
+/** The handler of a deletion that failed (the storage down): one warning, nothing freed, the sweep will take the files. */
+export const leftToSweep = (log: Pick<Logger, 'warn'>, what: string) => (e: unknown) => {
+  log.warn(`fichiers de ${what} laissés au ménage : ${(e as Error).message}`);
+  return 0;
+};
+
 /** The storage does not answer (or is not configured). */
 export class BooksStorageDown extends Error {}
 

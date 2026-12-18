@@ -3,7 +3,7 @@
 // preview picture aside), no powerful feature, never indexed, HSTS in https. No cookie is ever set.
 import type { Response } from 'express';
 
-export const BOOKS_CSP = [
+const BOOKS_CSP = [
   "default-src 'none'",
   "script-src 'self'",
   "style-src 'self'",

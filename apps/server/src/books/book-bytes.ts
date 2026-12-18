@@ -5,7 +5,7 @@ import sharp, { type Metadata } from 'sharp';
 import { BOOK_UPLOAD } from '@slopesque/shared';
 import { UserError } from '../errors.js';
 
-export const BYTES_ERRORS = {
+const BYTES_ERRORS = {
   texture: "Texture refusée : ce n'est pas une image WebP.",
   side: `Texture refusée : plus de ${BOOK_UPLOAD.maxSide} px de côté.`,
   audio: "Son refusé : ce n'est pas un MP3.",

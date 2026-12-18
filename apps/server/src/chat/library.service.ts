@@ -14,6 +14,7 @@ import {
 } from '@slopesque/shared';
 import type { Account } from '../accounts/accounts.service.js';
 import { DB, type Db } from '../db/db.module.js';
+import { isUniqueViolation } from '../db/unique-violation.js';
 import { customEmoji, media, stickers } from '../db/schema.js';
 import { MediaService, type MediaRow } from '../media/media.service.js';
 import { UserError } from '../errors.js';
@@ -42,8 +43,6 @@ const FULL = {
   stickers: `La bibliothèque est pleine : ${MAX_STICKERS} stickers sur ${MAX_STICKERS}. Supprime un sticker pour en ajouter un autre.`,
   emoji: `La bibliothèque est pleine : ${MAX_EMOJI} emoji sur ${MAX_EMOJI}. Supprime un emoji pour en ajouter un autre.`,
 };
-const isUniqueViolation = (e: unknown) =>
-  [(e as { code?: string }).code, (e as { cause?: { code?: string } }).cause?.code].includes('23505');
 
 @Injectable()
 export class RoomLibrary {

@@ -5,9 +5,11 @@
 // named by its fingerprint (SHA-256) — the server writes the addresses (`f/<sha256>.webp|mp3`) itself. Refused whole,
 // with the first reason, before any file is asked for.
 import {
+  bookBuildHash,
   BookManifestSchema,
   manifestFiles,
   manifestIssues,
+  mapManifestFiles,
   upgradeManifest,
   type BookManifest,
   type ManifestFileKind,
@@ -47,4 +49,15 @@ export function readManifest(body: Buffer, versions: { min: number; max: number 
   const issue = manifestIssues(r.data)[0];
   if (issue) return invalid(issue);
   return { ok: true, manifest: r.data, files };
+}
+
+/** The manifest as served: each file at its address (`address(sha256, kind)`), the build hash for the server's reader. */
+export async function servedManifest(
+  m: BookManifest,
+  address: (sha: string, kind: ManifestFileKind) => string,
+  readerHash: string,
+) {
+  const mapped = mapManifestFiles(m, address);
+  const hash = await bookBuildHash(mapped, readerHash);
+  return { manifest: { ...mapped, build: { ...mapped.build, hash } }, hash };
 }

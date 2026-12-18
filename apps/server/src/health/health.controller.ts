@@ -28,6 +28,7 @@ export class HealthController {
       postgres = 'down';
     }
     const usage = postgres === 'ok' ? await this.storage.usage().catch(() => null) : null;
+    const storage = await this.storage.check();
     const gifs = configuredGifKeys(this.env).length ? 'configured' : 'off';
     return {
       status: postgres === 'ok' ? 'ok' : 'down',
@@ -36,9 +37,9 @@ export class HealthController {
       services: {
         postgres,
         redis: this.cache.state,
-        storage: await this.storage.check(),
+        storage,
         gifs,
-        books: await this.books.state(),
+        books: await this.books.state(storage),
       },
       storage: usage,
       backups: 'none',
