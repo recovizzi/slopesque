@@ -1,15 +1,16 @@
 /* « Voir le livre » (openspec add-book-app, features/book/preview): the open book over the whole pane — the engine's
    canvas, or its pages side by side without WebGL —, its title and « Fermer » at the top, its glass bar and « Éditer
    cette page » at the bottom, faded after 3 s without the mouse (not while the focus is in them); the home's welcome
-   animation, the same canvas over the home. Its own colours and geometry named at the top. */
+   animation, the same canvas over the home (its fade set by Welcome.tsx). Its own colours and geometry named at the
+   top. */
 .mph-preview,
 .mph-welcome {
   --mph-preview-bg: #10131c; /* behind the book while its first picture comes (the engine paints its background) */
   --mph-preview-page: #fffdf8; /* a page not drawn yet, in the pages side by side */
-  --mph-preview-fade: 400ms;
   --mph-preview-edge: var(--space-4); /* the controls' distance to the pane's edges */
 }
 .mph-preview {
+  --mph-preview-fade: 400ms;
   position: absolute;
   inset: 0;
   z-index: var(--z-overlay);
@@ -149,7 +150,4 @@
 .mph-welcome[data-leaving] {
   opacity: 0;
   pointer-events: none;
-}
-.mph-welcome[data-reduced] {
-  --mph-preview-fade: 300ms;
 }

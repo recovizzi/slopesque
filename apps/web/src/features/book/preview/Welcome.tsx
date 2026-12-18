@@ -1,14 +1,13 @@
-// The home's welcome animation (spec F-001 to F-004, TS-ACC-01 to 04): over the home, already mounted underneath, the
-// engine's own book « Ma Petite Histoire » arrives, opens and turns a page, then fades into the home — 2.5 s from the
-// engine's start, the engine waited for 2 s at most (Q6-05 C).
-// Once in the panel's life (this module's), never when « Animation d'accueil » is off (its host asks `welcomeDue`).
-// A click, Escape or Enter ends it at once. The engine later than that (its import, slow): the home without it. « Reduce
-// motion » (lib/motion.ts): a fade of 300 ms, the engine not loaded for it. The app warms the engine while the home
-// loads (`warmWelcome`), so that on a first load it is there in time.
+// The home's welcome animation (spec F-001 to F-004): over the home, already mounted underneath, the engine's own book
+// « Ma Petite Histoire » arrives, opens and turns a page, then fades into the home — 2.5 s from the engine's start, the
+// engine waited for 2 s at most. Once in the panel's life (this module's), never when « Animation d'accueil » is off
+// (its host asks `welcomeDue`). A click, Escape or Enter ends it at once. The engine later than that (its import,
+// slow): the home without it. « Reduce motion » (lib/motion.ts): a fade of 300 ms, the engine not loaded for it. The
+// app warms the engine while the home loads (`warmWelcome`), so that on a first load it is there in time.
 import type { RenderPreset } from '@slopesque/book';
 import type { BookEngine } from '@slopesque/book-reader';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { useEscape } from '../../../design';
+import { cssVars, useEscape } from '../../../design';
 import { reducedMotion } from '../../../lib/motion';
 import { loadReader } from './reader';
 
@@ -105,7 +104,11 @@ export function Welcome({ onDone }: { onDone(): void }) {
   useEscape(() => leave.current?.(), !leaving);
   useEffect(() => {
     if (leaving) return;
-    const key = (e: KeyboardEvent) => e.key === 'Enter' && leave.current?.();
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      leave.current?.();
+    };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, [leaving]);
@@ -116,6 +119,7 @@ export function Welcome({ onDone }: { onDone(): void }) {
       data-leaving={leaving || undefined}
       data-reduced={reduced || undefined}
       data-engine={started || undefined}
+      style={cssVars({ 'mph-preview-fade': `${reduced ? REDUCED_FADE_MS : WELCOME_FADE_MS}ms` })}
       role="presentation"
       onClick={() => leave.current?.()}
     >
