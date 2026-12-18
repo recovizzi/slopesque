@@ -90,7 +90,7 @@ export function VersionsDialog({ api, title, onRestored, onClose }: VersionsDial
       ) : (
         <List className="mph-versions-list">
           {versions.map(v => {
-            const name = versionName(v);
+            const name = versionName(v, now);
             return (
               <ListRow
                 key={v.id}
@@ -137,7 +137,7 @@ export function VersionsDialog({ api, title, onRestored, onClose }: VersionsDial
           confirm="Restaurer"
           tone="primary"
           busy={busy === 'restore'}
-          subject={<b>{versionName(asked.v)}</b>}
+          subject={<b>{versionName(asked.v, now)}</b>}
           onConfirm={() => act('restore', () => api.restore(asked.v.id), onRestored)}
           onCancel={() => setAsked(null)}
         >
@@ -149,7 +149,7 @@ export function VersionsDialog({ api, title, onRestored, onClose }: VersionsDial
           title="Supprimer cette version ?"
           confirm="Supprimer"
           busy={busy === 'remove'}
-          subject={<b>{versionName(asked.v)}</b>}
+          subject={<b>{versionName(asked.v, now)}</b>}
           onConfirm={() => act('remove', () => api.remove(asked.v.id))}
           onCancel={() => setAsked(null)}
         >

@@ -15,8 +15,15 @@ describe('when a version was kept', () => {
   it('names a version saved without a name by its date', () => {
     expect(defaultVersionName(at('2026-12-10T18:03:00'))).toBe('Version du 10 déc., 18:03');
     const v = { id: 'v', name: '  ', origin: 'export' as const, at: new Date(at('2026-12-10T18:03:00')).toISOString() };
-    expect(versionName(v)).toBe('Version du 10 déc., 18:03');
-    expect(versionName({ ...v, name: 'Avant les couleurs' })).toBe('Avant les couleurs');
+    expect(versionName(v, NOW)).toBe('Version du 10 déc., 18:03');
+    expect(versionName({ ...v, name: 'Avant les couleurs' }, NOW)).toBe('Avant les couleurs');
+  });
+  it('shows the year of a version from another year, named without a date given', () => {
+    const v = { id: 'v', name: '', origin: 'manual' as const, at: new Date(at('2025-12-10T18:03:00')).toISOString() };
+    expect(versionName(v, NOW)).toBe('Version du 10 déc. 2025, 18:03');
+    expect(versionName({ ...v, at: new Date(at('2026-12-10T18:03:00')).toISOString() }, NOW)).toBe(
+      'Version du 10 déc., 18:03',
+    );
   });
   it('adds where it comes from, nothing for a version by hand', () => {
     const v = { id: 'v', name: 'x', origin: 'publish' as const, at: new Date(at('2026-12-13T21:10:00')).toISOString() };

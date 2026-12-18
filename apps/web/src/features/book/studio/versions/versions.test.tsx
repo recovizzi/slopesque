@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The versions' views over a fake studio (TS-VER-01, TS-VER-03): « Versions ▾ » and its five latest, « Enregistrer une
+// The versions' views over a fake studio: « Versions ▾ » and its five latest, « Enregistrer une
 // version » (a name or the date, Enter, never twice), the window — rows, « Ouvrir en lecture », « Restaurer » and
 // « Supprimer » confirmed, « maintenant » —, the covers' object URLs revoked, a failure said.
 import { act, render, screen, waitFor, within } from '@testing-library/react';
