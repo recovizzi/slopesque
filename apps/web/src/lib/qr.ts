@@ -1,14 +1,45 @@
 // The code QR of a text as a grid of modules (true: dark), by `qrcode-generator` (MIT): the smallest version that holds
-// it, in byte mode (UTF-8). Pure; drawn by design/primitives/QrCode.tsx.
-import qrcode from 'qrcode-generator';
+// it, in byte mode (UTF-8); drawn by design/primitives/QrCode.tsx. The library is loaded on demand (`loadQr`: once, a
+// chunk of its own, out of the panel's start), asked for as soon as what shows a code loads (the publication), so
+// that it is there when the code is drawn; until then `qrReady()` is false and nothing is computed.
+type QrMaker = typeof import('qrcode-generator').default;
 
 export type QrLevel = 'L' | 'M' | 'Q' | 'H';
 
-/** The modules, row by row; null for a text too long for any version at this level (or an empty one). */
+let maker: QrMaker | null = null;
+let loading: Promise<void> | null = null;
+const listeners = new Set<() => void>();
+
+/** Loads the library, once (again after a failure); resolves when it is ready. */
+export function loadQr(): Promise<void> {
+  loading ??= import('qrcode-generator').then(
+    m => {
+      maker = m.default;
+      listeners.forEach(l => l());
+    },
+    (e: unknown) => {
+      loading = null;
+      throw e;
+    },
+  );
+  return loading;
+}
+
+/** Whether the library is loaded (`qrModules` can answer). */
+export const qrReady = () => maker !== null;
+
+/** Calls `listener` once the library is loaded; returns what stops it. */
+export function onQrReady(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
+/** The modules, row by row; null for a text too long for any version at this level (or an empty one), or before the
+ *  library is loaded. */
 export function qrModules(text: string, level: QrLevel = 'M'): boolean[][] | null {
-  if (!text) return null;
+  if (!text || !maker) return null;
   try {
-    const qr = qrcode(0, level);
+    const qr = maker(0, level);
     qr.addData(text, 'Byte');
     qr.make();
     const n = qr.getModuleCount();

@@ -1,10 +1,12 @@
 // The code QR of an address, drawn as an SVG by React (`.qr-code`, `role="img"` named by `label`): a dark path on a
 // white ground with its quiet margin (4 modules, the standard's), black on white in both themes (--pure-black,
 // --pure-white: a phone reads it dark or light), its size the width it is given (`size` px, 160 by default; it
-// scales). The modules are lib/qr.ts's. A text that no code can hold (or none): nothing drawn.
+// scales). The modules are lib/qr.ts's, its library loaded on demand: until it is there (asked for here if no one did
+// before), the white ground of the same size; then the code. A text that no code can hold (or none): nothing drawn.
 // Props: value (the text: the address), label (its accessible name: « Code QR du livre »), level (error correction:
 // `M`, the default; `Q` or `H` to survive a logo or a print), size, className. Sheet: qr-code.css.
-import { qrModules, qrPath, type QrLevel } from '../../lib/qr';
+import { useEffect, useSyncExternalStore } from 'react';
+import { loadQr, onQrReady, qrModules, qrPath, qrReady, type QrLevel } from '../../lib/qr';
 import { cls } from '../cls';
 
 export interface QrCodeProps {
@@ -18,10 +20,18 @@ export interface QrCodeProps {
 /** The quiet zone around the modules. */
 const MARGIN = 4;
 
+/** The side of the smallest code (version 1) and its margin: the ground shown while the library loads. */
+const WAITING_SIDE = 21 + 2 * MARGIN;
+
 export function QrCode({ value, label, level = 'M', size = 160, className }: QrCodeProps) {
-  const modules = qrModules(value, level);
-  if (!modules) return null;
-  const side = modules.length + 2 * MARGIN;
+  const ready = useSyncExternalStore(onQrReady, qrReady, () => false);
+  useEffect(() => {
+    if (!ready) void loadQr().catch(() => {});
+  }, [ready]);
+  if (!value) return null;
+  const modules = ready ? qrModules(value, level) : null;
+  if (ready && !modules) return null;
+  const side = modules ? modules.length + 2 * MARGIN : WAITING_SIDE;
   return (
     <svg
       className={cls('qr-code', className)}
@@ -33,7 +43,7 @@ export function QrCode({ value, label, level = 'M', size = 160, className }: QrC
       shapeRendering="crispEdges"
     >
       <rect className="qr-ground" width={side} height={side} />
-      <path className="qr-dark" transform={`translate(${MARGIN} ${MARGIN})`} d={qrPath(modules)} />
+      {modules && <path className="qr-dark" transform={`translate(${MARGIN} ${MARGIN})`} d={qrPath(modules)} />}
     </svg>
   );
 }
