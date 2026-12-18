@@ -1,7 +1,7 @@
 // The print alerts marked « Contrôlé » (F-097e): a key names one alert by what it measures, rounded (dpi to the
 // ten below, sides, a stroke to 0.05 pt, a size to the half point; a book's line by its interior pages); a checked
 // alert stays listed and is never counted; a defect that changes comes back unchecked; a key goes with its layer, and
-// is kept by the page, the book and the `.mph`; a book or a page kept before the mark reads with none.
+// is kept by the page, the book and the `.mph`; a book or a page without it is refused.
 import { describe, expect, it } from 'vitest';
 import { createBook } from '../create.js';
 import { perfectBook } from '../fixtures.js';
@@ -92,14 +92,12 @@ describe('the book’s lines', () => {
 });
 
 describe('kept with the book', () => {
-  it('a book and a page kept before the mark read with none', () => {
+  it('a book and a page without the mark are refused: always written, never defaulted', () => {
     const { book, pages } = createBook({ title: 'Avant', author: 'Léa', shape: 'square' });
     const { checked: _b, ...oldBook } = json(book);
     const { checked: _p, ...oldPage } = json(pages[1]);
-    const b = loadBook(oldBook);
-    expect(b.ok && b.value.checked).toEqual([]);
-    const pg = loadPage(oldPage, book);
-    expect(pg.ok && pg.value.checked).toEqual([]);
+    expect(loadBook(oldBook).ok).toBe(false);
+    expect(loadPage(oldPage, book).ok).toBe(false);
   });
 
   it('the `.mph` keeps both', () => {

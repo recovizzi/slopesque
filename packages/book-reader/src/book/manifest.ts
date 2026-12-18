@@ -3,8 +3,8 @@
 // textures are `data:` URIs (the single file) or paths (the site archive, the published book), told apart by
 // themselves. Order of `textures.pages`: the front cover's surface, the interior pages 1…2n, the back cover's.
 // `endpapers`: none (plain paper), one (both), or the front one then the back one (a soft cover's insides). Version 2
-// says the binding; a version 1 is a hard bound book's; a soft cover's has no board (`cover`: null), a stapled one no
-// spine either (null), a perfect bound one its flat spine.
+// says the binding; a soft cover's has no board (`cover`: null), a stapled one no spine either (null), a perfect bound
+// one its flat spine. Only the current form is read: nothing upgraded, no default put in place of what lacks.
 import type { BookManifest, RenderPreset, TextureRef } from '@slopesque/book';
 import { COVER_GEOMETRY } from '@slopesque/book/geometry';
 import type { ManifestSound } from '@slopesque/book/sound';
@@ -12,8 +12,8 @@ import type { Level, TextureKey } from '../textures/keys.js';
 import { DEFAULT_PRESET } from '../preset.js';
 import { HARDCOVER, lowSize, type BookSource, type EngineBinding, type EngineBook, type Picture } from './source.js';
 
-/** The manifest versions this reader reads (an older one is brought up to date as it is read). */
-export const MANIFEST_VERSIONS = { min: 1, max: 2 } as const;
+/** The manifest versions this reader reads, in their current form. */
+export const MANIFEST_VERSIONS = { min: 2, max: 2 } as const;
 
 export class ManifestError extends Error {}
 
@@ -90,10 +90,8 @@ function soundOf(v: unknown): ManifestSound | null {
   if (numbers.some(k => typeof v[k] !== 'number') || typeof v.pageTurnSound !== 'boolean') return null;
   const sounds = v.sounds.every(s => isObject(s) && typeof s.id === 'string' && typeof s.src === 'string');
   const cues = v.cues.every(c => isObject(c) && typeof c.pageIndex === 'number');
-  if (!sounds || !cues) return null;
-  // a manifest written before the page turn could play a book's sound: the reader's own rustle
-  const turn = typeof v.pageTurnSoundId === 'string' ? v.pageTurnSoundId : null;
-  return { ...(v as ManifestSound), pageTurnSoundId: turn };
+  const turn = v.pageTurnSoundId === null || typeof v.pageTurnSoundId === 'string';
+  return sounds && cues && turn ? (v as ManifestSound) : null;
 }
 
 /** The binding a manifest says (a hard cover; a stapled or perfect bound soft one and its finish). */
@@ -106,10 +104,8 @@ function bindingOf(v: unknown): EngineBinding {
   throw new ManifestError('Manifeste incomplet : binding');
 }
 
-/** Older manifests brought up to the current version: a version 1 is a hard bound book's. */
-function upgrade(raw: Record<string, unknown>): Record<string, unknown> {
-  return raw.manifestVersion === 1 ? { ...raw, manifestVersion: 2, binding: { kind: 'hardcover' } } : raw;
-}
+/** The preset's groups: a manifest's preset must have each (the engine reads them all). */
+const PRESET_GROUPS = Object.keys(DEFAULT_PRESET).filter(k => isObject(DEFAULT_PRESET[k as keyof RenderPreset]));
 
 function check(m: Record<string, unknown>): asserts m is Record<string, unknown> & BookManifest {
   const fail = (what: string) => {
@@ -135,26 +131,15 @@ function check(m: Record<string, unknown>): asserts m is Record<string, unknown>
   if (!Array.isArray(m.text)) fail('text');
   if (!isObject(m.presentation)) fail('presentation');
   if (!isObject(m.preset)) fail('preset');
+  else for (const g of PRESET_GROUPS) if (!isObject(m.preset[g])) fail(`preset.${g}`);
 }
 
-/** The preset a manifest carries, its groups newer than it given their defaults (the soft cover's, the staples', the
- *  perfect bound block's), and so its values newer than it (the book's gutter). */
-type Newer = 'softCover' | 'staples' | 'perfectBound';
-const presetOf = (p: Partial<RenderPreset> & Omit<RenderPreset, Newer>): RenderPreset => ({
-  ...p,
-  book: { ...DEFAULT_PRESET.book, ...p.book },
-  softCover: p.softCover ?? structuredClone(DEFAULT_PRESET.softCover),
-  staples: p.staples ?? structuredClone(DEFAULT_PRESET.staples),
-  perfectBound: p.perfectBound ?? structuredClone(DEFAULT_PRESET.perfectBound),
-});
-
 /** A manifest (parsed JSON) read into the engine's book. */
-export function readManifest(raw: unknown, base: string | null, load?: (url: string) => Promise<Blob>): EngineBook {
-  if (!isObject(raw)) throw new ManifestError('Manifeste illisible');
-  const v = raw.manifestVersion;
+export function readManifest(m: unknown, base: string | null, load?: (url: string) => Promise<Blob>): EngineBook {
+  if (!isObject(m)) throw new ManifestError('Manifeste illisible');
+  const v = m.manifestVersion;
   if (typeof v !== 'number' || v < MANIFEST_VERSIONS.min || v > MANIFEST_VERSIONS.max)
     throw new ManifestError(`Version de manifeste non lue : ${String(v)}`);
-  const m = upgrade(raw);
   check(m);
   return {
     title: m.title,
@@ -166,7 +151,7 @@ export function readManifest(raw: unknown, base: string | null, load?: (url: str
     sheets: m.sheets,
     text: m.text,
     presentation: m.presentation,
-    preset: presetOf(m.preset),
+    preset: m.preset,
     source: manifestSource(m, base, load),
     sound: soundOf(m.sound),
   };

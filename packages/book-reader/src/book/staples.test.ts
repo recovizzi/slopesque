@@ -1,13 +1,13 @@
 // A stapled book's staples, pure: their heights along the fold, the centre spread, how much the legs
 // show through a turn, where the crowns ride the fold.
 import { describe, expect, it } from 'vitest';
-import { STAPLES } from '@slopesque/book';
+import { DEFAULT_PRESET } from '../preset.js';
 import { dims, softDims } from '../test-support.js';
 import { centreSpread, crownPlace, insideZ, LEGS_EASE, legsCover, stapleHeights } from './staples.js';
 
 describe('the staples’ placement', () => {
   it('two by default, at a quarter and three quarters of the height', () => {
-    expect(stapleHeights(20, STAPLES)).toEqual([-5, 5]);
+    expect(stapleHeights(20, DEFAULT_PRESET.staples)).toEqual([-5, 5]);
     expect(stapleHeights(20, { count: 3, inset: 0.2 })).toEqual([-6, 0, 6]);
     expect(stapleHeights(20, { count: 1, inset: 0.25 })).toEqual([0]);
     expect(stapleHeights(20, { count: 0, inset: 0.25 })).toEqual([]);

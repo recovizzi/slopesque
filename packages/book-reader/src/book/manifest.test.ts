@@ -10,7 +10,7 @@ function sample(inline: boolean) {
     return { full: src, low: src, w: 2048, h: 1024 };
   };
   return {
-    manifestVersion: 1,
+    manifestVersion: 2,
     title: '<img src=x onerror=alert(1)>',
     author: 'Léa',
     lang: 'fr',
@@ -21,6 +21,7 @@ function sample(inline: boolean) {
       marginProfile: 'screen',
       safeMm: { outer: 5, inner: 8 },
     },
+    binding: { kind: 'hardcover' },
     cover: COVER_GEOMETRY,
     sheets: 2,
     textures: { pages: Array.from({ length: 6 }, (_, i) => ref(`p${i}`)), spine: ref('spine'), endpapers: [ref('e')] },
@@ -70,11 +71,15 @@ describe('the manifest read by the reader', () => {
     expect(() => readManifest('<img src=x>', null)).toThrow(ManifestError);
   });
 
-  it('reads the binding: a version 1 (an older book) a hard cover; a soft cover, its finish, no board nor spine', async () => {
+  it('refuses a development form: a version 1 (no binding), never read as a hard cover', () => {
+    const { binding: _, ...v1 } = { ...sample(true), manifestVersion: 1 };
+    expect(() => readManifest(v1, null)).toThrow(/Version de manifeste non lue : 1/);
+    expect(() => readManifest({ ...v1, manifestVersion: 2 }, null)).toThrow(/binding/);
+  });
+
+  it('reads the binding: a hard cover; a soft cover, its finish, no board nor spine', async () => {
     expect(readManifest(sample(true), null).binding).toEqual({ kind: 'hardcover' });
-    const hard = { ...sample(true), manifestVersion: 2, binding: { kind: 'hardcover' } };
-    expect(readManifest(hard, null).binding).toEqual({ kind: 'hardcover' });
-    const m = { ...sample(true), manifestVersion: 2 };
+    const m = sample(true);
     const textures = { ...m.textures, spine: null };
     const b = readManifest({ ...m, binding: { kind: 'softcover', finish: 'paper' }, cover: null, textures }, null);
     expect(b.binding).toEqual({ kind: 'softcover', finish: 'paper' });
@@ -85,7 +90,7 @@ describe('the manifest read by the reader', () => {
   });
 
   it('reads a perfect bound book: its finish, no board, its spine’s texture', async () => {
-    const m = { ...sample(true), manifestVersion: 2, binding: { kind: 'perfectbound', finish: 'print' }, cover: null };
+    const m = { ...sample(true), binding: { kind: 'perfectbound', finish: 'print' }, cover: null };
     const b = readManifest(m, null);
     expect(b.binding).toEqual({ kind: 'perfectbound', finish: 'print' });
     expect(b.source.size('spine', 'full')).toEqual({ w: 2048, h: 1024 });
@@ -93,24 +98,15 @@ describe('the manifest read by the reader', () => {
     expect(() => readManifest({ ...m, binding: { kind: 'perfectbound' } }, null)).toThrow(/binding/);
   });
 
-  it('gives a preset saved before the soft cover and the staples their groups’ defaults', () => {
-    const { softCover: _c, staples: _s, perfectBound: _p, ...older } = DEFAULT_PRESET;
-    const b = readManifest({ ...sample(true), preset: older }, null);
-    expect(b.preset.softCover).toEqual(DEFAULT_PRESET.softCover);
-    expect(b.preset.perfectBound).toEqual(DEFAULT_PRESET.perfectBound);
-    expect(b.preset.staples).toEqual(DEFAULT_PRESET.staples);
+  it('refuses a preset without one of its groups: no default put in its place', () => {
+    for (const group of ['softCover', 'staples', 'perfectBound', 'book'] as const) {
+      const { [group]: _, ...lacking } = DEFAULT_PRESET;
+      expect(() => readManifest({ ...sample(true), preset: lacking }, null)).toThrow(`preset.${group}`);
+    }
     const own = { ...DEFAULT_PRESET.staples, count: 3 };
     expect(readManifest({ ...sample(true), preset: { ...DEFAULT_PRESET, staples: own } }, null).preset.staples).toEqual(
       own,
     );
-  });
-
-  it('gives a preset saved before the gutter’s reach its default, an own one kept', () => {
-    const { gutterCm: _g, ...book } = DEFAULT_PRESET.book;
-    const b = readManifest({ ...sample(true), preset: { ...DEFAULT_PRESET, book } }, null);
-    expect(b.preset.book.gutterCm).toBe(DEFAULT_PRESET.book.gutterCm);
-    const own = { ...DEFAULT_PRESET.book, gutterCm: 2.5 };
-    expect(readManifest({ ...sample(true), preset: { ...DEFAULT_PRESET, book: own } }, null).preset.book).toEqual(own);
   });
 
   it('decodes a data URI byte for byte', async () => {
@@ -136,9 +132,9 @@ describe('the sounds of the manifest', () => {
     const turn = { ...sound, pageTurnSoundId: 'forest' };
     expect(readManifest({ ...sample(true), sound: turn }, null).sound).toEqual(turn);
   });
-  it('a manifest written before the page turn could play a book’s sound: the reader’s own rustle', () => {
+  it('a sound plan without its page turn’s choice (a development form): silent, nothing invented', () => {
     const { pageTurnSoundId: _, ...older } = sound;
-    expect(readManifest({ ...sample(true), sound: older }, null).sound).toEqual(sound);
+    expect(readManifest({ ...sample(true), sound: older }, null).sound).toBeNull();
   });
   it('sounds it can’t read leave the book silent, not broken', () => {
     const broken = { ...sound, crossfadeMs: '2s' };

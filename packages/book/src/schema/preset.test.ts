@@ -1,50 +1,30 @@
-// The render preset read back: a preset saved before a setting existed takes that setting's default.
+// The render preset read in its current form only: every group and setting required, none given a default; the
+// author's overrides carry whole groups, a group they lack stays the base's.
 import { describe, expect, it } from 'vitest';
-import {
-  RenderOverridesSchema,
-  RenderPresetSchema,
-  PERFECT_BOUND,
-  resolvePreset,
-  SOFT_COVER,
-  STAPLES,
-} from './preset.js';
+import { RenderOverridesSchema, RenderPresetSchema, resolvePreset } from './preset.js';
 import { PRESET } from '../test-support.js';
 
-describe('render preset, older', () => {
-  it('reads a preset saved before the held page’s settings: their defaults', () => {
-    const { followMs: _f, deadZone: _d, grabZone: _g, ...curl } = PRESET.curl;
-    const read = RenderPresetSchema.parse({ ...PRESET, curl });
-    expect([read.curl.followMs, read.curl.deadZone, read.curl.grabZone]).toEqual([70, 0.04, 0.5]);
-    expect(RenderOverridesSchema.parse({ curl }).curl?.grabZone).toBe(0.5);
+describe('render preset, its forms', () => {
+  it('refuses a preset without one of its groups or settings', () => {
+    expect(RenderPresetSchema.parse(PRESET)).toEqual(PRESET);
+    for (const group of ['softCover', 'staples', 'perfectBound'] as const) {
+      const { [group]: _, ...lacking } = PRESET;
+      expect(RenderPresetSchema.safeParse(lacking).success, group).toBe(false);
+    }
+    const { followMs: _f, ...curl } = PRESET.curl;
+    expect(RenderPresetSchema.safeParse({ ...PRESET, curl }).success).toBe(false);
+    const { gutterCm: _g, ...book } = PRESET.book;
+    expect(RenderPresetSchema.safeParse({ ...PRESET, book }).success).toBe(false);
   });
 
-  it('reads a preset saved before the soft cover: its group by default; overrides without it keep the base’s', () => {
-    const { softCover: _c, ...older } = PRESET;
-    const read = RenderPresetSchema.parse(older);
-    expect(read.softCover).toEqual(SOFT_COVER);
-    expect(read.softCover).not.toBe(SOFT_COVER);
+  it('overrides: whole groups, none put in place of a lacking one; a group lacking a setting refused', () => {
     expect('softCover' in RenderOverridesSchema.parse({ curl: PRESET.curl })).toBe(false);
-    const own = { ...SOFT_COVER, stiffness: 2 };
-    expect(RenderOverridesSchema.parse({ softCover: own }).softCover).toEqual(own);
+    const own = { ...PRESET.softCover, stiffness: 2 };
     expect(resolvePreset(PRESET, { softCover: own }).softCover.stiffness).toBe(2);
-  });
-
-  it('reads a preset saved before the staples: their group by default; an override changes it whole', () => {
-    const { staples: _s, ...older } = PRESET;
-    const read = RenderPresetSchema.parse(older);
-    expect(read.staples).toEqual(STAPLES);
-    expect(read.staples).not.toBe(STAPLES);
-    expect([STAPLES.count, STAPLES.inset]).toEqual([2, 0.25]);
-    expect('staples' in RenderOverridesSchema.parse({ curl: PRESET.curl })).toBe(false);
-    const three = { ...STAPLES, count: 3 };
-    expect(resolvePreset(PRESET, { staples: three }).staples.count).toBe(3);
-    expect(RenderOverridesSchema.safeParse({ staples: { ...STAPLES, color: 'silver' } }).success).toBe(false);
-  });
-
-  it('reads a preset saved before the perfect bound block: its group by default', () => {
-    const { perfectBound: _p, ...older } = PRESET;
-    expect(RenderPresetSchema.parse(older).perfectBound).toEqual(PERFECT_BOUND);
-    expect('perfectBound' in RenderOverridesSchema.parse({ curl: PRESET.curl })).toBe(false);
+    expect(resolvePreset(PRESET, { staples: { ...PRESET.staples, count: 3 } }).staples.count).toBe(3);
     expect(resolvePreset(PRESET, { perfectBound: { riseCm: 0, reachCm: 1 } }).perfectBound.riseCm).toBe(0);
+    expect(RenderOverridesSchema.safeParse({ staples: { ...PRESET.staples, color: 'silver' } }).success).toBe(false);
+    const { grabZone: _z, ...curl } = PRESET.curl;
+    expect(RenderOverridesSchema.safeParse({ curl }).success).toBe(false);
   });
 });

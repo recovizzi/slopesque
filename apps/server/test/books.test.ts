@@ -190,7 +190,7 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: publishing a book', () => {
     };
     expect(await refused('{ pas du JSON')).toBe('Manifeste invalide (JSON illisible).');
     expect(await refused({ ...book.manifest, manifestVersion: 3 })).toBe(BOOK_ERRORS.tooNew);
-    expect(await refused({ ...book.manifest, manifestVersion: 0 })).toBe(BOOK_ERRORS.tooOld);
+    expect(await refused({ ...book.manifest, manifestVersion: 1 })).toBe(BOOK_ERRORS.tooOld);
     expect(await refused({ ...book.manifest, lang: 'de' })).toMatch(/^Manifeste invalide \(lang/);
     const spine = { ...book.manifest.textures.spine, full: 'https://ailleurs.test/x.webp' };
     expect(await refused({ ...book.manifest, textures: { ...book.manifest.textures, spine } })).toBe(

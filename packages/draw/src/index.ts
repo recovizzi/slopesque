@@ -2,7 +2,7 @@
 // design.md § 3): no DOM, no I/O, usable by the web editor, the book's model and, one day, by the server. One file per
 // concern:
 //   schema.ts, types.ts   the document v3 (zod) and its types       document.ts  parseDocument, emptyDocument
-//   schema/               its parts, the evolution's steps, a rich  upgrade.ts   v1, v2, an early v3 → v3
+//   schema/               its parts, the evolution's steps, a rich  upgrade.ts   v1, v2 → v3
 //                         layer's text (rich.ts)                    rich-text.ts what the model reads of that text
 //   formats.ts            FORMATS, formatSize, fitSide               profile.ts   EditorProfile, FULL_PROFILE, limits
 //   palette.ts, colour.ts the two colours, swatches, backgrounds     names.ts     default layer names

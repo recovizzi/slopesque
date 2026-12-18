@@ -103,16 +103,17 @@ describe('readMph', () => {
     );
     expect(r).toMatchObject({ ok: false, reason: 'newer' });
   });
-  it('reads a project of the first version: its book hard bound', () => {
+  it('refuses a project of the first version as invalid: no upgrade', () => {
     const { book } = ILLUSTRATED;
     const { binding: _, ...v1 } = { ...json(book), schemaVersion: 1 };
     const r = readMph(
       { ...filesOf(), info: { mphVersion: 1, extensionVersion: '0.2.0' }, book: v1 },
       { id: ulid(9), now: NOW },
     );
-    if (!r.ok) throw new Error(r.issues.join());
-    expect(r.book.schemaVersion).toBe(2);
-    expect(r.book.binding).toEqual({ kind: 'hardcover' });
+    expect(r).toMatchObject({ ok: false, reason: 'invalid' });
+    expect(
+      readMph({ ...filesOf(), info: { mphVersion: 1, extensionVersion: '0.2.0' } }, { id: ulid(9), now: NOW }),
+    ).toMatchObject({ ok: false, reason: 'invalid' });
     expect(MPH_VERSION).toBe(2);
   });
   it('reads a soft bound project, its covers pages', () => {

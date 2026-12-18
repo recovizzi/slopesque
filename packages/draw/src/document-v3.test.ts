@@ -152,7 +152,7 @@ describe('a text written before text boxes', () => {
     return { ...rest, boxWidth: null };
   };
 
-  it('reads as a point text (`box: null`), in a v3 document too, the same object once read', () => {
+  it('reads as a point text (`box: null`) in a v2 document, the same object once read; a v3 one is refused', () => {
     const d = blank();
     const text = makeText(
       d,
@@ -160,17 +160,20 @@ describe('a text written before text boxes', () => {
       { x: 9, y: 9 },
     );
     const stored = { ...(json(plus(d, text)) as DrawDocument), layers: [old(json(text) as Record<string, unknown>)] };
-    const r = parseDocument(structuredClone(stored));
+    const v2 = { ...stored, v: 2 };
+    const r = parseDocument(structuredClone(v2));
     if (!r.ok) throw new Error(r.issues.join());
     expect(r.doc.layers[0]).toMatchObject({ kind: 'text', box: null });
     expect(r.doc.layers[0]).not.toHaveProperty('boxWidth');
-    const once = upgradeDocument(stored);
+    const once = upgradeDocument(v2);
     expect(upgradeDocument(once)).toBe(once);
+    expect(upgradeDocument(stored)).toBe(stored);
+    expect(parseDocument(structuredClone(stored)).ok).toBe(false);
     const current = json(plus(d, text));
     expect(upgradeDocument(current)).toBe(current);
   });
 
-  it('an evolution’s text steps too', () => {
+  it('an evolution’s text steps too, in a v2 document; a v3 one given back as it is', () => {
     const pose = { kind: 'text', text: 'a', boxWidth: null };
     const layer = {
       kind: 'text',
@@ -183,12 +186,14 @@ describe('a text written before text boxes', () => {
         ],
       },
     };
-    const out = upgradeDocument({ v: 3, layers: [layer], stamps: {} }) as {
+    const out = upgradeDocument({ v: 2, layers: [layer], stamps: {} }) as {
       layers: { motion: { keys: { pose: unknown }[] } }[];
     };
     expect(out.layers[0].motion.keys.map(k => k.pose)).toEqual([
       { kind: 'text', text: 'a', box: null },
       { kind: 'text', text: 'a', box: null },
     ]);
+    const v3 = { v: 3, layers: [layer], stamps: {} };
+    expect(upgradeDocument(v3)).toBe(v3);
   });
 });

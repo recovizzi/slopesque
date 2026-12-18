@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { fixtureManifest } from '@slopesque/book/fixtures';
+import { MANIFEST_VERSION } from '@slopesque/book';
 import { BOOK_ERRORS, parseEnv } from '@slopesque/shared';
 import { checkTexture, isMp3, isWebp } from '../../src/books/book-bytes.js';
 import { readManifest } from '../../src/books/book-manifest.js';
@@ -21,7 +22,7 @@ const TEST_READER_DIR = fileURLToPath(new URL('../fixtures/book-reader', import.
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 const texture = (n: number) => ({ full: sha(`full${n}`), low: sha(`low${n}`), w: 64, h: 64 });
 const manifest = () => fixtureManifest({ pages: [0, 1, 2, 3].map(texture), spine: texture(4), endpapers: [] });
-const read = (m: unknown, versions = { min: 1, max: 2 }) =>
+const read = (m: unknown, versions = { min: 2, max: 2 }) =>
   readManifest(Buffer.from(typeof m === 'string' ? m : JSON.stringify(m)), versions);
 
 describe('a book file judged by its bytes', () => {
@@ -76,15 +77,25 @@ describe('a manifest sent for publication', () => {
     expect(r.ok && r.files.get(sha('full0'))).toBe('texture');
   });
 
-  it('reads a soft bound book’s, without board nor spine; a version 1 as a hard bound book’s', () => {
+  it('reads a soft bound book’s, without board nor spine', () => {
     const textures = { pages: [0, 1, 2, 3].map(texture), spine: null, endpapers: [] };
     const soft = read(fixtureManifest(textures, null, 'softcover'));
     expect(soft.ok && soft.manifest.binding).toEqual({ kind: 'softcover', finish: 'print' });
     expect(soft.ok && soft.files.size).toBe(8);
+  });
+
+  it('refuses a version 1 as too old, and a version 2 of a development form, never upgraded', () => {
     const { binding: _, ...v1 } = { ...manifest(), manifestVersion: 1 };
-    const old = read(v1);
-    expect(old.ok && old.manifest).toEqual(manifest());
-    expect(read(v1, { min: 1, max: 1 }).ok).toBe(true);
+    expect(read(v1)).toEqual({ ok: false, error: BOOK_ERRORS.tooOld });
+    expect(read({ ...v1, manifestVersion: 2 })).toMatchObject({ ok: false, error: /^Manifeste invalide \(binding/ });
+    const { staples: _s, ...preset } = manifest().preset;
+    expect(read({ ...manifest(), preset })).toMatchObject({
+      ok: false,
+      error: /^Manifeste invalide \(preset\.staples/,
+    });
+    const sound = { sounds: [], cues: [], crossfadeMs: 0, duckRatio: 1, effectQueueMax: 1, pageTurnSound: true };
+    expect(read({ ...manifest(), sound: { ...sound, defaultVolume: 1, pageTurnSoundId: null } }).ok).toBe(true);
+    expect(read({ ...manifest(), sound: { ...sound, defaultVolume: 1 } })).toMatchObject({ ok: false });
   });
 
   it('refuses a soft bound book with a spine, a hard bound one without', () => {
@@ -202,9 +213,18 @@ describe("the server's reader", () => {
       'test0001',
       'reader-test0001.js',
       'reader-test0001.css',
-      { min: 1, max: 2 },
+      { min: 2, max: 2 },
     ]);
     expect([...r.files.keys()].sort()).toEqual(['reader-test0001.css', 'reader-test0001.js', 'ui-test.woff2']);
+  });
+
+  it('publishes only the versions its schema reads, whatever range the reader says', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'reader-'));
+    for (const f of ['reader.iife.js', 'reader.css']) writeFileSync(join(dir, f), '');
+    writeFileSync(join(dir, 'reader.json'), '{ "hash": "wide", "manifestVersions": [1, 3] }');
+    const r = readReader(dir);
+    expect(typeof r !== 'string' && r.versions).toEqual({ min: MANIFEST_VERSION, max: MANIFEST_VERSION });
+    rmSync(dir, { recursive: true });
   });
 
   it('is missing, or unreadable: why', () => {

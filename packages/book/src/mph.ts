@@ -12,8 +12,8 @@ import type { Book } from './schema/book.js';
 import { VersionSchema } from './schema/common.js';
 import type { Page } from './schema/page.js';
 
-/** 2: the book's binding (a `book.json` of version 2). A file of version 1 is read (its book upgraded); an older
- *  extension refuses a newer one, saying so. */
+/** 2: the book's binding (a `book.json` of version 2). Only this version is read: an older file is invalid, a newer
+ *  one refused saying so. */
 export const MPH_VERSION = 2;
 export const MphInfoSchema = z.strictObject({
   mphVersion: z.number().int().min(1),
@@ -109,6 +109,8 @@ export function readMph(files: MphFiles, o: { id: Ulid; now: Date }): MphRead {
   if (!info.success) return refuse('invalid', [`${MPH_INFO}: missing or invalid`]);
   if (info.data.mphVersion > MPH_VERSION)
     return refuse('newer', [`${MPH_INFO}: version ${info.data.mphVersion} (this one reads ${MPH_VERSION})`]);
+  if (info.data.mphVersion < MPH_VERSION)
+    return refuse('invalid', [`${MPH_INFO}: version ${info.data.mphVersion} (this one reads ${MPH_VERSION})`]);
   const book = loadBook(files.book);
   if (!book.ok)
     return refuse(

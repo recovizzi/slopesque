@@ -15,7 +15,7 @@ import { bookOnline } from '../../src/books/book-view.js';
 import { BooksConfig } from '../../src/books/books-config.js';
 import { HOME_BOOK_DIR, HOME_BOOK_MAX_BYTES, readHomeBook } from '../../src/books/home-book.js';
 
-const VERSIONS = { min: 1, max: 2 };
+const VERSIONS = { min: 2, max: 2 };
 const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 const dirs: string[] = [];
 afterEach(() => dirs.splice(0).forEach(d => rmSync(d, { recursive: true })));

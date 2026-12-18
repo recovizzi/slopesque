@@ -43,7 +43,7 @@ export const SoundPlanSchema = z.strictObject({
   effectQueueMax: z.number().int().min(1).max(10),
   pageTurnSound: z.boolean(),
   /** The sound of `sounds` the page turn plays (its first `PAGE_TURN_PLAY_S` seconds); null: the reader's own paper
-   *  rustle. A book kept before the choice existed reads null. */
+   *  rustle. */
   pageTurnSoundId: UlidSchema.nullable(),
   defaultVolume: UnitSchema,
 });
