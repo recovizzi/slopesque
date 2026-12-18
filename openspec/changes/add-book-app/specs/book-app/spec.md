@@ -474,7 +474,7 @@ Spec : F-060, F-090, F-091, F-092, F-093, F-097.
 ### Requirement: Calque texte riche et modèle « page texte »
 Un calque texte du Dessin SHALL avoir deux modes : **simple** (le texte du Dessin) et **riche** (un calque `rich` : une
 boîte de texte mis en forme). Passer en riche MUST convertir sans perte (un paragraphe par ligne, police, taille et
-couleur gardées) ; revenir en simple MUST demander confirmation si le texte a plusieurs styles. Le modèle **« Page texte
+couleur gardées, sa transparence comprise, comme au retour en simple) ; revenir en simple MUST demander confirmation si le texte a plusieurs styles. Le modèle **« Page texte
 »** (à l'ajout d'une page, ou « Faire de cette page une page texte » dans le menu et les réglages d'une page) MUST poser
 un calque `rich` « zone principale » aux marges (étroite, normale, large, selon le profil ; plus de marge côté reliure,
 qui change de côté entre gauche et droite), important pour l'impression, verrouillé en place, et ouvrir directement le

@@ -640,7 +640,8 @@ développement** : l'orchestrateur aligne ce texte sur le code à la fusion.
   la taille demandée fait **rétrécir** le texte (`fit` : la même règle et la même note que l'ajustement d'un `rich`, la
   taille demandée gardée, qui remonte quand on retire du texte). Créer la zone et écrire font un pas d'annulation (comme
   un texte ponctuel aujourd'hui). Convertir un texte à zone en riche garde la zone pour boîte ; revenir en simple garde
-  la boîte pour zone. Le contrôle d'impression traite un texte à zone comme un `rich` (règle « texte trop petit » sous la
+  la boîte pour zone. La couleur passe dans les deux sens avec sa transparence (`#rrggbbaa`, que le dialecte et le
+  calque texte savent tous deux porter ; décision 101 h). Le contrôle d'impression traite un texte à zone comme un `rich` (règle « texte trop petit » sous la
   taille minimale du livre). Une zone de texte simple reste un texte simple : en MPH, l'écriture mise en forme passe
   toujours par « En faire un texte riche » (valeur par défaut, à confirmer par le développement).
 - **La note de l'ajustement (R3-05).** La note « Taille réduite à 82 % pour tenir » d'une boîte (`rich` ou texte à zone)

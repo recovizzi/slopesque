@@ -1,7 +1,7 @@
 // What the drawing model reads and writes of a rich layer's text (schema/rich.ts), the one place that names the nodes
 // of the rich text's « livre » dialect (`BookDoc`, @slopesque/shared rich-doc-book.ts): paragraphs whose attributes
 // are their alignment and spacing (`align`, `leading`: null, the document's), text runs whose marks are `bold`,
-// `italic`, `underline`, `strike`, `highlight` and `textStyle` (`color` '#rrggbb', `font` a font reference, `size` in
+// `italic`, `underline`, `strike`, `highlight` and `textStyle` (`color` '#rrggbb' or '#rrggbbaa', `font` a font reference, `size` in
 // points: each null, the document's), and pictures between the blocks (`media`, its `ref` a blob of the document).
 // Enough for a plain text to become rich and back (ops/rich.ts) and for the blobs its pictures name to be the
 // document's; the rest of the dialect is its host's.
@@ -17,7 +17,7 @@ export const RICH_SIZE = { min: 4, max: 400 } as const;
 export const RICH_LEADING = { min: 0.8, max: 3 } as const;
 
 const BLOB = /^[0-9a-f]{64}$/;
-const COLOUR = /^#[0-9a-f]{6}$/;
+const COLOUR = /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/;
 
 /** A font as the dialect names it (the shared `FontRef`): a bundled one, or one the book brought (its family). A text
  *  layer keeps its font as a string (`TextFont`: a key, or `book:<family>`), the document's own encoding; these two
@@ -48,7 +48,7 @@ export interface RunStyle {
   font: TextFont;
   /** Points. */
   size: number;
-  /** '#rrggbb'. */
+  /** '#rrggbb', or '#rrggbbaa' with its transparency. */
   colour: string;
   bold: boolean;
   italic: boolean;
@@ -104,7 +104,7 @@ export function richOfLines(lines: readonly RichLine[]): RichDoc {
 }
 
 /** A run's style read from its marks, what they do not say taken from `base`; `lossy` when a mark a plain text cannot
- *  hold is there (underline, strike, highlight, a font a layer cannot name). */
+ *  hold is there (underline, strike, highlight, a font a layer cannot name, a colour it cannot read). */
 function styleOf(marks: readonly RichMark[] | undefined, base: RunStyle): { style: RunStyle; lossy: boolean } {
   const style = { ...base, bold: false, italic: false };
   let lossy = false;
@@ -115,6 +115,7 @@ function styleOf(marks: readonly RichMark[] | undefined, base: RunStyle): { styl
     else {
       const { color, font, size } = m.attrs ?? {};
       if (typeof color === 'string' && COLOUR.test(color)) style.colour = color;
+      else if (color != null) lossy = true;
       if (font != null) {
         const f = textFontOf(font);
         if (f) style.font = f;

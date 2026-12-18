@@ -114,7 +114,8 @@ describe('toRich, toPlain', () => {
     // as tall as the host's lines: two lines of 1.5 font sizes and a gap of 0.5 between them
     const roomy = rich(toRich(d, t.id, { pxPerPt: PT, room: n => n * 1.5 + (n - 1) * 0.5 }));
     expect(roomy.h).toBeCloseTo(Math.max(box.h, t.size * 3.5) * 1.05);
-    const style = { color: '#ff0000', font: { kind: 'builtin', key: 'lora' }, size: 11.52 };
+    // its transparency kept
+    const style = { color: '#ff0000cc', font: { kind: 'builtin', key: 'lora' }, size: 11.52 };
     expect(l.doc).toEqual({
       v: 1,
       dialect: 'book',
@@ -130,7 +131,7 @@ describe('toRich, toPlain', () => {
     valid(r);
   });
 
-  it('back to a plain text: its lines in the first run’s style; nothing lost, the same text', () => {
+  it('back to a plain text: its lines in the first run’s style, its transparency kept; nothing lost', () => {
     const d = twoLines(blank());
     const t = text(d);
     const made = toRich(d, t.id, { pxPerPt: PT });
@@ -144,7 +145,7 @@ describe('toRich, toPlain', () => {
       weight: 700,
       italic: true,
       align: 'center',
-      fill: '#ff0000ff',
+      fill: '#ff0000cc',
     });
     expect(back.size).toBeCloseTo(48, 1);
     expect(back.lineHeight).toBe(1.16);
@@ -191,6 +192,10 @@ describe('toRich, toPlain', () => {
     expect(plainLoses(at(doc(para(run('a')), para(run('b')))))).toBe(false);
     expect(plainLoses(at(doc(para(run('a'), run('b', [{ type: 'bold' }])))))).toBe(true);
     expect(plainLoses(at(doc(para(run('a', [{ type: 'underline' }])))))).toBe(true);
+    // a colour with its transparency is held; one a plain text cannot read is lost
+    const coloured = (color: string) => [{ type: 'textStyle', attrs: { color, font: null, size: null } }];
+    expect(plainLoses(at(doc(para(run('a', coloured('#11223380'))))))).toBe(false);
+    expect(plainLoses(at(doc(para(run('a', coloured('rgb(1,2,3)'))))))).toBe(true);
     expect(
       plainLoses(at(doc({ type: 'heading', attrs: { align: null, leading: null, level: 1 }, content: [run('a')] }))),
     ).toBe(true);
@@ -216,5 +221,7 @@ describe('toRich, toPlain', () => {
       base: { font: 'nunito', size: 30, colour: '#00ff00', bold: false, italic: false },
     });
     expect(text(p)).toMatchObject({ text: 'un\ndeux', font: 'nunito', size: 30, fill: '#00ff00ff', align: 'left' });
+    const seeThrough = at(doc(para(run('a', coloured('#11223380')))));
+    expect(text(toPlain(plus(blank(), seeThrough), seeThrough.id, { pxPerPt: 1 })).fill).toBe('#11223380');
   });
 });

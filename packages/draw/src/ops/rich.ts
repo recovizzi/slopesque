@@ -2,7 +2,7 @@
 // holding a text of the rich text's « livre » dialect, shown by a picture its host makes. Its operations: write it
 // (`editRich`: its text, vertical alignment, fitting — even locked: a locked box stays in place, its text is still
 // written), turn a plain text into a rich one and back (`toRich`, `toPlain`: a paragraph per line, its font, size and
-// colour as its style; back, a text box, what a plain text cannot hold lost, `plainLoses` says so first), size its box
+// colour (its transparency too) as its style; back, a text box, what a plain text cannot hold lost, `plainLoses` says so first), size its box
 // (`resizeRich`: the text wraps, its size stays — a gesture's scale is folded into the box, `foldScale`), and lay its
 // picture (`setRichPicture`). Sizes in the text are points; the host says how many document px make one (`pxPerPt`).
 import { estimateText, localBounds, type TextMeasure } from '../geometry/bounds.js';
@@ -98,15 +98,17 @@ export function setRichPicture(
   return { ...next, assets: { ...next.assets, [picture.id]: picture.asset } };
 }
 
-/** '#rrggbbaa' → '#rrggbb' (the text's colour; its transparency is the layer's opacity's). */
-const opaque = (c: string) => c.slice(0, 7);
+/** A text layer's fill as a run's colour, its transparency kept: '#rrggbbff' → '#rrggbb', '#rrggbbaa' as it is. */
+const runColour = (fill: string) => (fill.slice(7) === 'ff' ? fill.slice(0, 7) : fill);
+/** A run's colour as a text layer's fill: '#rrggbb' opaque, '#rrggbbaa' as it is. */
+const fillOf = (colour: string) => (colour.length === 7 ? `${colour}ff` : colour);
 
 /** How tall n lines of the host's text are, in font sizes (its line height, the room between its paragraphs). */
 export type RichRoom = (lines: number) => number;
 
 /** A plain text as a rich layer, in the same place: a text box's box and vertical place, a point text's box its text's
  *  (scaled; as tall as the host's lines are — `room` —, a hair larger, so that it holds at its size); a paragraph
- *  per line in its font, size (points) and colour, bold from 600, italic, aligned as it was; fitted; no picture yet.
+ *  per line in its font, size (points) and colour (its transparency kept), bold from 600, italic, aligned as it was; fitted; no picture yet.
  *  An evolution goes (a rich text evolves by its place only). A locked text stays. */
 export function toRich(
   doc: DrawDocument,
@@ -121,7 +123,7 @@ export function toRich(
     const style: RunStyle = {
       font: l.font,
       size: round((l.size * k) / o.pxPerPt),
-      colour: opaque(l.fill),
+      colour: runColour(l.fill),
       bold: l.weight >= 600,
       italic: l.italic,
     };
@@ -169,7 +171,7 @@ export function toPlain(doc: DrawDocument, id: Id, o: RichScale & RichBase): Dra
       align,
       lineHeight: first?.leading ?? LINE_HEIGHT,
       box: { w: l.w, h: l.h, valign: l.valign },
-      fill: `${style.colour}ff`,
+      fill: fillOf(style.colour),
       stroke: null,
       motion: null,
     };
