@@ -1,7 +1,7 @@
 // The invariants of the book's skeleton (spec § 5.4: 1, 6, 8 and the format), and their repair on load. The schema
 // checks each field; these rules check the book across its fields. A rule that can be repaired is, so that a book
 // stored with a hole still opens; what cannot (an odd number of pages) is left to `bookIssues`.
-import { canonicalFormat, sameFormat } from './geometry.js';
+import { canonicalFormat, isCover, sameFormat } from './geometry.js';
 import { repairSound, soundIssues } from './sound/rules.js';
 import type { Book } from './schema/book.js';
 import type { PageRef, PageRole } from './schema/page.js';
@@ -20,7 +20,7 @@ export function bookIssues(book: Book): string[] {
   if (pages[pages.length - 1].role !== 'cover-back') issues.push('pages[last]: not the back cover');
   const interior = interiorOf(pages);
   interior.forEach((p, i) => {
-    if (p.role === 'cover-front' || p.role === 'cover-back') issues.push(`pages[${i + 1}]: a cover inside the book`);
+    if (isCover(p.role)) issues.push(`pages[${i + 1}]: a cover inside the book`);
     if (p.role === 'filler' && i !== interior.length - 1) issues.push(`pages[${i + 1}]: a filler that is not last`);
   });
   if (interior.length % 2 !== 0) issues.push('pages: an odd number of interior pages');

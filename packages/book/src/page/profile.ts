@@ -5,10 +5,9 @@
 // moving by 1 mm (10 mm with Maj), the rich text layer written with its fitting and its vertical alignment, texts in
 // points of the page (a new book's 18 pt the Texte tool's first size). A page is 300 dpi: its sides (a cover's surface
 // ≈ 3 300 px) go past the Dessin's 2048.
-import { FULL_PROFILE, type EditorProfile } from '@slopesque/draw';
+import { FULL_PROFILE, type EditorProfile } from '../draw-seam.js';
 import { MAX_PAGE_LAYERS } from './rules.js';
-import { PX_PER_PT } from '../print-check/measure.js';
-import { px } from '../units.js';
+import { px, PX_PER_PT } from '../units.js';
 
 /** A page's longest side and the pictures kept in it (a cover's surface, its pictures at 300 dpi). */
 export const PAGE_SIDE = 4096;

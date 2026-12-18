@@ -20,10 +20,3 @@ export function newUlid(now: number = Date.now(), random: () => Uint8Array = () 
   for (const v of random()) tail += ALPHABET[v % 32];
   return time + tail.slice(0, RANDOM_LENGTH);
 }
-
-/** The time (milliseconds) an id was made at. */
-export function ulidTime(id: Ulid): number {
-  let t = 0;
-  for (const c of id.slice(0, TIME_LENGTH)) t = t * 32 + ALPHABET.indexOf(c);
-  return t;
-}

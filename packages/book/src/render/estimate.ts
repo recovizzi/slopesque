@@ -3,16 +3,9 @@
 // the reader's code once. An estimate — a page of flat colours weighs less, a photograph more —, shown in the outputs'
 // list, the warning of the single file past 30 MB and the publication's limit before anything is sent.
 import { spineSizePx } from '../cover/documents.js';
-import { hasSpine, isSoft } from '../geometry.js';
+import { hasSpine, isCover, isSoft, placeOf } from '../geometry.js';
 import type { Book } from '../schema/book.js';
-import {
-  endpaperRenderSpec,
-  pageRenderSpec,
-  placeOf,
-  wholeRenderSpec,
-  type RenderSpec,
-  type RenderTarget,
-} from './targets.js';
+import { endpaperRenderSpec, pageRenderSpec, wholeRenderSpec, type RenderSpec, type RenderTarget } from './targets.js';
 
 /** The weight of a pixel for each target's encoding, in bytes (illustrated pages: WebP 0.90, JPEG 0.90, JPEG 0.95). */
 export const BYTES_PER_PIXEL: Record<RenderTarget, number> = {
@@ -51,7 +44,7 @@ function pagesWeight(book: Shape, target: RenderTarget, which: 'all' | 'interior
   const roles = book.pages.map(p => p.role);
   let bytes = 0;
   roles.forEach((role, i) => {
-    const cover = role === 'cover-front' || role === 'cover-back';
+    const cover = isCover(role);
     if ((which === 'interior' && cover) || (which === 'covers' && !cover)) return;
     bytes += weight(pageRenderSpec(book.format, book, placeOf(roles, i), target));
   });

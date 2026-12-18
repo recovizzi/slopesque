@@ -4,7 +4,7 @@
 // (its bleed included, as the drawing), and in the drawing's pixels.
 import { emptyBookDoc } from '@slopesque/shared';
 import { addLayer, asRichDoc, makeRich, resizeRich, setLocked, setTransform, type DrawDocument } from '../draw-seam.js';
-import { pageGeometry, spineSideOf, type Rect } from '../geometry.js';
+import { isCover, pageGeometry, spineSideOf, type Rect } from '../geometry.js';
 import { BOOK_PAGE_PROFILE } from './profile.js';
 import type { BookFormat } from '../schema/format.js';
 import type { Page } from '../schema/page.js';
@@ -108,7 +108,7 @@ export function makeTextPage(
   format: BookFormat,
   number: number,
 ): { ok: true; page: Page } | { ok: false; reason: TextPageRefusal } {
-  if (number < 1 || page.role === 'cover-front' || page.role === 'cover-back') return { ok: false, reason: 'cover' };
+  if (number < 1 || isCover(page.role)) return { ok: false, reason: 'cover' };
   if (isTextPage(page)) return { ok: false, reason: 'already' };
   const made = withMainText(page, format, number);
   return made === page ? { ok: false, reason: 'full' } : { ok: true, page: made };

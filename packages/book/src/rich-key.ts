@@ -1,11 +1,11 @@
 // The picture of a rich layer (spec § 5.4 invariant 9, D-13): made by the web from the layer's text, its box, its
 // alignment, its fitting being on, the book's look (default font, size, colour, spacing), the book's own fonts and the
 // renderer's version. Its key names all of that, so a picture is up to date exactly when its layer's `pictureKey` is
-// the key of the layer now (`stalePictures`); the web keeps the key with the picture (`RichPlugin.key`). Pure and
+// the key of the layer now (the editor compares them); the web keeps the key with the picture (`RichPlugin.key`). Pure and
 // synchronous: a short hash of the canonical JSON (FNV-1a, two 32-bit lanes), not a cryptographic one.
 import type { FontRef } from '@slopesque/shared';
-import { richLayers, type DrawDocument, type RichLayer } from './draw-seam.js';
-import { canonicalJson } from './html/build-hash.js';
+import type { RichLayer } from './draw-seam.js';
+import { canonicalJson } from './digest.js';
 import type { Book } from './schema/book.js';
 
 /** The renderer's version: a new one makes every picture again. */
@@ -70,7 +70,3 @@ export function richPictureKey(layer: RichLayer, ctx: RichKeyContext): string {
   };
   return `r${RICH_RASTER_VERSION}-${shortHash(canonicalJson(made))}`;
 }
-
-/** The rich layers of the drawing whose picture is missing or no longer theirs. */
-export const stalePictures = (doc: DrawDocument, ctx: RichKeyContext): RichLayer[] =>
-  richLayers(doc).filter(l => l.picture === null || l.pictureKey !== richPictureKey(l, ctx));

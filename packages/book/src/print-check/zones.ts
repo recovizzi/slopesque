@@ -4,11 +4,11 @@
 // board's three free edges, its wrap beyond them; a soft cover: an interior page's) and the band along a cover's spine
 // (a hard cover's hinge, a perfect bound cover's comfort score). What is important for the safety zone: a text always
 // (`text` and `rich` layers: important by default, and not to be unmarked), another layer when the page lists it.
-import { coverMarks, coverSpineSide, pageGeometry, spineSideOf, type Rect } from '../geometry.js';
+import { isCover, placeMarks, placeSpineSide, type PagePlace, type Rect } from '../geometry.js';
 import type { Layer } from '../draw-seam.js';
 import type { Book } from '../schema/book.js';
 import type { Page } from '../schema/page.js';
-import { px } from '../units.js';
+import { pxRect } from '../units.js';
 
 export type Side = 'top' | 'right' | 'bottom' | 'left';
 
@@ -24,8 +24,6 @@ export interface PrintZones {
   hinge: Rect | null;
 }
 
-const pxRect = (r: Rect): Rect => ({ x: px(r.x), y: px(r.y), w: px(r.w), h: px(r.h) });
-
 /** The kinds that are always important: a text cut at the edge loses words. */
 export const IMPORTANT_KINDS: readonly Layer['kind'][] = ['text', 'rich'];
 
@@ -40,18 +38,16 @@ export function printZones(
 ): PrintZones {
   const surface = { w: page.draw.canvas.width, h: page.draw.canvas.height };
   const { role } = page;
-  if (role === 'cover-front' || role === 'cover-back') {
-    const m = coverMarks(book.format, book, role);
-    const spine = coverSpineSide(role);
-    const bleedSides: Side[] = ['top', 'bottom', spine === 'left' ? 'right' : 'left'];
-    return { surface, trim: pxRect(m.face), safe: pxRect(m.safe), bleedSides, hinge: m.hinge && pxRect(m.hinge) };
-  }
-  const number = Math.max(
-    1,
-    book.pages.findIndex(r => r.id === page.id),
-  );
-  const spine = spineSideOf(number);
-  const g = pageGeometry(book.format, spine);
-  const bleedSides: Side[] = ['top', 'bottom', spine === 'left' ? 'right' : 'left'];
-  return { surface, trim: pxRect(g.trim), safe: pxRect(g.safe), bleedSides, hinge: null };
+  const place: PagePlace = isCover(role)
+    ? { role }
+    : {
+        role: 'interior',
+        number: Math.max(
+          1,
+          book.pages.findIndex(r => r.id === page.id),
+        ),
+      };
+  const m = placeMarks(book.format, book, place);
+  const bleedSides: Side[] = ['top', 'bottom', placeSpineSide(place) === 'left' ? 'right' : 'left'];
+  return { surface, trim: pxRect(m.face), safe: pxRect(m.safe), bleedSides, hinge: m.hinge && pxRect(m.hinge) };
 }

@@ -9,8 +9,7 @@
 import type { Rect, Size } from '../geometry.js';
 import { srgbProfile, SRGB_PROFILE_NAME } from './icc.js';
 import { jpegInfo } from './jpeg.js';
-
-export const PT_PER_MM = 72 / 25.4;
+import { PT_PER_MM } from '../units.js';
 
 export interface PdfInfo {
   title: string;

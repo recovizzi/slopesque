@@ -1,4 +1,5 @@
-// Everything the book reads of `@slopesque/draw`, in one place: the page's drawing document (v3: a layer's `pin`, the
+// Everything the book's model reads of `@slopesque/draw`, in one place (the drawn fixtures and the tests draw with
+// the drawing's own model): the page's drawing document (v3: a layer's `pin`, the
 // `rich` kind, the `fixed` format) and what the book's rules ask of it. Two encodings meet here, each kept by its
 // owner: a rich layer's text is a loose ProseMirror tree for the drawing model (dialect-agnostic), validated here as
 // the rich text's « livre » dialect (`bookDoc` of @slopesque/shared: `richTextOf`); a plain text layer's font is the
@@ -45,8 +46,7 @@ export const kindOf = (layer: Layer): Layer['kind'] => layer.kind;
 export const pinnedBottom = (layer: Layer): boolean => layer.pin === 'bottom';
 
 /** A layer that moves in time: a frames layer, a composition, or one with an evolution. */
-export const isAnimated = (layer: Layer): boolean =>
-  layer.kind === 'frames' || layer.kind === 'comp' || layer.motion !== null;
+const isAnimated = (layer: Layer): boolean => layer.kind === 'frames' || layer.kind === 'comp' || layer.motion !== null;
 
 /** An evolving drawing: a timeline, or a layer that moves. */
 export const hasAnimation = (doc: DrawDocument): boolean => doc.timeline !== null || doc.layers.some(isAnimated);
@@ -78,15 +78,16 @@ export function richTextOf(layer: RichLayer): BookDoc | null {
   return r.success ? r.data : null;
 }
 
-/** The rich layers of a drawing. */
 /** A book's text as the drawing keeps it: the same JSON, read as its loose tree. */
 export const asRichDoc = (doc: BookDoc): RichDoc => RichDocSchema.parse(doc);
 
+/** The rich layers of a drawing. */
 export const richLayers = (doc: DrawDocument): RichLayer[] =>
   doc.layers.filter((l): l is RichLayer => l.kind === 'rich');
 
 // The geometry and the operations the print check, the covers and « Dupliquer vers un autre format » read and apply:
-// a layer's box on the canvas, its matrix, a composition's, and the operations a fix or a reshaping is made of.
+// a layer's box on the canvas, its matrix, a composition's, and the operations a fix or a reshaping is made of; a new
+// layer's id; the editor's full profile, which a page's narrows.
 export {
   addLayer,
   compMatrix,
@@ -100,6 +101,7 @@ export {
   makeRich,
   makeText,
   multiplyMatrix,
+  newId as newLayerId,
   reframe,
   resizeRich,
   setLocked,
@@ -107,6 +109,7 @@ export {
   textFontOf,
   type Asset as DrawAsset,
   type CompLayer,
+  type EditorProfile,
   type ImageLayer,
   type Matrix,
   type Rect as DrawRect,

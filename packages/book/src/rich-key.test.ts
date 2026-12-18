@@ -1,8 +1,8 @@
-// The key of a rich layer's picture (invariant 9): what the picture is made from, nothing else; a stale picture found.
-import { makeRich, setRichPicture, type RichLayer } from '@slopesque/draw';
+// The key of a rich layer's picture (invariant 9): what the picture is made from, nothing else.
+import { makeRich, type RichLayer } from '@slopesque/draw';
 import { describe, expect, it } from 'vitest';
 import { richTextOf } from './draw-seam.js';
-import { bookTextLook, richKeyContext, richPictureKey, stalePictures } from './rich-key.js';
+import { bookTextLook, richKeyContext, richPictureKey } from './rich-key.js';
 import { book, pages } from './test-support.js';
 
 const para = (text: string) => ({
@@ -42,17 +42,6 @@ describe('the key of a rich layer’s picture', () => {
     const k = richPictureKey(l, ctx);
     expect(richPictureKey({ ...l, t: { ...l.t, x: 10, rotation: 30 } }, ctx)).toBe(k);
     expect(richPictureKey({ ...l, fit: { on: true, scale: 0.5 } }, ctx)).toBe(k);
-  });
-
-  it('finds the pictures missing or no longer their layer’s', () => {
-    const d = richPage();
-    const l = only(d);
-    expect(stalePictures(d, ctx).map(x => x.id)).toEqual([l.id]);
-    const asset = { mime: 'image/png', w: 800, h: 400, bytes: 10 };
-    const done = setRichPicture(d, l.id, { id: 'b'.repeat(64), asset }, richPictureKey(l, ctx));
-    expect(stalePictures(done, ctx)).toEqual([]);
-    const written = { ...done, layers: [{ ...only(done), doc: doc('Autre chose') }] };
-    expect(stalePictures(written, ctx).map(x => x.id)).toEqual([l.id]);
   });
 
   it('reads the book’s defaults as its look', () => {

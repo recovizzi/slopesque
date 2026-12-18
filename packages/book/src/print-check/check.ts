@@ -11,7 +11,8 @@ import { minTextSize } from '@slopesque/shared';
 import type { Book } from '../schema/book.js';
 import type { Page } from '../schema/page.js';
 import { alertKey, dpiKey, sidesKey, sizeKey, strokeKey } from './keys.js';
-import { boxOf, imageDpi, leavesOf, PX_PER_PT, thinnestStrokePt } from './measure.js';
+import { PX_PER_PT } from '../units.js';
+import { boxOf, drawnLeaves, imageDpi, thinnestStrokePt } from './measure.js';
 import * as say from './messages.js';
 import { isImportant, printZones, type PrintZones, type Side } from './zones.js';
 
@@ -47,7 +48,7 @@ export const GOOD_DPI = 300;
 export const POOR_DPI = 200;
 export const MIN_STROKE_PT = 0.25;
 /** Below a hundredth of a pixel, two edges are the same (the rounding of the transforms). */
-export const EDGE_EPS = 0.01;
+const EDGE_EPS = 0.01;
 
 const right = (r: DrawRect) => r.x + r.w;
 const bottom = (r: DrawRect) => r.y + r.h;
@@ -141,7 +142,7 @@ function layerAlerts(
   const pt = thinnestStrokePt(doc, l);
   if (pt !== null && pt < MIN_STROKE_PT - 1e-9)
     out.push({ rule: 'stroke', level: 'warn', message: say.strokeSentence(l, pt), fix: null, measure: strokeKey(pt) });
-  for (const { leaf } of leavesOf(doc, l)) {
+  for (const { leaf } of drawnLeaves(doc, l)) {
     const min = textMinPt(leaf, book);
     if (min !== null && min < book.defaults.minFontSizePt - 1e-9) {
       const message = say.textSizeSentence(leaf, min, book.defaults.minFontSizePt);

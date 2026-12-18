@@ -4,7 +4,7 @@ import { makeComp, makeText, setPin, type Layer } from '@slopesque/draw';
 import { describe, expect, it } from 'vitest';
 import { px } from '../units.js';
 import { printAlertCounts, printCheck, type PrintAlert } from './check.js';
-import { PX_PER_PT } from './measure.js';
+import { PX_PER_PT } from '../units.js';
 import { ASSET, bookIn, image, pageAt, rect, rich, withAsset, withLayers } from './test-support.js';
 
 const screen = bookIn('screen');

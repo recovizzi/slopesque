@@ -13,13 +13,14 @@
 // hard cover's drawing whole; a soft cover's garde as a page drawn with its bleed on its four sides.
 import { endpaperSizeMm } from '../cover/endpapers.js';
 import {
-  coverMarks,
-  coverSpineSide,
+  isCover,
   isSoft,
   pageGeometry,
-  spineSideOf,
+  placeMarks,
+  placeSpineSide,
   surfacePx,
   type Casing,
+  type PagePlace,
   type Rect,
   type Size,
   type SpineSide,
@@ -27,7 +28,6 @@ import {
 import { px } from '../units.js';
 import type { Book } from '../schema/book.js';
 import type { BookFormat } from '../schema/format.js';
-import type { PageRole } from '../schema/page.js';
 
 export const RENDER_TARGETS = [
   'screen',
@@ -65,16 +65,6 @@ export const JPEG_QUALITY = 0.9;
 /** The printer's pictures: little loss (they are the book). */
 export const PRINT_QUALITY = 0.95;
 
-/** A place of the book: a cover, or an interior page by its number (1…n: odd on the right, even on the left). */
-export type PagePlace = { role: 'cover-front' | 'cover-back' } | { role: 'interior'; number: number };
-
-/** The place of the page at `index` of a book's pages (the cover, the interior pages, the back cover). */
-export function placeOf(roles: readonly PageRole[], index: number): PagePlace {
-  const role = roles[index];
-  if (role === 'cover-front' || role === 'cover-back') return { role };
-  return { role: 'interior', number: index };
-}
-
 /** A box in millimetres as whole pixels of the drawing, kept inside its surface. */
 function pixels(r: Rect, surface: Size): Rect {
   const W = Math.round(px(surface.w)),
@@ -93,14 +83,12 @@ const atDpi = (mm: Size, dpi: number) => Math.round((Math.max(mm.w, mm.h) / 25.4
 
 /** The box (mm) a target shows of a place: a hard cover's surface or face, the page's cut, or the cut and its bleed. */
 function boxMm(format: BookFormat, casing: Casing, place: PagePlace, target: RenderTarget) {
-  if (place.role !== 'interior' && !isSoft(casing)) {
-    const m = coverMarks(format, casing, place.role);
+  const m = placeMarks(format, casing, place);
+  if (isCover(place.role) && !isSoft(casing)) {
     const face = target === 'epub' || target === 'epub-large' || target === 'pdf-screen' || target === 'thumb';
     return { box: face ? m.face : whole(m.surface), surface: m.surface };
   }
-  const spine = place.role === 'interior' ? spineSideOf(place.number) : coverSpineSide(place.role);
-  const g = pageGeometry(format, spine);
-  return { box: target === 'print' ? printBoxMm(format, spine) : g.trim, surface: g.surface };
+  return { box: target === 'print' ? printBoxMm(format, placeSpineSide(place)) : m.face, surface: m.surface };
 }
 
 /** What the printer gets of an interior page (mm, in its drawing): the finished page and its bleed on the top, bottom

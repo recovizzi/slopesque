@@ -5,9 +5,9 @@ import { TRIM_MM, type Rect } from '../geometry.js';
 import { jpegInfo } from './jpeg.js';
 import { MARK_ROOM_MM, trimMarks } from './marks.js';
 import { flatJpeg, INFO, keptWriter } from './pdf-test-support.js';
-import { pdfDate, PdfError, pdfNumber, pdfText, PT_PER_MM, type PdfPage } from './writer.js';
+import { MM_PER_PT } from '../units.js';
+import { pdfDate, PdfError, pdfNumber, pdfText, type PdfPage } from './writer.js';
 
-const MM_PER_PT = 1 / PT_PER_MM;
 /** Within a hundredth of a millimetre. */
 const closeMm = (pt: number, mm: number) => expect(Math.abs(pt * MM_PER_PT - mm)).toBeLessThan(0.01);
 const boxMm = (b: { x: number; y: number; width: number; height: number }) => ({

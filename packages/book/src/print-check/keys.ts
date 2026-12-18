@@ -1,4 +1,4 @@
-// The keys of the print check's alerts and their « Contrôlé » mark (spec F-097e; R3-07). A key names one alert — never
+// The keys of the print check's alerts and their « Contrôlé » mark (spec F-097e). A key names one alert — never
 // its rule alone —: its rule, what it measures, rounded, and the layer at fault (the top-level one last), so a defect
 // that changes gets another key and comes back unchecked, and a defect fixed leaves no alert. Rounded: the sides past
 // the safety zone, the short sides at the bleed, the hinge's side, the dpi to the ten below, a stroke to 0.05 pt, a

@@ -5,7 +5,7 @@ import { manifest, sound, ulid } from '../test-support.js';
 import { choosePageTurn } from './edit.js';
 import { manifestSound } from './manifest.js';
 import { EMPTY_QUEUE, enqueueEffect, nextEffect, type EffectQueue } from './queue.js';
-import { ambianceAt, ambianceSpans, soundsForSpread, type SlotCue } from './timeline.js';
+import { ambianceAt, soundsForSpread, type SlotCue } from './timeline.js';
 
 const cue = (pageIndex: number, o: Partial<SlotCue> = {}): SlotCue => ({
   pageIndex,
@@ -67,23 +67,6 @@ describe('the sounds of a place (soundsForSpread)', () => {
   });
   it('nothing on screen: nothing heard', () => {
     expect(soundsForSpread([cue(0, { ambiance: 'x' })], [])).toEqual({ ambiance: null, effects: [] });
-  });
-});
-
-describe('the spans of the timeline (ambianceSpans)', () => {
-  it('from each cue to the page before the next one, the last to the back cover', () => {
-    const cues = [cue(8, { ambiance: 'waves' }), cue(2, { ambiance: 'forest' }), cue(5, { effect: 'gull' })];
-    expect(ambianceSpans(cues, BACK)).toEqual([
-      { id: 'forest', from: 2, to: 7 },
-      { id: 'waves', from: 8, to: BACK },
-    ]);
-  });
-  it('a silence is a span of its own', () => {
-    const cues = [cue(2, { ambiance: 'forest' }), cue(5, { silence: true })];
-    expect(ambianceSpans(cues, BACK)).toEqual([
-      { id: 'forest', from: 2, to: 4 },
-      { id: null, from: 5, to: BACK },
-    ]);
   });
 });
 

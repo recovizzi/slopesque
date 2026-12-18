@@ -29,8 +29,17 @@
 //                            render cache's fingerprints, the pages' words
 //   epub/                    the book as an EPUB 3 in fixed layout: its pages, its XHTML and package document
 //   pdf/                     the streaming PDF writer (`@slopesque/book/pdf`, its own entry: loaded on demand)
-export { PX_PER_MM, mm, px } from './units.js';
-export { newUlid, UlidSchema, ulidTime, type Ulid } from './ids.js';
+//
+// The bindings' vocabulary (the stored values do not change with the words):
+//   « Relié »               `hardcover`     boards, overhang, a spine; `isSoft` false, `hasSpine` true
+//   « Non relié (agrafé) »  `softcover`     saddle stitched; `isStapled`; the preset's `softCover` and `staples`
+//   « Dos carré collé »     `perfectbound`  glued on a square spine; `isSoft` and `hasSpine`; the preset's `softCover` and
+//                                           `perfectBound`, the `PERFECT_*` figures
+//   soft                    both bindings without boards (`isSoft`): their covers are pages, their endpaper the garde
+//   sheet                   a leaf, two pages (`sheetCount`, the manifest's `sheets`, a hard spine's width)
+//   signature               a sheet folded into four pages, a stapled book's unit (`SIGNATURE_PAGES`)
+export { PX_PER_MM, PX_PER_PT, mm, px } from './units.js';
+export { newUlid, type Ulid } from './ids.js';
 export * from './schema/common.js';
 export * from './schema/format.js';
 export * from './schema/page.js';
@@ -48,7 +57,6 @@ export { pageMarks, trimBoxPx, type MarkLine, type MarkZone, type PageMarkSet } 
 export {
   duplicatePage,
   insertBlank,
-  insertPage,
   movePage,
   promoteFiller,
   refOf,
@@ -60,20 +68,13 @@ export { BACKGROUND_SWATCHES, backgroundOf, copyBackground, TEXT_SWATCHES } from
 export {
   adjustMainText,
   isTextPage,
-  mainZoneMm,
   makeTextPage,
   mainZonePx,
-  placeMainText,
   withMainText,
-  ZONE_EXTRA_MM,
-  ZONE_MARGINS,
-  zoneMarginOf,
   type TextPageRefusal,
-  type ZoneMargin,
 } from './page/text.js';
-export { bookIssues, interiorOf, repairBook } from './book-rules.js';
-export { MAX_PAGE_LAYERS, pageIssues, repairPage } from './page/rules.js';
-export { cueOf, cuesUsing, dropPageCue, dropSound, repairSound, soundIssues } from './sound/rules.js';
+export { MAX_PAGE_LAYERS, repairPage } from './page/rules.js';
+export { cueOf, cuesUsing, dropPageCue, dropSound, repairSound } from './sound/rules.js';
 export * from './sound/index.js';
 export {
   addSound,
@@ -89,7 +90,6 @@ export {
   SILENCE,
   soundsBytes,
   SOUNDS_HEAVY_BYTES,
-  trackOf,
   type SoundChange,
   type PageTurnChoice,
   type SoundMark,
@@ -106,42 +106,21 @@ export {
   type BookWithPages,
   type NewBook,
 } from './create.js';
-export { reshapeBook, reshapePage, reshapeTo, type BookReshape } from './reshape.js';
+export { reshapeTo, type BookReshape } from './reshape.js';
 export * from './binding.js';
-export { foldName } from './name-fold.js';
-export { FALLBACK_SLUG, SLUG_MAX, SlugSchema, slugFromTitle } from './slug.js';
-export {
-  checkPublishName,
-  PUBLISH_NAME_MAX,
-  PUBLISH_NAME_MIN,
-  PublishNameSchema,
-  RESERVED_BOOK_NAMES,
-  type PublishNameCheck,
-  type PublishNameReason,
-} from './publish-name.js';
+export { slugFromTitle } from './slug.js';
+export { checkPublishName, type PublishNameCheck, type PublishNameReason } from './publish-name.js';
 export {
   asRichDoc,
   drawingText,
-  PAGE_FORMAT,
-  richLayers,
   richTextOf,
   type DrawAsset,
   type DrawDocument,
   type Layer,
   type RichLayer,
 } from './draw-seam.js';
+export { bookTextLook, richKeyContext, richPictureKey, type BookTextLook, type RichKeyContext } from './rich-key.js';
 export {
-  bookTextLook,
-  DEFAULT_LEADING,
-  RICH_RASTER_VERSION,
-  richKeyContext,
-  richPictureKey,
-  stalePictures,
-  type BookTextLook,
-  type RichKeyContext,
-} from './rich-key.js';
-export {
-  BACKUP_REMINDER_DAYS,
   backupDue,
   backupReminderIn,
   copyOfBook,
@@ -162,10 +141,8 @@ export {
   assetPath,
   BOOK_FILE,
   bookAssets,
-  extensionOf,
   MPH_INFO,
   MPH_VERSION,
-  MphInfoSchema,
   pageAssets,
   pageName,
   pagePath,
@@ -195,106 +172,9 @@ export {
   type BookPageInput,
   type BookPageLinks,
 } from './html/book-page.js';
-export { bookBuildHash, canonicalJson, sha256Hex } from './html/build-hash.js';
-export { escapeHtml } from './html/escape.js';
-// the print check (print-check/)
-export {
-  applyPrintFix,
-  GOOD_DPI,
-  IMPORTANT_KINDS,
-  isImportant,
-  MIN_STROKE_PT,
-  POOR_DPI,
-  PRINT_DPI,
-  PRINT_FIX_LABELS,
-  PRINT_RULES,
-  printAlertCounts,
-  printCheck,
-  printZones,
-  PX_PER_PT,
-  type PrintAlert,
-  type PrintFix,
-  type PrintLevel,
-  type PrintRule,
-  type PrintZones,
-  type Side,
-} from './print-check/index.js';
-export { bookAlerts, fillLabel, rebindLabel, type BookAlert } from './print-check/index.js';
-export { keptKeys, MAX_CHECKED, toggleKey } from './print-check/index.js';
-// the spine and the endpapers (cover/)
-export {
-  DARK_INK,
-  ENDPAPER_LIGHTEN,
-  ENDPAPER_PICTURE_ID,
-  ENDPAPER_REVEAL_MM,
-  endpaperDocument,
-  endpaperLook,
-  endpaperSizeMm,
-  inkOn,
-  endpaperSizePx,
-  interiorCount,
-  sheetsOf,
-  LIGHT_INK,
-  lighten,
-  luminance,
-  MIN_SPINE_MM,
-  PAPER,
-  solidOf,
-  SPINE_END_MM,
-  SPINE_MAX_PT,
-  SPINE_MIN_PT,
-  SPINE_TEXT_ID,
-  spineAlert,
-  spineDocument,
-  spineLayout,
-  spineSizeMm,
-  spineSizePx,
-  spineTextPages,
-  type EndpaperLook,
-  type SpineLayout,
-  coverSpineMm,
-  coverTemplate,
-  PRINT_BOARD_RANGE_MM,
-  PRINT_PAPER_MM,
-  PRINT_PAPER_RANGE_MM,
-  type CoverPart,
-  type CoverPrintOptions,
-  type CoverTemplate,
-} from './cover/index.js';
-export {
-  endpaperRenderSpec,
-  EPUB_LARGE_SIDE,
-  EPUB_SIDE,
-  HD_SIDE,
-  JPEG_QUALITY,
-  LOW_SIDE,
-  pageRenderSpec,
-  PDF_SCREEN_DPI,
-  placeOf,
-  printBoxMm,
-  PRINT_QUALITY,
-  RENDER_TARGETS,
-  SCREEN_SIDE,
-  THUMB_SIDE,
-  WEBP_QUALITY,
-  wholeRenderSpec,
-  type PagePlace,
-  type RenderSpec,
-  type RenderTarget,
-  type RenderType,
-} from './render/targets.js';
-export { onPaper } from './render/paper.js';
-export {
-  BASE64_GROWTH,
-  BYTES_PER_PIXEL,
-  HEAVY_FILE_BYTES,
-  outputWeights,
-  pictureSize,
-  soundsWeight,
-  texturesWeight,
-  type OutputWeights,
-} from './render/estimate.js';
-export { drawingHash, RENDER_VERSION, renderKey } from './render/render-key.js';
-export { pagesText, type PageText } from './render/text.js';
+export { bookBuildHash } from './html/build-hash.js';
+export * from './print-check/index.js';
+export * from './cover/index.js';
+export * from './render/index.js';
 export * from './epub/index.js';
 export { jpegInfo, type JpegInfo } from './pdf/jpeg.js';

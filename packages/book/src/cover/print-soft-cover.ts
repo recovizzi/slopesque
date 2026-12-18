@@ -46,7 +46,7 @@ export function softCoverTemplate(format: BookFormat, spineMm = 0): SoftCoverTem
   const spineX = b + w,
     frontX = spineX + s;
   const size = { w: frontX + w + b, h: h + 2 * b };
-  const garde = { w: w + 2 * b, h: h + 2 * b };
+  const endpaper = { w: w + 2 * b, h: h + 2 * b };
   return {
     size,
     trim: { x: b, y: b, w: 2 * w + s, h },
@@ -55,9 +55,9 @@ export function softCoverTemplate(format: BookFormat, spineMm = 0): SoftCoverTem
     front: { x: frontX, y: 0, w: front.w, h: front.h },
     spine: s > 0 ? { x: spineX, y: 0, w: s, h: size.h } : null,
     spineFace: s > 0 ? { x: spineX, y: b, w: s, h } : null,
-    frontInside: { box: { x: 0, y: 0, ...garde }, clip: { x: 0, y: 0, w: spineX - glue, h: size.h } },
+    frontInside: { box: { x: 0, y: 0, ...endpaper }, clip: { x: 0, y: 0, w: spineX - glue, h: size.h } },
     backInside: {
-      box: { x: frontX - b, y: 0, ...garde },
+      box: { x: frontX - b, y: 0, ...endpaper },
       clip: { x: frontX + glue, y: 0, w: size.w - frontX - glue, h: size.h },
     },
   };

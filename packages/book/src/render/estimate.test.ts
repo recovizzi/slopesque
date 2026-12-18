@@ -10,7 +10,8 @@ import {
   soundsWeight,
   texturesWeight,
 } from './estimate.js';
-import { pageRenderSpec, placeOf } from './targets.js';
+import { placeOf } from '../geometry.js';
+import { pageRenderSpec } from './targets.js';
 
 describe('pictureSize', () => {
   it('scales the box to its long side, never past 1:1', () => {

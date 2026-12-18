@@ -8,13 +8,13 @@ import { describe, expect, it } from 'vitest';
 import { createBook } from '../create.js';
 import { endpaperSizeMm } from '../cover/endpapers.js';
 import { perfectBook, softBook } from '../fixtures.js';
-import { PERFECT_GLUE_MM, perfectSpineMm, type Rect } from '../geometry.js';
-import { pageRenderSpec, placeOf } from '../render/targets.js';
+import { PERFECT_GLUE_MM, perfectSpineMm, placeOf, type Rect } from '../geometry.js';
+import { pageRenderSpec } from '../render/targets.js';
 import { PX_PER_MM } from '../units.js';
 import { coverPlan, type PlannedPage } from './layout.js';
 import { MARK_ROOM_MM } from './marks.js';
 import { flatJpeg, keptWriter } from './pdf-test-support.js';
-import { PT_PER_MM } from './writer.js';
+import { PT_PER_MM } from '../units.js';
 
 const JPEG = flatJpeg(8, 8);
 const SOFT = { kind: 'softcover', finish: 'paper' } as const;

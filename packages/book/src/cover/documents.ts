@@ -14,9 +14,8 @@ import {
   type DrawDocument,
   type Layer,
 } from '../draw-seam.js';
-import { PX_PER_PT } from '../print-check/measure.js';
 import type { Book } from '../schema/book.js';
-import { px } from '../units.js';
+import { px, PX_PER_PT } from '../units.js';
 import { endpaperLook, endpaperSizeMm } from './endpapers.js';
 import { spineLayout, spineSizeMm } from './spine.js';
 

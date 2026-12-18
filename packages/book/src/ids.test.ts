@@ -1,17 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { newUlid, UlidSchema, ulidTime } from './ids.js';
+import { newUlid, UlidSchema } from './ids.js';
 
 describe('ULIDs', () => {
   it('are 26 characters of Crockford base32', () => {
     for (let i = 0; i < 50; i++) expect(UlidSchema.safeParse(newUlid()).success).toBe(true);
   });
-  it('carry their time', () => {
-    const at = Date.UTC(2026, 11, 14, 10);
-    expect(ulidTime(newUlid(at))).toBe(at);
-  });
   it('sort by creation', () => {
-    const ids = [3_000_000, 1_000_000, 2_000_000].map(t => newUlid(1_700_000_000_000 + t));
-    expect([...ids].sort().map(ulidTime)).toEqual([1_000_000, 2_000_000, 3_000_000].map(t => 1_700_000_000_000 + t));
+    const [late, early, middle] = [3_000_000, 1_000_000, 2_000_000].map(t => newUlid(1_700_000_000_000 + t));
+    expect([late, early, middle].sort()).toEqual([early, middle, late]);
   });
   it('are random in their tail', () => {
     expect(newUlid(1)).not.toBe(newUlid(1));

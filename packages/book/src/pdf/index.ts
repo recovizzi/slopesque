@@ -10,7 +10,6 @@ export {
   pdfNumber,
   pdfText,
   pdfWriter,
-  PT_PER_MM,
   type PdfFill,
   type PdfImage,
   type PdfInfo,
@@ -19,6 +18,7 @@ export {
   type PdfSink,
   type PdfWriter,
 } from './writer.js';
+export { PT_PER_MM } from '../units.js';
 export { jpegInfo, type JpegInfo } from './jpeg.js';
 export { srgbProfile, SRGB_PROFILE_NAME } from './icc.js';
 export { foldMarks, MARK_GAP_MM, MARK_LENGTH_MM, MARK_ROOM_MM, trimMarks } from './marks.js';

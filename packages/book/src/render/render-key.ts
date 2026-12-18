@@ -2,7 +2,7 @@
 // are named by their own fingerprint, so a changed picture is a changed drawing), and a rendered picture's key (the
 // content, the book's imported fonts, the render's version and the spec: box, side, encoding). A page whose key did
 // not change is never rendered again.
-import { canonicalJson, sha256Hex } from '../html/build-hash.js';
+import { canonicalJson, sha256Hex } from '../digest.js';
 import type { DrawDocument } from '../draw-seam.js';
 import type { Book } from '../schema/book.js';
 import type { RenderSpec } from './targets.js';

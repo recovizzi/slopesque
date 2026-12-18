@@ -41,22 +41,3 @@ export function soundsForSpread(cues: readonly SlotCue[], slots: readonly number
   }
   return { ambiance: last === undefined ? null : ambianceAt(cues, last).id, effects };
 }
-
-/** The stretch of pages an ambience cue covers: from its page to the page before the next ambience or « Silence » cue,
- *  or to the back cover (`last`: the back cover's slot). The studio's timeline draws them. */
-export interface Span {
-  id: string | null;
-  from: number;
-  to: number;
-}
-
-export function ambianceSpans(cues: readonly SlotCue[], last: number): Span[] {
-  const marks = cues
-    .filter(c => (c.ambiance !== null || c.silence) && c.pageIndex <= last)
-    .sort((a, b) => a.pageIndex - b.pageIndex);
-  return marks.map((c, i) => ({
-    id: c.ambiance,
-    from: c.pageIndex,
-    to: (marks[i + 1]?.pageIndex ?? last + 1) - 1,
-  }));
-}

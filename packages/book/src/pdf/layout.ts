@@ -20,10 +20,12 @@
 import { coverTemplate, type CoverPrintOptions } from '../cover/print-cover.js';
 import { softCoverTemplate, type ClippedBox } from '../cover/print-soft-cover.js';
 import {
-  coverMarks,
   hasSpine,
+  isCover,
   isSoft,
   pageGeometry,
+  placeMarks,
+  placeOf,
   perfectSpineMm,
   sheetCount,
   spineSideOf,
@@ -47,20 +49,22 @@ export interface PlannedPage extends Omit<PdfPage, 'images'> {
 
 type BookShape = Pick<Book, 'format' | 'binding' | 'cover' | 'pages'>;
 
-const isCover = (book: BookShape, index: number) => {
-  const role = book.pages[index]?.role;
-  return role === 'cover-front' || role === 'cover-back';
-};
+const coverAt = (book: BookShape, index: number) => isCover(book.pages[index]?.role);
 const page = (index: number): PdfSource => ({ kind: 'page', index });
 const at = (x: number, y: number, s: Size): Rect => ({ x, y, w: s.w, h: s.h });
 const shift = (r: Rect, d: number): Rect => ({ ...r, x: r.x + d, y: r.y + d });
 
 /** The finished size of the page at `index`: a cover's face, else the page's cut. */
 function finished(book: BookShape, index: number): Size {
-  const role = book.pages[index]?.role;
-  const s =
-    role === 'cover-front' || role === 'cover-back' ? coverMarks(book.format, book, role).face : book.format.trimMm;
-  return { w: s.w, h: s.h };
+  const { face } = placeMarks(
+    book.format,
+    book,
+    placeOf(
+      book.pages.map(p => p.role),
+      index,
+    ),
+  );
+  return { w: face.w, h: face.h };
 }
 
 const alone = (book: BookShape, index: number): PlannedPage => {
@@ -73,7 +77,7 @@ export function screenPlan(book: BookShape, spreads: boolean): PlannedPage[] {
   if (!spreads) return book.pages.map((_, i) => alone(book, i));
   const trim = book.format.trimMm;
   return spreadsOf(book.pages).map(s => {
-    const one = [s.left, s.right].find((i): i is number => i !== null && isCover(book, i));
+    const one = [s.left, s.right].find((i): i is number => i !== null && coverAt(book, i));
     if (one !== undefined) return alone(book, one);
     const side = (index: number | null): PdfSource => (index === null ? { kind: 'endpaper' } : page(index));
     return {
@@ -108,7 +112,7 @@ export function printPage(book: BookShape, index: number, marks: boolean): Plann
 
 /** The printer's PDF: its interior pages, in order. */
 export function printPlan(book: BookShape, marks: boolean): PlannedPage[] {
-  return book.pages.flatMap((_, i) => (isCover(book, i) ? [] : [printPage(book, i, marks)]));
+  return book.pages.flatMap((_, i) => (coverAt(book, i) ? [] : [printPage(book, i, marks)]));
 }
 
 export interface CoverPlanOptions extends Omit<CoverPrintOptions, 'sheets'> {
@@ -127,7 +131,7 @@ export function coverPlan(book: BookShape, o: CoverPlanOptions): PlannedPage[] {
 
 /** A hard book's cover in one piece, its parts from the book's sheets and the printer's figures. */
 function hardCoverPage(book: BookShape, o: CoverPlanOptions): PlannedPage {
-  const interior = book.pages.filter((_, i) => !isCover(book, i)).length;
+  const interior = book.pages.filter((_, i) => !coverAt(book, i)).length;
   const sheets = sheetCount(interior);
   const t = coverTemplate(book.format, book, { sheets, paperMm: o.paperMm, boardMm: o.boardMm });
   const room = o.marks ? MARK_ROOM_MM : 0;
@@ -191,13 +195,13 @@ function softCoverPlan(book: BookShape, o: CoverPlanOptions): PlannedPage[] {
       ? [{ source: { kind: 'spine' }, box: { ...face, x: face.x + (face.w - drawn) / 2, w: drawn } }, ...covers]
       : covers,
   );
-  const garde = (c: ClippedBox) => ({
+  const endpaper = (c: ClippedBox) => ({
     source: { kind: 'endpaper' } as const,
     box: shift(c.box, room),
     clip: shift(c.clip, room),
   });
   return [
     band ? { ...outer, fills: [{ box: band, color: o.spineColor }] } : outer,
-    side([garde(t.frontInside), garde(t.backInside)]),
+    side([endpaper(t.frontInside), endpaper(t.backInside)]),
   ];
 }

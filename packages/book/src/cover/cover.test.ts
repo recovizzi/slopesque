@@ -14,9 +14,9 @@ import { DARK_INK, inkOn, LIGHT_INK, lighten, PAPER, solidOf } from './colour.js
 import { ENDPAPER_PICTURE_ID, endpaperDocument, endpaperSizePx, SPINE_TEXT_ID, spineDocument } from './documents.js';
 import { endpaperLook, endpaperSizeMm } from './endpapers.js';
 import { sheetsOf, SPINE_MIN_PT, spineAlert, spineLayout, spineSizeMm, spineTextPages } from './spine.js';
+import { MM_PER_PT } from '../units.js';
 
 const BLUE = '#2a6fdbff';
-const MM_PER_PT = 25.4 / 72;
 const withPages = (n: number): Book =>
   createBook({ title: 'Pipo', author: 'Léa', shape: 'square', interiorPages: n }).book;
 

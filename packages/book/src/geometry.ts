@@ -2,6 +2,7 @@
 // and the print check measures. Millimetres in the page's frame; `px()` turns a size into the drawing's pixels.
 import { px } from './units.js';
 import type { Binding, BookFormat, BookShape, CoverGeometry, MarginProfile } from './schema/format.js';
+import type { PageRole } from './schema/page.js';
 
 /** The finished sizes, as print-on-demand children's albums have them: 8.5″ square, 8 × 10″ portrait, 10 × 8″ landscape. */
 export const TRIM_MM: Readonly<Record<BookShape, { w: number; h: number }>> = {
@@ -90,18 +91,35 @@ export interface Casing {
 
 /** A binding, or what carries one (a book, a casing, a manifest). */
 export type BindingOf = Binding | { binding: Binding };
-const kindOf = (b: BindingOf): Binding['kind'] => ('kind' in b ? b.kind : b.binding.kind);
+const bindingKind = (b: BindingOf): Binding['kind'] => ('kind' in b ? b.kind : b.binding.kind);
 
 /** No board, no overhang: covers that bend like the pages (« Non relié (agrafé) » and « Dos carré collé »). */
-export const isSoft = (b: BindingOf): boolean => kindOf(b) !== 'hardcover';
-/** Saddle stitched (« Non relié (agrafé) »): sheets of four pages, staples, too thick past 64 pages. */
-export const isStapled = (b: BindingOf): boolean => kindOf(b) === 'softcover';
+export const isSoft = (b: BindingOf): boolean => bindingKind(b) !== 'hardcover';
+/** Saddle stitched (« Non relié (agrafé) »): signatures of four pages, staples, too thick past 64 pages. */
+export const isStapled = (b: BindingOf): boolean => bindingKind(b) === 'softcover';
 /** A spine to print and to show (« Relié » and « Dos carré collé »). */
-export const hasSpine = (b: BindingOf): boolean => kindOf(b) !== 'softcover';
+export const hasSpine = (b: BindingOf): boolean => bindingKind(b) !== 'softcover';
+
+export type CoverRole = 'cover-front' | 'cover-back';
+/** The front or the back cover. */
+export const isCover = (role: PageRole | undefined): role is CoverRole =>
+  role === 'cover-front' || role === 'cover-back';
 
 /** The side of the binding on a cover: the front cover's left, the back cover's right. */
-export const coverSpineSide = (role: 'cover-front' | 'cover-back'): SpineSide =>
-  role === 'cover-front' ? 'left' : 'right';
+export const coverSpineSide = (role: CoverRole): SpineSide => (role === 'cover-front' ? 'left' : 'right');
+
+/** A place of the book: a cover, or an interior page by its number (1…n: odd on the right, even on the left). */
+export type PagePlace = { role: CoverRole } | { role: 'interior'; number: number };
+
+/** The place of the page at `index` of a book's pages (the cover, the interior pages, the back cover). */
+export function placeOf(roles: readonly PageRole[], index: number): PagePlace {
+  const role = roles[index];
+  return isCover(role) ? { role } : { role: 'interior', number: index };
+}
+
+/** The side of the binding of a place. */
+export const placeSpineSide = (place: PagePlace): SpineSide =>
+  place.role === 'interior' ? spineSideOf(place.number) : coverSpineSide(place.role);
 
 export interface CoverMarks {
   /** The whole working surface: a hard cover's board face and its wrap on its three free edges; a soft cover's
@@ -121,7 +139,7 @@ export interface CoverMarks {
 /** A cover's surface and marks. A hard cover: the board's face (the page and the overhang on top, bottom and fore-edge,
  *  the binding side flush) with the wrap beyond its three free edges. A soft cover: a page like the interior ones,
  *  its binding's side on the spine (a perfect bound one's comfort score along it). Front cover: the spine is on the left; back cover: on the right. */
-export function coverMarks(format: BookFormat, casing: Casing, role: 'cover-front' | 'cover-back'): CoverMarks {
+export function coverMarks(format: BookFormat, casing: Casing, role: CoverRole): CoverMarks {
   const front = role === 'cover-front';
   if (isSoft(casing)) {
     const g = pageGeometry(format, coverSpineSide(role));
@@ -144,6 +162,14 @@ export function coverMarks(format: BookFormat, casing: Casing, role: 'cover-fron
   const { outer, inner } = format.safeMm;
   const safe = front ? inset(face, inner, outer, outer, outer) : inset(face, outer, outer, inner, outer);
   return { surface, face, fold, hinge: hingeZone, safe };
+}
+
+/** The surface and marks of any place, in a cover's terms: a cover's own; an interior page's surface, its cut as its
+ *  face, its safety zone, no fold and no hinge. */
+export function placeMarks(format: BookFormat, casing: Casing, place: PagePlace): CoverMarks {
+  if (place.role !== 'interior') return coverMarks(format, casing, place.role);
+  const g = pageGeometry(format, spineSideOf(place.number));
+  return { surface: g.surface, face: g.trim, fold: null, hinge: null, safe: g.safe };
 }
 
 /** The spine's width from the number of sheets (a sheet is two pages): the two boards, the block (not under
@@ -177,11 +203,7 @@ export const sheetCount = (interiorPages: number): number => Math.ceil(interiorP
 export const surfacePx = (surface: Size): Size => ({ w: Math.round(px(surface.w)), h: Math.round(px(surface.h)) });
 
 /** The drawing size a page of this role must have (invariant: the finished size and its bleed, a cover's surface). */
-export function pageSurfacePx(
-  format: BookFormat,
-  casing: Casing,
-  role: 'cover-front' | 'cover-back' | 'interior' | 'filler',
-): Size {
-  if (role === 'cover-front' || role === 'cover-back') return surfacePx(coverMarks(format, casing, role).surface);
+export function pageSurfacePx(format: BookFormat, casing: Casing, role: PageRole): Size {
+  if (isCover(role)) return surfacePx(coverMarks(format, casing, role).surface);
   return surfacePx(pageGeometry(format, 'left').surface);
 }

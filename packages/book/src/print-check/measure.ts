@@ -13,10 +13,7 @@ import {
   type Layer,
   type Matrix,
 } from '../draw-seam.js';
-
-/** The dots of a 300 dpi print per inch, and the drawing's pixels per point (1 pt = 1/72 in). */
-export const PRINT_DPI = 300;
-export const PX_PER_PT = PRINT_DPI / 72;
+import { PRINT_DPI, PX_PER_PT } from '../units.js';
 
 /** A top-level layer's box on the canvas (null: nothing drawn). */
 export const boxOf = (doc: DrawDocument, layer: Layer): DrawRect | null => layerBounds(layer, estimateText, doc.canvas);
@@ -25,7 +22,7 @@ export const boxOf = (doc: DrawDocument, layer: Layer): DrawRect | null => layer
 const axisScales = (m: Matrix) => ({ x: Math.hypot(m[0], m[1]), y: Math.hypot(m[2], m[3]) });
 
 /** Every leaf under a top-level layer (itself when it is no composition), with its matrix to the canvas. */
-export function leavesOf(doc: DrawDocument, layer: Layer): { leaf: Layer; m: Matrix }[] {
+export function drawnLeaves(doc: DrawDocument, layer: Layer): { leaf: Layer; m: Matrix }[] {
   const walk = (l: Layer, parent: Matrix | null): { leaf: Layer; m: Matrix }[] => {
     if (l.hidden) return [];
     if (l.kind !== 'comp') {
@@ -42,7 +39,7 @@ export function leavesOf(doc: DrawDocument, layer: Layer): { leaf: Layer; m: Mat
 /** The lowest resolution an image under this layer is printed at (dpi); null: no image with its picture's record. */
 export function imageDpi(doc: DrawDocument, layer: Layer): number | null {
   let low: number | null = null;
-  for (const { leaf, m } of leavesOf(doc, layer)) {
+  for (const { leaf, m } of drawnLeaves(doc, layer)) {
     if (leaf.kind !== 'image') continue;
     const asset = doc.assets[leaf.asset];
     if (!asset) continue;
@@ -73,7 +70,7 @@ function strokeWidths(l: Layer): number[] {
 /** The thinnest stroke under this layer, in points on the print; null: none. */
 export function thinnestStrokePt(doc: DrawDocument, layer: Layer): number | null {
   let thin: number | null = null;
-  for (const { leaf, m } of leavesOf(doc, layer)) {
+  for (const { leaf, m } of drawnLeaves(doc, layer)) {
     const s = axisScales(m);
     for (const w of strokeWidths(leaf)) {
       const pt = (w * Math.min(s.x, s.y)) / PX_PER_PT;

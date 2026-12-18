@@ -13,7 +13,7 @@ import {
   type Path,
 } from '@slopesque/draw';
 import { createBook, type BookWithPages } from './create.js';
-import { coverMarks, pageGeometry, spineSideOf, type Rect } from './geometry.js';
+import { coverMarks, isCover, pageGeometry, spineSideOf, type Rect } from './geometry.js';
 import { px } from './units.js';
 import type { BookShape } from './schema/format.js';
 import type { Page } from './schema/page.js';
@@ -171,9 +171,7 @@ export function drawnBook(shape: BookShape = 'square', interiorPages = 8): BookW
   const made = createBook({ title: 'Pipo le petit nuage', author: 'Léa', shape, interiorPages });
   const { book } = made;
   const pages = made.pages.map((p, i) =>
-    p.role === 'cover-front' || p.role === 'cover-back'
-      ? coverPage(p, book, p.role === 'cover-back')
-      : interiorPage(p, book, i),
+    isCover(p.role) ? coverPage(p, book, p.role === 'cover-back') : interiorPage(p, book, i),
   );
   return { book, pages };
 }

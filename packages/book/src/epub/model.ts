@@ -4,7 +4,7 @@
 // page, a cover's board) and its picture's size; the words of the page; the sounds its cue plays and the corner of its
 // sound button, outside the safety zone. Pure: the pictures are rendered by the web, which writes the files (xhtml.ts,
 // opf.ts) as they come.
-import { coverMarks, pageGeometry, spineSideOf, type Rect, type Size } from '../geometry.js';
+import { placeMarks, placeOf, placeSpineSide, type PagePlace, type Rect, type Size } from '../geometry.js';
 import type { Book } from '../schema/book.js';
 import type { Language } from '../schema/common.js';
 import type { PageRole } from '../schema/page.js';
@@ -99,20 +99,12 @@ export function epubPictureSize(box: Size, side: number): Size {
   return { w: Math.max(1, Math.round(box.w * k)), h: Math.max(1, Math.round(box.h * k)) };
 }
 
-/** The part of a page the EPUB shows and its safety zone, and the side the page is on (an interior page's number is
- *  its index: the front cover is 0). */
-function placeOf(book: Book, role: PageRole, interiorNumber: number) {
-  if (role === 'cover-front' || role === 'cover-back') {
-    const m = coverMarks(book.format, book, role);
-    return {
-      box: m.face,
-      safe: relative(m.safe, m.face),
-      spread: role === 'cover-front' ? 'right' : 'left',
-    } as const;
-  }
-  const spine = spineSideOf(interiorNumber);
-  const g = pageGeometry(book.format, spine);
-  return { box: g.trim, safe: relative(g.safe, g.trim), spread: spine === 'left' ? 'right' : 'left' } as const;
+/** The part of a page the EPUB shows and its safety zone, and the side of the spread it is on (the right one when the
+ *  binding is on its left). */
+function shownPart(book: Book, place: PagePlace) {
+  const m = placeMarks(book.format, book, place);
+  const spread = placeSpineSide(place) === 'left' ? 'right' : 'left';
+  return { box: m.face, safe: relative(m.safe, m.face), spread } as const;
 }
 
 /** The sound button: a square in the bottom corner on the outer side, in the margin left by the safety zone. */
@@ -141,8 +133,9 @@ export function epubModel({ book, texts, side, now }: EpubInput): EpubModel {
     sounds.set(s.id, sound);
     return [{ sound, loop, volume: Math.min(1, Math.max(0, s.volume * plan.defaultVolume)) }];
   };
+  const roles = book.pages.map(p => p.role);
   const pages = book.pages.map((ref, index): EpubPage => {
-    const { box, safe, spread } = placeOf(book, ref.role, index);
+    const { box, safe, spread } = shownPart(book, placeOf(roles, index));
     const cue = plan.cues.find(c => c.pageId === ref.id);
     const used = cue ? [...use(cue.silence ? null : cue.ambianceSoundId, true), ...use(cue.effectSoundId, false)] : [];
     const label =

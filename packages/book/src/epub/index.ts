@@ -5,7 +5,6 @@ export {
   EPUB_SIDES,
   epubModel,
   epubPictureSize,
-  soundButton,
   type EpubImage,
   type EpubInput,
   type EpubModel,
@@ -14,6 +13,6 @@ export {
   type EpubSound,
   type EpubSoundUse,
 } from './model.js';
-export { EPUB_CONTAINER, EPUB_MIMETYPE, EPUB_PATHS, EPUB_SCRIPT, EPUB_STYLE } from './files.js';
-export { epubNavXhtml, epubPageXhtml, xmlText } from './xhtml.js';
-export { epubClosingFiles, epubPackageOpf } from './opf.js';
+export { EPUB_MIMETYPE, EPUB_PATHS } from './files.js';
+export { epubPageXhtml } from './xhtml.js';
+export { epubClosingFiles } from './opf.js';

@@ -5,13 +5,13 @@
 import { PDFDocument, type PDFPage } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { bigBook, softBook, squareBook } from '../fixtures.js';
-import { COVER_GEOMETRY, coverMarks, pageGeometry, sheetCount, spineWidthMm, type Rect } from '../geometry.js';
-import { pageRenderSpec, placeOf } from '../render/targets.js';
+import { COVER_GEOMETRY, coverMarks, pageGeometry, placeOf, sheetCount, spineWidthMm, type Rect } from '../geometry.js';
+import { pageRenderSpec } from '../render/targets.js';
 import { PX_PER_MM } from '../units.js';
 import { coverPlan, printPlan, screenPlan, type PlannedPage } from './layout.js';
 import { MARK_ROOM_MM } from './marks.js';
 import { flatJpeg, keptWriter } from './pdf-test-support.js';
-import { PT_PER_MM } from './writer.js';
+import { PT_PER_MM } from '../units.js';
 
 const JPEG = flatJpeg(8, 8);
 const book = (interior: number) => bigBook(interior).book;

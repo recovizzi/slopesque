@@ -7,6 +7,7 @@
 // stays plain, its colour — and its text keeps `SPINE_TEXT_MARGIN_MM` from each edge.
 import type { FontRef } from '@slopesque/shared';
 import {
+  hasSpine,
   isSoft,
   perfectSpineMm,
   PERFECT_COVER_MM,
@@ -16,22 +17,21 @@ import {
   SPINE_TEXT_MIN_MM,
   spineWidthMm,
 } from '../geometry.js';
-import { frNumber } from '../print-check/messages.js';
+import { frNumber } from '../fr-number.js';
 import type { Book } from '../schema/book.js';
+import { MM_PER_PT } from '../units.js';
 import { inkOn, solidOf } from './colour.js';
 
 /** Under this width, the spine is too thin for a readable title. */
 export const MIN_SPINE_MM = 6;
 /** The text's em, a share of the spine's width; its size bounds, in points. */
-export const SPINE_EM = 0.5;
+const SPINE_EM = 0.5;
 export const SPINE_MAX_PT = 14;
 export const SPINE_MIN_PT = 6;
 /** Left free at each end of the spine (mm). */
 export const SPINE_END_MM = 10;
 /** A glyph's average advance, a share of the em (the drawing's estimate of a text without its font). */
-export const GLYPH_EM = 0.55;
-
-const MM_PER_PT = 25.4 / 72;
+const GLYPH_EM = 0.55;
 
 export interface SpineLayout {
   widthMm: number;
@@ -102,7 +102,7 @@ export function spineLayout(
   coverBackground: string | null,
 ): SpineLayout {
   const pages = interiorCount(book);
-  const perfect = isSoft(book);
+  const perfect = isSoft(book) && hasSpine(book);
   const { w: widthMm, h: heightMm } = spineSizeMm(book);
   const plain = perfect && widthMm < SPINE_TEXT_MIN_MM;
   const spine = book.spine;

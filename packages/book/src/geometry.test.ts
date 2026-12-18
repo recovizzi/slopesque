@@ -4,12 +4,16 @@ import {
   COVER_GEOMETRY,
   coverMarks,
   hasSpine,
+  isCover,
   isSoft,
   isStapled,
   makeFormat,
   MIN_BLOCK_MM,
   pageGeometry,
   pageSurfacePx,
+  placeMarks,
+  placeOf,
+  placeSpineSide,
   PERFECT_COVER_MM,
   PERFECT_HINGE_MM,
   PERFECT_MIN_PAGES,
@@ -22,7 +26,7 @@ import {
   spineWidthMm,
   TRIM_MM,
 } from './geometry.js';
-import { perfectBook, softBook } from './fixtures.js';
+import { perfectBook, softBook, squareBook } from './fixtures.js';
 import { pageMarks } from './marks.js';
 import { FormatSchema } from './schema/format.js';
 import { HARDCOVER } from './schema/format.js';
@@ -186,5 +190,32 @@ describe('a perfect bound book’s covers', () => {
     expect(pageMarks(softBook().book, 0).zones.map(z => z.kind)).toContain('gutter');
     expect(pageMarks(book, 1).zones.map(z => z.kind)).toContain('gutter');
     expect(pages[0].draw.canvas.width).toBe(pages[1].draw.canvas.width);
+  });
+});
+
+describe('the places of a book', () => {
+  const { book } = squareBook();
+  const roles = book.pages.map(p => p.role);
+  const last = roles.length - 1;
+  it('tells a cover from the other pages', () => {
+    const roles = ['cover-front', 'cover-back', 'interior', 'filler', undefined] as const;
+    expect(roles.map(r => isCover(r))).toEqual([true, true, false, false, false]);
+  });
+  it('have the binding on the spine side: the front cover and an odd page on the left', () => {
+    const sides = [0, 1, 2, last].map(i => placeSpineSide(placeOf(roles, i)));
+    expect(sides).toEqual(['left', 'left', 'right', 'right']);
+  });
+  it('have their marks in a cover’s terms: a cover’s own, an interior page’s cut as its face', () => {
+    expect(placeMarks(book.format, book, { role: 'cover-back' })).toEqual(coverMarks(book.format, book, 'cover-back'));
+    const g = pageGeometry(book.format, 'right');
+    expect(placeMarks(book.format, book, { role: 'interior', number: 2 })).toEqual({
+      surface: g.surface,
+      face: g.trim,
+      safe: g.safe,
+      fold: null,
+      hinge: null,
+    });
+    const { book: soft } = softBook();
+    expect(placeMarks(soft.format, soft, { role: 'cover-front' }).face).toEqual(pageGeometry(soft.format, 'left').trim);
   });
 });

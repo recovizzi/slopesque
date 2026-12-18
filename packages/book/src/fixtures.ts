@@ -90,7 +90,8 @@ export function bigBook(interiorPages = 120): BookWithPages {
   return { ...b, pages };
 }
 
-/** A complete render preset (the engine's own defaults are its package's). */
+/** A complete render preset for the fixtures' manifests. Not the reader's default preset
+ *  (`packages/book-reader/presets/default.json`): some of its values differ from it. */
 export const FIXTURE_PRESET: RenderPreset = {
   presetVersion: 1,
   camera: {

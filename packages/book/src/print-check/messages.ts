@@ -1,6 +1,7 @@
 // The print check's sentences (spec F-097: each risk said in one sentence), in French: a layer named by its kind and
 // its name (« Le texte « Titre » », « L’image « Photo » »), agreed in gender.
 import type { Layer } from '../draw-seam.js';
+import { frNumber } from '../fr-number.js';
 
 /** How a kind of layer is named, and whether it is feminine. */
 const KINDS: Readonly<Record<Layer['kind'], { noun: string; feminine: boolean }>> = {
@@ -14,10 +15,6 @@ const KINDS: Readonly<Record<Layer['kind'], { noun: string; feminine: boolean }>
   zone: { noun: 'La zone floue', feminine: true },
   comp: { noun: 'La composition', feminine: true },
 };
-
-/** A number as French writes it: at most `decimals` decimals, a comma. */
-export const frNumber = (n: number, decimals = 1): string =>
-  (Math.round(n * 10 ** decimals) / 10 ** decimals).toString().replace('.', ',');
 
 /** The words that name a layer and agree with it. */
 function subject(l: Layer) {

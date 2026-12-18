@@ -3,6 +3,7 @@
 // added at the end when it would be odd, taken away when a page comes; default names (« Page 3 ») following their
 // place. Pure: a change gives the new skeleton and the pages to write or forget; the studio keeps its history.
 import { blankPage, EMPTY_HASH } from './create.js';
+import { isCover } from './geometry.js';
 import { newUlid, type Ulid } from './ids.js';
 import type { Book } from './schema/book.js';
 import type { Page, PageRef } from './schema/page.js';
@@ -96,7 +97,7 @@ export function insertBlank(book: Book, at: number, o: StructureOptions = {}): S
 /** A copy of the page `page` (at `index`) put right after it; a cover is not copied. */
 export function duplicatePage(book: Book, index: number, page: Page, o: StructureOptions = {}): StructureChange {
   const ref = book.pages[index];
-  if (!ref || ref.role === 'cover-front' || ref.role === 'cover-back') return { book, added: [], removed: [] };
+  if (!ref || isCover(ref.role)) return { book, added: [], removed: [] };
   const { now, newId } = opts(o);
   const name = DEFAULT_NAME.test(ref.name) || ref.role === 'filler' ? `Page ${index + 1}` : `${ref.name} (copie)`;
   const copy: Page = { ...page, id: newId(), name: name.slice(0, 120), updatedAt: now.toISOString() };

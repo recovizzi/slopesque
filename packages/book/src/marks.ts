@@ -3,17 +3,9 @@
 // its hinge hatched and veiled, its safety zone; a soft cover's, an interior page's (its binding's side on the spine;
 // a perfect bound cover's comfort score hatched there). In the drawing's pixels; painted and snapped to by the editor,
 // never rendered. The shape is the editor's `PageMarks` (its host gives them as they are).
-import {
-  coverMarks,
-  coverSpineSide,
-  isSoft,
-  pageGeometry,
-  spineSideOf,
-  type Rect,
-  type SpineSide,
-} from './geometry.js';
+import { isCover, isSoft, placeMarks, placeOf, placeSpineSide, type Rect } from './geometry.js';
 import type { Book } from './schema/book.js';
-import { px } from './units.js';
+import { pxRect } from './units.js';
 
 export interface MarkLine {
   axis: 'x' | 'y';
@@ -28,8 +20,6 @@ export interface PageMarkSet {
   lines: MarkLine[];
   zones: MarkZone[];
 }
-
-const pxRect = (r: Rect): Rect => ({ x: px(r.x), y: px(r.y), w: px(r.w), h: px(r.h) });
 
 /** A rectangle's four sides as lines of `kind`. */
 const sides = (r: Rect, kind: MarkLine['kind']): MarkLine[] => [
@@ -53,13 +43,14 @@ function frame(outer: Rect, inner: Rect, kind: MarkZone['kind']): MarkZone[] {
 /** The gutter's shade: a band along the binding, as wide as the binding's extra margin. */
 const GUTTER_MM = 6;
 
+const roles = (book: Book) => book.pages.map(p => p.role);
+
 /** The marks of the page at `index` of the book (its number; 0 the front cover, the last the back cover). */
 export function pageMarks(book: Book, index: number): PageMarkSet {
-  const role = book.pages[index]?.role ?? 'interior';
-  const cover = role === 'cover-front' || role === 'cover-back';
-  if (cover && !isSoft(book)) {
-    const m = coverMarks(book.format, book, role);
-    const surface = { x: 0, y: 0, w: m.surface.w, h: m.surface.h };
+  const place = placeOf(roles(book), index);
+  const m = placeMarks(book.format, book, place);
+  const surface = { x: 0, y: 0, w: m.surface.w, h: m.surface.h };
+  if (isCover(place.role) && !isSoft(book)) {
     const fold = m.fold ? sides(pxRect(m.fold), 'fold') : [];
     const hinge: MarkZone[] = m.hinge ? [{ rect: pxRect(m.hinge), kind: 'hinge' }] : [];
     return {
@@ -67,25 +58,19 @@ export function pageMarks(book: Book, index: number): PageMarkSet {
       zones: [...frame(pxRect(surface), pxRect(m.face), 'wrap'), ...hinge],
     };
   }
-  const spine: SpineSide = cover ? coverSpineSide(role) : spineSideOf(index);
-  const g = pageGeometry(book.format, spine);
-  const surface = { x: 0, y: 0, w: g.surface.w, h: g.surface.h };
+  const t = m.face;
   const gutter: Rect =
-    spine === 'left'
-      ? { x: g.trim.x, y: g.trim.y, w: GUTTER_MM, h: g.trim.h }
-      : { x: g.trim.x + g.trim.w - GUTTER_MM, y: g.trim.y, w: GUTTER_MM, h: g.trim.h };
+    placeSpineSide(place) === 'left'
+      ? { x: t.x, y: t.y, w: GUTTER_MM, h: t.h }
+      : { x: t.x + t.w - GUTTER_MM, y: t.y, w: GUTTER_MM, h: t.h };
   // a perfect bound cover's comfort score along its spine, in place of the gutter's shade
-  const hinge = cover ? coverMarks(book.format, book, role).hinge : null;
-  const along: MarkZone = hinge ? { rect: pxRect(hinge), kind: 'hinge' } : { rect: pxRect(gutter), kind: 'gutter' };
+  const along: MarkZone = m.hinge ? { rect: pxRect(m.hinge), kind: 'hinge' } : { rect: pxRect(gutter), kind: 'gutter' };
   return {
-    lines: [...sides(pxRect(g.trim), 'trim'), ...sides(pxRect(g.safe), 'safe')],
-    zones: [...frame(pxRect(surface), pxRect(g.trim), 'bleed'), along],
+    lines: [...sides(pxRect(t), 'trim'), ...sides(pxRect(m.safe), 'safe')],
+    zones: [...frame(pxRect(surface), pxRect(t), 'bleed'), along],
   };
 }
 
 /** The finished part of a page (its trim; a cover's face), in px: what the screen renders show. */
-export function trimBoxPx(book: Book, index: number): Rect {
-  const role = book.pages[index]?.role ?? 'interior';
-  if (role === 'cover-front' || role === 'cover-back') return pxRect(coverMarks(book.format, book, role).face);
-  return pxRect(pageGeometry(book.format, spineSideOf(index)).trim);
-}
+export const trimBoxPx = (book: Book, index: number): Rect =>
+  pxRect(placeMarks(book.format, book, placeOf(roles(book), index)).face);

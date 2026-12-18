@@ -1,21 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { manifest } from '../test-support.js';
-import { bookBuildHash, canonicalJson, sha256Hex } from './build-hash.js';
-
-describe('canonicalJson', () => {
-  it('sorts the keys at every depth and drops undefined, as JSON does', () => {
-    expect(canonicalJson({ b: 1, a: { d: [2, { f: 1, e: 0 }], c: null }, u: undefined })).toBe(
-      '{"a":{"c":null,"d":[2,{"e":0,"f":1}]},"b":1}',
-    );
-    expect(canonicalJson([undefined, 'é'])).toBe('[null,"é"]');
-  });
-});
+import { bookBuildHash } from './build-hash.js';
 
 describe('bookBuildHash (T-174)', () => {
-  it('is SHA-256 in hexadecimal', async () => {
-    expect(await sha256Hex('abc')).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
-  });
-
   it('is the same for two exports of the same book at other times, by other extensions', async () => {
     const a = manifest(),
       b = { ...manifest(), build: { hash: 'other', extensionVersion: '0.4.1', date: '2027-01-02T03:04:05Z' } };

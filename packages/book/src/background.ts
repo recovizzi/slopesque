@@ -2,7 +2,7 @@
 // layer pinned at the bottom). Copied to the other pages of the spread or of the book (« Appliquer à la planche », « à
 // tout le livre »): the colour, and the pinned layer in place of theirs (a copy of its own, its picture's record with
 // it) — between pages of one size only (a cover's surface is not an interior page's).
-import { newId as newLayerId } from '@slopesque/draw';
+import { newLayerId } from './draw-seam.js';
 import { MAX_PAGE_LAYERS } from './page/rules.js';
 import type { Page } from './schema/page.js';
 

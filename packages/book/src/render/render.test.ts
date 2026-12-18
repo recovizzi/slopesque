@@ -5,13 +5,13 @@ import { describe, expect, it } from 'vitest';
 import { drawnBook, softBook, squareBook } from '../fixtures.js';
 import { loadPage } from '../load.js';
 import { SHAPES } from '../schema/format.js';
-import { coverMarks, pageSurfacePx } from '../geometry.js';
+import { coverMarks, pageSurfacePx, placeOf } from '../geometry.js';
 import { px } from '../units.js';
 import type { Book } from '../schema/book.js';
 import { endpaperDocument, spineDocument, spineSizePx } from '../cover/documents.js';
 import { onPaper } from './paper.js';
 import { drawingHash, renderKey } from './render-key.js';
-import { pageRenderSpec, placeOf, printBoxMm, RENDER_TARGETS, wholeRenderSpec } from './targets.js';
+import { pageRenderSpec, printBoxMm, RENDER_TARGETS, wholeRenderSpec } from './targets.js';
 import { pagesText } from './text.js';
 
 const { book, pages } = squareBook();

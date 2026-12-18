@@ -79,7 +79,7 @@ export const BookSchema = z.strictObject({
   /** The cover, the interior pages (an even number), the back cover. */
   pages: z.array(PageRefSchema),
   endpapers: EndpapersSchema,
-  /** A hard cover's spine (a soft book keeps it, unused). */
+  /** The spine of a hard or a perfect bound book (a stapled book keeps it, unused). */
   spine: SpineSchema,
   sound: SoundPlanSchema,
   customFonts: z.array(CustomFontSchema),

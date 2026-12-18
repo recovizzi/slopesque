@@ -1,6 +1,7 @@
 // The sounds of a book (ambiences and effects) and the plan that places them on its pages (SoundPlan). The plan sits
 // in the book's skeleton, so the timeline is computed without loading a page. A cue's pages and sounds are checked
-// together by `bookIssues` (invariants.ts). The page turn plays the reader's own rustle, or a sound of the book.
+// together by `bookIssues` (book-rules.ts, through `soundIssues` of sound/rules.ts). The page turn plays the reader's
+// own rustle, or a sound of the book.
 import { z } from 'zod';
 import { AssetIdSchema, CountSchema, NameSchema, PositiveSchema, UnitSchema } from './common.js';
 import { UlidSchema } from '../ids.js';
