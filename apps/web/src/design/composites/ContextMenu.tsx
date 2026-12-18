@@ -1,5 +1,5 @@
 // The menu of an element's second actions (`.context-area` around it, which has no box of its own: `display: contents`):
-// opened by a right click, by a long press of a finger or a pen (`HOLD_MS`, the finger kept still), or by Shift+F10 /
+// opened by a right click, by a long press of a finger or a pen (`TOUCH_HOLD_MS`, the finger kept still: the library's long press, pointer-drag.ts), or by Shift+F10 /
 // the Menu key on what has the focus, then under that element. At a point it opens under the pointer, and anywhere it is
 // a FloatingMenu (`place="point"`): in <body>, its width its items', kept inside the panel (the other side of the point,
 // or above it, when there is no room). Its entries are a Menu's — MenuItem (`danger`, `keys`…), MenuSection — and the
@@ -13,12 +13,8 @@
 // Sheet: context-menu.css (no custom property).
 import { useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { TOUCH_HOLD_MS, TOUCH_SLOP } from '../pointer-drag';
 import { FloatingMenu } from './Menu';
-
-/** How long a finger must stay down to open the menu. */
-export const HOLD_MS = 500;
-/** How far a finger may move (px) and still be holding. */
-const SLOP = 10;
 
 export interface ContextMenuProps {
   label: string;
@@ -91,7 +87,7 @@ export function ContextMenu({ label, items, disabled, touchHold = true, children
         hold.current = null;
         held.current = true;
         open({ x, y });
-      }, HOLD_MS),
+      }, TOUCH_HOLD_MS),
     };
   };
   const lift = () => {
@@ -100,7 +96,7 @@ export function ContextMenu({ label, items, disabled, touchHold = true, children
   };
   const onPointerMove = (e: PointerEvent<HTMLElement>) => {
     const h = hold.current;
-    if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > SLOP) drop();
+    if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > TOUCH_SLOP) drop();
   };
 
   const anchor = !opening ? null : 'el' in opening ? opening.el : point;

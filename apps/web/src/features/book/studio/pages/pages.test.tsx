@@ -4,50 +4,16 @@
 // page; its menu (a right click, its « ⋯ ») copies and removes a page, « Vérifier » a page with an alert to check;
 // Alt + → moves the focused page; a finger's long press then a drag moves a page (a swipe scrolls, the long press opens
 // no menu); the covers never move; the grid closes once a page is chosen.
-import { squareBook } from '@slopesque/book/fixtures';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { fakeKit } from '../../../draw/editor/test/fake-engine';
-import { MemoryBooks } from '../../storage';
-import { openSession, type Live } from '../session/live';
-import { StudioProvider } from '../session/state';
-import { TOUCH_HOLD_MS } from './drag';
-import { PageList } from './PageList';
+import { ids, pageListOf, thumb } from './test-support';
 
-type Made = ReturnType<typeof squareBook>;
-let n = 0;
-const sessions: Live[] = [];
+const show = pageListOf(fakeKit().kit);
 
-async function show(shape: 'column' | 'strip' | 'grid', onGrid = vi.fn(), edit?: (b: Made) => void) {
-  const store = MemoryBooks.open(`http://s|pages-${++n}`);
-  const b = squareBook();
-  edit?.(b);
-  await store.create(b);
-  const o = await store.open(b.book.id);
-  if (!o.ok) throw new Error('not opened');
-  const live = openSession({ store, book: o.book, writable: true, thumbs: o.thumbs, kit: fakeKit().kit, delay: 0 });
-  sessions.push(live);
-  const r = render(
-    <StudioProvider value={live.s}>
-      <PageList live={live} shape={shape} onGrid={onGrid} onRename={() => {}} say={() => {}} />
-    </StudioProvider>,
-  );
-  // the page open, its spread and its neighbours read
-  await waitFor(() => expect(r.container.querySelector('.mph-thumb-loading')).toBeNull());
-  return { live, b, onGrid, ...r };
-}
-
-afterEach(async () => {
-  vi.useRealTimers();
-  vi.restoreAllMocks();
-  cleanup();
-  await Promise.all(sessions.splice(0).map(l => l.close()));
-});
-
-/** The thumbnail labelled `label` (C1, 1…, C4). */
-const thumb = (label: string) => screen.getByRole('button', { name: new RegExp(`, ${label}(,|$)`) });
-const ids = (live: Live) => live.s.getState().book.pages.map(p => p.id);
+/** Past the library's long press of a finger (500 ms). */
+const TOUCH_HOLD_MS = 500;
 
 describe('the page list', () => {
   it('by spread: the covers and the first and last pages alone, pairs between; the page open marked', async () => {

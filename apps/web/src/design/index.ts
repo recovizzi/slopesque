@@ -19,6 +19,7 @@ export {
   type FileDropOptions,
 } from './hooks';
 export { useLongPress } from './long-press';
+export { usePointerDrag, type PointerDragHandlers, type PointerDragOptions, type PointerPoint } from './pointer-drag';
 export { Avatar, type AvatarProps, type AvatarSize } from './primitives/Avatar';
 export { Badge, type BadgeProps, type BadgeSize, type BadgeTone } from './primitives/Badge';
 export {

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The frieze of the Sons tab and the Page tab's slots (openspec add-book-app, book-app « Poser les sons sur les
 // pages »; F-172, F-173, F-175, F-178): a sound — or « Silence » — chosen then a page touched;
-// carried from the list, or a mark carried to another page (the pointer); a mark moved by ← →, taken off by Suppr and
+// carried from the list, or a mark carried to another page (the pointer; Échap cancels the carry); a mark moved by ← →, taken off by Suppr and
 // by ✕; Échap lets the choice go; a click on a page opens it; « Tout voir »; the left page in dashes when the right one
 // wins in landscape; the Page tab's two slots and what is heard; « Écouter depuis cette page »; a page removed with
 // its cues, then its sound deleted: undone in turn, the sound and then the page come back with their cues.
@@ -108,6 +108,23 @@ describe('putting sounds on pages', () => {
     under = null;
     act(() => carry(button('Mouette, bruitage sur la page 4')));
     expect(o.mark(4, 'effect')).toBe(o.gull.id);
+  });
+
+  it('Escape cancels a carry: nothing put, letting go after does nothing', async () => {
+    const o = await ready();
+    renderSounds(o);
+    const under = document.querySelector(`[data-frieze-page="${o.id(2)}"]`);
+    Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: () => under });
+    const handle = button('Choisir Forêt pour le poser sur une page');
+    act(() => {
+      fireEvent.pointerDown(handle, { pointerType: 'mouse', button: 0, clientX: 10, clientY: 10 });
+      fireEvent.pointerMove(window, { clientX: 40, clientY: 10 });
+    });
+    expect(document.querySelector('.mph-fz-ghost')).not.toBeNull();
+    act(() => void fireEvent.keyDown(document.body, { key: 'Escape' }));
+    expect(document.querySelector('.mph-fz-ghost')).toBeNull();
+    act(() => void fireEvent.pointerUp(window, { clientX: 40, clientY: 10 }));
+    expect(o.mark(2, 'ambiance')).toBeNull();
   });
 
   it('the tracks: the left page in dashes when the right one wins in landscape; « Tout voir »', async () => {
