@@ -9,3 +9,17 @@ export const state = f => f.evaluate(() => window.__MPH_TEST__.getState());
 export const idle = f => f.evaluate(() => window.__MPH_TEST__.whenIdle());
 /** The spread `position` shown at once (`goToSpread`). */
 export const goTo = (f, position) => f.evaluate(n => window.__MPH_TEST__.goToSpread(n), position);
+
+/** A page of the lab made small while `run` goes, then given back its size: under SwiftShader every frame is drawn, at
+ *  a cost of its pixels; what the engine keeps on the GPU does not depend on it. */
+export async function small(page, run) {
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 280, height: 200 });
+  await idle(page);
+  try {
+    return await run();
+  } finally {
+    await page.setViewportSize(size);
+    await idle(page);
+  }
+}

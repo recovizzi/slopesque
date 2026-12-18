@@ -3,10 +3,10 @@
 // a turn show is on the GPU in full when the turn starts and stays the same texture to its end (a picture loading
 // again, or made small while in view, gets another). The hard cover in 3072 px, where the lab's 256 MB cannot hold one
 // turn's pictures at their own size: they are decoded smaller (`textureScale`) rather than one of them reloading in
-// view; the two others at the lab's size (the budget does not depend on the binding). Run by `lab.mjs` on each
-// binding.
+// view; the two others in the lab's own pictures, 2048 px (the budget does not depend on the binding). On a small
+// page (`small`): the textures do not depend on it. Run by `lab.mjs` on each binding.
 import { check } from '../lib.mjs';
-import { api, idle } from './engine.mjs';
+import { api, idle, small } from './engine.mjs';
 
 /** One turn from `from`, each frame's textures of its two spreads: the ones not in full at its start, the ones
  *  changed since. */
@@ -49,7 +49,9 @@ async function reopen(page, side) {
   await idle(page);
 }
 
-export async function noReload(page, kind) {
+export const noReload = (page, kind) => small(page, () => travel(page, kind));
+
+async function travel(page, kind) {
   // the texture budget does not depend on the binding: the very large pages on the hard cover only
   const large = kind === 'hardcover';
   if (large) await reopen(page, 3072);
