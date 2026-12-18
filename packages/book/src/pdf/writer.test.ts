@@ -170,6 +170,7 @@ describe('the PDF writer', () => {
     expect(() => keptWriter().writer.addPage(bad)).toThrow(/images\[0\]: a clip/);
   });
 
+  // its own timeout: pdf-lib reads 48 pages back in 1 to 2 s, past the default 5 s when other suites load the machine
   it('writes as it goes: each page’s JPEG handed on as it is, the file whole at the end', async () => {
     const k = keptWriter();
     const jpegs = Array.from({ length: 48 }, (_, i) => flatJpeg(8, 8, [i * 5, 100, 200]));
@@ -188,7 +189,7 @@ describe('the PDF writer', () => {
     expect(text.startsWith('%PDF-1.7\n%')).toBe(true);
     expect(text.endsWith('%%EOF\n')).toBe(true);
     expect(text).toContain(`/ID [<${INFO.id}> <${INFO.id}>]`);
-  });
+  }, 15_000);
 
   it('refuses what it cannot write, before writing anything of the page', () => {
     const k = keptWriter();
