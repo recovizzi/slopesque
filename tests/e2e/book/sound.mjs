@@ -44,6 +44,7 @@ const dialog = f => f.getByRole('dialog', { name: `Aperçu de « ${SAMPLE} »` }
 async function importWav(f, name, seconds, hz, kind) {
   await tab(f)
     .locator('input[type="file"]')
+    .first() // the list's (the page turn's choice has its own)
     .setInputFiles({ name, mimeType: 'audio/wav', buffer: wav(seconds, hz) });
   const win = f.getByRole('dialog', { name: 'Importer un son' });
   await win.getByRole('button', { name: 'Importer' }).waitFor({ timeout: 10000 });
