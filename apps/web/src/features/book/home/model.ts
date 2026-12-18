@@ -2,6 +2,7 @@
 // author, without case or accents) and kept by the filters (format, state of publication) in the order chosen, the
 // active filters as chips, a card's words — its format, « il y a 2 h », the badge of its online copy.
 import {
+  backupDue,
   expiringSoon,
   publishStateOf,
   TRIM_MM,
@@ -22,6 +23,9 @@ export interface HomeFilters {
   sort: SortBy;
 }
 export const NO_FILTERS: HomeFilters = { shape: 'all', state: 'all', sort: 'edited' };
+
+/** A format's trim as a CSS aspect ratio (« 203 / 254 »): a cover drawn at its format. */
+export const trimRatio = (shape: BookShape): string => `${TRIM_MM[shape].w} / ${TRIM_MM[shape].h}`;
 
 export const SHAPE_NAMES: Record<BookShape, string> = { square: 'Carré', portrait: 'Portrait', landscape: 'Paysage' };
 export const SHAPES: readonly BookShape[] = ['square', 'portrait', 'landscape'];
@@ -103,3 +107,10 @@ export function publishBadge(m: ProjectMeta, now: number): { tone: BadgeTone; ic
 
 /** « 12 p. »: the interior pages (the covers aside). */
 export const pagesLabel = (m: ProjectMeta) => `${Math.max(0, m.pageCount - 2)} p.`;
+
+/** The book the backup reminder names: the one not backed up for the longest (null: none is due). */
+export function remindedBook(books: readonly ProjectMeta[], now: number): ProjectMeta | null {
+  const due = books.filter(b => backupDue(b, now));
+  due.sort((a, b) => (a.backupAt ?? a.createdAt).localeCompare(b.backupAt ?? b.createdAt));
+  return due[0] ?? null;
+}

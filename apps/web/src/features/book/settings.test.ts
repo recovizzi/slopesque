@@ -23,10 +23,10 @@ describe('the settings', () => {
 
   it('keep a change for their scope only, followed by the view', () => {
     const { result } = renderHook(() => useBookSettings('s|me'));
-    act(() => saveSettings('s|me', { author: { name: 'Rémi' }, autoBackup: true }));
-    expect(result.current.author.name).toBe('Rémi');
+    act(() => saveSettings('s|me', { author: { name: 'Léa' }, autoBackup: true }));
+    expect(result.current.author.name).toBe('Léa');
     resetSettings();
-    expect(loadSettings('s|me')).toMatchObject({ author: { name: 'Rémi' }, autoBackup: true, splash: true });
+    expect(loadSettings('s|me')).toMatchObject({ author: { name: 'Léa' }, autoBackup: true, splash: true });
     expect(loadSettings('s|other')).toEqual(DEFAULT_SETTINGS);
   });
 });

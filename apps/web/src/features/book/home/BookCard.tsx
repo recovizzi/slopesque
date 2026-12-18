@@ -16,7 +16,7 @@ import {
   type IconName,
 } from '../../../design';
 import { formatBytes } from '../../../lib/bytes';
-import { editedAgo, pagesLabel, publishBadge, SHAPE_NAMES } from './model';
+import { editedAgo, pagesLabel, publishBadge, SHAPE_NAMES, trimRatio } from './model';
 import type { ListedBook } from './useBookList';
 
 export type CardAction = 'open' | 'rename' | 'duplicate' | 'reshape' | 'save' | 'delete';
@@ -74,7 +74,7 @@ export function BookCard({ book, now, onAction }: BookCardProps) {
     <li className="mph-book">
       <ContextMenu label={book.title} items={items}>
         <Pressable className="mph-book-open" onClick={() => onAction('open')}>
-          <span className={cls('mph-cover', `is-${book.shape}`)}>
+          <span className={cls('mph-cover', `is-${book.shape}`)} style={{ aspectRatio: trimRatio(book.shape) }}>
             {book.url ? <img src={book.url} alt="" /> : <span className="mph-cover-title">{book.title}</span>}
           </span>
           <span className="mph-book-body">

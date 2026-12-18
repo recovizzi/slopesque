@@ -1,8 +1,8 @@
-// The book's binding (openspec add-book-app, « Nouveau livre », « Propriétés »; spec F-040b, F-069d; R2B-02): « Relié »,
-// a hard cover with its spine, « Non relié (agrafé) », a soft one like a magazine's, or « Dos carré collé », a soft one
-// glued around a flat spine; then a soft cover's finish (« Impression » or « Papier »). The same block in « Nouveau
-// livre » and in the book's properties, one choice a row; the finish last chosen comes back when the book is made soft
-// again, and stays when it goes from one soft binding to the other.
+// The book's binding (openspec add-book-app, « Nouveau livre », « Propriétés »; spec F-040b, F-069d): « Relié », a hard
+// cover with its spine, « Non relié (agrafé) », a soft one like a magazine's, or « Dos carré collé », a soft one glued
+// around a flat spine; then a soft cover's finish (« Impression » or « Papier »). The same block in « Nouveau livre »
+// and in the book's properties, one choice a row; the finish last chosen comes back when the book is made soft again,
+// and stays when it goes from one soft binding to the other.
 import { HARDCOVER, type Binding, type CoverFinish } from '@slopesque/book';
 import { useState } from 'react';
 import { Choice, Field, Segmented } from '../../../design';

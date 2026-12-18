@@ -3,7 +3,6 @@
 // filters, the backup reminder, the books as cards, the line that says where they are kept and what they weigh; empty:
 // the invitation to make the first one. A `.mph` dropped anywhere on it is imported; any other file is handed on too,
 // for its host to say why it is refused.
-import { backupDue, daysSince, type ProjectMeta } from '@slopesque/book';
 import { useRef, useState } from 'react';
 import {
   AppFrame,
@@ -13,8 +12,6 @@ import {
   FileInput,
   Icon,
   LoadingState,
-  MenuButton,
-  MenuItem,
   Note,
   SearchField,
   useNow,
@@ -24,16 +21,24 @@ import { formatBytes } from '../../../lib/bytes';
 import { MEMORY_ONLY, type StoreKind } from '../storage';
 import { BookCard, type CardAction } from './BookCard';
 import { FilterChips, FiltersMenu, isFiltered } from './Filters';
-import { NO_FILTERS, shownBooks, type HomeFilters } from './model';
+import { NO_FILTERS, remindedBook, shownBooks, type HomeFilters } from './model';
+import { NewMenu } from './NewMenu';
+import { Reminder } from './Reminder';
 import type { ListedBook } from './useBookList';
 
 export const isMph = (f: File) => /\.mph$/i.test(f.name);
+/** Said in place of the books when their list does not read. */
+export const LIST_FAILED = 'Tes livres ne se lisent pas pour l’instant.';
 /** Every dropped file goes to `onImport`: a wrong one is refused there, with its message, not ignored. */
 const anyFile = () => true;
+const plural = (n: number, one: string, many: string) => `${n} ${n < 2 ? one : many}`;
 
 export interface HomeProps {
   books: readonly ListedBook[];
   loaded: boolean;
+  /** The list could not be read: said, with « Réessayer » (`onRetry`), never as an empty home. */
+  failed?: boolean;
+  onRetry?: () => void;
   bytes: number;
   kind: StoreKind;
   autoBackup: boolean;
@@ -48,45 +53,6 @@ export interface HomeProps {
   onSample?: () => void;
   /** A frame's layout given (tests, kit): nothing measured. */
   layout?: FrameLayout;
-}
-
-const plural = (n: number, one: string, many: string) => `${n} ${n < 2 ? one : many}`;
-
-/** The book the reminder names: the one not backed up for the longest. */
-export function remindedBook(books: readonly ProjectMeta[], now: number): ProjectMeta | null {
-  const due = books.filter(b => backupDue(b, now));
-  due.sort((a, b) => (a.backupAt ?? a.createdAt).localeCompare(b.backupAt ?? b.createdAt));
-  return due[0] ?? null;
-}
-
-function NewMenu({ onNew, onPick, onSample }: { onNew: () => void; onPick: () => void; onSample?: () => void }) {
-  return (
-    <MenuButton
-      label="Nouveau livre"
-      className="mph-new-menu"
-      trigger={(open, toggle) => (
-        <Button icon="plus" aria-haspopup="menu" aria-expanded={open} onClick={toggle}>
-          Nouveau livre <Icon name="chevronDown" size={14} />
-        </Button>
-      )}
-    >
-      {close => (
-        <>
-          <MenuItem icon="book" onClick={() => (close(), onNew())}>
-            Nouveau livre…
-          </MenuItem>
-          <MenuItem icon="upload" onClick={() => (close(), onPick())}>
-            Importer un projet .mph…
-          </MenuItem>
-          {onSample && (
-            <MenuItem icon="spreads" onClick={() => (close(), onSample())}>
-              Livre d’exemple
-            </MenuItem>
-          )}
-        </>
-      )}
-    </MenuButton>
-  );
 }
 
 export function Home(p: HomeProps) {
@@ -118,6 +84,13 @@ export function Home(p: HomeProps) {
           {p.kind === 'memory' && <Note tone="danger">{MEMORY_ONLY}</Note>}
           {!p.loaded ? (
             <LoadingState>Chargement…</LoadingState>
+          ) : p.failed ? (
+            <Note tone="alert">
+              {LIST_FAILED}{' '}
+              <Button size="sm" variant="ghost" onClick={p.onRetry}>
+                Réessayer
+              </Button>
+            </Note>
           ) : p.books.length === 0 ? (
             <div className="mph-empty">
               <EmptyState icon="book" framed action={<Button onClick={p.onNew}>Créer mon premier livre</Button>}>
@@ -147,18 +120,12 @@ export function Home(p: HomeProps) {
               </div>
               <FilterChips value={filters} onChange={setFilters} />
               {reminded && (
-                <Note tone="pending" className="mph-reminder">
-                  « {reminded.title} » n’a pas de sauvegarde depuis{' '}
-                  {plural(daysSince(reminded.backupAt ?? reminded.createdAt, now), 'jour', 'jours')}.
-                  <span className="mph-reminder-actions">
-                    <Button size="sm" icon="download" onClick={() => p.onAction(reminded.id, 'save')}>
-                      Sauvegarder (.mph)
-                    </Button>
-                    <Button size="sm" variant="ghost" onClick={p.onLater}>
-                      Plus tard
-                    </Button>
-                  </span>
-                </Note>
+                <Reminder
+                  book={reminded}
+                  now={now}
+                  onSave={() => p.onAction(reminded.id, 'save')}
+                  onLater={p.onLater}
+                />
               )}
               {shown.length ? (
                 <ul className="mph-books" aria-label="Livres">
