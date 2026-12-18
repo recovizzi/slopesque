@@ -50,6 +50,8 @@ async function esm() {
         },
         formats: ['es'],
       },
+      // the chunk the entries share is the engine (else rollup names it after its first module)
+      rollupOptions: { output: { chunkFileNames: 'engine-[hash].js' } },
     },
   });
   fs.rmSync(old, { recursive: true, force: true });

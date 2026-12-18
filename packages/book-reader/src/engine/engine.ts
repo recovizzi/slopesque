@@ -5,24 +5,26 @@ import type { RenderPreset } from '@slopesque/book';
 import { newMachine } from '../interaction/interaction-machine.js';
 import { newGovernor, pauseGovernor, type Quality } from '../quality.js';
 import { disposeBook, tuneBook } from '../scene/book-mesh.js';
-import type { TextureKey } from '../textures/lod.js';
+import type { TextureKey } from '../textures/keys.js';
 import { FADE_MS } from '../audio/book-audio.js';
 import type { AudioSnapshot } from '../audio/types.js';
 import { EngineCore } from './core.js';
 import { watchCanvas } from './lifecycle.js';
 import { placeOf, placeSettled } from './place.js';
 import { testApi } from './test-api.js';
-import type { EngineOptions } from './types.js';
+import type { EngineOptions, TestApi } from './types.js';
 
 export class BookEngine extends EngineCore {
   /** The audio attached (`attachAudio`): its state for the test API. */
   audioProbe: (() => AudioSnapshot) | null = null;
   private heard = '';
+  /** The test API this engine put on `window.__MPH_TEST__` (test mode). */
+  private readonly api: TestApi | null = null;
 
   constructor(o: EngineOptions) {
     super(o);
     this.cleanups.push(this.watch(o.canvas));
-    if (this.test) window.__MPH_TEST__ = testApi(this);
+    if (this.test) window.__MPH_TEST__ = this.api = testApi(this);
   }
 
   // —— what the hosts ask ——
@@ -149,7 +151,8 @@ export class BookEngine extends EngineCore {
     disposeBook(this.meshes);
     this.stage.dispose();
     this.listeners.clear();
-    if (this.test && window.__MPH_TEST__) delete window.__MPH_TEST__;
+    // another engine's (a test-mode preview beside a test-mode lab) is left in place
+    if (this.api && window.__MPH_TEST__ === this.api) delete window.__MPH_TEST__;
   }
 
   /** The canvas's size and its WebGL context watched. */
