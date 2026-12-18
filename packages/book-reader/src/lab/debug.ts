@@ -1,11 +1,13 @@
-// The lab's debugging helpers (F-107): the grid of the leaves that curl (wireframe), the turning page's fold axis, its grab point and
-// pointer, the proxies the pointer is tested on (hit boxes). Lines in the book's frame, drawn over it.
+// The lab's debugging helpers (F-107): the grid of the leaves that curl (wireframe), the turning page's fold axis (its
+// curl as drawn: `turnCurl`), its grab point and pointer, the proxies the pointer is tested on (hit boxes). Lines in
+// the book's frame, drawn over it; nothing made while every helper is off.
 import { BufferGeometry, Float32BufferAttribute, LineBasicMaterial, LineSegments, type Object3D } from 'three';
-import { curlFrame, curlParams, minCurlRadius } from '../curl/curl.js';
+import { curlFrame } from '../curl/curl.js';
 import { leafSize } from '../book/layout.js';
 import { proxies } from '../engine/picking.js';
 import type { BookEngine } from '../engine/engine.js';
 import { curledLeaves } from '../scene/book-mesh.js';
+import { leavesOf, turnCurl } from '../turns/leaf-pose.js';
 
 export interface DebugFlags {
   wireframe: boolean;
@@ -34,12 +36,19 @@ export class DebugLayer {
 
   /** The lines for the state drawn. */
   update(): void {
+    const { foldAxis, anchor, hitBoxes } = this.flags;
+    if (!foldAxis && !anchor && !hitBoxes) {
+      this.lines.visible = false;
+      return;
+    }
     const e = this.engine;
     const d = e.dims;
     const r = e.reading;
+    const g = e.meshes.sheetGeometry.parameters;
+    const leaves = leavesOf(r, [g.widthSegments, g.heightSegments]);
     const pts: number[] = [];
     const seg = (a: number[], b: number[]) => pts.push(...a, ...b);
-    if (this.flags.hitBoxes)
+    if (hitBoxes)
       for (const p of proxies(d, r.flipper.left)) {
         const c = [
           [p.x0, p.y0],
@@ -50,37 +59,25 @@ export class DebugLayer {
         for (let i = 0; i < 4; i++) seg([...c[i]!, p.z + 0.05], [...c[(i + 1) % 4]!, p.z + 0.05]);
       }
     for (const t of r.flipper.turns) {
-      const { w, h } = leafSize(d, t.leaf);
+      const { h } = leafSize(d, t.leaf);
       const z = 2 * d.tc + d.block + 0.1;
       const at = (x: number, y: number) => [t.dir * x, y - h / 2, z];
-      if (this.flags.anchor) {
+      if (anchor) {
         const k = 0.4;
         seg(at(t.G.x - k, t.G.y), at(t.G.x + k, t.G.y));
         seg(at(t.G.x, t.G.y - k), at(t.G.x, t.G.y + k));
         seg(at(t.T.x - k, t.T.y - k), at(t.T.x + k, t.T.y + k));
         seg(at(t.T.x - k, t.T.y + k), at(t.T.x + k, t.T.y - k));
       }
-      if (this.flags.foldAxis) {
-        const c = curlParams({
-          G: t.G,
-          T: t.T,
-          W: w,
-          H: h,
-          radiusRatio: r.preset.curl.radiusRatio,
-          liftRatio: 0,
-          landing: r.preset.curl.landing,
-          minRadius: minCurlRadius(w, h, r.preset.curl.segments),
-          settling: t.motion.kind !== 'drag',
-          side: 1,
-        });
-        const f = curlFrame(c);
+      if (foldAxis) {
+        const f = curlFrame(turnCurl(d, leaves, t));
         if (!f.flat) seg(at(f.ax - f.ny * h * 2, f.ay + f.nx * h * 2), at(f.ax + f.ny * h * 2, f.ay - f.nx * h * 2));
       }
     }
-    const g = new BufferGeometry();
-    g.setAttribute('position', new Float32BufferAttribute(pts, 3));
+    const lines = new BufferGeometry();
+    lines.setAttribute('position', new Float32BufferAttribute(pts, 3));
     this.lines.geometry.dispose();
-    this.lines.geometry = g;
+    this.lines.geometry = lines;
     this.lines.visible = pts.length > 0;
   }
 
