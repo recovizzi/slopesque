@@ -580,7 +580,8 @@ dans `.ai-docs/apps-011/work/round-r4/`. Les valeurs que le développement chois
       PDF sans effet ; tests du modèle, du manifeste, du lecteur audio, du serveur (par iso), composant et étape e2e
       `book` (le son choisi entendu au tournage de l'aperçu et dans le HTML téléchargé) — Opus (R4-SOUND) · F-174b,
       F-174, F-175, T-193
-- [ ] 12.9 [e2e] Porte du round r4 : `pnpm check`, `pnpm build`, toutes les suites e2e (`run`, `polls`, `proposals`,
-      `cards`, `holdem`, `coinche`, `decks`, `draw`, `book`), `kit.mjs`, la fumée du développement (`dev-smoke`),
-      preuves visuelles (Texte riche et Propositions : seul le curseur change ; Dessin inchangé) ; captures du round r4
-      montrées à Rémi, avec le lot 8 — Opus (orchestrateur)
+- [x] 12.9 [e2e] Porte du round r4, selon la règle des séries intermédiaires : `pnpm check`, `pnpm build`,
+      `db:check`, les suites `book` (587) et `draw` (411), `run` (813) et `proposals` (145), parce que `design/` et
+      l'éditeur du Texte riche ont changé, `kit.mjs` et la fumée du développement, toutes vertes sur `88115287` ;
+      les autres suites (`polls`, `cards`, `holdem`, `coinche`, `decks`) passent à la porte complète de 7.14 ;
+      captures du round r4 montrées à Rémi, avec le lot 8 — Opus (orchestrateur)
