@@ -9,8 +9,10 @@ export const AssetIdSchema = z.string().regex(/^[0-9a-f]{64}$/);
 /** An opaque content fingerprint, as the host computes it. */
 export const HashSchema = z.string().min(1).max(128);
 export const IsoSchema = z.iso.datetime();
+/** The longest name a person gives (a book's title, its author, a page, a sound, a font). */
+export const NAME_MAX = 120;
 /** A name a person gave (a book, a page, a sound, a font). */
-export const NameSchema = z.string().min(1).max(120);
+export const NameSchema = z.string().min(1).max(NAME_MAX);
 export const UnitSchema = z.number().min(0).max(1);
 export const PositiveSchema = z.number().positive();
 export const CountSchema = z.number().int().min(0);

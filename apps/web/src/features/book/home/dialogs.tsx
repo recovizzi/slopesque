@@ -1,10 +1,11 @@
 // The home's small windows (openspec add-book-app, « Accueil »): renaming a book, and deleting one for good — no
 // bin; an online book is said to leave the books' domain too (« Il sera aussi retiré de <domaine> »: F-017, F-149b);
 // its `.mph` backups in the downloads stay.
+import { NAME_MAX } from '@slopesque/book';
 import { ConfirmDialog, RenameDialog as Rename } from '../../../design';
 
-/** A book's title at most. */
-export const TITLE_MAX = 120;
+/** A book's title at most (the model's name). */
+export const TITLE_MAX = NAME_MAX;
 /** A title as kept: spaces squeezed, trimmed, cut to its length. */
 export const cleanTitle = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, TITLE_MAX);
 

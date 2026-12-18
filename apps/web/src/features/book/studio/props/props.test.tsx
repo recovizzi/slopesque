@@ -2,7 +2,7 @@
 // The studio's properties and what they change (openspec add-book-app, book-app « Propriétés de la page, du livre et
 // des sons », « Fond de page », « Calque texte riche et modèle « page texte » »; T-150, T-152): a background colour on
 // the page (in its content when no editor is on it), given to the whole book; « Faire de cette page une page texte » once, its layers kept; the
-// book's author and text size; the Sons tab; the chosen element moved, made opaque or locked by the editor's
+// page's name (a space added is no rename); the book's author and text size; the Sons tab; the chosen element moved, made opaque or locked by the editor's
 // handle, in millimetres from the finished page.
 import { squareBook } from '@slopesque/book/fixtures';
 import { backgroundOf, makeFormat, PX_PER_MM, trimBoxPx } from '@slopesque/book';
@@ -162,6 +162,19 @@ describe('the pane', () => {
       b.pages.slice(1, -1).forEach(p => expect(colourOf(live, p.id) ?? 'not read').toMatch(/#c4e6fbff|not read/)),
     );
     expect(b.pages.slice(1, -1).filter(p => colourOf(live, p.id) === '#c4e6fbff').length).toBeGreaterThan(1);
+  });
+
+  it('Page: its name renamed on Entrée; a space added at its end is no rename', async () => {
+    const { live } = await show();
+    const name = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Nom' });
+    const was = name.value;
+    const touched = vi.spyOn(live.saver, 'touch');
+    await userEvent.type(name, ' {Enter}');
+    expect(touched).not.toHaveBeenCalled();
+    expect(name.value).toBe(was);
+    await userEvent.type(name, 'bis{Enter}');
+    expect(touched).toHaveBeenCalledTimes(1);
+    expect(live.s.getState().book.pages.find(p => p.id === live.s.getState().current)?.name).toBe(`${was}bis`);
   });
 
   it('Livre: the author and the text size; Sons: the book’s sounds and the frieze', async () => {

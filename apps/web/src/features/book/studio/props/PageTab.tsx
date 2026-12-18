@@ -3,9 +3,9 @@
 // name, its background, its sounds (sounds/PageSounds.tsx, given by the pane), « Impression : 2 alertes à vérifier »
 // (its alerts not checked; nothing when none) that opens the Impression tab on this page, then the chosen element;
 // for a cover, its spine and endpapers.
-import { backgroundOf, printAlertCounts, printCheck } from '@slopesque/book';
-import { useState, type ReactNode } from 'react';
-import { Button, Dot, Field, LoadingState, Note, TextInput } from '../../../../design';
+import { backgroundOf, NAME_MAX, printAlertCounts, printCheck } from '@slopesque/book';
+import type { ReactNode } from 'react';
+import { Button, Dot, Field, InlineEdit, LoadingState, Note } from '../../../../design';
 import { CoverProps } from '../cover/CoverProps';
 import { setImportant, setPageColour, setPageImage } from '../actions';
 import type { Live } from '../session/live';
@@ -30,23 +30,9 @@ export interface PageTabProps {
 }
 
 function NameField({ live, id, name, focus }: { live: Live; id: string; name: string; focus: boolean }) {
-  const [text, setText] = useState(name);
-  const [was, setWas] = useState(name);
-  if (was !== name) {
-    setWas(name);
-    setText(name);
-  }
-  const done = () => (text.trim() && text !== name ? rename(live, id, text) : setText(name));
   return (
     <Field label="Nom">
-      <TextInput
-        value={text}
-        maxLength={120}
-        autoFocus={focus}
-        onChange={e => setText(e.target.value)}
-        onBlur={done}
-        onKeyDown={e => e.key === 'Enter' && done()}
-      />
+      <InlineEdit value={name} maxLength={NAME_MAX} autoFocus={focus} onCommit={n => rename(live, id, n)} />
     </Field>
   );
 }

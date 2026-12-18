@@ -77,6 +77,7 @@ export { Floating, type FloatingProps } from './composites/Floating';
 export { GlassToneButton, GlassToneProvider, type GlassTone, type GlassToneButtonProps } from './composites/GlassTone';
 export { HoverTip } from './composites/HoverTip';
 export { ImageGrid, type ImageGridItem, type ImageGridProps } from './composites/ImageGrid';
+export { InlineEdit, type InlineEditProps } from './composites/InlineEdit';
 export { InputGroup, type InputGroupProps } from './composites/InputGroup';
 export { Lightbox, type LightboxProps } from './composites/Lightbox';
 export { List, ListRow, type ListProps, type ListRowProps } from './composites/List';

@@ -113,7 +113,7 @@ export {
 } from './create.js';
 export { reshapeTo, type BookReshape } from './reshape.js';
 export * from './binding.js';
-export { slugFromTitle } from './slug.js';
+export { retitle, slugFromTitle } from './slug.js';
 export { checkPublishName, type PublishNameCheck, type PublishNameReason } from './publish-name.js';
 export {
   asRichDoc,
