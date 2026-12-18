@@ -11,7 +11,7 @@ import { Button, cls, Divider, Icon, Pressable, RichText, ScrollArea } from '../
 import { markLines, PERIOD_LABELS } from './line-times';
 import { DEFAULT_REACTIONS, THUMBS_UP, type CustomEmoji } from '../../../lib/emoji';
 import { react } from '../actions';
-import { EmojiPicker } from '../../pickers/emoji/EmojiPicker';
+import { EmojiPicker } from '../../pickers';
 import { useChatComposer } from '../composer/context';
 import { inScope, unreadCount, unreadTitle } from '../model';
 import { Line } from './Line';

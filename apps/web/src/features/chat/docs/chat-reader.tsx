@@ -8,7 +8,7 @@ import type { MessageView } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
 import { Button, IconButton, Timestamp } from '../../../design';
 import { react } from '../actions';
-import { EmojiPicker } from '../../pickers/emoji/EmojiPicker';
+import { EmojiPicker } from '../../pickers';
 import { replyInChat } from '../insert';
 import { Reactions } from '../messages/Reactions';
 import { Author } from '../messages/Reply';

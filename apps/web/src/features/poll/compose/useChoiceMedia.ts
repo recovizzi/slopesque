@@ -7,7 +7,7 @@
 import { useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import type { StickerView } from '@slopesque/shared';
 import { upload } from '../../../app/upload';
-import type { Gif } from '../../pickers/gifs/model';
+import type { Gif } from '../../pickers';
 import type { MediaTarget } from './ChoiceRow';
 import { atRow, insertAt, setChoice, setPic, type Draft, type DraftPic } from '../model';
 
