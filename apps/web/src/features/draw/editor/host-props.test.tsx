@@ -222,4 +222,26 @@ describe('the host’s history', () => {
     mount();
     expect(screen.getByRole('button', { name: /Annuler/ }).hasAttribute('disabled')).toBe(true);
   });
+
+  test('its buttons follow can() when the editor’s state changes, or when the host gives a new history', () => {
+    const can = { undo: false, redo: false };
+    const history: HostHistory = { undo: vi.fn(), redo: vi.fn(), can: () => ({ ...can }) };
+    const { choose, ids, view } = mount({ history });
+    const redo = () => screen.getByRole('button', { name: /Rétablir/ });
+    expect(redo().hasAttribute('disabled')).toBe(true);
+    can.redo = true; // not watched: read again with the editor's next change
+    choose([ids[0]]);
+    expect(redo().hasAttribute('disabled')).toBe(false);
+    view.rerender(
+      <DrawEditor
+        profile={FULL_PROFILE}
+        document={withRects(2)}
+        blobs={new Map()}
+        onChange={() => {}}
+        title="Page 3"
+        history={{ ...history, can: () => ({ undo: false, redo: false }) }}
+      />,
+    );
+    expect(redo().hasAttribute('disabled')).toBe(true);
+  });
 });
