@@ -5,19 +5,20 @@
 // and keeps the address `#page-N` up to date. `?test=1`: the test mode.
 import './reader.css';
 import '../audio/control.css';
-import { engineDims, pageOfPosition, positionOfPage, type BookDims } from '../book/layout.js';
+import { FADE_MS } from '../audio/book-audio.js';
+import { engineDims, pageOfPosition, positionOfPage, spreadView, type BookDims } from '../book/layout.js';
 import { readManifest } from '../book/manifest.js';
 import type { EngineBook } from '../book/source.js';
 import { spreadText } from '../book/text.js';
 import { BookEngine } from '../engine/engine.js';
+import { placeOf } from '../engine/place.js';
 import { spreadLabel, word } from '../i18n.js';
-import { spreadView } from '../book/layout.js';
 import { webgl2Available } from '../support.js';
 import { mountControls } from './controls.js';
-import { placeOf } from '../engine/place.js';
 import { mountFlatReader } from './flat-reader.js';
 import { manifestSource, readerHost } from './page.js';
 import { flatHost, mountReaderSound, type ReaderSound } from './sound.js';
+import { watchPage } from './watch.js';
 
 async function manifest(): Promise<unknown> {
   const from = manifestSource(document);
@@ -73,6 +74,7 @@ function start(book: EngineBook): void {
       spread(p);
       host.send({ type: 'place', slots: host.place() });
     });
+    spread(r.position());
     const started = sound?.audio.snapshot().started ?? false;
     sound?.dispose();
     sound = mountReaderSound(host, book, base, started);
@@ -84,13 +86,13 @@ function start(book: EngineBook): void {
       show,
       sound?.control ?? null,
     );
-    document.addEventListener('visibilitychange', () =>
-      host.send(document.hidden ? { type: 'pause', fadeMs: 300 } : { type: 'resume', fadeMs: 300 }),
-    );
     controls.setLabel(label(r.position()));
-    addEventListener('hashchange', () => {
-      const p = anchored(d);
-      if (p !== null && p !== r.position()) r.goTo(p);
+    watchPage({
+      hash() {
+        const p = anchored(d);
+        if (p !== null && p !== r.position()) r.goTo(p);
+      },
+      visible: shown => host.send({ type: shown ? 'resume' : 'pause', fadeMs: FADE_MS }),
     });
   };
   if (!webgl2Available()) return flat(first, word(book.lang, 'noWebgl'));
@@ -116,6 +118,13 @@ function start(book: EngineBook): void {
     loading.remove();
     return flat(first, word(book.lang, 'noWebgl'));
   }
+  const unwatch = watchPage({
+    hash() {
+      const p = anchored(d);
+      if (p !== null && p !== engine.reading.position) engine.goTo(p);
+    },
+    visible: shown => (shown ? engine.resume() : engine.pause()),
+  });
   sound = mountReaderSound(engine, book, base);
   controls = mountControls(root, book.lang, engine, show, sound?.control ?? null);
   controls.setLabel(label(engine.reading.position));
@@ -125,16 +134,12 @@ function start(book: EngineBook): void {
     if (e.type === 'spread') spread(e.position);
     if (e.type === 'fallback') {
       const at = engine.reading.position;
+      unwatch();
       engine.dispose();
       canvas.remove();
       flat(at, word(book.lang, 'contextLost'));
     }
   });
-  addEventListener('hashchange', () => {
-    const p = anchored(d);
-    if (p !== null && p !== engine.reading.position) engine.goTo(p);
-  });
-  document.addEventListener('visibilitychange', () => (document.hidden ? engine.pause() : engine.resume()));
 }
 
 manifest()

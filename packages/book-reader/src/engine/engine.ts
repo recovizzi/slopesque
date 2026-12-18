@@ -6,14 +6,13 @@ import { newMachine } from '../interaction/interaction-machine.js';
 import { newGovernor, pauseGovernor, type Quality } from '../quality.js';
 import { disposeBook, tuneBook } from '../scene/book-mesh.js';
 import type { TextureKey } from '../textures/lod.js';
+import { FADE_MS } from '../audio/book-audio.js';
 import type { AudioSnapshot } from '../audio/types.js';
 import { EngineCore } from './core.js';
 import { watchCanvas } from './lifecycle.js';
 import { placeOf, placeSettled } from './place.js';
 import { testApi } from './test-api.js';
 import type { EngineOptions } from './types.js';
-
-const FADE_MS = 300;
 
 export class BookEngine extends EngineCore {
   /** The audio attached (`attachAudio`): its state for the test API. */
