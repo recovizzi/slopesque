@@ -132,7 +132,7 @@ three.js (WebGL 2, MIT), cœur TypeScript sans React, un petit hôte React dans 
 modules de three.js (bloom, SMAA, sortie ; vignette et grain dans une passe à nous). Chargement en trois niveaux : MPH
 sans three ; le moteur à la première animation ou au premier aperçu, gardé (rendu en pause) ; le reste (capture,
 zip, encodeur, PDF, lecteur IIFE en texte) à la demande. Budgets : l'entrée du moteur et le lecteur autonome ≤ 250 000 octets gzip chacun,
-three.js et ce qu'ils importent de `book` compris (vérifié par le lint, contrôle 21), textures ≤ 128 Mo dans le panneau (GPU partagé avec la page), contexte libéré en quittant. Mode test
+three.js et ce qu'ils importent de `book` compris (vérifié par la construction du moteur, qui garde aussi la mention de licence MIT de three.js), textures ≤ 128 Mo dans le panneau (GPU partagé avec la page), contexte libéré en quittant. Mode test
 déterministe (`?test=1`, horloge virtuelle, graine fixe, `window.__MPH_TEST__`). Préréglage par défaut versionné
 (`presets/default.json`), figé après la porte **G1**.
 
@@ -751,7 +751,8 @@ développement** : l'orchestrateur aligne ce texte sur le code à la fusion.
   Slopesque ni n'y renvoie : l'accueil (le livre de présentation remplace la petite page « Livres créés par des joueurs
   de Slopesque… »), les pages 404 et 503, le chrome du lecteur (titres, aides, liens, icône), le `<title>` et les
   balises méta, l'image d'aperçu, `robots.txt`, les fichiers du lecteur (`/_/`, commentaires et bannières de licence
-  compris : les licences restent servies par le dépôt et l'extension) et les **en-têtes** (ni `Server`, ni
+  compris : les licences restent servies par le dépôt et l'extension ; seule la mention de licence MIT de three.js,
+  qui ne nomme que three.js, reste dans le lecteur, décision 92) et les **en-têtes** (ni `Server`, ni
   `X-Powered-By`, ni rien qui dise le nom). Un test du serveur parcourt toutes les routes de l'hôte des livres (accueil
   et ses fichiers, un livre publié, son manifeste, `og.jpg`, une adresse inconnue, le 503, `robots.txt`, `/_/`) et
   vérifie qu'aucun corps texte ni aucun en-tête ne contient « slopesque » (sans casse). Le domaine des livres est
@@ -1049,7 +1050,7 @@ Rémi a essayé `feat/book-app` à `7eefb9b7` (proposal, décisions 86 à 89 ; s
 - **Courbure peu naturelle** (R-01) → prototype précoce dans `?book-lab`, porte G1, test de conservation des longueurs.
 - **GPU et mémoire du panneau** (R-04, R-16, R-24) → budgets « mobile », LOD, qualité adaptative, contexte libéré,
   historique borné en octets, rendu d'export page par page.
-- **Taille de l'extension** (R-19) → trois niveaux de chargement, budget vérifié par le lint, encodeur et polices à la
+- **Taille de l'extension** (R-19) → trois niveaux de chargement, budget vérifié par la construction du moteur, encodeur et polices à la
   demande.
 - **Tiptap dans une page zoomée** (R-20) → banc M0 passé (§15) : flottants par portail ; repli (édition à l'échelle 1
   dans un calque superposé) gardé en réserve.

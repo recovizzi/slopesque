@@ -124,6 +124,13 @@ body {
     opacity 250ms ease,
     transform 250ms ease;
 }
+.mph-flat[data-zoomed='true'] {
+  cursor: grab;
+  touch-action: none;
+}
+.mph-flat[data-zoomed='true']:active {
+  cursor: grabbing;
+}
 .mph-flat[data-turning='true'] img {
   opacity: 0;
   transform: scale(0.98);

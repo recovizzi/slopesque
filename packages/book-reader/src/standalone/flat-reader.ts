@@ -1,15 +1,20 @@
 // The 2D reader (spec « Lecteur de secours sans WebGL », F-162): the spreads as pictures side by side, a simple CSS
-// turn, the same positions, controls, address and text as the 3D reader. Used when WebGL 2 is missing, or when a
-// lost context does not come back. The pictures of the spreads near (±2) are kept, the others freed.
+// turn, the same positions, controls, address and text as the 3D reader; − and + (the buttons, the keys) zoom the
+// double page, dragged once zoomed (flat-zoom.ts). Used when WebGL 2 is missing, or when a lost context does not come
+// back. The pictures of the spreads near (±2) are kept, the others freed.
 import { coverBackSlot, spreadView, type BookDims } from '../book/layout.js';
 import type { EngineBook, Picture } from '../book/source.js';
+import { KEY_ZOOM } from '../interaction/interaction-machine.js';
 import { pageKey, type TextureKey } from '../textures/keys.js';
+import { FLAT_REST, flatTransform, panFlat, zoomFlat, type FlatView } from './flat-zoom.js';
 
 export interface FlatReader {
   position(): number;
   goTo(position: number): void;
   next(): void;
   prev(): void;
+  zoomIn(): void;
+  zoomOut(): void;
   dispose(): void;
 }
 
@@ -35,6 +40,37 @@ function keysOf(d: BookDims, position: number): TextureKey[] {
   if (v.closed === 'front') return [pageKey(0)];
   if (v.closed === 'back') return [pageKey(coverBackSlot(d))];
   return [v.left === null ? 'endpaper-front' : pageKey(v.left), v.right === null ? 'endpaper-back' : pageKey(v.right)];
+}
+
+/** The zoom of the double page in `box` (its pictures), dragged with a pointer once zoomed. */
+function flatZoom(box: HTMLElement, max: number): { by(factor: number): void } {
+  let view: FlatView = FLAT_REST;
+  let drag: { id: number; x: number; y: number } | null = null;
+  const size = () => {
+    const pictures = [...box.querySelectorAll('img')];
+    return { w: pictures.reduce((w, p) => w + p.offsetWidth, 0), h: Math.max(0, ...pictures.map(p => p.offsetHeight)) };
+  };
+  const show = (v: FlatView) => {
+    view = v;
+    box.style.transform = v.zoom > 1 ? flatTransform(v) : '';
+    box.dataset.zoomed = String(v.zoom > 1);
+  };
+  box.addEventListener('pointerdown', e => {
+    if (view.zoom <= 1) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    box.setPointerCapture?.(e.pointerId);
+  });
+  box.addEventListener('pointermove', e => {
+    if (drag?.id !== e.pointerId) return;
+    show(panFlat(view, e.clientX - drag.x, e.clientY - drag.y, size()));
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  });
+  const end = (e: PointerEvent) => {
+    if (drag?.id === e.pointerId) drag = null;
+  };
+  box.addEventListener('pointerup', end);
+  box.addEventListener('pointercancel', end);
+  return { by: factor => show(zoomFlat(view, factor, max, size())) };
 }
 
 /** The 2D reader in `root`, showing `start`; `onSpread` hears each move after it (not `start`). */
@@ -100,9 +136,12 @@ export function mountFlatReader(
     void show(position);
     onSpread(position);
   };
+  const zoom = flatZoom(box, book.preset.camera.zoomMax);
   const key = (e: KeyboardEvent) => {
     if (e.key === 'ArrowRight') goTo(position + 1);
     if (e.key === 'ArrowLeft') goTo(position - 1);
+    if (e.key === '+' || e.key === '=') zoom.by(KEY_ZOOM);
+    if (e.key === '-' || e.key === '−') zoom.by(1 / KEY_ZOOM);
   };
   window.addEventListener('keydown', key);
   void show(position);
@@ -111,6 +150,8 @@ export function mountFlatReader(
     goTo,
     next: () => goTo(position + 1),
     prev: () => goTo(position - 1),
+    zoomIn: () => zoom.by(KEY_ZOOM),
+    zoomOut: () => zoom.by(1 / KEY_ZOOM),
     dispose() {
       window.removeEventListener('keydown', key);
       for (const u of urls.values()) free(u);

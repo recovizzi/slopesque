@@ -114,6 +114,8 @@ export const DRAG_PX: Readonly<Record<PointerKind, number>> = { mouse: 6, touch:
 const DOUBLE_MS = 260;
 const DOUBLE_PX = 24;
 const WHEEL_ZOOM = 0.0015;
+/** The zoom of a key or a button (+), its inverse for −. */
+export const KEY_ZOOM = 1.25;
 
 export const newMachine = (arriving: boolean): Machine => ({
   state: arriving ? { kind: 'arrival' } : { kind: 'idle', click: null, peel: null },
@@ -159,7 +161,7 @@ export function step(m: Machine, e: InputEvent, view: View): Out {
 
   if (e.type === 'key') {
     if (e.key === 'zoomIn' || e.key === 'zoomOut')
-      return out(m, s, [{ type: 'zoomBy', factor: e.key === 'zoomIn' ? 1.25 : 0.8, x: NaN, y: NaN }]);
+      return out(m, s, [{ type: 'zoomBy', factor: e.key === 'zoomIn' ? KEY_ZOOM : 1 / KEY_ZOOM, x: NaN, y: NaN }]);
     return out(
       m,
       s,
