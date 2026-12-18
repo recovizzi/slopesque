@@ -9,7 +9,8 @@
 //  5. storage/, export/, publish/ are imported through their entry (`index.ts`) only, from outside them — but the
 //     housekeeping (features/book/housekeep.ts, a chunk of its own the apps' registry loads), which reads the index's
 //     database alone (storage/index-db.ts);
-//  6. fflate only in features/book/storage/ (the `.mph`) and features/book/export/ (zips, EPUB);
+//  6. fflate only in features/book/storage/ (the `.mph`) and features/book/export/ (zips, EPUB), and lib/zip.ts (the
+//     streaming zip writer they share) — nowhere else, in or out of the book;
 //  7. the audio encoder (its worker, its .wasm) only in features/book/sound/;
 //  8. outside features/book/, only its top-level files are imported (BookApp.tsx, the registry's entry; the
 //     housekeeping) — and its lab, by the development entry (main.tsx). Stylesheets (app/styles.ts) are left out;
@@ -31,6 +32,8 @@ const ENCODER_LIBS = ['wasm-media-encoders', 'lamejs', '@breezystack/lamejs'];
 const ENTRIES = ['storage', 'export', 'publish'].map(d => `${BOOK}/${d}`);
 /** What the housekeeping may read of storage/ (no model, no store: its chunk stays small). */
 const HOUSEKEEP = { file: `${BOOK}/housekeep.ts`, may: `${BOOK}/storage/index-db` };
+/** The one place outside the book that imports fflate (and its test). */
+const ZIP_LIB = ['lib/zip.ts', 'lib/zip.test.ts'];
 const PAGE = `${BOOK}/page`;
 const PAGE_NEVER = ['preview', 'export', 'publish', 'storage'].map(d => `${BOOK}/${d}`);
 const DEV_ENTRY = { file: 'main.tsx', may: `${BOOK}/lab` };
@@ -72,8 +75,8 @@ export function bookBoundaryProblems(files, read) {
         out.push(`${where}: imports ${spec}: only ${READER_MAY.join('/, ')}/ may (the engine loads on demand)`);
       if (pkg && RASTER_LIBS.includes(pkg) && !within(f, `${BOOK}/raster`))
         out.push(`${where}: imports ${spec}: the DOM's raster is ${BOOK}/raster/'s alone`);
-      if (pkg === 'fflate' && inBook && !ENTRIES.slice(0, 2).some(d => within(f, d)))
-        out.push(`${where}: imports fflate: only ${BOOK}/storage/ and ${BOOK}/export/ may`);
+      if (pkg === 'fflate' && !ZIP_LIB.includes(f) && !ENTRIES.slice(0, 2).some(d => within(f, d)))
+        out.push(`${where}: imports fflate: only ${BOOK}/storage/, ${BOOK}/export/ and ${ZIP_LIB[0]} may`);
       if (isEncoder(spec) && (inBook || pkg) && !within(f, `${BOOK}/sound`))
         out.push(`${where}: imports ${spec}: the audio encoder is ${BOOK}/sound/'s alone`);
       if (spec === PDF.spec && !within(f, PDF.may))

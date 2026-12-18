@@ -23,10 +23,11 @@ import {
   type ProjectMeta,
   type Ulid,
 } from '@slopesque/book';
-import { unzipSync, Zip, ZipDeflate, ZipPassThrough } from 'fflate';
+import { unzipSync } from 'fflate';
 import { EXT_VERSION } from '../../../app/version';
 import { BROKEN, jsonBlob, type BookFiles } from './files';
-import { sha256 } from './hash';
+import { sha256Hex as sha256 } from '../../../lib/blob-id';
+import { zipWriter } from '../../../lib/zip';
 import { MPH_ERRORS, StorageError } from './store';
 
 export const MPH_TYPE = 'application/x-mph+zip';
@@ -34,20 +35,11 @@ export const MPH_TYPE = 'application/x-mph+zip';
 /** A zip made file by file: `add(name, bytes, deflate)`, then `end()` gives the file. */
 function zipper() {
   const chunks: Uint8Array<ArrayBuffer>[] = [];
-  let failure: Error | null = null;
-  const zip = new Zip((err, data) => {
-    if (err) failure = err;
-    else chunks.push(new Uint8Array(data));
-  });
+  const zip = zipWriter(c => chunks.push(new Uint8Array(c)), { level: 6 });
   return {
-    add(name: string, bytes: Uint8Array, deflate: boolean) {
-      const f = deflate ? new ZipDeflate(name, { level: 6 }) : new ZipPassThrough(name);
-      zip.add(f);
-      f.push(bytes, true);
-    },
+    add: (name: string, bytes: Uint8Array, deflate: boolean) => zip.add(name, bytes, !deflate),
     end(): Blob {
       zip.end();
-      if (failure) throw failure;
       return new Blob(chunks, { type: MPH_TYPE });
     },
   };

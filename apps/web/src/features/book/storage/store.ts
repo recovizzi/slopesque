@@ -3,6 +3,7 @@
 // three. A book is a folder `projects/<id>/`: `book.json` (its skeleton) written last, `pages/<id>.json` one per page,
 // `assets/<sha256>.<ext>` never written twice, `thumbs/`, `versions/`. Its summary is in the index (book-index.ts).
 import type { Book, BookWithPages, Page, ProjectMeta, VersionOrigin } from '@slopesque/book';
+import { asStoreError } from '../../../lib/storage-error';
 
 /** Where the books are: `memory` survives nothing (said by the app: MEMORY_ONLY). */
 export type StoreKind = 'opfs' | 'idb' | 'memory';
@@ -143,8 +144,9 @@ export const MPH_ERRORS = {
 export const MEMORY_ONLY = 'Tes livres ne seront pas gardés après la fermeture du panneau : télécharge le projet.';
 
 /** Any failure of the stores, as a StorageError (a full disk: `QuotaExceededError`). */
-export function asStorageError(e: unknown): StorageError {
-  if (e instanceof StorageError) return e;
-  const name = e instanceof Error || e instanceof DOMException ? e.name : '';
-  return new StorageError(name === 'QuotaExceededError' ? 'quota' : 'broken');
-}
+export const asStorageError = (e: unknown): StorageError =>
+  asStoreError(
+    e,
+    (x): x is StorageError => x instanceof StorageError,
+    kind => new StorageError(kind),
+  );

@@ -15,7 +15,7 @@ import {
   type VersionRecord as Version,
 } from '@slopesque/book';
 import { jsonBlob, type BookFiles } from './files';
-import { sha256 } from './hash';
+import { sha256Hex as sha256 } from '../../../lib/blob-id';
 import { StorageError, type ReadPage, type VersionBook, type VersionInfo, type VersionOrigin } from './store';
 
 export const VERSIONS_DIR = 'versions';

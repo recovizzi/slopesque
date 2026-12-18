@@ -4,8 +4,22 @@
 const KO = 1024,
   MO = KO * KO;
 
+const megabytes = (bytes: number) =>
+  (bytes / MO).toLocaleString('fr-FR', { maximumFractionDigits: bytes < 10 * MO ? 1 : 0 });
+
 export function formatBytes(bytes: number) {
   if (bytes < MO) return `${Math.max(1, Math.round(bytes / KO))} Ko`;
-  const mo = bytes / MO;
-  return `${mo.toLocaleString('fr-FR', { maximumFractionDigits: mo < 10 ? 1 : 0 })} Mo`;
+  return `${megabytes(bytes)} Mo`;
+}
+
+/** Two sizes under one unit, always in Mo (« 12 / 18 Mo »: a progress), each with the decimal rule of `formatBytes`. */
+export const formatBytesPair = (a: number, b: number) => `${megabytes(a)} / ${megabytes(b)} Mo`;
+
+const CHUNK = 0x8000;
+
+/** Bytes in base64, a slice at a time (no spread of a large array). */
+export function toBase64(bytes: Uint8Array): string {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += CHUNK) s += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
+  return btoa(s);
 }

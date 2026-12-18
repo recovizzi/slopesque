@@ -13,14 +13,13 @@ import {
 } from '@slopesque/book';
 import { hueColor } from '@slopesque/engines';
 import { formatBytes } from '../../../../lib/bytes';
+import { formatDuration as formatTime } from '../../../../lib/time';
 import { changeSounds } from '../session/history';
 import type { Session } from '../session/types';
 
 /** « 1:42 », « 0:03 ». */
-export function formatDuration(seconds: number): string {
-  const s = Math.max(0, Math.round(seconds));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
+export const formatDuration = (seconds: number): string =>
+  formatTime(seconds * 1000, 'short', { round: 'nearest', hours: false });
 
 export const QUALITY_WORDS: Readonly<Record<Sound['quality'], string>> = { normal: 'normale', light: 'légère' };
 

@@ -1,4 +1,4 @@
-// The book as an EPUB (spec « EPUB à mise en page fixe », § 9.8): the files `packages/book` writes, zipped by fflate as
+// The book as an EPUB (spec « EPUB à mise en page fixe », § 9.8): the files `packages/book` writes, zipped as
 // they come — `mimetype` first and stored, a page's picture (already compressed: stored) and its XHTML as soon as the
 // page is rendered, the sounds, then the package, the navigation and the style. The caller renders the pages (the
 // render pipeline); this asks for them one at a time, says how far it is and stops when asked to: nothing is kept.
@@ -14,7 +14,7 @@ import {
   type EpubPage,
   type EpubSide,
 } from '@slopesque/book';
-import { Zip, ZipDeflate, ZipPassThrough } from 'fflate';
+import { zipWriter } from '../../../lib/zip';
 import { BlobParts } from './parts';
 
 export const EPUB_TYPE = 'application/epub+zip';
@@ -47,28 +47,6 @@ const startsWith = (b: Uint8Array, magic: readonly number[]) => magic.every((x, 
 
 export class EpubError extends Error {}
 
-/** A zip written to Blob parts, a file at a time (`stored`: as it is; else deflated). */
-function zipTo(parts: BlobParts, mtime: Date) {
-  let failure: Error | null = null;
-  const zip = new Zip((err, data) => {
-    if (err) failure = err;
-    else parts.push(data);
-  });
-  return {
-    add(path: string, bytes: Uint8Array, stored: boolean) {
-      const file = stored ? new ZipPassThrough(path) : new ZipDeflate(path, { level: 9 });
-      file.mtime = mtime;
-      zip.add(file);
-      file.push(bytes, true);
-      if (failure) throw failure;
-    },
-    end() {
-      zip.end();
-      if (failure) throw failure;
-    },
-  };
-}
-
 /** The EPUB of the book, and its file's name (`<slug>.epub`). Rejects with the signal's reason when stopped. */
 export async function makeEpub(job: EpubJob): Promise<{ blob: Blob; name: string }> {
   const model: EpubModel = epubModel(job);
@@ -80,7 +58,7 @@ export async function makeEpub(job: EpubJob): Promise<{ blob: Blob; name: string
   };
   job.signal?.throwIfAborted();
   const parts = new BlobParts();
-  const zip = zipTo(parts, job.now);
+  const zip = zipWriter(c => parts.push(c), { level: 9, mtime: job.now });
   zip.add(EPUB_PATHS.mimetype, encoder.encode(EPUB_MIMETYPE), true);
   const images: EpubImage[] = [];
   for (const page of model.pages) {
