@@ -19,14 +19,7 @@ import {
   TextInput,
 } from '../../../../design';
 import { formatBytes } from '../../../../lib/bytes';
-import {
-  estimateBytes,
-  guessKind,
-  SoundRefused,
-  useFilePlayer,
-  type DecodedSound,
-  type SoundQuality,
-} from '../../sound';
+import { estimateBytes, guessKind, useFilePlayer, type SoundQuality } from '../../sound';
 import type { BookAssets } from '../assets';
 import type { Live } from '../session/live';
 import { useStudio } from '../session/state';
@@ -34,6 +27,7 @@ import type { SoundImport } from '../session/types';
 import { BROWSER_CODEC, makeSound, nameOfFile, type SoundCodec } from './import';
 import { formatDuration, KIND_WORDS, QUALITY_WORDS } from './model';
 import { LONG_TURN } from './PageTurn';
+import { useDecodedSound, type Reading } from './useDecodedSound';
 
 /** The advised length of each kind, seconds (spec T-271: said, never refused). */
 export const ADVISED_S: Readonly<Record<Sound['kind'], number>> = { ambiance: 5 * 60, effect: 15 };
@@ -48,8 +42,7 @@ const QUALITY_LABELS: Readonly<Record<SoundQuality, string>> = {
   light: 'Légère · 64 kb/s mono',
 };
 
-type Phase =
-  { kind: 'reading' } | { kind: 'ready' } | { kind: 'encoding'; done: number } | { kind: 'failed'; message: string };
+type Phase = Reading | { kind: 'encoding'; done: number } | { kind: 'failed'; message: string };
 
 export interface ImportSoundProps {
   live: Live;
@@ -92,56 +85,35 @@ function ImportWindow({
   const title = useStudio(s => s.book.title);
   const [was] = useState(() => (asked.kind === 'new' ? null : (plan.sounds.find(s => s.id === asked.soundId) ?? null)));
   const file = asked.kind === 'quality' ? null : asked.file;
-  const [phase, setPhase] = useState<Phase>({ kind: 'reading' });
-  const [durationS, setDuration] = useState(0);
+  const [work, setWork] = useState<Exclude<Phase, { kind: 'reading' | 'ready' }> | null>(null);
   const [name, setName] = useState(() => was?.name ?? (file ? nameOfFile(file.name) : ''));
   const [kind, setKind] = useState<Sound['kind']>(was?.kind ?? 'ambiance');
   const [quality, setQuality] = useState<SoundQuality>(() =>
     asked.kind === 'quality' && was ? (was.quality === 'normal' ? 'light' : 'normal') : (was?.quality ?? 'normal'),
   );
-  const [kept, setKept] = useState<Blob | null>(null);
-  const player = useFilePlayer(file ?? kept, title, file?.name ?? was?.name ?? '');
-  const decoded = useRef<DecodedSound | null>(null);
   const turn = asked.kind === 'new' && !!asked.turn;
   const abort = useRef<AbortController | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    const source: Promise<Blob | null> = file
-      ? Promise.resolve(file)
-      : was
-        ? assets.blob(was.assetId)
-        : Promise.resolve(null);
-    void source
-      .then(blob => {
-        if (!blob) throw new SoundRefused('Ce son n’est plus dans le livre.');
-        if (alive && !file) setKept(blob);
-        return codec.decode(blob);
-      })
-      .then(
-        sound => {
-          if (!alive) return;
-          decoded.current = sound;
-          setDuration(sound.durationS);
-          if (asked.kind === 'new') setKind(turn ? 'effect' : guessKind(sound.durationS));
-          setPhase({ kind: 'ready' });
-        },
-        (e: unknown) =>
-          alive && setPhase({ kind: 'failed', message: e instanceof SoundRefused ? e.message : String(e) }),
-      );
-    return () => {
-      alive = false;
-      abort.current?.abort();
-    };
-  }, [file, was, assets, codec, asked.kind, turn]);
+  const read = useDecodedSound({
+    file,
+    was,
+    assets,
+    codec,
+    onDecoded: sound => {
+      if (asked.kind === 'new') setKind(turn ? 'effect' : guessKind(sound.durationS));
+    },
+  });
+  const { durationS, kept } = read;
+  const phase: Phase = work ?? read.reading;
+  const player = useFilePlayer(file ?? kept, title, file?.name ?? was?.name ?? '');
+  useEffect(() => () => abort.current?.abort(), []);
 
   const estimate = formatBytes(estimateBytes(durationS, quality));
   const start = () => {
-    const sound = decoded.current;
+    const sound = read.take();
     if (!sound || phase.kind !== 'ready' || !name.trim()) return;
     const ctl = new AbortController();
     abort.current = ctl;
-    setPhase({ kind: 'encoding', done: 0 });
+    setWork({ kind: 'encoding', done: 0 });
     player.pause();
     makeSound(
       live,
@@ -151,7 +123,7 @@ function ImportWindow({
       { name, kind, quality, replace: was?.id ?? null, turn },
       {
         signal: ctl.signal,
-        onProgress: done => setPhase({ kind: 'encoding', done }),
+        onProgress: done => setWork({ kind: 'encoding', done }),
       },
     ).then(
       made => {
@@ -163,8 +135,8 @@ function ImportWindow({
         abort.current = null;
         if (ctl.signal.aborted) return;
         // the channels went to the worker: the file is read again for another try
-        decoded.current = null;
-        setPhase({ kind: 'failed', message: e instanceof Error ? e.message : String(e) });
+        read.drop();
+        setWork({ kind: 'failed', message: e instanceof Error ? e.message : String(e) });
       },
     );
   };

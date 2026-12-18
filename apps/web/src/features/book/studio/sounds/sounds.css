@@ -2,7 +2,7 @@
    livre »): the list of the book's sounds — each with its colour as a handle —, the frieze of the pages by spread with
    its two tracks (an ambience in its sound's colour, « Silence » hatched, nothing yet in grey, the left page that the
    right one beats in landscape in dashes; a flag where a cue starts; an effect's dot), the page's slots in the Page tab,
-   the import window, the ghost of what is carried. Its geometry named here; colours from the tokens, a sound's from
+   the import window, a sound's name with its kind and mark (the list), the ghost of what is carried. Its geometry named here; colours from the tokens, a sound's from
    the code (--mph-fz-colour, a hue of the wheel), a page's ratio from the book (--mph-page-ratio). */
 .mph-sounds-tab {
   --mph-fz-page: 40px; /* a page of the frieze */
@@ -33,6 +33,12 @@
 }
 
 /* the list */
+.mph-sound-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
 .mph-sounds {
   --list-row-pad: var(--space-3) var(--space-4);
   --list-row-gap: var(--space-4);
@@ -49,7 +55,8 @@
 .mph-sound-handle[aria-pressed='true'] {
   outline: 2px solid var(--accent);
 }
-.mph-sound-handle:disabled {
+.mph-sound-handle:disabled,
+.mph-fz-mark:disabled {
   cursor: default;
 }
 .mph-sound-dot {
@@ -155,7 +162,11 @@
   box-shadow: 0 0 0 1px var(--border);
 }
 .mph-fz-page.is-current .mph-fz-thumb img,
-.mph-fz-page.is-current .mph-fz-blank {
+.mph-fz-page.is-current .mph-fz-blank,
+.mph-fz-amb.is-over,
+.mph-fz-fx.is-over,
+.mph-fz-mark[aria-pressed='true'],
+.mph-fz-mark:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
@@ -191,11 +202,6 @@
 .mph-fz-fx {
   justify-content: center;
 }
-.mph-fz-amb.is-over,
-.mph-fz-fx.is-over {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
 .mph-fz-label {
   color: var(--muted);
   font-size: var(--text-2xs);
@@ -225,14 +231,6 @@
 }
 .mph-fz-mark.is-effect {
   border-radius: 50%;
-}
-.mph-fz-mark:disabled {
-  cursor: default;
-}
-.mph-fz-mark[aria-pressed='true'],
-.mph-fz-mark:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
 }
 .mph-fz-remove {
   position: absolute;

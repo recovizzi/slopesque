@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // The list of the book's sounds and the import window (openspec add-book-app, book-app « Sons d'un livre », « Poser les
-// sons sur les pages »; F-170, F-171, F-175, TS-SON-01 to 04): a file chosen → the window, its kind guessed by its
+// sons sur les pages »; F-170, F-171, F-175): a file chosen → the window, its kind guessed by its
 // length, its quality, its size estimated, compressed with a Meter, kept as an MP3 of the book, in the list with its
 // facts and the total; a file refused with its sentence, nothing added; « Annuler » during the compression, nothing
 // added; « ⋯ »: Renommer, Volume relatif, Supprimer (the confirmation counts its pages), Remplacer, Qualité; ▶ where

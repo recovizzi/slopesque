@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The import window's small player (R4-07): under the file's name and above « Nom », it plays the file chosen (or the
+// The import window's small player: under the file's name and above « Nom », it plays the file chosen (or the
 // sound kept, to compress it again) through an <audio> at Slopesque's master volume, goes where its track is moved,
 // and stops — its file let go — when the window closes or the import starts; inactive until the file is read, absent
 // when it is refused.
