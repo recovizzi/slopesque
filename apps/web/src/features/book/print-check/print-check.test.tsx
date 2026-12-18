@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The print check's views (TS-IMP-05, F-097d, F-097e): the Impression tab — « Cette page »: nothing to say, or each
+// The print check's views (F-097d, F-097e): the Impression tab — « Cette page »: nothing to say, or each
 // risk in a sentence with its dot; a click on a risk chooses its element, its fix is offered by name (none for a
 // stroke), « Contrôler » / « Contrôlé » beside it (a checked one tinted, still listed); « Tout le livre »: the book's
 // lines first, then each page's alerts under its name, « Vérification des pages… » while they are read; nothing to

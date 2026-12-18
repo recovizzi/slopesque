@@ -7,19 +7,8 @@
 // make the panel bigger. « ⊞ » shows every page over the editor (Échap closes it). A sound file dropped anywhere on
 // it opens the import window. PageUp / PageDown change the page, Ctrl+S keeps a version, Ctrl+Entrée — or Tab with the
 // focus on the page — shows the book.
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import {
-  AppFrame,
-  Button,
-  DropZone,
-  Note,
-  cls,
-  useEscape,
-  type AppFrameAction,
-  type FrameLayout,
-} from '../../../design';
-import { useSeen } from '../memory';
-import { togglesPreview } from '../preview';
+import { useEffect, useState, type ReactNode } from 'react';
+import { AppFrame, DropZone, cls, useEscape, type AppFrameAction, type FrameLayout } from '../../../design';
 import type { BookStore } from '../storage';
 import type { BookAssets } from './assets';
 import { BookTitle, PageNav, SaveStatus } from './bar';
@@ -27,19 +16,14 @@ import { EditorPane } from './EditorPane';
 import { PageList } from './pages/PageList';
 import { PropsPane } from './props/PropsPane';
 import type { Live } from './session/live';
-import { step } from './session/pages';
 import { useStudio } from './session/state';
 import { askImport, isSoundFile, isSoundType } from './sounds/import';
 import { ImportSound } from './sounds/ImportSound';
-import type { VersionsApi } from './versions/api';
+import { StudioNotes } from './StudioNotes';
+import { useStudioKeys } from './useStudioKeys';
+import { useVersionsApi } from './versions/useVersionsApi';
 import { VersionsMenu } from './versions/VersionsMenu';
 
-export const LOW_NOTE =
-  'Le panneau est bas : agrandis-le (son bord) ou passe en plein écran pour voir la page en grand.';
-export const BIG_BOOK =
-  'Ce livre a beaucoup de pages : l’export et le premier chargement du livre publié seront plus longs.';
-/** Past this many pages, the big book's banner. */
-export const BIG_BOOK_PAGES = 48;
 /** Why « Terminer » waits in a book read only here. */
 export const READ_ONLY_FINISH = 'Ce livre est ouvert ailleurs : termine-le là-bas.';
 
@@ -63,21 +47,6 @@ export interface StudioViewProps {
   layout?: FrameLayout;
 }
 
-/** What takes Tab for itself: a control, a field, a text, anything with a role. */
-const CONTROL = 'button, a[href], input, textarea, select, [contenteditable="true"], [contenteditable=""], [role]';
-
-/** Whether the focus is on the page itself (the editor's drawing, not one of its controls): Tab there shows the book. */
-function onThePage(target: Element): boolean {
-  const pane = target.closest('.mph-editor-pane');
-  for (let el: Element | null = target; el && el !== pane; el = el.parentElement) if (el.matches(CONTROL)) return false;
-  return pane !== null;
-}
-
-/** Whether the key comes from a place that types (a field, a text being written). */
-const typing = (e: KeyboardEvent) =>
-  e.target instanceof HTMLElement &&
-  (e.target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName));
-
 function useFullscreen(): [boolean, () => void] {
   const [on, setOn] = useState(() => typeof document !== 'undefined' && document.fullscreenElement !== null);
   useEffect(() => {
@@ -85,6 +54,7 @@ function useFullscreen(): [boolean, () => void] {
     document.addEventListener('fullscreenchange', f);
     return () => document.removeEventListener('fullscreenchange', f);
   }, []);
+  // a refusal (no gesture of the player's, a browser that does not allow it) leaves the panel as it is
   const toggle = () =>
     void (
       document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()
@@ -102,51 +72,11 @@ export function StudioView(p: StudioViewProps) {
   const [grid, setGrid] = useState(false);
   // the grid of the pages over the editor: closed by Échap, before what is under it
   useEscape(() => setGrid(false), grid);
-  const [lowSeen, seeLow] = useSeen('studio-low');
-  const [bigSeen, seeBig] = useSeen(`studio-big:${book.id}`);
   const [full, toggleFull] = useFullscreen();
   const set = live.s.getState().set;
   const { onPreview, onRead } = p;
-
-  const api = useMemo<VersionsApi>(
-    () => ({
-      list: () => store.versions(book.id),
-      cover: v => store.versionCover(book.id, v),
-      save: async name => {
-        await live.saver.flush();
-        return store.saveVersion(book.id, { name, origin: 'manual' });
-      },
-      restore: async v => {
-        await live.saver.flush();
-        await store.restore(book.id, v);
-      },
-      remove: v => store.removeVersion(book.id, v),
-      read: v => {
-        set({ versions: null });
-        onRead(v);
-      },
-    }),
-    [store, book.id, live, set, onRead],
-  );
-
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (e.defaultPrevented) return;
-      const ctrl = e.ctrlKey || e.metaKey;
-      if (ctrl && e.key.toLowerCase() === 's') {
-        e.preventDefault();
-        if (writable) set({ versions: 'save' });
-      } else if (togglesPreview(e, e.target instanceof Element && onThePage(e.target))) {
-        e.preventDefault();
-        onPreview(live.s.getState().current);
-      } else if ((e.key === 'PageUp' || e.key === 'PageDown') && !typing(e)) {
-        e.preventDefault();
-        step(live, e.key === 'PageUp' ? -1 : 1);
-      }
-    };
-    addEventListener('keydown', key);
-    return () => removeEventListener('keydown', key);
-  }, [live, set, writable, onPreview]);
+  const api = useVersionsApi(live, store, book.id, onRead);
+  useStudioKeys(live, writable, onPreview);
 
   const actions = (layout: FrameLayout): AppFrameAction[] => [
     ...(layout.width === 'narrow'
@@ -209,26 +139,8 @@ export function StudioView(p: StudioViewProps) {
         onFile={file => askImport(live, { kind: 'new', file })}
       >
         {p.notes}
-        {layout.low && !lowSeen && (
-          <Note className="mph-studio-note mph-low-note">
-            {LOW_NOTE}{' '}
-            <Button size="xs" variant="ghost" icon="fullscreen" onClick={toggleFull}>
-              Plein écran
-            </Button>
-            <Button size="xs" variant="ghost" onClick={seeLow}>
-              Compris
-            </Button>
-          </Note>
-        )}
-        {book.pages.length - 2 > BIG_BOOK_PAGES && !bigSeen && (
-          <Note tone="pending" className="mph-studio-note">
-            {BIG_BOOK}{' '}
-            <Button size="xs" variant="ghost" onClick={seeBig}>
-              Compris
-            </Button>
-          </Note>
-        )}
-        <div className="mph-studio-main" data-thumbs={thumbsBusy ? 'busy' : 'ready'}>
+        <StudioNotes bookId={book.id} pages={book.pages.length} low={layout.low} onFullscreen={toggleFull} />
+        <div className="mph-studio-main" aria-busy={thumbsBusy || undefined}>
           {wide && <PageList live={live} shape="column" onRename={rename} say={say} />}
           <div className="mph-editor-pane">
             <EditorPane live={live} assets={assets} say={say} />

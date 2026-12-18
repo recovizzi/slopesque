@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // The frieze of the Sons tab and the Page tab's slots (openspec add-book-app, book-app « Poser les sons sur les
-// pages »; F-172, F-173, F-175, F-178, TS-SON-17, TS-SON-18): a sound — or « Silence » — chosen then a page touched;
+// pages »; F-172, F-173, F-175, F-178): a sound — or « Silence » — chosen then a page touched;
 // carried from the list, or a mark carried to another page (the pointer); a mark moved by ← →, taken off by Suppr and
 // by ✕; Échap lets the choice go; a click on a page opens it; « Tout voir »; the left page in dashes when the right one
 // wins in landscape; the Page tab's two slots and what is heard; « Écouter depuis cette page »; a page removed with
@@ -70,6 +70,20 @@ describe('putting sounds on pages', () => {
     expect(o.mark(3, 'ambiance')).toBeNull();
     await userEvent.click(button('Retirer Mouette de la page 1'));
     expect(o.live.s.getState().book.sound.cues).toEqual([]);
+  });
+
+  it('the focus goes to a moved mark once: a later change of the sounds leaves it where it is', async () => {
+    const o = await ready();
+    editPlan(o.live, p => putMark(p, o.id(2), o.forest.id));
+    renderSounds(o);
+    button('Forêt, ambiance sur la page 2').focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await waitFor(() => expect(document.activeElement).toBe(button('Forêt, ambiance sur la page 3')));
+    const fade = screen.getByRole('slider', { name: 'Fondu entre deux ambiances' });
+    fade.focus();
+    fireEvent.change(fade, { target: { value: '4' } });
+    expect(o.live.s.getState().book.sound.crossfadeMs).toBe(4000);
+    expect(document.activeElement).toBe(fade);
   });
 
   it('carried by the pointer: a sound of the list onto a page, a mark to another page', async () => {

@@ -1,5 +1,5 @@
-// The « Contrôler » / « Contrôlé » toggle of a print alert (openspec add-book-app, « Alertes contrôlées »; spec F-097e;
-// R3-07): beside its fix, pressed once the alert is checked — the alert stays listed (its line lightly tinted: the
+// The « Contrôler » / « Contrôlé » toggle of a print alert (openspec add-book-app, « Alertes contrôlées »; spec F-097e):
+// beside its fix, pressed once the alert is checked — the alert stays listed (its line lightly tinted: the
 // caller's), no longer counted —, a click again gives it back.
 import { Button } from '../../../design';
 

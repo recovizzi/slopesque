@@ -15,7 +15,7 @@ import { resetLater } from '../memory';
 import { MemoryBooks, type BookStore } from '../storage';
 import { make } from '../storage/test-support';
 import { READ_ONLY, Studio } from './Studio';
-import { LOW_NOTE } from './StudioView';
+import { LOW_NOTE } from './StudioNotes';
 import { loadChunksFirst } from '../test-chunks';
 import { thumbsCaughtUp } from './test-support';
 
@@ -39,7 +39,7 @@ async function show(layout: FrameLayout) {
   const b = squareBook();
   store = MemoryBooks.open(`http://s|studio-${++n}`);
   await store.create(b);
-  const r = render(<Studio store={store} id={b.book.id} onBack={() => {}} kit={kit} layout={layout} />);
+  const r = render(<Studio store={store} id={b.book.id} onBack={() => {}} kit={kit} layout={layout} saveDelay={0} />);
   await screen.findByRole('navigation', { name: 'Pages' });
   await thumbsCaughtUp();
   return { b, ...r };
@@ -47,57 +47,62 @@ async function show(layout: FrameLayout) {
 
 const navLabel = () => screen.getByTitle('Toutes les pages').textContent;
 const lists = () => screen.queryAllByRole('region', { name: 'Pages' });
+/** The list of pages with a head (the wide column, the grid): the strip has none. */
+const headed = () => lists().filter(l => within(l).queryByRole('heading', { name: 'Pages' }));
+const column = () => screen.queryByRole('complementary', { name: 'Propriétés' });
+const editorShown = () => document.querySelector('.draw-editor');
 
 loadChunksFirst();
 
 describe('the layouts', () => {
   it('wide: the pages in a column, the editor, the properties in a column (no « Propriétés » button)', async () => {
-    const { container } = await show(WIDE);
-    expect(container.querySelector('.mph-pages.is-column')).toBeTruthy();
-    expect(container.querySelector('.mph-pages.is-strip')).toBeNull();
-    expect(container.querySelector('.mph-props.is-column')).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'Page' })).toBeTruthy();
+    await show(WIDE);
+    expect(lists()).toHaveLength(1);
+    expect(headed()).toHaveLength(1);
+    expect(column()).toBeTruthy();
+    expect(within(column()!).getByRole('tab', { name: 'Page' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Propriétés' })).toBeNull();
-    await waitFor(() => expect(container.querySelector('.mph-editor-pane .draw-editor')).toBeTruthy());
+    await waitFor(() => expect(editorShown()).toBeTruthy());
   });
 
   it('normal: the strip of pages under the editor, « Propriétés » opens the drawer, Échap closes it first', async () => {
-    const { container } = await show(NORMAL);
-    expect(container.querySelector('.mph-pages.is-strip')).toBeTruthy();
-    expect(container.querySelector('.mph-props.is-column')).toBeNull();
+    await show(NORMAL);
+    expect(lists()).toHaveLength(1);
+    expect(headed()).toHaveLength(0);
+    expect(column()).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'Livre' })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Propriétés' }));
-    const drawer = container.querySelector('.mph-props.is-drawer')!;
-    expect(drawer.classList.contains('is-open')).toBe(true);
-    expect(within(drawer as HTMLElement).getByRole('tab', { name: 'Livre' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Fermer les propriétés' })).toBeTruthy();
     fireEvent.keyDown(screen.getByRole('tab', { name: 'Livre' }), { key: 'Escape' });
-    expect(drawer.classList.contains('is-open')).toBe(false);
-    expect(container.querySelector('.mph-studio')).toBeTruthy();
+    expect(screen.queryByRole('tab', { name: 'Livre' })).toBeNull();
+    expect(screen.getByRole('region', { name: 'Ma Petite Histoire' })).toBeTruthy();
   });
 
   it('normal: Échap closes a colour window of the drawer first, then the drawer', async () => {
-    const { container } = await show(NORMAL);
+    await show(NORMAL);
     await userEvent.click(screen.getByRole('button', { name: 'Propriétés' }));
-    const drawer = container.querySelector('.mph-props.is-drawer')!;
-    await userEvent.click(within(drawer as HTMLElement).getByRole('button', { name: 'Autre couleur' }));
-    const hex = within(drawer as HTMLElement).getByRole('textbox', { name: 'Code hexa' });
+    const panel = screen.getByRole('tabpanel', { name: 'Page' });
+    await userEvent.click(within(panel).getByRole('button', { name: 'Autre couleur' }));
+    const hex = screen.getByRole('textbox', { name: 'Code hexa' });
     fireEvent.keyDown(hex, { key: 'Escape' });
-    expect(within(drawer as HTMLElement).queryByRole('textbox', { name: 'Code hexa' })).toBeNull();
-    expect(drawer.classList.contains('is-open')).toBe(true);
+    expect(screen.queryByRole('textbox', { name: 'Code hexa' })).toBeNull();
+    expect(screen.getByRole('tabpanel', { name: 'Page' })).toBeTruthy();
     fireEvent.keyDown(screen.getByRole('button', { name: 'Autre couleur' }), { key: 'Escape' });
-    expect(drawer.classList.contains('is-open')).toBe(false);
+    expect(screen.queryByRole('tabpanel', { name: 'Page' })).toBeNull();
   });
 
   it('normal: « ⊞ » shows every page; Échap closes the grid, not the panel', async () => {
-    const { container } = await show(NORMAL);
+    await show(NORMAL);
     await userEvent.click(screen.getByRole('button', { name: 'Toutes les pages' }));
-    expect(container.querySelector('.mph-pages.is-grid')).toBeTruthy();
+    const [grid] = headed();
+    expect(within(grid!).getByRole('button', { name: 'Fermer la grille' })).toBeTruthy();
     const panel = vi.fn((e: KeyboardEvent) => e.key === 'Escape' && !e.defaultPrevented);
     addEventListener('keydown', panel);
-    const thumb = container.querySelector<HTMLElement>('.mph-pages.is-grid .mph-thumb')!;
+    const thumb = within(grid!).getAllByRole('button', { name: /Couverture/ })[0]!;
     thumb.focus();
     fireEvent.keyDown(thumb, { key: 'Escape' });
     removeEventListener('keydown', panel);
-    expect(container.querySelector('.mph-pages.is-grid')).toBeNull();
+    expect(headed()).toHaveLength(0);
     expect(panel).toHaveReturnedWith(false);
   });
 
@@ -118,7 +123,7 @@ describe('the bar', () => {
     await show(WIDE);
     const bar = screen.getByRole('region', { name: 'Ma Petite Histoire' });
     await userEvent.click(within(bar).getByRole('button', { name: /Terminer/ }));
-    const win = await screen.findByRole('dialog', { name: 'Terminer « Pipo le petit nuage »' }, { timeout: 4000 });
+    const win = await screen.findByRole('dialog', { name: 'Terminer « Pipo le petit nuage »' });
     expect(within(win).getByRole('tab', { name: '1 · Présentation', selected: true })).toBeTruthy();
     await userEvent.click(within(win).getAllByRole('button', { name: 'Fermer' })[0]!);
     await waitFor(() => expect(screen.queryByRole('dialog', { name: /Terminer/ })).toBeNull());
@@ -138,7 +143,7 @@ describe('the bar', () => {
     expect(screen.getByRole('button', { name: 'Page précédente' }).hasAttribute('disabled')).toBe(true);
   });
 
-  it('« ‹ › » are the round buttons of a pill: the library’s toolbar, whose hover follows its shape (R1-06)', async () => {
+  it('« ‹ › » are the round buttons of a pill: the library’s toolbar, whose hover follows its shape', async () => {
     await show(WIDE);
     const pill = screen.getByRole('toolbar', { name: 'Changer de page' });
     expect(pill.classList.contains('lg')).toBe(true);
@@ -153,29 +158,24 @@ describe('the bar', () => {
     const field = screen.getByRole('textbox', { name: 'Titre du livre' });
     await userEvent.clear(field);
     await userEvent.type(field, 'Le grand voyage{Enter}');
-    expect(screen.getByText('Le grand voyage', { selector: '.mph-studio-title' })).toBeTruthy();
-    await waitFor(
-      async () => expect((await store.list())[0]).toMatchObject({ id: b.book.id, title: 'Le grand voyage' }),
-      {
-        timeout: 4000,
-      },
+    expect(screen.getByTitle('Renommer le livre').textContent).toBe('Le grand voyage');
+    await waitFor(async () =>
+      expect((await store.list())[0]).toMatchObject({ id: b.book.id, title: 'Le grand voyage' }),
     );
   });
 
-  it('a write that fails says so and is tried again on a click', { timeout: 15000 }, async () => {
+  it('a write that fails says so and is tried again on a click', async () => {
     await show(WIDE);
-    const status = screen.getByText('Enregistré', { selector: '.mph-save' }).closest('[role="status"]')!;
+    const status = screen.getByText('Enregistré').closest('[role="status"]')!;
     expect(status).toBeTruthy();
     const spy = vi.spyOn(store, 'writeBook').mockRejectedValueOnce(new Error('disk full'));
     await userEvent.click(screen.getByTitle('Renommer le livre'));
     await userEvent.type(screen.getByRole('textbox', { name: 'Titre du livre' }), ' bis{Enter}');
-    const retry = await screen.findByRole('button', { name: /Échec — Réessayer/ }, { timeout: 4000 });
+    const retry = await screen.findByRole('button', { name: /Échec — Réessayer/ });
     // said where the state was: the same live region
     expect(status.contains(retry)).toBe(true);
     await userEvent.click(retry);
-    await waitFor(() => expect(screen.getByText('Enregistré', { selector: '.mph-save' })).toBeTruthy(), {
-      timeout: 4000,
-    });
+    await waitFor(() => expect(within(status as HTMLElement).getByText('Enregistré')).toBeTruthy());
     expect(spy.mock.calls.length).toBeGreaterThanOrEqual(2);
   });
 });

@@ -19,14 +19,9 @@ import {
   type StructureChange,
 } from '@slopesque/book';
 import { openAfter, pushed, slotsOf } from './history';
-import { loadPage, type StudioCtx } from './pages';
-import type { Saver } from './saver';
-import { indexOf, type PageSlot } from './state';
-
-/** The session and its writing: what the actions need. */
-export interface Session extends StudioCtx {
-  saver: Saver;
-}
+import { loadPage } from './pages';
+import { indexOf } from './state';
+import type { PageSlot, Session } from './types';
 
 const fresh = (page: Page, blobs: PageSlot['blobs'] = new Map()): PageSlot => ({ page, blobs, past: [], dirty: true });
 

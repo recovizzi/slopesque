@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
-// The cover's properties (TS-COU-03): the spine auto (« Titre et auteur ») or mine (its text, its colour, back to the
+// The cover's properties: the spine auto (« Titre et auteur ») or mine (its text, its colour, back to the
 // cover's), its line « 7 mm pour 4 pages · couleur du fond », the alert of a thin spine; the endpapers auto, a colour
 // (from the auto one), an image chosen through the file chooser and kept by the studio. A book not bound (F-062b): no
-// « Tranche », its endpapers the inside of its soft cover. A perfect bound book (R2B-02): its « Dos » from its pages,
+// « Tranche », its endpapers the inside of its soft cover. A perfect bound book: its « Dos » from its pages,
 // plain under 5 mm and the note says why, its text from 5 mm; its inside a garde as a stapled book's.
 import { lighten, type Book } from '@slopesque/book';
 import { perfectBook, softBook, squareBook } from '@slopesque/book/fixtures';
@@ -14,6 +14,7 @@ import { CoverProps, type CoverPropsProps } from './CoverProps';
 
 const BLUE = '#2a6fdbff';
 const ID = 'e'.repeat(64);
+const SOFT_HELP = 'Imprimées au dos de la feuille de couverture, bord à bord';
 
 function Host(o: Partial<CoverPropsProps> & { start?: Book; onPatch?: CoverPropsProps['onChange'] }) {
   const [book, setBook] = useState(o.start ?? squareBook().book);
@@ -65,6 +66,14 @@ describe('« Tranche »', () => {
     expect(onPatch).toHaveBeenLastCalledWith({ spine: { mode: 'auto' } });
   });
 
+  it('is drawn in the book’s font, like the printed spine', () => {
+    const b = squareBook().book;
+    const own = { ...b, defaults: { ...b.defaults, fontFamily: { kind: 'book' as const, family: 'Ma "Police"' } } };
+    render(<Host start={own} />);
+    const spine = document.querySelector<HTMLElement>('.mph-spine');
+    expect(spine?.style.getPropertyValue('--mph-spine-font')).toContain('Ma Police');
+  });
+
   it('says a spine too thin for its title', () => {
     const b = squareBook().book;
     render(<Host start={{ ...b, cover: { ...b.cover, boardMm: 1 } }} />);
@@ -78,6 +87,7 @@ describe('« Gardes »', () => {
     render(<Host onPatch={onPatch} />);
     expect(pressed('Gardes')).toBe('Auto');
     expect(screen.getByText(/Auto : le fond de la couverture, éclairci/)).toBeTruthy();
+    expect(screen.queryByText(SOFT_HELP)).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Couleur' }));
     expect(onPatch).toHaveBeenLastCalledWith({ endpapers: { mode: 'color', color: lighten('#2a6fdb', 0.6) } });
     expect(screen.getByRole('group', { name: 'Couleur des gardes' })).toBeTruthy();
@@ -99,6 +109,17 @@ describe('« Gardes »', () => {
     expect(screen.getByRole('button', { name: 'Changer d’image…' })).toBeTruthy();
   });
 
+  it('a cancelled file chooser gives the segment back to what the book is', async () => {
+    render(<Host />);
+    await userEvent.click(screen.getByRole('button', { name: 'Image' }));
+    expect(pressed('Gardes')).toBe('Image');
+    const input = document.querySelector('.mph-cover-props input[type="file"]');
+    if (!(input instanceof HTMLInputElement)) throw new Error('no file input');
+    fireEvent(input, new Event('cancel'));
+    await waitFor(() => expect(pressed('Gardes')).toBe('Auto'));
+    expect(screen.queryByRole('button', { name: 'Choisir une image…' })).toBeNull();
+  });
+
   it('an image refused leaves the endpapers as they were', async () => {
     const onPatch = vi.fn();
     render(<Host onPatch={onPatch} putImage={() => Promise.resolve(null)} />);
@@ -112,7 +133,7 @@ describe('« Gardes »', () => {
 });
 
 describe('a book not bound', () => {
-  it('has no « Tranche » — no width, no alert — and calls its endpapers the inside of its cover', async () => {
+  it('has no « Tranche » — no width, no alert — and calls its endpapers « Gardes », printed on the back of the cover sheet', async () => {
     const onPatch = vi.fn();
     const b = softBook().book;
     render(<Host start={{ ...b, cover: { ...b.cover, boardMm: 1 } }} onPatch={onPatch} />);
@@ -120,11 +141,12 @@ describe('a book not bound', () => {
     expect(screen.queryByRole('group', { name: 'Tranche' })).toBeNull();
     expect(screen.queryByText(/mm pour 4 pages/)).toBeNull();
     expect(screen.queryByText(/trop fine/)).toBeNull();
-    expect(screen.getByRole('heading', { name: 'Intérieur de la couverture' })).toBeTruthy();
-    expect(pressed('Intérieur de la couverture')).toBe('Auto');
+    expect(screen.getByRole('heading', { name: 'Gardes' })).toBeTruthy();
+    expect(screen.getByText(SOFT_HELP)).toBeTruthy();
+    expect(pressed('Gardes')).toBe('Auto');
     await userEvent.click(screen.getByRole('button', { name: 'Couleur' }));
     expect(onPatch).toHaveBeenLastCalledWith({ endpapers: { mode: 'color', color: lighten('#2a6fdb', 0.6) } });
-    expect(screen.getByRole('group', { name: 'Couleur de l’intérieur de la couverture' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Couleur des gardes' })).toBeTruthy();
   });
 });
 
@@ -140,7 +162,8 @@ describe('a perfect bound book', () => {
     const strip = document.querySelector<HTMLElement>('.mph-spine-strip');
     expect(strip?.textContent).toBe('');
     expect(document.querySelector<HTMLElement>('.mph-spine')?.style.getPropertyValue('--mph-spine-w')).toBe('3mm');
-    expect(screen.getByRole('heading', { name: 'Intérieur de la couverture' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Gardes' })).toBeTruthy();
+    expect(screen.getByText(SOFT_HELP)).toBeTruthy();
   });
   it('writes its title from 5 mm, nothing to say', () => {
     render(<Host start={perfectBook(80).book} />);

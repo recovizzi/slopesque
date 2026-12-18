@@ -16,23 +16,12 @@ import {
 import { keepHistory, referencedBlobs, type BlobId, type DrawDocument, type Snapshot } from '@slopesque/draw';
 import { onAway } from '../../../../lib/panel-shown';
 import { asStorageError } from '../../storage';
-import type { StudioCtx } from './pages';
-import { stored, type PageSlot, type StudioStore } from './state';
+import type { PageSlot, Saver, StudioCtx, StudioStore } from './types';
 
 export const SAVE_DELAY = 1000;
 /** The undo steps kept with a page, and the bytes they may take with their pictures. */
 export const KEPT_STEPS = 10;
 export const KEPT_STEPS_BYTES = 16 * 1024 * 1024;
-
-export interface Saver {
-  /** Something changed: written in a second. */
-  touch(): void;
-  /** Written now (what waits); true when all of it was. */
-  flush(): Promise<boolean>;
-  /** A page's file to remove once the skeleton no longer names it. */
-  drop(pageId: string): void;
-  dispose(): void;
-}
 
 /** The page as written: its name and role the skeleton's, its references to layers repaired, its undo steps, its
  *  fingerprint, its date. */
@@ -62,7 +51,7 @@ function withRef(book: Book, page: Page): Book {
 /** Each page that waits written (its entry in the skeleton updated), then the skeleton, then the files of pages gone. */
 async function writeAll(c: StudioCtx, gone: Set<string>, o: Required<SaverOptions>) {
   const { s, store } = c;
-  const have = stored(s);
+  const have = c.stored;
   const id = s.getState().id;
   let wrote = s.getState().bookDirty;
   const thumbs = s.getState().thumbsDirty;

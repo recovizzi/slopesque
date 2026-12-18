@@ -37,7 +37,8 @@ export function versionWhen(at: number, now: number): string {
 export const defaultVersionName = (at: number, now = at): string => `Version du ${day(at, now)}, ${clockTime(at)}`;
 
 /** The name a version is shown under: its own, else the one of its date. */
-export const versionName = (v: VersionInfo): string => v.name.trim() || defaultVersionName(Date.parse(v.at));
+export const versionName = (v: VersionInfo, now: number): string =>
+  v.name.trim() || defaultVersionName(Date.parse(v.at), now);
 
 /** Its row's line: when, and where it comes from. */
 export function versionLine(v: VersionInfo, now: number): string {

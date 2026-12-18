@@ -1,9 +1,9 @@
 // The « Gardes » encart of the cover's properties (openspec add-book-app, « Couvertures, tranche et gardes »; spec
 // F-062): « Auto » (the cover's background, lightened), « Couleur » (a colour chosen, from the auto one) or « Image »
 // (a picture of the book: choosing « Image » opens the file chooser; the endpapers become the picture once it is kept).
-// A book not bound calls them what they are, the inside of its soft cover (F-062b): the same setting.
+// A soft bound book's are the inside of its cover sheet (F-062b): the same setting, a help line saying so.
 import { endpaperLook, isSoft, type Book, type Endpapers } from '@slopesque/book';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, ColorPicker, DrawerHeading, FileInput, Note, Segmented, Thumb, cssVars } from '../../../../design';
 
 export interface EndpaperPropsProps {
@@ -15,19 +15,11 @@ export interface EndpaperPropsProps {
   assetUrl: (id: string) => string | null;
 }
 
-/** The encart's words: a hard cover's endpapers, a soft cover's inside. */
-export const ENDPAPER_WORDS = {
-  hard: { name: 'Gardes', colour: 'Couleur des gardes', image: 'Image des gardes' },
-  soft: {
-    name: 'Intérieur de la couverture',
-    colour: 'Couleur de l’intérieur de la couverture',
-    image: 'Image de l’intérieur de la couverture',
-  },
-} as const;
+/** The soft cover's help line: its endpapers are the inside of the cover sheet. */
+export const SOFT_ENDPAPER_HELP = 'Imprimées au dos de la feuille de couverture, bord à bord';
 
 export function EndpaperProps({ book, coverBackground, onChange, putImage, assetUrl }: EndpaperPropsProps) {
   const look = endpaperLook(book, coverBackground);
-  const words = ENDPAPER_WORDS[isSoft(book) ? 'soft' : 'hard'];
   const [choosing, setChoosing] = useState(false);
   const [busy, setBusy] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
@@ -44,12 +36,20 @@ export function EndpaperProps({ book, coverBackground, onChange, putImage, asset
         setChoosing(false);
       });
   };
+  // React does not carry a file field's `cancel`: the chooser dismissed gives the segment back to the book's mode
+  useEffect(() => {
+    const field = picker.current;
+    const cancel = () => setChoosing(false);
+    field?.addEventListener('cancel', cancel);
+    return () => field?.removeEventListener('cancel', cancel);
+  }, []);
   const choose = () => picker.current?.click();
   return (
     <>
-      <DrawerHeading>{words.name}</DrawerHeading>
+      <DrawerHeading>Gardes</DrawerHeading>
+      {isSoft(book) && <Note>{SOFT_ENDPAPER_HELP}</Note>}
       <Segmented
-        label={words.name}
+        label="Gardes"
         fill
         value={choosing ? 'image' : e.mode}
         onChange={mode => {
@@ -67,14 +67,14 @@ export function EndpaperProps({ book, coverBackground, onChange, putImage, asset
       <FileInput ref={picker} accept="image/*" onFiles={([f]) => f && take(f)} />
       {choosing || e.mode === 'image' ? (
         <div className="mph-endpaper-image">
-          {url && <Thumb src={url} size="lg" alt={words.image} />}
+          {url && <Thumb src={url} size="lg" alt="Image des gardes" />}
           <Button variant="ghost" size="sm" icon="image" busy={busy} busyText="Enregistrement…" onClick={choose}>
             {e.mode === 'image' ? 'Changer d’image…' : 'Choisir une image…'}
           </Button>
         </div>
       ) : e.mode === 'color' ? (
         <ColorPicker
-          label={words.colour}
+          label="Couleur des gardes"
           value={look.color}
           onChange={c => onChange({ mode: 'color', color: c.slice(0, 7) })}
         />

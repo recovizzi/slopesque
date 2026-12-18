@@ -14,7 +14,7 @@ import {
 import { hueColor } from '@slopesque/engines';
 import { formatBytes } from '../../../../lib/bytes';
 import { changeSounds } from '../session/history';
-import type { Session } from '../session/structure';
+import type { Session } from '../session/types';
 
 /** « 1:42 », « 0:03 ». */
 export function formatDuration(seconds: number): string {

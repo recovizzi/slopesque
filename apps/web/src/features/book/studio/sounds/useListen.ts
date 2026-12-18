@@ -43,6 +43,12 @@ export function useListen(assets: BookAssets, title: string, say: (message: stri
       now.player.stop();
     };
   }, [now]);
+  useEffect(
+    () => () => {
+      asked.current++;
+    },
+    [],
+  );
   useBookSound(player, title, () => listenDetail(now?.sound.name ?? ''));
 
   const start = async (sound: Heard) => {

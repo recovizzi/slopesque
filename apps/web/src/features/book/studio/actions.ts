@@ -114,13 +114,24 @@ export async function makeTextPage(live: Live, id: string): Promise<TextPageResu
   return 'made';
 }
 
-/** « Ajuster la zone aux marges »: the page's main text laid again in the zone of the book's margins. */
+/** « Ajuster la zone aux marges »: the page's main text laid again in the zone of the book's margins (false: it has
+ *  none, or nothing moved). */
 export async function fitTextZone(live: Live, id: string, before: Book['format']) {
   const book = live.s.getState().book;
   const number = indexOf(book, id);
   const slot = await loadPage(live, id);
-  if (!slot) return false;
+  if (!slot?.page.mainText) return false;
   return changeDraw(live, id, d => adjustMainText({ ...slot.page, draw: d }, before, book.format, number).draw);
+}
+
+/** Every interior page's main text laid again at the book's margins (`before`: the format they were laid for); how
+ *  many moved. */
+export async function fitAllTextZones(live: Live, before: Book['format']) {
+  let n = 0;
+  for (const ref of live.s.getState().book.pages) {
+    if (ref.role === 'interior' && (await fitTextZone(live, ref.id, before))) n++;
+  }
+  return n;
 }
 
 /** These layers important for the print, or not (the page's list). */

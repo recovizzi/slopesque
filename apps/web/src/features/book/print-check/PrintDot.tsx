@@ -2,6 +2,7 @@
 // page has no alert, orange for warnings only, red when one is a danger; said « 2 alertes d'impression ».
 import type { PageRef } from '@slopesque/book';
 import { Dot } from '../../../design';
+import { levelColour } from './level';
 
 export type PrintDotProps = PageRef['printAlerts'] & { className?: string };
 
@@ -15,7 +16,7 @@ export function PrintDot({ warn, danger, className }: PrintDotProps) {
     <Dot
       role="img"
       aria-label={alertsLabel(n)}
-      color={danger ? 'var(--danger)' : 'var(--warn)'}
+      color={levelColour(danger ? 'danger' : 'warn')}
       className={className}
       data-level={danger ? 'danger' : 'warn'}
     />

@@ -5,11 +5,11 @@
 import { printCheck, type Page } from '@slopesque/book';
 import { squareBook } from '@slopesque/book/fixtures';
 import { addLayer, FULL_PROFILE, makeShape } from '@slopesque/draw';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, renderHook, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PrintReport, type PrintReportProps } from '../finish/PrintReport';
-import { bookReport, pagesToCheck, toCheckWords, type ReportPage } from './report';
+import { bookReport, pagesToCheck, REPORT_DELAY, toCheckWords, useBookReport, type ReportPage } from './report';
 
 /** The page with a rectangle whose stroke is too thin to print; `checked`: its alert checked. */
 function thin(page: Page, checked = false): Page {
@@ -46,6 +46,47 @@ describe('the book’s report', () => {
     expect(report).toHaveLength(2);
     expect(report[0].alerts[0].checked).toBe(true);
     expect(pagesToCheck(report)).toBe(1);
+  });
+});
+
+describe('the open book’s report', () => {
+  afterEach(() => void vi.useRealTimers());
+
+  /** The book with one thin stroke on page 1, its reader counted. */
+  function reading() {
+    const b = squareBook();
+    b.pages[1] = thin(b.pages[1]);
+    const byId = new Map(b.pages.map(p => [p.id, p]));
+    const read = vi.fn(async (ref: { id: string }) => byId.get(ref.id) ?? null);
+    return { book: b.book, read };
+  }
+  const later = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+  it('is read a moment after it is asked, nothing meanwhile; not read while it is not shown', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { book, read } = reading();
+    const hook = renderHook(({ on }) => useBookReport(read, book, false, on), { initialProps: { on: false } });
+    await later(REPORT_DELAY * 2);
+    expect(read).not.toHaveBeenCalled();
+    hook.rerender({ on: true });
+    await later(REPORT_DELAY - 1);
+    expect(read).not.toHaveBeenCalled();
+    expect(hook.result.current).toBeNull();
+    await later(1);
+    expect(hook.result.current?.map(p => p.label)).toEqual(['1']);
+  });
+
+  it('with the Impression margins: none shown until read again with them, the book left as it is', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { book, read } = reading();
+    const hook = renderHook(({ print }) => useBookReport(read, book, print), { initialProps: { print: false } });
+    await later(REPORT_DELAY);
+    expect(hook.result.current).not.toBeNull();
+    hook.rerender({ print: true });
+    expect(hook.result.current).toBeNull();
+    await later(REPORT_DELAY);
+    expect(hook.result.current).not.toBeNull();
+    expect(book.format.marginProfile).toBe('screen');
   });
 });
 

@@ -5,12 +5,7 @@ import type { Book } from '@slopesque/book';
 import { List, ListRow } from '../../../../design';
 import { FONTS } from '../../../draw/editor/fonts';
 import { bindingLabel } from '../../home/BindingChoice';
-
-const LANGUAGE_WORDS: Readonly<Record<Book['language'], string>> = { fr: 'Français', en: 'English' };
-const MARGIN_WORDS: Readonly<Record<Book['format']['marginProfile'], string>> = {
-  screen: 'Écran',
-  print: 'Impression',
-};
+import { LANGUAGE_WORDS, MARGIN_WORDS } from './words';
 
 function fontName(book: Book): string {
   const f = book.defaults.fontFamily;

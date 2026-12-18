@@ -3,8 +3,7 @@
    set by the view: as thick on the screen as it will be in the hand) —, the
    auto endpapers' swatch (--mph-endpaper), the endpapers' picture and its button. Its geometry named at the top. */
 .mph-cover-props {
-  --mph-spine-font: 'Lora', Georgia, 'Times New Roman', serif; /* the spine's preview, a book's face */
-  --mph-swatch: 14px; /* the auto endpapers' colour */
+  --mph-endpaper-swatch-size: 14px; /* the auto endpapers' colour */
   --color-picker-plane: 110px; /* a picker in a narrow column */
   display: flex;
   flex-direction: column;
@@ -33,8 +32,8 @@
 }
 .mph-endpaper-swatch {
   display: inline-block;
-  width: var(--mph-swatch);
-  height: var(--mph-swatch);
+  width: var(--mph-endpaper-swatch-size);
+  height: var(--mph-endpaper-swatch-size);
   border-radius: var(--radius-xs);
   box-shadow: inset 0 0 0 1px var(--shade-15);
   background: var(--mph-endpaper);

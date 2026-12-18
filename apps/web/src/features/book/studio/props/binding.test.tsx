@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Livre › Reliure (F-069d, R2B-02, R2B-04): « Non relié » then « Papier » change the book, each a step of the
+// Livre › Reliure (F-069d): « Non relié » then « Papier » change the book, each a step of the
 // structure's history, the covers laid on a page's surface; « Dos carré collé » keeps them; the note says what the
 // binding means and what changing it does; Annuler and Rétablir give back the binding and the covers' drawings
 // exactly. What printing asks of the pages is not said here. A book read only says its binding.

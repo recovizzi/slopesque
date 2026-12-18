@@ -117,6 +117,38 @@ describe('the page list', () => {
     expect(ids(live)[0]).toBe(b.pages[0].id);
   });
 
+  it('Alt + → twice carries a page into the next spread, the focus kept on it', async () => {
+    const { live, b } = await show('strip');
+    const moved = b.pages[1].id;
+    const focused = () => (document.activeElement as HTMLElement | null)?.dataset.page;
+    thumb('1').focus();
+    fireEvent.keyDown(thumb('1'), { key: 'ArrowRight', altKey: true });
+    await waitFor(() => expect(ids(live).indexOf(moved)).toBe(2));
+    expect(focused()).toBe(moved);
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight', altKey: true });
+    await waitFor(() => expect(ids(live).indexOf(moved)).toBe(3));
+    await waitFor(() => expect(focused()).toBe(moved));
+  });
+
+  it('Ctrl+Z undoes a move in the list, Ctrl+Y and Ctrl+Maj+Z do it again; Ctrl+Alt+Z is not theirs', async () => {
+    const { live, b } = await show('column');
+    const first = ids(live);
+    fireEvent.keyDown(thumb('1'), { key: 'ArrowRight', altKey: true });
+    await waitFor(() => expect(ids(live)[2]).toBe(b.pages[1].id));
+    const moved = ids(live);
+    const list = screen.getByRole('region', { name: 'Pages' });
+    fireEvent.keyDown(list, { key: 'z', ctrlKey: true, altKey: true });
+    expect(ids(live)).toEqual(moved);
+    fireEvent.keyDown(list, { key: 'z', ctrlKey: true });
+    await waitFor(() => expect(ids(live)).toEqual(first));
+    fireEvent.keyDown(list, { key: 'y', ctrlKey: true });
+    await waitFor(() => expect(ids(live)).toEqual(moved));
+    fireEvent.keyDown(list, { key: 'z', ctrlKey: true });
+    await waitFor(() => expect(ids(live)).toEqual(first));
+    fireEvent.keyDown(list, { key: 'Z', ctrlKey: true, shiftKey: true });
+    await waitFor(() => expect(ids(live)).toEqual(moved));
+  });
+
   it('its « ⋯ » opens its menu; Escape gives the focus back to it', async () => {
     const { live, b } = await show('strip');
     const more = screen.getByRole('button', { name: `Actions : ${b.book.pages[2].name}` });

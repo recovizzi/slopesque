@@ -12,7 +12,8 @@ import { rebind } from './binding';
 import { redoStructure, undoStructure } from './history';
 import { loadPage } from './pages';
 import { createSaver, pageEdited } from './saver';
-import { createStudio, type StudioStore } from './state';
+import { createStudio, studioCtx } from './state';
+import type { StudioStore } from './types';
 import { remove } from './structure';
 
 const SOFT: Binding = { kind: 'softcover', finish: 'print' };
@@ -24,7 +25,8 @@ async function open(b = squareBook()) {
   if (!o.ok) throw new Error('not opened');
   const store = made.store;
   const s = createStudio({ store, book: o.book, writable: o.writable, thumbs: o.thumbs });
-  const x = { s, store, saver: createSaver({ s, store }, { delay: 0 }) };
+  const c = studioCtx(s, store);
+  const x = { ...c, saver: createSaver(c, { delay: 0 }) };
   return { x, s, store, b };
 }
 

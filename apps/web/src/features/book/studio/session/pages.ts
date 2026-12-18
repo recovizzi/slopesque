@@ -6,14 +6,8 @@
 import { pageAssets, spreadOf, spreadsOf, type Book } from '@slopesque/book';
 import { restoreHistory, type BlobId, type Snapshot } from '@slopesque/draw';
 import type { DrawEditorHandle } from '../../../draw/editor';
-import type { BookStore } from '../../storage';
-import { indexOf, stored, type PageSlot, type StudioStore } from './state';
-
-/** What the studio's work needs: its session and the books' store. */
-export interface StudioCtx {
-  s: StudioStore;
-  store: BookStore;
-}
+import { indexOf } from './state';
+import type { PageSlot, StudioCtx, StudioState, StudioStore } from './types';
 
 /** Spreads around the open one read in the background; farther than `KEEP_SPREADS`, a page is let go. */
 export const PRELOAD_SPREADS = 2;
@@ -22,16 +16,12 @@ export const KEEP_SPREADS = 4;
 export const KEEP_PASTS = 10;
 export const PASTS_BYTES = 120 * 1024 * 1024;
 
-const reading = new WeakMap<StudioStore, Map<string, Promise<PageSlot | null>>>();
-
 /** The page's content (read once at a time; null: it does not read back, said in `broken`). */
 export function loadPage(c: StudioCtx, id: string): Promise<PageSlot | null> {
-  const { s, store } = c;
+  const { s, store, reading } = c;
   const known = s.getState().slots.get(id);
   if (known) return Promise.resolve(known);
-  let map = reading.get(s);
-  if (!map) reading.set(s, (map = new Map()));
-  const running = map.get(id);
+  const running = reading.get(id);
   if (running) return running;
   s.getState().set({ loading: new Set([...s.getState().loading, id]) });
   const job = (async (): Promise<PageSlot | null> => {
@@ -46,7 +36,7 @@ export function loadPage(c: StudioCtx, id: string): Promise<PageSlot | null> {
         const blob = await store.asset(st.id, b);
         if (!blob) continue;
         blobs.set(b, blob);
-        stored(s).add(b);
+        c.stored.add(b);
       }
       const past: Snapshot[] = restoreHistory(page.draw, steps);
       const slot: PageSlot = { page, blobs, past, dirty: false };
@@ -59,14 +49,14 @@ export function loadPage(c: StudioCtx, id: string): Promise<PageSlot | null> {
       now.set({ broken: new Map(now.broken).set(id, e instanceof Error ? e.message : String(e)) });
       return null;
     } finally {
-      map.delete(id);
+      reading.delete(id);
       const now = s.getState();
       const loading = new Set(now.loading);
       loading.delete(id);
       now.set({ loading });
     }
   })();
-  map.set(id, job);
+  reading.set(id, job);
   return job;
 }
 
@@ -147,25 +137,38 @@ export function goTo(c: StudioCtx, id: string) {
   void loadPage(c, id).then(() => preload(c));
 }
 
-type WithEditor = StudioCtx & { editor: { current: DrawEditorHandle | null; page: string | null } };
+/** The page's elements `ids` chosen in its editor once it is open there (now, or when it mounts). */
+export const chooseOnPage = (c: StudioCtx, pageId: string, ids: string[]) => onEditor(c, pageId, ed => ed.select(ids));
 
-/** The page's elements `ids` chosen in its editor once it is open there (now, or when it mounts; given up after a
- *  few seconds). */
-export const chooseOnPage = (c: WithEditor, pageId: string, ids: string[]) => onEditor(c, pageId, ed => ed.select(ids));
+/** The editor of the page `pageId`, if it is mounted. */
+const editorOn = (st: StudioState, pageId: string) => (st.editorPage === pageId ? st.editor : null);
 
-/** `f` given the page's editor once it is open there (now, or when it mounts; given up after a few seconds). */
-export function onEditor(c: WithEditor, pageId: string, f: (editor: DrawEditorHandle) => void) {
-  const pick = () => {
-    const ed = c.editor.current;
-    if (c.editor.page !== pageId || !ed) return false;
-    f(ed);
-    return true;
+/** `f` given the page's editor once, when it is open there: now, or the frame after it mounts however long the page
+ *  takes to read; given up when another page is opened first. */
+export function onEditor(c: StudioCtx, pageId: string, f: (editor: DrawEditorHandle) => void) {
+  const st = c.s.getState();
+  const now = editorOn(st, pageId);
+  if (now) return f(now);
+  if (st.current !== pageId) return;
+  let done = false;
+  let queued = false;
+  const stop = () => {
+    done = true;
+    off();
   };
-  if (pick()) return;
-  const off = c.s.subscribe(st => {
-    if (st.editorPage === pageId) requestAnimationFrame(() => pick() && off());
+  const off = c.s.subscribe(next => {
+    if (done) return;
+    if (next.current !== pageId) return stop();
+    if (!editorOn(next, pageId) || queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      const ed = done ? null : editorOn(c.s.getState(), pageId);
+      if (!ed) return;
+      stop();
+      f(ed);
+    });
   });
-  setTimeout(off, 5000);
 }
 
 /** The page before or after the open one (PageUp, PageDown, « ‹ 3 / 14 › »). */

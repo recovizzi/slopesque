@@ -1,7 +1,8 @@
-// The binding (openspec add-book-app, rounds r2 and r2b; spec D-17, F-040b, F-069c, F-193b; R2B-01, R2B-04): Léa makes
-// a « Non relié (agrafé) » book of 14 pages — « Nouveau livre » with the binding and the finish, light and dark, 780
-// and 360 px, the pages left as typed (no grid of 4 while making it) —, finds it in Livre › Reliure (no « Tranche »,
-// « Intérieur de la couverture », no print line), opens its front cover (a page's marks) and colours it, then exports
+// The binding (openspec add-book-app, « Reliure d'un livre », « Couvertures, tranche et gardes »; spec D-17, F-040b,
+// F-062b, F-069c, F-193b): Léa makes a « Non relié (agrafé) » book of 14 pages — « Nouveau livre » with the binding and
+// the finish, light and dark, 780 and 360 px, the pages left as typed (no grid of 4 while making it) —, finds it in
+// Livre › Reliure (no « Tranche », its « Gardes » printed on the back of the cover sheet, no print line), opens its
+// front cover (a page's marks) and colours it, then exports
 // it: the print report says the × 4 (printing only) with its fix, the printer's interior pages, the cover PDF in two
 // spreads without a spine (2W × H trimmed, 3 mm of bleed; its inside the garde edge to edge), and the single HTML whose
 // manifest says the binding, with neither board nor spine. « Dos carré collé »: book/perfect.mjs.
@@ -25,6 +26,9 @@ export const TRIM = 216,
   BLEED = 3;
 export const near = (a, b) => Math.abs(a - b) < 0.05;
 /** The book written (« Enregistré »): a change kept before its panel closes. */
+/** The help line of a soft cover's « Gardes ». */
+const SOFT_ENDPAPERS = 'Imprimées au dos de la feuille de couverture, bord à bord';
+
 export const saved = app => until(async () => (await app.locator('.mph-save').innerText()) === 'Enregistré', 20000);
 
 /** The page `n` (from 1) of a PDF as a picture beside the screenshots (`name`.png), when pdftoppm is there. */
@@ -87,7 +91,7 @@ async function screens(L) {
       const p = await panel(L, { w, h, colors });
       const f = p.frame,
         app = pane(f);
-      const name = what => `R2B-04-${what}-${colors}-${w}`;
+      const name = what => `binding-stapled-${what}-${colors}-${w}`;
       await home(f);
       const made = (await app.locator('.mph-book-title', { hasText: TITLE }).count()) > 0;
       const dialog = await softWindow(f);
@@ -110,10 +114,11 @@ async function screens(L) {
       const text = await props.innerText();
       check(
         /Non relié \(agrafé\)/.test(text) &&
-          /Intérieur de la couverture/.test(text) &&
+          /Gardes/.test(text) &&
+          text.includes(SOFT_ENDPAPERS) &&
           !/Tranche/.test(text) &&
           !/il manque|par 4|Ajouter \d+ page/.test(text),
-        `book binding: Livre › Reliure says « Non relié (agrafé) », the endpapers are the cover's inside, no spine, no print line (${w} px, ${colors})`,
+        `book binding: Livre › Reliure says « Non relié (agrafé) », its « Gardes » printed on the back of the cover sheet, no spine, no print line (${w} px, ${colors})`,
       );
       await shot(p.page, name('settings'));
       await p.page.keyboard.press('Escape');
@@ -130,8 +135,14 @@ async function screens(L) {
           .getByRole('button', { name: 'Couleur #c4e6fb' })
           .click();
       check(await saved(app), `book binding: the cover's colour written (${w} px, ${colors})`);
-      await page.getByRole('heading', { name: 'Intérieur de la couverture' }).scrollIntoViewIfNeeded();
-      await shot(p.page, `R2B-01-garde-${colors}-${w}`);
+      const gardes = page.getByRole('heading', { name: 'Gardes' });
+      check((await gardes.count()) === 1, `book binding: the front cover's « Gardes » encart (${w} px, ${colors})`);
+      check(
+        (await page.innerText()).includes(SOFT_ENDPAPERS),
+        `book binding: its help line, printed on the back of the cover sheet (${w} px, ${colors})`,
+      );
+      await gardes.scrollIntoViewIfNeeded();
+      await shot(p.page, `binding-stapled-endpapers-${colors}-${w}`);
       await p.page.keyboard.press('Escape');
       await p.page.close();
     }
@@ -148,10 +159,10 @@ async function exports(L) {
   const report = win.getByRole('region', { name: 'Rapport d’impression' });
   check(
     await until(async () => /il manque 2 pages intérieures/.test(await report.innerText()), 10000),
-    'book binding: the print report says the × 4, for printing (R2B-04)',
+    'book binding: the print report says the × 4, for printing',
   );
   check((await report.getByRole('button', { name: 'Ajouter 2 pages' }).count()) === 1, 'book binding: its fix offered');
-  await shot(p.page, 'R2B-04-print-check-light-780');
+  await shot(p.page, 'binding-stapled-print-check-light-780');
   const print = await readPdf(await download(p, win, /^Pages intérieures/));
   check(
     print.pages.length === PAGES,
@@ -159,7 +170,7 @@ async function exports(L) {
   );
   const coverFile = await download(p, win, /^Couverture \(/);
   const cover = await readPdf(coverFile);
-  pdfShot(coverFile, 2, 'R2B-01-pdf-inside-softcover');
+  pdfShot(coverFile, 2, 'binding-stapled-pdf-inside');
   const ok = cover.pages.every(
     b =>
       near(b.trim.w, 2 * TRIM) &&

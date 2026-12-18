@@ -8,11 +8,9 @@ import type { BookAlert, PrintAlert } from '@slopesque/book';
 import { Icon, LoadingState, Note, Segmented, Stack, Switch } from '../../../design';
 import { AlertList } from './AlertList';
 import { BindingAlerts, type BindingFixes } from './BindingAlerts';
-import type { ReportPage } from './report';
+import type { PrintFilter, ReportPage } from './report';
 
 export const NOTHING_TO_SAY = 'Rien à signaler pour l’impression.';
-
-export type PrintFilter = 'page' | 'book';
 
 const FILTERS: { value: PrintFilter; label: string }[] = [
   { value: 'page', label: 'Cette page' },

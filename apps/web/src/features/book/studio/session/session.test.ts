@@ -11,7 +11,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { make, picture, withPicture } from '../../storage/test-support';
 import { goTo, KEEP_SPREADS, loadPage } from './pages';
 import { createSaver, pageEdited } from './saver';
-import { createStudio } from './state';
+import { createStudio, studioCtx } from './state';
 import { redoStructure, undoStructure } from './history';
 import { applyBackground, duplicate, insert, move, remove } from './structure';
 import { createThumbs, thumbSpec } from './thumbs';
@@ -24,11 +24,12 @@ async function open(b = squareBook()) {
   const store = made.store;
   const s = createStudio({ store, book: o.book, writable: o.writable, thumbs: o.thumbs });
   const written: string[] = [];
-  const x = { s, store, saver: createSaver({ s, store }, { delay: 0, onWritten: p => written.push(p.id) }) };
+  const c = studioCtx(s, store);
+  const x = { ...c, saver: createSaver(c, { delay: 0, onWritten: p => written.push(p.id) }) };
   return { x, s, store, made, b, written };
 }
 
-const until = (check: () => void) => vi.waitFor(check, { timeout: 2000 });
+const until = (check: () => void) => vi.waitFor(check);
 
 describe('a big book', () => {
   it('opens on its skeleton; the open page, its spread, then its neighbours read; far pages let go', async () => {
@@ -174,7 +175,8 @@ describe('the thumbnails', () => {
     const o = await first.store.open(first.b.book.id);
     if (!o.ok) throw new Error('not opened');
     const s = createStudio({ store: first.store, book: o.book, writable: true, thumbs: o.thumbs });
-    const x = { s, store: first.store, saver: createSaver({ s, store: first.store }, { delay: 0 }) };
+    const c = studioCtx(s, first.store);
+    const x = { ...c, saver: createSaver(c, { delay: 0 }) };
     const still = vi.fn(() => Promise.resolve(new Blob(['t'], { type: 'image/webp' })));
     const thumbs = createThumbs(x, { still }, { delay: 0 });
     await thumbs.catchUp();

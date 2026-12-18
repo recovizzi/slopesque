@@ -1,4 +1,4 @@
-// The Livre tab's « Reliure » (openspec add-book-app, book-app « Propriétés »; spec F-069d; R2B-02, R2B-04): the three
+// The Livre tab's « Reliure » (openspec add-book-app, book-app « Propriétés »; spec F-069d): the three
 // bindings and a soft cover's finish, as in « Nouveau livre »; a change is a step of the structure's history (Annuler
 // undoes it), said by a note — what the binding means for the covers and the spine. What printing asks of the pages
 // is not said here: only on the way to the printer (« PDF » › Imprimeur).

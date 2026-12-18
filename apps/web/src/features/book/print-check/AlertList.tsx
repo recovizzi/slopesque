@@ -7,6 +7,7 @@ import type { PrintAlert } from '@slopesque/book';
 import { PRINT_FIX_LABELS } from '@slopesque/book';
 import { Button, Dot, Pressable, Stack, cls } from '../../../design';
 import { CheckToggle } from './CheckToggle';
+import { levelColour } from './level';
 
 export interface AlertListProps {
   alerts: readonly PrintAlert[];
@@ -23,7 +24,7 @@ export function AlertList({ alerts, label, onChoose, onFix, onCheck }: AlertList
       {alerts.map(a => (
         <li key={a.key} className={cls('mph-print-alert', `is-${a.level}`, a.checked && 'is-checked')}>
           <Pressable className="mph-print-risk" onClick={() => onChoose(a)}>
-            <Dot color={a.level === 'danger' ? 'var(--danger)' : 'var(--warn)'} aria-hidden="true" />
+            <Dot color={levelColour(a.level)} aria-hidden="true" />
             <span>{a.message}</span>
           </Pressable>
           {((onFix && a.fix) || onCheck) && (

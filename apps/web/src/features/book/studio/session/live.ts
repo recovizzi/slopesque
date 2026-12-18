@@ -8,16 +8,16 @@ import type { DrawEditorHandle, EngineKit } from '../../../draw/editor';
 import type { BookStore } from '../../storage';
 import { loadPage, preload } from './pages';
 import { createSaver } from './saver';
-import { createStudio, releaseThumbs } from './state';
-import type { Session } from './structure';
+import { createStudio, releaseThumbs, studioCtx } from './state';
 import { createThumbs, type Thumbs } from './thumbs';
+import type { Session } from './types';
 
 export interface Live extends Session {
   kit: EngineKit;
   thumbs: Thumbs;
-  /** The page's editor and the page it edits (null: none mounted). */
+  /** The page's editor and the page it edits (null: none mounted): the handle the editor fills, its page. */
   editor: { current: DrawEditorHandle | null; page: string | null };
-  /** The editor mounted on the page `id` (its handle in `editor`), or gone from it. */
+  /** The editor mounted on the page `id` (its handle in `editor`, and in the state for the views), or gone from it. */
   attach(id: string): void;
   detach(id: string): void;
   /** What waits written, then everything let go. */
@@ -30,18 +30,19 @@ export interface OpenAt {
   writable: boolean;
   thumbs: ReadonlyMap<string, Blob>;
   kit: EngineKit;
-  /** The saver's delay (tests: none). */
+  /** The saver's delay (tests: none; default `SAVE_DELAY`). */
   delay?: number;
 }
 
 export function openSession(o: OpenAt): Live {
   const s = createStudio({ store: o.store, book: o.book, writable: o.writable, thumbs: o.thumbs });
   let thumbs: Thumbs | null = null;
-  const saver = createSaver(
-    { s, store: o.store },
-    { ...(o.delay !== undefined && { delay: o.delay }), onWritten: p => thumbs?.written(p) },
-  );
-  const x: Session = { s, store: o.store, saver };
+  const c = studioCtx(s, o.store);
+  const saver = createSaver(c, {
+    ...(o.delay !== undefined && { delay: o.delay }),
+    onWritten: p => thumbs?.written(p),
+  });
+  const x: Session = { ...c, saver };
   thumbs = createThumbs(x, o.kit.renderer, { pictures: o.thumbs });
   const live: Live = {
     ...x,
@@ -50,12 +51,12 @@ export function openSession(o: OpenAt): Live {
     editor: { current: null, page: null },
     attach: id => {
       live.editor.page = id;
-      s.getState().set({ editorPage: id });
+      s.getState().set({ editorPage: id, editor: live.editor.current });
     },
     detach: id => {
       if (live.editor.page !== id) return;
       live.editor.page = null;
-      s.getState().set({ editorPage: null });
+      s.getState().set({ editorPage: null, editor: null });
     },
     close: async () => {
       await saver.flush();

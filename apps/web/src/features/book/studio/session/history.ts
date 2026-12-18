@@ -8,8 +8,8 @@
 // page open where it is (mounted again when the step gives it back another content).
 import { printAlertCounts, printCheck, repairSound, type Book, type Page, type SoundPlan } from '@slopesque/book';
 import { loadPage } from './pages';
-import { indexOf, type PageSlot, type StructureStep, type StudioState } from './state';
-import type { Session } from './structure';
+import { indexOf } from './state';
+import type { PageSlot, Session, StructureStep, StudioState } from './types';
 
 /** The steps kept. */
 export const STRUCTURE_STEPS = 50;

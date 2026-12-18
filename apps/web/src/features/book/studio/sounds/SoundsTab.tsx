@@ -18,7 +18,7 @@ import { Frieze } from './Frieze';
 import { editPlan, soundColour } from './model';
 import { PageTurnChoice } from './PageTurn';
 import { SoundList } from './SoundList';
-import { useListen } from './use-listen';
+import { useListen } from './useListen';
 
 export interface SoundsTabProps {
   live: Live;
