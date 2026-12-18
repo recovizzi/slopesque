@@ -234,6 +234,11 @@ perte de contexte) ; Tiptap dans un conteneur mis à l'échelle (sélection, cur
 prévu (qualité par défaut plus basse, mise en page Fabric du texte riche, édition à l'échelle 1 dans un calque
 superposé).
 
+Les choix faits, ces bancs ont été **supprimés** (décision 100, Q9-11 A ; la règle « Jetable ») avec leurs trois
+dépendances du paquet e2e (`@zumer/snapdom`, `modern-screenshot`, `three`) : ils importaient l'application par des
+chemins relatifs, hors de ses gardes, et n'étaient lancés par rien. Leurs résultats et les décisions restent ci-dessous ;
+`tests/e2e/bench/` ne garde que le banc de lecture du Dessin animé.
+
 **Résultats (2026-12-14, WSL sans GPU : SwiftShader dans Chromium, llvmpipe dans Firefox ; les chiffres d'un vrai GPU
 seront meilleurs)** et décisions :
 
