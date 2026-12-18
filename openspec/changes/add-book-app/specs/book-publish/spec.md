@@ -60,12 +60,19 @@ Le serveur MUST appliquer ces limites, réglées par la configuration : **60 Mo 
 en ligne par compte** (`BOOKS_PER_ACCOUNT`), 10 Mo par fichier, 10 publications par heure et par compte, 30
 vérifications de nom par minute et par compte. Le panneau MUST comparer le poids du livre à la limite **avant**
 l'envoi (estimation des textures et des sons) et ne rien envoyer s'il la dépasse ; le serveur MUST revérifier le poids
-annoncé et le poids reçu. Une republication du même livre MUST NOT compter comme un livre de plus.
+annoncé et le poids reçu, **au fil de l'envoi** : il compte, par envoi, les octets du manifeste, des fichiers déjà
+gardés pour ce livre et de chaque fichier reçu, et MUST refuser le fichier qui ferait passer le total au-dessus de la
+limite **avant de le stocker** (même message que le panneau : « N Mo, 60 au plus… »). Le poids n'est donc jamais
+vérifié seulement à la fin. Une republication du même livre MUST NOT compter comme un livre de plus.
 Spec : T-196, F-145d, F-145e, T-173, R-13, R-15.
 
 #### Scenario: Livre trop lourd
 - **WHEN** le livre de Léa pèse 72 Mo avec ses sons
 - **THEN** « Publier » est grisé avec « 72 Mo, 60 au plus : baisse la définition des textures ou des sons. » et rien n'est envoyé
+
+#### Scenario: Un envoi qui dépasse la limite en route
+- **WHEN** un envoi annonce un poids léger mais envoie des fichiers dont le total passerait la limite du livre
+- **THEN** le fichier qui ferait dépasser est refusé avec « N Mo, 60 au plus : baisse la définition des textures ou des sons. » sans être stocké, et les fichiers déjà reçus restent seuls dans le compartiment
 
 #### Scenario: Le sixième livre
 - **WHEN** Léa a 5 livres en ligne et veut en publier un sixième

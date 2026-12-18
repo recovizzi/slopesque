@@ -72,8 +72,16 @@ export class BookUploads {
     if (!build) throw new UserError(BOOK_ERRORS.unavailable);
     const r = readManifest(body, build.versions);
     if (!r.ok) throw new UserError(r.error);
-    t.manifest = { manifest: r.manifest, files: r.files, bytes: body.length };
     const have = await this.stored(t.bookId);
+    const counted = new Set<string>();
+    let received = body.length;
+    for (const [sha, kind] of r.files) {
+      const o = have.get(bookKey(t.bookId, kind, sha));
+      if (!o) continue;
+      counted.add(sha);
+      received += o.bytes;
+    }
+    t.manifest = { manifest: r.manifest, files: r.files, bytes: body.length, received, counted };
     return {
       missing: [...r.files].filter(([sha, kind]) => !have.has(bookKey(t.bookId, kind, sha))).map(([sha]) => sha),
     };
@@ -88,7 +96,22 @@ export class BookUploads {
     if (sha256(body) !== sha) throw new UserError(UPLOAD_ERRORS.damaged);
     if (kind === 'texture') await checkTexture(body);
     else checkAudio(body);
-    await this.files.put(bookKey(t.bookId, kind, sha), body, BOOK_FILE_TYPES[kind].type);
+    const m = t.manifest;
+    const fresh = !m.counted.has(sha);
+    const total = m.received + (fresh ? body.length : 0);
+    if (total > this.config.maxBytes) throw new UserError(bookWeightError(total, this.config.maxBytes));
+    // counted before the await: parallel files of one ticket cannot all pass on the same total
+    m.received = total;
+    m.counted.add(sha);
+    try {
+      await this.files.put(bookKey(t.bookId, kind, sha), body, BOOK_FILE_TYPES[kind].type);
+    } catch (e) {
+      if (fresh) {
+        m.received -= body.length;
+        m.counted.delete(sha);
+      }
+      throw e;
+    }
     return null;
   }
 

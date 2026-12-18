@@ -48,7 +48,7 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the limits of the publication', () =
     expect(await refusedWith(lea.s, 'book:get-ticket', asked)).toBe(
       '3 Mo, 1 au plus : baisse la définition des textures ou des sons.',
     );
-    // announced light, sent heavy: refused at the commit
+    // announced light, sent heavy: the file that crosses the limit is refused as it arrives
     const noise = await sharp(randomBytes(700 * 700 * 3), { raw: { width: 700, height: 700, channels: 3 } })
       .webp({ lossless: true })
       .toBuffer();
@@ -57,12 +57,44 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the limits of the publication', () =
     const t = await ask<BookTicket>(lea.s, 'book:get-ticket', { ...asked, bytes: 50_000 });
     if (!t.ok || !t.value.ok) throw new Error('no ticket');
     const m = await sendManifest(t.value.url, t.value.ticket, book.manifest);
+    const refused = [];
     for (const sha of m.answer.ok ? m.answer.value.missing : [])
-      await sendFile(t.value.url, t.value.ticket, sha, book.files.get(sha)!);
+      refused.push((await sendFile(t.value.url, t.value.ticket, sha, book.files.get(sha)!)).answer);
+    expect(refused).toContainEqual({ ok: false, error: expect.stringMatching(/^2 Mo, 1 au plus/) as unknown });
     expect((await commit(t.value.url, t.value.ticket)).answer).toMatchObject({
-      ok: false,
-      error: expect.stringMatching(/^2 Mo, 1 au plus/) as unknown,
+      ok: true,
+      value: { reason: 'missing' },
     });
+  });
+
+  it('refuses a file once the weight is passed, before storing it, and keeps the count right', async () => {
+    const lea = await author();
+    const book = await smallBook();
+    const pic = () =>
+      sharp(randomBytes(500 * 500 * 3), { raw: { width: 500, height: 500, channels: 3 } })
+        .webp({ lossless: true })
+        .toBuffer();
+    const [a, b] = [await pic(), await pic()];
+    expect(a.length).toBeGreaterThan(400_000);
+    expect(a.length + b.length).toBeGreaterThan(1024 * 1024);
+    book.files.clear();
+    for (const f of [a, b]) book.files.set(sha256(f), f);
+    book.manifest.textures.pages[0] = { full: sha256(a), low: sha256(a), w: 500, h: 500 };
+    book.manifest.textures.pages[1] = { full: sha256(b), low: sha256(b), w: 500, h: 500 };
+    const t = await ask<BookTicket>(lea.s, 'book:get-ticket', {
+      bookId: null,
+      name: unique('route'),
+      bytes: 50_000,
+      fileCount: 2,
+    });
+    if (!t.ok || !t.value.ok) throw new Error('no ticket');
+    await sendManifest(t.value.url, t.value.ticket, book.manifest);
+    expect((await sendFile(t.value.url, t.value.ticket, sha256(a), a)).answer).toEqual({ ok: true, value: null });
+    const second = await sendFile(t.value.url, t.value.ticket, sha256(b), b);
+    expect(second.answer).toMatchObject({ ok: false, error: expect.stringMatching(/^2 Mo, 1 au plus/) as unknown });
+    expect(await bucketKeys(`${t.value.bookId}/`)).toEqual([`${t.value.bookId}/f/${sha256(a)}.webp`]);
+    // the refused file is not counted: the first, sent again, still passes
+    expect((await sendFile(t.value.url, t.value.ticket, sha256(a), a)).answer).toEqual({ ok: true, value: null });
   });
 
   it('refuses a file over 10 MB and a manifest over 2 MB, unread', async () => {

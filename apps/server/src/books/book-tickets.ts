@@ -14,7 +14,15 @@ export interface UploadTicket {
   name: string;
   until: number;
   /** The manifest sent and checked (its files by fingerprint), once sent. */
-  manifest: { manifest: BookManifest; files: Map<string, ManifestFileKind>; bytes: number } | null;
+  manifest: {
+    manifest: BookManifest;
+    files: Map<string, ManifestFileKind>;
+    bytes: number;
+    /** The bytes counted so far: the manifest, the files of the manifest already stored, each file received. */
+    received: number;
+    /** The files of the manifest already counted (stored before, or received). */
+    counted: Set<string>;
+  } | null;
 }
 
 export class BookTickets {
