@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lowSize } from '../book/source.js';
+import { lowSize } from '@slopesque/book/reader-rules';
 import { dims, perfectDims, stapledDims } from '../test-support.js';
 import {
   allTextures,

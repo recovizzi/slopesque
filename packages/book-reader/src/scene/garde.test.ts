@@ -4,7 +4,7 @@
 // frame, the book posed at each, every binding.
 import { describe, expect, it } from 'vitest';
 import type { BookDims } from '../book/layout.js';
-import type { EngineBinding } from '../book/source.js';
+import type { Binding } from '@slopesque/book';
 import { Reading } from '../engine/reading.js';
 import { DEFAULT_PRESET } from '../preset.js';
 import { dims, PERFECT, perfectDims, stapledDims } from '../test-support.js';
@@ -15,7 +15,7 @@ import { sharedUniforms } from './shaders.js';
 
 const shared = sharedUniforms();
 const SEGMENTS: [number, number] = [8, 2];
-const BINDINGS: [string, BookDims, EngineBinding][] = [
+const BINDINGS: [string, BookDims, Binding][] = [
   ['hard cover', dims(6), { kind: 'hardcover' }],
   ['stapled', stapledDims(6), { kind: 'stapled', finish: 'print' }],
   ['perfect bound', perfectDims(24), PERFECT],
@@ -32,7 +32,7 @@ interface Frame {
 }
 
 /** A reading settled at `from`, a turn `dir`, each frame posed until all is still (and a few more). */
-function frames(d: BookDims, binding: EngineBinding, from: number, dir: 1 | -1): Frame[] {
+function frames(d: BookDims, binding: Binding, from: number, dir: 1 | -1): Frame[] {
   const b: BookMeshes = buildBook(d, binding, shared, DEFAULT_PRESET, SEGMENTS);
   const r = new Reading(d, DEFAULT_PRESET, { start: from, reduced: false });
   r.goTo(from);

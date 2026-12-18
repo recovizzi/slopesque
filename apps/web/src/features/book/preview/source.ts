@@ -58,7 +58,7 @@ export function engineBook(reader: Reader, renders: BookRenders, o: SourceOption
     sheets: sheetsOf(book),
     text: [],
     presentation: book.presentation,
-    preset: reader.resolvePreset(book.renderOverrides),
+    preset: reader.resolvePreset(reader.DEFAULT_PRESET, book.renderOverrides),
     source: {
       size(key, level) {
         const what = thingOf(now(), key);

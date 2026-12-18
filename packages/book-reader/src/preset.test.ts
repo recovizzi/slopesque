@@ -9,19 +9,15 @@ describe('the render preset', () => {
 
   it('a book overrides whole groups, the others stay the default', () => {
     const matte = { ...DEFAULT_PRESET.materials, cover: { ...DEFAULT_PRESET.materials.cover, clearcoat: 0 } };
-    const p = resolvePreset({ materials: matte });
+    const p = resolvePreset(DEFAULT_PRESET, { materials: matte });
     expect(p.materials.cover.clearcoat).toBe(0);
     expect(p.curl).toEqual(DEFAULT_PRESET.curl);
     expect(DEFAULT_PRESET.materials.cover.clearcoat).toBe(1);
   });
 
-  it('puts the overrides over it as the book’s rule does (the engine carries no schema)', () => {
-    const overrides = {
-      staples: { ...DEFAULT_PRESET.staples, count: 3 },
-      curl: { ...DEFAULT_PRESET.curl, landing: 0 },
-    };
-    expect(resolvePreset(overrides)).toEqual(bookResolve(DEFAULT_PRESET, overrides));
-    expect(resolvePreset(null)).toEqual(bookResolve(DEFAULT_PRESET, null));
-    expect(resolvePreset(null)).not.toBe(DEFAULT_PRESET);
+  it('is the book’s own rule, from its zod-free entry (one copy, one order of arguments)', () => {
+    expect(resolvePreset).toBe(bookResolve);
+    expect(resolvePreset(DEFAULT_PRESET, null)).toEqual(DEFAULT_PRESET);
+    expect(resolvePreset(DEFAULT_PRESET, null)).not.toBe(DEFAULT_PRESET);
   });
 });

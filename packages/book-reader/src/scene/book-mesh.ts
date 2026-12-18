@@ -14,9 +14,8 @@ import {
   type MeshPhysicalMaterial,
   type Texture,
 } from 'three';
-import type { RenderPreset } from '@slopesque/book';
+import type { Binding, RenderPreset } from '@slopesque/book';
 import type { BookDims } from '../book/layout.js';
-import type { EngineBinding } from '../book/source.js';
 import { boardGeometry } from './board-geometry.js';
 import { foldMesh, type FoldMesh } from './fold.js';
 import { stripGeometry } from './strip.js';
@@ -151,7 +150,7 @@ function softCover(
 
 function coversOf(
   d: BookDims,
-  binding: EngineBinding,
+  binding: Binding,
   shared: SharedUniforms,
   preset: RenderPreset,
   geometry: PlaneGeometry,
@@ -186,7 +185,7 @@ export function curledLeaves(b: BookMeshes): [number, LeafMesh][] {
 
 export function buildBook(
   d: BookDims,
-  binding: EngineBinding,
+  binding: Binding,
   shared: SharedUniforms,
   preset: RenderPreset,
   segments: [number, number],

@@ -51,4 +51,4 @@ export const BindingSchema = z.discriminatedUnion('kind', [
 export type Binding = z.infer<typeof BindingSchema>;
 export type BindingKind = Binding['kind'];
 
-export const HARDCOVER: Binding = { kind: 'hardcover' };
+export { HARDCOVER } from '../reader-rules.js';

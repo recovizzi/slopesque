@@ -12,7 +12,7 @@ import { engineBook, keysOf, thingOf } from './source';
 
 const made = drawnBook('square', 8);
 const { book } = made;
-const preset = reader.resolvePreset(book.renderOverrides);
+const preset = reader.resolvePreset(reader.DEFAULT_PRESET, book.renderOverrides);
 const dims = reader.bookDims(book.format.trimMm, 4, book.cover, preset.book);
 const id = (slot: number) => book.pages[slot]!.id;
 

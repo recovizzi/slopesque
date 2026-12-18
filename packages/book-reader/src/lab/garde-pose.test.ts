@@ -4,7 +4,7 @@
 // where a block of one sheet is thick enough to be drawn (not the perfect bound sample's thin paper: it never showed).
 import { describe, expect, it } from 'vitest';
 import type { BookDims } from '../book/layout.js';
-import type { EngineBinding } from '../book/source.js';
+import type { Binding } from '@slopesque/book';
 import { Reading } from '../engine/reading.js';
 import { DEFAULT_PRESET } from '../preset.js';
 import { buildBook } from '../scene/book-mesh.js';
@@ -16,14 +16,14 @@ import { gardeCover, poseOldBlocks, type GardePose, type GardeSide } from './gar
 
 const shared = sharedUniforms();
 const SEGMENTS: [number, number] = [8, 2];
-const BINDINGS: [string, BookDims, EngineBinding][] = [
+const BINDINGS: [string, BookDims, Binding][] = [
   ['hard cover', dims(6), { kind: 'hardcover' }],
   ['stapled', stapledDims(6), { kind: 'stapled', finish: 'print' }],
   ['perfect bound', perfectDims(24), PERFECT],
 ];
 
 /** A turn `dir` from `from`, the garde `side` read by its pose at each frame (null frames left out). */
-function read(d: BookDims, binding: EngineBinding, from: number, dir: 1 | -1, side: GardeSide, old: boolean) {
+function read(d: BookDims, binding: Binding, from: number, dir: 1 | -1, side: GardeSide, old: boolean) {
   const b = buildBook(d, binding, shared, DEFAULT_PRESET, SEGMENTS);
   const r = new Reading(d, DEFAULT_PRESET, { start: from, reduced: false });
   r.goTo(from);
