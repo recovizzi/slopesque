@@ -83,8 +83,9 @@ Spec : F-072c, F-072, T-158.
 ### Requirement: Zone de texte de l'outil Texte
 L'outil Texte SHALL, au **cliquer-glisser** (au-delà du seuil d'un glisser), tracer un rectangle qui devient une **zone
 de texte**, ouverte aussitôt en écriture ; un clic pose toujours un texte ponctuel. Un texte à zone (`box` du calque
-texte, en pixels du document ; `null` pour un texte ponctuel ; dans la version 3 du document, lu `null` quand il
-manque) MUST se **replier** à la largeur de la zone ; ses poignées MUST changer la zone et **jamais la taille** du texte ;
+texte, en pixels du document ; `null` pour un texte ponctuel ; un texte d'un document v1 ou v2 monté en v3 a `null` ;
+un document v3 se lit tel qu'il est écrit, sans réparation d'une forme de développement : book-storage, « Les formes
+lues des fichiers ») MUST se **replier** à la largeur de la zone ; ses poignées MUST changer la zone et **jamais la taille** du texte ;
 quand la zone est pleine à la taille demandée, le texte MUST **rétrécir** pour tenir, avec la note de l'ajustement et
 « Accepter la taille réduite » (book-app, « Ajustement automatique du texte »), et remonter quand on en retire. Un seul
 outil dans les deux applications (round r3, R3-04 ; Rémi : « comme le fait l'outil lors de la conversion en rich

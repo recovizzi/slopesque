@@ -446,14 +446,14 @@ les vrais choix sont le lot 7 (`.ai-docs/apps-011/QUESTIONS-7.md`, l'option ⭐ 
   même pièce dans les deux hôtes d'écriture du chat ; sinon une proposition s'écrirait dans un autre ton qu'un
   document). Le profil du livre ne change pas (MPH donnait déjà le ton à sa boîte).
 - **La reliure dans le modèle (R2-04, D-17).** `Book.binding` est une union discriminée, requise :
-  `{ kind: 'hardcover' }` (le livre d'aujourd'hui, « Relié ») ou `{ kind: 'softcover'; finish: 'print' | 'paper' }`
-  (« Non relié », finition « Impression » ou « Papier »). `BOOK_VERSION` passe à 2 ; la montée v1 → v2 (pure, testée sur
-  une fixture v1) donne `{ kind: 'hardcover' }`. Pour un livre non relié, `cover` (la géométrie du carton) et `spine`
+  `{ kind: 'hardcover' }` (le livre d'aujourd'hui, « Relié ») ou `{ kind: 'stapled'; finish: 'print' | 'paper' }`
+  (« Non relié », finition « Impression » ou « Papier » ; nommé `softcover` jusqu'au lot 9, décision 101 b).
+  `BOOK_VERSION` passe à 2 ; la montée v1 → v2 donnait `{ kind: 'hardcover' }` (retirée au lot 9, décision 90 : §19f). Pour un livre non relié, `cover` (la géométrie du carton) et `spine`
   restent dans `book.json`, **ignorés** : revenir à « Relié » retrouve les réglages. `.mph` en version 2 (il porte un
-  `book.json` v2 ; un `.mph` v1 s'importe relié ; une extension plus ancienne refuse un v2 avec son message « plus
+  `book.json` v2 ; un `.mph` v1 s'importait relié jusqu'au lot 9 ; une extension plus ancienne refuse un v2 avec son message « plus
   récent »). Le **manifeste** passe en version 2 : `binding` requis, `cover` et `textures.spine` requis mais `null` pour
-  un livre non relié ; le lecteur et le serveur lisent [1, 2], un manifeste v1 est un livre relié (les livres déjà
-  téléchargés ou publiés marchent toujours). Le moteur reçoit `binding` dans son entrée (`EngineBook`), le web et les
+  un livre non relié ; le lecteur et le serveur lisaient [1, 2], un manifeste v1 comme un livre relié (depuis le lot 9 :
+  [2, 2], §19f). Le moteur reçoit `binding` dans son entrée (`EngineBook`), le web et les
   sorties le tirent de `Book.binding`. Rejeté : un booléen `hardcover` (la finition n'a de sens que pour le souple) ;
   effacer `cover` et `spine` d'un livre souple (un aller-retour perdrait les réglages).
 - **Changer de reliure sans rien perdre.** La couverture souple a la surface **d'une page** (format fini et 3 mm de
@@ -488,8 +488,7 @@ les vrais choix sont le lot 7 (`.ai-docs/apps-011/QUESTIONS-7.md`, l'option ⭐ 
     taille d'une page, un peu plus lourdes (préréglage), qui se **courbent avec le même modèle** que les pages (prise
     dans la moitié extérieure, zone morte, lissage) ; les blocs de pages posés au sol ; le côté du dos est le pli des
     feuilles, sans agrafes (Q7-03 ; **round r2b** : deux agrafes, §19b). Finition « Impression » : un léger brillant d'impression (vernis faible) ; « Papier »
-    : mat, le grain du papier des pages ; valeurs dans un groupe `softCover` du préréglage (des valeurs par défaut pour les
-    préréglages enregistrés avant), réglées avec Rémi à G1. Livre fermé : aucune vue de tranche ni titre sur le bord ;
+    : mat, le grain du papier des pages ; valeurs dans un groupe `softCover` du préréglage, réglées avec Rémi à G1. Livre fermé : aucune vue de tranche ni titre sur le bord ;
     la rotation montre la couverture, le bord des feuilles, la quatrième ; le recentrage de R1-17 ne se pose que sur la
     **couverture ou la quatrième** (même seuil, 25°). L'arrivée fait le même tour, son ombre plus fine. Les quatre faces
     des feuilles de couverture restent affichées et en pleine définition pendant toute la lecture (R1-16). Le Lab
@@ -511,8 +510,8 @@ Quatre réponses changent ce que le round r2 a fait ; la liste est le round r2b 
 
 - **Trois reliures, trois prédicats (R2B-02).** `Binding` gagne un troisième membre, **dans la version 2** du livre, du
   `.mph` et du manifeste (aucune n'a été publiée : ni `BOOK_VERSION` ni version de manifeste nouvelle) :
-  `{ kind: 'hardcover' } | { kind: 'softcover'; finish: 'print' | 'paper' } | { kind: 'perfectbound'; finish: 'print' |
-  'paper' }`. Libellés : « Relié », « Non relié (agrafé) », « Dos carré collé ». Personne ne compare `kind` hors de
+  `{ kind: 'hardcover' } | { kind: 'stapled'; finish: 'print' | 'paper' } | { kind: 'perfectBound'; finish: 'print' |
+  'paper' }` (les noms du lot 9, décision 101 b). Libellés : « Relié », « Non relié (agrafé) », « Dos carré collé ». Personne ne compare `kind` hors de
   `packages/book` : trois prédicats exportés par `@slopesque/book` le disent — `isSoft(b)` (ni carton ni débord, les
   couvertures se plient : agrafé **et** dos carré collé ; le sens d'avant, élargi), `isStapled(b)` (agrafé seulement :
   multiple de 4, agrafes, plus de 64 pages) et `hasSpine(b)` (relié et dos carré collé : un dos, une tranche décorée).
@@ -521,7 +520,7 @@ Quatre réponses changent ce que le round r2 a fait ; la liste est le round r2b 
   (la géométrie du carton) est ignorée des deux souples ; `spine` (texte et couleur de la tranche) sert au relié et au
   dos carré collé. Le manifeste porte la reliure à trois valeurs : `cover` non `null` seulement en relié,
   `textures.spine` non `null` si et seulement si `hasSpine` ; `EngineBinding` (`packages/book-reader`) reprend l'union ;
-  un manifeste sans reliure (v1) est relié. Rejeté : une quatrième clé « dos » sur `softcover` (le dos carré collé n'est
+  Rejeté : une quatrième clé « dos » sur `stapled` (le dos carré collé n'est
   pas une option de l'agrafé : il n'a ni ses pages par 4 ni ses agrafes).
 - **Le dos du dos carré collé.** Un seul bloc de constantes de `packages/book` (`binding.ts`), lu par l'éditeur, le
   contrôle d'impression, les PDF et le moteur : `PERFECT_PAGE_MM` = 0,06 mm par page (la feuille de 0,12 mm du relié,
@@ -985,6 +984,38 @@ Rémi a essayé `feat/book-app` à `7eefb9b7` (proposal, décisions 86 à 89 ; s
   ni de format, « À décider » au lot 9 (`.ai-docs/apps-011/QUESTIONS-9.md`), docs remises à jour, relecture à neuf ;
   puis la porte complète (§13.9), celle que 7.14 attend.
 
+### 19f. Lot 9 : les formes de développement retirées, les noms des reliures (décisions 90, 101 b)
+
+- **Les formes lues (décision 90).** Rien de Ma Petite Histoire n'a été publié (`main` et les tags n'ont pas
+  `packages/book`) : le livre, le `.mph`, le manifeste, le préréglage et le document v3 du Dessin ne lisent que leur
+  **forme actuelle**. Partent : les cinq montées de `load.ts` (v1 → v2 relié, `review`, `description`, `checked` du
+  livre et des pages, `pageTurnSoundId`), les sept `.default()` du préréglage (`book.gutterCm`, `softCover`,
+  `staples`, `perfectBound`, `curl.followMs`, `curl.deadZone`, `curl.grabZone`) et les constantes qui les
+  nourrissaient, `upgradeManifest` (modèle et serveur), la montée v1 et les groupes complétés du lecteur
+  (`MANIFEST_VERSIONS` = `[2, 2]`, `book.gutterCm` et `pageTurnSoundId` non complétés), et la réparation d'une « v3
+  précoce » du Dessin (`upgrade.ts` ne touche plus un document v3 ; v1 et v2, publiés, montent toujours, et
+  `upgradeLayers` des pas d'historique gardés reste). Les numéros de version ne bougent pas (livre 2, `.mph` 2, page 1,
+  manifeste 2, préréglage 1, Dessin 3). Un fichier d'une forme intermédiaire suit le chemin « invalide » de son lecteur :
+  le livre ne s'ouvre pas, le `.mph` est refusé (« Ce projet est abîmé »), un `.mph` de version 1 aussi
+  (`mphVersion` < `MPH_VERSION` : invalide), le serveur répond « Mets l'extension à jour. » à un manifeste de version 1
+  (sa plage `min` est ramenée au moins à `MANIFEST_VERSION`) et « Manifeste invalide (…) » à une forme ancienne de la
+  version 2, le lecteur autonome « Manifeste incomplet : … ». **Dès la première release**, la compatibilité entre
+  versions publiées est exigée ; sa politique sera discutée en temps voulu (Rémi).
+- **Le vocabulaire des reliures (décision 101 b).** Un nom par chose, le même dans le livre, le `.mph`, le manifeste,
+  la validation du serveur, le lecteur, l'application, les tests, les fixtures, le livre d'accueil et la spec ; aucun
+  alias. Le tableau vit en tête de `packages/book/src/index.ts`.
+
+  | Interface | Genre (`binding.kind`) | Prédicats | Préréglage |
+  |---|---|---|---|
+  | « Relié » | `hardcover` | `hasSpine` | `book`, `materials.cover` |
+  | « Non relié (agrafé) » | `stapled` (était `softcover`) | `isSoft`, `isStapled` | `softCover`, `staples` |
+  | « Dos carré collé » | `perfectBound` (était `perfectbound`) | `isSoft`, `hasSpine` | `softCover`, `perfectBound` |
+  | « souple » (les deux) | — (une famille, pas un genre) | `isSoft` | `softCover` |
+
+  Les genres sont l'adjectif du livre en camelCase anglais (*a hardcover, stapled, perfect-bound book*) ; le groupe
+  `perfectBound` du préréglage porte le nom du genre qu'il règle, `staples` l'objet que pose `stapled`, `softCover` la
+  couverture de la famille souple. Les mots de l'interface ne changent pas.
+
 ## Risks / Trade-offs
 
 - **Les extensions cassent Dessin, Texte riche ou Propositions** (R-05) → tout derrière un champ de profil ou une prop
@@ -1019,22 +1050,17 @@ Rémi a essayé `feat/book-app` à `7eefb9b7` (proposal, décisions 86 à 89 ; s
 ## Migration Plan
 
 - Le document du Dessin monte en v3 à la lecture ; aucun projet n'est réécrit tant qu'il n'est pas enregistré.
-- Round r2 : un livre (`book.json`) monte en v2 à la lecture (relié) et n'est réécrit qu'à son prochain enregistrement ; un
-  `.mph` v1 s'importe ; un manifeste v1 (livre téléchargé ou publié avant) se lit relié, par le lecteur autonome comme par
-  le serveur.
-- Round r2b : la troisième reliure entre dans la même version 2 (ni livre, ni `.mph`, ni manifeste ne changent de
-  numéro : la v2 n'a jamais été publiée) ; un livre ou un manifeste v2 du round r2 se lit tel quel.
-- Round r3 : les alertes contrôlées (`checked` du livre et des pages) entrent dans la même version 2 du livre et du
-  `.mph`, et la zone d'un texte simple (`box`) dans la version 3 du document du Dessin (aucune des deux n'a été
-  publiée) ; un fichier écrit avant les lit vides (`[]`, `null`) ; rien n'est réécrit avant le prochain enregistrement.
+- Lot 9 (décision 90) : le livre, le `.mph`, le manifeste et le préréglage ne lisent que leur forme actuelle, sans
+  montée depuis les formes du développement (§19f) ; un livre de test d'une forme plus ancienne ne s'ouvre plus et un
+  livre publié sur un serveur de développement dans une forme plus ancienne est refusé par son lecteur : les rouvrir
+  et les enregistrer (ou republier) avec la version d'avant le lot 9, ou les refaire. Les noms des reliures changent
+  sans alias (`softcover` → `stapled`, `perfectbound` → `perfectBound`) : un livre agrafé ou en dos carré collé de
+  test, ou son `.mph`, ne s'ouvre plus.
 - Round r3 : le domaine des livres se met en service par `pnpm deploy:prod --books` après la fusion ; tant qu'il n'est
   pas lancé, le serveur de la machine répond sur cet hôte comme pour Slopesque.
 - Round r3 : le premier déploiement de la version qui porte R3-14 recrée le serveur sans port sur la machine (Caddy le
   joint déjà par son nom : pas de rechargement) ; `pnpm deploy:prod --check` avant et après (RELEASE.md, « L'exposition
   du serveur ») ; `--books` après ce déploiement.
-- Round r4 : le son du bruit de page (`pageTurnSoundId` du plan des sons et du manifeste) entre dans la même version 2
-  du livre, du `.mph` et du manifeste (jamais publiée) ; un fichier ou un manifeste écrit avant le lit `null` (le
-  froissement intégré) ; rien n'est réécrit avant le prochain enregistrement.
 - Le protocole change (`hello.books`, `book:*`, marque `font` du chat) : selon la règle du dépôt, `--min-extension` au
   besoin, décidé à la release qui fait passer MPH en « prête ».
 - Migration de base : tables `books` et `book_files` (Drizzle), appliquée au démarrage.
