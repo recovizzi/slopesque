@@ -11,7 +11,7 @@ import type { CustomEmoji } from '../../../lib/emoji';
 import { customEmojiSpans } from '../../../lib/rich-text';
 import { SuggestionList, useSuggestions } from '../../pickers/Suggestions';
 import { useDraft } from '../composer/useDraft';
-import { EmojiPicker } from '../../pickers/emoji/EmojiPicker';
+import { EmojiPicker } from '../../pickers';
 import { replyToPicture } from './reply';
 
 const noCommand = async () => undefined,

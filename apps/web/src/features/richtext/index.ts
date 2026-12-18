@@ -6,9 +6,9 @@
 // registry. scripts/richtext-boundaries.mjs checks that no one reaches inside.
 export { openDocEdit } from './app/open';
 export { isDraft, isRichDoc } from './draft-check';
-export { fitScale, MIN_SCALE } from './fit';
-export { BUNDLED_FONTS, familyOf, fontLabel } from './fonts';
-export { APP, emptyBookDraft, emptyDraft, sameDoc, type BookDraft, type Draft } from './model';
+export { fitScale } from './fit';
+export { familyOf } from './fonts';
+export { APP, emptyDraft, sameDoc, type BookDraft, type Draft } from './model';
 export { DocReaderHost } from './reader/DocReader';
 export { ReaderFrame } from './reader/ReaderFrame';
 export {
@@ -23,7 +23,7 @@ export { sendDoc } from './send';
 export { useRoomForEditor } from './room-source';
 export { useDocContext } from './useDocContext';
 export { BookDocView } from './view/BookDocView';
-export { lookVars, sizeCss, type BookLook, type BoxAlign, type BoxGeometry } from './view/book-look';
+export type { BookLook, BoxGeometry } from './view/book-look';
 export { DocCardView } from './view/DocCardView';
 export type { DocContext } from './view/DocInline';
 export { docMediaPicture } from './viewer-picture';

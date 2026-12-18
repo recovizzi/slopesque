@@ -51,41 +51,46 @@ export const CHAT_PARTS: DocParts = {
   drawEdit: true,
 };
 
-/** A book's page (add-book-app, F-072, F-072b): its styles and fonts, nothing of the room, no Annuler / Rétablir of
- *  its own (its host's buttons drive the box's history, F-071e). */
-export const BOOK_PARTS: DocParts = {
-  mentions: false,
-  emoji: false,
-  gifs: false,
-  stickers: false,
-  tables: false,
-  tasks: false,
-  code: false,
-  links: false,
-  fonts: true,
-  styles: true,
-  history: false,
-  drawEdit: false,
-};
+/** What a dialect is: the parts a profile may not offer in it, whether its text counts against the chat's limit (a
+ *  message's size), and how its text is styled (`book`: a book's styles, its fonts among them; `fonts`: the « Police »
+ *  mark alone, when the profile offers it). */
+interface DialectRule {
+  cannot: Partial<Record<keyof DocParts, false>>;
+  limited: boolean;
+  marks: 'fonts' | 'book';
+}
 
-/** What a dialect can hold: the parts a profile may offer in it. */
-const HOLDS: Record<DocDialect, Partial<Record<keyof DocParts, false>>> = {
-  chat: { styles: false },
+export const DIALECTS: Record<DocDialect, DialectRule> = {
+  chat: { cannot: { styles: false }, limited: true, marks: 'fonts' },
   book: {
-    mentions: false,
-    emoji: false,
-    gifs: false,
-    stickers: false,
-    tables: false,
-    tasks: false,
-    code: false,
-    links: false,
-    drawEdit: false,
+    cannot: {
+      mentions: false,
+      emoji: false,
+      gifs: false,
+      stickers: false,
+      tables: false,
+      tasks: false,
+      code: false,
+      links: false,
+      drawEdit: false,
+    },
+    limited: false,
+    marks: 'book',
   },
 };
 
 /** The parts a profile really offers: its own, less what its dialect cannot hold. */
-export const partsOf = (p: Pick<DocProfile, 'dialect' | 'parts'>): DocParts => ({ ...p.parts, ...HOLDS[p.dialect] });
+export const partsOf = (p: Pick<DocProfile, 'dialect' | 'parts'>): DocParts => ({
+  ...p.parts,
+  ...DIALECTS[p.dialect].cannot,
+});
+
+/** A book's page (add-book-app, F-072, F-072b): everything its dialect holds — its styles and fonts, nothing of the
+ *  room —, no Annuler / Rétablir of its own (its host's buttons drive the box's history, F-071e). */
+export const BOOK_PARTS: DocParts = partsOf({
+  dialect: 'book',
+  parts: { ...CHAT_PARTS, fonts: true, styles: true, history: false },
+});
 
 /** What any mounting of the editor says: its dialect, its parts, where its pictures go. */
 export interface DocProfile<K extends DocDialect = DocDialect> {

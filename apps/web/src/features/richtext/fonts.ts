@@ -7,16 +7,13 @@ import { fontCss, type FontKey, type FontRef } from '@slopesque/shared';
 import { FONTS, fontStack, loadFonts } from '../draw/editor/fonts';
 
 /** The bundled fonts, in their order (the handwritten ones first): key, label, kind. */
-export const BUNDLED_FONTS = FONTS;
+export { FONTS };
 
 /** A bundled font's CSS `font-family`. */
 export const bundledFamily = (key: FontKey) => fontStack(key);
 
 /** A font's CSS `font-family`: a bundled one's stack, a book's own family. */
 export const familyOf = (f: FontRef) => fontCss(f, fontStack);
-
-/** A font's name in a list: a bundled one's label, a book's own family. */
-export const fontLabel = (f: FontRef) => (f.kind === 'builtin' ? FONTS.find(x => x.key === f.key)!.label : f.family);
 
 /** Loads these bundled fonts (each once) while they are shown. */
 export function useFonts(keys: readonly FontKey[]) {

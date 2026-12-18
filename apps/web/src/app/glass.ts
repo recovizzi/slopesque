@@ -1,4 +1,4 @@
-// The tone of the editors' glass (openspec add-draw-motion, « Ton du verre : sombre et givré »; add-book-app round r2):
+// The tone of the editors' glass (openspec add-draw-motion, « Ton du verre : sombre et givré »; add-book-app):
 // one preference of the device (Device.glass), the same for every editor that wears the glass — Dessin, a book's page,
 // Texte riche, a proposition being written —, written by their theme button (design/ GlassToneButton). An editor's
 // host spreads it into its props: `glass`, `onGlassChange`.

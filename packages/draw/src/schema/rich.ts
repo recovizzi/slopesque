@@ -10,7 +10,7 @@ import { z } from 'zod';
 const AttrsSchema = z.record(z.string().max(64), z.json());
 
 /** The most nodes a rich layer's text holds (the chat's document limit). */
-export const RICH_NODES = 5_000;
+const RICH_NODES = 5_000;
 
 export const RichMarkSchema = z.looseObject({ type: z.string().min(1).max(64), attrs: AttrsSchema.optional() });
 
@@ -24,7 +24,7 @@ export interface RichNode {
   [k: string]: unknown;
 }
 
-export const RichNodeSchema: z.ZodType<RichNode> = z.lazy(() =>
+const RichNodeSchema: z.ZodType<RichNode> = z.lazy(() =>
   z.looseObject({
     type: z.string().min(1).max(64),
     attrs: AttrsSchema.optional(),

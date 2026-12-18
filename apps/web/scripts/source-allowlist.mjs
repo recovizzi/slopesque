@@ -22,6 +22,10 @@ export const COLOURS_TS = {
     3,
     "the ?kit page's colour pickers start on a code: the value a picker is given",
   ],
+  'features/richtext/editor/test/box.tsx': [
+    1,
+    "a test helper (not named .test.tsx): the book look's text colour the writing box's tests assert",
+  ],
 };
 
 /** Components that import a stylesheet themselves instead of app/styles.ts. */
@@ -36,12 +40,6 @@ export const CROSS_IMPORTS = {
   'features/apps': {
     'features/draw/app': "the apps' registry loads the Dessin app (a lazy chunk); it has no top-level entry",
   },
-  'features/chat': {
-    'features/pickers/emoji':
-      "the field's and the reactions' emoji picker: a window the chat reuses, with no entry file",
-    'features/pickers/gifs':
-      "the field's GIF picker, the favourites' star and the server's GIFs: windows with no entry file",
-  },
   'features/credit': {
     'features/chat/messages':
       'declares its line of the chat by registerChatLine (messages/lines.ts), the registry has no entry file',
@@ -49,8 +47,6 @@ export const CROSS_IMPORTS = {
   'features/poll': {
     'features/chat/messages':
       'declares its line of the chat by registerChatLine (messages/lines.ts), the registry has no entry file',
-    'features/pickers/emoji': "the poll composer's emoji picker: a window with no entry file",
-    'features/pickers/gifs': "the poll composer's GIF picker and the GIF model of a choice: no entry file",
   },
   'features/proposals': {
     'features/chat/messages':
@@ -59,8 +55,6 @@ export const CROSS_IMPORTS = {
   'features/richtext': {
     'features/draw/app':
       '« Modifier dans Dessin » opens the Dessin app with a request (draw/app/request.ts): no entry file',
-    'features/pickers/emoji': "the document editor's emoji picker: a window with no entry file",
-    'features/pickers/gifs': "the document editor's GIF picker: a window with no entry file",
   },
   'features/viewer': {
     'features/draw/app':
@@ -186,6 +180,8 @@ export const NO_KIT = {
     'a hook, no view: the long press of Dessin’s « ‹ Précédent » / « Suivant › », which goes to an end (tested)',
   useMedia: 'a hook, no view: the Marquee stands still with it, the Paquets de cartes narrow (tested)',
   useNow: 'a hook, no view: the clock under Countdown and Elapsed, which the ?kit page shows (tested)',
+  toolbarRows:
+    'a function, no view: the rows of a Toolbar that wraps, which the ?kit page shows; Dessin’s tool column measures its room with it (tested)',
 };
 
 /** An export of design/index.ts no test of design/ uses: { export: why }. */

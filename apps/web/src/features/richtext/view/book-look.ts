@@ -30,7 +30,7 @@ export function lineSizeCss(sizes: readonly (number | null)[], level: 1 | 2 | nu
 }
 
 /** The box's custom properties for this look (the fitting's scale is the document's own: `--book-scale`). */
-export const lookVars = (look: BookLook) => ({
+const lookVars = (look: BookLook) => ({
   'book-pt': `${look.ptPx}px`,
   'book-size': String(look.size),
   'book-font': familyOf(look.font),

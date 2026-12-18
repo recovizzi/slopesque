@@ -5,8 +5,7 @@ import { Fragment, useRef, useState, type Dispatch, type SetStateAction } from '
 import { Poll } from '@slopesque/engines';
 import { useStore } from '../../../app/store';
 import { Button, Field, FileInput, Note, Segmented, Stack, TextInput, useSortable } from '../../../design';
-import { EmojiPicker } from '../../pickers/emoji/EmojiPicker';
-import { GifPicker } from '../../pickers/gifs/GifPicker';
+import { EmojiPicker, GifPicker } from '../../pickers';
 import { ChoiceRow, ChoiceStickers, type MediaKind, type MediaTarget } from './ChoiceRow';
 import { Gradient } from '../Gradient';
 import * as M from '../model';

@@ -19,7 +19,7 @@ const refused = (doc: DrawDocument, profile: EditorProfile) =>
   ({ ok: false, refusal: layersRefusal(profile.limits.layers, doc.layers.length) }) as const;
 
 /** The lowest index a free layer may take in this list: above its pinned layer, if any. */
-export const floorOf = (layers: readonly Layer[]) => (layers[0]?.pin === 'bottom' ? 1 : 0);
+const floorOf = (layers: readonly Layer[]) => (layers[0]?.pin === 'bottom' ? 1 : 0);
 
 /** A new layer at `index` (default: on top; never under a pinned layer), refused beyond the profile's layers; a
  *  pinned one goes first, the level's former pinned one let go. */

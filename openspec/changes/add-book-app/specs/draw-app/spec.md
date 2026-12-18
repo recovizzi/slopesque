@@ -130,7 +130,8 @@ Le document SHALL connaître un genre de calque **`rich`** : une boîte (largeur
 du dialecte « livre », son alignement vertical, son ajustement (actif, échelle) et l'image qui le montre au repos
 (calculée par l'hôte, avec la clé de son contenu). Ses opérations pures MUST être : écrire (aussi dans un calque
 verrouillé : le verrou fige la place, pas le texte), convertir un texte simple en texte riche et inversement (avec
-perte, dite), redimensionner la boîte (le texte se replie, la taille demandée reste) et poser l'image. Un calque `rich`
+perte, dite ; la couleur passe **avec sa transparence** dans les deux sens, `#rrggbbaa`, et une couleur que le texte
+simple ne sait pas lire compte comme une perte), redimensionner la boîte (le texte se replie, la taille demandée reste) et poser l'image. Un calque `rich`
 ne peut évoluer que par sa transformation et son opacité. Le moteur MUST dessiner un calque `rich` par son image, sans
 rien savoir du texte riche ; l'éditeur du Dessin MUST NOT importer l'éditeur du Texte riche (seul l'hôte relie les
 deux). Un profil sans calque texte riche (celui du Dessin) n'offre ni conversion ni écriture riche, mais montre un
@@ -140,6 +141,11 @@ Spec : T-158, F-071c, D-13, F-071d.
 #### Scenario: Convertir un texte simple
 - **WHEN** l'hôte convertit en riche un texte de deux lignes en Lora rouge 48 px
 - **THEN** le calque `rich` a deux paragraphes en Lora rouge à la même taille, à la même place
+
+#### Scenario: La transparence d'une couleur gardée dans les deux sens
+- **WHEN** l'hôte convertit en riche un texte simple d'un rouge à moitié transparent (`#ff000080`), puis le repasse en
+  texte simple
+- **THEN** le texte riche porte la couleur `#ff000080` et le texte simple revenu la même, sans avertissement de perte
 
 #### Scenario: Un calque riche dans Dessin
 - **WHEN** Dessin reçoit, par un collage, un calque `rich`

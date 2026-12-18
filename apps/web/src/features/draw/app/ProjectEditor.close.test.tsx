@@ -4,47 +4,29 @@
 // handle already detached), or never made yet —; a failure when closing keeps the editor open, said, and closing again
 // leaves, said (a failed « Réessayer » is no close; a save that succeeds in between makes the next failing close warn
 // again); a failure as the editor goes said. The editor is a stand-in with the real contract (test/project-editor.tsx).
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { emptyDocument, FULL_PROFILE, type DrawDocument } from '@slopesque/draw';
-import { useStore } from '../../../app/store';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { ProjectEditor, type Editing } from './ProjectEditor';
 import { MemoryProjects } from './storage/memory';
-import { StorageError, type ProjectStore } from './storage';
-import { onDevice } from './test/project-editor';
+import { StorageError } from './storage';
+import { projectEditorKit } from './test/project-editor';
 
 const drawn = vi.hoisted(() => vi.fn());
 const still = vi.hoisted(() => vi.fn(async () => new Blob(['thumb'], { type: 'image/webp' })));
 vi.mock('../editor', () => import('./test/project-editor').then(m => m.standInEditor(drawn, still)));
 
-let store: ProjectStore;
-let editing: Editing;
 let scope = 0;
+const k = projectEditorKit();
+const { s, mount, listed, title, saved, toasts, tick } = k;
 beforeEach(async () => {
   vi.useFakeTimers();
-  store = onDevice(new MemoryProjects(`editor|${++scope}`));
-  const doc = emptyDocument({ format: 'square', background: null, animated: false }, FULL_PROFILE);
-  const meta = await store.create({ name: 'Bonne nuit', doc, blobs: new Map() });
-  editing = { meta, doc, past: [], blobs: new Map(), thumbless: false, back: null };
+  await k.setup(new MemoryProjects(`editor|${++scope}`));
   still.mockClear();
-  useStore.setState({ toasts: [] });
 });
 afterEach(() => {
   vi.useRealTimers();
 });
 
-const mount = (onClose = vi.fn()) => render(<ProjectEditor store={store} editing={editing} onClose={onClose} />);
 const PREVIEW = { maxSide: 256, type: 'image/webp', quality: 0.8, frame: null };
-const listed = async () => (await store.list())[0];
-const title = () => screen.getByTestId('title').textContent;
-const reopen = async () => {
-  const o = await store.open(editing.meta.id);
-  if (!o.ok) throw new Error('refused');
-  return o;
-};
-const saved = async (): Promise<DrawDocument> => (await reopen()).doc;
-const toasts = () => useStore.getState().toasts.map(t => [t.message, t.tone]);
-const tick = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 
 test('closing at once saves first, then makes the preview; the home comes back once both are written', async () => {
   const onClose = vi.fn();
@@ -71,7 +53,7 @@ test('unmounted right after a change (the app gone): the save, and the preview f
 });
 
 test('a failure when closing keeps the editor, said; « Fermer » again leaves without the changes, said', async () => {
-  const save = vi.spyOn(store, 'save').mockRejectedValue(new StorageError('quota'));
+  const save = vi.spyOn(s.store, 'save').mockRejectedValue(new StorageError('quota'));
   const onClose = vi.fn();
   mount(onClose);
   fireEvent.click(screen.getByText('change'));
@@ -90,7 +72,7 @@ test('a failure when closing keeps the editor, said; « Fermer » again leaves w
 });
 
 test('a « Réessayer » that fails does not count as a close: « Fermer » still keeps the editor once', async () => {
-  vi.spyOn(store, 'save').mockRejectedValue(new StorageError('quota'));
+  vi.spyOn(s.store, 'save').mockRejectedValue(new StorageError('quota'));
   const onClose = vi.fn();
   mount(onClose);
   fireEvent.click(screen.getByText('change'));
@@ -105,14 +87,14 @@ test('a « Réessayer » that fails does not count as a close: « Fermer » stil
 });
 
 test('a save that succeeds after a refused close (by itself, or Ctrl+S) gives the next failing close its warning', async () => {
-  const save = vi.spyOn(store, 'save').mockRejectedValue(new StorageError('quota'));
+  const save = vi.spyOn(s.store, 'save').mockRejectedValue(new StorageError('quota'));
   const onClose = vi.fn();
   mount(onClose);
   fireEvent.click(screen.getByText('change'));
   fireEvent.click(screen.getByText('Fermer'));
   await tick(0);
   expect(onClose).not.toHaveBeenCalled();
-  save.mockResolvedValueOnce(editing.meta);
+  save.mockResolvedValueOnce(s.editing.meta);
   fireEvent.click(screen.getByText('change'));
   await tick(1000);
   expect(title()).toContain('Enregistré');
@@ -120,7 +102,7 @@ test('a save that succeeds after a refused close (by itself, or Ctrl+S) gives th
   fireEvent.click(screen.getByText('Fermer'));
   await tick(0);
   expect(onClose).not.toHaveBeenCalled();
-  save.mockResolvedValueOnce(editing.meta);
+  save.mockResolvedValueOnce(s.editing.meta);
   fireEvent.click(screen.getByText('change'));
   fireEvent.click(screen.getByText('Ctrl+S'));
   await tick(0);
@@ -134,7 +116,7 @@ test('a save that succeeds after a refused close (by itself, or Ctrl+S) gives th
 });
 
 test('a save that fails as the editor goes is said', async () => {
-  vi.spyOn(store, 'save').mockRejectedValue(new StorageError('too-big'));
+  vi.spyOn(s.store, 'save').mockRejectedValue(new StorageError('too-big'));
   mount();
   fireEvent.click(screen.getByText('change'));
   cleanup();
@@ -143,8 +125,8 @@ test('a save that fails as the editor goes is said', async () => {
 });
 
 test('a project without a fresh preview gets one when it is left, even unchanged; once', async () => {
-  const save = vi.spyOn(store, 'save');
-  editing = { ...editing, thumbless: true };
+  const save = vi.spyOn(s.store, 'save');
+  s.editing = { ...s.editing, thumbless: true };
   mount();
   await tick(2000);
   expect(still).not.toHaveBeenCalled();

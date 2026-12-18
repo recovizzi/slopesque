@@ -16,15 +16,12 @@
 //   geometry/             matrices, bounds, fitting and « Libre », a text box's layout, shape → path, Bézier paths,
 //                         snapping, a freehand stroke's outline (perfect-freehand), the effects' reach and gradients
 //   ops/                  the operations (ink.ts: the brush's strokes, mask.ts: the eraser, comp.ts: compositions)
-//   mix/                  « Mixer », « Combiner », « Pixelliser »: the plan, then the result put in the document;
-//                         what varies in time baked (bake.ts), « Figer en images » (freeze.ts), a composition
-//                         flattened into frames (comp-into-frames.ts): what to render, then the pictures taken
+//   mix/                  « Mixer », « Combiner », « Pixelliser », what varies in time baked, « Figer en images », a
+//                         composition flattened into frames: the plan, the pictures the web renders, the result
 //   svg/                  the SVG of a vector document, and why a document cannot be one; an SVG file read
-//   anim/                 the animation: timeline queries and frame actions, delays, spans, still ↔ animated, cells and
-//                         stamps, what the web renders (render-job.ts: a box and groups of recipes, for the mixes and
-//                         the cells alike), the cells to render after a step (cell-job.ts), frame recipes (recursive),
-//                         a composition's time, a layer's pose and its state at a frame (`layerAt`), import admission
-//                         and re-timing, the WebP and APNG muxers
+//   anim/                 the animation: timeline, delays, spans, still ↔ animated, cells and stamps, what the web
+//                         renders (render-job.ts, cell-job.ts), frame recipes, a composition's time, a layer's state
+//                         at a frame (`layerAt`), import admission and re-timing, the WebP and APNG muxers
 //
 // Dependencies point down: the root (types, op-result.ts, layer-update.ts, rendered.ts) and geometry/ depend on nothing
 // above them, then levels/, then anim/, then ops/, mix/ and svg/. A helper several of these folders share lives in the
@@ -211,8 +208,8 @@ export { editText, keepFittedSize, styleTexts, type TextPatch } from './ops/text
 // the rich text layer (its text is its host's: the model reads what it needs, rich-text.ts)
 export { RichDocSchema, TextFontSchema, VALIGNS } from './schema.js';
 export { makeRich } from './layers.js';
-export * from './ops/rich.js';
-export * from './rich-text.js';
+export { editRich, plainLoses, resizeRich, setRichPicture, toPlain, toRich, type RichPatch } from './ops/rich.js';
+export { plainOfRich, richFontOf, richOfLines, textFontOf, type RunStyle } from './rich-text.js';
 // the Texte tool
 export { applyEffects, defaultEffect, effectOf, type EffectOf, setEffect, takesEffect } from './ops/effects.js';
 export { type MixReason, mixSources } from './mix/sources.js';

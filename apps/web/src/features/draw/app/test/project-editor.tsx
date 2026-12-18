@@ -1,10 +1,14 @@
 // Test helpers of the project editor (ProjectEditor's tests): a stand-in for the editor with its real contract — its
 // handle, the host's slots, a button per action (« change », « Ctrl+S », « Fermer ») —, given to `vi.mock('../editor',
-// …)` with the test's spies, and a store that says it is on the device.
+// …)` with the test's spies, and a store that says it is on the device, the opened project and the readers of what was saved.
 import { useImperativeHandle } from 'react';
-import { emptyDocument, FULL_PROFILE, projectSnapshot } from '@slopesque/draw';
+import { act, render, screen } from '@testing-library/react';
+import { emptyDocument, FULL_PROFILE, projectSnapshot, type DrawDocument } from '@slopesque/draw';
+import { vi } from 'vitest';
+import { useStore } from '../../../../app/store';
 import { Button } from '../../../../design';
 import type { DrawEditorHandle, DrawEditorProps } from '../../editor';
+import { ProjectEditor, type Editing } from '../ProjectEditor';
 import type { ProjectStore } from '../storage';
 
 /** The editor module as the tests see it: `drawn` called at each render, `still` the handle's still render. */
@@ -58,3 +62,32 @@ export const onDevice = (m: ProjectStore): ProjectStore => ({
   sweep: now => m.sweep(now),
   close: () => {},
 });
+
+/** The project under test (`s`), made afresh by `setup()`, and what the tests read from it. */
+export function projectEditorKit() {
+  const s = {} as { memory: ProjectStore; store: ProjectStore; editing: Editing };
+  const reopen = async () => {
+    const o = await s.store.open(s.editing.meta.id);
+    if (!o.ok) throw new Error('refused');
+    return o;
+  };
+  return {
+    s,
+    reopen,
+    /** Opens a project in `memory`, a fresh in-memory store of the test's. */
+    async setup(memory: ProjectStore) {
+      s.memory = memory;
+      s.store = onDevice(s.memory);
+      const doc = emptyDocument({ format: 'square', background: null, animated: false }, FULL_PROFILE);
+      const meta = await s.store.create({ name: 'Bonne nuit', doc, blobs: new Map() });
+      s.editing = { meta, doc, past: [], blobs: new Map(), thumbless: false, back: null };
+      useStore.setState({ toasts: [] });
+    },
+    mount: (onClose = vi.fn()) => render(<ProjectEditor store={s.store} editing={s.editing} onClose={onClose} />),
+    listed: async () => (await s.store.list())[0],
+    title: () => screen.getByTestId('title').textContent,
+    saved: async (): Promise<DrawDocument> => (await reopen()).doc,
+    toasts: () => useStore.getState().toasts.map(t => [t.message, t.tone]),
+    tick: (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms)),
+  };
+}

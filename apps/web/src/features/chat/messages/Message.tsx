@@ -10,7 +10,7 @@
 // bubble in place of the text (lines.ts: a document, its card; add-richtext-app).
 import { useRef, useState, type MouseEvent } from 'react';
 import { mentionsMe, type MemberView, type MessageView } from '@slopesque/shared';
-import { toggleGifFavorite } from '../../pickers/gifs/server-gifs';
+import { toggleGifFavorite } from '../../pickers';
 import { cls, RichText, Timestamp } from '../../../design';
 import { bigEmoji, type CustomEmoji } from '../../../lib/emoji';
 import { mentionMarks } from '../../../lib/mentions';

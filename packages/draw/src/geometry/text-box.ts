@@ -11,7 +11,7 @@ import type { TextLayer, VAlign } from '../types.js';
 import { estimateText, type TextMeasure } from './bounds.js';
 
 /** The fitting's steps: hundredths, down to 5 %. */
-export const BOX_FIT = { min: 0.05, steps: 100 } as const;
+const BOX_FIT = { min: 0.05, steps: 100 } as const;
 /** A rounding of the layout, never an overflow (px). */
 const SLACK = 0.5;
 

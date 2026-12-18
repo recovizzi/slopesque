@@ -7,12 +7,12 @@ import { useEffect, useState, type RefObject } from 'react';
 import { toolRoom } from './overlay/tool-room';
 
 /** Narrower than this: the compact overlay (options above the colours, the layers in a pill). */
-export const NARROW = 480;
+const NARROW = 480;
 /** Lower than this: the layers in a pill, the tools closer together. */
-export const LOW = 460;
+const LOW = 460;
 /** Lower than this: short, no height to spare (a 360 × 420 panel's page; a 620 px one is low, not short): narrow, a
  * title menu goes beside the tools, which rise into the top row. */
-export const SHORT = 400;
+const SHORT = 400;
 
 export interface EditorSize {
   narrow: boolean;
@@ -24,7 +24,7 @@ export interface EditorSize {
   top: number;
 }
 
-export const UNMEASURED: EditorSize = { narrow: false, low: false, short: false, room: null, top: 0 };
+const UNMEASURED: EditorSize = { narrow: false, low: false, short: false, room: null, top: 0 };
 
 /** The layout's flags for an editor of `width` × `height` px. */
 export const layoutOf = (width: number, height: number) => ({

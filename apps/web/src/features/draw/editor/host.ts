@@ -71,7 +71,9 @@ export interface RichPlugin {
   room?(lines: number): number;
 }
 
-/** The host's history (the rich text's, while it is written): Annuler and Rétablir, and whether each can. */
+/** The host's history (the rich text's, while it is written): Annuler and Rétablir, and whether each can. `can()` is
+ *  read whenever the editor's state changes, not watched: a change of its answer comes with a change the editor sees
+ *  (the rich box's `onChange` writes the layer), or the host gives a new `history`. */
 export interface HostHistory {
   undo(): void;
   redo(): void;

@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import type { GifRef, MediaView } from '@slopesque/shared';
 import { cssVars, Icon, Pressable } from '../../../design';
 import { localGif } from '../../../lib/gif-cache';
-import { GifStar } from '../../pickers/gifs/GifStar';
+import { GifStar } from '../../pickers';
 
 const ALT = { sticker: 'Sticker', image: 'Image', gif: 'GIF' };
 
