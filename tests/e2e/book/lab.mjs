@@ -247,7 +247,8 @@ export async function labPage() {
 async function labBook(page, kind) {
   if ((await state(page)).binding.kind !== kind) {
     await api(page, k => window.bookLab.open({ binding: { kind: k, finish: 'print' } }), kind);
-    await page.waitForFunction(k => window.__MPH_TEST__?.getState().binding.kind === k, kind);
+    // a new engine: every picture of the book decoded again under SwiftShader
+    await page.waitForFunction(k => window.__MPH_TEST__?.getState().binding.kind === k, kind, { timeout: 120000 });
   }
   await idle(page);
   await page.evaluate(POINTER);

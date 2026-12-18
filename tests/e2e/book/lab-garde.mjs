@@ -2,9 +2,9 @@
 // to it — and the back one the same way from the closed back cover. At every frame, wherever no sheet rests on the
 // garde, nothing but a turning leaf lies over it: the block of the sheets leaving it drew its top there until it had
 // settled after the turn, and the garde seemed to load as each turn ended. Read by its pixels on the hard cover
-// (`bookLab.gardeCheck`: the picture with what lies over the garde, then the garde alone; on a small page, each frame
-// drawn three times under SwiftShader), by the book's pose on the two others (`bookLab.gardePose`: its side's block or
-// a sheet at rest drawn over it, nothing drawn). The witness: the same return to the front garde with the blocks posed
+// (`bookLab.gardeCheck`: the picture with what lies over the garde, then the garde alone: each frame drawn three
+// times), by the book's pose on the two others (`bookLab.gardePose`: its side's block or a sheet at rest drawn over
+// it, nothing more drawn); on a small page, every frame being drawn under SwiftShader. The witness: the same return to the front garde with the blocks posed
 // by their old rule (`bookLab.gardeWitness`) must be seen covered — not on the perfect bound sample, whose block of one
 // sheet is too thin to be drawn. And the garde's texture stays the same one, in full, all along (a picture loading
 // again gets another). Run by `lab.mjs` on each binding.
@@ -13,7 +13,7 @@ import { api, idle } from './engine.mjs';
 
 /** Frames after a turn landed: the blocks settle in 150 ms. */
 const AFTER = 20;
-/** The page read by its pixels, small: a quarter of the pixels to draw three times and read. */
+/** The page, small: every frame is drawn (SwiftShader), three times when the garde is read by its pixels. */
 const SMALL = { width: 280, height: 200 };
 /** How each binding's garde is read, and whether the witness can show there. */
 const HOW = {
@@ -75,7 +75,7 @@ async function witness(page, pixels) {
 export async function gardes(page, kind) {
   const how = HOW[kind];
   const size = page.viewportSize();
-  if (how.pixels) await page.setViewportSize(SMALL);
+  await page.setViewportSize(SMALL);
   await idle(page);
   const leaves = await api(page, () => window.bookLab.engine().dims.leaves);
   const routes = { front: [0, [1, 1, -1]], back: [leaves, [-1, -1, 1]] };
@@ -94,7 +94,7 @@ export async function gardes(page, kind) {
     }
   }
   const seen = how.witness ? await witness(page, how.pixels) : null;
-  if (how.pixels) await page.setViewportSize(size);
+  await page.setViewportSize(size);
   await idle(page);
   check(
     bad.length === 0 && read > 40 && (seen === null || seen > 0),
