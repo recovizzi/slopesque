@@ -2,9 +2,8 @@
 // F-097e, F-098): « Rapport d'impression · 2 pages à vérifier » (the pages with an alert not checked), each risk a line
 // — its page, its sentence, red for a danger — that closes the window on its page, its element chosen, and beside it
 // « Contrôler » / « Contrôlé » (a checked line stays, lightly tinted, no longer counted); never a block. The book's
-// binding lines come first (F-065b, F-097b, R2B-04: what printing asks of a soft book's pages), with their fix. With
-// the Écran margins, it recalls that they are reduced and offers to read it with the Impression ones (the book left as
-// it is).
+// binding lines come first (F-065b, F-097b: what printing asks of a soft book's pages), with their fix. With the Écran
+// margins, it recalls that they are reduced and offers to read it with the Impression ones (the book left as it is).
 import type { Book, BookAlert } from '@slopesque/book';
 import { Button, cls, Icon, Note, Pressable, Stack } from '../../../design';
 import { BindingAlerts, type BindingFixes } from '../print-check/BindingAlerts';

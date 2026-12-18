@@ -12,7 +12,7 @@ const OPTIONS: Readonly<Record<string, readonly string[]>> = {
   panelDefault: ['low', 'medium', 'high'],
 };
 
-/** The groups shown first (the ones Rémi tunes at G1). */
+/** The preset groups that get a folder, in this order (the curl one open). */
 const ORDER = [
   'curl',
   'materials',

@@ -12,23 +12,11 @@ import { MemoryTree } from './memory-tree';
 import { opfsRoot, OpfsTree, type OpfsDir } from './opfs-tree';
 import type { BookStore } from './store';
 
-export type {
-  BookStore,
-  OpenedBook,
-  ReadPage,
-  RenderRef,
-  RenderShelf,
-  Reshape,
-  StoreKind,
-  VersionBook,
-  VersionInfo,
-  VersionOrigin,
-} from './store';
+export type { BookStore, StoreKind, VersionInfo } from './store';
 export { asStorageError, MEMORY_ONLY, MPH_ERRORS, STORAGE_ERRORS, StorageError } from './store';
-export { MPH_TYPE } from './mph-zip';
 export { sha256 } from './hash';
 
-export interface StoreOptions {
+interface StoreOptions {
   /** The OPFS's root (the browser's by default; null: none, as where it is missing). */
   opfs?: OpfsDir | null;
   /** IndexedDB may be used (where it is: idbAvailable). */
@@ -38,7 +26,7 @@ export interface StoreOptions {
 }
 
 /** The OPFS's books, their index in IndexedDB. */
-export const OpfsBooks = {
+const OpfsBooks = {
   async open(scope: string, root: OpfsDir, o: StoreOptions = {}): Promise<BookStore> {
     const index = await IdbIndex.open(scope);
     return new TreeBooks('opfs', await OpfsTree.open(root, scope), index, o.locks ?? webLocks(), scope, o.now);
@@ -46,7 +34,7 @@ export const OpfsBooks = {
 };
 
 /** The books as records of IndexedDB, when there is no OPFS. */
-export const IdbBooks = {
+const IdbBooks = {
   async open(scope: string, o: StoreOptions = {}): Promise<BookStore> {
     const [tree, index] = await Promise.all([IdbTree.open(scope), IdbIndex.open(scope)]);
     return new TreeBooks('idb', tree, index, o.locks ?? webLocks(), scope, o.now);

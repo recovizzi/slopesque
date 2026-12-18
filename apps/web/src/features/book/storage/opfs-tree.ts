@@ -87,6 +87,7 @@ export class OpfsTree implements FileTree {
     const { dir, name } = split(path);
     const d = await this.dir(dir, true);
     if (!d) throw new Error(`OPFS: ${dir} can't be made`);
+    const existed = (await d.getFileHandle(name).catch(() => null)) !== null;
     const handle = await d.getFileHandle(name, { create: true });
     const before = (await handle.getFile()).size;
     const out = await handle.createWritable();
@@ -95,6 +96,7 @@ export class OpfsTree implements FileTree {
       await out.close();
     } catch (e) {
       await out.abort(e).catch(() => {});
+      if (!existed) await d.removeEntry(name).catch(() => {});
       throw e;
     }
     return data.size - before;

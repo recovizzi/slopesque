@@ -161,7 +161,7 @@ describe('Ma Petite Histoire', { timeout: 3 * OPENING }, () => {
     const settings = screen.getByRole('dialog', { name: 'Paramètres' });
     const name = within(settings).getByRole('textbox', { name: /^Nom d’auteur/ });
     await userEvent.clear(name);
-    await userEvent.type(name, 'Rémi');
+    await userEvent.type(name, 'Léa');
     await userEvent.click(within(settings).getByRole('tab', { name: 'Stockage' }));
     expect(within(settings).getByText(/Désinstaller l’extension efface tes livres|ne seront pas gardés/)).toBeTruthy();
     const auto = within(settings).getByRole('switch', { name: /Sauvegarde automatique/ });
@@ -170,7 +170,7 @@ describe('Ma Petite Histoire', { timeout: 3 * OPENING }, () => {
     expect(auto.getAttribute('aria-checked')).toBe('false');
     await userEvent.click(within(settings).getByRole('button', { name: 'Fermer' }));
     await userEvent.click(screen.getByRole('button', { name: 'Créer mon premier livre' }));
-    expect(screen.getByRole('textbox', { name: /^Auteur/ })).toHaveProperty('value', 'Rémi');
+    expect(screen.getByRole('textbox', { name: /^Auteur/ })).toHaveProperty('value', 'Léa');
   });
 
   it('saves every book at once from Paramètres › Stockage, each backup dated', async () => {

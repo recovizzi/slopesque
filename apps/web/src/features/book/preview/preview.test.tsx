@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// « Voir le livre » (F-101 to F-103b, T-104, T-106, T-109, TS-LEC-19, TS-LEC-25): mounted at its first opening, on the
+// « Voir le livre » (F-101 to F-103b, T-104, T-106, T-109): mounted at its first opening, on the
 // page asked; its engine kept and paused while closed, a new one when the book's shape changes, disposed with its
 // host; Escape, Ctrl+Entrée and Tab on the book close it on the page shown; « Éditer cette page » gives the page under
 // the mouse, else the right one; a page's new picture given to its texture; without WebGL, the pages side by side.
@@ -196,7 +196,7 @@ describe('« Voir le livre »', () => {
     const first = engine();
     rerender({ open: false });
     expect(first.calls.at(-1)).toBe('pause');
-    expect((document.querySelector('.mph-preview') as HTMLElement).hidden).toBe(true);
+    expect(screen.getByRole('dialog', { hidden: true }).hidden).toBe(true);
     rerender({ open: true, page: book.pages[1]!.id });
     expect(first.calls.slice(-2)).toEqual(['resume', 'goTo 1']);
     expect(engines).toHaveLength(1);
@@ -225,14 +225,9 @@ describe('« Voir le livre »', () => {
       draw: { ...p!.draw, canvas: { ...p!.draw.canvas, background: '#ff0000ff' } },
     });
     renders.edited(paper(third));
-    await waitFor(() => expect(engine().invalidated).toEqual(['p3']), { timeout: 3000 });
+    await waitFor(() => expect(engine().invalidated).toEqual(['p3']));
     renders.edited(paper(cover));
-    await waitFor(
-      () => expect(engine().invalidated).toEqual(['p3', 'p0', 'spine', 'endpaper-front', 'endpaper-back']),
-      {
-        timeout: 3000,
-      },
-    );
+    await waitFor(() => expect(engine().invalidated).toEqual(['p3', 'p0', 'spine', 'endpaper-front', 'endpaper-back']));
   });
 });
 

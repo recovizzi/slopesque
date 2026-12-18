@@ -1,6 +1,6 @@
-// The keys of « Voir le livre » (spec F-101, TS-LEC-19): Ctrl+Entrée (⌘+Entrée) everywhere opens and closes it; Tab
-// only when the focus is on the page (the book's canvas, the editor's page) — never in a field, on a button, in a text —,
-// so that Tab still moves between the controls.
+// The keys of « Voir le livre » (spec F-101): Ctrl+Entrée (⌘+Entrée) everywhere opens and closes it; Tab only when the
+// focus is on the page (the book's canvas, the editor's page) — never in a field, on a button, in a text —, so that Tab
+// still moves between the controls.
 
 /** The key event toggles the preview (`onPage`: the focus is on the page or the book). */
 export function togglesPreview(

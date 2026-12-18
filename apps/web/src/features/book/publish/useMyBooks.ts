@@ -1,9 +1,9 @@
 // « Mes livres en ligne » (book-publish « Mes livres en ligne », « Prolonger », « Retirer un livre »; F-145b, F-145c,
-// F-149b, TS-PUB-12, TS-PUB-26): my account's books online as the server lists them — a book published from another
-// device too —, read when the output opens; « Prolonger » and « Retirer… » change the list at once, and the record of
-// the book here when the device has it: the open book through « Terminer » (never « modifié depuis »), another one
-// through the store (its lock taken; a book open in another panel keeps its record until it is published again).
-// The open book's record follows the server's list as it is read (prolonged elsewhere, withdrawn elsewhere).
+// F-149b): my account's books online as the server lists them — a book published from another device too —, read when
+// the output opens; « Prolonger » and « Retirer… » change the list at once, and the record of the book here when the
+// device has it: the open book through « Terminer » (never « modifié depuis »), another one through the store (its lock
+// taken; a book open in another panel keeps its record until it is published again). The open book's record follows the
+// server's list as it is read (prolonged elsewhere, withdrawn elsewhere).
 import type { Book } from '@slopesque/book';
 import { BOOK_ERRORS, type BookOnline } from '@slopesque/shared';
 import { useEffect, useEffectEvent, useState } from 'react';
@@ -21,7 +21,7 @@ const iso = (ms: number) => new Date(ms).toISOString();
 const SAME_END_MS = 60_000;
 
 /** The record of the book whose server id is `bookId` changed here (the open book, or one of the store). */
-export async function syncLocal(finish: FinishContext, bookId: string, change: (p: Copy) => Copy) {
+async function syncLocal(finish: FinishContext, bookId: string, change: (p: Copy) => Copy) {
   const open = finish.live.s.getState().book.publish;
   if (open?.bookId === bookId) return finish.amend({ publish: change(open) });
   const metas = await finish.store.list();

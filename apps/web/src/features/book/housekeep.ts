@@ -21,7 +21,8 @@ export function careOf(raw: unknown): CareFields | null {
 }
 
 /** Whether a book of the scope wants care: its dot set (and cleared when none does). A scope with no index yet
- *  (Ma Petite Histoire never opened there) is not created. */
+ *  (Ma Petite Histoire never opened there) is not created, as long as the browser lists its databases; when
+ *  `indexedDB.databases` is missing, `listDatabases()` gives null and `openDb` creates the (empty) database. */
 export async function housekeep(ctx: { scope: string; dot(on: boolean): void }, now = Date.now()): Promise<void> {
   if (!idbAvailable()) return;
   const name = INDEX_DB_PREFIX + ctx.scope;

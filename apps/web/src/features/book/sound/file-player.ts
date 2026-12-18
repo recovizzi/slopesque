@@ -1,4 +1,4 @@
-// Listening to a file before it is in the book (the import window's small player, R4-07): an <audio> its host renders
+// Listening to a file before it is in the book (the import window's small player): an <audio> its host renders
 // (`media`, spread on it), the file given by an object URL made here and let go when the file changes or the window
 // closes — the sound stopping with it, as its host stops it when the import starts —, at the panel's master volume (a
 // media element of its own plays at `masterGain` of Slopesque's volume, muting included). It is a book sound like a
@@ -8,7 +8,7 @@ import { masterGain } from '@slopesque/shared';
 import { useEffect, useMemo, useState } from 'react';
 import { useSound } from '../../sound/store';
 import type { BookSoundPlayer } from './source';
-import { listenDetail, useBookSound } from './use-book-sound';
+import { listenDetail, useBookSound } from './useBookSound';
 
 export interface FilePlayer {
   /** The props of the <audio> the host renders. */

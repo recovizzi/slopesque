@@ -1,4 +1,4 @@
-// A book's files and the downloads made of them (spec T-170…T-176, F-142, F-179; TESTS.md X-H1, X-H5, X-H8, X-S1):
+// A book's files and the downloads made of them (spec T-170…T-176, F-142, F-179):
 // the manifest naming each texture and sound by its SHA-256, valid, its build hash the same for the same book; the
 // single file holding everything in `data:` addresses, nothing loaded from elsewhere; the site archive's relative
 // paths; the EPUB's pictures from the pipeline, their size read from the files. The pages are rendered by a stand-in.
@@ -90,7 +90,7 @@ describe("a book's files", () => {
     expect(built.manifest.build).toMatchObject({ extensionVersion: '0.2.0', date: '2026-12-14T10:00:00.000Z' });
   });
 
-  it('a soft book’s: its binding, no board; a spine only perfect bound; its covers a page’s texture (D-17, R2B-02)', async () => {
+  it('a soft book’s: its binding, no board; a spine only perfect bound; its covers a page’s texture (D-17)', async () => {
     for (const made of [softBook(), perfectBook(8)]) {
       const store = MemoryBooks.open(`test-build-${++n}`);
       await store.create(made);
@@ -116,7 +116,7 @@ describe("a book's files", () => {
     }
   });
 
-  it('gives the same build hash the next day; a changed page or another reader changes it (T-174, X-H8)', async () => {
+  it('gives the same build hash the next day; a changed page or another reader changes it (T-174)', async () => {
     const { renders, ctx } = await opened();
     const a = await buildBook(job(ctx));
     const b = await buildBook(job(ctx, { now: new Date('2026-12-15T09:00:00.000Z') }));
@@ -151,7 +151,7 @@ const html = async (b: Blob) => b.text();
 const manifestOf = (page: string) =>
   JSON.parse(/<script type="application\/json" id="mph-manifest">([\s\S]*?)<\/script>/.exec(page)![1]!);
 
-describe('the single file (X-H1, X-H5)', () => {
+describe('the single file', () => {
   it('holds the reader, the manifest and every file in `data:` addresses; nothing loaded from elsewhere', async () => {
     const { ctx } = await opened();
     const built = await buildBook(job(ctx));
@@ -169,7 +169,7 @@ describe('the single file (X-H1, X-H5)', () => {
   });
 });
 
-describe('the site archive (X-S1)', () => {
+describe('the site archive', () => {
   it('holds index.html, the reader, the manifest and the files at relative paths', async () => {
     const { ctx } = await opened();
     const built = await buildBook(job(ctx));

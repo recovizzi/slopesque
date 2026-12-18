@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
-// The home's welcome animation (F-001 to F-004, TS-ACC-01 to 04): the engine's demo book arriving on its second spread,
-// then the fade into the home, 2.5 s from the engine's start; a click, Escape or Enter ends it at once; the engine waited
-// for 2 s at most (an engine come at 1.9 s plays the whole animation), later than that the home without it; « reduce motion »: a fade of 300 ms, the engine not loaded; once in the panel's life; the engine warmed while the
-// home loads, only when the animation will play with it. The engine is a stand-in.
+// The home's welcome animation (F-001 to F-004): the engine's demo book arriving on its second spread, then the fade
+// into the home, 2.5 s from the engine's start; a click, Escape or Enter ends it at once; the engine waited for 2 s at
+// most (an engine come at 1.9 s plays the whole animation), later than that the home without it; « reduce motion »: a
+// fade of 300 ms, the engine not loaded; once in the panel's life; the engine warmed while the home loads, only when
+// the animation will play with it. The engine is a stand-in.
 import type { EngineOptions } from '@slopesque/book-reader';
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Welcome, WELCOME_WAIT_MS, welcomeDue } from './Welcome';
 
@@ -57,7 +58,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const leaving = () => document.querySelector('.mph-welcome')?.hasAttribute('data-leaving');
+const leaving = () => screen.getByRole('presentation').hasAttribute('data-leaving');
 const step = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 
 describe('the welcome animation', () => {
@@ -92,7 +93,7 @@ describe('the welcome animation', () => {
 
   it('ends at once on a click, Escape or Enter', async () => {
     for (const end of [
-      () => fireEvent.click(document.querySelector('.mph-welcome')!),
+      () => fireEvent.click(screen.getByRole('presentation')),
       () => fireEvent.keyDown(document, { key: 'Escape' }),
       () => fireEvent.keyDown(window, { key: 'Enter' }),
     ]) {
@@ -108,17 +109,34 @@ describe('the welcome animation', () => {
     }
   });
 
+  it('Enter ends it without also pressing the button underneath', async () => {
+    const pressed = vi.fn();
+    const view = render(
+      <>
+        <button onClick={pressed}>sous l’animation</button>
+        <Welcome onDone={() => {}} />
+      </>,
+    );
+    release?.();
+    await step(50);
+    screen.getByRole('button', { name: 'sous l’animation' }).focus();
+    const notPrevented = fireEvent.keyDown(document.activeElement!, { key: 'Enter' });
+    expect(notPrevented).toBe(false);
+    expect(leaving()).toBe(true);
+    view.unmount();
+  });
+
   it('waits 2 s for the engine: one come at 1.9 s plays the whole animation, 2.5 s from its start', async () => {
     expect(WELCOME_WAIT_MS).toBe(2000);
     const done = vi.fn();
     render(<Welcome onDone={done} />);
     await step(1900);
     expect(leaving()).toBe(false);
-    expect(document.querySelector('.mph-welcome')?.hasAttribute('data-engine')).toBe(false);
+    expect(screen.getByRole('presentation').hasAttribute('data-engine')).toBe(false);
     release?.();
     await step(1);
     expect(made).toHaveLength(1);
-    expect(document.querySelector('.mph-welcome')?.hasAttribute('data-engine')).toBe(true);
+    expect(screen.getByRole('presentation').hasAttribute('data-engine')).toBe(true);
     await step(2098); // 2.1 s from the engine's start (at 1.9 s), then the fade
     expect(leaving()).toBe(false);
     await step(1);
@@ -147,7 +165,8 @@ describe('the welcome animation', () => {
     render(<Welcome onDone={done} />);
     await step(0);
     expect(leaving()).toBe(true);
-    expect(document.querySelector('.mph-welcome')?.hasAttribute('data-reduced')).toBe(true);
+    expect(screen.getByRole('presentation').hasAttribute('data-reduced')).toBe(true);
+    expect(screen.getByRole('presentation').style.getPropertyValue('--mph-preview-fade')).toBe('300ms');
     await step(299);
     expect(done).not.toHaveBeenCalled();
     await step(1);

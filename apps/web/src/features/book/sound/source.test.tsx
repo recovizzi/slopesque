@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// A book's sound in the header's player (TS-SON-19, TS-SON-20, TS-SON-22): one source while it plays, its title and
+// A book's sound in the header's player: one source while it plays, its title and
 // what plays, play and pause through the book's audio; the player shown after 3 s of sound (an effect alone not);
 // one book sound at a time; the panel away, or another app on the stage: paused, back only by the play button; the
 // preview closed: the source gone.
@@ -9,7 +9,7 @@ import { DEFAULT_SOUND } from '@slopesque/shared';
 import { useApps } from '../../apps/testing';
 import { APPEAR_MS, LEAVE_MS, useSound } from '../../sound/store';
 import { bookSource, type BookSoundPlayer } from './source';
-import { listenDetail, previewDetail, useBookSound } from './use-book-sound';
+import { listenDetail, previewDetail, useBookSound } from './useBookSound';
 
 class FakePlayer implements BookSoundPlayer {
   s = { started: false, paused: false, audible: false };

@@ -1,6 +1,6 @@
-// EPUBCheck on the EPUBs of the three fixture books, as the panel makes them (T-253, X-E10): no error. And a broken
-// one (its cover picture declared at an address that is not in the file) is caught. Without Java — or without network for its first download —
-// a local run skips it and says why; in the CI (`CI` set) that is a failure.
+// EPUBCheck on the EPUBs of the three fixture books, as the panel makes them (T-253): no error. And a broken one (its
+// cover picture declared at an address that is not in the file) is caught. Without Java — or without network for its
+// first download — a local run skips it and says why; in the CI (`CI` set) that is a failure.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

@@ -1,4 +1,4 @@
-// Where a page is in the 3D book and back (F-101, F-103), the keys that open and close the preview (TS-LEC-19), and
+// Where a page is in the 3D book and back (F-101, F-103), the keys that open and close the preview, and
 // the engine's book made of the render pipeline's pictures (T-109, F-102): a texture's thing, its target and size, a
 // page shown first by its thumbnail then by its picture, the pictures counted while they come.
 import { drawnBook } from '@slopesque/book/fixtures';
@@ -63,7 +63,6 @@ describe('the keys of « Voir le livre »', () => {
 function fakeRaster(): Rasterizer {
   return {
     still: async (doc, _blobs, spec) => {
-      await new Promise(r => setTimeout(r, 30));
       return new Blob([`${spec.target}:${doc.layers.length}`], { type: spec.type });
     },
     release: () => {},

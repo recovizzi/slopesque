@@ -69,7 +69,13 @@ export const useApps = create<AppsStore>((set, get) => {
       if (scope)
         void runHousekeeping(
           APPS.map(a => a.id),
-          { scope, dot: (id, on) => get().dot(id, on) },
+          {
+            scope,
+            // a verdict that comes after the scope changed is the old account's: no dot in the new one
+            dot: (id, on) => {
+              if (get().scope === scope) get().dot(id, on);
+            },
+          },
         );
     },
     launch: id => {

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The preview's sound (F-176, F-177, F-178b, F-178c; TS-SON-*): attached to the engine when the preview opens — the
+// The preview's sound (F-176, F-177, F-178b, F-178c): attached to the engine when the preview opens — the
 // panel's output, no resuming by itself —, started at once, its control in the bar, its source in the header's player
 // while it plays, said « Aperçu · ambiance … »; all of it gone when the preview closes; a book without sounds has none.
 // The engine's module is a stand-in (the real audio is tried by @slopesque/book-reader's tests and the e2e suite).

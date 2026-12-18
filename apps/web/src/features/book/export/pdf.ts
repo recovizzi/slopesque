@@ -13,7 +13,6 @@ export interface PdfJob {
   count: number;
   /** The PDF page `index` (from 0), its JPEGs encoded. */
   page(index: number): Promise<PdfPage>;
-  progress?(done: number, total: number): void;
   signal?: AbortSignal;
 }
 
@@ -27,7 +26,6 @@ export async function makePdf(job: PdfJob): Promise<Blob> {
     const page = await job.page(i);
     job.signal?.throwIfAborted();
     writer.addPage(page);
-    job.progress?.(i + 1, job.count);
   }
   writer.end();
   return parts.blob(PDF_TYPE);

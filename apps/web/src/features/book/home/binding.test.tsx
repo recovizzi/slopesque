@@ -1,9 +1,8 @@
 // @vitest-environment happy-dom
-// The binding in « Nouveau livre » (F-040b, R2B-02, R2B-04): « Relié » by default; « Non relié (agrafé) » and « Dos
-// carré collé » show their cover's finish (« Impression » by default), their preview without a board; the interior
-// pages by 2 whatever the binding (printing's × 4 is said on the way to the printer only); the book made with its
-// binding, its covers a page's size. The finish last chosen comes back when made soft again, and stays from one soft
-// binding to the other.
+// The binding in « Nouveau livre » (F-040b): « Relié » by default; « Non relié (agrafé) » and « Dos carré collé » show
+// their cover's finish (« Impression » by default), their preview without a board; the interior pages by 2 whatever the
+// binding (printing's × 4 is said on the way to the printer only); the book made with its binding, its covers a page's
+// size. The finish last chosen comes back when made soft again, and stays from one soft binding to the other.
 import { pageSurfacePx, type Binding } from '@slopesque/book';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

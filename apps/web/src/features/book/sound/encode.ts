@@ -66,9 +66,15 @@ export interface EncodeOptions {
   signal?: AbortSignal;
 }
 
-/** The sound as an MP3 of this quality, made in a worker; its channels are given away (transferred) to it. */
-export function encodeSound(sound: DecodedSound, quality: SoundQuality, o: EncodeOptions = {}): Promise<Uint8Array> {
+const consumedSounds = new WeakSet<DecodedSound>();
+
+/** The sound as an MP3 of this quality, made in a worker. Its channels are given away (transferred) to the worker: the
+ *  sound is consumed and cannot be encoded again (decode the file again); a call refused before the transfer (aborted,
+ *  no worker) leaves it usable. */
+export function encodeSound(consumed: DecodedSound, quality: SoundQuality, o: EncodeOptions = {}): Promise<Uint8Array> {
   return new Promise((resolve, reject) => {
+    if (consumedSounds.has(consumed))
+      return reject(new Error('encodeSound: this sound was already consumed by a previous call'));
     if (o.signal?.aborted) return reject(o.signal.reason);
     const worker = new Worker(new URL('./encode.worker.ts', import.meta.url), { type: 'module' });
     const end = () => {
@@ -91,10 +97,11 @@ export function encodeSound(sound: DecodedSound, quality: SoundQuality, o: Encod
       end();
       reject(new Error(`La compression du son a échoué : ${e.message}`));
     };
-    const request: EncodeRequest = { channels: sound.channels, quality };
+    const request: EncodeRequest = { channels: consumed.channels, quality };
+    consumedSounds.add(consumed);
     worker.postMessage(
       request,
-      sound.channels.map(c => c.buffer),
+      consumed.channels.map(c => c.buffer),
     );
   });
 }

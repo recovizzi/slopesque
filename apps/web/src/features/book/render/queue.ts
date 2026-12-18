@@ -1,7 +1,7 @@
-// The one queue of page renders (spec T-155, M0 « toujours page par page »): one render at a time, the most urgent
-// first (the spread shown before the rest, the thumbnails last), a render asked again before it started done once for
-// every asker at its most urgent priority, a render no one waits for any more dropped before it starts. When the
-// queue empties, `idle` is told (the renderer's caches released: nothing is held between two batches).
+// The one queue of page renders (spec T-155): one render at a time, the most urgent first (the spread shown before the
+// rest, the thumbnails last), a render asked again before it started done once for every asker at its most urgent
+// priority, a render no one waits for any more dropped before it starts. When the queue empties, `idle` is told (the
+// owner lets the renderer's caches go once nothing comes for a while).
 
 /** The order of the work: lower first. */
 export const PRIORITY = { shown: 0, edited: 1, near: 2, far: 3, thumb: 4 } as const;

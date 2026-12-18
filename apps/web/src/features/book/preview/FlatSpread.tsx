@@ -1,5 +1,5 @@
-// The book in pages when the 3D cannot be shown (spec F-162, TS-LEC-25: no WebGL 2, or its context not back): the
-// spread's pictures side by side (the cover alone when the book is closed), from the render pipeline.
+// The book in pages when the 3D cannot be shown (spec F-162: no WebGL 2, or its context not back): the spread's
+// pictures side by side (the cover alone when the book is closed), from the render pipeline.
 import { useEffect, useState } from 'react';
 import type { BookDims } from '@slopesque/book-reader';
 import { screenTarget, type BookRenders } from '../render';

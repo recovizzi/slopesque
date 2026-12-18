@@ -1,8 +1,8 @@
-// The name of the address (book-publish « Choisir le nom de l'adresse »; F-145j, TS-PUB-03): `<domaine des livres>/`
-// before a field filled with the title's slug, « Qui connaît l'adresse peut lire le livre. » under it, and the verdict
-// as it is typed — the folded name when it differs from what was typed, then « Libre », « Déjà pris par un livre en
-// ligne », « Au moins 4 caractères… », « Ce nom est réservé. », « 60 caractères au plus. ». What was typed is folded
-// in the field when it is left. « Publier de nouveau » keeps the former name read only while it is free.
+// The name of the address (book-publish « Choisir le nom de l'adresse »; F-145j): `<domaine des livres>/` before a
+// field filled with the title's slug, « Qui connaît l'adresse peut lire le livre. » under it, and the verdict as it is
+// typed — the folded name when it differs from what was typed, then « Libre », « Déjà pris par un livre en ligne »,
+// « Au moins 4 caractères… », « Ce nom est réservé. », « 60 caractères au plus. ». What was typed is folded in the
+// field when it is left. « Publier de nouveau » keeps the former name read only while it is free.
 import { useState } from 'react';
 import { Field, Icon, InputGroup, Note, Stack, TextInput } from '../../../design';
 import type { NameCheck } from './useNameCheck';

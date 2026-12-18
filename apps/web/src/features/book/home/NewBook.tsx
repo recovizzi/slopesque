@@ -1,10 +1,9 @@
-// « Nouveau livre » (openspec add-book-app, « Nouveau livre »; spec F-040b; R2B-04): its title (required), its author
-// (the Paramètres' name, changeable for this book), its format (three tiles at their ratio), its binding (« Relié »,
-// « Non relié (agrafé) » or « Dos carré collé », and a soft cover's finish), its language, its interior pages (even,
-// 4 at least, no maximum, whatever the binding: what printing asks of them is said on the way to the printer only; a
-// note above 48), its margins (Écran or Impression), the base of its files' names (from the title until it is
-// changed; emptied, from the title again) — and its cover, blank, at its format with its safe zone: a board's, or a
-// soft sheet's without overhang.
+// « Nouveau livre » (openspec add-book-app, « Nouveau livre »; spec F-040b): its title (required), its author (the
+// Paramètres' name, changeable for this book), its format (three tiles at their ratio), its binding (« Relié », « Non
+// relié (agrafé) » or « Dos carré collé », and a soft cover's finish), its language, its interior pages (even, 4 at
+// least, no maximum, whatever the binding: what printing asks of them is said on the way to the printer only; a note
+// above 48), its margins (Écran or Impression), the base of its files' names (from the title until it is changed;
+// emptied, from the title again) — and its cover, blank, at its format with its safe zone (CoverSheet.tsx).
 import {
   createBook,
   DEFAULT_INTERIOR_PAGES,
@@ -13,7 +12,6 @@ import {
   MIN_INTERIOR_PAGES,
   SAFE_MM,
   slugFromTitle,
-  TRIM_MM,
   type Binding,
   type BookShape,
   type BookWithPages,
@@ -21,61 +19,34 @@ import {
   type MarginProfile,
 } from '@slopesque/book';
 import { useState } from 'react';
-import { Button, Field, Modal, Note, NumberStepper, Segmented, Select, TextInput, cls, cssVars } from '../../../design';
+import { Button, Field, Modal, Note, NumberStepper, Segmented, Select, TextInput } from '../../../design';
 import { BindingChoice } from './BindingChoice';
+import { CoverSheet } from './CoverSheet';
 import { cleanTitle, TITLE_MAX } from './dialogs';
 import { FormatTiles } from './FormatTiles';
 import { SHAPE_NAMES, sizeOf } from './model';
 
 /** Above this many interior pages, the export and the first load of the published book take longer. */
 export const MANY_PAGES = 48;
-export const MANY_PAGES_NOTE =
-  'Au-delà de 48 pages, l’export et le premier chargement du livre publié sont plus longs.';
+export const MANY_PAGES_NOTE = `Au-delà de ${MANY_PAGES} pages, l’export et le premier chargement du livre publié sont plus longs.`;
 export const TITLE_MISSING = 'Donne un titre à ton livre.';
 /** The interior pages' help. */
 export const PAGES_HELP = 'Un nombre pair, 4 au moins ; on en ajoute ensuite librement.';
 
-const MARGINS: Record<MarginProfile, string> = {
-  screen: 'Zone de sécurité 5 mm (8 mm côté reliure) : plus de place pour lire à l’écran.',
-  print: 'Zone de sécurité 10 mm (13 mm côté reliure) : rien n’est coupé à l’impression.',
+/** What a margin profile is for, after its safe zone (the model's `SAFE_MM`). */
+const MARGIN_USE: Record<MarginProfile, string> = {
+  screen: 'plus de place pour lire à l’écran',
+  print: 'rien n’est coupé à l’impression',
 };
+/** « Zone de sécurité 5 mm (8 mm côté reliure) : plus de place pour lire à l’écran. » */
+export const marginsHelp = (m: MarginProfile) =>
+  `Zone de sécurité ${SAFE_MM[m].outer} mm (${SAFE_MM[m].inner} mm côté reliure) : ${MARGIN_USE[m]}.`;
 
 export interface NewBookProps {
   author: string;
   busy?: boolean;
   onCreate: (b: BookWithPages) => void;
   onCancel: () => void;
-}
-
-/** The blank cover at its format's ratio, its safe zone drawn (in % of its sides): a board, or a soft sheet. */
-function Preview({
-  shape,
-  margins,
-  soft,
-  title,
-  author,
-}: {
-  shape: BookShape;
-  margins: MarginProfile;
-  soft: boolean;
-  title: string;
-  author: string;
-}) {
-  const trim = TRIM_MM[shape],
-    safe = SAFE_MM[margins];
-  return (
-    <span
-      className={cls('mph-new-sheet', `is-${shape}`, soft && 'is-soft')}
-      style={cssVars({
-        'mph-safe-x': `${(safe.outer / trim.w) * 100}%`,
-        'mph-safe-y': `${(safe.outer / trim.h) * 100}%`,
-      })}
-    >
-      <span className="mph-new-safe" />
-      <b>{title || 'Sans titre'}</b>
-      <span>{author}</span>
-    </span>
-  );
 }
 
 export function NewBook({ author: defaultAuthor, busy, onCreate, onCancel }: NewBookProps) {
@@ -161,7 +132,7 @@ export function NewBook({ author: defaultAuthor, busy, onCreate, onCancel }: New
             />
           </Field>
           {pages > MANY_PAGES && <Note tone="pending">{MANY_PAGES_NOTE}</Note>}
-          <Field label="Marges" as="div" help={MARGINS[margins]}>
+          <Field label="Marges" as="div" help={marginsHelp(margins)}>
             <Segmented
               label="Marges"
               fill
@@ -183,7 +154,7 @@ export function NewBook({ author: defaultAuthor, busy, onCreate, onCancel }: New
           </Field>
         </div>
         <div className="mph-new-preview" aria-hidden="true">
-          <Preview shape={shape} margins={margins} soft={soft} title={clean} author={author} />
+          <CoverSheet shape={shape} margins={margins} soft={soft} title={clean} author={author} />
           <span className="mph-new-line">
             {SHAPE_NAMES[shape]} · {sizeOf(shape)} · {pages} pages + couverture{soft ? ' souple' : ''}
           </span>

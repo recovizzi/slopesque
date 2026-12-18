@@ -5,15 +5,16 @@
 // is said with « Réessayer », which resumes with the server id the first ticket gave (kept for the panel's life: the
 // server keeps the files an hour). Online: the book's record of its copy written without counting as an edit (its
 // date the later of the server's and the book's last change: never « modifié depuis » by a clock's skew), then the
-// book kept as a version (« Publié le 14 déc. »).
+// book kept as a version (« Publié le 14 déc. »); a failure to write them is said as such (the book is online).
 import { BOOK_ERRORS, type BookHosting, type BookOnline } from '@slopesque/shared';
 import { useEffect, useRef, useState } from 'react';
+import { useStore } from '../../../app/store';
 import { bookFiles, type BuiltBook } from '../export';
 import { publishedVersionName, useFinish } from '../finish/context';
 import { publishBook, PublishError } from './flow';
 import { publishRecord } from './hosting';
 import { NoAnswer, type BookHttp } from './upload';
-import { NO_ANSWER } from './words';
+import { NO_ANSWER, ONLINE_NOT_RECORDED } from './words';
 
 export type PublishRun =
   | { kind: 'idle' }
@@ -64,6 +65,17 @@ export function usePublishing(o: PublishingOptions) {
     return built;
   };
 
+  /** The book online: its record and its version kept here; a failure there is said, never as a failed publication
+   *  (the book is online: « Réessayer » would ask for a new ticket). */
+  const recordOnline = async (online: BookOnline, updatedAt: string) => {
+    try {
+      await finish.amend({ publish: publishRecord(online, updatedAt) });
+      await finish.keepVersion(publishedVersionName(new Date()), 'publish');
+    } catch {
+      useStore.getState().fail(ONLINE_NOT_RECORDED);
+    }
+  };
+
   const publish = async (name: string) => {
     stop.current?.abort();
     const ctl = new AbortController();
@@ -99,8 +111,7 @@ export function usePublishing(o: PublishingOptions) {
       }
       drafts.delete(id);
       o.onOnline(r.online);
-      await finish.amend({ publish: publishRecord(r.online, built.book.updatedAt) });
-      await finish.keepVersion(publishedVersionName(new Date()), 'publish');
+      await recordOnline(r.online, built.book.updatedAt);
       setRun({ kind: 'idle' });
     } catch (e) {
       if (isAbort(e) || signal.aborted) return setRun({ kind: 'idle' });

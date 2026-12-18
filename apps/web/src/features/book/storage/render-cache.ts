@@ -7,7 +7,7 @@ import type { BookFiles } from './files';
 import type { BookGate, Held } from './lock';
 import type { RenderRef, RenderShelf } from './store';
 
-export const RENDER_DIR = 'render-cache';
+const RENDER_DIR = 'render-cache';
 
 /** What can be cached: a page (its id), the spine, an endpaper. */
 const WHAT = /^[0-9A-Za-z-]{1,64}$/;
@@ -32,14 +32,14 @@ export function readRenderName(name: string): { what: string; target: string; ke
 const dir = (files: BookFiles, id: string) => files.path(id, RENDER_DIR);
 
 /** The picture cached for `what` and `target` with this key and type; null when there is none. */
-export async function readRender(files: BookFiles, id: string, r: RenderRef) {
+async function readRender(files: BookFiles, id: string, r: RenderRef) {
   const name = renderName(r.what, r.target, r.key, r.type);
   const blob = name ? await files.tree.read(`${dir(files, id)}/${name}`) : null;
   return blob && (blob.type === r.type ? blob : new Blob([blob], { type: r.type }));
 }
 
 /** The picture kept, the older ones of the same thing and target removed; the change in bytes. */
-export async function writeRender(files: BookFiles, id: string, r: RenderRef, blob: Blob) {
+async function writeRender(files: BookFiles, id: string, r: RenderRef, blob: Blob) {
   const name = renderName(r.what, r.target, r.key, blob.type);
   if (!name) return 0;
   let bytes = await files.tree.write(`${dir(files, id)}/${name}`, blob);

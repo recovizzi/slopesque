@@ -1,5 +1,5 @@
 /* Ma Petite Histoire (openspec add-book-app; features/book): its home — the tools, the active filters, the backup
-   reminder, the books' cards (a cover at its format's ratio), the line about the device —, the windows of the home
+   reminder, the books' cards (a cover at its format's ratio, set by the component from the model's trim), the line about the device —, the windows of the home
    (« Nouveau livre », Paramètres) and the studio's frame. Its own colours and geometry named at the top. */
 .mph-home,
 .mph-new,
@@ -117,7 +117,6 @@
   place-items: center;
   align-self: flex-start;
   width: var(--mph-cover-w);
-  aspect-ratio: 1;
   overflow: hidden;
   border-radius: var(--mph-cover-radius);
   background: var(--mph-cover);
@@ -125,11 +124,9 @@
 }
 .mph-cover.is-portrait {
   width: calc(var(--mph-cover-w) * 0.86);
-  aspect-ratio: 203 / 254;
 }
 .mph-cover.is-landscape {
   width: calc(var(--mph-cover-w) * 1.14);
-  aspect-ratio: 254 / 203;
 }
 .mph-cover img {
   position: absolute;
@@ -212,7 +209,6 @@
   justify-content: center;
   gap: var(--space-2);
   width: 150px;
-  aspect-ratio: 1;
   padding: var(--space-4);
   border-radius: var(--mph-cover-radius);
   background: var(--mph-cover);
@@ -231,11 +227,9 @@
 }
 .mph-new-sheet.is-portrait {
   width: 128px;
-  aspect-ratio: 203 / 254;
 }
 .mph-new-sheet.is-landscape {
   width: 170px;
-  aspect-ratio: 254 / 203;
 }
 .mph-new-sheet.is-soft {
   border-radius: 0;

@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 // « Terminer » over a book in memory, opened from the studio's bar (openspec add-book-app, book-export « Terminer »,
 // « Tout se fabrique dans le panneau »; T-104): the presentation changes the book, its page turn's noise chosen as in
-// the Sons tab (R4-08), without the import; the five outputs with their weights,
-// the chosen one under the list, in its place when narrow; a download with its progress, stopped by « Annuler »
-// (nothing saved, no version) or saved with its version; the heavy single file said, « Passer en Standard » offered.
+// the Sons tab, without the import; the five outputs with their weights, the chosen one under the list, in its place
+// when narrow; a download with its progress, stopped by « Annuler » (nothing saved, no version) or saved with its
+// version; the heavy single file said, « Passer en Standard » offered.
 import { squareBook } from '@slopesque/book/fixtures';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FrameLayout } from '../../../design';
@@ -153,6 +153,29 @@ describe('2 · Sorties', () => {
     await waitFor(async () =>
       expect((await store.versions(b.book.id)).some(v => v.origin === 'export' && /^HTML du /.test(v.name))).toBe(true),
     );
+  });
+
+  it('the .mph stopped once made: not handed to the browser, no backup date; saved, the date kept', async () => {
+    const { b, win } = await finish();
+    const exported = vi.spyOn(store, 'exportMph');
+    let give: (f: { blob: Blob; name: string }) => void = () => {};
+    exported.mockImplementationOnce(() => new Promise(resolve => (give = resolve)));
+    await toOutputs(win);
+    await userEvent.click(row(win, /\.mph/));
+    const download = within(win).getByRole('button', { name: /Télécharger .*\.mph/ });
+    await userEvent.click(download);
+    await waitFor(() => expect(exported).toHaveBeenCalled());
+    await userEvent.click(within(win).getByRole('button', { name: 'Annuler' }));
+    await act(async () => {
+      give({ blob: new Blob(['zip']), name: `${b.book.slug}.mph` });
+      await new Promise(r => setTimeout(r));
+    });
+    expect(saveAs).not.toHaveBeenCalled();
+    expect((await store.list())[0]?.backupAt).toBeNull();
+
+    await userEvent.click(download);
+    await waitFor(async () => expect((await store.list())[0]?.backupAt).not.toBeNull());
+    expect(vi.mocked(saveAs)).toHaveBeenCalledTimes(1);
   });
 
   it('the single file over 30 Mo is said heavy, « Passer en Standard » offered in HD', async () => {

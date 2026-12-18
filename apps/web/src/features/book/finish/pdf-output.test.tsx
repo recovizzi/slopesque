@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
-// « PDF » in « Terminer », over a book in memory opened from the studio (spec F-190…F-194, « Rapport d'impression
-// avant le PDF imprimeur »; TS-TEL-08, TS-TEL-10, TS-IMP-07): Écran or Imprimeur; the print report first, a click on
-// a risk closing the window on its page; the Écran margins recalled, the Impression ones offered, the book unchanged;
-// the line on RGB colours and the text as an image; the cover's spine from the printer's figures; a file's progress,
-// « Annuler » (nothing saved), the version kept after it; a soft book's binding line and its fix, its cover's section;
-// a perfect bound book's cover with its spine from the printer's paper, a thin one's fix back to stapled.
+// « PDF » in « Terminer », over a book in memory opened from the studio (spec F-190…F-194, « Rapport d'impression avant
+// le PDF imprimeur »): Écran or Imprimeur; the print report first, a click on a risk closing the window on its page;
+// the Écran margins recalled, the Impression ones offered, the book unchanged; the line on RGB colours and the text as
+// an image; the cover's spine from the printer's figures; a file's progress, « Annuler » (nothing saved), the version
+// kept after it; a soft book's binding line and its fix, its cover's section; a perfect bound book's cover with its
+// spine from the printer's paper, a thin one's fix back to stapled.
 import { createBook, makeFormat, px, type BookWithPages } from '@slopesque/book';
 import { squareBook } from '@slopesque/book/fixtures';
 import { addLayer, FULL_PROFILE, makeShape } from '@slopesque/draw';
@@ -257,7 +257,7 @@ describe('« PDF » › Imprimeur of a soft book (F-065b, F-193b)', () => {
   });
 });
 
-describe('« PDF » › Imprimeur of a perfect bound book (R2B-02)', () => {
+describe('« PDF » › Imprimeur of a perfect bound book', () => {
   const perfect = (interiorPages: number) =>
     createBook({ title: 'Recueil', author: 'Léa', shape: 'square', interiorPages, binding: PERFECT });
   it('its cover: the spine from the paper by page; too thin, « Passer en non relié (agrafé) » in one click', async () => {

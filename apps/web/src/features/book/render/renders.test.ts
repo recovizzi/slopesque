@@ -4,9 +4,27 @@
 // is a stand-in that says what it was asked (the real one is tried by the end-to-end suite).
 import { drawnBook, squareBook } from '@slopesque/book/fixtures';
 import { pageSurfacePx, SPINE_TEXT_ID, type DrawDocument, type Page, type RenderSpec } from '@slopesque/book';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryBooks } from '../storage';
-import { bookPictures, BookRenders, ENDPAPER, SPINE, type Rasterizer } from './index';
+import { BookRenders, ENDPAPER, SPINE, type Rasterizer } from './index';
+import { IDLE_RELEASE_MS } from './renders';
+import type { RenderStore } from './renders';
+
+// The fingerprints are made by a cheap string hash: the real ones go through the platform's digest, which the fake
+// clock does not drive.
+vi.mock('@slopesque/book', async original => {
+  const mod = await original<typeof import('@slopesque/book')>();
+  const cheap = (text: string) => {
+    let h = 7;
+    for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(16).padStart(8, '0').repeat(8);
+  };
+  return {
+    ...mod,
+    drawingHash: async (doc: unknown) => cheap(JSON.stringify(doc)),
+    renderKey: async (hash: string, spec: unknown, fonts: unknown) => cheap(hash + JSON.stringify([spec, fonts])),
+  };
+});
 
 interface Asked {
   doc: DrawDocument;
@@ -17,15 +35,25 @@ interface Asked {
 function fakeRaster() {
   const asked: Asked[] = [];
   let released = 0;
+  let gate: Promise<void> | null = null;
   const raster: Rasterizer = {
     still: async (doc, blobs, spec) => {
       asked.push({ doc, blobs, spec });
-      await new Promise(r => setTimeout(r, 40));
+      await gate;
       return new Blob([`${spec.target}:${doc.canvas.background}:${doc.layers.length}`], { type: spec.type });
     },
     release: () => void released++,
   };
-  return { raster, asked, released: () => released };
+  /** The next renders wait until the returned function is called. */
+  const hold = () => {
+    let open!: () => void;
+    gate = new Promise<void>(r => (open = r));
+    return () => {
+      gate = null;
+      open();
+    };
+  };
+  return { raster, asked, released: () => released, hold };
 }
 
 let n = 0;
@@ -38,16 +66,20 @@ async function opened(made = drawnBook('square', 4)) {
   return { store, made, renders: new BookRenders(store, made.book.id, o.book, f.raster), ...f };
 }
 
-const until = async (ok: () => boolean, ms = 3000) => {
-  for (let t = 0; t < ms && !ok(); t += 20) await new Promise(r => setTimeout(r, 20));
-  expect(ok()).toBe(true);
-};
+/** Lets the pending promises and the timers due run (the clock is faked). */
+const advance = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
+const until = (ok: () => boolean) => vi.waitFor(() => expect(ok()).toBe(true), { interval: 1, timeout: 3000 });
+
+beforeEach(() => void vi.useFakeTimers());
+afterEach(() => void vi.useRealTimers());
 
 describe('the pictures of a book', () => {
   it('renders a page once: then from memory, and in another panel’s life from the book’s render cache', async () => {
     const { store, made, renders, asked } = await opened();
+    const write = vi.spyOn(store.renders, 'write');
     const id = made.pages[1].id;
     const a = await renders.picture(id, 'screen');
+    await Promise.all(write.mock.results.map(r => r.value));
     expect(await a?.text()).toBe('screen:#fff6e8ff:' + made.pages[1].draw.layers.length);
     expect(await renders.picture(id, 'screen')).toBe(a);
     expect(asked).toHaveLength(1);
@@ -89,9 +121,9 @@ describe('the pictures of a book', () => {
       draw: { ...page.draw, canvas: { ...page.draw.canvas, background: bg } },
     });
     renders.edited(edit('#111111ff'));
-    await new Promise(r => setTimeout(r, 200));
+    await advance(200);
     renders.edited(edit('#222222ff'));
-    await new Promise(r => setTimeout(r, 300));
+    await advance(300);
     expect(asked).toHaveLength(0); // still within the half second after the last change
     await until(() => asked.length === 2);
     expect(asked.map(a => [a.spec.target, a.doc.canvas.background])).toEqual([
@@ -126,13 +158,16 @@ describe('the pictures of a book', () => {
   });
 
   it('a newer content asked while an older one waits: the older is dropped, both askers get the newer', async () => {
-    const { made, renders, asked } = await opened();
+    const { made, renders, asked, hold } = await opened();
     const page = made.pages[3];
+    const open = hold();
     const first = renders.picture(made.pages[1].id, 'screen'); // keeps the queue busy
     const older = renders.picture(page.id, 'screen');
-    await new Promise(r => setTimeout(r, 0));
+    await until(() => asked.length === 1);
     renders.edited({ ...page, draw: { ...page.draw, layers: [] } });
     const newer = renders.picture(page.id, 'screen');
+    await advance(0);
+    open();
     await first;
     const newest = `screen:${page.draw.canvas.background}:0`;
     expect(await (await older)?.text()).toBe(newest);
@@ -141,22 +176,78 @@ describe('the pictures of a book', () => {
     renders.dispose();
   });
 
-  it('an export takes the pages one at a time, in the book’s order, and stops when asked', async () => {
-    const { made, renders, asked, released } = await opened();
-    const got: number[] = [];
-    for await (const p of bookPictures(renders, 'print')) {
-      got.push(p.index);
-      expect(asked).toHaveLength(p.index + 1); // the next page is not rendered before this one is taken
-    }
-    expect(got).toEqual(made.pages.map((_, i) => i));
-    expect(released()).toBeGreaterThan(0);
-    const stop = new AbortController();
-    const some: number[] = [];
-    for await (const p of bookPictures(renders, 'epub', stop.signal)) {
-      some.push(p.index);
-      if (p.index === 1) stop.abort();
-    }
-    expect(some).toEqual([0, 1]);
+  it('an export’s pictures asked one after the other: one renderer for all, released once idle for a while', async () => {
+    const { made, renders, released } = await opened();
+    for (const p of made.pages) await renders.picture(p.id, 'print');
+    await advance(IDLE_RELEASE_MS - 1);
+    expect(released()).toBe(0);
+    await advance(1);
+    expect(released()).toBe(1);
+    await renders.picture(SPINE, 'print'); // a later render wakes it again, to be released again
+    await advance(IDLE_RELEASE_MS);
+    expect(released()).toBe(2);
+  });
+
+  it('a render starting before the idle delay is over keeps the renderer', async () => {
+    const { made, renders, released } = await opened();
+    await renders.picture(made.pages[0].id, 'print');
+    await advance(IDLE_RELEASE_MS - 100);
+    await renders.picture(made.pages[1].id, 'print');
+    await advance(IDLE_RELEASE_MS - 100);
+    expect(released()).toBe(0);
+  });
+
+  it('a picture asked reads its page once from the store', async () => {
+    const { store, made, renders } = await opened();
+    const read = vi.spyOn(store, 'readPage');
+    await renders.picture(made.pages[1].id, 'screen');
+    expect(read.mock.calls.filter(c => c[1] === made.pages[1].id)).toHaveLength(1);
+  });
+
+  it('disposed: the pictures kept let go, a render finishing after writes nothing', async () => {
+    const { store, made, renders, hold } = await opened();
+    const write = vi.spyOn(store.renders, 'write');
+    const open = hold();
+    const page = made.pages[1];
+    const edited = { ...page };
+    renders.edited(edited, new Map([['d'.repeat(64), new Blob(['x'])]]));
+    const pending = renders.picture(page.id, 'screen').catch(() => null);
+    await advance(0);
+    renders.dispose();
+    open();
+    await pending;
+    await advance(0);
+    expect(write).not.toHaveBeenCalled();
+    expect(await renders.picture(page.id, 'screen')).toBeNull();
+    expect(await renders.page(page.id)).not.toBe(edited); // the edited copy is not kept
+  });
+
+  it('a font that failed to load is tried again by the next render', async () => {
+    const made = drawnBook('square', 4);
+    const font = { family: 'Pipo', assetId: 'f'.repeat(64), weight: 400, style: 'normal' as const };
+    const book = { ...made.book, customFonts: [font] };
+    const asset = vi
+      .fn<RenderStore['asset']>()
+      .mockRejectedValueOnce(new Error('idb'))
+      .mockResolvedValue(new Blob(['f']));
+    const added: unknown[] = [];
+    vi.stubGlobal(
+      'FontFace',
+      class {
+        load() {
+          return Promise.resolve(this);
+        }
+      },
+    );
+    vi.stubGlobal('document', { fonts: { add: (f: unknown) => added.push(f) } });
+    const { declareBookFonts } = await import('./fonts');
+    await declareBookFonts({ asset }, 'b', book);
+    expect(added).toHaveLength(0);
+    await declareBookFonts({ asset }, 'b', book);
+    expect(added).toHaveLength(1);
+    await declareBookFonts({ asset }, 'b', book);
+    expect(added).toHaveLength(1); // declared once
+    vi.unstubAllGlobals();
   });
 
   it('the spine and the endpapers: the cover module’s drawings, rendered whole', async () => {

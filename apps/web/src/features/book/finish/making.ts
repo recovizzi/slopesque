@@ -18,6 +18,8 @@ export interface MakeOrder {
   /** What the version is named after: « EPUB » → « EPUB du 14 déc. ». */
   version: string;
   make(ctx: OutputContext): Promise<MadeFile>;
+  /** What follows the file handed to the browser (never when it was stopped before). */
+  saved?(): Promise<void>;
 }
 
 /** Said when a file could not be made and the reason is not ours to say. */
@@ -49,6 +51,7 @@ export function useMaking() {
       ctl.signal.throwIfAborted();
       finish.save(file);
       setState({ kind: 'saved', name: file.name, bytes: file.blob.size });
+      await order.saved?.();
       await finish.keepVersion(outputVersionName(order.version, at), 'export');
     } catch (e) {
       if (isAbort(e) || ctl.signal.aborted) return setState({ kind: 'idle' });

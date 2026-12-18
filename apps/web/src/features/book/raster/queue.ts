@@ -35,6 +35,7 @@ interface Waiting {
 export class RasterQueue {
   private readonly waiting: Waiting[] = [];
   private readonly listeners = new Set<() => void>();
+  private stages = 0;
 
   /** The job on the stage (null: none). */
   current(): Waiting | null {
@@ -56,6 +57,25 @@ export class RasterQueue {
       this.waiting.push({ job, done, failed });
       if (this.waiting.length === 1) this.told();
     });
+  }
+
+  /** A stage serves the queue until the function returned is called. When the last stage goes and none comes back at
+   *  once (a remount, as StrictMode does), every job, the one on the stage included, is rejected: none waits for a
+   *  stage that is gone. */
+  attach(): () => void {
+    this.stages++;
+    return () => {
+      this.stages--;
+      queueMicrotask(() => {
+        if (this.stages === 0) this.cancelAll(new Error('stage closed'));
+      });
+    };
+  }
+
+  private cancelAll(reason: unknown) {
+    const all = this.waiting.splice(0);
+    for (const w of all) w.failed(reason);
+    if (all.length) this.told();
   }
 
   /** The job on the stage answered: the next one comes on. */

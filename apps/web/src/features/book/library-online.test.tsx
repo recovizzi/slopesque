@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-// A book online deleted from the home (book-publish « Retirer un livre », F-017, F-149b; TS-PUB-27): the confirmation
-// names the books' domain it leaves; its copy is withdrawn first (`book:unpublish`), then the project deleted; a copy
-// that cannot be withdrawn keeps the project, the reason said; a copy already offline does not stop the deletion.
+// A book online deleted from the home (book-publish « Retirer un livre », F-017, F-149b): the confirmation names the
+// books' domain it leaves; its copy is withdrawn first (`book:unpublish`), then the project deleted; a copy that cannot
+// be withdrawn keeps the project, the reason said; a copy already offline does not stop the deletion.
 import { squareBook } from '@slopesque/book/fixtures';
 import { BOOK_ERRORS } from '@slopesque/shared';
 import { render, screen, waitFor, within } from '@testing-library/react';
@@ -11,7 +11,8 @@ import { useStore } from '../../app/store';
 import { account } from '../../testing/room';
 import { answerTo, resetNet, sent } from '../../testing/net';
 import { resetApps } from '../apps/testing';
-import { Library, notWithdrawn } from './Library';
+import { Library } from './Library';
+import { notWithdrawn } from './useLibraryActions';
 import { resetLater } from './memory';
 import { resetSettings } from './settings';
 import { MemoryBooks, type BookStore } from './storage';

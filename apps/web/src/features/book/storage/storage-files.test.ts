@@ -184,6 +184,24 @@ describe.each(KINDS)('the books in %s', kind => {
     expect((await other.store.list()).map(m => m.title)).toEqual(['Deux']);
   });
 
+  it('leaves no folder when a duplicate fails midway', async () => {
+    const { made } = await make(kind);
+    const b = newBook();
+    await made.store.create(b);
+    await made.tree.remove(`projects/${b.book.id}/${pagePath((b.pages[1] as Page).id)}`);
+    const before = await made.store.files.ids();
+    await expect(made.store.duplicate(b.book.id, { title: 'Copie' })).rejects.toThrow();
+    expect(await made.store.files.ids()).toEqual(before);
+  });
+
+  it.runIf(kind === 'opfs')('leaves no folder when a creation fails midway', async () => {
+    const { made } = await make(kind);
+    if (made.opfs) made.opfs.failWrites = true;
+    await expect(made.store.create(newBook())).rejects.toThrow();
+    if (made.opfs) made.opfs.failWrites = false;
+    expect(await made.store.files.ids()).toEqual([]);
+  });
+
   it('lists from the index without reading a file', async () => {
     if (kind !== 'opfs') return;
     const { made } = await make(kind);

@@ -4,7 +4,7 @@
 // and its pictures inlined, the faces of the families it uses as `data:` URLs, drawn at the scale asked —; the stage
 // rendering the job's text, its fonts loaded first, the fitting measured only when it is on.
 import { cleanup, render } from '@testing-library/react';
-import { act } from 'react';
+import { act, StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RasterJob } from './queue';
 import { RasterQueue } from './queue';
@@ -64,6 +64,35 @@ describe('the queue', () => {
     q.finish(first, { ok: true, value: { blob: new Blob(), scale: 1 } }); // already answered: nothing
     q.finish(q.current()!, { ok: true, value: { blob: new Blob(['x']), scale: 0.8 } });
     await expect(b).resolves.toMatchObject({ scale: 0.8 });
+    expect(q.current()).toBeNull();
+  });
+
+  it('keeps its jobs when it is mounted again at once (StrictMode)', async () => {
+    const q = new RasterQueue();
+    let settled = false;
+    const settle = () => void (settled = true);
+    void q.run(job({ ready: () => new Promise(() => undefined) })).then(settle, settle);
+    render(
+      <StrictMode>
+        <RasterStage queue={q} />
+      </StrictMode>,
+    );
+    await act(async () => void (await Promise.resolve()));
+    expect(settled).toBe(false);
+    expect(q.current()).not.toBeNull();
+  });
+});
+
+describe('a stage unmounted mid-job', () => {
+  it('rejects the job on it and the ones waiting, so that none stays at the head of the queue', async () => {
+    const q = new RasterQueue();
+    const running = q.run(job({ ready: () => new Promise(() => undefined) })).catch((e: Error) => e.message);
+    const waiting = q.run(job()).catch((e: Error) => e.message);
+    const view = render(<RasterStage queue={q} />);
+    await act(async () => void (await Promise.resolve()));
+    view.unmount();
+    expect(await running).toBe('stage closed');
+    expect(await waiting).toBe('stage closed');
     expect(q.current()).toBeNull();
   });
 });

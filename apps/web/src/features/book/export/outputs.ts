@@ -7,7 +7,7 @@ import { PRIORITY, type BookRenders } from '../render';
 import { buildBook, BuildError, type BuiltBook } from './build';
 import { makeEpub, type EpubPicture } from './epub';
 import { dataUri, singleHtml, siteArchive } from './html';
-import { readerFiles } from './reader-files';
+import { readerFiles, type ReaderFiles } from './reader-files';
 
 /** What every output reads of the open book. */
 export interface OutputContext {
@@ -29,8 +29,15 @@ export interface MadeFile {
 
 /** The book's files, with the reader they are built for. */
 export async function bookFiles(ctx: OutputContext, quality?: 'standard' | 'hd'): Promise<BuiltBook> {
+  return (await builtWithReader(ctx, quality)).built;
+}
+
+async function builtWithReader(
+  ctx: OutputContext,
+  quality?: 'standard' | 'hd',
+): Promise<{ built: BuiltBook; reader: ReaderFiles }> {
   const reader = await readerFiles();
-  return buildBook({
+  const built = await buildBook({
     renders: ctx.renders,
     sound: ctx.sound,
     readerHash: reader.hash,
@@ -40,6 +47,7 @@ export async function bookFiles(ctx: OutputContext, quality?: 'standard' | 'hd')
     ...(ctx.progress && { progress: ctx.progress }),
     ...(ctx.signal && { signal: ctx.signal }),
   });
+  return { built, reader };
 }
 
 /** The cover's picture as the page's icon (a `data:` address of its thumbnail), or none. */
@@ -54,8 +62,7 @@ export async function makeHtml(
   ctx: OutputContext,
   o: { site: boolean; quality: 'standard' | 'hd' },
 ): Promise<MadeFile> {
-  const built = await bookFiles(ctx, o.quality);
-  const reader = await readerFiles();
+  const { built, reader } = await builtWithReader(ctx, o.quality);
   if (o.site) return siteArchive(built, reader, ctx.signal);
   return singleHtml(built, reader, await coverIcon(ctx.renders), ctx.signal);
 }

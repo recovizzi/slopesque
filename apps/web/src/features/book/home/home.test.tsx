@@ -3,13 +3,13 @@
 // backup reminder and « Plus tard », the line about the device and its weight, the sentence of the memory only; the
 // new book's pages (even, 4 at least, the note above 48) and its cover's preview.
 import { DAY_MS, type ProjectMeta } from '@slopesque/book';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { MEMORY_ONLY } from '../storage';
-import { Home, type HomeProps } from './Home';
-import { MANY_PAGES_NOTE, NewBook } from './NewBook';
-import type { ListedBook } from './useBookList';
+import { MEMORY_ONLY, MemoryBooks } from '../storage';
+import { Home, LIST_FAILED, type HomeProps } from './Home';
+import { marginsHelp, MANY_PAGES_NOTE, NewBook } from './NewBook';
+import { useBookList, type ListedBook } from './useBookList';
 
 const iso = (ms: number) => new Date(ms).toISOString();
 function book(o: Partial<ProjectMeta> & { id: string; title: string }): ListedBook {
@@ -59,13 +59,17 @@ function home(o: Partial<HomeProps> = {}) {
   render(<Home {...p} />);
   return p;
 }
-const titles = () => [...document.querySelectorAll('.mph-book-title')].map(e => e.textContent);
+/** The cards' titles, in their order (each card's « Actions : <title> » button). */
+const titles = () =>
+  screen
+    .getAllByRole('button', { name: /^Actions : / })
+    .map(b => b.getAttribute('aria-label')?.slice('Actions : '.length));
 
 describe('the home', () => {
   it('lists the books last edited first, with their lines, and says where they are', () => {
     home();
     expect(titles()).toEqual(['Élève modèle', 'Pipo le petit nuage', 'Le loup']);
-    const card = screen.getByText('Pipo le petit nuage', { selector: '.mph-book-title' }).closest('li');
+    const card = screen.getByRole('button', { name: 'Actions : Pipo le petit nuage' }).closest('li');
     if (!card) throw new Error('no card');
     expect(card.textContent).toContain('Portrait · 12 p. · Page 3');
     expect(card.textContent).toContain('Modifié il y a 2 j');
@@ -117,12 +121,21 @@ describe('the home', () => {
 
   it('hands every dropped file to the import, a wrong one too (refused there with its message)', () => {
     const p = home();
-    const zone = document.querySelector('.mph-home-body')!;
+    const zone = screen.getByRole('list', { name: 'Livres' });
     for (const name of ['pipo.mph', 'photo.png']) {
       const file = new File(['x'], name);
       fireEvent.drop(zone, { dataTransfer: { files: [file], types: ['Files'] } });
       expect(p.onImport).toHaveBeenLastCalledWith(file);
     }
+  });
+
+  it('says a list that does not read, with « Réessayer », never as an empty home', async () => {
+    const p = home({ books: [], bytes: 0, failed: true, onRetry: vi.fn() });
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toContain(LIST_FAILED);
+    expect(screen.queryByRole('button', { name: 'Créer mon premier livre' })).toBeNull();
+    await userEvent.click(within(alert).getByRole('button', { name: 'Réessayer' }));
+    expect(p.onRetry).toHaveBeenCalled();
   });
 
   it('says the books are kept in memory only, and the empty home invites to begin', () => {
@@ -152,12 +165,10 @@ describe('the new book', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Créer' }));
     expect(onCreate.mock.calls[0]?.[0].book.slug).toBe('pipo-le-nuage');
   });
-  it('keeps « Annuler » and « Créer » under its scrolling fields, in view whatever the panel’s height', async () => {
+  it('creates by « Créer » or Enter in the title (the window’s buttons, kept in view by Modal)', async () => {
     const onCreate = vi.fn();
     render(<NewBook author="Léa" onCreate={onCreate} onCancel={() => {}} />);
-    const create = screen.getByRole('button', { name: 'Créer' });
-    expect(document.querySelector('.modal-body')?.contains(create)).toBe(false);
-    expect(create.closest('.modal-foot')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Créer' })).toHaveProperty('type', 'submit');
     await userEvent.type(screen.getByRole('textbox', { name: /^Titre/ }), 'Pipo{Enter}');
     expect(onCreate).toHaveBeenCalledTimes(1);
   });
@@ -176,15 +187,16 @@ describe('the new book', () => {
       expect(pages).toHaveProperty('value', kept);
     }
     expect(screen.getByText(MANY_PAGES_NOTE)).toBeTruthy();
+    expect(screen.getByText(marginsHelp('screen'))).toBeTruthy();
     await userEvent.type(screen.getByRole('textbox', { name: /^Titre/ }), 'Pipo');
     expect(screen.getByRole('textbox', { name: /^Nom des fichiers/ })).toHaveProperty('value', 'pipo');
     await userEvent.click(screen.getByRole('button', { name: /^Paysage/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Impression' }));
-    expect(document.querySelector('.mph-new-line')?.textContent).toBe(
-      'Paysage · 25,4 × 20,3 cm · 200 pages + couverture',
-    );
-    // the safe zone drawn on the cover, in % of its sides: 10 mm of 254 × 203
-    const sheet = document.querySelector<HTMLElement>('.mph-new-sheet');
+    expect(screen.getByText(marginsHelp('print'))).toBeTruthy();
+    expect(screen.getByText('Paysage · 25,4 × 20,3 cm · 200 pages + couverture')).toBeTruthy();
+    // the cover at its format's ratio, its safe zone drawn in % of its sides: 10 mm of 254 × 203
+    const sheet = screen.getByText('Pipo', { selector: 'b' }).parentElement;
+    expect(sheet?.style.aspectRatio).toBe('254 / 203');
     expect(sheet?.style.getPropertyValue('--mph-safe-x')).toMatch(/^3\.93/);
     expect(sheet?.style.getPropertyValue('--mph-safe-y')).toMatch(/^4\.92/);
     await userEvent.click(screen.getByRole('button', { name: 'Créer' }));
@@ -192,5 +204,18 @@ describe('the new book', () => {
     expect(made.book).toMatchObject({ title: 'Pipo', author: 'Léa', slug: 'pipo', language: 'fr' });
     expect(made.book.format).toMatchObject({ shape: 'landscape', marginProfile: 'print' });
     expect(made.pages).toHaveLength(202);
+  });
+});
+
+describe('the list of the books', () => {
+  it('says that it does not read, then reads again on « Réessayer »', async () => {
+    const store = MemoryBooks.open('http://s|list-fails');
+    const list = vi.spyOn(store, 'list').mockRejectedValueOnce(new Error('broken'));
+    const { result } = renderHook(() => useBookList(store));
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    expect(result.current.failed).toBe(true);
+    act(() => result.current.refresh());
+    await waitFor(() => expect(result.current.failed).toBe(false));
+    expect(list).toHaveBeenCalledTimes(2);
   });
 });

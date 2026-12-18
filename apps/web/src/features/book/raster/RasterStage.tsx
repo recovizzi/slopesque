@@ -22,6 +22,7 @@ export function RasterStage({ queue = rasterQueue }: { queue?: RasterQueue }) {
     l => queue.subscribe(l),
     () => queue.current(),
   );
+  useEffect(() => queue.attach(), [queue]);
   useEffect(() => {
     if (!waiting) return;
     let live = true;
