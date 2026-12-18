@@ -10,7 +10,7 @@ zod) et `packages/book-reader` (le moteur 3D et le lecteur, sorties ESM et IIFE 
 seulement par `features/book/preview/` (à la demande), `features/book/export/` (le lecteur en texte) et
 `features/book/lab/` ; la capture d'un rendu DOM seulement dans `features/book/raster/` ; l'hôte des éditeurs
 (`features/book/page/`) n'importe ni l'aperçu, ni les exports, ni la publication, ni le stockage ; `storage/`, `export/`
-et `publish/` importés seulement par leur `index.ts` ; le zip seulement dans `storage/` et `export/` ; l'encodeur audio
+et `publish/` importés seulement par leur `index.ts` ; le zip seulement dans `storage/`, `export/` et l'écrivain de zip partagé `lib/zip.ts` ; l'encodeur audio
 seulement dans `features/book/sound/`. Les scripts existants MUST s'étendre : l'éditeur du Texte riche n'importe jamais
 `features/book` ; `features/book` est gouverné par la règle des surfaces des fonctionnalités et n'entre dans les éditeurs
 que par leurs entrées. Le morceau du moteur MUST rester sous un budget de poids vérifié par le `lint` (≈ 250 Ko gzip) et
