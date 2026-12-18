@@ -12,18 +12,10 @@ export { BookEngine } from './engine/engine.js';
 export type { EngineEvent, EngineOptions, EngineState, ScreenRect, TestApi, TestPoint } from './engine/types.js';
 export { engineState } from './engine/test-api.js';
 export type { BookSource, EngineBinding, EngineBook, Picture, PictureSize } from './book/source.js';
-export { HARDCOVER, LOW_SIDE, lowSize } from './book/source.js';
-export {
-  dataUriBlob,
-  ManifestError,
-  MANIFEST_VERSIONS,
-  manifestSource,
-  readManifest,
-  textureMode,
-} from './book/manifest.js';
+export { HARDCOVER } from './book/source.js';
+export { ManifestError, manifestSource, readManifest } from './book/manifest.js';
 export {
   bookDims,
-  coverBackSlot,
   pageOfPosition,
   positionOfPage,
   spreadSlots,
@@ -31,16 +23,14 @@ export {
   type BookDims,
   type SpreadView,
 } from './book/layout.js';
-export { spreadText } from './book/text.js';
 export { DEFAULT_PRESET, resolvePreset } from './preset.js';
-export { DICTIONARY, spreadLabel, word, type Lang, type Words } from './i18n.js';
+export { spreadLabel, word, type Lang, type Words } from './i18n.js';
 export { QUALITY, type Quality } from './quality.js';
-export { allTextures, pageKey, type Level, type TextureKey } from './textures/lod.js';
+export { pageKey, type Level, type TextureKey } from './textures/lod.js';
 export { webgl2Available } from './support.js';
 export { attachAudio, type AttachOptions } from './audio/attach.js';
-export { BookAudio, DUCK_MS, FADE_MS, type AudioHost } from './audio/book-audio.js';
-export { HOVER_MS, mountSoundControl, speakerLook, type SoundControl, type SoundTarget } from './audio/control.js';
-export { onFirstGesture } from './audio/gesture.js';
-export { RUSTLE, rustleBytes } from './audio/turn.js';
+export { BookAudio, type AudioHost } from './audio/book-audio.js';
+export { mountSoundControl, type SoundControl, type SoundTarget } from './audio/control.js';
+export { rustleBytes } from './audio/turn.js';
 export type { AudioSnapshot } from './audio/types.js';
 export { placeOf } from './engine/place.js';

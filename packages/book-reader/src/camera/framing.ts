@@ -51,7 +51,7 @@ export function project(f: Frame, fovDeg: number, aspect: number, x: number, y: 
 }
 
 /** The distance at which the box fills `fill` of the limiting dimension (its corners projected; a few halvings). */
-export function fitDistance(
+function fitDistance(
   box: Box,
   cz: number,
   aspect: number,
@@ -83,9 +83,6 @@ export function fitDistance(
   }
   return hi;
 }
-
-/** Portrait when the view is taller than wide (T-054). */
-export const isPortrait = (aspect: number): boolean => aspect < 1;
 
 export interface Framing {
   box: Box;

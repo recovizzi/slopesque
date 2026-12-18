@@ -9,7 +9,7 @@ export interface CanvasWatch {
   gaveUp(): void;
 }
 
-export const RESTORE_MS = 5000;
+const RESTORE_MS = 5000;
 
 export function watchCanvas(canvas: HTMLCanvasElement, w: CanvasWatch): () => void {
   const ro = new ResizeObserver(() => w.resize());

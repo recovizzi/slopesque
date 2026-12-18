@@ -5,7 +5,7 @@ import { EMPTY_QUEUE, enqueueEffect, nextEffect, type EffectQueue } from '@slope
 import type { ClipCache } from './clips.js';
 import type { Bus, Mixer, Voice } from './types.js';
 
-export const DUCK_MS = 150;
+const DUCK_MS = 150;
 
 export interface EffectsOptions {
   mixer: Mixer;

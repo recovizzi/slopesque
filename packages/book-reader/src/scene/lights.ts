@@ -61,7 +61,7 @@ export function createLights(): Lights {
 }
 
 /** The key's direction (toward the light) from the preset; azimuth 0 is the reader's side (−y), negative the left. */
-export function keyDirection(p: RenderPreset['lights']): Vector3 {
+function keyDirection(p: RenderPreset['lights']): Vector3 {
   const az = deg(p.key.azimuthDeg);
   const el = deg(p.key.elevationDeg);
   return new Vector3(Math.sin(az) * Math.cos(el), -Math.cos(az) * Math.cos(el), Math.sin(el));
