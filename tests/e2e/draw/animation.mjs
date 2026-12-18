@@ -91,8 +91,7 @@ export async function fromScratch(p) {
 /** The project of a 14-frame GIF chosen on the home: the strip, a range, a text visible on it, mixed in. */
 export async function gifRange(p) {
   const f = p.frame;
-  const app = await fromFile(p, { name: 'marche.gif', mimeType: 'image/gif', buffer: makeGif(14) });
-  await until(async () => (await strip(app).count()) === 1, 15000);
+  const app = await gifProject(p);
   check(
     await until(async () => (await total(app)) === 14),
     `draw: a GIF of 14 frames chosen on the home — an animation of ${await total(app)} frames`,
@@ -181,10 +180,12 @@ export async function gifRange(p) {
   return app;
 }
 
-/** The GIF of 14 frames of 100 ms `gifRange` leaves open in `p`, made alone: the seed of a step run without it. */
+/** The GIF of 14 frames of 100 ms chosen on the home, open in `p` (`gifRange` starts with it, and it seeds the steps
+ *  run without `gifRange`). */
 export async function gifProject(p) {
   const app = await fromFile(p, { name: 'marche.gif', mimeType: 'image/gif', buffer: makeGif(14) });
   await until(async () => (await strip(app).count()) === 1 && (await total(app)) === 14, 15000);
+  return app;
 }
 
 /** The animation sent to the chat (Hugo reads it animated), then downloaded as a GIF and as an animated WebP. */

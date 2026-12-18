@@ -1,4 +1,4 @@
-// Clicks low in a tall panel (R3-13): in a 780 × 720 panel, « Terminer » › PDF › Imprimeur puts the interior pages'
+// Clicks low in a tall panel in a 780 × 720 panel, « Terminer » › PDF › Imprimeur puts the interior pages'
 // download near the panel's bottom (y ≈ 680), where a real click was once seen not to reach the app. The cause was the
 // test browser's, not the app's (player.mjs `roomyWindow`: headless Chromium dropped a click into the extension's frame
 // in the viewport's bottom 140 px). Real mouse clicks (`page.mouse.click`, never a locator's click, which scrolls)
@@ -63,7 +63,7 @@ export async function bottomClicks(L) {
         !lost.length,
         `book (780 × 720, ${binding}, ${colors}): every real click on the panel’s bottom rows reaches the app (lost: ${lost.join(' ') || 'none'})`,
       );
-      await shot(p.page, `R3-13-bottom-${binding.replace(' ', '-')}-${colors}-780`);
+      await shot(p.page, `bottom-clicks-bottom-${binding.replace(' ', '-')}-${colors}-780`);
       if (binding === 'stapled' && colors === 'light') {
         await interior.evaluate(e => e.scrollIntoView({ block: 'end' })); // at the window's bottom edge
         const [frame, b] = [await (await p.frame.frameElement()).boundingBox(), await interior.boundingBox()];

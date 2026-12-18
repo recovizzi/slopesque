@@ -12,7 +12,7 @@ import path from 'node:path';
 import { check, OUT, shot, until } from '../lib.mjs';
 import { readHtml, readPdf } from './files.mjs';
 import { chooseOutput, download, openFinish } from './outputs.mjs';
-import { newBookWindow, openBook, pane, panel } from './setup.mjs';
+import { EDITOR_LOAD, newBookWindow, openBook, pane, panel, toHome } from './setup.mjs';
 
 export const TITLE = 'Le petit journal';
 /** Its interior pages: not a multiple of 4 (the print report's advice). */
@@ -25,10 +25,10 @@ const SIZES = [
 export const TRIM = 216,
   BLEED = 3;
 export const near = (a, b) => Math.abs(a - b) < 0.05;
-/** The book written (« Enregistré »): a change kept before its panel closes. */
 /** The help line of a soft cover's « Gardes ». */
 const SOFT_ENDPAPERS = 'Imprimées au dos de la feuille de couverture, bord à bord';
 
+/** The book written (« Enregistré »): a change kept before its panel closes. */
 export const saved = app => until(async () => (await app.locator('.mph-save').innerText()) === 'Enregistré', 20000);
 
 /** The page `n` (from 1) of a PDF as a picture beside the screenshots (`name`.png), when pdftoppm is there. */
@@ -44,9 +44,7 @@ export function pdfShot(file, n, name) {
 /** The app on its home (the studio of the book left open: « Retour »). */
 export async function home(f) {
   await openBook(f);
-  const app = pane(f);
-  if (await app.locator('.mph-studio').count()) await app.getByRole('button', { name: 'Retour' }).click();
-  await app.locator('.mph-home').waitFor({ timeout: 10000 });
+  await toHome(f);
 }
 
 /** « Nouveau livre » filled for a soft book (the paper finish). */
@@ -71,7 +69,7 @@ export async function stapledBook(L) {
   await pages.fill(String(PAGES));
   await pages.press('Enter');
   await dialog.getByRole('button', { name: 'Créer', exact: true }).click();
-  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: EDITOR_LOAD });
   await saved(app);
   await p.page.close();
 }
@@ -109,7 +107,7 @@ async function screens(L) {
         await app.locator('.mph-studio .mph-editor-pane').waitFor({ timeout: 15000 });
       }
       if (made) await app.locator('.mph-book-open', { hasText: TITLE }).first().click();
-      await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+      await app.locator('.mph-studio .draw-editor').waitFor({ timeout: EDITOR_LOAD });
       const props = await propsTab(app);
       const text = await props.innerText();
       check(

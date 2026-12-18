@@ -2,12 +2,12 @@
 // px, in both themes of the app and both tones of the glass: the caret the box draws is seen at the page's zoom (2 px
 // on the screen, the browser's own transparent), in the text's colour at the caret; « Couleur du texte » shows that
 // colour under its icon; its window is on the surface of the glass's tone, every text and icon in it readable
-// (../contrast.mjs); a colour of the palette chosen, typed: the caret and the button take it. The shots `R4-04-caret-*`,
-// `R4-05-colour-button-*`, `R4-06-colour-panel-*`.
+// (../contrast.mjs); a colour of the palette chosen, typed: the caret and the button take it. The shots `text-colours-caret-*`,
+// `text-colours-button-*`, `text-colours-panel-*`.
 import { check, shot, until } from '../lib.mjs';
 import { lowContrast, sayLow, settled } from '../contrast.mjs';
 import { setTone } from './page-editor.mjs';
-import { create, newBookWindow, openBook, pane, panel } from './setup.mjs';
+import { create, newBookWindow, openBook, pane, panel, toHome } from './setup.mjs';
 
 const TONES = ['frost', 'dark'];
 
@@ -51,10 +51,7 @@ async function colours(L, w, colors) {
   const p = await panel(L, { w, h: 620, colors });
   await openBook(p.frame);
   const app = pane(p.frame);
-  if (await app.locator('.mph-studio').count()) {
-    await app.getByRole('button', { name: 'Retour' }).first().click();
-    await app.locator('.mph-home').waitFor({ timeout: 10000 });
-  }
+  await toHome(p.frame);
   await create(p.frame, await newBookWindow(p.frame), `Les couleurs du texte ${w} ${colors}`);
   await app
     .getByRole('button', { name: /^(Page|Ajouter une page)$/ })
@@ -71,7 +68,7 @@ async function colours(L, w, colors) {
     const c = await caret(p, box, where);
     check((await barOf(app)) === c.text, `book text colours: ${where} — « Couleur du texte » shows the text's colour`);
     await settled(p.frame);
-    await shot(p.page, `R4-04-caret-${tone}-${colors}-${w}`);
+    await shot(p.page, `text-colours-caret-${tone}-${colors}-${w}`);
 
     await app.getByRole('button', { name: 'Couleur du texte' }).click();
     const win = p.frame.getByRole('dialog', { name: 'Couleur du texte' });
@@ -82,7 +79,7 @@ async function colours(L, w, colors) {
       surface[1] && !/^rgba\(.*, 0\)$|transparent/.test(surface[0]) && low.length === 0,
       `book text colours: ${where} — the colour's window on the glass tone's surface (${surface[0]}), readable (${low.length ? sayLow(low) : 'every text and icon'})`,
     );
-    await shot(p.page, `R4-06-colour-panel-${tone}-${colors}-${w}`);
+    await shot(p.page, `text-colours-panel-${tone}-${colors}-${w}`);
     if (tone !== TONES[0]) {
       await p.page.keyboard.press('Escape');
       await until(async () => (await win.count()) === 0, 3000);
@@ -104,7 +101,7 @@ async function colours(L, w, colors) {
       after.text === rgb && (await barOf(app)) === rgb,
       `book text colours: ${where} — ${hex} chosen: the text typed, the caret and « Couleur du texte » in it (${after.text}, ${await barOf(app)})`,
     );
-    await shot(p.page, `R4-05-colour-button-${tone}-${colors}-${w}`);
+    await shot(p.page, `text-colours-button-${tone}-${colors}-${w}`);
   }
   await app.getByRole('button', { name: 'Terminé' }).click();
   await until(async () => (await app.locator('.draw-rich-box').count()) === 0, 8000);

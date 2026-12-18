@@ -1,5 +1,5 @@
 // The downloaded book opened offline (openspec add-book-app, « Le livre en un seul fichier HTML », T-175, T-171;
-// TESTS.md X-H2, X-H3, X-H4, X-H5): one HTML file in `file://`, in Chromium and in Firefox, the network cut — no
+// X-H2, X-H3, X-H4, X-H5): one HTML file in `file://`, in Chromium and in Firefox, the network cut — no
 // request at all, no console error; the WebGL canvas draws the cover (the same picture twice, its colour there); a
 // page turns by a drag; the sounds are `data:` addresses the reader decodes. On the single file the panel downloaded
 // (outputs.mjs), and on a fixture made the same way — `bookPage` (inline) around the built reader and a manifest whose
@@ -16,7 +16,8 @@ import { COVER_GEOMETRY, coverMarks, perfectSpineMm, spineWidthMm, TRIM_MM } fro
 import pixelmatch from 'pixelmatch';
 import { chromium, firefox } from 'playwright';
 import { PNG } from 'pngjs';
-import { check, ROOT, until } from '../lib.mjs';
+import { check, ROOT, SOFT_GL, until } from '../lib.mjs';
+import { idle, state } from './engine.mjs';
 import { gardeReturn } from './garde-return.mjs';
 
 const READER = path.join(ROOT, 'packages/book-reader/dist');
@@ -27,7 +28,7 @@ const SIDE = 512;
 
 /** Headless WebGL: Chromium through SwiftShader; Firefox as it is. */
 const BROWSERS = [
-  ['Chromium', chromium, ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']],
+  ['Chromium', chromium, SOFT_GL],
   ['Firefox', firefox, []],
 ];
 
@@ -153,10 +154,8 @@ async function open(type, args, file) {
   const shot = async () => {
     await page.goto(`${pathToFileURL(file).href}?test=1`);
     if (!(await until(() => page.evaluate(() => !!window.__MPH_TEST__), 30000))) return null;
-    const quality = await page.evaluate(async () => {
-      await window.__MPH_TEST__.whenIdle();
-      return window.__MPH_TEST__.getState().quality;
-    });
+    await idle(page);
+    const { quality } = await state(page);
     return { png: PNG.sync.read(await page.locator('canvas').screenshot()), quality };
   };
   return { browser, page, requests, errors, shot };

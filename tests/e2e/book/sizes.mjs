@@ -5,7 +5,7 @@
 import { check, shot, until } from '../lib.mjs';
 import { overflows } from '../page.mjs';
 import { BOOKS } from './home.mjs';
-import { back, cards, newBookWindow, openBook, pane, panel } from './setup.mjs';
+import { back, cards, eachScreen, newBookWindow, openBook, pane } from './setup.mjs';
 
 export async function kept(L, first) {
   const f = first.frame;
@@ -39,13 +39,14 @@ async function fits(f, what) {
 }
 
 export async function sizes(L) {
-  for (const colors of ['light', 'dark'])
-    for (const { w, h, low } of SIZES) {
-      const p = await panel(L, { w, h, colors });
+  await eachScreen(
+    L,
+    SIZES,
+    p => openBook(p.frame),
+    async (p, colors, { w, h, low }) => {
       const f = p.frame,
         app = pane(f),
         name = `${w}${low ? `x${h}` : ''}-${colors}`;
-      await openBook(f);
       await p.page.mouse.move(5, 5); // the rail's tooltip gone
       await until(async () => (await cards(f).count()) === 3, 10000);
       await fits(f, `the home, ${name}`);
@@ -65,6 +66,6 @@ export async function sizes(L) {
       await fits(f, `the book open, ${name}`);
       await shot(p.page, `92-book-studio-${name}`);
       await back(f, BOOKS[2]);
-      await p.page.close();
-    }
+    },
+  );
 }

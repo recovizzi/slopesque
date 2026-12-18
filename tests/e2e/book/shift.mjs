@@ -1,11 +1,11 @@
-// Changing page never moves the studio (R1-04): in a panel of 780 and of 360 px, the page changed again and again by
+// Changing page never moves the studio: in a panel of 780 and of 360 px, the page changed again and again by
 // « ‹ › », the strip of pages, the keyboard (PageDown) and the frieze of the Sons tab — only the strip and the frieze
 // scroll, never the studio around them, the panel's document or the page the panel is in. The page open kept in view
 // scrolled the studio's body (which hides its overflow: the closed drawer of the properties) as soon as the strip had
 // no more room to centre it, more and more to the left with each page.
 import { check, shot, until } from '../lib.mjs';
 import { BOOKS } from './home.mjs';
-import { openBook, pane, panel } from './setup.mjs';
+import { EDITOR_LOAD, openBook, pane, panel } from './setup.mjs';
 
 /** What moved: every element of the panel scrolled sideways but the scrolling areas themselves, the app's pane moved
  *  from its place, the panel's document or the page around it scrolled, the panel itself moved. */
@@ -48,7 +48,7 @@ export async function noShift(L) {
     await openBook(f);
     const card = app.locator('.mph-book-open', { hasText: BOOKS[0] });
     if (await card.count()) await card.click();
-    await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+    await app.locator('.mph-studio .draw-editor').waitFor({ timeout: EDITOR_LOAD });
     await p.page.mouse.move(5, 5);
     const { now: start } = await offsets(p, null);
     const total = await app.locator('.mph-pages.is-strip .mph-thumb').count();
@@ -68,7 +68,7 @@ export async function noShift(L) {
       steps++;
     }
     await report(`« › » ${steps} times, to C4`, /C4/.test(await nav(app)));
-    await shot(p.page, `R1-04-after-strip-light-${w}`);
+    await shot(p.page, `shift-after-strip-light-${w}`);
     await toFirst(app);
     await report('« ‹ » back to C1', /C1/.test(await nav(app)));
 

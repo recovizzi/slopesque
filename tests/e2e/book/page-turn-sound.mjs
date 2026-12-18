@@ -1,17 +1,18 @@
-// The import window's player and the page turn's sound (R4-07, R4-08; book-app « Sons d'un livre », book-reader
+// The import window's player and the page turn's sound (book-app « Sons d'un livre », book-reader
 // « Bruit de page »): in the sample's Sons tab, a WAV chosen — the small player sits under its name and above « Nom »,
 // its <audio> plays when Play is pressed, and stops when the window closes —, imported as an effect; « Bruit de page »
 // set to that effect (the list marks it); « Importer un son… »: a longer WAV, the effect proposed, only its first 3 s
 // said heard, chosen once imported, one step (Ctrl+Z takes it away and gives « Porte » back, Ctrl+Y both again);
 // « Écouter depuis cette page »: a page turned in the preview plays the chosen sound. The downloaded single file of
 // « Pipo en forêt » (outputs.mjs: its page turn plays its own sound) opened offline: a turn plays it there too. Then
-// the window and the setting in light and dark, at 780 and 360 px (R4-07-*, R4-08-*).
+// the window and the setting in light and dark, at 780 and 360 px.
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
-import { check, shot, until } from '../lib.mjs';
+import { check, shot, SOFT_GL, until } from '../lib.mjs';
+import { api, goTo, idle } from './engine.mjs';
 import { TURN_ID } from './outputs.mjs';
 import { openSample, SAMPLE } from './preview.mjs';
-import { openBook, pane, panel } from './setup.mjs';
+import { eachScreen, openBook, pane, panel } from './setup.mjs';
 import { wav } from './sound.mjs';
 
 const tab = f => pane(f).locator('.mph-sounds-tab');
@@ -46,7 +47,7 @@ export async function pageTurnSound(L) {
   const f = p.frame;
   await soundsTab(f, 1280);
 
-  // R4-07: the player under the file's name, above « Nom »; Play plays the file; closing the window stops it
+  // the player under the file's name, above « Nom »; Play plays the file; closing the window stops it
   const { win, player } = await choose(f, 'porte.wav', 1.5);
   const [file, box, name] = await Promise.all([
     win.locator('.mph-sound-import-file').boundingBox(),
@@ -55,15 +56,15 @@ export async function pageTurnSound(L) {
   ]);
   check(
     file.y + file.height <= box.y && box.y + box.height <= name.y,
-    'book: R4-07 — the import window’s player under the file’s name, above « Nom »',
+    'book: the import window’s player under the file’s name, above « Nom »',
   );
   await player.getByRole('button', { name: 'Écouter porte.wav' }).click();
   const plays = await until(() => playing(win), 5000);
   const time = await player.locator('.mini-player-time').innerText();
-  check(plays && / \/ 0:02$/.test(time), `book: R4-07 — Play: the window’s <audio> plays the file (${time})`);
+  check(plays && / \/ 0:02$/.test(time), `book: Play: the window’s <audio> plays the file (${time})`);
   await player.getByRole('button', { name: 'Mettre en pause porte.wav' }).click();
   await win.getByRole('button', { name: 'Importer' }).click();
-  check(await until(async () => (await win.count()) === 0, 20000), 'book: R4-07 — « Porte » imported');
+  check(await until(async () => (await win.count()) === 0, 20000), 'book: « Porte » imported');
   const again = await choose(f, 'vent.wav', 3);
   await again.player.getByRole('button', { name: 'Écouter vent.wav' }).click();
   await until(() => playing(again.win), 5000);
@@ -71,31 +72,31 @@ export async function pageTurnSound(L) {
   await again.win.getByRole('button', { name: 'Annuler' }).click();
   check(
     (await again.win.count()) === 0 && (await element.evaluate(a => a.paused && !a.getAttribute('src'))),
-    'book: R4-07 — the window closed: its sound stopped, its file let go',
+    'book: the window closed: its sound stopped, its file let go',
   );
 
-  // R4-08: « Porte » turns the pages, the list says so
+  // « Porte » turns the pages, the list says so
   await choice(f).selectOption({ label: 'Porte' });
   const porte = await choice(f).inputValue();
   const row = await tab(f).locator('.mph-sounds .list-row').filter({ hasText: 'Porte' }).innerText();
-  check(/Bruit de page/.test(row), `book: R4-08 — « Porte » chosen for the page turn, the list says so (${row})`);
+  check(/Bruit de page/.test(row), `book: « Porte » chosen for the page turn, the list says so (${row})`);
   const offered = await choice(f).locator('option').allInnerTexts();
   check(
     offered[0] === 'Aucun' && offered[1] === 'Froissement (intégré)' && offered.at(-1) === 'Importer un son…',
-    `book: R4-08 — « Bruit de page » offers ${offered.join(', ')}`,
+    `book: « Bruit de page » offers ${offered.join(', ')}`,
   );
 
   // « Importer un son… »: the effect proposed, only its first 3 s heard, chosen once imported, one step
   const turn = await choose(f, 'cloche.wav', 4.5, true);
   const effect = await turn.win.getByRole('button', { name: 'Bruitage' }).getAttribute('aria-pressed');
   const said = await turn.win.getByText(LONG_TURN).count();
-  check(effect === 'true' && said === 1, 'book: R4-08 — imported for the page turn: an effect, its first 3 s said');
+  check(effect === 'true' && said === 1, 'book: imported for the page turn: an effect, its first 3 s said');
   await turn.win.getByRole('button', { name: 'Importer' }).click();
   await until(async () => (await turn.win.count()) === 0, 20000);
   const cloche = await choice(f).inputValue();
   const rows = () => tab(f).locator('.mph-sounds .list-row').count();
   const count = await rows();
-  check(cloche !== porte && /^[0-9A-Z]{26}$/.test(cloche), `book: R4-08 — « Cloche » imported and chosen (${cloche})`);
+  check(cloche !== porte && /^[0-9A-Z]{26}$/.test(cloche), `book: « Cloche » imported and chosen (${cloche})`);
   await tab(f).getByRole('button', { name: 'Tout voir' }).focus();
   await p.page.keyboard.press('Control+z');
   const undone = await until(
@@ -104,7 +105,7 @@ export async function pageTurnSound(L) {
   );
   await p.page.keyboard.press('Control+y');
   const redone = await until(async () => (await choice(f).inputValue()) === cloche && (await rows()) === count, 5000);
-  check(undone && redone, 'book: R4-08 — one step: Ctrl+Z takes « Cloche » away and gives « Porte » back, Ctrl+Y both');
+  check(undone && redone, 'book: one step: Ctrl+Z takes « Cloche » away and gives « Porte » back, Ctrl+Y both');
 
   // the preview: a page turned plays « Cloche »
   await f.evaluate(() => localStorage.setItem('slp-book-test', '1'));
@@ -113,16 +114,16 @@ export async function pageTurnSound(L) {
   const preview = f.getByRole('dialog', { name: `Aperçu de « ${SAMPLE} »` });
   await preview.waitFor({ timeout: 15000 });
   await until(() => f.evaluate(() => Boolean(window.__MPH_TEST__?.getAudio())), 15000);
-  await f.evaluate(async () => {
-    const api = window.__MPH_TEST__;
-    api.goToSpread(2);
-    await api.whenIdle();
-    api.simulateDrag({ side: 'right', u: 0.95, v: 0.5 }, { side: 'right', u: -0.9, v: 0.5 }, 12);
-    await api.whenIdle();
+  await goTo(f, 2);
+  await idle(f);
+  await api(f, async () => {
+    const engine = window.__MPH_TEST__;
+    engine.simulateDrag({ side: 'right', u: 0.95, v: 0.5 }, { side: 'right', u: -0.9, v: 0.5 }, 12);
+    await engine.whenIdle();
   });
   const heard = await until(async () => (await audio(f))?.turnSound === cloche, 8000);
   const a = await audio(f);
-  check(heard, `book: R4-08 — a page turned in the preview plays « Cloche » (${a?.turns} turns, ${a?.turnSound})`);
+  check(heard, `book: a page turned in the preview plays « Cloche » (${a?.turns} turns, ${a?.turnSound})`);
   await p.page.keyboard.press('Escape');
   await until(async () => (await preview.count()) === 0, 5000);
   await p.page.close();
@@ -131,15 +132,13 @@ export async function pageTurnSound(L) {
 
 /** The downloaded single file of « Pipo en forêt », offline in Chromium: its page turn plays its own effect. */
 export async function offlineTurn(file) {
-  const browser = await chromium.launch({
-    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  });
+  const browser = await chromium.launch({ args: SOFT_GL });
   const context = await browser.newContext({ viewport: { width: 900, height: 600 } });
   await context.setOffline(true);
   const page = await context.newPage();
   await page.goto(`${pathToFileURL(file).href}?test=1`);
   await until(() => page.evaluate(() => !!window.__MPH_TEST__), 30000);
-  await page.evaluate(() => window.__MPH_TEST__.whenIdle());
+  await idle(page);
   await page.keyboard.press('x'); // the first gesture: the sound starts
   await page.evaluate(async () => {
     const api = window.__MPH_TEST__;
@@ -149,36 +148,40 @@ export async function offlineTurn(file) {
   });
   const turn = () => page.evaluate(() => window.__MPH_TEST__.getAudio()?.turnSound ?? null);
   const heard = await until(async () => (await turn()) === TURN_ID, 8000);
-  check(heard, `book offline: R4-08 — the page turn plays the book’s own effect (${await turn()})`);
+  check(heard, `book offline: the page turn plays the book’s own effect (${await turn()})`);
   await browser.close();
 }
 
-/** R4-07's window (its player playing), R4-08's setting, the list's mark and the import: light, dark, 780, 360. */
+/** The import window's player, the page turn's setting and import, the list's mark: light, dark, 780, 360. */
 async function captures(L) {
-  for (const colors of ['light', 'dark'])
-    for (const w of [780, 360]) {
-      const p = await panel(L, { w, h: 620, colors });
+  const shots = await eachScreen(
+    L,
+    [
+      { w: 780, h: 620 },
+      { w: 360, h: 620 },
+    ],
+    (p, { w }) => soundsTab(p.frame, w),
+    async (p, colors, { w }) => {
       const f = p.frame;
-      await soundsTab(f, w);
       await choice(f).selectOption({ label: 'Cloche' });
       await choice(f).evaluate(e => e.scrollIntoView({ block: 'center' }));
       await p.page.mouse.move(5, 5);
-      await shot(p.page, `R4-08-page-turn-setting-${colors}-${w}`);
+      await shot(p.page, `page-turn-setting-${colors}-${w}`);
       await tab(f)
         .locator('.list-row')
         .first()
         .evaluate(e => e.scrollIntoView({ block: 'center' }));
-      await shot(p.page, `R4-08-page-turn-mark-${colors}-${w}`);
+      await shot(p.page, `page-turn-mark-${colors}-${w}`);
       const turn = await choose(f, 'cloche.wav', 4.5, true);
-      await shot(p.page, `R4-08-page-turn-import-${colors}-${w}`);
+      await shot(p.page, `page-turn-import-${colors}-${w}`);
       await turn.win.getByRole('button', { name: 'Annuler' }).click();
       const { win, player } = await choose(f, 'porte-qui-grince.wav', 1.5);
       await player.getByRole('button', { name: 'Écouter porte-qui-grince.wav' }).click();
       await until(() => playing(win), 5000);
       await player.getByRole('button', { name: 'Mettre en pause porte-qui-grince.wav' }).click();
-      await shot(p.page, `R4-07-import-player-${colors}-${w}`);
+      await shot(p.page, `page-turn-import-player-${colors}-${w}`);
       await win.getByRole('button', { name: 'Annuler' }).click();
-      await p.page.close();
-    }
-  check(true, 'book: R4-07, R4-08 — the player, the page turn’s setting and import in light and dark, at 780 and 360');
+    },
+  );
+  check(shots === 4, 'book: the player, the page turn’s setting and import in light and dark, at 780 and 360');
 }

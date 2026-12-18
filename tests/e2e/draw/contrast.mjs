@@ -1,20 +1,15 @@
-// The glass's contrast in Dessin (add-book-app round r2, R2-02; openspec add-draw-motion « Ton du verre »): every text
+// The glass's contrast in Dessin (openspec add-book-app, add-draw-motion « Ton du verre »): every text
 // and icon of the editor's surfaces, measured (../contrast.mjs: 4.5:1 for a text, 3:1 for an icon, against what is
 // composed behind it), in both tones of the interface and both themes of the app — the tools, the top bar, the colours
 // and a tool's options, the layers and a hidden layer, a layer's « ⋯ », « Plus d'outils », the strip and its menu. The
-// shots `R2-02-draw-<surface>-<tone>-app-<theme>-1000`.
+// shots `draw-glass-<surface>-<tone>-app-<theme>-1000`.
 import { check, shot, until } from '../lib.mjs';
 import { lowContrast, sayLow, settled } from '../contrast.mjs';
+import { setTone as setGlassTone } from '../glass.mjs';
 import { scheme } from '../page.mjs';
 import { animatedProject, boardArea, centre, dragBox, rows, tool, toHome } from './setup.mjs';
 
-const toneOf = app => app.locator('.draw-editor').getAttribute('data-glass');
-
-async function setTone(app, tone) {
-  if ((await toneOf(app)) !== tone)
-    await app.getByRole('button', { name: /^Interface (sombre|givrée) — passer/ }).click();
-  return until(async () => (await toneOf(app)) === tone);
-}
+const setTone = (app, tone) => setGlassTone(app, tone, '.draw-editor');
 
 async function measured(m, selector, what, name) {
   const low = await lowContrast(m.frame, selector);
@@ -49,24 +44,24 @@ export async function glassContrast(m) {
       await settled(m.frame);
       const at = `${tone}-app-${colors}-1000`;
       const say = `${tone === 'dark' ? 'sombre' : 'givrée'}, app ${colors === 'dark' ? 'sombre' : 'claire'}`;
-      await measured(m, '.draw-editor', `the editor, its layers, its strip (${say})`, `R2-02-draw-editor-${at}`);
+      await measured(m, '.draw-editor', `the editor, its layers, its strip (${say})`, `draw-glass-editor-${at}`);
       await menu(
         m,
         app.getByRole('button', { name: 'Plus d’outils' }),
         `« Plus d’outils » (${say})`,
-        `R2-02-draw-tools-more-${at}`,
+        `draw-glass-tools-more-${at}`,
       );
       await menu(
         m,
         app.getByRole('button', { name: 'Actions du calque' }).first(),
         `a layer’s « ⋯ » (${say})`,
-        `R2-02-draw-layer-menu-${at}`,
+        `draw-glass-layer-menu-${at}`,
       );
       await menu(
         m,
         app.getByRole('button', { name: 'Actions sur les images' }).first(),
         `the strip’s menu (${say})`,
-        `R2-02-draw-strip-menu-${at}`,
+        `draw-glass-strip-menu-${at}`,
       );
     }
   }

@@ -1,5 +1,5 @@
 // The book's sounds (openspec add-book-app, book-app « Sons d'un livre », « Poser les sons sur les pages », sound « Le
-// son des livres dans le lecteur de l'en-tête »; TS-SON-01, 03, 17 to 19, 22): in the drawn book's studio, two WAV
+// son des livres dans le lecteur de l'en-tête »): in the drawn book's studio, two WAV
 // files imported from the Sons tab — 25 s offered as an ambience, 2 s as an effect —, compressed in the panel to MP3
 // (an MP3 stored, its size shown); « Forêt » put on page 2 by choosing it then touching the page, « Silence » on page
 // 6, « Mouette » carried by the mouse onto page 3 (the frieze: Forêt from page 2 to 5); the Page tab says what is
@@ -10,8 +10,9 @@
 // at 360, 780 and 1280 px, and in a low panel.
 import { check, shot, until } from '../lib.mjs';
 import { phaseOf } from '../run/sound-site.mjs';
+import { api, goTo, idle } from './engine.mjs';
 import { openSample } from './preview.mjs';
-import { openBook, pane, panel } from './setup.mjs';
+import { eachScreen, openBook, pane, panel, SCREEN_SIZES } from './setup.mjs';
 
 const SAMPLE = 'Pipo le petit nuage';
 
@@ -150,10 +151,10 @@ export async function sounds(L) {
   await dialog(f).waitFor({ timeout: 15000 });
   await until(() => f.evaluate(() => Boolean(window.__MPH_TEST__?.getAudio())), 15000);
   const go = async position => {
-    await f.evaluate(n => window.__MPH_TEST__.goToSpread(n), position);
-    await f.evaluate(() => window.__MPH_TEST__.whenIdle());
+    await goTo(f, position);
+    await idle(f);
   };
-  const tick = ms => f.evaluate(t => window.__MPH_TEST__.advance(t), ms);
+  const tick = ms => api(f, t => window.__MPH_TEST__.advance(t), ms);
   const heard = want => until(async () => want(await audio(f)), 5000);
   await go(1);
   await tick(2500);
@@ -197,7 +198,7 @@ export async function sounds(L) {
   await hidden(true);
   const paused = await until(async () => (await audio(f))?.paused === true, 3000);
   await hidden(false);
-  await f.evaluate(() => window.__MPH_TEST__.advance(1000));
+  await tick(1000);
   check(
     paused && (await audio(f)).paused === true && !(await audio(f)).audible,
     'book: sounds — the panel away: the preview pauses, and waits for the play button when it comes back (onAway)',
@@ -214,33 +215,33 @@ export async function sounds(L) {
   await screens(L);
 }
 
-const SIZES = [
-  { w: 360, h: 620 },
-  { w: 780, h: 620 },
-  { w: 1280, h: 620 },
-  { w: 780, h: 420, low: true },
-];
-
 /** The Sons tab, its frieze in view, in each size and scheme; « Tout voir » once. */
 async function screens(L) {
-  for (const colors of ['light', 'dark'])
-    for (const { w, h, low } of SIZES) {
-      const p = await panel(L, { w, h, colors });
+  const shots = await eachScreen(
+    L,
+    SCREEN_SIZES,
+    async (p, { w }) => {
       const f = p.frame;
       await openBook(f);
       await openSample(f);
-      const app = pane(f);
-      if (w < 900) await app.getByRole('button', { name: 'Propriétés' }).click();
+      if (w < 900) await pane(f).getByRole('button', { name: 'Propriétés' }).click();
       await f.getByRole('tab', { name: 'Sons' }).click();
       await tab(f).locator('.mph-frieze').scrollIntoViewIfNeeded();
+    },
+    async (p, colors, { w, h, low }) => {
       await p.page.mouse.move(5, 5);
       const name = `93-book-sounds-${w}${low ? `x${h}` : ''}-${colors}`;
       await shot(p.page, name);
       if (w === 780 && !low) {
-        await tab(f).getByRole('button', { name: 'Tout voir' }).click();
+        const all = tab(p.frame).getByRole('button', { name: 'Tout voir' });
+        await all.click();
         await shot(p.page, `${name}-all`);
+        await all.click(); // folded again for the next tone
       }
-      await p.page.close();
-    }
-  check(true, 'book: sounds — the Sons tab in light and dark, at 360, 780 and 1280 px, and in a low panel');
+    },
+  );
+  check(
+    shots === SCREEN_SIZES.length * 2,
+    'book: sounds — the Sons tab in light and dark, at 360, 780 and 1280 px, and in a low panel',
+  );
 }

@@ -4,14 +4,13 @@
 // add some), an emoji at the centre; a background picture whose print alert (the Page tab's line opening the Impression
 // tab) has its fix, applied; the page written, reopened with its layers. The shots `R1-*`.
 import { check, shot, until } from '../lib.mjs';
+import { setTone as setGlassTone, themeButton } from '../glass.mjs';
 import { png } from '../page.mjs';
-import { create, newBookWindow, openBook, pane, panel } from './setup.mjs';
+import { create, EDITOR_LOAD, newBookWindow, openBook, pane, panel, toHome } from './setup.mjs';
 
 export const TITLE = 'Mon imagier';
 
 export const editor = app => app.locator('.mph-studio .draw-editor');
-const toneOf = app => editor(app).getAttribute('data-glass');
-const themeButton = app => app.getByRole('button', { name: /^Interface (sombre|givrée) — passer/ });
 /** The number of the page open (« Page 2 / 14 », « 2 / 14 » when narrow). */
 const pageOpen = async app => Number((await app.getByTitle('Toutes les pages').innerText()).match(/\d+/)?.[0]);
 const saved = app => until(async () => (await app.locator('.mph-save').innerText()) === 'Enregistré', 20000);
@@ -26,25 +25,16 @@ export async function chooseTool(f, app, label) {
   await f.getByRole('menuitem', { name: new RegExp(`^${label}`) }).click();
 }
 
-/** The app's home, from a book's studio when the app reopened on one. */
-export async function home(app) {
-  if (await app.locator('.mph-studio').count()) await app.getByRole('button', { name: 'Retour' }).first().click();
-  await app.locator('.mph-home').waitFor({ timeout: 15000 });
-}
-
 /** The editor's tone set to `tone` by its button (from wherever it is). */
-export async function setTone(app, tone) {
-  if ((await toneOf(app)) !== tone) await themeButton(app).click();
-  return until(async () => (await toneOf(app)) === tone);
-}
+export const setTone = (app, tone) => setGlassTone(app, tone, '.mph-studio .draw-editor');
 
 /** The theme: the button, both tones, the Texte riche's bar on the same glass, switched with the drawing's. */
 async function theme(p, app, w) {
   check(await themeButton(app).isVisible(), `book page editor (${w} px): the theme button, as in the Dessin`);
   await setTone(app, 'dark');
-  await shot(p.page, `R1-03-page-dark-${w}`);
+  await shot(p.page, `page-editor-page-dark-${w}`);
   check(await setTone(app, 'frost'), `book page editor (${w} px): the theme button — the frosted interface`);
-  await shot(p.page, `R1-03-page-light-${w}`);
+  await shot(p.page, `page-editor-page-light-${w}`);
 
   // a text page, written at once: its bar on the editor's glass, in its tone
   await app
@@ -59,13 +49,13 @@ async function theme(p, app, w) {
     JSON.stringify(await glassOf()) === '[true,"frost"]',
     `book page editor (${w} px): the Texte riche’s bar on the editor’s glass, frosted with it`,
   );
-  await shot(p.page, `R1-03-rich-light-${w}`);
+  await shot(p.page, `page-editor-rich-light-${w}`);
   await themeButton(app).click();
   check(
     await until(async () => JSON.stringify(await glassOf()) === '[true,"dark"]'),
     `book page editor (${w} px): the theme button while writing — the text’s bar and the drawing’s, dark together`,
   );
-  await shot(p.page, `R1-03-rich-dark-${w}`);
+  await shot(p.page, `page-editor-rich-dark-${w}`);
   await app.getByRole('button', { name: 'Terminé' }).click();
   await until(async () => (await app.locator('.draw-rich-box').count()) === 0, 8000);
 }
@@ -94,7 +84,7 @@ async function insert(p, app, w) {
     await until(async () => (await layerCount(app)) === before + 1, 10000),
     `book page editor (${w} px): « Insérer › Image » — a new layer`,
   );
-  await shot(p.page, `R1-08-image-light-${w}`);
+  await shot(p.page, `page-editor-image-light-${w}`);
 
   await options.getByRole('button', { name: 'Sticker' }).click();
   const none = f.getByText(/Aucun sticker pour l’instant/);
@@ -102,7 +92,7 @@ async function insert(p, app, w) {
     await until(async () => (await none.count()) === 1),
     `book page editor (${w} px): « Sticker » — the room’s stickers (none here: how to add some)`,
   );
-  await shot(p.page, `R1-08-stickers-light-${w}`);
+  await shot(p.page, `page-editor-stickers-light-${w}`);
   await p.page.keyboard.press('Escape');
 
   await options.getByRole('button', { name: 'Emoji' }).click();
@@ -110,15 +100,15 @@ async function insert(p, app, w) {
   const emoji = pop.locator('button.emoji[aria-label^="🦊,"]').first();
   await pop.locator('input[type="search"]').fill('renard');
   await emoji.waitFor({ timeout: 10000 });
-  await shot(p.page, `R1-08-emoji-picker-light-${w}`);
+  await shot(p.page, `page-editor-emoji-picker-light-${w}`);
   await emoji.click();
   check(
     await until(async () => (await layerCount(app)) === before + 2, 10000),
     `book page editor (${w} px): « Insérer › Emoji » — a new layer at the centre, chosen`,
   );
-  await shot(p.page, `R1-08-emoji-light-${w}`);
+  await shot(p.page, `page-editor-emoji-light-${w}`);
   await setTone(app, 'dark');
-  await shot(p.page, `R1-08-emoji-dark-${w}`);
+  await shot(p.page, `page-editor-emoji-dark-${w}`);
 }
 
 /** A background picture too small for the print: its alert has its fix, which leaves no such alert. */
@@ -146,13 +136,13 @@ async function background(p, app, w) {
     `book page editor (${w} px): the background’s print alert has its fix, as an image’s (« Réduire l’image »)`,
   );
   await alert.scrollIntoViewIfNeeded();
-  await shot(p.page, `R1-09-background-fix-light-${w}`);
+  await shot(p.page, `page-editor-background-fix-light-${w}`);
   await fix.click();
   check(
     await until(async () => (await alert.count()) === 0, 8000),
     `book page editor (${w} px): « Réduire l’image » on the background — no alert left for it`,
   );
-  await shot(p.page, `R1-09-background-fixed-light-${w}`);
+  await shot(p.page, `page-editor-background-fixed-light-${w}`);
   await props.getByRole('button', { name: 'Fermer' }).first().click();
 }
 
@@ -165,10 +155,10 @@ export async function pageEditor(L) {
     const p = await panel(L, { w, h });
     await openBook(p.frame);
     const app = pane(p.frame);
-    await home(app);
+    await toHome(p.frame);
     if (w === 780) await create(p.frame, await newBookWindow(p.frame), TITLE, 'Carré');
     else await app.locator('.mph-book-open', { hasText: TITLE }).first().click();
-    await editor(app).waitFor({ timeout: 20000 });
+    await editor(app).waitFor({ timeout: EDITOR_LOAD });
     await p.page.mouse.move(5, 5);
     await theme(p, app, w);
     await insert(p, app, w);
@@ -184,9 +174,9 @@ export async function pageEditor(L) {
   const d = await panel(L, { w: 780, h: 620, colors: 'dark' });
   await openBook(d.frame);
   const app = pane(d.frame);
-  await home(app);
+  await toHome(d.frame);
   await app.locator('.mph-book-open', { hasText: TITLE }).first().click();
-  await editor(app).waitFor({ timeout: 20000 });
+  await editor(app).waitFor({ timeout: EDITOR_LOAD });
   const page = await pageOpen(app);
   check(
     await until(async () => (await layerCount(app)) === left.get(page), 10000),
@@ -194,8 +184,8 @@ export async function pageEditor(L) {
   );
   await d.page.mouse.move(5, 5);
   await setTone(app, 'frost');
-  await shot(d.page, 'R1-03-page-light-780-app-dark');
+  await shot(d.page, 'page-editor-page-light-780-app-dark');
   await setTone(app, 'dark');
-  await shot(d.page, 'R1-03-page-dark-780-app-dark');
+  await shot(d.page, 'page-editor-page-dark-780-app-dark');
   await d.page.close();
 }

@@ -1,4 +1,4 @@
-// « Publier en ligne » with two players (openspec add-book-app, book-publish; T-198, TS-PUB-*): Léa publishes « Pipo
+// « Publier en ligne » with two players (openspec add-book-app, book-publish; T-198): Léa publishes « Pipo
 // en forêt » under a name of her choice (checked as typed: « Libre »), its progress, then its link: copied, its QR
 // code, sent to the chat's field — on the books' origin, never the server's —; a browser without the extension opens
 // the address — the book's page from the books' origin, its Open Graph, its reader, back to its front garde without the
@@ -7,10 +7,10 @@
 // for Hugo. The publication's screens in light and dark at 360 and 780 px.
 import { chromium } from 'playwright';
 import { fieldValue } from '../field.mjs';
-import { BOOKS_URL, check, SERVER, shot, until } from '../lib.mjs';
+import { BOOKS_URL, check, SERVER, shot, SOFT_GL, until } from '../lib.mjs';
 import { gardeReturn } from './garde-return.mjs';
 import { chooseOutput, openFinish, SOUND_BOOK } from './outputs.mjs';
-import { newBookWindow, openBook, pane, panel } from './setup.mjs';
+import { EDITOR_LOAD, newBookWindow, openBook, pane, panel } from './setup.mjs';
 
 /** A name of this run (the books stay online in the test database from one run to the next). */
 const NAME = `pipo-en-foret-${Date.now().toString(36)}`;
@@ -33,9 +33,7 @@ async function typeName(win, name, says) {
 
 /** The address opened by a browser that has no extension: its status, title, Open Graph and reader. */
 async function visit(url) {
-  const browser = await chromium.launch({
-    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  });
+  const browser = await chromium.launch({ args: SOFT_GL });
   const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -112,7 +110,7 @@ export async function publish(L, H) {
   const created = await newBookWindow(h.frame);
   await created.getByRole('textbox', { name: /^Titre/ }).fill(HUGO_BOOK);
   await created.getByRole('textbox', { name: /^Titre/ }).press('Enter');
-  await pane(h.frame).locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+  await pane(h.frame).locator('.mph-studio .draw-editor').waitFor({ timeout: EDITOR_LOAD });
   const hw = await publishing(h.frame, HUGO_BOOK);
   check(
     await typeName(hw, NAME, 'Déjà pris'),

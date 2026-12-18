@@ -1,4 +1,4 @@
-// Texte on a book's page (openspec add-book-app, « Boîte d'écriture », R3-02 to R3-05; spec draw-app « Texte et
+// Texte on a book's page (openspec add-book-app, « Boîte d'écriture »; spec draw-app « Texte et
 // polices »): its size in points, the rich text's unit — at 100 % « Hg » at 24 pt in Texte and the same made a rich
 // text draw letters of the same height (3 %; 24 pt at 300 dpi: 100 px) —; a drag draws a text box, the same as in the
 // Dessin, its vertical alignment beside the horizontal one in Texte's options; typed until it is full, the text
@@ -7,9 +7,10 @@
 // « Alignement vertical » right after « Alignement »; the chosen rich text's options have no vertical alignment of
 // their own. In 780 and 360 px panels, light and dark, for the captures; each book deleted after.
 import { check, shot, until } from '../lib.mjs';
+import { settled } from '../contrast.mjs';
 import { inside } from '../page.mjs';
 import { boardArea, centre, drag, grab, tool } from '../draw/setup.mjs';
-import { cardAction, create, newBookWindow, openBook, pane, panel } from './setup.mjs';
+import { cardAction, create, EDITOR_LOAD, newBookWindow, openBook, pane, panel, toHome } from './setup.mjs';
 
 const TITLE = 'La boîte de texte';
 const WORDS = 'Il était une fois une petite fille qui aimait les histoires du soir. ';
@@ -37,12 +38,9 @@ async function newBook(L, w, colors) {
   const p = await panel(L, { w, h: 620, colors });
   await openBook(p.frame);
   const app = pane(p.frame);
-  if (await app.locator('.mph-studio').count()) {
-    await app.getByRole('button', { name: 'Retour' }).click();
-    await app.locator('.mph-home').waitFor({ timeout: 10000 });
-  }
+  await toHome(p.frame);
   await create(p.frame, await newBookWindow(p.frame), `${TITLE} ${w} ${colors}`);
-  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: EDITOR_LOAD });
   return { p, app };
 }
 
@@ -86,8 +84,11 @@ async function sameSize(p, app, colors) {
   check((await slider.inputValue()) === '18', `book text: Texte's first size 18 pt (${await slider.inputValue()})`);
   await slider.fill('24');
   await slider.press('Enter');
+  const zoom = app.locator('.draw-zoom');
+  const fitted = (await zoom.innerText()).trim();
   await app.locator('.draw-editor').press('Control+1');
-  await p.page.waitForTimeout(400);
+  await until(async () => (await zoom.innerText()).trim() === '100 %', 5000);
+  await settled(p.frame);
   const c = await centre(boardArea(app));
   const clipA = { x: Math.round(c.x - 330), y: Math.round(c.y - 90), width: 220, height: 180 };
   const clipB = { x: Math.round(c.x + 20), y: Math.round(c.y - 90), width: 220, height: 180 };
@@ -107,9 +108,10 @@ async function sameSize(p, app, colors) {
     point > em * 0.5 && point < em * 1.3 && Math.abs(point - rich) <= point * 0.03,
     `book text: at 100 %, « Hg » at 24 pt the same in Texte and in the rich text (${point} and ${rich} px high, 24 pt = ${em.toFixed(0)} px)`,
   );
-  await shot(p.page, `R3-03-same-size-${colors}-780`);
+  await shot(p.page, `text-box-same-size-${colors}-780`);
   await app.locator('.draw-editor').press('Control+0');
-  await p.page.waitForTimeout(400);
+  await until(async () => (await zoom.innerText()).trim() === fitted, 5000);
+  await settled(p.frame);
 }
 
 /** A box drawn with Texte at the fitted view, typed until full: its note, « Accepter la taille réduite »; then made
@@ -145,14 +147,14 @@ async function boxOnPage(p, app, w, colors) {
   check(await inside(note), `book text: ${where} — the note inside the view`);
   const nb = await note.boundingBox();
   check(nb.width >= Math.min(240, w - 20), `book text: ${where} — the note readable (${nb.width.toFixed(0)} px wide)`);
-  await shot(p.page, `R3-04-text-box-${colors}-${w}`);
-  await shot(p.page, `R3-05-fit-note-${colors}-${w}`);
+  await shot(p.page, `text-box-drawn-${colors}-${w}`);
+  await shot(p.page, `text-box-fit-note-${colors}-${w}`);
   await note.getByRole('button', { name: 'Accepter la taille réduite' }).click();
   check(
     await until(async () => (await note.count()) === 0, 5000),
     `book text: ${where} — « Accepter la taille réduite »: the note gone`,
   );
-  await shot(p.page, `R3-05-size-accepted-${colors}-${w}`);
+  await shot(p.page, `text-box-size-accepted-${colors}-${w}`);
   // its vertical alignment beside the horizontal one, in Texte's options
   await tool(app, 'Texte').click();
   const bar = await app
@@ -174,7 +176,7 @@ async function boxOnPage(p, app, w, colors) {
   if (names.includes('Alignement vertical')) {
     await tools.getByRole('button', { name: 'Alignement vertical' }).click();
     await p.frame.getByRole('menuitemradio', { name: /En haut/ }).waitFor({ timeout: 5000 });
-    await shot(p.page, `R3-02-vertical-align-${colors}-${w}`);
+    await shot(p.page, `text-box-vertical-align-${colors}-${w}`);
     await p.page.keyboard.press('Escape');
   }
   await app.getByRole('button', { name: 'Terminé' }).click();
@@ -184,7 +186,7 @@ async function boxOnPage(p, app, w, colors) {
       (await app.getByRole('button', { name: /^Alignement vertical/ }).count()) === 0,
     `book text: ${where} — the chosen rich text's options: « Écrire », no vertical alignment of their own`,
   );
-  await shot(p.page, `R3-02-rich-options-${colors}-${w}`);
+  await shot(p.page, `text-box-rich-options-${colors}-${w}`);
 }
 
 export async function textBox(L) {

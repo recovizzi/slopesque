@@ -1,14 +1,15 @@
 // The Impression tab and the alerts checked (openspec add-book-app, « Vérifier une page et l'onglet Impression »,
-// « Alertes contrôlées »; spec F-097d, F-097e; R3-06, R3-07): in a book of her own, Léa gives a page a background too
+// « Alertes contrôlées »; spec F-097d, F-097e): in a book of her own, Léa gives a page a background too
 // small for the print; the Page tab says « Impression : 1 alerte à vérifier »; the page's menu offers « Vérifier »,
 // which opens the properties on « Impression », « Cette page »; « Tout le livre » lists the page under its name;
 // « Contrôler » makes the alert « Contrôlé », still listed, the page's dot, the Page tab's line and « Vérifier » gone;
 // the panel closed and opened again, still « Contrôlé »; given back, the dot and « Vérifier » return. Light and dark,
-// 780 and 360 px (the shots `R3-06-*`, `R3-07-*`).
+// 780 and 360 px (the shots `print-tab-*`).
 import { check, shot, until } from '../lib.mjs';
+import { settled } from '../contrast.mjs';
 import { png } from '../page.mjs';
 import { home, propsTab, saved } from './binding.mjs';
-import { create, newBookWindow, pane, panel } from './setup.mjs';
+import { create, EDITOR_LOAD, newBookWindow, pane, panel } from './setup.mjs';
 
 export const SKY = 'Le ciel trop petit';
 
@@ -23,14 +24,7 @@ const pageMenu = async (p, app) => {
 };
 /** A shot once the properties' drawer has finished sliding in (every animation that ends, ended). */
 async function still(p, name) {
-  await p.frame.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter(a => a.effect?.getTiming().iterations !== Infinity)
-        .map(a => a.finished.catch(() => {})),
-    ),
-  );
+  await settled(p.frame);
   await shot(p.page, name);
 }
 const alertOf = app => props(app).locator('.mph-print-alert', { hasText: '« Fond »' });
@@ -41,7 +35,7 @@ async function studio(L, size, made) {
   await home(p.frame);
   if (!made) await create(p.frame, await newBookWindow(p.frame), SKY, 'Carré');
   else await app.locator('.mph-book-open', { hasText: SKY }).first().click();
-  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: EDITOR_LOAD });
   await p.page.mouse.move(5, 5);
   return { ...p, app };
 }
@@ -90,10 +84,10 @@ export async function printTab(L) {
       (await until(async () => /alerte/.test((await current(app).getAttribute('aria-label')) ?? ''), 10000)),
     'book Impression tab (780 px): a background too small — the Page tab’s line, the page’s dot',
   );
-  await still(p, 'R3-06-page-line-light-780');
+  await still(p, 'print-tab-page-line-light-780');
   await verify(p, app, '780 px, light');
-  await still(p, 'R3-06-verify-light-780');
-  await wholeBook(p, app, '780 px, light', 'R3-06-book-light-780');
+  await still(p, 'print-tab-verify-light-780');
+  await wholeBook(p, app, '780 px, light', 'print-tab-book-light-780');
   await alertOf(app).getByRole('button', { name: 'Contrôler' }).click();
   const done = alertOf(app).getByRole('button', { name: 'Contrôlé' });
   check(
@@ -102,7 +96,7 @@ export async function printTab(L) {
       (await until(async () => !/alerte/.test((await current(app).getAttribute('aria-label')) ?? ''), 8000)),
     'book Impression tab (780 px): « Contrôler » — « Contrôlé », the alert still listed, the page’s dot gone',
   );
-  await still(p, 'R3-07-checked-light-780');
+  await still(p, 'print-tab-checked-light-780');
   await app.getByRole('tab', { name: 'Page' }).click();
   await props(app).getByRole('button', { name: 'Image de fond' }).waitFor();
   const lineGone =
@@ -136,13 +130,13 @@ export async function printTab(L) {
         await until(async () => (await kept.count()) === 1, 10000),
         `book Impression tab (${what}): the panel opened again — the alert still « Contrôlé »`,
       );
-      await still(p, `R3-07-checked-${colors}-${w}`);
+      await still(p, `print-tab-checked-${colors}-${w}`);
       await kept.click();
       check(
         await until(async () => (await alertOf(app).getByRole('button', { name: 'Contrôler' }).count()) === 1, 8000),
         `book Impression tab (${what}): « Contrôlé » clicked — « Contrôler » again`,
       );
-      await still(p, `R3-07-unchecked-${colors}-${w}`);
+      await still(p, `print-tab-unchecked-${colors}-${w}`);
       await props(app).getByRole('button', { name: 'Fermer' }).first().click();
       check(await saved(app), `book Impression tab (${what}): given back, written`);
     }
@@ -153,12 +147,12 @@ export async function printTab(L) {
         await until(async () => (await kept.count()) === 1, 10000),
         `book Impression tab (${what}): the panel opened again — the alert still « Contrôlé »`,
       );
-      await still(p, `R3-07-checked-${colors}-${w}`);
-      await wholeBook(p, app, what, `R3-06-book-${colors}-${w}`);
+      await still(p, `print-tab-checked-${colors}-${w}`);
+      await wholeBook(p, app, what, `print-tab-book-${colors}-${w}`);
     } else {
       await verify(p, app, what);
-      await still(p, `R3-06-verify-${colors}-${w}`);
-      await wholeBook(p, app, what, `R3-06-book-${colors}-${w}`);
+      await still(p, `print-tab-verify-${colors}-${w}`);
+      await wholeBook(p, app, what, `print-tab-book-${colors}-${w}`);
     }
     await p.page.close();
   }

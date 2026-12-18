@@ -1,6 +1,6 @@
-// The files « Terminer » downloads, read back by their structure (openspec add-book-app, book-export; TESTS.md §3):
+// The files « Terminer » downloads, read back by their structure (openspec add-book-app, book-export):
 // the single HTML (X-H1, X-H5, X-H7), the site archive (its manifest's files all there), the EPUB (X-E1 to X-E7, X-E9,
-// and EPUBCheck when Java and its jar are there: X-E10), the PDFs (X-P1, X-P3, X-P5, X-P6, the cover's one page) and
+// and EPUBCheck when Java and its jar are there: X-E10), the PDFs (the cover's one page) and
 // the `.mph` (X-M1). Each returns what it read, for the checks of outputs.mjs.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';

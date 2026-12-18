@@ -1,4 +1,4 @@
-// The books host's home book, made again (add-book-app, R3-12): `pnpm build`, then `pnpm --filter @slopesque/e2e
+// The books host's home book, made again (add-book-app): `pnpm build`, then `pnpm --filter @slopesque/e2e
 // home-book`. Its words and drawings (home-book-source/) become a project `.mph` by the book's model; the app itself —
 // the real extension against the built server, as the suites run it — imports it, opens each page in the studio (the
 // Texte riche draws its pictures there), then « Terminer › Archive site web » renders the book as a publication
@@ -12,7 +12,7 @@ import { check, player, ROOT, startServer, until } from './lib.mjs';
 import { createRoom, enter, finish } from './room.mjs';
 import { importFile } from './book/mph.mjs';
 import { chooseOutput, download, openFinish } from './book/outputs.mjs';
-import { cardAction, openBook, pane, panel, titles } from './book/setup.mjs';
+import { cardAction, openBook, pane, panel, titles, toHome } from './book/setup.mjs';
 import { homeMph } from './home-book-source/project.mjs';
 import { TITLE } from './home-book-source/story.mjs';
 
@@ -25,23 +25,21 @@ const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps/extension/packa
  *  then, so back and again). */
 async function openStudio(p) {
   const app = pane(p.frame);
-  for (let tries = 1; ; tries++) {
-    await app.locator('.mph-book-open', { hasText: TITLE }).first().click();
-    const editor = app.locator('.mph-studio .draw-editor');
-    if (await until(() => editor.isVisible(), 8000)) {
-      if (tries > 1) console.log(`  (the studio writable at try ${tries})`);
-      return;
+  const editor = app.locator('.mph-studio .draw-editor');
+  let hold = 0; // the studio left alone until then: opening, or the home before opening again
+  const writable = await until(async () => {
+    if (await editor.isVisible()) return true;
+    if (Date.now() < hold) return false;
+    if (await app.locator('.mph-studio').count()) {
+      await toHome(p.frame);
+      hold = Date.now() + 2000;
+    } else {
+      await app.locator('.mph-book-open', { hasText: TITLE }).first().click();
+      hold = Date.now() + 8000;
     }
-    if (tries === 10) throw new Error('home book: the studio stays read only');
-    await home(p);
-    await p.page.waitForTimeout(2000);
-  }
-}
-
-/** Back from the studio to the home. */
-async function home(p) {
-  await pane(p.frame).getByRole('button', { name: 'Retour' }).click();
-  await pane(p.frame).locator('.mph-home').waitFor({ timeout: 10000 });
+    return false;
+  }, 30000);
+  if (!writable) throw new Error('home book: the studio stays read only');
 }
 
 /** Each interior page shown in the studio once, its rich text's picture made and saved; the studio left open. */
@@ -55,8 +53,9 @@ async function visitPages(p, count) {
       .locator('.mph-editor-pane')
       .click({ position: { x: 5, y: 5 } })
       .catch(() => {});
+    const shown = await nav();
     await p.page.keyboard.press('PageUp');
-    await p.page.waitForTimeout(400);
+    await until(async () => (await nav()) !== shown, 3000);
   }
   const saved = () => until(async () => (await app.locator('.mph-save').innerText()) === 'Enregistré', 20000);
   for (let n = 1; n <= count; n++) {
@@ -64,7 +63,8 @@ async function visitPages(p, count) {
       await until(async () => new RegExp(`Page ${n}\\s*/\\s*${count}`).test(await nav()), 10000),
       `home book: page ${n} in the studio`,
     );
-    await p.page.waitForTimeout(2500);
+    // the page's picture is made a moment after it shows: its write starts, then ends
+    await until(async () => (await app.locator('.mph-save').innerText()) !== 'Enregistré', 3000);
     await saved();
     if (n < count) {
       await app
@@ -132,7 +132,7 @@ check(await until(async () => (await titles(p.frame)).includes(TITLE), 15000), `
 let drawn = false;
 for (let pass = 0; pass < 3 && !drawn; pass++) {
   await visitPages(p, pages.length - 2);
-  await home(p);
+  await toHome(p.frame);
   drawn = await picturesMade(p);
 }
 check(drawn, 'home book: every page text has its picture');

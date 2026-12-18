@@ -3,3 +3,6 @@
 export * from './wait.mjs';
 export * from './server.mjs';
 export * from './player.mjs';
+
+/** Chromium's flags for WebGL with no GPU (headless): SwiftShader through ANGLE, allowed although it is slow. */
+export const SOFT_GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];

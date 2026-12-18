@@ -1,5 +1,5 @@
-// « Terminer » and its downloads (openspec add-book-app, book-export; TS-TEL-*, TESTS.md §3): a drawn book given a
-// sound (its `.mph` downloaded, an ambience added to it and a short effect its page turn plays — R4-08 —, imported back
+// « Terminer » and its downloads (openspec add-book-app, book-export): a drawn book given a
+// sound (its `.mph` downloaded, an ambience added to it and a short effect its page turn plays, imported back
 // as « Pipo en forêt »); its window — the
 // presentation beside the small live book, then the five outputs —; each download made by the panel and read back
 // by its structure (files.mjs): the single HTML (then opened offline in Chromium and Firefox: offline.mjs), the site
@@ -13,11 +13,11 @@ import { readEpub, readHtml, readMph, readPdf, readSite, sha256, within } from '
 import { importFile } from './mph.mjs';
 import { silentMp3 } from './offline.mjs';
 import { openSample, SAMPLE } from './preview.mjs';
-import { cardAction, openBook, pane, panel, titles } from './setup.mjs';
+import { cardAction, EDITOR_LOAD, openBook, pane, panel, titles } from './setup.mjs';
 
 export const SOUND_BOOK = 'Pipo en forêt';
 const SOUND_ID = '01JF0000000000000000000SND';
-/** The effect the page turn of « Pipo en forêt » plays (R4-08). */
+/** The effect the page turn of « Pipo en forêt » plays. */
 export const TURN_ID = '01JF000000000000000000PAGE';
 const CACHE = path.join(ROOT, 'tests/e2e/.cache/book');
 /** The bleed (mm) the printer's pages carry on their top, bottom and outer edges. */
@@ -74,7 +74,7 @@ export async function openFinish(f, title) {
   }
   if (!(await studio.count())) {
     await app.locator('.mph-book-open', { hasText: title }).first().click();
-    await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+    await app.locator('.mph-studio .draw-editor').waitFor({ timeout: EDITOR_LOAD });
   }
   await app
     .getByRole('region', { name: 'Ma Petite Histoire' })
@@ -115,7 +115,7 @@ async function html(p, win) {
     h.sounds.length === 2 &&
       h.sounds.every(x => x.startsWith('data:audio/mpeg;base64')) &&
       h.manifest.sound?.pageTurnSoundId === TURN_ID,
-    `book outputs: the ambience and the page turn's effect in the single file as data:audio/mpeg, the page turn playing that effect (X-H5, R4-08; ${h.sounds.join(', ')})`,
+    `book outputs: the ambience and the page turn's effect in the single file as data:audio/mpeg, the page turn playing that effect (X-H5; ${h.sounds.join(', ')})`,
   );
   check(
     h.lang === 'fr' && h.title?.includes(SOUND_BOOK) && h.og && h.icon,
@@ -152,7 +152,7 @@ async function epub(p, win, pages) {
   );
   check(
     e.audio.length === 1 && e.audio[0].loop && !e.audio[0].auto,
-    `book outputs: one <audio>, looped, never autoplay — the page turn's sound not in the EPUB (X-E9, R4-08; ${JSON.stringify(e.audio)})`,
+    `book outputs: one <audio>, looped, never autoplay — the page turn's sound not in the EPUB (X-E9; ${JSON.stringify(e.audio)})`,
   );
   if (e.epubcheck === null) console.log('  (book outputs: no Java or no EPUBCheck jar here — X-E10 left to the CI)');
   else check(e.epubcheck.length === 0, `book outputs: EPUBCheck — no error (X-E10; ${e.epubcheck.join(' | ')})`);
@@ -163,7 +163,7 @@ async function pdfs(p, win, pages) {
   const screen = await readPdf(await download(p, win, /^Télécharger le PDF écran/));
   check(
     screen.head === '%PDF-' && screen.pages.length === pages && screen.jpegs >= pages && screen.srgb && !screen.cmyk,
-    `book outputs: the screen PDF — ${screen.pages.length} pages for ${pages}, a JPEG each, sRGB intent, no CMYK (X-P1, X-P5, X-P6)`,
+    `book outputs: the screen PDF — ${screen.pages.length} pages for ${pages}, a JPEG each, sRGB intent, no CMYK `,
   );
   await win.getByRole('checkbox', { name: /En planches/ }).check();
   const spreads = await readPdf(await download(p, win, /^Télécharger le PDF écran/));
@@ -189,7 +189,7 @@ async function pdfs(p, win, pages) {
   const t = print.pages[0]?.trim;
   check(
     print.pages.length === pages - 2 && boxes && Math.abs(print.pages[0].bleed.h - t.h - 2 * BLEED) < 0.01,
-    `book outputs: the printer PDF — ${print.pages.length} interior pages, MediaBox ⊇ BleedBox ⊇ TrimBox, ${BLEED} mm of bleed, the crop marks' room (X-P3; trim ${t?.w.toFixed(2)} × ${t?.h.toFixed(2)} mm)`,
+    `book outputs: the printer PDF — ${print.pages.length} interior pages, MediaBox ⊇ BleedBox ⊇ TrimBox, ${BLEED} mm of bleed, the crop marks' room (trim ${t?.w.toFixed(2)} × ${t?.h.toFixed(2)} mm)`,
   );
   const cover = await readPdf(await download(p, win, /^Couverture \(/));
   check(

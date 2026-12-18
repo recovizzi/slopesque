@@ -1,4 +1,4 @@
-// « Dos carré collé » (openspec add-book-app, round r2b; R2B-01, R2B-02, R2B-04): Léa makes a perfect bound book of 80
+// « Dos carré collé » (openspec add-book-app): Léa makes a perfect bound book of 80
 // pages — « Nouveau livre » with the third binding, light and dark, 780 and 360 px —, finds it in Livre › Reliure,
 // opens its front cover: its « Dos » 5,4 mm wide carries its title; its cover PDF has the spine between the covers
 // (2W + 5,4 mm trimmed). Then the stapled book of binding.mjs goes « Dos carré collé » in one click: its 14 pages make
@@ -8,7 +8,7 @@ import { check, shot, until } from '../lib.mjs';
 import { home, near, pdfShot, propsTab, saved, TITLE, TRIM } from './binding.mjs';
 import { readPdf } from './files.mjs';
 import { chooseOutput, download, openFinish } from './outputs.mjs';
-import { newBookWindow, pane, panel } from './setup.mjs';
+import { EDITOR_LOAD, newBookWindow, pane, panel } from './setup.mjs';
 
 export const THICK = 'Le grand recueil';
 const SIZES = [
@@ -43,7 +43,7 @@ export async function thickBook(L) {
   await pages.fill('80');
   await pages.press('Enter');
   await dialog.getByRole('button', { name: 'Créer', exact: true }).click();
-  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: EDITOR_LOAD });
   await saved(app);
   await p.page.close();
 }
@@ -55,7 +55,7 @@ async function thick(L) {
       const p = await panel(L, { w, h, colors });
       const f = p.frame,
         app = pane(f);
-      const name = what => `R2B-02-${what}-${colors}-${w}`;
+      const name = what => `perfect-${what}-${colors}-${w}`;
       await home(f);
       const made = (await app.locator('.mph-book-title', { hasText: THICK }).count()) > 0;
       const dialog = await newBookWindow(f);
@@ -72,7 +72,7 @@ async function thick(L) {
         await dialog.getByRole('button', { name: 'Annuler' }).click();
         await app.locator('.mph-book-open', { hasText: THICK }).first().click();
       } else await dialog.getByRole('button', { name: 'Créer', exact: true }).click();
-      await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+      await app.locator('.mph-studio .draw-editor').waitFor({ timeout: EDITOR_LOAD });
       const props = await propsTab(app);
       check(
         /Dos carré collé/.test(await props.innerText()),
@@ -105,7 +105,7 @@ async function thickCover(L) {
     cover.pages.length === 2 && cover.pages.every(b => near(b.trim.w, 2 * TRIM + WIDE_MM) && near(b.trim.h, TRIM)),
     `book perfect: the cover PDF — two spreads ${2 * TRIM} + ${WIDE_MM.toFixed(1)} mm wide (${cover.pages.map(b => b.trim.w.toFixed(2)).join(', ')})`,
   );
-  pdfShot(file, 1, 'R2B-02-pdf-cover-outside-wide');
+  pdfShot(file, 1, 'perfect-pdf-cover-outside-wide');
   await p.page.close();
 }
 
@@ -117,7 +117,7 @@ async function thin(L) {
       const app = pane(p.frame);
       await home(p.frame);
       await app.locator('.mph-book-open', { hasText: TITLE }).first().click();
-      await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+      await app.locator('.mph-studio .draw-editor').waitFor({ timeout: EDITOR_LOAD });
       const props = await propsTab(app);
       const perfect = props.getByRole('group', { name: 'Reliure' }).getByRole('button', { name: /^Dos carré collé/ });
       if ((await perfect.getAttribute('aria-pressed')) !== 'true') await perfect.click();
@@ -136,7 +136,7 @@ async function thin(L) {
         ),
         `book perfect: its « Dos » of ${THIN_MM.toFixed(1)} mm plain, and why (${w} px, ${colors})`,
       );
-      await shot(p.page, `R2B-02-cover-thin-${colors}-${w}`);
+      await shot(p.page, `perfect-cover-thin-${colors}-${w}`);
       await p.page.close();
     }
 }
@@ -154,15 +154,15 @@ async function thinPrint(L) {
     await until(async () => /Moins de 32 pages intérieures/.test(await report.innerText()), 10000),
     'book perfect: the print report says a spine too thin to glue (printing only)',
   );
-  await shot(p.page, 'R2B-02-print-check-light-780');
+  await shot(p.page, 'perfect-print-check-light-780');
   const file = await download(p, win, /^Couverture \(/);
   const cover = await readPdf(file);
   check(
     cover.pages.length === 2 && cover.pages.every(b => near(b.trim.w, 2 * TRIM + THIN_MM)),
     `book perfect: the thin book's cover PDF — its spine of ${THIN_MM.toFixed(2)} mm between the covers`,
   );
-  pdfShot(file, 1, 'R2B-02-pdf-cover-outside-thin');
-  pdfShot(file, 2, 'R2B-01-pdf-inside-perfectbound');
+  pdfShot(file, 1, 'perfect-pdf-cover-outside-thin');
+  pdfShot(file, 2, 'perfect-pdf-inside-perfectbound');
   await report.getByRole('button', { name: 'Passer en non relié (agrafé)' }).click();
   check(
     await until(async () => /il manque 2 pages intérieures/.test(await report.innerText()), 10000),

@@ -1,6 +1,5 @@
-// « Voir le livre » and, first, the welcome animation (welcome.mjs) (F-101 to F-103, F-123, T-110, T-111, TS-LEC-17
-// to 25). The preview of a drawn book (« Livre d'exemple », the development build's) from its studio by Ctrl+Entrée, the engine in
-// its test mode: its real pages rendered, the scenes of the engine — the closed cover, spread 2, a page lifted halfway
+// « Voir le livre » (F-101 to F-103, F-123, T-110, T-111). The preview of a drawn book (« Livre d'exemple », the
+// development build's) from its studio by Ctrl+Entrée, the engine in its test mode: its real pages rendered, the scenes of the engine — the closed cover, spread 2, a page lifted halfway
 // from its top corner, the zoom ×2, the spine, the three backgrounds — each drawn twice the same, pixel for pixel; back
 // to the front garde, the garde no longer changing once the page has landed (`garde-return.mjs`);
 // Escape closes the preview, not the panel: the studio again. Tab on the page opens it, « Éditer cette page » comes
@@ -11,9 +10,9 @@ import path from 'node:path';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 import { check, shot, until } from '../lib.mjs';
+import { api, goTo, idle, state } from './engine.mjs';
 import { gardeReturn } from './garde-return.mjs';
-import { openBook, pane, panel, titles } from './setup.mjs';
-import { welcomeOnce } from './welcome.mjs';
+import { EDITOR_LOAD, eachScreen, openBook, pane, panel, SCREEN_SIZES, titles, toHome } from './setup.mjs';
 
 export const SAMPLE = 'Pipo le petit nuage';
 const OUT = process.env.E2E_BOOK_SCENES ?? path.join(import.meta.dirname, '../shots/book-scenes');
@@ -23,11 +22,7 @@ const BACKGROUNDS = {
   snow: { kind: 'snow', density: 0.5, intensity: 'normal' },
 };
 
-/** The engine's test API in the panel (T-110). */
-const goTo = (f, position) => f.evaluate(n => window.__MPH_TEST__.goToSpread(n), position);
-const drag = (f, from, to) => f.evaluate(([a, b]) => window.__MPH_TEST__.simulateDrag(a, b, 12, false), [from, to]);
-const idle = f => f.evaluate(() => window.__MPH_TEST__.whenIdle());
-const state = f => f.evaluate(() => window.__MPH_TEST__.getState());
+const drag = (f, from, to) => api(f, ([a, b]) => window.__MPH_TEST__.simulateDrag(a, b, 12, false), [from, to]);
 const dialog = f => f.getByRole('dialog', { name: `Aperçu de « ${SAMPLE} »` });
 const nav = f => pane(f).locator('.mph-page-nav-label').innerText();
 
@@ -35,10 +30,7 @@ const nav = f => pane(f).locator('.mph-page-nav-label').innerText();
 export async function openSample(f) {
   await f.evaluate(() => localStorage.setItem('slp-book-test', '1'));
   const app = pane(f);
-  if (await app.locator('.mph-studio').count()) {
-    await app.getByRole('button', { name: 'Retour' }).click();
-    await app.locator('.mph-home').waitFor({ timeout: 10000 });
-  }
+  await toHome(f);
   if (!(await titles(f)).includes(SAMPLE)) {
     const first = app.getByRole('button', { name: 'Livre d’exemple' });
     if (await first.count()) await first.click();
@@ -49,7 +41,7 @@ export async function openSample(f) {
     await until(async () => (await titles(f)).includes(SAMPLE), 10000);
   }
   await app.locator('.mph-book-open', { hasText: SAMPLE }).click();
-  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: 20000 });
+  await app.locator('.mph-studio .draw-editor').waitFor({ timeout: EDITOR_LOAD });
 }
 
 /** « Voir le livre » by Ctrl+Entrée in the studio, its pictures all on the GPU. */
@@ -79,7 +71,7 @@ async function scene(f, name) {
   await idle(f);
   const canvas = f.locator('.mph-preview-canvas');
   const a = PNG.sync.read(await canvas.screenshot());
-  await f.evaluate(() => window.__MPH_TEST__.advance(0));
+  await api(f, () => window.__MPH_TEST__.advance(0));
   const b = PNG.sync.read(await canvas.screenshot());
   const diff = pixelmatch(a.data, b.data, null, a.width, a.height, { threshold: 0 });
   fs.mkdirSync(OUT, { recursive: true });
@@ -88,8 +80,6 @@ async function scene(f, name) {
 }
 
 export async function preview(L) {
-  await welcomeOnce(L);
-
   const p = await panel(L, { w: 780, h: 620 });
   const f = p.frame;
   await openBook(f);
@@ -109,7 +99,6 @@ export async function preview(L) {
     rendered,
     `book: « Voir le livre » — the drawn book’s pages rendered and on the GPU (${JSON.stringify(s.textures)})`,
   );
-  console.log(`book: G1 — the preview shows a stored book’s real pages in the panel (${new Date().toISOString()})`);
   // the controls out of the scenes (they fade after 3 s: not a picture of the book)
   await f.addStyleTag({ content: '.mph-preview-head, .mph-preview-foot { visibility: hidden; }' });
 
@@ -122,7 +111,7 @@ export async function preview(L) {
   await drag(f, { side: 'right', u: 0.97, v: 0.96 }, { side: 'right', u: 0.02, v: 0.8 });
   await scene(f, 'corner-50');
   await goTo(f, 2);
-  await f.evaluate(() => window.__MPH_TEST__.setZoom(2));
+  await api(f, () => window.__MPH_TEST__.setZoom(2));
   await scene(f, 'zoom-2');
   check(Math.abs((await state(f)).zoom - 2) < 0.01, 'book: the zoom ×2');
   await goTo(f, 0);
@@ -132,7 +121,7 @@ export async function preview(L) {
   check(Math.abs((await state(f)).rotation.yaw) > 0.4, 'book: the closed book turned — its spine');
   for (const [kind, bg] of Object.entries(BACKGROUNDS)) {
     await goTo(f, 2);
-    await f.evaluate(b => window.__MPH_TEST__.setBackground(b), bg);
+    await api(f, b => window.__MPH_TEST__.setBackground(b), bg);
     await scene(f, `background-${kind}`);
     check((await state(f)).background === kind, `book: the background « ${kind} »`);
   }
@@ -203,28 +192,24 @@ async function readVersion(f, page) {
   await versions.getByRole('button', { name: 'Fermer' }).first().click();
 }
 
-const SIZES = [
-  { w: 360, h: 620 },
-  { w: 780, h: 620 },
-  { w: 1280, h: 620 },
-  { w: 780, h: 420, low: true },
-];
-
+/** The preview's screens: « Éditer cette page » in words, or an icon in a low panel; light and dark. */
 async function screens(L) {
-  for (const colors of ['light', 'dark'])
-    for (const { w, h, low } of SIZES) {
-      const p = await panel(L, { w, h, colors });
-      const f = p.frame;
-      await openBook(f);
-      await openSample(f);
-      await openPreview(f, p.page);
-      const edit = f.getByRole('button', { name: 'Éditer cette page' });
+  await eachScreen(
+    L,
+    SCREEN_SIZES,
+    async p => {
+      await openBook(p.frame);
+      await openSample(p.frame);
+      await openPreview(p.frame, p.page);
+    },
+    async (p, colors, { w, h, low }) => {
+      const edit = p.frame.getByRole('button', { name: 'Éditer cette page' });
       check(
         (await edit.innerText()).trim() === (low ? '' : 'Éditer cette page'),
         `book: « Éditer cette page »${low ? ' as an icon in a low panel' : ' in words'} (${w}×${h})`,
       );
-      await awake(f, p.page);
+      await awake(p.frame, p.page);
       await shot(p.page, `93-book-preview-${w}${low ? `x${h}` : ''}-${colors}`);
-      await p.page.close();
-    }
+    },
+  );
 }

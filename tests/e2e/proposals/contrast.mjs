@@ -1,22 +1,17 @@
-// The Texte riche's editor on the glass (add-book-app round r2, R2-02 and R2-03): in the Texte riche app and in
+// The Texte riche's editor on the glass (openspec add-book-app): in the Texte riche app and in
 // Propositions, its bar wears the glass in the device's tone — the theme button at the bar's end, the same piece and
 // the same preference as Dessin's (switched in one app, the other follows) — and every text and icon of the bar, of
 // its menus and of the emoji picker is measured (../contrast.mjs: 4.5:1 for a text, 3:1 for an icon), in both tones
-// and both themes of the app. The shots `R2-02-<app>-<surface>-<tone>-app-<theme>-780` and `R2-03-*`.
+// and both themes of the app. The shots `<app>-glass-<surface>-<tone>-app-<theme>-780` and `<app>-glass-theme-*`.
 import { check, shot, until } from '../lib.mjs';
 import { launch } from '../apps.mjs';
 import { lowContrast, sayLow, settled } from '../contrast.mjs';
+import { setTone as setGlassTone, themeButton, toneOf } from '../glass.mjs';
 import { scheme } from '../page.mjs';
 import { openApp, pane as proposals } from './setup.mjs';
 
 const richtext = frame => frame.locator('.app-pane[data-app="text"]');
-const themeButton = app => app.getByRole('button', { name: /^Interface (sombre|givrée) — passer/ });
-const toneOf = app => app.locator('.rt-app').getAttribute('data-glass');
-
-async function setTone(app, tone) {
-  if ((await toneOf(app)) !== tone) await themeButton(app).click();
-  return until(async () => (await toneOf(app)) === tone);
-}
+const setTone = (app, tone) => setGlassTone(app, tone, '.rt-app');
 
 async function measured(g, selector, what, name) {
   const low = await lowContrast(g.frame, selector);
@@ -44,21 +39,21 @@ async function surfaces(g, app, name) {
       await g.page.mouse.move(5, 5);
       const at = `${tone}-app-${colors}-780`;
       const say = `${name}, ${tone === 'dark' ? 'sombre' : 'givrée'}, app ${colors === 'dark' ? 'sombre' : 'claire'}`;
-      await measured(g, `.app-pane .rt-tools`, `the bar (${say})`, `R2-02-${name}-bar-${at}`);
+      await measured(g, `.app-pane .rt-tools`, `the bar (${say})`, `${name}-glass-bar-${at}`);
       await menu(
         g,
         bar.getByRole('button', { name: 'Style du paragraphe' }),
         `the styles (${say})`,
-        `R2-02-${name}-styles-${at}`,
+        `${name}-glass-styles-${at}`,
       );
-      await menu(g, bar.getByRole('button', { name: 'Listes' }), `the lists (${say})`, `R2-02-${name}-lists-${at}`);
+      await menu(g, bar.getByRole('button', { name: 'Listes' }), `the lists (${say})`, `${name}-glass-lists-${at}`);
       await bar.getByRole('button', { name: /^Insérer/ }).click();
       await g.frame.locator('.menu').first().waitFor({ timeout: 5000 });
-      await measured(g, '.menu', `« Insérer » (${say})`, `R2-02-${name}-insert-${at}`);
+      await measured(g, '.menu', `« Insérer » (${say})`, `${name}-glass-insert-${at}`);
       await g.frame.getByRole('menuitem', { name: 'Emoji' }).click();
       const emoji = g.frame.locator('.emoji-pop:not([hidden])');
       await emoji.locator('button.emoji').first().waitFor({ timeout: 10000 });
-      await measured(g, '.emoji-pop', `the emoji picker (${say})`, `R2-02-${name}-emoji-${at}`);
+      await measured(g, '.emoji-pop', `the emoji picker (${say})`, `${name}-glass-emoji-${at}`);
       await g.page.keyboard.press('Escape');
     }
   }
@@ -76,26 +71,26 @@ export async function glassContrast({ g }) {
     (await bar.evaluate(el => el.classList.contains('glass'))) &&
       (await button.count()) === 1 &&
       (await bar.evaluate((el, b) => el.contains(b), await button.elementHandle())),
-    'Texte riche: its bar on the glass, the theme button at its end (R2-03)',
+    'Texte riche: its bar on the glass, the theme button at its end',
   );
   await setTone(text, 'dark');
-  await shot(g.page, 'R2-03-richtext-dark-780');
+  await shot(g.page, 'richtext-glass-theme-dark-780');
   await button.click();
   check(
-    await until(async () => (await toneOf(text)) === 'frost'),
+    await until(async () => (await toneOf(text, '.rt-app')) === 'frost'),
     'Texte riche: the theme button — the frost interface',
   );
-  await shot(g.page, 'R2-03-richtext-frost-780');
+  await shot(g.page, 'richtext-glass-theme-frost-780');
   // the same preference: Propositions opens frosted
   await openApp(g.frame);
   const app = proposals(g.frame);
   await app.getByRole('button', { name: 'Nouvelle proposition' }).first().click();
   await app.locator('.rt-app').waitFor();
   check(
-    await until(async () => (await toneOf(app)) === 'frost'),
-    'Propositions: its writing in the tone chosen in Texte riche — one preference of the device (R2-03)',
+    await until(async () => (await toneOf(app, '.rt-app')) === 'frost'),
+    'Propositions: its writing in the tone chosen in Texte riche — one preference of the device',
   );
-  await shot(g.page, 'R2-03-proposals-frost-780');
+  await shot(g.page, 'proposals-glass-theme-frost-780');
   await surfaces(g, app, 'proposals');
   await launch(g.frame, 'Texte riche');
   await surfaces(g, text, 'richtext');
