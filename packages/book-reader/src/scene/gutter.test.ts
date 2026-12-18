@@ -3,7 +3,6 @@
 // wrapped round its sheets, a half round in its colours — with the staples' crowns on it. Three's objects only.
 import {
   DataTexture,
-  ShaderChunk,
   ShaderLib,
   Vector3,
   type Texture,
@@ -23,7 +22,6 @@ import { buildBook, curledLeaves, type BookMeshes } from './book-mesh.js';
 import { poseBook } from './book-pose.js';
 import { foldDepth } from './fold.js';
 import { sharedUniforms } from './shaders.js';
-import { FOLD_NORMAL } from './sheet-material.js';
 
 const shared = sharedUniforms();
 const STAPLED: EngineBinding = { kind: 'softcover', finish: 'paper' };
@@ -71,12 +69,6 @@ describe('the leaves at the binding', () => {
     pose(b, newFlipper(0));
     expect(right.material.mph.uDrop.value).toBeCloseTo(0, 9);
   });
-  it('a fold tighter than a cell of the grid shades by its facets (three’s chunk patched, not left as it was)', () => {
-    expect(ShaderChunk.normal_fragment_begin).toContain('vec3 normal = normalize( vNormal );');
-    expect(FOLD_NORMAL).toContain('mphFacet');
-    expect(FOLD_NORMAL).not.toContain('vec3 normal = normalize( vNormal );');
-  });
-
   it('every leaf that curls takes it, in every binding (a landing fold drew a dark slit at the gutter in each)', () => {
     const books: [BookDims, EngineBinding][] = [
       [dims(6), { kind: 'hardcover' }],

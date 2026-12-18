@@ -1,0 +1,222 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the materials’ patches > block: patched on three’s source, unchanged 1`] = `
+{
+  "fragment": "5757:924347a8f53d7024",
+  "key": "mph-block",
+  "uniforms": [
+    "uColumns",
+    "uDrop",
+    "uGlowPass",
+    "uGutter",
+    "uHeight",
+    "uPagesH",
+    "uReach",
+    "uReveal",
+    "uSheet",
+    "uTurnAxis",
+    "uTurnN",
+    "uTurnOn",
+    "uTurnP",
+    "uTurnR",
+    "uTurnShadow",
+    "uTurnSide",
+    "uTurnW",
+    "uWidth",
+  ],
+  "vertex": "3192:1f4440e552021a21",
+}
+`;
+
+exports[`the materials’ patches > cover: patched on three’s source, unchanged 1`] = `
+{
+  "fragment": "6048:07a3e8b11a850d1b",
+  "key": "mph-cover",
+  "uniforms": [
+    "uGlowPass",
+    "uGutter",
+    "uHinge",
+    "uPagesH",
+    "uReveal",
+    "uTurnAxis",
+    "uTurnN",
+    "uTurnOn",
+    "uTurnP",
+    "uTurnR",
+    "uTurnShadow",
+    "uTurnSide",
+    "uTurnW",
+  ],
+  "vertex": "2788:99f46aeab649bc87",
+}
+`;
+
+exports[`the materials’ patches > fold: patched on three’s source, unchanged 1`] = `
+{
+  "fragment": "5763:8cd965cb604da384",
+  "key": "mph-fold",
+  "uniforms": [
+    "uFoldBack",
+    "uGlowPass",
+    "uGutter",
+    "uPagesH",
+    "uReveal",
+    "uTurnAxis",
+    "uTurnN",
+    "uTurnOn",
+    "uTurnP",
+    "uTurnR",
+    "uTurnShadow",
+    "uTurnSide",
+    "uTurnW",
+  ],
+  "vertex": "2638:07a1219e81f86e30",
+}
+`;
+
+exports[`the materials’ patches > paper receiving: patched on three’s source, unchanged 1`] = `
+{
+  "fragment": "5750:9565005eb37bd209",
+  "key": "mph-paper-receive",
+  "uniforms": [
+    "uDim",
+    "uGlowPass",
+    "uGutter",
+    "uPagesH",
+    "uReveal",
+    "uTurnAxis",
+    "uTurnN",
+    "uTurnOn",
+    "uTurnP",
+    "uTurnR",
+    "uTurnShadow",
+    "uTurnSide",
+    "uTurnW",
+  ],
+  "vertex": "2714:4443f9d85b843713",
+}
+`;
+
+exports[`the materials’ patches > paper: patched on three’s source, unchanged 1`] = `
+{
+  "fragment": "5672:d1cc861ddc7bf754",
+  "key": "mph-paper",
+  "uniforms": [
+    "uDim",
+    "uGlowPass",
+    "uGutter",
+    "uPagesH",
+    "uReveal",
+    "uTurnAxis",
+    "uTurnN",
+    "uTurnOn",
+    "uTurnP",
+    "uTurnR",
+    "uTurnShadow",
+    "uTurnSide",
+    "uTurnW",
+  ],
+  "vertex": "2714:4443f9d85b843713",
+}
+`;
+
+exports[`the materials’ patches > sheet: patched on three’s source, unchanged 1`] = `
+{
+  "fragment": "8053:7b7368d69b5c2a95",
+  "key": "mph-sheet",
+  "uniforms": [
+    "uBack",
+    "uBackDarken",
+    "uCurl",
+    "uCurlShadow",
+    "uDim",
+    "uDive",
+    "uDiveReach",
+    "uG",
+    "uGlowPass",
+    "uGutter",
+    "uLiftTurn",
+    "uOuter",
+    "uPagesH",
+    "uR",
+    "uReach",
+    "uReceive",
+    "uReveal",
+    "uRise",
+    "uSide",
+    "uSize",
+    "uT",
+    "uTurnAxis",
+    "uTurnN",
+    "uTurnOn",
+    "uTurnP",
+    "uTurnR",
+    "uTurnShadow",
+    "uTurnSide",
+    "uTurnW",
+  ],
+  "vertex": "6589:073032e5399fabf7",
+}
+`;
+
+exports[`the materials’ patches > soft cover: patched on three’s source, unchanged 1`] = `
+{
+  "fragment": "8053:7b7368d69b5c2a95",
+  "key": "mph-soft-cover",
+  "uniforms": [
+    "uBack",
+    "uBackDarken",
+    "uCurl",
+    "uCurlShadow",
+    "uDim",
+    "uDive",
+    "uDiveReach",
+    "uG",
+    "uGlowPass",
+    "uGutter",
+    "uLiftTurn",
+    "uOuter",
+    "uPagesH",
+    "uR",
+    "uReach",
+    "uReceive",
+    "uReveal",
+    "uRise",
+    "uSide",
+    "uSize",
+    "uT",
+    "uTurnAxis",
+    "uTurnN",
+    "uTurnOn",
+    "uTurnP",
+    "uTurnR",
+    "uTurnShadow",
+    "uTurnSide",
+    "uTurnW",
+  ],
+  "vertex": "6589:073032e5399fabf7",
+}
+`;
+
+exports[`the materials’ patches > staple: patched on three’s source, unchanged 1`] = `
+{
+  "fragment": "5637:8ca53bc5b5721f7c",
+  "key": "mph-staple",
+  "uniforms": [
+    "uGlowPass",
+    "uGutter",
+    "uPagesH",
+    "uReveal",
+    "uShine",
+    "uTurnAxis",
+    "uTurnN",
+    "uTurnOn",
+    "uTurnP",
+    "uTurnR",
+    "uTurnShadow",
+    "uTurnSide",
+    "uTurnW",
+  ],
+  "vertex": "2638:07a1219e81f86e30",
+}
+`;

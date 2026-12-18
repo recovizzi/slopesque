@@ -3,23 +3,16 @@
 // in the covers' finish and colours: its front half the front cover's binding edge, its back half the back cover's
 // (each picture's column along the fold, as a cover printed in one piece goes on round it). The staples' crowns sit
 // on it (`scene/staples.ts`). Under the open book, too narrow to show.
-import { MeshPhysicalMaterial, Mesh, type BufferGeometry, type IUniform, type Texture } from 'three';
+import { Mesh, type BufferGeometry, type IUniform, type Texture } from 'three';
 import type { RenderPreset } from '@slopesque/book';
 import type { BookDims } from '../book/layout.js';
-import { GLOW_END, tuneFinish, withShared } from './materials.js';
+import { after, MphPhysical, patchMaterial, tuneFinish } from './materials.js';
 import type { SharedUniforms } from './shaders.js';
 import type { SoftFinishName } from './sheet-material.js';
 import { bendStrip, stripGeometry } from './strip.js';
 
 /** The fold's surface: `map` the front cover's picture, `uFoldBack` the back cover's. */
-export class FoldMaterial extends MeshPhysicalMaterial {
-  constructor(
-    readonly mph: { uFoldBack: IUniform<Texture | null> },
-    params: ConstructorParameters<typeof MeshPhysicalMaterial>[0],
-  ) {
-    super(params);
-  }
-}
+export type FoldMaterial = MphPhysical<{ uFoldBack: IUniform<Texture | null> }>;
 
 export type FoldMesh = Mesh<BufferGeometry, FoldMaterial>;
 
@@ -37,18 +30,16 @@ export function foldMesh(
   finish: SoftFinishName,
   grain: Texture,
 ): FoldMesh {
-  const mph = { uFoldBack: { value: null } };
-  const m = new FoldMaterial(mph, { color: 0xffffff, metalness: 0, normalMap: grain });
+  const m: FoldMaterial = new MphPhysical(
+    { uFoldBack: { value: null } },
+    { color: 0xffffff, metalness: 0, normalMap: grain },
+  );
   tuneFinish(m, preset.softCover[finish]);
-  m.customProgramCacheKey = () => 'mph-fold';
-  m.onBeforeCompile = shader => {
-    withShared(shader, shared);
-    Object.assign(shader.uniforms, mph);
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D uFoldBack;')
-      .replace('#include <map_fragment>', FOLD_MAP)
-      .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${GLOW_END}`);
-  };
+  patchMaterial(m, shared, {
+    key: 'mph-fold',
+    uniforms: m.mph,
+    fragment: { common: after('common', 'uniform sampler2D uFoldBack;'), map_fragment: FOLD_MAP },
+  });
   const mesh = new Mesh(stripGeometry(), m);
   mesh.frustumCulled = false;
   return mesh;

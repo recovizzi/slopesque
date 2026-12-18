@@ -28,7 +28,7 @@ import {
   tuneCover,
   tuneFinish,
   type BlockUniforms,
-  type MphMaterial,
+  type MphStandard,
 } from './materials.js';
 import type { SharedUniforms } from './shaders.js';
 import {
@@ -48,7 +48,7 @@ export interface BoardParts {
   /** Turns about the binding (rotation.y = −angle), placed at the pivot. */
   hinge: Group;
   board: Mesh<BufferGeometry, MeshPhysicalMaterial>;
-  endpaper: Mesh<PlaneGeometry, MphMaterial<{ uDim: IUniform<number> }>>;
+  endpaper: Mesh<PlaneGeometry, MphStandard<{ uDim: IUniform<number> }>>;
 }
 
 export type SheetMesh = Mesh<PlaneGeometry, SheetMaterial>;
@@ -57,7 +57,7 @@ export type SoftCoverMesh = Mesh<PlaneGeometry, SoftCoverMaterial>;
 export type LeafMesh = Mesh<PlaneGeometry, LeafMaterial>;
 
 export type SpineMesh = Mesh<BufferGeometry, MeshPhysicalMaterial>;
-export type BlockMesh = Mesh<BufferGeometry, MphMaterial<BlockUniforms>>;
+export type BlockMesh = Mesh<BufferGeometry, MphStandard<BlockUniforms>>;
 
 /** The covers: a hard cover's boards and spine, or a soft cover's two leaves in their finish (perfect bound: and its
  *  flat spine; stapled: its fold, in the same finish). */

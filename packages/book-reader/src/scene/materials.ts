@@ -1,7 +1,7 @@
 // The book's materials (spec § 4.3, T-010…T-018): the cover (laminated board: clearcoat, a generated grain, the
 // hinge's groove), the endpapers and the edges (matte), the blocks' paper edge (fine lines); the leaves that curl —
-// the pages, a soft cover — in `sheet-material.ts`. Each patches three's physical lighting by `onBeforeCompile`, so
-// the light stays the engine's.
+// the pages, a soft cover — in `sheet-material.ts`. Each patches three's lit material by `patchMaterial`, so the light
+// stays three's; a chunk three renamed throws instead of the patch vanishing.
 import {
   Color,
   DataTexture,
@@ -11,6 +11,7 @@ import {
   RGBAFormat,
   SRGBColorSpace,
   type IUniform,
+  type Material,
   type Texture,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
@@ -19,27 +20,83 @@ import { seeded } from '../math.js';
 import { REVEAL_GLSL, SHARED_GLSL, type SharedUniforms } from './shaders.js';
 
 /** The book black in the glow pass (only the backgrounds' particles glow). */
-export const GLOW_END = /* glsl */ `
+const GLOW_END = /* glsl */ `
 if (uGlowPass > 0.5) gl_FragColor.rgb = vec3(0.0);
 `;
 
-/** The shared uniforms and the reveal's fade put into a book's shader. */
-export const withShared = (shader: WebGLProgramParametersWithUniforms, shared: SharedUniforms) => {
-  Object.assign(shader.uniforms, shared);
-  shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${SHARED_GLSL}`);
-  shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', `#include <common>\n${SHARED_GLSL}`)
-    .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${REVEAL_GLSL}`);
-};
+/** The uniforms a patched shader reads, kept on its material (`mph`) for the scene to set. */
+export type MphUniforms = Record<string, IUniform>;
 
 /** A standard material that keeps the uniforms its patched shader reads. */
-export class MphMaterial<U extends Record<string, IUniform>> extends MeshStandardMaterial {
+export class MphStandard<U extends MphUniforms> extends MeshStandardMaterial {
   constructor(
     readonly mph: U,
     params: ConstructorParameters<typeof MeshStandardMaterial>[0],
   ) {
     super(params);
   }
+}
+
+/** A physical material (a clear coat) that keeps the uniforms its patched shader reads. */
+export class MphPhysical<U extends MphUniforms> extends MeshPhysicalMaterial {
+  constructor(
+    readonly mph: U,
+    params: ConstructorParameters<typeof MeshPhysicalMaterial>[0],
+  ) {
+    super(params);
+  }
+}
+
+/** Three's shader chunks patched, by name (`common`, `begin_vertex`…): what replaces the chunk's `#include` line. */
+export type ChunkPatches = Record<string, string>;
+
+export interface ShaderPatch {
+  /** The program's cache key: one per patch. */
+  key: string;
+  uniforms?: MphUniforms;
+  vertex?: ChunkPatches;
+  fragment?: ChunkPatches;
+}
+
+/** A chunk's `#include` line kept, `code` after it. */
+export const after = (chunk: string, code: string): string => `#include <${chunk}>\n${code}`;
+
+/** The first `anchor` of `source` replaced by `code`; an anchor not found throws (three renamed its chunk). */
+export function replaceOnce(source: string, anchor: string, code: string): string {
+  const at = source.indexOf(anchor);
+  if (at < 0) throw new Error(`Shader patch: « ${anchor} » not found in three's source`);
+  return source.slice(0, at) + code + source.slice(at + anchor.length);
+}
+
+function patchChunks(source: string, chunks: ChunkPatches): string {
+  let s = source;
+  for (const [chunk, code] of Object.entries(chunks)) s = replaceOnce(s, `#include <${chunk}>`, code);
+  return s;
+}
+
+/** The shared uniforms and the reveal's fade put into a book's shader. */
+function withShared(shader: WebGLProgramParametersWithUniforms, shared: SharedUniforms): void {
+  Object.assign(shader.uniforms, shared);
+  shader.vertexShader = patchChunks(shader.vertexShader, { common: after('common', SHARED_GLSL) });
+  shader.fragmentShader = patchChunks(shader.fragmentShader, {
+    common: after('common', SHARED_GLSL),
+    clipping_planes_fragment: after('clipping_planes_fragment', REVEAL_GLSL),
+  });
+}
+
+/** A book's material patched as it compiles: the shared uniforms and the reveal's fade, then its own uniforms and
+ *  chunks, and black in the glow pass. */
+export function patchMaterial(m: Material, shared: SharedUniforms, p: ShaderPatch): void {
+  m.customProgramCacheKey = () => p.key;
+  m.onBeforeCompile = shader => {
+    withShared(shader, shared);
+    Object.assign(shader.uniforms, p.uniforms);
+    shader.vertexShader = patchChunks(shader.vertexShader, p.vertex ?? {});
+    shader.fragmentShader = patchChunks(shader.fragmentShader, {
+      ...p.fragment,
+      dithering_fragment: after('dithering_fragment', GLOW_END),
+    });
+  };
 }
 
 /** The procedural grain of the board (a soft normal map, no file): small bumps, seeded. */
@@ -74,44 +131,37 @@ export function coverMaterial(
   preset: RenderPreset,
   grain: Texture,
   hinge: number,
-): MeshPhysicalMaterial {
-  const m = new MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, normalMap: grain });
+): MphPhysical<{ uHinge: IUniform<number> }> {
+  const m = new MphPhysical({ uHinge: { value: hinge } }, { color: 0xffffff, metalness: 0, normalMap: grain });
   tuneCover(m, preset);
-  const uniforms = { uHinge: { value: hinge } };
-  m.userData = { uniforms };
-  m.customProgramCacheKey = () => 'mph-cover';
-  m.onBeforeCompile = shader => {
-    withShared(shader, shared);
-    Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vMphLocal;\nvarying vec3 vMphAcross;')
-      .replace(
-        '#include <begin_vertex>',
-        '#include <begin_vertex>\nvMphLocal = vec3(position.xy, normal.z);\nvMphAcross = normalize(normalMatrix * vec3(1.0, 0.0, 0.0));',
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        '#include <common>\nuniform float uHinge;\nvarying vec3 vMphLocal;\nvarying vec3 vMphAcross;',
-      )
-      .replace(
-        '#include <normal_fragment_maps>',
-        `#include <normal_fragment_maps>
-// the groove: a soft valley along the spine, on the outer face only
+  patchMaterial(m, shared, {
+    key: 'mph-cover',
+    uniforms: m.mph,
+    vertex: {
+      common: after('common', 'varying vec3 vMphLocal;\nvarying vec3 vMphAcross;'),
+      begin_vertex: after(
+        'begin_vertex',
+        'vMphLocal = vec3(position.xy, normal.z);\nvMphAcross = normalize(normalMatrix * vec3(1.0, 0.0, 0.0));',
+      ),
+    },
+    fragment: {
+      common: after('common', 'uniform float uHinge;\nvarying vec3 vMphLocal;\nvarying vec3 vMphAcross;'),
+      normal_fragment_maps: after(
+        'normal_fragment_maps',
+        `// the groove: a soft valley along the spine, on the outer face only
 float mphG = (vMphLocal.x - uHinge) / 0.16;
 if (vMphLocal.z > 0.5 && abs(mphG) < 1.0) {
   float slope = sin(mphG * 3.141592653589793) * 0.55;
   normal = normalize(normal - vMphAcross * slope);
 }`,
-      )
-      .replace(
-        '#include <map_fragment>',
-        `#include <map_fragment>
-float mphV = (vMphLocal.x - uHinge) / 0.2;
+      ),
+      map_fragment: after(
+        'map_fragment',
+        `float mphV = (vMphLocal.x - uHinge) / 0.2;
 if (vMphLocal.z > 0.5) diffuseColor.rgb *= 1.0 - 0.12 * exp(-mphV * mphV);`,
-      )
-      .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${GLOW_END}`);
-  };
+      ),
+    },
+  });
   return m;
 }
 
@@ -132,32 +182,27 @@ export function paperMaterial(
   roughness: number,
   receives: boolean,
   color = 0xffffff,
-): MphMaterial<{ uDim: IUniform<number> }> {
-  const uniforms = { uDim: { value: 0 } };
-  const m = new MphMaterial(uniforms, { color: new Color(color), roughness, metalness: 0 });
-  m.customProgramCacheKey = () => (receives ? 'mph-paper-receive' : 'mph-paper');
-  m.onBeforeCompile = shader => {
-    withShared(shader, shared);
-    Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vMphPlane;')
-      .replace(
-        '#include <begin_vertex>',
-        '#include <begin_vertex>\nvMphPlane = (modelMatrix * vec4(position, 1.0)).xy;',
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uDim;\nvarying vec2 vMphPlane;')
-      .replace(
-        '#include <map_fragment>',
-        `#include <map_fragment>\n${receives ? 'diffuseColor.rgb *= mphGutter(vMphPlane.x) * (1.0 - mphTurnShadow(vMphPlane));' : ''}\ndiffuseColor.rgb *= 1.0 - uDim;`,
-      )
-      .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${GLOW_END}`);
-  };
+): MphStandard<{ uDim: IUniform<number> }> {
+  const m = new MphStandard({ uDim: { value: 0 } }, { color: new Color(color), roughness, metalness: 0 });
+  const shadows = receives ? 'diffuseColor.rgb *= mphGutter(vMphPlane.x) * (1.0 - mphTurnShadow(vMphPlane));' : '';
+  patchMaterial(m, shared, {
+    key: receives ? 'mph-paper-receive' : 'mph-paper',
+    uniforms: m.mph,
+    vertex: {
+      common: after('common', 'varying vec2 vMphPlane;'),
+      begin_vertex: after('begin_vertex', 'vMphPlane = (modelMatrix * vec4(position, 1.0)).xy;'),
+    },
+    fragment: {
+      common: after('common', 'uniform float uDim;\nvarying vec2 vMphPlane;'),
+      map_fragment: after('map_fragment', `${shadows}\ndiffuseColor.rgb *= 1.0 - uDim;`),
+    },
+  });
   return m;
 }
 
-/** `blockDip` (turns/block-top.ts) in GLSL: the page's dip `uDrop · (1 − u)²` on its grid's columns, straight between. */
-const BLOCK_DIP = /* glsl */ `
+/** `blockDip` (turns/block-top.ts) in GLSL: the page's dip `uDrop · (1 − u)²` on its grid's columns, straight between
+ *  (checked against it on the GPU: `gutterEquivalence` of the lab). */
+export const BLOCK_DIP = /* glsl */ `
 uniform float uDrop;
 uniform float uHeight;
 uniform float uWidth;
@@ -188,7 +233,7 @@ export interface BlockUniforms {
 /** The blocks' edge: the paper's fine lines, one per sheet (local z, cm); its top dipping into the gutter as its top
  *  page is drawn — straight between the page's columns (`blockDip` of turns/block-top.ts), never over it. Its box spans
  *  x ∈ [0, 1] from the binding, z ∈ [0, 1]. */
-export function blockMaterial(shared: SharedUniforms, roughness: number, sheetCm: number): MphMaterial<BlockUniforms> {
+export function blockMaterial(shared: SharedUniforms, roughness: number, sheetCm: number): MphStandard<BlockUniforms> {
   const uniforms: BlockUniforms = {
     uSheet: { value: sheetCm },
     uDrop: { value: 0 },
@@ -197,27 +242,26 @@ export function blockMaterial(shared: SharedUniforms, roughness: number, sheetCm
     uReach: { value: 1 },
     uColumns: { value: 1 },
   };
-  const m = new MphMaterial(uniforms, { color: 0xf6f1e6, roughness, metalness: 0 });
-  m.customProgramCacheKey = () => 'mph-block';
-  m.onBeforeCompile = shader => {
-    withShared(shader, shared);
-    Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>\n${BLOCK_DIP}\nvarying float vMphZ;`)
-      .replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-transformed.z *= max(0.0, 1.0 + mphBlockDip(position.x * uWidth) / uHeight);
+  const m = new MphStandard(uniforms, { color: 0xf6f1e6, roughness, metalness: 0 });
+  patchMaterial(m, shared, {
+    key: 'mph-block',
+    uniforms,
+    vertex: {
+      common: after('common', `${BLOCK_DIP}\nvarying float vMphZ;`),
+      begin_vertex: after(
+        'begin_vertex',
+        `transformed.z *= max(0.0, 1.0 + mphBlockDip(position.x * uWidth) / uHeight);
 vMphZ = (modelMatrix * vec4(transformed, 1.0)).z;`,
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uSheet;\nvarying float vMphZ;')
-      .replace(
-        '#include <map_fragment>',
-        `#include <map_fragment>\nfloat mphLine = abs(fract(vMphZ / uSheet) - 0.5) * 2.0;\ndiffuseColor.rgb *= 0.9 + 0.1 * smoothstep(0.0, 0.6, mphLine);`,
-      )
-      .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${GLOW_END}`);
-  };
+      ),
+    },
+    fragment: {
+      common: after('common', 'uniform float uSheet;\nvarying float vMphZ;'),
+      map_fragment: after(
+        'map_fragment',
+        `float mphLine = abs(fract(vMphZ / uSheet) - 0.5) * 2.0;\ndiffuseColor.rgb *= 0.9 + 0.1 * smoothstep(0.0, 0.6, mphLine);`,
+      ),
+    },
+  });
   return m;
 }
 

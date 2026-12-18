@@ -19,7 +19,7 @@ import type { RenderPreset, StaplesPreset } from '@slopesque/book';
 import type { BookDims } from '../book/layout.js';
 import { crownPlace, insideZ, legsCover, stapleHeights } from '../book/staples.js';
 import { turnProgress, type Flipper } from '../turns/flipper.js';
-import { GLOW_END, withShared } from './materials.js';
+import { after, patchMaterial } from './materials.js';
 import { REVEAL_GLSL, SHARED_GLSL, type SharedUniforms } from './shaders.js';
 
 /** The legs' share of the crown's length (each), the rest a gap between their ends. */
@@ -51,15 +51,14 @@ const shape = (p: StaplesPreset) => JSON.stringify([p.count, p.inset, p.lengthCm
 /** The wire's metal (black in the glow pass, faded in with the book). */
 function metalMaterial(shared: SharedUniforms, shine: IUniform<number>): MeshPhysicalMaterial {
   const m = new MeshPhysicalMaterial({ metalness: 1 });
-  m.customProgramCacheKey = () => 'mph-staple';
-  m.onBeforeCompile = shader => {
-    withShared(shader, shared);
-    shader.uniforms.uShine = shine;
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uShine;')
-      .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\nradiance *= uShine;')
-      .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${GLOW_END}`);
-  };
+  patchMaterial(m, shared, {
+    key: 'mph-staple',
+    uniforms: { uShine: shine },
+    fragment: {
+      common: after('common', 'uniform float uShine;'),
+      lights_fragment_maps: after('lights_fragment_maps', 'radiance *= uShine;'),
+    },
+  });
   return m;
 }
 
