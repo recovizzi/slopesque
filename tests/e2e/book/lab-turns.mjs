@@ -87,8 +87,9 @@ async function gutterFrames(page, kind, length) {
 async function copies(page) {
   const r = await api(page, () => ({ curl: window.bookLab.curlCheck(), gutter: window.bookLab.gutterShapeCheck() }));
   const cm = x => x?.maxError.toExponential(2);
+  const ok = r.curl?.maxError < 1e-3 && r.gutter?.maxError < 1e-3;
   check(
-    r.curl?.maxError < 1e-3 && r.gutter?.maxError < 1e-3,
-    `book lab: the GLSL copies as their TypeScript — the curl ${cm(r.curl)} cm at most (${r.curl?.folds} folds × ${r.curl?.points} points), the gutter ${cm(r.gutter)} cm (${r.gutter?.shapes} shapes × ${r.gutter?.points} points; ${JSON.stringify(r.gutter?.worst)})`,
+    ok,
+    `book lab: the GLSL copies as their TypeScript — the curl ${cm(r.curl)} cm at most (${r.curl?.folds} folds × ${r.curl?.points} points), the gutter ${cm(r.gutter)} cm (${r.gutter?.shapes} shapes × ${r.gutter?.points} points)${ok ? '' : `; the worst: ${JSON.stringify([r.curl?.worst, r.gutter?.worst])}`}`,
   );
 }
