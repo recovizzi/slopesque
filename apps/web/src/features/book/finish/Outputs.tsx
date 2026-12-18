@@ -24,7 +24,14 @@ interface OutputDef {
   name: string;
   help: string;
   icon: IconName;
-  body(weigh: Weigh): ReactNode;
+  body(o: OutputData): ReactNode;
+}
+
+/** What the outputs show of the book, read once for the whole step. */
+interface OutputData {
+  weigh: Weigh;
+  /** What the project weighs on the device (the `.mph`); null until read. */
+  projectBytes: number | null;
 }
 
 export const OUTPUTS: readonly OutputDef[] = [
@@ -33,35 +40,35 @@ export const OUTPUTS: readonly OutputDef[] = [
     name: 'Publier en ligne',
     help: 'Un lien à partager, en ligne pour un temps.',
     icon: 'globe',
-    body: weigh => <PublishOutput weigh={weigh} />,
+    body: ({ weigh }) => <PublishOutput weigh={weigh} />,
   },
   {
     id: 'html',
     name: 'Télécharger le livre (HTML)',
     help: 'Un seul fichier qui s’ouvre partout, hors ligne.',
     icon: 'book',
-    body: weigh => <HtmlOutput weigh={weigh} />,
+    body: ({ weigh }) => <HtmlOutput weigh={weigh} />,
   },
   {
     id: 'epub',
     name: 'Livre numérique (EPUB)',
     help: 'Pour Apple Books, Kobo, Google Play Livres.',
     icon: 'file',
-    body: weigh => <EpubOutput weigh={weigh} />,
+    body: ({ weigh }) => <EpubOutput weigh={weigh} />,
   },
   {
     id: 'pdf',
     name: 'PDF',
     help: 'À lire (écran) ou à faire imprimer (imprimeur).',
     icon: 'printer',
-    body: weigh => <PdfOutput weigh={weigh} />,
+    body: ({ weigh }) => <PdfOutput weigh={weigh} />,
   },
   {
     id: 'mph',
     name: 'Projet à partager (.mph)',
     help: 'Le projet modifiable, pour Ma Petite Histoire.',
     icon: 'download',
-    body: () => <MphOutput />,
+    body: ({ projectBytes }) => <MphOutput bytes={projectBytes} />,
   },
 ];
 
@@ -145,7 +152,7 @@ export function Outputs({ open, onOpen, hidden = false }: OutputsProps) {
       </div>
       {OUTPUTS.filter(o => opened.includes(o.id)).map(o => (
         <section key={o.id} className="mph-output-open" aria-label={o.name} hidden={o !== chosen}>
-          {o.body(weigh)}
+          {o.body({ weigh, projectBytes: project })}
         </section>
       ))}
       {!chosen && (

@@ -1,11 +1,10 @@
 // @vitest-environment happy-dom
 // « Publier en ligne » in « Terminer », over a book in memory and a server in memory (book-publish « Publication
 // indisponible et sa raison », « Choisir le nom de l'adresse », « Progression, annulation et reprise », « Limites d'un
-// livre et d'un compte », « Premier arrivé parmi les livres en ligne »; TS-PUB-03, TS-PUB-04, TS-PUB-07, TS-PUB-20,
-// TS-PUB-21, TS-PUB-22, TS-PUB-23): the output greyed with its reason; the name checked as it is typed; a publication
-// with its progress, only the missing files sent, its record written without « modifié depuis », its version kept;
-// « Annuler » then a resume under the same server id; a cut, then « Réessayer »; the name taken at the commit; the
-// weight and the quota said before anything is sent.
+// livre et d'un compte », « Premier arrivé parmi les livres en ligne »): the output greyed with its reason; the name
+// checked as it is typed; a publication with its progress, only the missing files sent, its record written without
+// « modifié depuis », its version kept; « Annuler » then a resume under the same server id; a cut, then « Réessayer »;
+// the name taken at the commit; the weight and the quota said before anything is sent.
 import { squareBook } from '@slopesque/book/fixtures';
 import { BOOK_ERRORS, bookQuotaError } from '@slopesque/shared';
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
@@ -20,7 +19,7 @@ import { MemoryBooks, type BookStore } from '../storage';
 import { NO_ACCOUNT, NO_SERVER } from './hosting';
 import { BOOK_ID, builtBook, fakeFetch, fakeServer, type FakeServer } from './test-support';
 import { connected, HOSTING, onlineBook, openOutputs, openPublish } from './test-studio';
-import { NO_ANSWER } from './words';
+import { NO_ANSWER, ONLINE_NOT_RECORDED } from './words';
 import { loadChunksFirst } from '../test-chunks';
 
 const MB = 1024 * 1024;
@@ -169,6 +168,17 @@ describe('publishing', { timeout: 20_000 }, () => {
       'value',
       `${HOSTING.origin}/${b.book.slug}/`,
     );
+  });
+
+  it('online, its record not written on the device: said as such, never as a failure to retry', async () => {
+    const out = await openPublish(store, squareBook(), kit);
+    await within(out).findByText('Libre');
+    vi.spyOn(store, 'writeBook').mockRejectedValueOnce(new Error('disk full'));
+    await userEvent.click(publishButton(out));
+    await waitFor(() => expect(useStore.getState().toasts.map(t => t.message)).toContain(ONLINE_NOT_RECORDED));
+    expect(server.tickets).toHaveLength(1);
+    expect(within(out).queryByRole('button', { name: 'Réessayer' })).toBeNull();
+    expect(within(out).queryByText('disk full')).toBeNull();
   });
 
   it('« Annuler » stops it, nothing committed; publishing again resumes under the same server id', async () => {

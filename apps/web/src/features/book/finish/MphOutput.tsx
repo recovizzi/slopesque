@@ -1,6 +1,6 @@
 // « Projet à partager (.mph) » (spec F-144b, F-127): the project itself, modifiable, to open in Ma Petite Histoire —
-// the same file as a backup (its date kept: the reminder goes) —, its weight read from the device.
-import { useEffect, useState } from 'react';
+// the same file as a backup (its date kept once the file is handed to the browser: the reminder goes) —, its weight
+// read from the device (by the outputs' list).
 import { Button } from '../../../design';
 import { formatBytes } from '../../../lib/bytes';
 import { useStudio } from '../studio/session/state';
@@ -8,21 +8,10 @@ import { useFinish } from './context';
 import { useMaking } from './making';
 import { MakingLine } from './MakingLine';
 
-export function MphOutput() {
+export function MphOutput({ bytes }: { bytes: number | null }) {
   const finish = useFinish();
   const book = useStudio(s => s.book);
-  const [bytes, setBytes] = useState<number | null>(null);
   const { state, make, cancel } = useMaking();
-  useEffect(() => {
-    let live = true;
-    void finish.store.bytes(book.id).then(
-      b => live && setBytes(b),
-      () => {},
-    );
-    return () => {
-      live = false;
-    };
-  }, [finish.store, book.id]);
   return (
     <div className="mph-out-body">
       <p className="mph-out-small">
@@ -38,11 +27,8 @@ export function MphOutput() {
             make({
               label: 'Préparation du projet',
               version: 'Projet .mph',
-              make: async () => {
-                const file = await finish.store.exportMph(book.id);
-                await finish.amend({ backup: { lastAt: new Date().toISOString() } }).catch(() => {});
-                return file;
-              },
+              make: () => finish.store.exportMph(book.id),
+              saved: () => finish.amend({ backup: { lastAt: new Date().toISOString() } }).catch(() => {}),
             })
           }
         >
