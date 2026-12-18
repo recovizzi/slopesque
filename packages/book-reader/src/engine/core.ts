@@ -6,7 +6,6 @@ import { engineDims, spreadView, type BookDims } from '../book/layout.js';
 import type { EngineBook } from '../book/source.js';
 import { spreadLabel } from '../i18n.js';
 import { newMachine, step, type InputEvent, type Machine } from '../interaction/interaction-machine.js';
-import { rotationIdle, turnedAway } from '../motion/rotation.js';
 import {
   initialQuality,
   newGovernor,
@@ -18,6 +17,7 @@ import {
 } from '../quality.js';
 import { tickBackground } from '../scene/backgrounds.js';
 import { buildBook, regrid, type BookMeshes } from '../scene/book-mesh.js';
+import { feedback, viewOf } from './machine-feed.js';
 import { Pictures } from './pictures.js';
 import { Gestures } from './gestures.js';
 import { bindInput } from './input.js';
@@ -121,7 +121,7 @@ export abstract class EngineCore {
 
   send(e: InputEvent): void {
     if (this.disposed || this.paused) return;
-    const out = step(this.machine, e, this.viewOf());
+    const out = step(this.machine, e, viewOf(this.reading));
     this.machine = out.machine;
     for (const effect of out.effects) this.gestures.apply(effect);
     this.noticeTurns();
@@ -180,43 +180,20 @@ export abstract class EngineCore {
   tick(ms: number): void {
     this.time += ms;
     this.maybeArrive();
-    const out = step(this.machine, { type: 'tick', t: this.time }, this.viewOf());
+    const out = step(this.machine, { type: 'tick', t: this.time }, viewOf(this.reading));
     this.machine = out.machine;
     for (const effect of out.effects) this.gestures.apply(effect);
     const events = this.reading.step(ms, this.stage.aspect);
     for (const e of events) this.handle(e);
-    this.feedback();
+    this.machine = feedback(this.machine, this.reading);
     this.noticeTurns();
     if (this.reading.position !== this.pictures.planned) this.pictures.plan(this.reading.position);
-  }
-
-  private viewOf() {
-    const r = this.reading;
-    return {
-      closed: r.closed !== null,
-      turnedAway: turnedAway(r.rotation),
-      zoomed: r.zoom.zoom > 1.01,
-      busy: r.flipper.turns.some(t => t.motion.kind !== 'peel'),
-      portrait: r.portrait,
-    };
   }
 
   private handle(e: ReadingEvent): void {
     if (e.type === 'spread') this.emit({ type: 'spread', position: e.position, label: this.label(e.position) });
     else if (e.type === 'arrived') this.emit({ type: 'arrived' });
     else if (e.type === 'half' || e.type === 'land' || e.type === 'back') this.emit(e);
-  }
-
-  /** The machine told when what it waits for is over: the arrival, the spring, the return to the face. */
-  private feedback(): void {
-    const s = this.machine.state.kind;
-    const r = this.reading;
-    const send = (type: 'arrived' | 'settled' | 'faced') =>
-      (this.machine = step(this.machine, { type }, this.viewOf()).machine);
-    if (s === 'arrival' && r.arrived) send('arrived');
-    if (s === 'release' && !r.flipper.turns.some(t => t.motion.kind === 'drag' || t.motion.kind === 'spring'))
-      send('settled');
-    if (s === 'returnFace' && rotationIdle(r.rotation)) send('faced');
   }
 
   /** The arrival starts once its pictures are decoded (the background shows before). */
