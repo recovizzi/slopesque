@@ -35,6 +35,7 @@ import { outputs, singleFile, soundBookSeed } from './book/outputs.mjs';
 import { outputScreens } from './book/outputs-screens.mjs';
 import { publish } from './book/publish.mjs';
 import { homeBook } from './book/home-book.mjs';
+import { flatReader } from './book/flat-reader.mjs';
 import { recette } from './book/recette.mjs';
 import { textTools } from './book/text-tools.mjs';
 import { textBox } from './book/text-box.mjs';
@@ -142,6 +143,7 @@ const STEPS = [
   { name: 'bottomClicks', needs: ['lea', 'stapled', 'thick'], run: ({ lea }) => bottomClicks(lea.L) },
   { name: 'publish', needs: ['lea', 'hugo', 'soundBook'], run: ({ lea, hugo }) => publish(lea.L, hugo) },
   { name: 'homeBook', needs: ['server'], run: () => homeBook() },
+  { name: 'flatReader', needs: ['server'], run: () => flatReader() },
   { name: 'pageEditor', needs: ['lea'], run: ({ lea }) => pageEditor(lea.L) },
   { name: 'printTab', needs: ['lea'], run: ({ lea }) => printTab(lea.L) },
   { name: 'glassContrast', needs: ['lea'], run: ({ lea }) => glassContrast(lea.L) },

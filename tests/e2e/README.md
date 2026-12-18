@@ -116,7 +116,7 @@ vérification.
 | `perfect` | `lea`, `stapled` ; fabrique `thick` |
 | `bottomClicks` | `lea`, `stapled`, `thick` |
 | `publish` | `lea`, `hugo`, `soundBook` |
-| `homeBook` | `server` |
+| `homeBook`, `flatReader` | `server` |
 
 ### `draw.mjs`
 
