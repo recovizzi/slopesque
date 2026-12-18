@@ -48,6 +48,16 @@ export class BookFiles {
     }
   }
 
+  /** `work` that makes a new book's folder; the folder removed when it fails, so no half-written book stays. */
+  async writeNew<T>(id: string, work: () => Promise<T>): Promise<T> {
+    try {
+      return await work();
+    } catch (e) {
+      await this.tree.removeDir(this.path(id)).catch(() => {});
+      throw e;
+    }
+  }
+
   writeJson(id: string, rel: string, x: unknown): Promise<number> {
     return this.tree.write(this.path(id, rel), jsonBlob(x));
   }

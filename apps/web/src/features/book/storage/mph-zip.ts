@@ -124,7 +124,7 @@ export async function importMph(files: BookFiles, file: Blob, id: Ulid, now: Dat
   if (!read.ok) throw new StorageError('mph', MPH_ERRORS[read.reason]);
   const { book, pages } = read;
   const tree = files.tree;
-  try {
+  return files.writeNew(id, async () => {
     for (const assetId of read.assets) {
       const a = assets.get(assetId);
       const ext = a ? (assetName(a.name.slice(ASSETS_DIR.length + 1))?.extension ?? 'bin') : 'bin';
@@ -141,8 +141,5 @@ export async function importMph(files: BookFiles, file: Blob, id: Ulid, now: Dat
       thumb: await files.coverThumb(id, book),
       now: now.getTime(),
     });
-  } catch (e) {
-    await tree.removeDir(files.path(id)).catch(() => {});
-    throw e;
-  }
+  });
 }

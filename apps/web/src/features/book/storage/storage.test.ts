@@ -110,8 +110,7 @@ describe.each(KINDS)('the books in %s', kind => {
     expect(b.book.pages[1]?.thumbHash).toBe(EMPTY_HASH);
   });
 
-  it('keeps the old file whole when a write fails', async () => {
-    if (kind !== 'opfs') return;
+  it.runIf(kind === 'opfs')('keeps the old file whole when a write fails', async () => {
     const { made } = await make(kind);
     const b = newBook();
     await made.store.create(b);
@@ -121,6 +120,21 @@ describe.each(KINDS)('the books in %s', kind => {
     await expect(made.store.writePage(b.book.id, { ...page, name: 'Perdue' })).rejects.toThrow();
     if (made.opfs) made.opfs.failWrites = false;
     expect(await made.store.readPage(b.book.id, page.id)).toEqual({ ok: true, page });
+  });
+
+  it.runIf(kind === 'opfs')('leaves no file behind when the write of a new one fails', async () => {
+    const { made } = await make(kind);
+    const b = newBook();
+    await made.store.create(b);
+    await made.store.open(b.book.id);
+    const page = { ...(b.pages[1] as Page), id: 'p-new' };
+    if (made.opfs) made.opfs.failWrites = true;
+    await expect(made.store.writePage(b.book.id, page)).rejects.toThrow();
+    await expect(made.store.putAsset(b.book.id, picture('new'))).rejects.toThrow();
+    if (made.opfs) made.opfs.failWrites = false;
+    expect((await made.store.readPage(b.book.id, page.id)).ok).toBe(false);
+    expect(await made.tree.read(`projects/${b.book.id}/${pagePath(page.id)}`)).toBeNull();
+    expect((await made.tree.list(`projects/${b.book.id}/assets`)).files).toEqual([]);
   });
 
   it('renames a book: its slug follows the title until it was chosen', async () => {

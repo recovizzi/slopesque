@@ -33,7 +33,7 @@ export const join = (...segments: string[]): string => segments.flatMap(parts).j
 export const under = (path: string, dir: string): boolean => dir === '' || path === dir || path.startsWith(`${dir}/`);
 
 /** What `path` is in `dir`: a file right in it, or the name of the folder of it right in it; null when not in it. */
-export function childOf(path: string, dir: string): { file: string } | { dir: string } | null {
+function childOf(path: string, dir: string): { file: string } | { dir: string } | null {
   if (!under(path, dir) || path === dir) return null;
   const rest = parts(dir === '' ? path : path.slice(dir.length + 1));
   return rest.length === 1 ? { file: rest[0] } : { dir: rest[0] };

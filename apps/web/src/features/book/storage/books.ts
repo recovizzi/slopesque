@@ -1,4 +1,3 @@
-// size-exception: the one BookStore, one short method per operation of its interface over the files and the index.
 // The books of one server and account over a tree of files and an index (store.ts): the one `BookStore`, whatever
 // keeps the files (index.ts picks the tree). Each book's writes run one after the other (a queue per book); a book is
 // written only where it is open with its lock, or under a lock taken for the action (rename, duplicate, delete), so a
@@ -31,12 +30,13 @@ import {
   type VersionOrigin,
 } from './store';
 import { sweepBook } from './sweep';
-import { readVersion, removeVersion, restoreVersion, saveVersion, versionCover, versionsOf } from './versions';
+import { VersionShelf } from './version-shelf';
 import type { FileTree } from './tree';
 
 export class TreeBooks implements BookStore {
   readonly files: BookFiles;
   readonly renders: TreeRenders;
+  private readonly shelf: VersionShelf;
   private readonly held = new Map<string, Held>();
   private readonly gate: BookGate;
 
@@ -52,6 +52,13 @@ export class TreeBooks implements BookStore {
     this.files = new BookFiles(tree);
     this.gate = new BookGate(locks, scope);
     this.renders = new TreeRenders(this.files, this.held, this.gate);
+    this.shelf = new VersionShelf(
+      this.files,
+      this.gate,
+      this.now,
+      id => this.writable(id),
+      (id, h) => this.recount(id, h),
+    );
   }
 
   private writable(id: string): Held {
@@ -89,8 +96,10 @@ export class TreeBooks implements BookStore {
 
   async create({ book, pages }: BookWithPages) {
     if ((await this.files.readBook(book.id)) !== null) throw new StorageError('exists');
-    for (const p of pages) await this.files.writeJson(book.id, pagePath(p.id), p);
-    await this.files.writeJson(book.id, BOOK_FILE, book);
+    await this.files.writeNew(book.id, async () => {
+      for (const p of pages) await this.files.writeJson(book.id, pagePath(p.id), p);
+      await this.files.writeJson(book.id, BOOK_FILE, book);
+    });
     return this.indexed(book.id, book);
   }
 
@@ -191,41 +200,12 @@ export class TreeBooks implements BookStore {
     await this.indexed(id, h.book, h.bytes);
   }
 
-  versions(id: string) {
-    return versionsOf(this.files, id);
-  }
-  versionCover(id: string, versionId: string) {
-    return versionCover(this.files, id, versionId);
-  }
-  readVersion(id: string, versionId: string) {
-    return readVersion(this.files, id, versionId);
-  }
-
-  saveVersion(id: string, v: { name: string; origin: VersionOrigin }) {
-    return this.gate.serial(id, async () => {
-      const h = this.writable(id);
-      const r = await saveVersion(this.files, id, { ...v, at: new Date(this.now()).toISOString() });
-      h.bytes += r.bytes;
-      return r.version;
-    });
-  }
-
-  restore(id: string, versionId: string) {
-    return this.gate.serial(id, async () => {
-      const h = this.writable(id);
-      const book = await restoreVersion(this.files, id, versionId, h.book, new Date(this.now()));
-      h.book = book;
-      await this.recount(id, h);
-      return book;
-    });
-  }
-
-  removeVersion(id: string, versionId: string) {
-    return this.gate.serial(id, async () => {
-      this.writable(id);
-      await removeVersion(this.files, id, versionId);
-    });
-  }
+  readonly versions = (id: string) => this.shelf.list(id);
+  readonly versionCover = (id: string, versionId: string) => this.shelf.cover(id, versionId);
+  readonly readVersion = (id: string, versionId: string) => this.shelf.read(id, versionId);
+  readonly saveVersion = (id: string, v: { name: string; origin: VersionOrigin }) => this.shelf.save(id, v);
+  readonly restore = (id: string, versionId: string) => this.shelf.restore(id, versionId);
+  readonly removeVersion = (id: string, versionId: string) => this.shelf.remove(id, versionId);
 
   sweep(id: string) {
     return this.gate.serial(id, async () => {
@@ -274,7 +254,9 @@ export class TreeBooks implements BookStore {
       const from = await this.mustRead(id);
       const book = o.reshape ? o.reshape.book(from) : from;
       const copy = copyOfBook(book, { id: newUlid(this.now()), now: new Date(this.now()), title: o.title });
-      await copyBook(this.files, from, copy, pageId => this.readPage(id, pageId), o.reshape);
+      await this.files.writeNew(copy.id, () =>
+        copyBook(this.files, from, copy, pageId => this.readPage(id, pageId), o.reshape),
+      );
       return this.indexed(copy.id, copy);
     });
   }
