@@ -22,6 +22,7 @@ export { bandsCheck, BAND_STEP, type BandsCheck } from './bands-check.js';
 export { endpaperCheck, type EndpaperCheck } from './endpaper-check.js';
 export { endpaperPose, endpaperWitness, type EndpaperPose, type EndpaperSide } from './endpaper-pose.js';
 export { seenAt } from '../textures/lod.js';
+export { DEMO_FIXTURES } from '../demo/fixtures.js';
 
 export interface LabPasses {
   setAo(on: boolean): void;
