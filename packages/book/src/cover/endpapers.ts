@@ -2,8 +2,9 @@
 // colour; or a picture (an asset of the book), laid over the auto colour. Pasted on the board, they cover its wrap but
 // for 3 mm on its three free edges. A soft cover (stapled or perfect bound) has no board and no turn-in: they are its
 // endpaper, the whole back of the cover sheet edge to edge — drawn like a page, the finished page and its bleed on the
-// four sides; a screen shows its finished page, the printer gets its bleed too (render/targets.ts).
-import { isSoft, pageGeometry } from '../geometry.js';
+// four sides; a screen shows its finished page, the printer gets its bleed too (render/targets.ts). Seen flat, in the
+// open book's spreads of the PDF and the EPUB, an endpaper is a page: its face at the finished size.
+import { isSoft, pageGeometry, type Rect } from '../geometry.js';
 import type { Book } from '../schema/book.js';
 import { lighten, solidOf } from './colour.js';
 
@@ -37,3 +38,12 @@ export const endpaperSizeMm = (book: Pick<Book, 'format' | 'binding' | 'cover'>)
         w: book.format.trimMm.w + book.cover.overhangMm - ENDPAPER_REVEAL_MM,
         h: book.format.trimMm.h + 2 * (book.cover.overhangMm - ENDPAPER_REVEAL_MM),
       };
+
+/** What a flat view of the open book (the screen PDF's spreads, the EPUB) shows of an endpaper's drawing (mm): its face
+ *  at the finished page's size — a soft cover's finished page; a hard cover's, centred on what the board shows. */
+export function endpaperFaceMm(book: Pick<Book, 'format' | 'binding' | 'cover'>): Rect {
+  const trim = book.format.trimMm;
+  if (isSoft(book)) return { ...pageGeometry(book.format, 'left').trim };
+  const all = endpaperSizeMm(book);
+  return { x: (all.w - trim.w) / 2, y: (all.h - trim.h) / 2, w: trim.w, h: trim.h };
+}

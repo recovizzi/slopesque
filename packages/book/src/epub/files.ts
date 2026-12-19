@@ -1,6 +1,7 @@
 // The files of a book's EPUB and where they sit (spec T-250): `mimetype` first (stored, never compressed —
 // the zip's affair, the web's), the container naming the package, then everything under `EPUB/`: the package
-// document, the navigation, the style sheet, the sound button's script, a page's XHTML and its picture, the sounds.
+// document, the navigation, the style sheet, the sound button's script, a page's XHTML and its picture (the two
+// endpapers' one), the sounds.
 import type { EpubPage, EpubSound } from './model.js';
 
 export const EPUB_MIMETYPE = 'application/epub+zip';
@@ -16,7 +17,7 @@ export const EPUB_PATHS = {
   style: `${ROOT}/css/book.css`,
   script: `${ROOT}/js/sound.js`,
   page: (p: Pick<EpubPage, 'name'>) => `${ROOT}/pages/${p.name}.xhtml`,
-  image: (p: Pick<EpubPage, 'name'>) => `${ROOT}/images/${p.name}.jpg`,
+  image: (p: Pick<EpubPage, 'picture'>) => `${ROOT}/images/${p.picture}.jpg`,
   sound: (s: Pick<EpubSound, 'id'>) => `${ROOT}/audio/${s.id.toLowerCase()}.mp3`,
 } as const;
 

@@ -11,7 +11,7 @@ import {
   texturesWeight,
 } from './estimate.js';
 import { placeOf } from '../geometry.js';
-import { pageRenderSpec } from './targets.js';
+import { endpaperRenderSpec, pageRenderSpec } from './targets.js';
 
 describe('pictureSize', () => {
   it('scales the box to its long side, never past 1:1', () => {
@@ -61,6 +61,19 @@ describe('outputWeights (F-137, F-143, T-173)', () => {
     expect(heard.publish - quiet.publish).toBe(1_050_000);
     expect(heard.epub - quiet.epub).toBe(1_050_000);
     expect(heard.pdfScreen).toBe(quiet.pdfScreen);
+  });
+});
+
+describe('outputWeights of the EPUB', () => {
+  it('weighs its pages and its endpapers’ one picture, at the finished size', () => {
+    for (const b of [squareBook().book, stapledBook().book]) {
+      const roles = b.pages.map(p => p.role);
+      const pages = roles.map((_, i) => pictureSize(pageRenderSpec(b.format, b, placeOf(roles, i), 'epub')));
+      const endpaper = pictureSize(endpaperRenderSpec(b, 'epub'));
+      expect(endpaper).toEqual(pages[1]);
+      const pixels = [...pages, endpaper].reduce((n, s) => n + s.w * s.h, 0);
+      expect(Math.abs(outputWeights(b, { readerBytes: 0 }).epub - pixels * BYTES_PER_PIXEL.epub)).toBeLessThan(10);
+    }
   });
 });
 

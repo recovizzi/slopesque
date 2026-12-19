@@ -6,11 +6,10 @@
 // Each planned by `@slopesque/book/pdf` (loaded at the first PDF), its pictures taken from the render pipeline
 // in JPEG, one at a time; each page written, then let go before the next is rendered. The progress after each picture;
 // stopped when asked, nothing kept.
-import { isSoft, pageLabel, spineLayout, type Book, type RenderTarget } from '@slopesque/book';
-import type { CoverPlanOptions, PdfImage, PdfInfo, PdfSource, PlannedPage } from '@slopesque/book/pdf';
-import { ENDPAPER, SPINE } from '../render';
+import { spineLayout, type Book, type RenderTarget } from '@slopesque/book';
+import type { CoverPlanOptions, PdfImage, PdfInfo, PlannedPage } from '@slopesque/book/pdf';
 import { BuildError } from './build';
-import type { MadeFile, OutputContext } from './outputs';
+import { pictureSource, type MadeFile, type OutputContext } from './outputs';
 import { makePdf } from './pdf';
 
 const PRODUCER = 'Ma Petite Histoire';
@@ -27,15 +26,6 @@ const pdfInfo = (book: Book, now: Date): PdfInfo => ({
   producer: PRODUCER,
   id: null,
 });
-
-/** What the render pipeline calls a picture's source, and how it is said when it does not render. */
-function named(book: Book, source: PdfSource): { what: string; said: string } {
-  if (source.kind === 'spine') return { what: SPINE, said: 'La tranche' };
-  if (source.kind === 'endpaper')
-    return { what: ENDPAPER, said: isSoft(book) ? 'L’intérieur de la couverture' : 'La garde' };
-  const ref = book.pages[source.index];
-  return { what: ref?.id ?? '', said: `La page ${pageLabel(book.pages, source.index)}` };
-}
 
 /** A PDF of these pages, their pictures rendered for `target`. */
 async function plannedPdf(
@@ -56,7 +46,7 @@ async function plannedPdf(
       const images: PdfImage[] = [];
       for (const { source, box, clip } of pictures) {
         signal?.throwIfAborted();
-        const { what, said } = named(book, source);
+        const { what, said } = pictureSource(book, source);
         const picture = await renders.picture(what, target);
         if (!picture) throw new BuildError(`${said} ne se rend pas.`);
         images.push({ jpeg: new Uint8Array(await picture.arrayBuffer()), box, ...(clip && { clip }) });

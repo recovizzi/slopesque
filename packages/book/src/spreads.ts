@@ -24,6 +24,22 @@ export function spreadsOf(pages: readonly PageRef[]): Spread[] {
   return out.filter(s => s.left !== null || s.right !== null);
 }
 
+/** What a side of an open spread shows: a page of the book (its index) or the endpaper. */
+export type SpreadFace = { kind: 'page'; index: number } | { kind: 'endpaper' };
+
+/** The spreads as a flat view of the book shows them (the screen PDF's spreads, the EPUB): a cover alone, nothing
+ *  beside it; else each side a page or, where `spreadsOf` has none, the endpaper — the front one on the left of page 1,
+ *  the back one on the right of the last page. */
+export function spreadFaces(pages: readonly PageRef[]): { left: SpreadFace | null; right: SpreadFace | null }[] {
+  const cover = (i: number | null) => i === 0 || i === pages.length - 1;
+  return spreadsOf(pages).map(s => {
+    const closed = cover(s.left) || cover(s.right);
+    const face = (i: number | null): SpreadFace | null =>
+      i !== null ? { kind: 'page', index: i } : closed ? null : { kind: 'endpaper' };
+    return { left: face(s.left), right: face(s.right) };
+  });
+}
+
 /** The spread holding the page at `index`. */
 export function spreadOf(pages: readonly PageRef[], index: number): number {
   return spreadsOf(pages).findIndex(s => s.left === index || s.right === index);

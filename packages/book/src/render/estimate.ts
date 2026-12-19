@@ -87,6 +87,7 @@ export interface OutputWeights {
   html: number;
   /** The site archive: the files as they are, and the reader. */
   site: number;
+  /** The EPUB: its pages, its endpapers' one picture, its sounds. */
   epub: number;
   pdfScreen: number;
   /** The printer's interior pages. */
@@ -105,7 +106,7 @@ export function outputWeights(book: Shape, o: { readerBytes: number; quality?: '
     publish: files,
     html: Math.round(files * BASE64_GROWTH) + o.readerBytes,
     site: files + o.readerBytes,
-    epub: pagesWeight(book, 'epub') + sounds,
+    epub: pagesWeight(book, 'epub') + weight(endpaperRenderSpec(book, 'epub')) + sounds,
     pdfScreen: pagesWeight(book, 'pdf-screen'),
     pdfPrint: pagesWeight(book, 'print', 'interior'),
     pdfCover: pagesWeight(book, 'print', 'covers') + coverInsideWeight(book),

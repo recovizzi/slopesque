@@ -12,7 +12,7 @@ import { book } from '../test-support.js';
 import { px } from '../units.js';
 import { DARK_INK, inkOn, LIGHT_INK, lighten, PAPER, solidOf } from './colour.js';
 import { ENDPAPER_PICTURE_ID, endpaperDocument, endpaperSizePx, SPINE_TEXT_ID, spineDocument } from './documents.js';
-import { endpaperLook, endpaperSizeMm } from './endpapers.js';
+import { endpaperFaceMm, endpaperLook, endpaperSizeMm } from './endpapers.js';
 import { sheetsOf, SPINE_MIN_PT, spineAlert, spineLayout, spineSizeMm, spineTextPages } from './spine.js';
 import { MM_PER_PT } from '../units.js';
 
@@ -207,6 +207,23 @@ describe('the endpapers of a soft or perfect bound book', () => {
     expect(endpaperRenderSpec(soft, 'print').box).toEqual({ x: 0, y: 0, ...endpaperSizePx(soft) });
     expect(endpaperRenderSpec(hard, 'screen').box).toEqual({ x: 0, y: 0, ...endpaperSizePx(hard) });
   });
+  it('seen flat (the EPUB, the screen PDF): their face at the finished size, a hard cover’s centred', () => {
+    const { book: soft } = stapledBook();
+    const hard = squareBook().book;
+    const trim = hard.format.trimMm;
+    const all = endpaperSizeMm(hard);
+    expect(endpaperFaceMm(hard)).toEqual({ x: (all.w - trim.w) / 2, y: (all.h - trim.h) / 2, ...trim });
+    expect(endpaperFaceMm(soft)).toEqual({ x: soft.format.bleedMm, y: soft.format.bleedMm, ...trim });
+    for (const target of ['epub', 'epub-large', 'pdf-screen'] as const) {
+      const { box } = endpaperRenderSpec(hard, target);
+      expect(box.x).toBe(Math.round(px(all.w - trim.w) / 2));
+      expect(box.w).toBe(Math.round(px(trim.w)));
+      expect(endpaperRenderSpec(soft, target).box).toEqual(endpaperRenderSpec(soft, 'screen').box);
+    }
+    expect(endpaperRenderSpec(hard, 'print').box).toEqual({ x: 0, y: 0, ...endpaperSizePx(hard) });
+    expect(endpaperRenderSpec(hard, 'epub')).toMatchObject({ maxSide: 1600, type: 'image/jpeg', quality: 0.9 });
+  });
+
   it('are a perfect bound book’s as a stapled one’s', () => {
     expect(endpaperSizeMm(perfectBook(40).book)).toEqual(endpaperSizeMm(stapledBook().book));
   });

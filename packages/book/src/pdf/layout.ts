@@ -35,7 +35,7 @@ import {
 } from '../geometry.js';
 import { printBoxMm } from '../render/targets.js';
 import type { Book } from '../schema/book.js';
-import { spreadsOf } from '../spreads.js';
+import { spreadFaces, type SpreadFace } from '../spreads.js';
 import { foldMarks, MARK_ROOM_MM, trimMarks } from './marks.js';
 import type { PdfPage } from './writer.js';
 
@@ -70,18 +70,14 @@ const alone = (book: BookShape, index: number): PlannedPage => {
 export function screenPlan(book: BookShape, spreads: boolean): PlannedPage[] {
   if (!spreads) return book.pages.map((_, i) => alone(book, i));
   const trim = book.format.trimMm;
-  return spreadsOf(book.pages).map(s => {
-    const one = [s.left, s.right].find((i): i is number => i !== null && coverAt(book, i));
-    if (one !== undefined) return alone(book, one);
-    const side = (index: number | null): PdfSource => (index === null ? { kind: 'endpaper' } : page(index));
+  return spreadFaces(book.pages).map(s => {
+    const faces = [s.left, s.right].filter((f): f is SpreadFace => f !== null);
+    if (faces.length === 1 && faces[0].kind === 'page') return alone(book, faces[0].index);
     return {
       size: { w: 2 * trim.w, h: trim.h },
       bleed: null,
       trim: null,
-      pictures: [
-        { source: side(s.left), box: at(0, 0, trim) },
-        { source: side(s.right), box: at(trim.w, 0, trim) },
-      ],
+      pictures: faces.map((source, i) => ({ source, box: at(i * trim.w, 0, trim) })),
       marks: [],
     };
   });
