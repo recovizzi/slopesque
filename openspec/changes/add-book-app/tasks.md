@@ -753,4 +753,8 @@ chat).
       `ADMIN.md` — Opus
 - [x] 16.5 [docs] Ce qui reste avant la release : `.ai-docs/apps-011/AVANT-RELEASE.md` (Essentiel, Recommandé, Peut
       attendre), sans développement — Opus
-- [ ] 16.6 [e2e] Porte du round (limitée) — Opus (orchestrateur)
+- [x] 16.6 [e2e] Porte du round (limitée) — Opus (orchestrateur) ; faite sur `ddbef149` : `pnpm check` (dont
+      `db:check`), `pnpm build`, `kit.mjs` (80 sections) au vert ; `book --only publish, homeBook, offline, offlineTurn,
+      flatReader` : 71 ✓, 0 ✗ ; la suite `run` entière : 813 ✓, 0 ✗ (le chat a changé : une sorte de message, le
+      contexte des lignes, la clé de la mémoire du chat ; `run.mjs` n'a pas de filtre d'étapes) ; la porte de release
+      refera toutes les suites
