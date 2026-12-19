@@ -1193,12 +1193,16 @@ Les mots de Rémi : `.ai-docs/apps-011/work/round-r9/remi-2026-12-19.txt` ; déc
   visionneuse), la dit, ou dit le refus et propose le téléchargement.
 - **Le Lab (décision 120).** Le Lab vit dans `features/book/lab/` (`?book-lab`, chargé par `main.tsx` seulement quand
   `import.meta.env.DEV` ou le mode `kit`) et dans l'entrée `lab` de `@slopesque/book-reader` (outils de mesure). La
-  construction de l'extension le laisse de côté (la sonde `tools/release-probe.mjs` cherche `book-lab` et `tweakpane`
-  dans l'extension publiée) ; l'image du serveur ne copie du lecteur que `reader.iife.js`, `reader.css`,
-  `reader.json` et les polices ; la construction du lecteur échoue si un module de `src/lab/` entre dans
-  `reader.iife.js` (le fichier que servent l'hôte des livres et que porte un livre téléchargé). Le coût du Lab dans
-  `pnpm dev` est mesuré au round r9 (démarrage, mémoire, processeur au repos, sans l'ouvrir puis ouvert) ; l'option
-  de lancement n'existe que si la mesure la justifie (le résultat : `tasks.md` 17.3).
+  construction de l'extension le laisse de côté (la sonde `tools/release-probe.mjs` cherche dans l'extension publiée
+  `book-lab`, `tp-rotv` — la classe de la vue racine de Tweakpane, qui n'écrit pas son nom une fois minifié — et
+  `GTAOShader`, l'occlusion ambiante des outils de `@slopesque/book-reader/lab`, que seul `features/book/lab/`
+  importe : `scripts/book-boundaries.mjs`) ; l'image du serveur ne copie du lecteur que `reader.iife.js`,
+  `reader.css`, `reader.json` et les polices ; la construction du lecteur échoue en le nommant si un module du Lab
+  entre dans `reader.iife.js` (le fichier que servent l'hôte des livres et que porte un livre téléchargé) : un module
+  de `src/lab/`, Tweakpane, ou un module que seule l'entrée `lab` charge dans la construction ESM, lus dans les
+  identifiants de modules du bundler (`tools/built.mjs`). Le coût du Lab dans `pnpm dev`, mesuré au round r9 sans
+  l'ouvrir, est nul à la précision de la mesure (démarrage, mémoire, processeur au repos, reconstruction du moteur :
+  `tasks.md` 17.3) : pas d'option de lancement, `?book-lab` reste ouvert dans `pnpm dev` comme avant.
 
 ## Risks / Trade-offs
 
