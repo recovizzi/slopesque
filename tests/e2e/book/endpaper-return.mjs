@@ -1,8 +1,8 @@
-// Back to the front endpaper in any reader in its test mode (`window.__MPH_TEST__`: the panel's preview, the single HTML
-// file — the published reader's bundle): the first spread's endpaper read on the canvas, then the page lying over it turned
-// back by a drag, frame by frame: once the page has landed, the endpaper no longer changes (the block of the sheet
-// leaving it must not cover it until the block has settled: it would seem to load). The lab reads every frame of the turn too
-// (`lab-endpaper.mjs`).
+// Back to the front endpaper in any reader in its test mode (`window.__MPH_TEST__`: the panel's preview, the single
+// HTML file — the published reader's bundle): the first spread's endpaper read on the canvas, then the page lying over
+// it turned back by a drag, frame by frame: once the page has landed, the endpaper no longer changes (the block of the
+// sheet leaving it must not cover it until the block has settled: it would seem to load). The lab reads every frame of
+// the turn too (`lab-endpaper.mjs`).
 import { check } from '../lib.mjs';
 
 /** A channel's change past this, the endpaper changed after the page landed (the rounding of a same picture: 1; a plain

@@ -1,6 +1,6 @@
-// An endpaper as drawn, read twice on the canvas — the picture as it is but for the leaves that turn, then the
-// endpaper alone: wherever no sheet rests on it, nothing but a turning leaf may lie over an endpaper, as over a page. The
-// block of the sheets leaving it drew its top there until it had settled, after the turn: the endpaper seemed to load.
+// An endpaper as drawn, read twice on the canvas — the picture as it is but for the leaves that turn, then the endpaper
+// alone: wherever no sheet rests on it, nothing but a turning leaf may lie over an endpaper, as over a page. The block
+// of the sheets leaving it drew its top there until it had settled, after the turn: the endpaper seemed to load.
 import type { Object3D } from 'three';
 import type { BookEngine } from '../engine/engine.js';
 import { screenOf } from '../engine/test-api.js';

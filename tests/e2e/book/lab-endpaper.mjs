@@ -1,13 +1,13 @@
-// The endpapers in the 3D engine's lab, frame by frame: the front one — the cover opened, a page turned over it, then back
-// to it — and the back one the same way from the closed back cover. At every frame, wherever no sheet rests on the
+// The endpapers in the 3D engine's lab, frame by frame: the front one — the cover opened, a page turned over it, then
+// back to it — and the back one the same way from the closed back cover. At every frame, wherever no sheet rests on the
 // endpaper, nothing but a turning leaf lies over it: the block of the sheets leaving it drew its top there until it had
 // settled after the turn, and the endpaper seemed to load as each turn ended. Read by its pixels on the hard cover
-// (`bookLab.endpaperCheck`: the picture with what lies over the endpaper, then the endpaper alone: each frame drawn three
-// times), by the book's pose on the two others (`bookLab.endpaperPose`: its side's block or a sheet at rest drawn over
-// it, nothing more drawn); on a small page (`small`). The witness: the same return to the front endpaper with the blocks
-// posed by their old rule (`bookLab.endpaperWitness`) must be seen covered — not on the perfect bound sample, whose block
-// of one sheet is too thin to be drawn. And the endpaper's texture stays the same one, in full, all along (a picture
-// loading again gets another). Run by `lab.mjs` on each binding.
+// (`bookLab.endpaperCheck`: the picture with what lies over the endpaper, then the endpaper alone: each frame drawn
+// three times), by the book's pose on the two others (`bookLab.endpaperPose`: its side's block or a sheet at rest drawn
+// over it, nothing more drawn); on a small page (`small`). The witness: the same return to the front endpaper with the
+// blocks posed by their old rule (`bookLab.endpaperWitness`) must be seen covered — not on the perfect bound sample,
+// whose block of one sheet is too thin to be drawn. And the endpaper's texture stays the same one, in full, all along
+// (a picture loading again gets another). Run by `lab.mjs` on each binding.
 import { check } from '../lib.mjs';
 import { api, idle, small } from './engine.mjs';
 

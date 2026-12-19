@@ -1,7 +1,7 @@
-// An endpaper checked by the book's pose, without drawing: wherever no sheet rests on it, neither its side's block nor a
-// sheet at rest may be drawn over it — only a turning leaf, as over a page. And the witness of that check: the blocks
-// posed by the rule they had when the endpaper seemed to load, at the sheets they show (the leaf leaving the endpaper still
-// counted until the block had settled), so that a check can prove it still sees that defect.
+// An endpaper checked by the book's pose, without drawing: wherever no sheet rests on it, neither its side's block nor
+// a sheet at rest may be drawn over it — only a turning leaf, as over a page. And the witness of that check: the blocks
+// posed by the rule they had when the endpaper seemed to load, at the sheets they show (the leaf leaving the endpaper
+// still counted until the block had settled), so that a check can prove it still sees that defect.
 import type { BookDims } from '../book/layout.js';
 import type { BookEngine } from '../engine/engine.js';
 import { curledLeaves, type BookMeshes } from '../scene/book-mesh.js';

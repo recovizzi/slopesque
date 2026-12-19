@@ -1,7 +1,7 @@
-// An endpaper shown like a page: turning back to it (or turning its last page away), nothing but the turning leaf lies over
-// it — the block of the sheets leaving it is no longer drawn, from the turn's first frame to the end of its settling —,
-// while every other block is drawn as before: under a resting page, at its shown height. A reading stepped frame by
-// frame, the book posed at each, every binding.
+// An endpaper shown like a page: turning back to it (or turning its last page away), nothing but the turning leaf lies
+// over it — the block of the sheets leaving it is no longer drawn, from the turn's first frame to the end of its
+// settling —, while every other block is drawn as before: under a resting page, at its shown height. A reading stepped
+// frame by frame, the book posed at each, every binding.
 import { describe, expect, it } from 'vitest';
 import type { BookDims } from '../book/layout.js';
 import type { Binding } from '@slopesque/book';

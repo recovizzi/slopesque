@@ -1,7 +1,8 @@
-// The endpaper checked by the book's pose (`endpaperCover`), frame by frame, in every binding: nothing but a turning leaf
-// drawn over an endpaper lying open, coming back to it or turning the last page away from it; and with the blocks posed by
-// the defect's rule (`poseOldBlocks`), the check sees a block over it — the witness that it still sees the defect —
-// where a block of one sheet is thick enough to be drawn (not the perfect bound sample's thin paper: it never showed).
+// The endpaper checked by the book's pose (`endpaperCover`), frame by frame, in every binding: nothing but a turning
+// leaf drawn over an endpaper lying open, coming back to it or turning the last page away from it; and with the blocks
+// posed by the defect's rule (`poseOldBlocks`), the check sees a block over it — the witness that it still sees the
+// defect — where a block of one sheet is thick enough to be drawn (not the perfect bound sample's thin paper: it never
+// showed).
 import { describe, expect, it } from 'vitest';
 import type { BookDims } from '../book/layout.js';
 import type { Binding } from '@slopesque/book';
