@@ -51,7 +51,7 @@ export function epubPageXhtml(model: EpubModel, page: EpubPage, image: EpubImage
   const scripted = page.sounds.length > 0;
   const lines = page.text.split('\n').filter(l => l.trim());
   const b = page.button;
-  const type = page.role === 'cover-front' ? ' epub:type="cover"' : '';
+  const type = page.source.kind === 'page' && page.source.role === 'cover-front' ? ' epub:type="cover"' : '';
   return [
     ...head(model.lang, `${model.title} — ${page.label}`, [
       `<meta name="viewport" content="width=${image.w}, height=${image.h}"/>`,
@@ -85,7 +85,7 @@ export function epubNavXhtml(model: EpubModel): string {
   const words = WORDS[model.lang],
     toc = TOC[model.lang];
   const cover = model.pages[0],
-    start = model.pages[1] ?? cover,
+    start = model.pages.find(p => p.source.kind === 'page' && p.source.role === 'interior') ?? cover,
     end = model.pages[model.pages.length - 1];
   return [
     ...head(model.lang, model.title, []),

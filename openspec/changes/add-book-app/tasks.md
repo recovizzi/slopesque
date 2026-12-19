@@ -662,8 +662,11 @@ de composants des paquets touchés, les étapes `--only` concernées ; la porte 
       méthodes du moteur passées détachées à `addEventListener` (« this.send is not a function » à chaque clic),
       `controls.ts` les appelle par leur objet ; `controls.test.ts` (3 tests, échouent sans la correction) ;
       `book/click-turns.mjs` dans `offline` (Chromium, Firefox) et `publish`, en échec sans la correction
-- [ ] 14.2 [book] R6-02 — les gardes dans l'EPUB, à leur place pour chaque reliure ; tests de l'écrivain EPUB,
-      EPUBCheck, étape e2e des sorties — Opus
+- [x] 14.2 [book] R6-02 — les gardes dans l'EPUB, à leur place pour chaque reliure ; tests de l'écrivain EPUB,
+      EPUBCheck, étape e2e des sorties — Opus ; fait : l'épine suit les planches (`spreadFaces`, partagé avec les
+      planches du PDF écran), n + 4 pages, côtés alternés ; une image JPEG pour les deux gardes, leur face au format
+      fini (celle d'un livre relié centrée, aussi pour le PDF écran) ; « Garde de devant » / « Garde de fin » ; poids
+      estimé ; tests `packages/book` et web, EPUBCheck, étapes `outputs` (relié) et `binding` (agrafé)
 - [ ] 14.3 [web] R6-03 — « Envoyer le lien dans le chat » envoie le message ; le diagnostic du lien cliquable prouvé
       par un test (`findLinks`) ; étape e2e de la publication — Opus
 - [ ] 14.4 [docs] R6-04 — étude du partage du lien (`.ai-docs/apps-011/R6-PARTAGE.md`) et lot 10

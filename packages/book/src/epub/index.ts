@@ -12,6 +12,7 @@ export {
   type EpubSide,
   type EpubSound,
   type EpubSoundUse,
+  type EpubSource,
 } from './model.js';
 export { EPUB_MIMETYPE, EPUB_PATHS } from './files.js';
 export { epubPageXhtml } from './xhtml.js';

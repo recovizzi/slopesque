@@ -1052,8 +1052,10 @@ chargée à la demande par le registre des applications (`features/apps/registry
   du lecteur de l'en-tête (`useBookSound` : un seul son de livre à la fois, en pause quand le panneau s'en va ou
   qu'une autre application passe devant).
 - **Les téléchargements** (`export/`, entrée `export/index.ts`, chargé à la demande) : tout se fabrique dans le panneau
-  à partir de ce qu'écrit `packages/book` — l'EPUB (`packages/book/src/epub/` : le modèle des pages, leur côté, leur
-  cadre et la taille de leur image, leurs mots cachés et leurs sons, puis XHTML, `nav.xhtml`, `package.opf` ;
+  à partir de ce qu'écrit `packages/book` — l'EPUB (`packages/book/src/epub/` : le modèle des pages — son épine suit
+  les planches du livre (`spreadFaces` de `spreads.ts`, comme les planches du PDF écran), les deux gardes comprises,
+  une seule image pour les deux —, leur côté, leur cadre et la taille de leur image, leurs mots cachés et leurs sons,
+  puis XHTML, `nav.xhtml`, `package.opf` ;
   `export/epub.ts` le zippe par `lib/zip.ts` au fil des pages rendues, `mimetype` d'abord, non compressé), le PDF
   (`packages/book/src/pdf/`, entrée `@slopesque/book/pdf` : l'écrivain en flux, une page écrite puis lâchée avant la
   suivante, boîtes `MediaBox ⊇ BleedBox ⊇ TrimBox`, JPEG passés tels quels, profil sRGB écrit d'après la norme ; les

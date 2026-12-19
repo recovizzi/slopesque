@@ -10,8 +10,9 @@
 //                       depends on the page's side of the binding); a hard cover: its whole surface
 //   thumb               the page list's and the home's picture: what the reader sees (a cover: its face), 256 px
 // A soft cover is a page like the interior ones (its binding's side on the spine): the same boxes. The endpapers: a
-// hard cover's drawing whole; a soft cover's endpaper as a page drawn with its bleed on its four sides.
-import { endpaperSizeMm } from '../cover/endpapers.js';
+// hard cover's drawing whole for the 3D book and the printer, its face at the finished size for the flat views (the
+// EPUB, the screen PDF); a soft cover's endpaper as a page drawn with its bleed on its four sides.
+import { endpaperFaceMm, endpaperSizeMm } from '../cover/endpapers.js';
 import {
   isCover,
   isSoft,
@@ -82,13 +83,16 @@ const whole = (surface: Size): Rect => ({ x: 0, y: 0, w: surface.w, h: surface.h
 /** The longest side, in pixels, of a box of `mm` at `dpi`. */
 const atDpi = (mm: Size, dpi: number) => Math.round((Math.max(mm.w, mm.h) / 25.4) * dpi);
 
+/** The targets that show a hard cover's part as it is seen flat — its board's face, its endpaper at the finished size —
+ *  rather than the whole surface the 3D book wraps or the printer cuts. */
+const showsFace = (target: RenderTarget) =>
+  target === 'epub' || target === 'epub-large' || target === 'pdf-screen' || target === 'thumb';
+
 /** The box (mm) a target shows of a place: a hard cover's surface or face, the page's cut, or the cut and its bleed. */
 function boxMm(format: BookFormat, casing: Casing, place: PagePlace, target: RenderTarget) {
   const m = placeMarks(format, casing, place);
-  if (isCover(place.role) && !isSoft(casing)) {
-    const face = target === 'epub' || target === 'epub-large' || target === 'pdf-screen' || target === 'thumb';
-    return { box: face ? m.face : whole(m.surface), surface: m.surface };
-  }
+  if (isCover(place.role) && !isSoft(casing))
+    return { box: showsFace(target) ? m.face : whole(m.surface), surface: m.surface };
   return { box: target === 'print' ? printBoxMm(format, placeSpineSide(place)) : m.face, surface: m.surface };
 }
 
@@ -131,13 +135,15 @@ export function pageRenderSpec(format: BookFormat, casing: Casing, place: PagePl
   return { target, box: pixels(box, surface), ...encoding(target, box) };
 }
 
-/** What a target renders of the endpapers' drawing: a hard cover's all of it; a soft cover's endpaper, its finished
- *  page (the whole inner face of the cover leaf), and for the printer its bleed too (the back of the cover sheet). */
+/** What a target renders of the endpapers' drawing: a hard cover's all of it for the 3D book and the printer, its face
+ *  at the finished size for the flat views; a soft cover's endpaper, its finished page (the whole inner face of the
+ *  cover leaf), and for the printer its bleed too (the back of the cover sheet). */
 export function endpaperRenderSpec(book: Pick<Book, 'format' | 'binding' | 'cover'>, target: RenderTarget): RenderSpec {
   const mm = endpaperSizeMm(book);
-  if (!isSoft(book) || target === 'print') return wholeRenderSpec(surfacePx(mm), target);
-  const g = pageGeometry(book.format, 'left');
-  return { target, box: pixels(g.trim, g.surface), ...encoding(target, g.trim) };
+  const face = isSoft(book) ? target !== 'print' : showsFace(target);
+  if (!face) return wholeRenderSpec(surfacePx(mm), target);
+  const box = endpaperFaceMm(book);
+  return { target, box: pixels(box, mm), ...encoding(target, box) };
 }
 
 /** What a target renders of a drawing the book makes whole (the spine, a hard cover's endpaper): all of it. */

@@ -1,9 +1,9 @@
 // The package document of a book's EPUB (spec T-250, T-255, F-181): EPUB 3 in fixed layout (`pre-paginated`,
 // spreads in landscape), its metadata (title, author, the book's language, date, identifier), every file declared
-// once with its type — the pictures (the front cover's as `cover-image`), the sounds (MP3), the pages that play one
-// as `scripted` — and the spine, each page on its side.
+// once with its type — the pictures (the front cover's as `cover-image`; the endpapers' one picture once), the sounds
+// (MP3), the pages that play one as `scripted` — and the spine, each page on its side.
 import { EPUB_CONTAINER, EPUB_PATHS, EPUB_SCRIPT, EPUB_STYLE, fromPackage } from './files.js';
-import type { EpubImage, EpubModel } from './model.js';
+import type { EpubImage, EpubModel, EpubPage } from './model.js';
 import { epubNavXhtml, xmlText } from './xhtml.js';
 
 const SUMMARY = {
@@ -16,7 +16,10 @@ const item = (id: string, path: string, type: string, properties: string[] = [])
 
 const imageId = (name: string) => `img-${name}`;
 
-/** The package document, once every page's picture is known (`images`: by page, in the book's order). */
+/** The first page showing this page's picture (the two endpapers share theirs): where the picture is declared. */
+const firstOf = (model: EpubModel, page: EpubPage) => model.pages.findIndex(p => p.picture === page.picture);
+
+/** The package document, once every page's picture is known (`images`: by page, in the spine's order). */
 export function epubPackageOpf(model: EpubModel, images: readonly EpubImage[]): string {
   if (images.length !== model.pages.length) throw new Error('epubPackageOpf: one picture a page');
   const scripted = model.sounds.length > 0;
@@ -39,7 +42,7 @@ export function epubPackageOpf(model: EpubModel, images: readonly EpubImage[]): 
     '<meta property="schema:accessModeSufficient">visual</meta>',
     '<meta property="schema:accessibilityHazard">none</meta>',
     `<meta property="schema:accessibilitySummary">${xmlText(SUMMARY[model.lang])}</meta>`,
-    `<meta name="cover" content="${imageId(model.pages[0].name)}"/>`,
+    `<meta name="cover" content="${imageId(model.pages[0].picture)}"/>`,
     '</metadata>',
     '<manifest>',
     item('nav', EPUB_PATHS.nav, 'application/xhtml+xml', ['nav']),
@@ -47,7 +50,9 @@ export function epubPackageOpf(model: EpubModel, images: readonly EpubImage[]): 
     ...(scripted ? [item('script', EPUB_PATHS.script, 'application/javascript')] : []),
     ...model.pages.flatMap((p, i) => [
       item(p.name, EPUB_PATHS.page(p), 'application/xhtml+xml', p.sounds.length ? ['scripted'] : []),
-      item(imageId(p.name), EPUB_PATHS.image(p), 'image/jpeg', i === 0 ? ['cover-image'] : []),
+      ...(firstOf(model, p) === i
+        ? [item(imageId(p.picture), EPUB_PATHS.image(p), 'image/jpeg', i === 0 ? ['cover-image'] : [])]
+        : []),
     ]),
     ...model.sounds.map(s => item(`snd-${s.id.toLowerCase()}`, EPUB_PATHS.sound(s), 'audio/mpeg')),
     '</manifest>',

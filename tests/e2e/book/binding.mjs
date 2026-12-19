@@ -4,14 +4,15 @@
 // Livre › Reliure (no « Tranche », its « Gardes » printed on the back of the cover sheet, no print line), opens its
 // front cover (a page's marks) and colours it, then exports
 // it: the print report says the × 4 (printing only) with its fix, the printer's interior pages, the cover PDF in two
-// spreads without a spine (2W × H trimmed, 3 mm of bleed; its inside the endpaper edge to edge), and the single HTML
-// whose manifest says the binding, with neither board nor spine. « Dos carré collé »: book/perfect.mjs.
+// spreads without a spine (2W × H trimmed, 3 mm of bleed; its inside the endpaper edge to edge), the EPUB (its
+// endpapers in its spine, facing page 1 and the last page, at the pages' size) and the single HTML whose manifest says
+// the binding, with neither board nor spine. « Dos carré collé »: book/perfect.mjs.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { check, OUT, shot, until } from '../lib.mjs';
-import { readHtml, readPdf } from './files.mjs';
-import { chooseOutput, download, openFinish } from './outputs.mjs';
+import { readEpub, readHtml, readPdf } from './files.mjs';
+import { chooseOutput, download, epubSpine, openFinish } from './outputs.mjs';
 import { EDITOR_LOAD, newBookWindow, openBook, pane, panel, toHome } from './setup.mjs';
 
 export const TITLE = 'Le petit journal';
@@ -180,6 +181,11 @@ async function exports(L) {
     cover.pages.length === 2 && ok,
     `book binding: the cover PDF — two spreads (outside, inside), ${2 * TRIM} × ${TRIM} mm trimmed, ${BLEED} mm of bleed, no spine (${cover.pages.map(b => `${b.trim.w.toFixed(1)} × ${b.trim.h.toFixed(1)}`).join(', ')})`,
   );
+  await chooseOutput(win, 'Livre numérique \\(EPUB\\)');
+  const epubFile = await download(p, win, /^Télécharger l’EPUB/);
+  const e = await readEpub(epubFile);
+  epubSpine(e, PAGES + 2, 'book binding');
+  if (e.epubcheck) check(e.epubcheck.length === 0, `book binding: EPUBCheck — no error (${e.epubcheck.join(' | ')})`);
   await chooseOutput(win, 'Télécharger le livre \\(HTML\\)');
   const file = await download(p, win, /^Télécharger le-petit-journal\.html/);
   const m = readHtml(file).manifest;

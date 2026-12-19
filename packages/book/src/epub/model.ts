@@ -1,10 +1,14 @@
-// The EPUB of a book, before its files are written (spec F-180…F-185, T-250…T-255): one EPUB page a page of
-// the book, covers included, each on its real side (the front cover and the odd interior pages on the right, the even
-// ones and the back cover on the left: where their binding is not); the part of the page each one shows (the finished
-// page, a cover's board); the words of the page; the sounds its cue plays and the corner of its sound button, outside
-// the safety zone. Pure: the pictures are rendered by the web, which writes the files (xhtml.ts, opf.ts) as they come.
+// The EPUB of a book, before its files are written (spec F-180…F-185, T-250…T-255): its spine follows the open book's
+// spreads (spreads.ts) — the front cover alone on the right, the front endpaper on the left facing page 1, 2 | 3, …, the
+// last page on the left facing the back endpaper, the back cover alone on the left —, each EPUB page on its side; the
+// part of the drawing each one shows (the finished page, a cover's board, an endpaper's face at the finished size);
+// the words of the page; the sounds its cue plays and the corner of its sound button, outside the safety zone. The two
+// endpapers share their picture, as the book's do. Pure: the pictures are rendered by the web, which writes the files
+// (xhtml.ts, opf.ts) as they come.
+import { endpaperFaceMm } from '../cover/endpapers.js';
 import { EPUB_LARGE_SIDE, EPUB_SIDE, type RenderTarget } from '../render/targets.js';
-import { placeMarks, placeOf, placeSpineSide, type PagePlace, type Rect, type Size } from '../geometry.js';
+import { placeMarks, placeOf, type PagePlace, type Rect, type Size } from '../geometry.js';
+import { spreadFaces, type SpreadFace } from '../spreads.js';
 import type { Book } from '../schema/book.js';
 import type { Language } from '../schema/common.js';
 import type { PageRole } from '../schema/page.js';
@@ -31,17 +35,23 @@ export interface EpubSoundUse {
   volume: number;
 }
 
+/** What an EPUB page shows: a page of the book (its index in `book.pages`, its role) or an endpaper (the front one
+ *  facing page 1, the back one facing the last page). */
+export type EpubSource = { kind: 'page'; index: number; role: PageRole } | { kind: 'endpaper'; side: 'front' | 'back' };
+
 export interface EpubPage {
-  /** In the book's order, from 0 (the front cover). */
+  /** In the spine's order, from 0 (the front cover). */
   index: number;
-  /** Its id in the package, and its files' base name. */
+  /** Its id in the package, and its XHTML's base name. */
   name: string;
-  role: PageRole;
-  /** « Couverture », « Page 3 »… in the book's language. */
+  /** Its picture's base name: a page's own, the endpapers' one picture. */
+  picture: string;
+  source: EpubSource;
+  /** « Couverture », « Page 3 », « Garde de devant »… in the book's language. */
   label: string;
   spread: 'left' | 'right';
-  /** The part of the page's drawing the EPUB shows, in millimetres of the page's frame: the finished page, a cover's
-   *  board. The render target of the page. */
+  /** The part of the drawing the EPUB shows, in millimetres of the drawing's frame: the finished page, a cover's
+   *  board, an endpaper's face at the finished size. The render target of the page. */
   box: Rect;
   /** The safety zone, in millimetres from the box's top left corner. */
   safe: Rect;
@@ -81,10 +91,30 @@ export interface EpubInput {
   now: Date;
 }
 
-const LABELS: Record<Language, { front: string; back: string; page: (n: number) => string }> = {
-  fr: { front: 'Couverture', back: 'Quatrième de couverture', page: n => `Page ${n}` },
-  en: { front: 'Cover', back: 'Back cover', page: n => `Page ${n}` },
+interface Labels {
+  front: string;
+  back: string;
+  page: (n: number) => string;
+  endpaper: Record<'front' | 'back', string>;
+}
+
+const LABELS: Record<Language, Labels> = {
+  fr: {
+    front: 'Couverture',
+    back: 'Quatrième de couverture',
+    page: n => `Page ${n}`,
+    endpaper: { front: 'Garde de devant', back: 'Garde de fin' },
+  },
+  en: {
+    front: 'Cover',
+    back: 'Back cover',
+    page: n => `Page ${n}`,
+    endpaper: { front: 'Front endpaper', back: 'Back endpaper' },
+  },
 };
+
+/** The endpapers' picture's base name. */
+const ENDPAPER_PICTURE = 'endpaper';
 
 /** The button's side: most of the margin's width, never more than this. */
 const BUTTON_MAX_MM = 12;
@@ -92,12 +122,10 @@ const BUTTON_SHARE = 0.85;
 
 const relative = (r: Rect, to: Rect): Rect => ({ x: r.x - to.x, y: r.y - to.y, w: r.w, h: r.h });
 
-/** The part of a page the EPUB shows and its safety zone, and the side of the spread it is on (the right one when the
- *  binding is on its left). */
+/** The part of a page the EPUB shows and its safety zone. */
 function shownPart(book: Book, place: PagePlace) {
   const m = placeMarks(book.format, book, place);
-  const spread = placeSpineSide(place) === 'left' ? 'right' : 'left';
-  return { box: m.face, safe: relative(m.safe, m.face), spread } as const;
+  return { box: m.face, safe: relative(m.safe, m.face) };
 }
 
 /** The sound button: a square in the bottom corner on the outer side, in the margin left by the safety zone. */
@@ -111,6 +139,15 @@ export function soundButton(box: Size, safe: Rect, spread: 'left' | 'right'): Re
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
 const second = (d: Date) => `${d.toISOString().slice(0, 19)}Z`;
+
+/** The EPUB pages in the spine's order: the open book's spreads, side by side. */
+const spineFaces = (book: Book) =>
+  spreadFaces(book.pages).flatMap(s =>
+    (['left', 'right'] as const).flatMap(spread => {
+      const face: SpreadFace | null = s[spread];
+      return face ? [{ face, spread }] : [];
+    }),
+  );
 
 /** The EPUB of a book: its pages, its sounds, its metadata. */
 export function epubModel({ book, texts, now }: EpubInput): EpubModel {
@@ -127,21 +164,41 @@ export function epubModel({ book, texts, now }: EpubInput): EpubModel {
     return [{ sound, loop, volume: Math.min(1, Math.max(0, s.volume * plan.defaultVolume)) }];
   };
   const roles = book.pages.map(p => p.role);
-  const pages = book.pages.map((ref, index): EpubPage => {
-    const { box, safe, spread } = shownPart(book, placeOf(roles, index));
+  const endpaperBox = endpaperFaceMm(book);
+  const pages = spineFaces(book).map(({ face, spread }, index): EpubPage => {
+    if (face.kind === 'endpaper') {
+      const side = spread === 'left' ? 'front' : 'back';
+      return {
+        index,
+        name: `endpaper-${side}`,
+        picture: ENDPAPER_PICTURE,
+        source: { kind: 'endpaper', side },
+        label: labels.endpaper[side],
+        spread,
+        box: endpaperBox,
+        safe: { x: 0, y: 0, w: endpaperBox.w, h: endpaperBox.h },
+        text: '',
+        sounds: [],
+        button: null,
+      };
+    }
+    const ref = book.pages[face.index];
+    const { box, safe } = shownPart(book, placeOf(roles, face.index));
     const cue = plan.cues.find(c => c.pageId === ref.id);
     const used = cue ? [...use(cue.silence ? null : cue.ambianceSoundId, true), ...use(cue.effectSoundId, false)] : [];
     const label =
-      ref.role === 'cover-front' ? labels.front : ref.role === 'cover-back' ? labels.back : labels.page(index);
+      ref.role === 'cover-front' ? labels.front : ref.role === 'cover-back' ? labels.back : labels.page(face.index);
+    const name = `page-${String(face.index).padStart(3, '0')}`;
     return {
       index,
-      name: `page-${String(index).padStart(3, '0')}`,
-      role: ref.role,
+      name,
+      picture: name,
+      source: { kind: 'page', index: face.index, role: ref.role },
       label,
       spread,
       box,
       safe,
-      text: texts[index].trim(),
+      text: texts[face.index].trim(),
       sounds: used,
       button: used.length ? soundButton(box, safe, spread) : null,
     };

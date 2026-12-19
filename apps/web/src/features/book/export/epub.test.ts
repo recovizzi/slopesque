@@ -51,9 +51,34 @@ describe('the EPUB', () => {
         progress: (done, total) => progress.push(`${done}/${total}`),
       }),
     );
-    expect(asked).toEqual([0, 1, 2, 3, 4, 5]);
-    expect(progress).toEqual(['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']);
+    // the endpapers' one picture asked once, for the front one (spine index 1)
+    expect(asked).toEqual([0, 1, 2, 3, 4, 5, 7]);
+    expect(progress).toEqual(['1/8', '2/8', '3/8', '4/8', '5/8', '6/8', '7/8', '8/8']);
   });
+
+  it.each(['square', 'portrait', 'landscape'] as const)(
+    'puts the %s book’s endpapers in its spine, facing page 1 and the last page, their one picture once',
+    async shape => {
+      const files = unzipSync(await bytesOf((await makeEpub(epubJob(shape))).blob));
+      const opf = text(files[EPUB_PATHS.package]);
+      const spine = [...opf.matchAll(/<itemref idref="([^"]+)" properties="page-spread-(left|right)"\/>/g)];
+      expect(spine.map(m => m[1])).toEqual([
+        'page-000',
+        'endpaper-front',
+        'page-001',
+        'page-002',
+        'page-003',
+        'page-004',
+        'endpaper-back',
+        'page-005',
+      ]);
+      expect(spine.map(m => m[2]).join(' ')).toBe('right left right left right left right left');
+      expect(Object.keys(files).filter(f => f.startsWith('EPUB/images/'))).toHaveLength(6 + 1);
+      const garde = text(files['EPUB/pages/endpaper-back.xhtml']);
+      expect(garde).toContain('<img class="mph-picture" src="../images/endpaper.jpg" alt="Garde de fin"');
+      expect(garde).not.toMatch(/mph-text|<audio|<button/);
+    },
+  );
 
   it('stops when asked: no file, no page asked after', async () => {
     const stop = new AbortController();

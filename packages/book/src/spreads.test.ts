@@ -5,7 +5,7 @@ import { createBook } from './create.js';
 import { makeFormat } from './geometry.js';
 import { pageIssues } from './page/rules.js';
 import type { PageRef } from './schema/page.js';
-import { pageLabel, spreadOf, spreadPages, spreadsOf } from './spreads.js';
+import { pageLabel, spreadFaces, spreadOf, spreadPages, spreadsOf } from './spreads.js';
 import { adjustMainText, mainZoneMm, mainZonePx, withMainText, zoneMarginOf } from './page/text.js';
 import { px } from './units.js';
 
@@ -46,6 +46,18 @@ describe('the spreads of a book', () => {
       if (s.left !== null && s.left > 0 && s.left < 25) expect(s.left % 2).toBe(0);
       if (s.right !== null && s.right > 0) expect(s.right % 2).toBe(1);
     }
+  });
+
+  it('seen flat: the covers alone, the endpapers facing the first and the last interior pages', () => {
+    const page = (index: number) => ({ kind: 'page', index });
+    const endpaper = { kind: 'endpaper' };
+    expect(spreadFaces(refs(6))).toEqual([
+      { left: null, right: page(0) },
+      { left: endpaper, right: page(1) },
+      { left: page(2), right: page(3) },
+      { left: page(4), right: endpaper },
+      { left: page(5), right: null },
+    ]);
   });
 });
 
