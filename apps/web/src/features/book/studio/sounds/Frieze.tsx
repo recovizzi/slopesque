@@ -16,9 +16,9 @@ import {
 } from '@slopesque/book';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Note, ScrollArea, cls, cssVars, revealIn } from '../../../../design';
-import type { Live } from '../session/live';
-import { goTo } from '../session/pages';
-import { useStudio } from '../session/state';
+import type { Live } from '../../session/live';
+import { goTo } from '../../session/pages';
+import { useStudio } from '../../session/state';
 import type { Held, SoundDrag } from './drag';
 import { FriezePage, type MarkInfo } from './FriezePage';
 import { editPlan, soundColour } from './model';

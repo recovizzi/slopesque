@@ -5,9 +5,9 @@
 import type { Binding, Book, Page, PageRef, SoundPlan } from '@slopesque/book';
 import type { BlobId, Id, Snapshot } from '@slopesque/draw';
 import type { StoreApi } from 'zustand';
-import type { DrawEditorHandle } from '../../../draw/editor';
-import type { PrintFilter } from '../../print-check/report';
-import type { BookStore } from '../../storage';
+import type { DrawEditorHandle } from '../../draw/editor';
+import type { PrintFilter } from '../print-check/report';
+import type { BookStore } from '../storage';
 
 /** A page in memory: its content, the blobs its drawing and its kept steps name, the editor's undo steps (older
  *  first: given back when it is opened again), and whether it waits to be written. */

@@ -12,10 +12,10 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { fakeKit } from '../../../draw/editor/test/fake-engine';
 import { MemoryBooks } from '../../storage';
-import { bookAssets } from '../assets';
-import { openSession, type Live } from '../session/live';
-import { loadPage } from '../session/pages';
-import { StudioProvider } from '../session/state';
+import { bookAssets } from '../../session/assets';
+import { openSession, type Live } from '../../session/live';
+import { loadPage } from '../../session/pages';
+import { StudioProvider } from '../../session/state';
 import { PropsPane } from './PropsPane';
 
 let n = 0;

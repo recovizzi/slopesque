@@ -1,24 +1,26 @@
 // The properties' Sons tab (openspec add-book-app, book-app « Propriétés de la page, du livre et des sons », « Poser
 // les sons sur les pages », « Sons d'un livre »; spec F-174, F-175, F-178): the book's sounds and their import
 // (SoundList.tsx), the frieze of the pages with « Silence » to carry or choose and « Tout voir » (Frieze.tsx), how to
-// use it in one sentence, the book's own settings — the page turn's noise (PageTurn.tsx), the crossfade between two
+// use it in one sentence, the book's own settings — the page turn's noise (parts/PageTurn.tsx, its sound imported
+// here), the crossfade between two
 // ambiences, the starting volume — and « Écouter depuis cette page », the preview on the spread open. Each change is a
 // step of the structure's history: Ctrl+Z / Ctrl+Y in the tab undo and redo it (StructureHistory.tsx), as « Annuler
 // (pages) ».
 import { moveMark, putMark, SILENCE } from '@slopesque/book';
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Button, Note, Slider, cssVars } from '../../../../design';
-import type { BookAssets } from '../assets';
+import { Button, FileInput, Note, Slider, cssVars } from '../../../../design';
+import type { BookAssets } from '../../session/assets';
 import { structureKeys } from '../pages/StructureHistory';
-import type { Live } from '../session/live';
-import { useStudio } from '../session/state';
+import type { Live } from '../../session/live';
+import { useStudio } from '../../session/state';
 import { useSoundDrag, type Carried } from './drag';
 import { Frieze } from './Frieze';
+import { askImport, isSoundFile, SOUND_ACCEPT } from './import';
 import { editPlan, soundColour } from './model';
-import { PageTurnChoice } from './PageTurn';
+import { PageTurnChoice } from '../../parts/PageTurn';
 import { SoundList } from './SoundList';
-import { useListen } from './useListen';
+import { useListen } from '../../parts/useListen';
 
 export interface SoundsTabProps {
   live: Live;
@@ -35,6 +37,7 @@ export function SoundsTab({ live, assets, say, onPreview }: SoundsTabProps) {
   const [armed, setArmed] = useState<string | null>(null);
   const [all, setAll] = useState(false);
   const scroller = useRef<HTMLElement | null>(null);
+  const turnFile = useRef<HTMLInputElement>(null);
   const listen = useListen(assets, book.title, say);
   const put = (pageId: string, mark: string) => {
     editPlan(live, p => putMark(p, pageId, mark));
@@ -93,7 +96,16 @@ export function SoundsTab({ live, assets, say, onPreview }: SoundsTabProps) {
       </Note>
       {writable && (
         <>
-          <PageTurnChoice live={live} assets={assets} say={say} importable />
+          <PageTurnChoice x={live} listen={listen} onImport={() => turnFile.current?.click()} />
+          <FileInput
+            ref={turnFile}
+            accept={SOUND_ACCEPT}
+            aria-label="Son du bruit de page"
+            onFiles={files => {
+              const file = files.find(isSoundFile) ?? files[0];
+              if (file) askImport(live, { kind: 'new', file, turn: true });
+            }}
+          />
           <Slider
             label="Fondu entre deux ambiances"
             value={plan.crossfadeMs / 1000}

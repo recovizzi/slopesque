@@ -53,7 +53,7 @@ export function usePublishing(o: PublishingOptions) {
 
   /** The book's files, made again only when it changed since. */
   const build = async (signal: AbortSignal) => {
-    const book = finish.live.s.getState().book;
+    const book = finish.session.s.getState().book;
     const key = `${book.updatedAt}|${book.presentation.textureQuality}`;
     if (kept.current?.key === key) return kept.current.built;
     const ctx = finish.output({
@@ -81,7 +81,7 @@ export function usePublishing(o: PublishingOptions) {
     const ctl = new AbortController();
     stop.current = ctl;
     const { signal } = ctl;
-    const id = finish.live.s.getState().book.id;
+    const id = finish.session.s.getState().book.id;
     last.current = name;
     setTurn(null);
     setRun({ kind: 'preparing', done: 0, total: 0 });
@@ -90,7 +90,7 @@ export function usePublishing(o: PublishingOptions) {
       const built = await build(signal);
       const r = await publishBook({
         built,
-        bookId: finish.live.s.getState().book.publish?.bookId ?? drafts.get(id) ?? null,
+        bookId: finish.session.s.getState().book.publish?.bookId ?? drafts.get(id) ?? null,
         name,
         maxBytes: o.hosting.maxBytes,
         signal,

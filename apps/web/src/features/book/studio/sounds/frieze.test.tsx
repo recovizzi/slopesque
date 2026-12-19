@@ -10,8 +10,8 @@ import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeKit } from '../../../draw/editor/test/fake-engine';
-import { undoStructure } from '../session/history';
-import { remove } from '../session/structure';
+import { undoStructure } from '../../session/history';
+import { remove } from '../../session/structure';
 import { dropSound } from '@slopesque/book';
 import { editPlan } from './model';
 import { given, openBook, renderSounds, sessions, SOUND_IDS } from './test-support';

@@ -4,7 +4,7 @@
 import type { Book } from '@slopesque/book';
 import { List, ListRow } from '../../../../design';
 import { FONTS } from '../../../../fonts';
-import { bindingLabel } from '../../home/BindingChoice';
+import { bindingLabel } from '../../parts/BindingChoice';
 import { LANGUAGE_WORDS, MARGIN_WORDS } from './words';
 
 function fontName(book: Book): string {

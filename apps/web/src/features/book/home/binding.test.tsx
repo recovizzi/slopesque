@@ -8,7 +8,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { BindingChoice, bindingLabel } from './BindingChoice';
+import { BindingChoice, bindingLabel } from '../parts/BindingChoice';
 import { NewBook, PAGES_HELP } from './NewBook';
 
 const pressed = (group: string) =>

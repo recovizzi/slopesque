@@ -4,10 +4,10 @@
 // sounds/; the Impression tab is PrintTab.
 import { useEffect } from 'react';
 import { Drawer, DrawerBody, IconButton, ScrollArea, Tabs, cls, escapeTaken } from '../../../../design';
-import type { BookAssets } from '../assets';
-import type { Live } from '../session/live';
-import { useStudio } from '../session/state';
-import type { PropsTab } from '../session/types';
+import type { BookAssets } from '../../session/assets';
+import type { Live } from '../../session/live';
+import { useStudio } from '../../session/state';
+import type { PropsTab } from '../../session/types';
 import { PageSounds } from '../sounds/PageSounds';
 import { SoundsTab } from '../sounds/SoundsTab';
 import { BookTab } from './BookTab';

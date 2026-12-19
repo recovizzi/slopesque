@@ -10,12 +10,12 @@ import { Button, LoadingState, MenuButton, cssVars } from '../../../design';
 import { compressPicture, keptSide } from '../../../lib/keep-picture';
 import { PageHost } from '../page/PageHost';
 import { setImportant } from './actions';
-import { useAssetsVersion, type BookAssets } from './assets';
+import { useAssetsVersion, type BookAssets } from '../session/assets';
 import { PageMenuItems } from './pages/PageMenu';
-import type { Live } from './session/live';
-import { pageEdited } from './session/saver';
-import { indexOf, useStudio } from './session/state';
-import { promote } from './session/structure';
+import type { Live } from '../session/live';
+import { pageEdited } from '../session/saver';
+import { indexOf, useStudio } from '../session/state';
+import { promote } from '../session/structure';
 
 export interface EditorPaneProps {
   live: Live;

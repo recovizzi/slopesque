@@ -7,7 +7,7 @@ import { pageSurfacePx, type Binding } from '@slopesque/book';
 import { stapledBook, squareBook } from '@slopesque/book/fixtures';
 import { setBackground, type Snapshot } from '@slopesque/draw';
 import { describe, expect, it } from 'vitest';
-import { make } from '../../storage/test-support';
+import { make } from '../storage/test-support';
 import { rebind } from './binding';
 import { redoStructure, undoStructure } from './history';
 import { loadPage } from './pages';

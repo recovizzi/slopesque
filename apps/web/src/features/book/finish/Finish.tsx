@@ -1,23 +1,26 @@
 // « Terminer » (openspec add-book-app, book-export, book-publish; spec § 3.12, F-130…F-137): a window in two steps,
 // « 1 · Présentation » (how the finished book is shown, with its live preview) and « 2 · Sorties » (the five outputs);
-// over the whole pane under 600 px. It gives its outputs what they read (context.ts): the open book's session, store
-// and render pipeline, the pending changes written before a file is made, the file saved by its hidden link, the
-// version kept after each output.
+// over the whole pane under 600 px. It gives its outputs what they read (context.ts): the open book's session (its
+// state provided here: the window needs no studio around it), store and render pipeline, the pending changes written
+// before a file is made, the file saved by its hidden link, the version kept after each output (its failure said).
 import { useRef, useState } from 'react';
 import { Button, Modal, ModalButtons, Tabs } from '../../../design';
+import { useStore } from '../../../app/store';
 import { EXT_VERSION } from '../../../app/version';
 import { saveAs } from '../../../lib/save-file';
 import type { BookRenders } from '../render';
 import type { BookStore } from '../storage';
-import type { BookAssets } from '../studio/assets';
-import type { Live } from '../studio/session/live';
-import { useStudio } from '../studio/session/state';
-import { Finishing, type FinishContext } from './context';
+import type { BookAssets } from '../session/assets';
+import { StudioProvider, useStudio } from '../session/state';
+import type { Session } from '../session/types';
+import { Finishing, versionNotKept, type FinishContext } from './context';
 import { Outputs, type OutputId } from './Outputs';
 import { Presentation } from './Presentation';
 
 export interface FinishProps {
-  live: Live;
+  session: Session;
+  /** The pages' thumbnails (the live preview's first look). */
+  thumbs?: ReadonlyMap<string, Blob>;
   store: BookStore;
   assets: BookAssets;
   renders: BookRenders;
@@ -32,7 +35,17 @@ export interface FinishProps {
 /** Said when the book's pending changes could not be written before an output. */
 export const NOT_SAVED = 'Le livre ne s’est pas enregistré : réessaie avant de le fabriquer.';
 
-export function Finish({ live, store, assets, renders, writable, output, onClose, onPage }: FinishProps) {
+const NO_THUMBS: ReadonlyMap<string, Blob> = new Map();
+
+export function Finish(p: FinishProps) {
+  return (
+    <StudioProvider value={p.session.s}>
+      <FinishWindow {...p} />
+    </StudioProvider>
+  );
+}
+
+function FinishWindow({ session, thumbs, store, assets, renders, writable, output, onClose, onPage }: FinishProps) {
   const title = useStudio(s => s.book.title);
   const [step, setStep] = useState<'1' | '2'>(output ? '2' : '1');
   const [open, setOpen] = useState<OutputId | null>(output ?? null);
@@ -42,17 +55,18 @@ export function Finish({ live, store, assets, renders, writable, output, onClose
   if (step === '2' && !outputsSeen) setOutputsSeen(true);
 
   const ready = async () => {
-    if (writable && !(await live.saver.flush())) throw new Error(NOT_SAVED);
+    if (writable && !(await session.saver.flush())) throw new Error(NOT_SAVED);
   };
   const ctx: FinishContext = {
-    live,
+    session,
+    thumbs: thumbs ?? NO_THUMBS,
     store,
     assets,
     renders,
     writable,
     output: o => ({
       renders,
-      sound: assetId => store.asset(live.s.getState().book.id, assetId),
+      sound: assetId => store.asset(session.s.getState().book.id, assetId),
       extensionVersion: EXT_VERSION,
       now: new Date(),
       ...(o.progress && { progress: o.progress }),
@@ -65,14 +79,16 @@ export function Finish({ live, store, assets, renders, writable, output, onClose
     amend: async patch => {
       if (!writable) return;
       await ready();
-      const book = { ...live.s.getState().book, ...patch };
+      const book = { ...session.s.getState().book, ...patch };
       await store.writeBook(book.id, book);
-      const now = live.s.getState();
+      const now = session.s.getState();
       now.set({ book: { ...now.book, ...patch } });
     },
     keepVersion: async (name, origin) => {
       if (!writable) return;
-      await store.saveVersion(live.s.getState().book.id, { name, origin }).catch(() => null);
+      await store
+        .saveVersion(session.s.getState().book.id, { name, origin })
+        .catch(() => useStore.getState().fail(versionNotKept(name)));
     },
     openPage: onPage,
   };

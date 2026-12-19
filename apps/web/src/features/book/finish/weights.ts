@@ -2,7 +2,7 @@
 // now (packages/book render/estimate.ts): the outputs' list and each output say it before anything is made.
 import { outputWeights, type OutputWeights, type Presentation } from '@slopesque/book';
 import { READER_BYTES } from '../export';
-import { useStudio } from '../studio/session/state';
+import { useStudio } from '../session/state';
 
 /** The weights of the outputs with the textures at `quality` (the book's own by default). */
 export type Weigh = (quality?: Presentation['textureQuality']) => OutputWeights;

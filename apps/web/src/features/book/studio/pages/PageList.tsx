@@ -7,10 +7,10 @@
 import { spreadsOf, type Book } from '@slopesque/book';
 import { useEffect, useRef } from 'react';
 import { IconButton, ScrollArea, cls, cssVars, revealIn } from '../../../../design';
-import type { Live } from '../session/live';
-import { goTo } from '../session/pages';
-import { useStudio } from '../session/state';
-import { move } from '../session/structure';
+import type { Live } from '../../session/live';
+import { goTo } from '../../session/pages';
+import { useStudio } from '../../session/state';
+import { move } from '../../session/structure';
 import { usePageDrag } from './drag';
 import { AddPage, PageMenuItems } from './PageMenu';
 import { PageThumb } from './PageThumb';

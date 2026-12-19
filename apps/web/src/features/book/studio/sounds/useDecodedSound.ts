@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Sound } from '@slopesque/book';
 import { SoundRefused, type DecodedSound } from '../../sound';
-import type { BookAssets } from '../assets';
+import type { BookAssets } from '../../session/assets';
 import type { SoundCodec } from './import';
 
 export type Reading = { kind: 'reading' } | { kind: 'ready' } | { kind: 'failed'; message: string };

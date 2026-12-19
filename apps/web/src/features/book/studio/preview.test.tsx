@@ -14,8 +14,8 @@ import { fakeKit } from '../../draw/editor/test/fake-engine';
 import { resetLater } from '../memory';
 import type { BookPreviewProps } from '../preview';
 import { MemoryBooks, type BookStore } from '../storage';
-import { feedRenders } from './session/renders';
-import { createStudio } from './session/state';
+import { feedRenders } from '../session/renders';
+import { createStudio } from '../session/state';
 import { Studio } from './Studio';
 import { thumbsCaughtUp } from './test-support';
 

@@ -15,10 +15,10 @@ import { fakeKit } from '../../../draw/editor/test/fake-engine';
 import { MemoryBooks } from '../../storage';
 import { withPicture } from '../../storage/test-support';
 import { changeDraw, fitAllTextZones, makeTextPage, setPageColour } from '../actions';
-import { bookAssets } from '../assets';
-import { openSession, type Live } from '../session/live';
-import { loadPage } from '../session/pages';
-import { StudioProvider } from '../session/state';
+import { bookAssets } from '../../session/assets';
+import { openSession, type Live } from '../../session/live';
+import { loadPage } from '../../session/pages';
+import { StudioProvider } from '../../session/state';
 import { ElementProps } from './ElementProps';
 import { PropsPane } from './PropsPane';
 

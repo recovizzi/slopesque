@@ -12,11 +12,11 @@ import {
 } from '@slopesque/book';
 import { addLayer, makeImage, setBackground, type DrawDocument, type Id } from '@slopesque/draw';
 import { compressPicture } from '../../../lib/keep-picture';
-import type { Live } from './session/live';
-import { loadPage } from './session/pages';
-import { pageChanged } from './session/saver';
-import { indexOf } from './session/state';
-import { promote } from './session/structure';
+import type { Live } from '../session/live';
+import { loadPage } from '../session/pages';
+import { pageChanged } from '../session/saver';
+import { indexOf } from '../session/state';
+import { promote } from '../session/structure';
 
 /** The side a picture of the page is kept at: the page's longest side. */
 const pictureSide = (doc: DrawDocument) => Math.max(doc.canvas.width, doc.canvas.height);

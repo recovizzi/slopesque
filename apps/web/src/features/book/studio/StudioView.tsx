@@ -18,13 +18,13 @@ import {
   type FrameLayout,
 } from '../../../design';
 import type { BookStore } from '../storage';
-import type { BookAssets } from './assets';
+import type { BookAssets } from '../session/assets';
 import { BookTitle, PageNav, SaveStatus } from './bar';
 import { EditorPane } from './EditorPane';
 import { PageList } from './pages/PageList';
 import { PropsPane } from './props/PropsPane';
-import type { Live } from './session/live';
-import { useStudio } from './session/state';
+import type { Live } from '../session/live';
+import { useStudio } from '../session/state';
 import { askImport, isSoundFile, isSoundType } from './sounds/import';
 import { ImportSound } from './sounds/ImportSound';
 import { StudioNotes } from './StudioNotes';

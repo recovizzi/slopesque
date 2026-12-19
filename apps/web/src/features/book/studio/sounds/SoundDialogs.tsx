@@ -5,7 +5,7 @@
 import { changeSound, dropSound, type Sound } from '@slopesque/book';
 import { useState } from 'react';
 import { Button, ConfirmDialog, Field, Modal, ModalButtons, Slider, TextInput } from '../../../../design';
-import type { Live } from '../session/live';
+import type { Live } from '../../session/live';
 import { editPlan } from './model';
 
 export type SoundDialogKind = 'rename' | 'volume' | 'delete';

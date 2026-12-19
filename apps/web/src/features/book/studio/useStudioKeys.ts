@@ -4,8 +4,8 @@
 import { useEffect } from 'react';
 import { takesKeys } from '../../../lib/typing';
 import { togglesPreview } from '../preview';
-import type { Live } from './session/live';
-import { step } from './session/pages';
+import type { Live } from '../session/live';
+import { step } from '../session/pages';
 
 /** What takes Tab for itself: a control, a field, a text, anything with a role. */
 const CONTROL = 'button, a[href], input, textarea, select, [contenteditable="true"], [contenteditable=""], [role]';

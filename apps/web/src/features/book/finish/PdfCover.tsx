@@ -20,7 +20,7 @@ import { useState, type ReactNode } from 'react';
 import { Button, Checkbox, Field, Note, Stack, TextInput } from '../../../design';
 import { formatBytes } from '../../../lib/bytes';
 import { makeCoverPdf, type CoverPdfOptions } from '../export';
-import { useStudio } from '../studio/session/state';
+import { useStudio } from '../session/state';
 import type { MakeOrder } from './making';
 
 /** « 0,1 » as the field shows it. */

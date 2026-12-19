@@ -5,7 +5,7 @@
 // thumbnails stay. The undo steps of the last 10 pages visited stay in memory, within a budget of bytes.
 import { pageAssets, spreadOf, spreadsOf, type Book } from '@slopesque/book';
 import { restoreHistory, type BlobId, type Snapshot } from '@slopesque/draw';
-import type { DrawEditorHandle } from '../../../draw/editor';
+import type { DrawEditorHandle } from '../../draw/editor';
 import { indexOf } from './state';
 import type { PageSlot, StudioCtx, StudioState, StudioStore } from './types';
 

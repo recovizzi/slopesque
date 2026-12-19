@@ -8,8 +8,8 @@
 import type { Book } from '@slopesque/book';
 import { createContext, useContext } from 'react';
 import { createStore, useStore } from 'zustand';
-import type { DrawEditorHandle } from '../../../draw/editor';
-import type { BookStore } from '../../storage';
+import type { DrawEditorHandle } from '../../draw/editor';
+import type { BookStore } from '../storage';
 import type { PageSlot, StudioCtx, StudioState, StudioStore } from './types';
 
 export interface StudioInit {

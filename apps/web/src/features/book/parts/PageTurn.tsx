@@ -1,9 +1,9 @@
 // The page turn's noise, chosen (openspec add-book-app, book-app « Le bruit de page du livre »; F-174, F-174b):
 // « Aucun » (a new book's), « Froissement (intégré) » (the reader's own), one of the book's effects (or the sound
-// chosen, whatever its kind), and in the Sons tab « Importer un son… » — the import window, the effect proposed, the
-// sound chosen once imported, one step —; ▶ listens to it (the rustle too, from the reader's module); a sound longer
-// than PAGE_TURN_PLAY_S says only its start is heard. The Sons tab and Terminer › Présentation show it; each choice a step
-// of the structure's history.
+// chosen, whatever its kind), and where the host offers it « Importer un son… » (the Sons tab: its import window, the
+// effect proposed, the sound chosen once imported, one step); ▶ listens to it through the host's listening (one sound
+// at a time on a screen; the rustle too, from the reader's module); a sound longer than PAGE_TURN_PLAY_S says only its
+// start is heard. The Sons tab and Terminer › Présentation show it; each choice a step of the structure's history.
 import {
   choosePageTurn,
   PAGE_TURN_NONE,
@@ -12,15 +12,12 @@ import {
   pageTurnOf,
   type SoundPlan,
 } from '@slopesque/book';
-import { useRef } from 'react';
-import { Field, FileInput, IconButton, Note, Select, Stack } from '../../../../design';
-import { loadReader } from '../../preview/reader';
-import type { BookAssets } from '../assets';
-import type { Live } from '../session/live';
+import { Field, IconButton, Note, Select, Stack } from '../../../design';
+import { loadReader } from '../preview/reader';
+import { changeSounds } from '../session/history';
 import { useStudio } from '../session/state';
-import { askImport, isSoundFile, SOUND_ACCEPT } from './import';
-import { editPlan } from './model';
-import { useListen, type Heard } from './useListen';
+import type { Session } from '../session/types';
+import type { Heard, Listen } from './useListen';
 
 /** « Importer un son… » among the choices (never a sound's id: those are ULIDs, upper case). */
 const IMPORT = 'import';
@@ -38,19 +35,16 @@ export const pageTurnSound = (plan: SoundPlan) =>
   plan.pageTurnSound ? (plan.sounds.find(s => s.id === plan.pageTurnSoundId) ?? null) : null;
 
 export interface PageTurnChoiceProps {
-  live: Live;
-  assets: BookAssets;
-  say(message: string): void;
-  /** « Importer un son… » offered (the Sons tab, where the import window opens). */
-  importable?: boolean;
+  x: Session;
+  /** The screen's listening (one sound at a time there). */
+  listen: Listen;
+  /** « Importer un son… » offered: what it does (the Sons tab opens its file field). */
+  onImport?(): void;
 }
 
-export function PageTurnChoice({ live, assets, say, importable }: PageTurnChoiceProps) {
+export function PageTurnChoice({ x, listen, onImport }: PageTurnChoiceProps) {
   const plan = useStudio(s => s.book.sound);
-  const title = useStudio(s => s.book.title);
   const writable = useStudio(s => s.writable);
-  const listen = useListen(assets, title, say);
-  const field = useRef<HTMLInputElement>(null);
   const choice = pageTurnOf(plan);
   const own = pageTurnSound(plan);
   const heard = choice === PAGE_TURN_NONE ? null : own;
@@ -59,12 +53,8 @@ export function PageTurnChoice({ live, assets, say, importable }: PageTurnChoice
     { value: PAGE_TURN_NONE, label: 'Aucun' },
     { value: PAGE_TURN_RUSTLE, label: 'Froissement (intégré)' },
     ...plan.sounds.filter(s => s.kind === 'effect' || s.id === own?.id).map(s => ({ value: s.id, label: s.name })),
-    ...(importable && writable ? [{ value: IMPORT, label: 'Importer un son…' }] : []),
+    ...(onImport && writable ? [{ value: IMPORT, label: 'Importer un son…' }] : []),
   ];
-  const take = (files: File[]) => {
-    const file = files.find(isSoundFile) ?? files[0];
-    if (file) askImport(live, { kind: 'new', file, turn: true });
-  };
   return (
     <>
       <Field label="Bruit de page" as="div" help="Joué à chaque page tournée, par-dessus les sons du livre.">
@@ -75,7 +65,9 @@ export function PageTurnChoice({ live, assets, say, importable }: PageTurnChoice
             value={choice}
             options={options}
             disabled={!writable}
-            onChange={v => (v === IMPORT ? field.current?.click() : editPlan(live, p => choosePageTurn(p, v)))}
+            onChange={v =>
+              v === IMPORT ? onImport?.() : changeSounds(x, choosePageTurn(x.s.getState().book.sound, v))
+            }
           />
           <IconButton
             icon={playing ? 'pause' : 'playSm'}
@@ -87,7 +79,6 @@ export function PageTurnChoice({ live, assets, say, importable }: PageTurnChoice
         </Stack>
       </Field>
       {own && own.durationS > PAGE_TURN_PLAY_S && <Note>{LONG_TURN}</Note>}
-      {importable && <FileInput ref={field} accept={SOUND_ACCEPT} aria-label="Son du bruit de page" onFiles={take} />}
     </>
   );
 }

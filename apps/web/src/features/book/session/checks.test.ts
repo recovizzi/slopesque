@@ -7,7 +7,7 @@ import { printCheck, type PageRef } from '@slopesque/book';
 import { perfectBook, squareBook } from '@slopesque/book/fixtures';
 import { addLayer, FULL_PROFILE, makeShape } from '@slopesque/draw';
 import { describe, expect, it, vi } from 'vitest';
-import { make } from '../../storage/test-support';
+import { make } from '../storage/test-support';
 import { toggleCheck } from './checks';
 import { redoStructure, undoStructure } from './history';
 import { loadPage } from './pages';

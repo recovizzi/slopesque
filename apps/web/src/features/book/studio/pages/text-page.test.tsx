@@ -9,8 +9,8 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { fakeKit } from '../../../draw/editor/test/fake-engine';
 import { MemoryBooks } from '../../storage';
-import { openSession, type Live } from '../session/live';
-import { StudioProvider } from '../session/state';
+import { openSession, type Live } from '../../session/live';
+import { StudioProvider } from '../../session/state';
 import { PageList } from './PageList';
 
 const sessions: Live[] = [];

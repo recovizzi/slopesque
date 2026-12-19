@@ -5,8 +5,8 @@
 // sound, the reader's own rustle included (`listenTo`, any bytes).
 import type { Sound } from '@slopesque/book';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { listenDetail, listenTo, useBookSound, type Listening } from '../../sound';
-import type { BookAssets } from '../assets';
+import { listenDetail, listenTo, useBookSound, type Listening } from '../sound';
+import type { BookAssets } from '../session/assets';
 
 export type ListenState = 'playing' | 'paused' | null;
 

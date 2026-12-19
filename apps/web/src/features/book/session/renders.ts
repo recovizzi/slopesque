@@ -2,7 +2,7 @@
 // background, a fix, an undo — with the pictures it brings, so that the preview renders that page alone again, before
 // the page is even written. A page read from the store is no change (the pipeline reads the same). The book's skeleton
 // is the preview's to give (its `book`).
-import type { BookRenders } from '../../render';
+import type { BookRenders } from '../render';
 import type { StudioStore } from './types';
 
 /** The studio's changed pages given to `renders` until the function returned is called. */

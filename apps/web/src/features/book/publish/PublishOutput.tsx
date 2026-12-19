@@ -12,8 +12,8 @@ import { Badge, Button, Icon, Meter, Note, Stack, useNow } from '../../../design
 import { formatBytes } from '../../../lib/bytes';
 import { useFinish } from '../finish/context';
 import type { Weigh } from '../finish/weights';
-import { setBook } from '../studio/session/structure';
-import { useStudio } from '../studio/session/state';
+import { setBook } from '../session/structure';
+import { useStudio } from '../session/state';
 import { booksDomain, useBookHosting, usePublishReason } from './hosting';
 import { MyBooks } from './MyBooks';
 import { NameField } from './NameField';
@@ -67,7 +67,7 @@ function Publication({ hosting, weigh, reason }: { hosting: BookHosting; weigh: 
   const asking = state === 'draft' || state === 'expired' || pub.turn !== null;
   const blocked = reason ?? heavy ?? quota ?? (asking && check.kind !== 'free' ? NAME_FIRST : null);
   const setQuality = (q: Presentation['textureQuality']) =>
-    setBook(finish.live, { presentation: { ...book.presentation, textureQuality: q } });
+    setBook(finish.session, { presentation: { ...book.presentation, textureQuality: q } });
   const failed = pub.run.kind === 'failed' ? pub.run : null;
   const copy = book.publish;
 

@@ -7,11 +7,11 @@ import { makeFormat, NAME_MAX, retitle, TEXT_SWATCHES, type Book, type BookForma
 import { useState } from 'react';
 import { Button, Field, InlineEdit, NumberStepper, Segmented, Select, Swatches } from '../../../../design';
 import { fitAllTextZones } from '../actions';
-import type { BookAssets } from '../assets';
+import type { BookAssets } from '../../session/assets';
 import { CoverProps } from '../cover/CoverProps';
-import type { Live } from '../session/live';
-import { useStudio } from '../session/state';
-import { setBook } from '../session/structure';
+import type { Live } from '../../session/live';
+import { useStudio } from '../../session/state';
+import { setBook } from '../../session/structure';
 import { BindingSection } from './BindingSection';
 import { BookFacts } from './BookFacts';
 import { FontField, FontImport } from './FontField';

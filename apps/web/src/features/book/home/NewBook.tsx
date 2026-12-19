@@ -20,7 +20,7 @@ import {
 } from '@slopesque/book';
 import { useState } from 'react';
 import { Button, Field, Modal, Note, NumberStepper, Segmented, Select, TextInput } from '../../../design';
-import { BindingChoice } from './BindingChoice';
+import { BindingChoice } from '../parts/BindingChoice';
 import { CoverSheet } from './CoverSheet';
 import { cleanTitle, TITLE_MAX } from './dialogs';
 import { FormatTiles } from './FormatTiles';

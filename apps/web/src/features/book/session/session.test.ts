@@ -8,7 +8,7 @@ import { drawingHash } from '@slopesque/book';
 import { bigBook, drawnBook, squareBook } from '@slopesque/book/fixtures';
 import { setBackground, type Snapshot } from '@slopesque/draw';
 import { describe, expect, it, vi } from 'vitest';
-import { make, picture, withPicture } from '../../storage/test-support';
+import { make, picture, withPicture } from '../storage/test-support';
 import { goTo, KEEP_SPREADS, loadPage } from './pages';
 import { createSaver, pageEdited } from './saver';
 import { createStudio, studioCtx } from './state';

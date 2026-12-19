@@ -5,10 +5,10 @@
 import type { Binding } from '@slopesque/book';
 import { useState } from 'react';
 import { Note } from '../../../../design';
-import { BindingChoice } from '../../home/BindingChoice';
-import { rebind } from '../session/binding';
-import type { Live } from '../session/live';
-import { useStudio } from '../session/state';
+import { BindingChoice } from '../../parts/BindingChoice';
+import { rebind } from '../../session/binding';
+import type { Live } from '../../session/live';
+import { useStudio } from '../../session/state';
 
 /** What a binding means for the book, and what changing it does. */
 export const BINDING_NOTES: Readonly<Record<Binding['kind'], string>> = {

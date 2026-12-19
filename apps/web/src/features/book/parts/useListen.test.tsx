@@ -3,12 +3,12 @@
 // left — the hook's host unmounts while its bytes are still read — is stopped as soon as it is ready, never played on.
 import { cleanup, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { BookAssets } from '../assets';
+import type { BookAssets } from '../session/assets';
 import { useListen } from './useListen';
 
 const player = vi.hoisted(() => ({ stop: vi.fn() }));
-vi.mock('../../sound', async importOriginal => ({
-  ...(await importOriginal<typeof import('../../sound')>()),
+vi.mock('../sound', async importOriginal => ({
+  ...(await importOriginal<typeof import('../sound')>()),
   listenTo: () =>
     Promise.resolve({
       snapshot: () => ({ started: true, paused: false, audible: true }),

@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Button, Field, Note, Segmented } from '../../../design';
 import { formatBytes } from '../../../lib/bytes';
 import { EPUB_WORDS, makeEpubFile } from '../export';
-import { useStudio } from '../studio/session/state';
+import { useStudio } from '../session/state';
 import { useMaking } from './making';
 import { MakingLine } from './MakingLine';
 import type { Weigh } from './weights';

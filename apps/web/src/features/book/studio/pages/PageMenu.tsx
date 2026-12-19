@@ -8,10 +8,10 @@
 import { isTextPage, MAX_PAGE_LAYERS, type PageRef } from '@slopesque/book';
 import { Button, IconButton, MenuButton, MenuItem, MenuSection } from '../../../../design';
 import { makeTextPage, type TextPageResult } from '../actions';
-import type { Live } from '../session/live';
-import { goTo } from '../session/pages';
-import { indexOf, useStudio } from '../session/state';
-import { applyBackground, duplicate, insert, remove } from '../session/structure';
+import type { Live } from '../../session/live';
+import { goTo } from '../../session/pages';
+import { indexOf, useStudio } from '../../session/state';
+import { applyBackground, duplicate, insert, remove } from '../../session/structure';
 
 export interface PageMenuItemsProps {
   live: Live;

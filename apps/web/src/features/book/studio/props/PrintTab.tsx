@@ -9,13 +9,13 @@ import { useMemo } from 'react';
 import { PrintCheckSection } from '../../print-check/PrintCheckSection';
 import { useBookReport } from '../../print-check/report';
 import { changeDraw } from '../actions';
-import { rebind } from '../session/binding';
-import { toggleCheck } from '../session/checks';
-import type { Live } from '../session/live';
-import { chooseOnPage, goTo, onEditor } from '../session/pages';
-import { indexOf, useStudio } from '../session/state';
-import { pageReader } from '../session/stored-pages';
-import { fillSheets } from '../session/structure';
+import { rebind } from '../../session/binding';
+import { toggleCheck } from '../../session/checks';
+import type { Live } from '../../session/live';
+import { chooseOnPage, goTo, onEditor } from '../../session/pages';
+import { indexOf, useStudio } from '../../session/state';
+import { pageReader } from '../../session/stored-pages';
+import { fillSheets } from '../../session/structure';
 
 export function PrintTab({ live }: { live: Live }) {
   const book = useStudio(s => s.book);

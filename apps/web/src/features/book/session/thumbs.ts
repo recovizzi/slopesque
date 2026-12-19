@@ -8,7 +8,7 @@
 // caught up.
 import { drawingHash, EMPTY_HASH, pageAssets, pageRenderSpec, placeOf, type Book, type Page } from '@slopesque/book';
 import type { BlobId, DrawDocument } from '@slopesque/draw';
-import type { EngineKit } from '../../../draw/editor';
+import type { EngineKit } from '../../draw/editor';
 import { indexOf } from './state';
 import type { Session } from './types';
 

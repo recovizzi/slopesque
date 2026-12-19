@@ -12,9 +12,9 @@ import { useStore } from '../../../app/store';
 import { BookPreview } from '../preview';
 import { BookRenders, type RenderStore } from '../render';
 import type { BookStore } from '../storage';
-import type { Live } from './session/live';
-import { goTo } from './session/pages';
-import { useStudio } from './session/state';
+import type { Live } from '../session/live';
+import { goTo } from '../session/pages';
+import { useStudio } from '../session/state';
 
 /** What the preview shows: the book on a page, or a version read. */
 export type Shown = { kind: 'book'; page: string } | { kind: 'version'; id: string } | null;

@@ -8,13 +8,13 @@ import type { ReactNode } from 'react';
 import { Button, Dot, Field, InlineEdit, LoadingState, Note } from '../../../../design';
 import { CoverProps } from '../cover/CoverProps';
 import { setImportant, setPageColour, setPageImage } from '../actions';
-import type { Live } from '../session/live';
+import type { Live } from '../../session/live';
 import { levelColour } from '../../print-check/level';
-import { indexOf, useMountedEditor, useStudio } from '../session/state';
-import { applyBackground, rename, setBook } from '../session/structure';
+import { indexOf, useMountedEditor, useStudio } from '../../session/state';
+import { applyBackground, rename, setBook } from '../../session/structure';
 import { BackgroundField } from './BackgroundField';
 import { ElementProps } from './ElementProps';
-import type { BookAssets } from '../assets';
+import type { BookAssets } from '../../session/assets';
 
 /** « 2 alertes à vérifier ». */
 export const alertsToCheck = (n: number) => `${n} alerte${n > 1 ? 's' : ''} à vérifier`;

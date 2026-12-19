@@ -5,10 +5,10 @@
 import { NAME_MAX, pageLabel, retitle } from '@slopesque/book';
 import { useState } from 'react';
 import { IconButton, InlineEdit, Pressable, Toolbar } from '../../../design';
-import type { Live } from './session/live';
-import { step } from './session/pages';
-import { indexOf, useStudio } from './session/state';
-import { setBook } from './session/structure';
+import type { Live } from '../session/live';
+import { step } from '../session/pages';
+import { indexOf, useStudio } from '../session/state';
+import { setBook } from '../session/structure';
 
 export const SAVED = 'Enregistré';
 export const SAVING = 'Enregistrement…';

@@ -1,6 +1,7 @@
 // « Terminer », step 1 (spec F-130…F-136): how the finished book is shown — its background (Uni, Étoilé, Neige) and
 // its settings (the colour of a plain one, the effect's intensity, the stars' or flakes' density), the book closed or
-// open at first, the ◀ ▶ buttons, the page number; the page-turn sound (the Sons tab's choice, the same component);
+// open at first, the ◀ ▶ buttons, the page number; the page-turn sound (the Sons tab's choice, the same component,
+// listened to here: a sound that does not play says why, a toast);
 // the starting volume, set in the Sons tab, recalled here; the link's description. Beside them, the book itself, small
 // and live (BookPreview `inset`).
 import {
@@ -11,11 +12,13 @@ import {
   type Background,
   type Presentation as Shown,
 } from '@slopesque/book';
+import { useStore } from '../../../app/store';
 import { Choice, cls, Field, Range, Segmented, Swatches, Switch, TextInput } from '../../../design';
+import { PageTurnChoice } from '../parts/PageTurn';
+import { useListen } from '../parts/useListen';
 import { BookPreview } from '../preview';
-import { setBook } from '../studio/session/structure';
-import { PageTurnChoice } from '../studio/sounds/PageTurn';
-import { useStudio } from '../studio/session/state';
+import { useStudio } from '../session/state';
+import { setBook } from '../session/structure';
 import { useFinish } from './context';
 
 const KINDS: { kind: Background['kind']; name: string }[] = [
@@ -23,6 +26,9 @@ const KINDS: { kind: Background['kind']; name: string }[] = [
   { kind: 'starry', name: 'Étoilé' },
   { kind: 'snow', name: 'Neige' },
 ];
+
+/** What the listening says (a sound that does not play): over the window. */
+const say = (message: string) => useStore.getState().fail(message);
 
 function StageColour({ value, onChange }: { value: string; onChange(c: string): void }) {
   return (
@@ -39,9 +45,10 @@ function StageColour({ value, onChange }: { value: string; onChange(c: string): 
 export function Presentation() {
   const finish = useFinish();
   const book = useStudio(s => s.book);
+  const listen = useListen(finish.assets, book.title, say);
   const p = book.presentation;
   const bg = p.background;
-  const edit = (patch: Partial<Shown>) => setBook(finish.live, { presentation: { ...p, ...patch } });
+  const edit = (patch: Partial<Shown>) => setBook(finish.session, { presentation: { ...p, ...patch } });
   const setBg = (b: Background) => edit({ background: b });
   return (
     <div className="mph-finish-presentation">
@@ -52,7 +59,7 @@ export function Presentation() {
           book={book}
           open
           page={p.startClosed ? (book.pages[0]?.id ?? null) : null}
-          thumbs={finish.live.thumbs.pictures}
+          thumbs={finish.thumbs}
           onClose={() => {}}
         />
       </div>
@@ -113,7 +120,7 @@ export function Presentation() {
         </Field>
         <Switch checked={p.showNavButtons} onChange={on => edit({ showNavButtons: on })} label="Boutons ◀ ▶" />
         <Switch checked={p.showPageIndicator} onChange={on => edit({ showPageIndicator: on })} label="Numéro de page" />
-        <PageTurnChoice live={finish.live} assets={finish.assets} say={() => undefined} />
+        <PageTurnChoice x={finish.session} listen={listen} />
         <p className="mph-out-small">
           Volume au départ : {Math.round(book.sound.defaultVolume * 100)} % (onglet Sons). Le son ne part qu’au premier
           geste du lecteur.

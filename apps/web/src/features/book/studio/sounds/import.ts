@@ -5,8 +5,8 @@
 // Brought in from the page turn's choice, it is chosen for it in the same step.
 import { addSound, changeSound, choosePageTurn, newUlid, type Sound } from '@slopesque/book';
 import { decodeSound, encodeSound, type DecodedSound, type EncodeOptions, type SoundQuality } from '../../sound';
-import type { BookAssets } from '../assets';
-import type { Session, SoundImport } from '../session/types';
+import type { BookAssets } from '../../session/assets';
+import type { Session, SoundImport } from '../../session/types';
 import { editPlan } from './model';
 
 /** How a file is read and compressed (tests: a fake one). */

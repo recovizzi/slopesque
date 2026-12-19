@@ -14,8 +14,8 @@ import {
 import { hueColor } from '@slopesque/engines';
 import { formatBytes } from '../../../../lib/bytes';
 import { formatDuration as formatTime } from '../../../../lib/time';
-import { changeSounds } from '../session/history';
-import type { Session } from '../session/types';
+import { changeSounds } from '../../session/history';
+import type { Session } from '../../session/types';
 
 /** « 1:42 », « 0:03 ». */
 export const formatDuration = (seconds: number): string =>

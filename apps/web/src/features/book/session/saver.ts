@@ -14,8 +14,8 @@ import {
   type PageRef,
 } from '@slopesque/book';
 import { keepHistory, referencedBlobs, type BlobId, type DrawDocument, type Snapshot } from '@slopesque/draw';
-import { onAway } from '../../../../lib/panel-shown';
-import { asStorageError } from '../../storage';
+import { onAway } from '../../../lib/panel-shown';
+import { asStorageError } from '../storage';
 import type { PageSlot, Saver, StudioCtx, StudioStore } from './types';
 
 export const SAVE_DELAY = 1000;

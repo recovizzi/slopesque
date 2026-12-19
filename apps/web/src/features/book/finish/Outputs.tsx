@@ -9,7 +9,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Button, Choice, cls, Icon, Note, useMedia, type IconName } from '../../../design';
 import { formatBytes } from '../../../lib/bytes';
 import { PublishOutput, usePublishHelp, usePublishReason } from '../publish';
-import { useStudio } from '../studio/session/state';
+import { useStudio } from '../session/state';
 import { useFinish } from './context';
 import { EpubOutput } from './EpubOutput';
 import { HtmlOutput } from './HtmlOutput';

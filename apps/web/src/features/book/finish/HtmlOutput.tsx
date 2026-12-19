@@ -6,8 +6,8 @@ import { HEAVY_FILE_BYTES, type Presentation } from '@slopesque/book';
 import { useState } from 'react';
 import { Button, Field, Note, Segmented } from '../../../design';
 import { formatBytes } from '../../../lib/bytes';
-import { setBook } from '../studio/session/structure';
-import { useStudio } from '../studio/session/state';
+import { setBook } from '../session/structure';
+import { useStudio } from '../session/state';
 import { makeHtml } from '../export';
 import { useFinish } from './context';
 import { useMaking } from './making';
@@ -29,7 +29,7 @@ export function HtmlOutput({ weigh }: { weigh: Weigh }) {
   const [site, setSite] = useState(false);
   const { state, make, cancel } = useMaking();
   const setQuality = (q: Quality) =>
-    setBook(finish.live, { presentation: { ...book.presentation, textureQuality: q } });
+    setBook(finish.session, { presentation: { ...book.presentation, textureQuality: q } });
   const bytes = weigh(quality).html;
   const name = `${book.slug}${site ? '-site.zip' : '.html'}`;
   const busy = state.kind === 'running';

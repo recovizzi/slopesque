@@ -18,14 +18,14 @@ import {
   Pressable,
   cssVars,
 } from '../../../../design';
-import type { Live } from '../session/live';
-import { useStudio } from '../session/state';
+import type { Live } from '../../session/live';
+import { useStudio } from '../../session/state';
 import type { SoundDrag } from './drag';
 import { askImport, isSoundFile, SOUND_ACCEPT } from './import';
 import { KIND_WORDS, soundColour, soundFacts, soundsTotal } from './model';
-import { pageTurnSound } from './PageTurn';
+import { pageTurnSound } from '../../parts/PageTurn';
 import { SoundDialog, type SoundDialogKind } from './SoundDialogs';
-import type { Listen } from './useListen';
+import type { Listen } from '../../parts/useListen';
 
 export interface SoundListProps {
   live: Live;

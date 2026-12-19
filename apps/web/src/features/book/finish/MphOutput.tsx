@@ -3,7 +3,7 @@
 // read from the device (by the outputs' list).
 import { Button } from '../../../design';
 import { formatBytes } from '../../../lib/bytes';
-import { useStudio } from '../studio/session/state';
+import { useStudio } from '../session/state';
 import { useFinish } from './context';
 import { useMaking } from './making';
 import { MakingLine } from './MakingLine';

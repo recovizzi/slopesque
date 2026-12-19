@@ -4,8 +4,8 @@
 // when another page was opened first.
 import { squareBook } from '@slopesque/book/fixtures';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DrawEditorHandle } from '../../../draw/editor';
-import { make } from '../../storage/test-support';
+import type { DrawEditorHandle } from '../../draw/editor';
+import { make } from '../storage/test-support';
 import { chooseOnPage, onEditor } from './pages';
 import { createStudio, studioCtx } from './state';
 

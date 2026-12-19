@@ -13,13 +13,13 @@ import { createFabric, type EngineKit } from '../../draw/editor';
 import { RasterStage } from '../raster';
 import { BookRenders } from '../render';
 import { STORAGE_ERRORS, type BookStore } from '../storage';
-import { bookAssets, type BookAssets } from './assets';
+import { bookAssets, type BookAssets } from '../session/assets';
 import { StudioPreview, type Shown } from './Preview';
-import { openSession, type Live } from './session/live';
-import { feedRenders } from './session/renders';
-import { StudioProvider } from './session/state';
+import { openSession, type Live } from '../session/live';
+import { feedRenders } from '../session/renders';
+import { StudioProvider } from '../session/state';
 import { StudioView } from './StudioView';
-import { chooseOnPage, goTo } from './session/pages';
+import { chooseOnPage, goTo } from '../session/pages';
 
 const Finish = lazy(() => import('../finish/Finish').then(m => ({ default: m.Finish })));
 
@@ -124,7 +124,8 @@ export function Studio({ store, id, onBack, kit = createFabric, layout, saveDela
       {finishing && (
         <Suspense fallback={null}>
           <Finish
-            live={opened.live}
+            session={opened.live}
+            thumbs={opened.live.thumbs.pictures}
             store={store}
             assets={opened.assets}
             renders={opened.renders}

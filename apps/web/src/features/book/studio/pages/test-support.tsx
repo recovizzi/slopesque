@@ -5,8 +5,8 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, vi } from 'vitest';
 import type { EngineKit } from '../../../draw/editor';
 import { MemoryBooks } from '../../storage';
-import { openSession, type Live } from '../session/live';
-import { StudioProvider } from '../session/state';
+import { openSession, type Live } from '../../session/live';
+import { StudioProvider } from '../../session/state';
 import { PageList } from './PageList';
 
 type Made = ReturnType<typeof squareBook>;

@@ -22,7 +22,7 @@ const SAME_END_MS = 60_000;
 
 /** The record of the book whose server id is `bookId` changed here (the open book, or one of the store). */
 async function syncLocal(finish: FinishContext, bookId: string, change: (p: Copy) => Copy) {
-  const open = finish.live.s.getState().book.publish;
+  const open = finish.session.s.getState().book.publish;
   if (open?.bookId === bookId) return finish.amend({ publish: change(open) });
   const metas = await finish.store.list();
   for (const m of metas) {
@@ -42,7 +42,7 @@ const endsAt =
 
 /** The open book's record set right against the list just read. */
 function followList(finish: FinishContext, books: readonly BookOnline[]) {
-  const p = finish.live.s.getState().book.publish;
+  const p = finish.session.s.getState().book.publish;
   if (!p || Date.parse(p.expiresAt) <= Date.now()) return;
   const there = books.find(b => b.bookId === p.bookId);
   if (!there) return void finish.amend({ publish: offline(p) }).catch(() => null);

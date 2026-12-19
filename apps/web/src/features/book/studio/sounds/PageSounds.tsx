@@ -3,8 +3,8 @@
 // it (« On entend : Forêt (depuis la page 2) »), and « Écouter depuis cette page », the preview on its spread.
 import { clearMark, markOf, putMark, SILENCE, type SoundTrack } from '@slopesque/book';
 import { Button, DrawerHeading, Field, Icon, Note, Select } from '../../../../design';
-import type { Live } from '../session/live';
-import { indexOf, useStudio } from '../session/state';
+import type { Live } from '../../session/live';
+import { indexOf, useStudio } from '../../session/state';
 import { editPlan, heardLine } from './model';
 
 export interface PageSoundsProps {

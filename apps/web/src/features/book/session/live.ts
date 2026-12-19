@@ -1,11 +1,12 @@
-// A book open in the studio (openspec add-book-app, book-app « Atelier »): its session (state.ts), its writing
-// (saver.ts), its thumbnails (thumbs.ts), the kit the page's editor draws with — one for the successive pages, its
-// pictures decoded once, its renderer making the thumbnails off screen —, the editor's handle while a page is open.
-// Once the open page and its neighbours are read, the thumbnails behind their content are caught up (a writable book).
-// Closing writes what waits, then lets the thumbnails, the kit and the addresses go.
-import type { Book } from '@slopesque/book';
-import type { DrawEditorHandle, EngineKit } from '../../../draw/editor';
-import type { BookStore } from '../../storage';
+// A book open (openspec add-book-app, book-app « Atelier »): its session alone (`createSession`: its state — state.ts —,
+// its memories, its writing — saver.ts —; what « Terminer » works on), or with what the studio adds (`openSession`):
+// its thumbnails (thumbs.ts), the kit the page's editor draws with — one for the successive pages, its pictures decoded
+// once, its renderer making the thumbnails off screen —, the editor's handle while a page is open. Once the open page
+// and its neighbours are read, the thumbnails behind their content are caught up (a writable book). Closing writes what
+// waits, then lets the thumbnails, the kit and the addresses go.
+import type { Book, Page } from '@slopesque/book';
+import type { DrawEditorHandle, EngineKit } from '../../draw/editor';
+import type { BookStore } from '../storage';
 import { loadPage, preload } from './pages';
 import { createSaver } from './saver';
 import { createStudio, releaseThumbs, studioCtx } from './state';
@@ -24,25 +25,30 @@ export interface Live extends Session {
   close(): Promise<void>;
 }
 
-export interface OpenAt {
+export interface SessionAt {
   store: BookStore;
   book: Book;
   writable: boolean;
   thumbs: ReadonlyMap<string, Blob>;
-  kit: EngineKit;
   /** The saver's delay (tests: none; default `SAVE_DELAY`). */
   delay?: number;
 }
 
-export function openSession(o: OpenAt): Live {
+/** The session of a book opened from `store`: its state, its memories, its writing (`onWritten`: a page written). */
+export function createSession(o: SessionAt & { onWritten?: (page: Page) => void }): Session {
   const s = createStudio({ store: o.store, book: o.book, writable: o.writable, thumbs: o.thumbs });
-  let thumbs: Thumbs | null = null;
   const c = studioCtx(s, o.store);
   const saver = createSaver(c, {
     ...(o.delay !== undefined && { delay: o.delay }),
-    onWritten: p => thumbs?.written(p),
+    ...(o.onWritten && { onWritten: o.onWritten }),
   });
-  const x: Session = { ...c, saver };
+  return { ...c, saver };
+}
+
+export function openSession(o: SessionAt & { kit: EngineKit }): Live {
+  let thumbs: Thumbs | null = null;
+  const x = createSession({ ...o, onWritten: p => thumbs?.written(p) });
+  const { s, saver } = x;
   thumbs = createThumbs(x, o.kit.renderer, { pictures: o.thumbs });
   const live: Live = {
     ...x,

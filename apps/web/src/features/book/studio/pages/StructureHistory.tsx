@@ -5,9 +5,9 @@
 import type { KeyboardEvent } from 'react';
 import { IconButton } from '../../../../design';
 import { typesText } from '../../../../lib/typing';
-import { redoStructure, undoStructure } from '../session/history';
-import type { Live } from '../session/live';
-import { useStudio } from '../session/state';
+import { redoStructure, undoStructure } from '../../session/history';
+import type { Live } from '../../session/live';
+import { useStudio } from '../../session/state';
 
 export function StructureHistory({ live }: { live: Live }) {
   const undo = useStudio(s => s.undo.length > 0);

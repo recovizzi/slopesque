@@ -20,13 +20,13 @@ import {
 } from '../../../../design';
 import { formatBytes } from '../../../../lib/bytes';
 import { estimateBytes, guessKind, useFilePlayer, type SoundQuality } from '../../sound';
-import type { BookAssets } from '../assets';
-import type { Live } from '../session/live';
-import { useStudio } from '../session/state';
-import type { SoundImport } from '../session/types';
+import type { BookAssets } from '../../session/assets';
+import type { Live } from '../../session/live';
+import { useStudio } from '../../session/state';
+import type { SoundImport } from '../../session/types';
 import { BROWSER_CODEC, makeSound, nameOfFile, type SoundCodec } from './import';
 import { formatDuration, KIND_WORDS, QUALITY_WORDS } from './model';
-import { LONG_TURN } from './PageTurn';
+import { LONG_TURN } from '../../parts/PageTurn';
 import { useDecodedSound, type Reading } from './useDecodedSound';
 
 /** The advised length of each kind, seconds (spec T-271: said, never refused). */

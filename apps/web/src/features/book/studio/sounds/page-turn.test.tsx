@@ -11,7 +11,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeKit } from '../../../draw/editor/test/fake-engine';
 import { editPlan } from './model';
-import { LONG_TURN } from './PageTurn';
+import { LONG_TURN } from '../../parts/PageTurn';
 import { fakeCodec, given, openBook, renderSounds, sessions, SOUND_IDS } from './test-support';
 
 const heard = vi.hoisted(() => ({ bytes: [] as ArrayBuffer[], rustle: new ArrayBuffer(8) }));
