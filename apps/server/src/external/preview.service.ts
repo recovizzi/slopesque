@@ -9,6 +9,9 @@ import { MediaService } from '../media/media.service.js';
 import { cardFields, pageMeta } from './page-meta.js';
 import { safeFetch } from './safe-fetch.js';
 
+/** Where a link's preview is kept in Redis, before its address (BookPreviews forgets a book's). */
+export const LINK_PREVIEW_KEY = 'link-preview:';
+
 @Injectable()
 export class PreviewService {
   private readonly log = new Logger('Aperçus');
@@ -23,7 +26,7 @@ export class PreviewService {
   async forText(text: string): Promise<LinkPreview | null> {
     const first = findLinks(text)[0];
     if (!first) return null;
-    const key = `link-preview:${first.href}`;
+    const key = `${LINK_PREVIEW_KEY}${first.href}`;
     const hit = await this.cache.get<{ p: LinkPreview | null }>(key);
     if (hit) return hit.p;
     let p = this.reading.get(first.href);

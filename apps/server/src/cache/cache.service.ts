@@ -6,6 +6,8 @@ import { ENV, type Env } from '../config/config.module.js';
 import { startupStep } from '../startup.js';
 
 const SWEEP_MS = 60_000;
+/** How many keys a SCAN step looks at (a hint to Redis). */
+const SCAN_COUNT = 500;
 
 type CacheState = 'ok' | 'down' | 'off';
 
@@ -60,6 +62,25 @@ export class CacheService implements OnModuleInit, OnApplicationShutdown {
     } catch {
       /* a cache miss next time */
     }
+  }
+
+  /** Deletes the keys that start with `prefix` and whose rest `match` accepts, read by SCAN (never KEYS: the server
+   *  goes on meanwhile); how many. Without Redis configured, none; Redis configured but down throws (nothing could
+   *  be deleted: the caller says so). */
+  async drop(prefix: string, match: (rest: string) => boolean): Promise<number> {
+    if (this.state === 'off') return 0;
+    if (this.state === 'down') throw new Error('Redis injoignable');
+    const redis = this.redis!,
+      pattern = `${prefix.replace(/[*?[\]\\]/g, '\\$&')}*`;
+    let cursor = '0',
+      n = 0;
+    do {
+      const [next, keys] = await redis.scan(cursor, 'MATCH', pattern, 'COUNT', SCAN_COUNT);
+      cursor = next;
+      const gone = keys.filter(k => k.startsWith(prefix) && match(k.slice(prefix.length)));
+      if (gone.length) n += await redis.del(...gone);
+    } while (cursor !== '0');
+    return n;
   }
 
   /** Counts a hit in a window; true while under `count`. Redis when it is there, memory otherwise. */

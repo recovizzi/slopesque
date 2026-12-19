@@ -1,9 +1,10 @@
-// The books' step of the retention's pass (data-retention, T-186): the books ended deleted — rows and files — and the
-// books' bucket swept of the files no book references any more, once older than BOOKS_UPLOAD_KEEP_MS (an upload
-// abandoned, a version replaced, a book taken by another's name, an account deleted); an upload under way keeps its
-// files. Idempotent: what a failure leaves, the next pass takes.
+// The books' step of the retention's pass (data-retention, T-186): the books ended deleted — rows, Slopesque's previews
+// of their addresses (BookPreviews), files — and the books' bucket swept of the files no book references any more,
+// once older than BOOKS_UPLOAD_KEEP_MS (an upload abandoned, a version replaced, a book taken by another's name, an
+// account deleted); an upload under way keeps its files. Idempotent: what a failure leaves, the next pass takes.
 import { Injectable, Logger } from '@nestjs/common';
 import { BookFiles, bookKey, leftToSweep } from './book-files.js';
+import { BookPreviews } from './book-previews.js';
 import { BookStore } from './book-store.js';
 import { BooksConfig } from './books-config.js';
 
@@ -24,6 +25,7 @@ export class BookSweep {
     private readonly store: BookStore,
     private readonly files: BookFiles,
     private readonly config: BooksConfig,
+    private readonly previews: BookPreviews,
   ) {}
 
   async run(): Promise<BooksPurged> {
@@ -31,6 +33,7 @@ export class BookSweep {
     try {
       const ended = await this.store.expired();
       out.books = ended.length;
+      await this.previews.forget(ended.map(b => b.name));
       for (const b of ended)
         out.bytes += await this.files.removeBook(this.log, b.id).catch(leftToSweep(this.log, `« ${b.name} »`));
       if (ended.length)

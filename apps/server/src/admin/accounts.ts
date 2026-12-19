@@ -2,7 +2,8 @@
 import { newCode, normalizeKey } from '@slopesque/engines';
 import { eq, sql } from 'drizzle-orm';
 import type { Db } from '../db/db.module.js';
-import { accounts, messages, palmares, roomMembers } from '../db/schema.js';
+import { BookPreviews } from '../books/book-previews.js';
+import { accounts, books, messages, palmares, roomMembers } from '../db/schema.js';
 import { UserError } from '../errors.js';
 import { command, type Command } from './context.js';
 
@@ -60,7 +61,7 @@ export const accountCommands: Record<string, Command> = {
   'accounts:delete': command(
     '<uuid> | --code XXXX-XXXX-XXXX-XXXX [--yes]',
     'efface un joueur et tout ce qui le concerne : compte, places dans les salons, messages, palmarès, livres publiés (définitif)',
-    async ({ args, str, confirm, db, store, accts, log }) => {
+    async ({ args, str, confirm, app, db, store, accts, log }) => {
       const code = str('code');
       const a = code ? await accts.byCode(code) : await accountById(db, args[0]);
       if (!a)
@@ -83,7 +84,10 @@ export const accountCommands: Record<string, Command> = {
         .delete(palmares)
         .where(sql`${palmares.data}->>'player' = ${a.id}`)
         .returning({ id: palmares.id });
+      // his books go with the account (cascade): Slopesque's previews of their addresses with them
+      const names = (await db.select({ name: books.name }).from(books).where(eq(books.ownerId, a.id))).map(b => b.name);
       await db.delete(accounts).where(eq(accounts.id, a.id)); // his places, reactions, names follow (cascade); a room he hosted has no host
+      await app.get(BookPreviews).forget(names);
       for (const roomId of inRooms) await store.notify({ type: 'members-changed', roomId });
       await log(a.id, { rooms: inRooms.length, messages: msgs.length, palmares: pal.length });
       console.log(

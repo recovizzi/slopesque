@@ -20,6 +20,7 @@ import { CacheService } from '../cache/cache.service.js';
 import { UserError } from '../errors.js';
 import { StorageService } from '../storage/storage.service.js';
 import { BookFiles, leftToSweep } from './book-files.js';
+import { BookPreviews } from './book-previews.js';
 import { BookReader } from './book-reader.js';
 import { BookStore } from './book-store.js';
 import { BookUploads, UPLOAD_ERRORS } from './book-uploads.js';
@@ -52,6 +53,7 @@ export class BooksService {
     private readonly uploads: BookUploads,
     private readonly storage: StorageService,
     private readonly cache: CacheService,
+    private readonly previews: BookPreviews,
   ) {}
 
   /** The name folded, and whether this book may take it (its own name is free for it). */
@@ -110,10 +112,12 @@ export class BooksService {
     return bookOnline(this.config, row);
   }
 
-  /** Offline at once, its name free; its files deleted now (else at the sweep, the storage being down). */
+  /** Offline at once, its name free; its files deleted now (else at the sweep, the storage being down); Slopesque's
+   *  previews of its address forgotten (never in the way: a failure is logged). */
   async unpublish(accountId: string, bookId: string): Promise<null> {
     const row = await this.store.remove(bookId, accountId);
     if (!row) throw new UserError(BOOK_ERRORS.offline);
+    await this.previews.forget([row.name]);
     await this.files.removeBook(this.log, bookId).catch(leftToSweep(this.log, `« ${row.name} »`));
     this.log.log(`« ${row.name} » retiré par son auteur`);
     return null;

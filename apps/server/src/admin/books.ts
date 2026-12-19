@@ -1,9 +1,11 @@
 // Admin commands: Ma Petite Histoire's published books (add-book-app, « Livres publiés ») — books:list, books:show
 // <nom|id> and books:delete <nom|id> (by its address's name or its internal id), books:stats. A book is deleted on
-// request, at once: its row, its name free, its files; logged in admin_log.
+// request, at once: its row, its name free, Slopesque's previews of its address (the rooms being played see them go),
+// its files; logged in admin_log.
 import { Logger } from '@nestjs/common';
 import { DAY } from '@slopesque/shared';
 import { BookFiles } from '../books/book-files.js';
+import { BookPreviews } from '../books/book-previews.js';
 import { BookStore, type BookRow } from '../books/book-store.js';
 import { BooksConfig } from '../books/books-config.js';
 import { booksStateLine, BooksStatus } from '../books/books-status.js';
@@ -75,15 +77,17 @@ export const booksCommands: Record<string, Command> = {
       }
       const gone = await ctx.app.get(BookStore).remove(b.id);
       if (!gone) throw new UserError(NONE);
+      const previews = await ctx.app.get(BookPreviews).forget([b.name]);
       const freed = await ctx.app
         .get(BookFiles)
         .removeBook(new Logger('Livres'), b.id)
         .catch(() => null);
-      await ctx.log(b.name, { book: b.id, owner: b.ownerId, title: b.title });
+      await ctx.log(b.name, { book: b.id, owner: b.ownerId, title: b.title, previews });
       console.log(
-        freed === null
+        (freed === null
           ? 'Livre supprimé ; ses fichiers le seront au prochain ménage (stockage injoignable).'
-          : `Livre supprimé, ${mb(freed)} libérés.`,
+          : `Livre supprimé, ${mb(freed)} libérés.`) +
+          (previews ? ` Aperçu retiré de ${previews} message(s) du chat.` : ''),
       );
     },
   ),
