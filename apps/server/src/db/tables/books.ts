@@ -18,13 +18,18 @@ export const books = pgTable(
       .notNull()
       .references(() => accounts.id, { onDelete: 'cascade' }),
     title: text('title').notNull(),
+    /** Its author as the book names him (the manifest's), not the account's name. */
+    author: text('author').notNull(),
     lang: text('lang').notNull(),
     /** The served version's build hash: the keys of its manifest and its preview picture. */
     buildHash: text('build_hash').notNull(),
     /** Every file of the served version, the manifest and the preview picture included. */
     bytes: bigint('bytes', { mode: 'number' }).notNull(),
     files: integer('files').notNull(),
+    /** Its page pictures (the manifest's `textures.pages`: covers included). */
     pages: integer('pages').notNull(),
+    /** Its interior pages, as the studio counts them (`interiorPageCount`). */
+    interiorPages: integer('interior_pages').notNull(),
     createdAt: at('created_at'),
     publishedAt: instant('published_at'),
     expiresAt: instant('expires_at'),
@@ -36,11 +41,12 @@ export const books = pgTable(
   ],
 );
 
-/** What a book's file is: a texture, a sound, its manifest, its preview picture. */
-export type BookFileKind = 'texture' | 'audio' | 'manifest' | 'og';
+/** What a book's file is: a texture, a sound, its manifest, its preview picture, its cover's thumbnail (the chat's
+ *  card). */
+export type BookFileKind = 'texture' | 'audio' | 'manifest' | 'og' | 'cover';
 
-/** A file of a book's served version: a texture or a sound by its SHA-256, the manifest and the preview picture by the
- *  build hash. */
+/** A file of a book's served version: a texture or a sound by its SHA-256, the manifest, the preview picture and the
+ *  cover's thumbnail by the build hash. */
 export const bookFiles = pgTable(
   'book_files',
   {

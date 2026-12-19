@@ -1,6 +1,7 @@
-// Ma Petite Histoire's publication intents (book-publish): outside any room — a book is its author's account's.
+// Ma Petite Histoire's publication intents (book-publish): outside any room — a book is its author's account's —, but
+// its card sent to the chat of the room I am in, as a message of mine (its rate the chat's).
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
-import { IntentRunner } from '../realtime/intent-runner.js';
+import { IntentRunner, SLOW_DOWN } from '../realtime/intent-runner.js';
 import type { AppSocket } from '../realtime/socket-types.js';
 import { BooksService } from './books.service.js';
 
@@ -38,5 +39,13 @@ export class BooksGateway {
   @SubscribeMessage('book:unpublish')
   unpublish(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.run('book:unpublish', b, v => this.books.unpublish(this.me(s), v.bookId));
+  }
+
+  @SubscribeMessage('book:send')
+  send(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
+    return this.intents.inRoom(s, 'book:send', b, async (v, rt, me) => {
+      await this.intents.limit(s, 'messages', SLOW_DOWN.messages);
+      return this.books.send(rt, me.id, v.bookId);
+    });
   }
 }

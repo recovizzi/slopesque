@@ -1,23 +1,25 @@
 // A book's upload over HTTP (T-184, T-193, T-195c), each request with its ticket (X-Ticket): the manifest first —
 // checked whole, the files it names by fingerprint, what the server lacks answered —, then one file per request (its
 // bytes judged, its fingerprint recomputed), then the commit: every file there, the weight within the limit, the
-// manifest the server writes (the files' addresses, the build hash for its own reader) and the preview picture stored,
-// and the book switched to its new version in one transaction. The files of an abandoned upload wait for a retry,
+// manifest the server writes (the files' addresses, the build hash for its own reader), the preview picture and the
+// cover's thumbnail stored, and the book switched to its new version in one transaction; what Slopesque shows of the
+// book then follows it (BookFollow). The files of an abandoned upload wait for a retry,
 // then the sweep takes them.
 import { Injectable, Logger } from '@nestjs/common';
+import { interiorPageCount } from '@slopesque/book';
 import { BOOK_ERRORS, BOOK_UPLOAD, bookQuotaError, bookWeightError, type BookCommitResult } from '@slopesque/shared';
 import { UserError } from '../errors.js';
 import { sha256 } from '../hash.js';
 import { checkAudio, checkTexture } from './book-bytes.js';
 import { BOOK_FILE_TYPES, BookFiles, bookKey, leftToSweep } from './book-files.js';
-import { BookPreviews } from './book-previews.js';
+import { BookFollow } from './book-follow.js';
 import { readManifest, servedManifest } from './book-manifest.js';
 import { BookReader } from './book-reader.js';
 import { BookStore, type BookFileRow } from './book-store.js';
 import { BookTickets, type UploadTicket } from './book-tickets.js';
 import { bookOnline } from './book-view.js';
 import { BooksConfig } from './books-config.js';
-import { ogImage } from './og-image.js';
+import { coverThumbnail, ogImage } from './og-image.js';
 
 export const UPLOAD_ERRORS = {
   manifestFirst: "Envoie d'abord le manifeste.",
@@ -41,7 +43,7 @@ export class BookUploads {
     private readonly reader: BookReader,
     private readonly store: BookStore,
     private readonly files: BookFiles,
-    private readonly previews: BookPreviews,
+    private readonly follow: BookFollow,
   ) {
     this.tickets = new BookTickets(config.keepMs);
   }
@@ -145,9 +147,15 @@ export class BookUploads {
     );
     if (!cover) return { reason: 'missing', missing: [t.manifest.manifest.textures.pages[0]!.full] };
     const og = await ogImage(cover, manifest.presentation);
+    const thumbnail = await coverThumbnail(cover, manifest.presentation);
     await this.files.put(bookKey(t.bookId, 'manifest', hash), json, BOOK_FILE_TYPES.manifest.type);
     await this.files.put(bookKey(t.bookId, 'og', hash), og, BOOK_FILE_TYPES.og.type);
-    rows.push({ kind: 'manifest', sha256: hash, bytes: json.length }, { kind: 'og', sha256: hash, bytes: og.length });
+    await this.files.put(bookKey(t.bookId, 'cover', hash), thumbnail, BOOK_FILE_TYPES.cover.type);
+    rows.push(
+      { kind: 'manifest', sha256: hash, bytes: json.length },
+      { kind: 'og', sha256: hash, bytes: og.length },
+      { kind: 'cover', sha256: hash, bytes: thumbnail.length },
+    );
 
     const r = await this.store.commit(
       {
@@ -155,9 +163,11 @@ export class BookUploads {
         ownerId: t.accountId,
         name: t.name,
         title: manifest.title,
+        author: manifest.author,
         lang: manifest.lang,
         buildHash: hash,
         pages: manifest.textures.pages.length,
+        interiorPages: interiorPageCount(manifest),
         files: rows,
       },
       new Date(Date.now() + this.config.lifetimeMs),
@@ -167,7 +177,7 @@ export class BookUploads {
     if (r === 'quota') throw new UserError(bookQuotaError(this.config.bookLimit));
     if (r === 'owner') throw new UserError(BOOK_ERRORS.owner);
     this.tickets.done(ticket);
-    await this.previews.published(r.row.name, r.gone);
+    await this.follow.published(r.row, r.gone);
     const kept = new Set(rows.map(f => bookKey(t.bookId, f.kind, f.sha256)));
     const old = r.previous
       .map(f => ({ key: bookKey(t.bookId, f.kind, f.sha256), bytes: f.bytes }))

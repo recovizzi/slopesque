@@ -12,7 +12,7 @@ import { HOME_BOOK_MAX_BYTES } from '@slopesque/book';
 import { fixtureManifest } from '@slopesque/book/fixtures';
 import { parseEnv } from '@slopesque/shared';
 import type { BookRow } from '../../src/books/book-store.js';
-import { bookOnline } from '../../src/books/book-view.js';
+import { bookCard, bookOnline } from '../../src/books/book-view.js';
 import { BooksConfig } from '../../src/books/books-config.js';
 import { HOME_BOOK_DIR, readHomeBook } from '../../src/books/home-book.js';
 
@@ -120,10 +120,14 @@ describe('a public book address', () => {
     expect(c.hosting()?.origin).toBe('https://livres.example.test');
     const at = new Date(0);
     const row: BookRow = {
-      ...{ id: 'b', name: 'pipo', ownerId: 'a', title: 'Pipo', lang: 'fr', buildHash: 'h' },
-      ...{ bytes: 1, files: 1, pages: 4, createdAt: at, publishedAt: at, expiresAt: at },
+      ...{ id: 'b', name: 'pipo', ownerId: 'a', title: 'Pipo', author: 'Léa', lang: 'fr', buildHash: 'h' },
+      ...{ bytes: 1, files: 1, pages: 4, interiorPages: 2, createdAt: at, publishedAt: at, expiresAt: at },
     };
     expect(bookOnline(c, row).url).toBe('https://livres.example.test/pipo/');
+    expect(bookCard(c, row)).toMatchObject({
+      url: 'https://livres.example.test/pipo/',
+      cover: 'https://livres.example.test/pipo/cover.webp?v=h',
+    });
     expect(c.uploadUrl).toBe('https://jeu.example.test/api/books/upload');
     for (const v of [c.url('pipo'), c.homeUrl, c.hosting()!.origin]) expect(v).not.toContain('jeu.example.test');
   });

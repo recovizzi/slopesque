@@ -1,6 +1,6 @@
 // The books' files in their own bucket (media-storage, « Compartiment des livres publiés »; T-185): under the book's
 // internal id, a texture or a sound by its fingerprint (`<id>/f/<sha256>.webp|mp3`: a republication sends only what
-// changed), the manifest and the preview picture by the build hash. No file is shared between two books: a book's
+// changed), the manifest, the preview picture and the cover's thumbnail by the build hash. No file is shared between two books: a book's
 // files are its prefix.
 import { Inject, Injectable, type Logger } from '@nestjs/common';
 import { GetObjectCommand, ListObjectsV2Command, PutObjectCommand, type S3Client } from '@aws-sdk/client-s3';
@@ -15,9 +15,11 @@ export const BOOK_FILE_TYPES: Record<BookFileKind, { ext: string; type: string }
   audio: { ext: 'mp3', type: 'audio/mpeg' },
   manifest: { ext: 'json', type: 'application/json; charset=utf-8' },
   og: { ext: 'jpg', type: 'image/jpeg' },
+  cover: { ext: 'webp', type: 'image/webp' },
 };
 
-/** Where a file of a book is: a texture or a sound by its SHA-256, the manifest and the preview by the build hash. */
+/** Where a file of a book is: a texture or a sound by its SHA-256, the manifest, the preview and the cover's thumbnail
+ *  by the build hash. */
 export function bookKey(bookId: string, kind: BookFileKind, hash: string) {
   const ext = BOOK_FILE_TYPES[kind].ext;
   return kind === 'texture' || kind === 'audio' ? `${bookId}/f/${hash}.${ext}` : `${bookId}/${kind}-${hash}.${ext}`;

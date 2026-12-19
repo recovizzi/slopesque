@@ -20,7 +20,7 @@ import type { RoomRules } from '../../rooms/saved-rules.js';
 import { at } from './at.js';
 import type { MessageData } from './message-data.js';
 
-export type { KeptChatPoll, MessageData, StoredChatPoll } from './message-data.js';
+export type { KeptChatPoll, MessageData, StoredBookCard, StoredChatPoll } from './message-data.js';
 /** What a result keeps in `data`: the event as sent, without what is read at list time. */
 export type PalmaresData = Omit<PalmaresEvent, 'at' | 'game' | 'name' | 'hue'>;
 

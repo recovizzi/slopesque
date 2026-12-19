@@ -128,7 +128,8 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: publishing a book', () => {
     expect(rows.map(r => r.sha256 as string)).not.toContain(oldCover);
     const keys = await bucketKeys(`${first.bookId}/`);
     expect(keys).not.toContain(`${first.bookId}/f/${oldCover}.webp`);
-    expect(keys.filter(k => !k.includes('/f/'))).toHaveLength(2); // one manifest and one preview: the new ones
+    // one manifest, one preview and one cover's thumbnail: the new ones
+    expect(keys.filter(k => !k.includes('/f/'))).toHaveLength(3);
   });
 
   it('refuses an upload without a valid ticket, a file not named, damaged or of the wrong kind', async () => {

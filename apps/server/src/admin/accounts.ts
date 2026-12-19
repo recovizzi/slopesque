@@ -2,7 +2,7 @@
 import { newCode, normalizeKey } from '@slopesque/engines';
 import { eq, sql } from 'drizzle-orm';
 import type { Db } from '../db/db.module.js';
-import { BookPreviews } from '../books/book-previews.js';
+import { BookFollow } from '../books/book-follow.js';
 import { accounts, books, messages, palmares, roomMembers } from '../db/schema.js';
 import { UserError } from '../errors.js';
 import { command, type Command } from './context.js';
@@ -84,10 +84,10 @@ export const accountCommands: Record<string, Command> = {
         .delete(palmares)
         .where(sql`${palmares.data}->>'player' = ${a.id}`)
         .returning({ id: palmares.id });
-      // his books go with the account (cascade): Slopesque's previews of their addresses with them
-      const names = (await db.select({ name: books.name }).from(books).where(eq(books.ownerId, a.id))).map(b => b.name);
+      // his books go with the account (cascade): what Slopesque shows of them (previews, cards) with them
+      const his = await db.select({ id: books.id, name: books.name }).from(books).where(eq(books.ownerId, a.id));
       await db.delete(accounts).where(eq(accounts.id, a.id)); // his places, reactions, names follow (cascade); a room he hosted has no host
-      await app.get(BookPreviews).forget(names);
+      await app.get(BookFollow).gone(his);
       for (const roomId of inRooms) await store.notify({ type: 'members-changed', roomId });
       await log(a.id, { rooms: inRooms.length, messages: msgs.length, palmares: pal.length });
       console.log(

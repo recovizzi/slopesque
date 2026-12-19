@@ -20,14 +20,21 @@ export interface BookVersion {
   ownerId: string;
   name: string;
   title: string;
+  author: string;
   lang: string;
   buildHash: string;
   pages: number;
+  interiorPages: number;
   files: BookFileRow[];
 }
-/** A commit: the book online (and the files of its previous version, to delete after the switch; `gone`, the names
- *  whose address leads to another book or none now — an ended book's taken, this book's former one), or why not. */
-export type StoreCommit = { row: BookRow; previous: BookFileRow[]; gone: string[] } | 'taken' | 'quota' | 'owner';
+/** A book's address that no longer leads to it: the book's internal id and that name. */
+export interface GoneBook {
+  id: string;
+  name: string;
+}
+/** A commit: the book online (and the files of its previous version, to delete after the switch; `gone`, the
+ *  addresses that lead to another book or none now — an ended book's name taken, this book's former one), or why not. */
+export type StoreCommit = { row: BookRow; previous: BookFileRow[]; gone: GoneBook[] } | 'taken' | 'quota' | 'owner';
 
 /** A book's internal id, as the console is given it. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -148,16 +155,18 @@ export class BookStore {
         const ended = await tx
           .delete(books)
           .where(and(eq(books.name, v.name), lte(books.expiresAt, now), ne(books.id, v.bookId)))
-          .returning({ id: books.id });
+          .returning({ id: books.id, name: books.name });
         const previous = old ? await tx.select().from(bookFiles).where(eq(bookFiles.bookId, v.bookId)) : [];
         const values = {
           name: v.name,
           title: v.title,
+          author: v.author,
           lang: v.lang,
           buildHash: v.buildHash,
           bytes: v.files.reduce((n, f) => n + f.bytes, 0),
           files: v.files.length,
           pages: v.pages,
+          interiorPages: v.interiorPages,
           publishedAt: now,
           expiresAt,
         };
@@ -169,7 +178,7 @@ export class BookStore {
               .returning();
         await tx.delete(bookFiles).where(eq(bookFiles.bookId, v.bookId));
         await tx.insert(bookFiles).values(v.files.map(f => ({ bookId: v.bookId, ...f })));
-        const gone = [...(ended.length ? [v.name] : []), ...(old && old.name !== v.name ? [old.name] : [])];
+        const gone = [...ended, ...(old && old.name !== v.name ? [{ id: old.id, name: old.name }] : [])];
         return { row: row!, previous: previous.map(({ kind, sha256, bytes }) => ({ kind, sha256, bytes })), gone };
       });
     } catch (e) {

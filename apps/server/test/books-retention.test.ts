@@ -27,7 +27,8 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the 30 days of a published book', ()
     const old = await publish(lea, unique('vieux'), await smallBook());
     const young = await publish(lea, unique('jeune'), await smallBook());
     const youngKeys = await bucketKeys(`${young.bookId}/`);
-    expect(await bucketKeys(`${old.bookId}/`)).toHaveLength(12); // 10 textures, the manifest, the preview
+    // 10 textures, the manifest, the preview, the cover's thumbnail
+    expect(await bucketKeys(`${old.bookId}/`)).toHaveLength(13);
     await ended(old.bookId);
     expect(await srv.admin('purge:run')).toMatch(/[1-9]\d* livre\(s\) supprimé\(s\)/);
     expect(await srv.db`select 1 from books where id = ${old.bookId}`).toHaveLength(0);
@@ -83,6 +84,8 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the 30 days of a published book', ()
       const listed = await srv.admin('books:list');
       expect(listed).toContain(b.name);
       expect(listed).toMatch(/publié le .+, jusqu'au /);
+      // the interior pages as the studio counts them, then the page pictures (covers included)
+      expect(listed).toContain('2 pages, 4 images de page');
       expect(await srv.admin('books:list', '--account', lea.id)).toContain(`${srv.BOOKS}/${b.name}/`);
     });
 
@@ -98,7 +101,8 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the 30 days of a published book', ()
       const shown = await srv.admin('books:show', b.name);
       expect(shown).toContain(`identifiant : ${b.bookId}`);
       expect(shown).toContain('auteur : Léa');
-      for (const kind of ['10 texture', '1 manifest', '1 og'])
+      expect(shown).toContain('2 pages, 4 images de page');
+      for (const kind of ['10 texture', '1 manifest', '1 og', '1 cover'])
         expect(shown).toMatch(new RegExp(`${kind} \\(\\d+\\.\\d Mo\\)`));
     });
 

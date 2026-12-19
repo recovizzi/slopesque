@@ -50,9 +50,9 @@ entre guillemets : `pnpm prod:admin rooms:create --name "Le salon du jeudi"`.
 | `media:delete <id>` | Retire une image, un sticker ou un emoji, partout où il sert |
 | `decks <nom>` | Les créations de Paquets de cartes (jeux d'atouts, dos, noms de robots) des comptes de ce pseudo : id, nom, images, poids (un jeu de noms : ses noms) |
 | `decks:delete <id>` | Supprime une création (modération) : ses images effacées, les salons qui la montraient reprennent le Classique à la donne suivante |
-| `books:list [--account <uuid>] [--expiring]` | Les livres publiés en ligne (Ma Petite Histoire) : nom, titre, auteur, poids, fin, adresse ; `--expiring` : ceux qui finissent dans les 7 jours |
-| `books:show <nom\|id>` | Un livre, par le nom de son adresse ou son identifiant interne : adresse, auteur, dates, fichiers |
-| `books:delete <nom\|id>` | Retire un livre tout de suite (sur demande, après un abus) : il n'est plus en ligne, son nom est libre, ses fichiers effacés, ses aperçus retirés du chat de Slopesque (les salons ouverts le voient aussitôt) |
+| `books:list [--account <uuid>] [--expiring]` | Les livres publiés en ligne (Ma Petite Histoire) : nom, titre, auteur, pages, poids, fin, adresse ; `--expiring` : ceux qui finissent dans les 7 jours |
+| `books:show <nom\|id>` | Un livre, par le nom de son adresse ou son identifiant interne : adresse, auteur, dates, pages, fichiers |
+| `books:delete <nom\|id>` | Retire un livre tout de suite (sur demande, après un abus) : il n'est plus en ligne, son nom est libre, ses fichiers effacés, ses aperçus retirés du chat de Slopesque et ses cartes passées hors ligne (les salons ouverts le voient aussitôt) |
 | `books:stats` | Les livres en ligne, leur place, ceux qui finissent dans les 7 jours, les réglages |
 | `media:stats` | La place prise par usage, les images du chat qui expirent dans les 24 h |
 | `purge:run` | La purge planifiée tout de suite (messages et propositions de plus de 30 jours, images expirées, livres publiés arrivés à leur fin et fichiers de livres sans livre) |
@@ -96,6 +96,9 @@ pnpm prod:admin books:show <nom>          # son auteur, ses dates
 pnpm prod:admin books:delete <nom>        # retiré tout de suite : « Ce livre n'est plus en ligne »
 pnpm prod:admin accounts:delete <uuid>    # si besoin, son auteur (et tous ses livres)
 ```
+
+`books:list` et `books:show` comptent les pages de deux façons : « 24 pages, 28 images de page » — les pages
+intérieures, comme le studio les compte, puis les images de page du livre publié (couvertures comprises).
 
 Un livre publié reste en ligne 30 jours (`BOOKS_TTL_DAYS`), puis la purge horaire l'efface, fichiers compris. Les livres
 comptent dans la place du serveur : à 98 %, une nouvelle publication est refusée, les livres en ligne se lisent toujours.

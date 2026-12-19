@@ -1,11 +1,12 @@
 // Admin commands: Ma Petite Histoire's published books (add-book-app, « Livres publiés ») — books:list, books:show
 // <nom|id> and books:delete <nom|id> (by its address's name or its internal id), books:stats. A book is deleted on
-// request, at once: its row, its name free, Slopesque's previews of its address (the rooms being played see them go),
-// its files; logged in admin_log.
+// request, at once: its row, its name free, Slopesque's previews of its address and its cards in the chat (the rooms
+// being played see them go), its files; logged in admin_log. A book's pages are said twice: its interior pages as the
+// studio counts them, and its page pictures (covers included).
 import { Logger } from '@nestjs/common';
 import { DAY } from '@slopesque/shared';
 import { BookFiles } from '../books/book-files.js';
-import { BookPreviews } from '../books/book-previews.js';
+import { BookFollow } from '../books/book-follow.js';
 import { BookStore, type BookRow } from '../books/book-store.js';
 import { BooksConfig } from '../books/books-config.js';
 import { booksStateLine, BooksStatus } from '../books/books-status.js';
@@ -17,6 +18,8 @@ const NONE = 'Aucun livre en ligne sous ce nom.';
 const mb = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} Mo`;
 const ownerName = (name: string) => name || 'sans pseudo';
 const ended = (b: BookRow) => b.expiresAt.getTime() <= Date.now();
+/** « 24 pages, 28 images de page ». */
+const pages = (b: BookRow) => `${b.interiorPages} pages, ${b.pages} images de page`;
 
 async function findBook({ args, app }: Ctx) {
   const key = (args[0] ?? '').trim();
@@ -28,7 +31,7 @@ async function findBook({ args, app }: Ctx) {
 export const booksCommands: Record<string, Command> = {
   'books:list': command(
     '[--account <uuid>] [--expiring]',
-    'les livres publiés : nom, titre, auteur, poids, dates de publication et de fin (--expiring : ceux qui finissent dans les 7 jours)',
+    'les livres publiés : nom, titre, auteur, pages, poids, dates de publication et de fin (--expiring : ceux qui finissent dans les 7 jours)',
     async ({ app, str, has, date }) => {
       const account = str('account');
       if (account !== undefined && !UUID.test(account))
@@ -41,7 +44,7 @@ export const booksCommands: Record<string, Command> = {
       console.log(`${rows.length} livre(s) en ligne`);
       for (const { book: b, owner } of rows)
         console.log(
-          `  ${b.name.padEnd(30)} « ${b.title} »  ${ownerName(owner)} · ${mb(b.bytes)} · publié le ${date(b.publishedAt)}, jusqu'au ${date(b.expiresAt)}` +
+          `  ${b.name.padEnd(30)} « ${b.title} »  ${ownerName(owner)} · ${pages(b)} · ${mb(b.bytes)} · publié le ${date(b.publishedAt)}, jusqu'au ${date(b.expiresAt)}` +
             (config.enabled ? `\n    ${config.url(b.name)}` : ''),
         );
     },
@@ -61,7 +64,7 @@ export const booksCommands: Record<string, Command> = {
         `  identifiant : ${b.id}`,
         `  auteur : ${ownerName(b.owner)} (${b.ownerId})`,
         `  publié le ${ctx.date(b.publishedAt)}, en ligne jusqu'au ${ctx.date(b.expiresAt)}`,
-        `  ${b.pages} pages, ${mb(b.bytes)}, ${b.files} fichier(s) : ${[...kinds].map(([k, v]) => `${v.n} ${k} (${mb(v.bytes)})`).join(', ')}`,
+        `  ${pages(b)}, ${mb(b.bytes)}, ${b.files} fichier(s) : ${[...kinds].map(([k, v]) => `${v.n} ${k} (${mb(v.bytes)})`).join(', ')}`,
         `  construction : ${b.buildHash}`,
       ].join('\n'),
     );
@@ -77,17 +80,18 @@ export const booksCommands: Record<string, Command> = {
       }
       const gone = await ctx.app.get(BookStore).remove(b.id);
       if (!gone) throw new UserError(NONE);
-      const previews = await ctx.app.get(BookPreviews).forget([b.name]);
+      const { previews, cards } = await ctx.app.get(BookFollow).gone([b]);
       const freed = await ctx.app
         .get(BookFiles)
         .removeBook(new Logger('Livres'), b.id)
         .catch(() => null);
-      await ctx.log(b.name, { book: b.id, owner: b.ownerId, title: b.title, previews });
+      await ctx.log(b.name, { book: b.id, owner: b.ownerId, title: b.title, previews, cards });
       console.log(
         (freed === null
           ? 'Livre supprimé ; ses fichiers le seront au prochain ménage (stockage injoignable).'
           : `Livre supprimé, ${mb(freed)} libérés.`) +
-          (previews ? ` Aperçu retiré de ${previews} message(s) du chat.` : ''),
+          (previews ? ` Aperçu retiré de ${previews} message(s) du chat.` : '') +
+          (cards ? ` Carte hors ligne dans ${cards} message(s) du chat.` : ''),
       );
     },
   ),

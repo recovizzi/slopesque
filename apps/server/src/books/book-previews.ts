@@ -1,27 +1,14 @@
-// Slopesque's previews follow the book (book-publish « Les aperçus de Slopesque suivent le livre »): a book's address
-// that stops leading to it — withdrawn, ended and swept, its expired name taken by another book, left for another
-// name, deleted by the console or with its account — loses what the server kept of it: the previews kept in Redis
+// Slopesque's link previews of a book's address (book-publish « Les aperçus de Slopesque suivent le livre »): an
+// address that stops leading to its book loses what the server kept of it — the previews kept in Redis
 // (`link-preview:<address>`, every form of the address: with or without its last slash, an anchor, a query, a path
-// below it) and the preview of every chat message whose preview leads to it (PreviewDrops), in every room; the rooms
-// being played are told through the console's notices, heard by the running server (BookPreviewsLive) — the same way
-// whether the server or the console did it. A book published again under its own name only loses the Redis key (the
+// below it) and the preview of every chat message whose preview leads to it (PreviewDrops), in every room. BookFollow
+// calls it, and tells the rooms being played. A book published again under its own name only loses the Redis key (the
 // next message reads the new page). Never fails what called it: a failure is logged.
 import { Injectable, Logger } from '@nestjs/common';
 import { CacheService } from '../cache/cache.service.js';
 import { LINK_PREVIEW_KEY } from '../external/preview.service.js';
 import { PreviewDrops } from '../messages/preview-drops.js';
-import { RoomStore } from '../rooms/room-store.service.js';
 import { BooksConfig } from './books-config.js';
-
-declare module '../rooms/admin-notice-bus.js' {
-  interface ConsoleNotices {
-    /** These messages of a room lost the preview of a book gone: the room being played gets them again. */
-    'book-previews-gone': { roomId: string; ids: number[] };
-  }
-}
-
-/** How many message ids one notice carries (a NOTIFY's payload stays far below its 8000 bytes). */
-const NOTICE_IDS = 300;
 
 /** The book's name an address leads to on the books' host (`host`, as BooksConfig has it), or null: http(s), that
  *  host (any case), and the first segment of its path — `/<name>`, `/<name>/`, `/<name>/og.jpg`, with a query or an
@@ -45,41 +32,26 @@ export class BookPreviews {
     private readonly config: BooksConfig,
     private readonly cache: CacheService,
     private readonly drops: PreviewDrops,
-    private readonly rooms: RoomStore,
   ) {}
 
-  /** These names' addresses lead to their books no more: their previews forgotten everywhere in Slopesque. How many
-   *  messages lost theirs. */
-  async forget(names: readonly string[]): Promise<number> {
+  /** These names' addresses lead to their books no more: their previews forgotten everywhere in Slopesque. The
+   *  messages that lost theirs, by room. */
+  async forget(names: readonly string[]): Promise<Map<string, number[]>> {
     const leads = this.leadsTo(names);
-    if (!leads) return 0;
+    if (!leads) return new Map();
     await this.forgetKept(names, leads);
-    const what = `aperçus de ${said(names)}`;
-    let gone: Map<string, number[]>;
     try {
-      gone = await this.drops.drop(new URL(this.config.origin!).hostname, leads);
+      return await this.drops.drop(new URL(this.config.origin!).hostname, leads);
     } catch (e) {
-      this.log.warn(`${what} non retirés du chat : ${(e as Error).message}`);
-      return 0;
+      this.log.warn(`aperçus de ${said(names)} non retirés du chat : ${(e as Error).message}`);
+      return new Map();
     }
-    let n = 0;
-    for (const [roomId, ids] of gone) {
-      n += ids.length;
-      for (let i = 0; i < ids.length; i += NOTICE_IDS)
-        await this.rooms
-          .notify({ type: 'book-previews-gone', roomId, ids: ids.slice(i, i + NOTICE_IDS) })
-          .catch((e: unknown) => this.log.warn(`${what} : salon ${roomId} non prévenu (${(e as Error).message})`));
-    }
-    if (n) this.log.log(`${what} retirés de ${n} message(s) du chat`);
-    return n;
   }
 
-  /** A version put online under `name`; `gone`, the names it took from their books or left (BookStore.commit). Its
-   *  own address only loses the preview kept of it (the next message reads the new page; the messages already sent
-   *  keep theirs when it was this book's already). */
-  async published(name: string, gone: readonly string[]): Promise<void> {
-    await this.forget(gone);
-    const leads = gone.includes(name) ? null : this.leadsTo([name]);
+  /** The previews kept in Redis of this name's address only (a version put online under it: the messages already
+   *  sent keep theirs when it was this book's already). */
+  async forgetOwn(name: string): Promise<void> {
+    const leads = this.leadsTo([name]);
     if (leads) await this.forgetKept([name], leads);
   }
 
@@ -103,5 +75,5 @@ export class BookPreviews {
   }
 }
 
-const said = (names: readonly string[]) =>
+export const said = (names: readonly string[]) =>
   names.length === 1 ? `« ${names[0]} »` : `${names.length} livres (${names.join(', ')})`;

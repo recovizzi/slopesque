@@ -1,7 +1,8 @@
 // The publication's intents (book-publish; T-184, T-190, T-195): a name checked while it is typed, an upload ticket
-// (rights, quotas, room on the server, name), my books online, « Prolonger », « Retirer ». A book is known by its
-// internal id (D-16), drawn by the server at its first ticket; its public name is the one the author chose. The upload
-// itself goes over HTTP (book-uploads.ts).
+// (rights, quotas, room on the server, name), my books online, « Prolonger », « Retirer », and my book's card sent to
+// my room's chat (« Envoyer le lien dans le chat »). A book is known by its internal id (D-16), drawn by the server at
+// its first ticket; its public name is the one the author chose. The upload itself goes over HTTP (book-uploads.ts).
+// What Slopesque shows of a book follows each change (BookFollow).
 import { randomUUID } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { checkPublishName, type PublishNameReason } from '@slopesque/book';
@@ -20,7 +21,10 @@ import { CacheService } from '../cache/cache.service.js';
 import { UserError } from '../errors.js';
 import { StorageService } from '../storage/storage.service.js';
 import { BookFiles, leftToSweep } from './book-files.js';
-import { BookPreviews } from './book-previews.js';
+import { RoomEvents } from '../rooms/room-events.js';
+import type { RoomRt } from '../rooms/room-rt.js';
+import { BookCards } from './book-cards.js';
+import { BookFollow } from './book-follow.js';
 import { BookReader } from './book-reader.js';
 import { BookStore } from './book-store.js';
 import { BookUploads, UPLOAD_ERRORS } from './book-uploads.js';
@@ -53,7 +57,9 @@ export class BooksService {
     private readonly uploads: BookUploads,
     private readonly storage: StorageService,
     private readonly cache: CacheService,
-    private readonly previews: BookPreviews,
+    private readonly follow: BookFollow,
+    private readonly cards: BookCards,
+    private readonly events: RoomEvents,
   ) {}
 
   /** The name folded, and whether this book may take it (its own name is free for it). */
@@ -109,17 +115,29 @@ export class BooksService {
   async extend(accountId: string, bookId: string): Promise<BookOnline> {
     const row = await this.store.extend(accountId, bookId, new Date(Date.now() + this.config.lifetimeMs));
     if (!row) throw new UserError(BOOK_ERRORS.offline);
+    await this.follow.updated(row);
     return bookOnline(this.config, row);
   }
 
   /** Offline at once, its name free; its files deleted now (else at the sweep, the storage being down); Slopesque's
-   *  previews of its address forgotten (never in the way: a failure is logged). */
+   *  previews of its address forgotten and its cards offline (never in the way: a failure is logged). */
   async unpublish(accountId: string, bookId: string): Promise<null> {
     const row = await this.store.remove(bookId, accountId);
     if (!row) throw new UserError(BOOK_ERRORS.offline);
-    await this.previews.forget([row.name]);
+    await this.follow.gone([row]);
     await this.files.removeBook(this.log, bookId).catch(leftToSweep(this.log, `« ${row.name} »`));
     this.log.log(`« ${row.name} » retiré par son auteur`);
+    return null;
+  }
+
+  /** My book online, its card sent to my room's chat as my message, for everyone (the server writes the card). */
+  async send(rt: RoomRt, accountId: string, bookId: string): Promise<null> {
+    if (!this.config.enabled) throw new UserError(BOOK_ERRORS.off);
+    const row = await this.store.byId(bookId);
+    if (!row || row.expiresAt.getTime() <= Date.now()) throw new UserError(BOOK_ERRORS.offline);
+    if (row.ownerId !== accountId) throw new UserError(BOOK_ERRORS.notMine);
+    const message = await this.cards.send(rt.room.id, accountId, row);
+    this.events.emit(rt, { type: 'message-added', message });
     return null;
   }
 }

@@ -134,6 +134,13 @@
       "when": 1797271290753,
       "tag": "0018_books",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797694416874,
+      "tag": "0019_book_card",
+      "breakpoints": true
     }
   ]
 }

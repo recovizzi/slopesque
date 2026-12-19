@@ -5,7 +5,8 @@
 // (`/_/home/…`); `/<name>` → 301 `/<name>/`; `/<name>/` the page assembled around the server's reader,
 // `/<name>/manifest.json` (both `no-cache`, 120 a minute per IP); `/<name>/f/<sha256>.webp|mp3` (immutable a year);
 // `/<name>/og.jpg` (a day, for link previews; the page names it with `?v=` and its version's build hash, so that a
-// preview kept by address follows a book published again — the query is not read).
+// preview kept by address follows a book published again — the query is not read); `/<name>/cover.webp` (the cover's
+// thumbnail the book's card in Slopesque's chat shows, versioned the same way by the card the server writes).
 // A name unknown or ended — even before the hourly sweep — is « Ce livre n'est plus en ligne » (404); a storage that
 // does not answer, 503, the rest of the server going on.
 import { Inject, Injectable } from '@nestjs/common';
@@ -22,13 +23,14 @@ import { BOOK_ICON, bookIconPng, PAGE_ICON } from './book-icon.js';
 import { ROBOTS, SITE_CSS, sitePages } from './book-site.js';
 import { HOME_PATH, HomeBook } from './home-book.js';
 import { BookStore, type BookRow } from './book-store.js';
+import { versioned } from './book-view.js';
 import { BooksConfig } from './books-config.js';
 
 const NAME = '[a-z0-9]+(?:-[a-z0-9]+)*';
-const ROUTE = new RegExp(`^/(${NAME})(/(?:manifest\\.json|og\\.jpg|f/([0-9a-f]{64})\\.(webp|mp3))?)?$`);
+const ROUTE = new RegExp(`^/(${NAME})(/(?:manifest\\.json|og\\.jpg|cover\\.webp|f/([0-9a-f]{64})\\.(webp|mp3))?)?$`);
 const HTML = 'text/html; charset=utf-8';
-/** The preview picture's address for a version of a book: its build hash's start, to change with it. */
-const versioned = (image: string, buildHash: string) => `${image}?v=${buildHash.slice(0, 16)}`;
+/** The pictures of a version read from other origins (link previews, the chat's card), by their path. */
+const PICTURES = { '/og.jpg': 'og', '/cover.webp': 'cover' } as const;
 /** The manifests read lately (a book's page and manifest are read at each visit), by book and build. */
 const MANIFESTS_KEPT = 64;
 
@@ -94,9 +96,10 @@ export class BooksHost {
     const book = await this.store.online(name);
     if (!book) return this.gone(req, res);
     if (sha && ext) return this.file(req, res, book, ext === 'webp' ? 'texture' : 'audio', sha);
-    if (rest === '/og.jpg') {
+    if (rest === '/og.jpg' || rest === '/cover.webp') {
+      const kind = PICTURES[rest];
       res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-      return this.stream(req, res, bookKey(book.id, 'og', book.buildHash), BOOK_FILE_TYPES.og.type, CACHE.day);
+      return this.stream(req, res, bookKey(book.id, kind, book.buildHash), BOOK_FILE_TYPES[kind].type, CACHE.day);
     }
     if (!this.reader.build) return this.send(req, res, 503, HTML, this.pages.down, CACHE.none);
     if (this.fresh(req, res, `${book.buildHash}-${this.reader.build.hash}`)) return;
