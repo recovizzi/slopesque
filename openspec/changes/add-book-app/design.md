@@ -1110,6 +1110,18 @@ codés (robots, balises, purge) ; deux attendent son choix sur maquettes (l'aper
   prouvée par les tests du serveur, qui posent eux-mêmes un message avec l'aperçu d'un livre.
 - **Le texte de « Retirer… ».** « Le lien ne marchera plus. Les aperçus déjà envoyés dans d'autres applications
   peuvent y rester. » (la seule chose possible ailleurs : le dire.)
+- **Ce que le développement a établi.** Les jetons des robots : `facebookexternalhit` (Facebook, Instagram,
+  Messenger ; les autres agents de Meta — `meta-externalagent`, `meta-webindexer`… — restent refusés), `Discordbot` et
+  `Slackbot-LinkExpanding` lus sur leurs documentations (Slack dit ne pas suivre `robots.txt`) ; `Twitterbot`,
+  `LinkedInBot` et `TelegramBot` sont les jetons d'usage (X et LinkedIn n'ont pas de page lisible qui les nomme,
+  Telegram ne documente rien). L'icône et le bleu nuit ont leur source dans `packages/book/src/html/site.ts`. Le jeton
+  `v` de `og.jpg` est le début du `buildHash` de la version. « Pages » (`twitter:data2`) compte les pages intérieures,
+  comme l'atelier (la console `books:list` compte encore les textures, couvertures comprises). La purge vit dans
+  `books/book-previews.ts` (Redis, avis), `messages/preview-drops.ts` (les messages, marqués réécrits pour les
+  appareils qui les gardent) et `books/book-previews-live.ts` (les salons ouverts) ; une nouvelle publication oublie
+  aussi la clé Redis de son nom, même neuf (une lecture faite pendant que le nom était libre ne masque pas le livre).
+  L'image d'aperçu recopiée par le chat (usage `preview`) n'est pas effacée : plus rien ne la montre, son adresse ne
+  se devine pas, elle part à ses 7 jours.
 - **Les maquettes (décisions 109 à 111).** `.ai-docs/apps-011/MAQUETTES-R7.md` : A (aperçu natif), B (carte de livre)
   et C (l'aperçu Open Graph d'aujourd'hui) côte à côte, clair et sombre, en ligne et hors ligne, avec le menu
   « Navigateur · Nouvel onglet » de « Lire » ; le bouton « Partager » du lecteur publié et son repli « Copier le lien ».

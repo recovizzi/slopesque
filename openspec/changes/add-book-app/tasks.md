@@ -690,15 +690,39 @@ de la publication et du retrait.
 
 - [x] 15.0 [docs] Le lot 10 écrit dans ce changement (proposal 105 à 111, design §19h, spec `book-publish`, ces tâches) et
       ses réponses dans `QUESTIONS-10.md` — Opus (orchestrateur)
-- [ ] 15.1 [server] R7-01 — `robots.txt` : les robots d'aperçu seuls (jetons vérifiés sur leurs documentations), les
-      autres refusés, `noindex` partout ; test du serveur — Opus
+- [x] 15.1 [server] R7-01 — `robots.txt` : les robots d'aperçu seuls (jetons vérifiés sur leurs documentations), les
+      autres refusés, `noindex` partout ; test du serveur — Opus ; fait : un groupe `Allow: /` par robot
+      (`Twitterbot`, `facebookexternalhit`, `LinkedInBot`, `Discordbot`, `TelegramBot`, `Slackbot-LinkExpanding`) puis
+      `User-agent: *` / `Disallow: /` ; Googlebot, Bingbot, GPTBot, les autres agents de Meta et Slackbot simple refusés
+      (test d'un appariement RFC 9309) ; `noindex` vérifié sur `robots.txt`, la page, `og.jpg` et `/`
 - [ ] 15.2 [book, server] R7-02 — balises (`og:site_name`, `og:locale`, type et texte de l'image, `theme-color`,
       `twitter:label/data`), icône neutre (`favicon`, `apple-touch-icon`, `/favicon.ico`), `og:image` versionnée,
-      `og.jpg` ≤ ~550 Ko ; tests du gabarit et du serveur, « aucune marque » étendu — Opus
+      `og.jpg` ≤ ~550 Ko ; tests du gabarit et du serveur, « aucune marque » étendu — Opus ; fait : `packages/book`
+      `html/site.ts` (nom du site, bleu nuit, `stageColour`, l'icône SVG), balises dans `bookPage()` (celles sans adresse
+      aussi dans le fichier téléchargé, qui garde sa couverture pour icône) ; `/_/book-icon-<empreinte>.svg` et `-180.png`
+      (sharp), `/favicon.ico` ; `og.jpg?v=<16 premiers caractères du build>` (livre et présentation) ; qualité 85 → 35
+      puis un léger flou jusqu'à ≤ 550 000 octets ; « Pages » = les pages intérieures, comme l'atelier ; tests : 7 du
+      gabarit, 3 `og-image`, 3 `book-site`, 4 `books-share`, `books-serve` étendu ; étapes `publish`, `homeBook` 25 ✓
 - [ ] 15.3 [server, web] R7-03 — la purge des aperçus de Slopesque au retrait, au ménage, par `books:delete`,
       `accounts:delete` et au changement de nom ; `message-updated` aux salons ouverts ; la phrase de « Retirer… » ;
-      tests du serveur (dont la console) et du panneau ; étapes e2e du retrait — Opus
+      tests du serveur (dont la console) et du panneau ; étapes e2e du retrait — Opus ; fait : `BookPreviews.forget`
+      (`books/book-previews.ts`) : les clés Redis par SCAN (`CacheService.drop`, jamais KEYS) et un filtre exact
+      (`bookNameIn` : l'hôte des livres, le premier segment du chemin, `pipo` n'est pas `pipo-2`), les messages par
+      `messages/preview-drops.ts` (par lots, marqués réécrits), un avis `book-previews-gone` entendu par
+      `BookPreviewsLive` (`message-updated` aux salons ouverts, la console comme le serveur) ; appelé au retrait, au
+      ménage, au `commit` (nom expiré repris, ancien nom quitté ; même nom : la clé Redis seule), par `books:delete` et
+      `accounts:delete` ; ne fait jamais échouer l'appelant ; la phrase dans « Retirer… » et dans la suppression d'un
+      projet en ligne de l'accueil ; tests : 8 du serveur réel (Redis, console, salon ouvert ; en échec sans la purge), 4
+      de `bookNameIn`, 1 du réducteur ; étape `publish` 19 ✓ (en e2e l'adresse est une IP : aucun aperçu n'y existe)
 - [ ] 15.4 [docs] R7-04 — maquettes : Q10-05 A / B / C côte à côte (clair, sombre ; en ligne, hors ligne ; « Lire » par le
       menu des liens) et Q10-07 a (« Partager » dans le lecteur publié, repli « Copier le lien ») ;
-      `.ai-docs/apps-011/MAQUETTES-R7.md` et ses captures ; aucun code de produit — Opus
-- [ ] 15.5 [e2e] Porte du round (limitée) — Opus (orchestrateur)
+      `.ai-docs/apps-011/MAQUETTES-R7.md` et ses captures ; aucun code de produit — Opus ; fait : 60 captures
+      (`.ai-docs/apps-011/work/round-r7/mockups/shots/`), le harnais relançable (`…/mockups/harness/run.sh`, port
+      24110) ; constat : A ne marche pas en développement tant que l'adresse y est une IP (décision 105 : pas de lien,
+      donc pas d'aperçu) ; l'état hors ligne de A avec sa phrase demande un petit champ du protocole ; sur un téléphone,
+      « Partager » va seul dans le coin haut droit (la barre est pleine)
+- [x] 15.5 [e2e] Porte du round (limitée) — Opus (orchestrateur) ; faite sur `ea98c9b2` : `pnpm check`, `pnpm build`,
+      `db:check`, `kit.mjs` (80 sections) au vert ; `book --only publish,homeBook` : 26 ✓, 0 ✗ ; pas de suite `run` :
+      le chemin d'envoi et d'aperçu du chat n'a pas changé (une constante exportée, une méthode ajoutée au cache, un
+      service ajouté au module des messages, tous couverts par les tests du serveur de `pnpm check`) ; la porte de
+      release refera toutes les suites
