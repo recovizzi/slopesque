@@ -607,20 +607,20 @@ de régression ; les règles de test de `CLAUDE.perso.md` (« Tests et travail e
 - [x] 13.2 [docs] Lot 8 inscrit : Q8-01 A, Q8-02 A, Q8-03 A, Q8-04 A (« 1, A. 2, A. 3, A. 4, A. »), les options ⭐
       que le code fait déjà ; design §19d : ses « valeurs par défaut » de R4-08 et du réglage de qualité deviennent des
       décisions — Opus (orchestrateur)
-- [ ] 13.3 [all] Passe de qualité, **mesures** : graphe d'imports du code ajouté (fan-in, fan-out, cycles), code mort
+- [x] 13.3 [all] Passe de qualité, **mesures** : graphe d'imports du code ajouté (fan-in, fan-out, cycles), code mort
       et exports inutilisés, doublons et copies au lieu de `design/` ou des éditeurs, nouvelles exceptions
       (`source-allowlist.mjs`, `CROSS_IMPORTS`, `size-exception`) encore justifiées, fichiers proches de 300 lignes,
       dépendances npm (utiles, à jour, sans doublon), code de test ou du Lab qui fuit dans l'extension, histoire dans
       les commentaires, contournements laissés par les rounds (délais relevés, relances), cohérence des noms entre
       `packages/book`, `packages/book-reader`, `features/book` et `apps/server/src/books` — Opus
-- [ ] 13.4 [all] Passe de qualité, **revues par zone** en parallèle : `packages/book`, `packages/book-reader`,
+- [x] 13.4 [all] Passe de qualité, **revues par zone** en parallèle : `packages/book`, `packages/book-reader`,
       `features/book` (web), `apps/server/src/books`, les éditeurs partagés et les pièces de `design/` changées, e2e et
       outils, infra et déploiement ; constats classés dans `.ai-docs/apps-011/work/AUDIT-MPH.md`, chacun « À faire »
       (aucun changement de comportement, de protocole, de schéma ni de format) ou « À décider » — Opus
-- [ ] 13.5 [all] Toutes les corrections « À faire », par lots aux fichiers disjoints, chacune vérifiée selon les règles
+- [x] 13.5 [all] Toutes les corrections « À faire », par lots aux fichiers disjoints, chacune vérifiée selon les règles
       de test (lint, types, tests des paquets touchés, étapes `--only`, celles des autres utilisateurs d'une pièce
       partagée) ; aucune « À décider » appliquée — Opus / Sonnet
-- [ ] 13.6 [docs] Les « À décider » dans `.ai-docs/apps-011/QUESTIONS-9.md` (format du lot 8, une ⭐ chacune, celles
+- [x] 13.6 [docs] Les « À décider » dans `.ai-docs/apps-011/QUESTIONS-9.md` (format du lot 8, une ⭐ chacune, celles
       qui bloquent la release signalées) — Opus (orchestrateur)
 - [ ] 13.7 [docs] Les docs justes après la passe : `CLAUDE.md` (table du rangement : nouveaux paquets, fonctionnalité,
       module serveur ; commandes), `apps/web/ARCHITECTURE.md`, `RELEASE.md`, `ADMIN.md`, `tests/e2e/README.md`, ce
@@ -631,7 +631,7 @@ de régression ; les règles de test de `CLAUDE.perso.md` (« Tests et travail e
       `db:check`, **toutes** les suites e2e (`run`, `polls`, `proposals`, `cards`, `holdem`, `coinche`, `decks`,
       `draw`, `book`), une à la fois, `kit.mjs` et la fumée du développement ; un échec de timing relancé deux fois,
       un vrai échec corrigé à sa cause — Opus (orchestrateur)
-- [ ] 13.10 [all] **Lot 9 appliqué** (décisions 90 à 101 ; chaque réponse dans la spec de sa capacité avant ou avec son
+- [x] 13.10 [all] **Lot 9 appliqué** (décisions 90 à 101 ; chaque réponse dans la spec de sa capacité avant ou avec son
       code ; tests de régression) : L10-FORMAT (Q9-01 B : les compatibilités de développement retirées du livre, du
       `.mph`, du manifeste, du préréglage, du serveur, du lecteur et du Dessin ; Q9-12 b : les noms des reliures
       renommés partout, sans alias) ; L10-SERVER (Q9-02 B : le poids compté à la réception) ; L7 (Q9-09 C, Q9-10 :
@@ -639,7 +639,7 @@ de régression ; les règles de test de `CLAUDE.perso.md` (« Tests et travail e
       locale de release ; Q9-11 A) ; L9b (Q9-03 A, Q9-12 a et c) ; L9a (Q9-12 f et i) ; L6 (Q9-12 h) ; L9c (Q9-05 A,
       Q9-06 B, Q9-12 g) ; L9d (Q9-08 A) ; orchestrateur (Q9-07 A dans la spec du Dessin ; Q9-04 A et Q9-12 d, e : rien
       à changer) — Opus / Sonnet
-- [ ] 13.11 [book-reader] Essai de three.js 0.187 sur une branche jetable (jamais fusionnée) : construction, types, tests
+- [x] 13.11 [book-reader] Essai de three.js 0.187 sur une branche jetable (jamais fusionnée) : construction, types, tests
       du lecteur, étapes `--only` du Lab ; ruptures d'API, écarts visuels (captures du Lab, seuil ΔE), poids, vitesse ;
       une recommandation (monter maintenant ou garder 0.170) dans `.ai-docs/apps-011/work/round-r5/three-0187.md` — Opus
 
