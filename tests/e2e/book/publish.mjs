@@ -1,6 +1,7 @@
 // « Publier en ligne » with two players (openspec add-book-app, book-publish; T-198): Léa publishes « Pipo
 // en forêt » under a name of her choice (checked as typed: « Libre »), its progress, then its link: copied, its QR
-// code, sent to the chat's field — on the books' origin, never the server's —; a browser without the extension opens
+// code, sent to the room's chat (Hugo sees Léa's message, the link alone; Léa's field untouched) — on the books'
+// origin, never the server's —; a browser without the extension opens
 // the address — the book's page from the books' origin, its Open Graph, its reader, back to its front endpaper without
 // the endpaper changing once the page has landed (`endpaper-return.mjs`), ▶ and ◀ clicked turning its pages
 // (`click-turns.mjs`) —; Hugo, another account, finds the name
@@ -12,7 +13,7 @@ import { BOOKS_URL, check, SERVER, shot, SOFT_GL, until } from '../lib.mjs';
 import { clickTurns } from './click-turns.mjs';
 import { endpaperReturn } from './endpaper-return.mjs';
 import { chooseOutput, openFinish, SOUND_BOOK } from './outputs.mjs';
-import { EDITOR_LOAD, newBookWindow, openBook, pane, panel } from './setup.mjs';
+import { EDITOR_LOAD, newBookWindow, openBook, pane, panel, toastSays } from './setup.mjs';
 
 /** A name of this run (the books stay online in the test database from one run to the next). */
 const NAME = `pipo-en-foret-${Date.now().toString(36)}`;
@@ -59,6 +60,23 @@ async function visit(url) {
   return seen;
 }
 
+/** Léa's message carrying the link alone (its body: her name, then the link), in Hugo's chat: a link of the chat
+ *  only on a host that ends with letters (findLinks): the development's address, an IP, stays text. */
+async function sentToHugo(frame, url) {
+  const line = frame.locator('.msg:not(.sys)', { hasText: url }).last();
+  check(
+    await until(async () => (await line.count()) === 1, 8000),
+    `book publish: Léa's message with the link in Hugo's chat (${url})`,
+  );
+  const text = (await line.locator('.msg-body').innerText()).trim();
+  const named = !/^https?:\/\/[\d.]+[:/]/.test(url);
+  const links = await line.locator(`a.msg-link[href="${url}"]`).count();
+  check(
+    text === `Léa ${url}` && links === (named ? 1 : 0),
+    `book publish: Léa's message is the link alone (« ${text} »), ${named ? 'a link' : 'text: an IP is no link of the chat'} (${links} link)`,
+  );
+}
+
 async function screens(L, title) {
   for (const colors of ['light', 'dark'])
     for (const w of [360, 780]) {
@@ -95,11 +113,13 @@ export async function publish(L, H) {
   );
   await shot(p.page, '96-book-publish-done-780-light');
   await win.getByRole('button', { name: 'Envoyer le lien dans le chat' }).click();
-  const field = f.locator('[data-name="text"]');
   check(
-    await until(async () => (await fieldValue(field).catch(() => '')).includes(url), 8000),
-    'book publish: « Envoyer le lien dans le chat » — the link in the chat’s field, not sent',
+    await toastSays(f, 'Lien envoyé dans le chat'),
+    'book publish: « Envoyer le lien dans le chat » — « Lien envoyé »',
   );
+  const field = f.locator('[data-name="text"]');
+  const typed = (await field.count()) ? await fieldValue(field).catch(() => '') : '';
+  check(!typed.includes(url), `book publish: the link sent, not left in Léa's chat field (« ${typed} »)`);
 
   const seen = await visit(url);
   check(
@@ -108,6 +128,7 @@ export async function publish(L, H) {
   );
 
   const h = await panel(H, { w: 780, h: 720 });
+  await sentToHugo(h.frame, url);
   await openBook(h.frame);
   // his first book (the form sent from its title: the window is taller than the panel)
   const created = await newBookWindow(h.frame);

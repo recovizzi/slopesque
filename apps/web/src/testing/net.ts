@@ -1,6 +1,7 @@
 // The panel's network, faked for a component test: `vi.mock('<…>/app/net', () => import('<…>/testing/net').then(m =>
 // m.fakeNet))`. Every request is recorded in `sent` and answered with `answerWith`'s reply (a success without value
-// by default), unless `answerTo(ev, handler)` gave that event its own reply. An upload fails (« non »). A test empties
+// by default), unless `answerTo(ev, handler)` gave that event its own reply (or a promise of it: a reply held until the
+// test lets it go). An upload fails (« non »). A test empties
 // `sent` and restores the replies with `resetNet()` before each case.
 export interface Sent {
   ev: string;
@@ -10,7 +11,7 @@ type Reply = { ok: true; value: unknown } | { ok: false; error: string };
 
 export const sent: Sent[] = [];
 const OK: Reply = { ok: true, value: null };
-type Handler = (body: unknown) => Reply;
+type Handler = (body: unknown) => Reply | Promise<Reply>;
 let reply: Reply = OK;
 const handlers = new Map<string, Handler>();
 
@@ -18,7 +19,7 @@ const handlers = new Map<string, Handler>();
 export const answerWith = (r: Reply) => {
   reply = r;
 };
-/** The reply one event gets, computed from its body (over `answerWith`). */
+/** The reply one event gets, computed from its body (over `answerWith`), at once or when its promise settles. */
 export const answerTo = (ev: string, handler: Handler) => {
   handlers.set(ev, handler);
 };
