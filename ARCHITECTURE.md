@@ -30,7 +30,7 @@ dépôt ; `packages/shared` dépend de `packages/engines` (des types pour les vu
 `shared` expose aussi `@slopesque/shared/syntax` (la syntaxe du texte : `EMOJI_NAME`, `mapDocInlines`…, hors de l'export racine) ;
 `packages/draw` dépend de `packages/shared` (les formes des cartes, `CARD_SHAPES`, pour les formats Atout et Dos),
 de zod et de perfect-freehand ; les applications (`apps/*`) dépendent de `packages/shared`, de `packages/engines` et,
-pour le web et le serveur, de `packages/book` et `packages/book-reader` (le web : aussi `packages/draw` ; le serveur ne
+pour le web et le serveur, de `packages/book` et `packages/book-reader` (le web : aussi `packages/draw`, et zod ; le serveur ne
 lit du lecteur que ses fichiers construits, une dépendance de développement) ; `packages/book` dépend de
 `packages/draw` (le document d'une page : tout passe par son `draw-seam.ts`), de `packages/shared` et de zod, jamais
 du DOM ; `packages/book-reader` de three et de `packages/book` : ses types, et pour les valeurs ses seuls sous-chemins sans zod
@@ -960,7 +960,7 @@ chargée à la demande par le registre des applications (`features/apps/registry
   `thumbs/`, `versions/<id>/`, `render-cache/` (les images rendues, `<page|spine|endpaper>.<cible>.<empreinte>.<ext>`,
   écrites sous le verrou seulement, jamais dans le `.mph`, `render-cache.ts`) — sur OPFS (`opfs-tree.ts`), sinon IndexedDB (`idb-tree.ts`), sinon la mémoire seule
   (`memory-tree.ts`, dit à l'accueil) ; `openBooks` choisit. Un index IndexedDB (`index-db.ts`, `book-index.ts` :
-  `slp-book:<portée>`) tient les `ProjectMeta` : l'accueil ne lit aucun livre, l'index se refait depuis les fichiers
+  `slp-book:<portée>`) tient le résumé de chaque livre (`meta.ts`, `ProjectMeta`, relu par son schéma) : l'accueil ne lit aucun livre, l'index se refait depuis les fichiers
   s'il manque. `TreeBooks` (`books.ts`, contrat `BookStore` de `store.ts`) : créer, ouvrir (verrou `navigator.locks`
   par livre, `lock.ts` : un second panneau l'ouvre en lecture seule), pages et médias écrits par l'empreinte, versions
   (`versions.ts` ; `readVersion` lit une version entière, son squelette et ses pages, pour la lire), ménage des médias qu'aucune page ne cite (`sweep.ts`), `.mph` (`mph-zip.ts` : écrit
@@ -969,17 +969,22 @@ chargée à la demande par le registre des applications (`features/apps/registry
 - **L'application** : `BookApp.tsx` → `Library.tsx` (l'accueil ou le livre ouvert, gardé dans la mémoire de
   l'application : `memory.ts` ; ce que fait l'accueil — créer, copier, importer, télécharger, supprimer, fermer — :
   `useLibraryActions.ts`) ; `home/` (l'accueil, ses cartes, filtres, « Nouveau livre », Paramètres),
-  `studio/` (l'atelier, voir plus bas), `page/` (l'hôte de l'éditeur du Dessin sur une page : `PageHost.tsx`, au profil
+  `session/` et `studio/` (un livre ouvert et l'atelier, voir plus bas), `parts/` (les pièces que partagent l'accueil,
+  l'atelier et « Terminer » : le choix de la reliure `BindingChoice.tsx`, le bruit de page `PageTurn.tsx`, l'écoute
+  d'un son `useListen.ts`), `page/` (l'hôte de l'éditeur du Dessin sur une page : `PageHost.tsx`, au profil
   `BOOK_PAGE_PROFILE`, ses repères, la section « Livre » du « ⋯ » d'un calque, le greffon du texte riche `text.tsx` —
   la boîte `DocBox` du Texte riche à la taille du calque, au zoom de la page, ce que dit l'ajustement —, les polices du
   livre `fonts.ts`), `raster/` (l'image d'un calque texte riche : une file, `queue.ts`, une scène hors de la vue montée
   par l'atelier, `RasterStage.tsx`, notre propre sérialiseur `serialize.ts` — styles calculés, images et polices en
-  `data:`, SVG `foreignObject` dessiné sur un canvas), `settings.ts` (les Paramètres, par portée, dans `localStorage`), `backup.ts` (le `.mph`
+  `data:`, SVG `foreignObject` dessiné sur un canvas), `settings.ts` (les Paramètres, par portée, dans `localStorage`, relus par leur schéma : illisibles, les valeurs par défaut), `backup.ts` (le `.mph`
   téléchargé, la sauvegarde automatique par `chrome.downloads`, permission facultative), `housekeep.ts` (le ménage
   du registre : la pastille quand un livre attend une sauvegarde ou expire bientôt, sans ouvrir l'application).
-- **L'atelier** (`studio/`, chargé à l'ouverture d'un livre) : `Studio.tsx` ouvre le livre (verrou, réparation,
-  ménage) et une session (`session/live.ts`) — l'état zustand d'un livre ouvert (`session/state.ts`, contexte
-  `StudioProvider` / `useStudio`), les pages lues à la demande autour de la page ouverte et oubliées loin d'elle
+- **Un livre ouvert** (`session/`) : `createSession` (`live.ts`) donne la séance d'un livre — ce sur quoi
+  travaillent l'atelier, « Terminer » et « Publier » ; elle n'importe aucun de ces écrans (règle 10 de
+  `book-boundaries.mjs` : les tests d'une sortie ouvrent une séance, jamais l'atelier) ; l'atelier y ajoute ce qu'il
+  montre. Elle tient l'état zustand d'un livre ouvert (`state.ts`, contexte `StudioProvider` / `useStudio`), les
+  fichiers du livre montrés hors d'une page (`assets.ts` : l'image d'une garde, une police importée), les alertes
+  « Contrôlé » (`checks.ts`) et les pages telles que les lit le contrôle d'impression (`stored-pages.ts`), les pages lues à la demande autour de la page ouverte et oubliées loin d'elle
   (`pages.ts`), l'écriture une seconde après le dernier changement et en quittant (`saver.ts` : les pages, puis le
   squelette ; ses pas d'annulation gardés dans une limite d'octets), la structure (`structure.ts` :
   insérer, copier, retirer, déplacer) et son historique, où entrent aussi les changements des sons (`history.ts` :
@@ -987,11 +992,13 @@ chargée à la demande par le registre des applications (`features/apps/registry
   `thumb`, par le moteur de l'atelier dont les images sont déjà décodées ; le seul chemin des miniatures, gardées par
   le magasin à l'empreinte de leur page et lues par la liste des pages, l'accueil, les versions et l'aperçu ; à
   l'ouverture d'un livre modifiable, les pages dont la miniature ne montre pas le contenu — le panneau fermé avant
-  qu'elle soit faite, un livre fait ailleurs — sont lues une à une en tâche de fond et rattrapées, écrites sans rien dire ni dater le livre). `StudioView.tsx`
+  qu'elle soit faite, un livre fait ailleurs — sont lues une à une en tâche de fond et rattrapées, écrites sans rien dire ni dater le livre).
+- **L'atelier** (`studio/`, un écran chargé à l'ouverture d'un livre ; dans le livre, seuls ses propres fichiers et
+  ceux de premier niveau l'importent) : `Studio.tsx` ouvre le livre (verrou, réparation, ménage) et sa séance ; `StudioView.tsx`
   dispose la barre du livre (`bar.tsx`, versions `versions/`) et le corps selon les gabarits d'`AppFrame` (large :
   colonnes des pages et des propriétés ; normal et étroit : bande et tiroir ; bas : la bande repliée) ; `pages/` (la
   liste par planches, son menu — clic droit, Maj+F10, son « ⋯ » —, le déplacement : pointeur, Alt + flèches, appui long
-  puis glisser au doigt), `props/` (Page · Livre · Sons, l'élément choisi, le fond),
+  puis glisser au doigt), `props/` (Page · Livre · Sons · Impression, l'élément choisi, le fond),
   `sounds/` (l'onglet Sons et les sons de l'onglet Page : la liste des sons, leur écoute et leur « ⋯ », la fenêtre
   d'import — lecture, type deviné, qualité, compression dans le worker de l'encodeur, annulable ; aussi « Remplacer »
   et « Qualité » —, la frise par planche — ce qu'elle montre vient de `friezeOf` de `packages/book`, un repère posé en
@@ -1014,7 +1021,8 @@ chargée à la demande par le registre des applications (`features/apps/registry
   une à la fois par ordre d'urgence (`queue.ts` : la planche vue d'abord). Une page éditée (`edited`) est rendue de
   nouveau 500 ms après son dernier changement, en petit puis en grand, et les écouteurs prévenus.
 - **L'aperçu et l'animation d'accueil** (`preview/`, seuls hôtes du moteur 3D, `@slopesque/book-reader` importé à la
-  demande : `reader.ts`) : `BookPreview` (« Voir le livre », sur tout le volet ; ses props : le livre, ses images
+  demande : `reader.ts` ; un moteur qui ne se charge pas, ou qui échoue, le dit à la place de l'aperçu seulement :
+  `PreviewBoundary.tsx`) : `BookPreview` (« Voir le livre », sur tout le volet ; ses props : le livre, ses images
   `BookRenders`, ouvert ou non, la page, les miniatures, les octets des sons, `onEdit` — absent : rien à éditer —,
   `onClose`) garde son moteur chargé et en pause
   entre deux ouvertures, en refait un quand la forme du livre change (`Stage.tsx`, une toile par moteur) ; les textures
@@ -1112,7 +1120,8 @@ chargée à la demande par le registre des applications (`features/apps/registry
   `publish/` s'importent par leur `index.ts` (le ménage `housekeep.ts` lit le seul index, `storage/index-db.ts`) ;
   fflate seulement dans `storage/`, `export/` et `lib/zip.ts` ; l'encodeur MP3 (son worker, son `.wasm`) seulement
   dans `sound/` ; l'écrivain PDF seulement depuis `export/`, par un `import()` ; hors du dossier, seulement ses
-  fichiers de premier niveau (et `lab/` par l'entrée de développement `main.tsx`). Fabric et paper.js restent derrière
+  fichiers de premier niveau (et `lab/` par l'entrée de développement `main.tsx`) ; l'atelier est un écran que
+  n'importent que ses fichiers et ceux de premier niveau du livre, la séance `session/` n'importe aucun écran. Fabric et paper.js restent derrière
   les frontières du Dessin, l'éditeur du Texte riche derrière ses deux entrées.
 - **Le morceau d'entrée** (`scripts/book-weight.mjs`, contrôle 21) : aucun fichier que l'entrée du panneau
   (`main.tsx`) atteint par des imports statiques n'importe le moteur ni three ; le livre se charge par un `import()`.
