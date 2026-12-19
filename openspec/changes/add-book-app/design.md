@@ -1069,6 +1069,52 @@ ce round (celle de 13.9 est verte sur `8265f5c9` ; la porte de release la refera
 - **Le partage du lien perfectionné (R6-04)** : une étude (`.ai-docs/apps-011/R6-PARTAGE.md`) et des choix pour Rémi
   (`QUESTIONS-10.md`), sans code ; toute nouvelle interface passe par une maquette validée d'abord.
 
+### 19h. Round r7 : le lot 10, le partage du lien (2026-12-19)
+
+Rémi a répondu au lot 10 (`QUESTIONS-10.md` ; ses mots : `.ai-docs/apps-011/work/round-r7/remi-q10-2026-12-19.txt` ;
+décisions 105 à 111 ; l'étude : `.ai-docs/apps-011/R6-PARTAGE.md` ; la liste : `tasks.md` §15). Trois changements sont
+codés (robots, balises, purge) ; deux attendent son choix sur maquettes (l'aperçu des livres dans le chat, « Partager »).
+
+- **`robots.txt` (décision 106).** Un groupe par robot d'aperçu, avec ses jetons documentés (`Twitterbot`,
+  `facebookexternalhit`, `LinkedInBot`, `Discordbot`, `TelegramBot`, `Slackbot-LinkExpanding`, vérifiés sur leurs
+  documentations à jour), qui lui permet tout (`Allow: /`), puis `User-agent: *` / `Disallow: /` pour tous les autres.
+  Un robot suit le groupe le plus précis qui le nomme : les moteurs de recherche restent dehors. `X-Robots-Tag: noindex,
+  nofollow` reste sur chaque réponse : un robot d'aperçu n'indexe pas, et s'il le faisait, l'en-tête le lui interdit.
+  Ces robots ne lisent que les liens qu'un joueur partage.
+- **Les balises (décision 107).** Le gabarit pur `bookPage()` (`packages/book/src/html/book-page.ts`) les écrit, toutes
+  échappées : `og:site_name` « Ma Petite Histoire » (en anglais aussi : c'est le nom de l'outil), `og:locale` selon la
+  langue du livre, `og:image:type` `image/jpeg`, `og:image:alt` et `twitter:image:alt` (« Couverture de « *titre* » »,
+  « Cover of “*title*” »), `theme-color` (le fond uni du livre, sinon le bleu nuit, la règle de `og.jpg`), et
+  `twitter:label1/data1` (« Auteur » / l'auteur), `twitter:label2/data2` (« Pages » / le nombre de pages du livre).
+  Les balises qui ne dépendent pas d'une adresse (nom du site, langue, couleur) valent pour toutes les pages ; celles de
+  l'image, seulement pour le livre publié et le livre de présentation.
+- **L'icône (décision 107 e).** Un petit livre neutre en SVG, une seule source dans le modèle pur, sans marque ni texte ;
+  le serveur la sert sous `/_/` par son empreinte (SVG, et un PNG 180 × 180 pour `apple-touch-icon`) et répond
+  `/favicon.ico` avec elle ; les pages de l'hôte des livres (livres, présentation, 404, 503) la nomment. Le test « aucune
+  marque » parcourt aussi ces routes.
+- **L'image versionnée et légère (décision 107 f).** `og:image` porte `?v=` + un jeton qui change avec chaque version
+  publiée (la route ignore la requête) : les caches par adresse (Facebook, Discord, le chat de Slopesque) prennent la
+  nouvelle couverture. L'image dépassant ~550 Ko est réencodée plus bas (qualité décroissante) jusqu'à passer, à la
+  publication.
+- **La purge des aperçus de Slopesque (décision 108).** Un aperçu du chat vit à deux endroits : la clé Redis
+  `link-preview:<adresse>` (7 jours) et `data.preview` du message (en base). Quand une adresse de livre cesse de mener
+  à ce livre (retrait, ménage d'un livre expiré, `books:delete`, `accounts:delete` avant l'effacement en cascade, un
+  livre republié sous un autre nom pour son ancien nom), le serveur : efface les clés Redis de cette adresse (toutes
+  ses formes : avec ou sans barre finale, ancre, requête, sous-chemin) ; retire `preview` des messages dont l'aperçu
+  mène à l'hôte des livres et à ce nom (même hôte, premier segment du chemin égal au nom), et les diffuse par
+  `message-updated` aux salons ouverts. Une republication sous le même nom oublie seulement la clé Redis (le prochain
+  message lit la nouvelle page) ; les messages déjà envoyés gardent leur aperçu, le livre étant toujours là. La console
+  agit sur la base et Redis elle-même, puis prévient le serveur en marche par un avis du module des livres
+  (`AdminNoticeBus`) pour les salons ouverts. Sans Redis, rien à oublier ; une purge qui échoue est dite au journal et
+  ne bloque jamais le retrait. En développement, aucun aperçu n'existe (adresse IP, récupération sûre) : la purge est
+  prouvée par les tests du serveur, qui posent eux-mêmes un message avec l'aperçu d'un livre.
+- **Le texte de « Retirer… ».** « Le lien ne marchera plus. Les aperçus déjà envoyés dans d'autres applications
+  peuvent y rester. » (la seule chose possible ailleurs : le dire.)
+- **Les maquettes (décisions 109 à 111).** `.ai-docs/apps-011/MAQUETTES-R7.md` : A (aperçu natif), B (carte de livre)
+  et C (l'aperçu Open Graph d'aujourd'hui) côte à côte, clair et sombre, en ligne et hors ligne, avec le menu
+  « Navigateur · Nouvel onglet » de « Lire » ; le bouton « Partager » du lecteur publié et son repli « Copier le lien ».
+  Aucun code de ces options avant le choix de Rémi.
+
 ## Risks / Trade-offs
 
 - **Les extensions cassent Dessin, Texte riche ou Propositions** (R-05) → tout derrière un champ de profil ou une prop

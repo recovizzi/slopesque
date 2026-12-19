@@ -349,10 +349,12 @@ Spec : F-145c.
   appareil
 
 ### Requirement: Retirer un livre
-**« Retirer… »** SHALL demander confirmation (« Le lien ne marchera plus. ») puis retirer le livre **tout de suite** :
+**« Retirer… »** SHALL demander confirmation (« Le lien ne marchera plus. Les aperçus déjà envoyés dans d'autres
+applications peuvent y rester. » ; round r7, décision 108) puis retirer le livre **tout de suite** :
 le serveur MUST supprimer sa ligne et ses fichiers, et son adresse MUST répondre « Ce livre n'est plus en ligne. ».
 Supprimer un projet en ligne de l'accueil MUST aussi le retirer, après la confirmation qui le dit (« Il sera aussi
-retiré de `<domaine des livres>`. »). Le nom MUST être libre aussitôt. L'intention du protocole est `book:unpublish`.
+retiré de `<domaine des livres>`. »). Le nom MUST être libre aussitôt, et les aperçus que Slopesque gardait de son
+adresse MUST s'effacer (voir Les aperçus de Slopesque suivent le livre). L'intention du protocole est `book:unpublish`.
 Spec : F-149b, F-017, T-184.
 
 #### Scenario: Retirer
@@ -363,6 +365,37 @@ Spec : F-149b, F-017, T-184.
 #### Scenario: Supprimer le projet
 - **WHEN** Léa supprime de l'accueil le projet d'un livre en ligne et confirme
 - **THEN** le projet disparaît de l'appareil et le livre de `<domaine des livres>`
+
+#### Scenario: La confirmation dit ce qui reste ailleurs
+- **WHEN** Léa appuie sur « Retirer… »
+- **THEN** la confirmation dit « Le lien ne marchera plus. Les aperçus déjà envoyés dans d'autres applications peuvent
+  y rester. »
+
+### Requirement: Les aperçus de Slopesque suivent le livre
+Le serveur SHALL effacer ses aperçus d'une adresse de livre quand elle cesse de mener à ce livre — retrait, ménage
+d'un livre expiré, suppression par l'admin (`books:delete`), effacement de son compte (`accounts:delete`), ou un livre
+republié sous un autre nom (pour l'ancien nom) : il MUST oublier l'aperçu qu'il gardait de cette adresse (Redis, `link-preview:`, sous toutes ses
+formes) et MUST retirer l'aperçu (`data.preview`) de **tous** les messages du chat dont l'aperçu mène à ce nom sur
+l'hôte des livres, dans tous les salons ; les salons ouverts MUST le voir aussitôt (`message-updated`). Une
+republication sous le même nom MUST seulement oublier la clé Redis (le message suivant lit la nouvelle page). La purge
+MUST NOT bloquer ni faire échouer le retrait (un échec est dit au journal), et marche sans Redis. Un autre lien du
+message, son texte et ses réactions ne changent pas. Ce que les autres applications ont gardé ne s'efface pas : la
+confirmation de « Retirer… » le dit (round r7, décision 108, Q10-04 A ; un nom repris ne montre jamais l'aperçu du
+livre d'un autre).
+Spec : F-149b, F-136, T-186.
+
+#### Scenario: Retiré, l'aperçu part du chat
+- **WHEN** Hugo a envoyé dans le salon le lien de « pipo-le-petit-nuage », avec son aperçu, et que Léa retire le livre
+- **THEN** le message de Hugo reste, avec son lien, sans l'aperçu, chez tous les joueurs du salon, sans recharger
+
+#### Scenario: Un nom repris
+- **WHEN** le livre de Léa a expiré, que le ménage est passé, et que Max publie un autre livre sous le même nom
+- **THEN** aucun message du chat ne montre plus la couverture du livre de Léa, et un nouveau message avec cette adresse
+  reçoit l'aperçu du livre de Max
+
+#### Scenario: Par la console
+- **WHEN** l'admin lance `books:delete pipo-le-petit-nuage` pendant que le salon de Hugo est ouvert
+- **THEN** le message de Hugo perd son aperçu dans le panneau de Hugo, sans recharger
 
 ### Requirement: Partager après la publication
 Après une publication réussie, la sortie SHALL montrer l'adresse en lecture seule avec **« Copier »**, **« Ouvrir »**
@@ -390,7 +423,14 @@ Spec : F-145g, F-145i, F-007.
 ### Requirement: Aperçu de lien par Open Graph
 La page d'un livre publié SHALL porter `og:title` (le titre), `og:description`, `og:type` `book`, `og:url`,
 `book:author` (le nom d'auteur du livre) et `og:image`, une adresse **absolue** vers une image 1200 × 630 que le
-serveur MUST tirer de la couverture (`/<nom>/og.jpg` ; d'une reliure souple, sa page de couverture). Collé dans le chat, le lien MUST ainsi donner un aperçu avec la
+serveur MUST tirer de la couverture (`/<nom>/og.jpg?v=<jeton>` ; d'une reliure souple, sa page de couverture). Round r7
+(décision 107) : la page MUST aussi porter `og:site_name` « Ma Petite Histoire » (jamais Slopesque, quelle que soit la
+langue), `og:locale` (`fr_FR` / `en_US`), `og:image:type` `image/jpeg`, `og:image:alt` et `twitter:image:alt`
+(« Couverture de « *titre* » » / « Cover of “*title*” »), `theme-color` (le fond uni du livre, sinon le bleu nuit),
+`twitter:label1` « Auteur » / `twitter:data1` l'auteur et `twitter:label2` « Pages » / `twitter:data2` le nombre de pages
+(« Author » / « Pages » en anglais), et l'icône neutre du livre (`rel="icon"` et `rel="apple-touch-icon"`). Le jeton
+`v` MUST changer à chaque version publiée (la route ignore la requête) ; `og.jpg` MUST peser **au plus ~550 Ko**
+(réencodé plus bas sinon). Collé dans le chat, le lien MUST ainsi donner un aperçu avec la
 couverture, sans code de plus dans le chat. Les tests du serveur MUST vérifier ces balises et `og.jpg` (1200 × 630,
 `image/jpeg`) sur la page servie ; l'aperçu du chat lui-même MUST être vérifié à la main en production, à la recette :
 en développement, la récupération sûre refuse les adresses de bouclage.
@@ -398,8 +438,16 @@ Spec : F-136, F-007, T-187, T-174, T-197.
 
 #### Scenario: Les balises vérifiées par les tests
 - **WHEN** le test du serveur publie « La forêt bleue » sous `la-foret-bleue` et lit sa page
-- **THEN** `og:title` vaut « La forêt bleue », `og:image` est l'adresse absolue de `/la-foret-bleue/og.jpg`, et cette
-  image fait 1200 × 630 en `image/jpeg`
+- **THEN** `og:title` vaut « La forêt bleue », `og:image` est l'adresse absolue de `/la-foret-bleue/og.jpg?v=…`, cette
+  image fait 1200 × 630 en `image/jpeg` et pèse au plus ~550 Ko, et `og:site_name` vaut « Ma Petite Histoire »
+
+#### Scenario: Republié, une autre image
+- **WHEN** Léa republie « La forêt bleue » avec une nouvelle couverture
+- **THEN** `og:image` porte un autre jeton `v`, et l'image servie est la nouvelle couverture
+
+#### Scenario: Une couverture très détaillée
+- **WHEN** l'image d'aperçu d'une couverture dépasserait 550 Ko à la qualité habituelle
+- **THEN** le serveur la réencode plus bas jusqu'à passer sous ~550 Ko, toujours en 1200 × 630
 
 #### Scenario: Le lien dans le chat
 - **WHEN** Léa envoie dans le chat le lien de son livre publié
@@ -437,7 +485,8 @@ l'hôte des livres » ; round r3, R3-12 : il remplace la petite page « les livr
 liste** de livres ; `/<nom>` redirigé (301) vers
 `/<nom>/` ; `/<nom>/`, la page assemblée (`no-cache`) ; `/<nom>/manifest.json` (`no-cache`) ; `/<nom>/f/<empreinte>.webp`
 et `.mp3` (cache d'un an, immuable) ; `/<nom>/og.jpg` (1 jour) ; `/_/` les fichiers du lecteur du serveur (immuables) ;
-`/robots.txt`, qui refuse tout. Les ancres `#page-7` MUST ouvrir le livre à la page dite. Les lectures de la page et du
+`/robots.txt` (les robots d'aperçu seuls, voir Lecture seule, par lien, jamais indexé) ; `/favicon.ico` et l'icône
+neutre sous `/_/`. Les ancres `#page-7` MUST ouvrir le livre à la page dite. Les lectures de la page et du
 manifeste MUST être limitées à 120 par minute et par adresse IP (au-delà : 429) ; les textures et les sons, en cache
 immuable, ne le sont pas.
 Spec : T-187, T-191, T-196, F-163, T-190, R-15, F-164e.
@@ -481,7 +530,7 @@ L'hôte des livres SHALL ne rien servir qui nomme Slopesque ou y renvoie : l'acc
 du lecteur (titres, aides, liens, icône), le `<title>`, les balises méta et Open Graph, l'image d'aperçu, `robots.txt`,
 les fichiers du lecteur (`/_/`, commentaires et bannières compris) et les **en-têtes** (round r3, R3-12). Un test du
 serveur MUST parcourir toutes les routes de l'hôte des livres (l'accueil et ses fichiers, un livre publié, son
-manifeste, `og.jpg`, une adresse inconnue, le 503, `robots.txt`, `/_/`) et vérifier qu'aucun corps texte ni aucun
+manifeste, `og.jpg`, une adresse inconnue, le 503, `robots.txt`, `/_/`, `/favicon.ico` et l'icône) et vérifier qu'aucun corps texte ni aucun
 en-tête ne contient « slopesque », sans casse.
 Spec : F-164f, T-187.
 
@@ -526,14 +575,22 @@ Spec : F-164b, T-186, T-197.
 
 ### Requirement: Lecture seule, par lien, jamais indexé
 Le livre publié SHALL être en **lecture seule** (aucune fonction d'édition) et public **par lien** : aucune page ne
-MUST lister les livres, et chaque réponse de l'hôte des livres MUST porter `X-Robots-Tag: noindex, nofollow`. Le nom
+MUST lister les livres, et chaque réponse de l'hôte des livres MUST porter `X-Robots-Tag: noindex, nofollow`.
+`/robots.txt` MUST autoriser **seulement les robots d'aperçu de lien** (X `Twitterbot`, Facebook / Messenger
+`facebookexternalhit`, LinkedIn `LinkedInBot`, Discord `Discordbot`, Telegram `TelegramBot`, Slack
+`Slackbot-LinkExpanding` : leurs jetons documentés) et refuser tout autre robot (`User-agent: *` / `Disallow: /`), les
+moteurs de recherche compris (round r7, décision 106, Q10-02 A). Le nom
 pouvant se deviner, la publication MUST le dire (« Qui connaît l'adresse peut lire le livre. »). Le lecteur publié
 n'envoie rien au serveur ; un livre se retire sur demande par l'admin (`books:delete`).
 Spec : F-164, F-164d, T-190, R-14.
 
 #### Scenario: Un moteur de recherche
-- **WHEN** un robot d'indexation lit `/robots.txt` puis une page de livre
-- **THEN** `/robots.txt` refuse tout et la page porte `X-Robots-Tag: noindex, nofollow`
+- **WHEN** un robot d'indexation (`Googlebot`, `Bingbot`) lit `/robots.txt` puis une page de livre
+- **THEN** `/robots.txt` le refuse (`User-agent: *` / `Disallow: /`) et la page porte `X-Robots-Tag: noindex, nofollow`
+
+#### Scenario: Un robot d'aperçu
+- **WHEN** le robot de Discord (`Discordbot`) lit `/robots.txt` pour un lien partagé
+- **THEN** son groupe lui permet de lire le livre, et la page porte toujours `X-Robots-Tag: noindex, nofollow`
 
 ### Requirement: En-têtes stricts, jamais de cookie
 Chaque réponse de l'hôte des livres MUST porter une CSP stricte (`default-src 'none'`, scripts, styles, polices et

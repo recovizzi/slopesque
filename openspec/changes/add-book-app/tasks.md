@@ -680,3 +680,25 @@ de composants des paquets touchés, les étapes `--only` concernées ; la porte 
       check`, `pnpm build`, `db:check`, `kit.mjs` (80 sections) au vert ; `book --only offline, offlineTurn,
       offlineFixture, offlineSoft, offlinePerfect, flatReader, outputs, binding, publish, homeBook` : 126 ✓, 0 ✗ ; pas
       de suite `run` (aucun code du chat changé) ; la porte de release refera toutes les suites
+
+## 15. Round r7 (réponses de Rémi au lot 10, 2026-12-19)
+
+Rémi a répondu au lot 10 (proposal, décisions 105 à 111 ; design §19h ; ses mots :
+`.ai-docs/apps-011/work/round-r7/remi-q10-2026-12-19.txt`). Trois changements codés, deux maquettés avant sa décision.
+Tests limités à chaque changement ; la porte du round : `pnpm check`, build, `db:check`, `?kit`, les étapes du livre
+de la publication et du retrait.
+
+- [x] 15.0 [docs] Le lot 10 écrit dans ce changement (proposal 105 à 111, design §19h, spec `book-publish`, ces tâches) et
+      ses réponses dans `QUESTIONS-10.md` — Opus (orchestrateur)
+- [ ] 15.1 [server] R7-01 — `robots.txt` : les robots d'aperçu seuls (jetons vérifiés sur leurs documentations), les
+      autres refusés, `noindex` partout ; test du serveur — Opus
+- [ ] 15.2 [book, server] R7-02 — balises (`og:site_name`, `og:locale`, type et texte de l'image, `theme-color`,
+      `twitter:label/data`), icône neutre (`favicon`, `apple-touch-icon`, `/favicon.ico`), `og:image` versionnée,
+      `og.jpg` ≤ ~550 Ko ; tests du gabarit et du serveur, « aucune marque » étendu — Opus
+- [ ] 15.3 [server, web] R7-03 — la purge des aperçus de Slopesque au retrait, au ménage, par `books:delete`,
+      `accounts:delete` et au changement de nom ; `message-updated` aux salons ouverts ; la phrase de « Retirer… » ;
+      tests du serveur (dont la console) et du panneau ; étapes e2e du retrait — Opus
+- [ ] 15.4 [docs] R7-04 — maquettes : Q10-05 A / B / C côte à côte (clair, sombre ; en ligne, hors ligne ; « Lire » par le
+      menu des liens) et Q10-07 a (« Partager » dans le lecteur publié, repli « Copier le lien ») ;
+      `.ai-docs/apps-011/MAQUETTES-R7.md` et ses captures ; aucun code de produit — Opus
+- [ ] 15.5 [e2e] Porte du round (limitée) — Opus (orchestrateur)

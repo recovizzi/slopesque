@@ -385,6 +385,35 @@ round r5 de `tasks.md` §13 ; design §19e) :
     une adresse IP (`http://127.0.0.1:…`) : ni lien, ni aperçu (la récupération sûre refuse le bouclage). Le `http://`
     n'y est pour rien ; en production (`https://<domaine des livres>/…`) le lien est cliquable. Les règles des liens
     ne changent pas sans Rémi (question du lot 10).
+105. **Le lien en développement reste du texte** (Q10-01 B) : « on verra plus tard si on a besoin de mettre en place cela
+    pour notre application » — l'adresse des livres de développement reste `http://127.0.0.1:…`, les règles des liens
+    du chat ne changent pas ; rien à faire.
+106. **Les robots d'aperçu peuvent lire les livres** (Q10-02 A) : `robots.txt` de l'hôte des livres autorise seulement
+    les robots d'aperçu de lien (X, Facebook / Messenger, LinkedIn, Discord, Telegram, Slack, par leurs noms
+    documentés) ; tout autre robot, les moteurs de recherche compris, reste refusé, et chaque réponse garde
+    `X-Robots-Tag: noindex, nofollow`.
+107. **Les balises et l'image d'aperçu complétées** (Q10-03, les six recommandations : « Je valide les 6
+    recommndation ») : (a) `og:site_name` « Ma Petite Histoire » (le nom de l'outil, jamais Slopesque) ; (b)
+    `og:locale` (`fr_FR` / `en_US`), `og:image:type`, `og:image:alt` et `twitter:image:alt` (« Couverture de
+    « *titre* » ») ; (c) `theme-color` = le fond uni du livre, sinon le bleu nuit ; (d) `twitter:label1/data1`
+    « Auteur » et `twitter:label2/data2` « Pages » (Slack) ; (e) une **icône neutre** (un petit livre, sans marque)
+    pour l'onglet (`favicon`) et Apple (`apple-touch-icon`) ; (f) l'adresse de l'image d'aperçu **change à chaque
+    version publiée** (`og.jpg?v=…`), et l'image est **allégée** au-delà d'environ 550 Ko (WhatsApp veut moins de
+    600 Ko).
+108. **Un livre retiré efface ses aperçus dans Slopesque** (Q10-04 A ; bloque la release) : au retrait, à l'expiration
+    (au ménage), à la suppression par l'admin (`books:delete`) ou avec le compte (`accounts:delete`), et quand un
+    livre quitte un nom en se republiant sous un autre, le serveur oublie l'aperçu gardé de cette adresse (Redis) et
+    **retire l'aperçu des messages du chat qui y mènent** ; les salons ouverts le voient aussitôt. La confirmation de
+    « Retirer… » dit aussi : « Les aperçus déjà envoyés dans d'autres applications peuvent y rester. »
+109. **Ce que montre le chat pour un lien de livre : à décider sur maquettes** (Q10-05 : « B mais besoin de voir une
+    maquette pour les trois possibilité afin de me décider ») : les options A (aperçu natif, M1), B (carte de livre, M2)
+    et C (l'aperçu Open Graph d'aujourd'hui) sont maquettées côte à côte (`.ai-docs/apps-011/MAQUETTES-R7.md`) ; rien
+    n'est codé avant le choix de Rémi.
+110. **« Lire » ouvre le livre comme tout lien du chat** (Q10-06 A) : le petit menu « Navigateur · Nouvel onglet »,
+    quelle que soit l'option retenue à la décision 109.
+111. **Partager hors de Slopesque** (Q10-07) : (a) le bouton « Partager » du livre publié (M3) est maquetté d'abord
+    (« besoin de maquette pour le point a seulement »), Rémi décide ensuite ; (b) la carte Discord et (c) oEmbed,
+    JSON-LD, vidéo d'aperçu : **pas pour la V1** (la recommandation, Rémi ne les a pas demandés).
 
 ## What Changes
 
@@ -490,6 +519,9 @@ Décidés sans question (`QUESTIONS-5.md`, « Ce que l'étude a tranché »), pr
 - Atelier en anglais (si Slopesque devient multilingue).
 - Pistes : PDF/X-4, texte vectoriel dans le PDF, textures compressées KTX2, collaboration, ligne de chat propre aux
   livres, variante Kindle.
+- **Partage du lien** (lot 10) : carte Discord, oEmbed, JSON-LD, vidéo d'aperçu (décision 111 b, c) ; le lien cliquable
+  en développement (décision 105) ; la carte de livre ou l'aperçu natif dans le chat et « Partager » sur la page du
+  livre attendent le choix de Rémi sur maquettes (décisions 109, 111 a).
 - ARCH-005 : après MPH, hors de ce changement.
 - **Reliure** : l'intérieur de la couverture souple en vraies pages à composer (Q7-01 B, non retenue : c'est une garde) ;
   une épaisseur de papier ou un grammage à choisir (le dos carré collé prend la valeur commune des imprimeurs) ; ~~une
