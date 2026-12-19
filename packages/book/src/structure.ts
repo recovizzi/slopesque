@@ -1,4 +1,4 @@
-// The book's structure (spec F-053, F-061, F-065, F-066; § 5.4 invariant 1): pages inserted, duplicated, removed and
+// The book's structure (spec F-053, F-061, F-065, F-066; invariant 1): pages inserted, duplicated, removed and
 // moved between the covers, which never move; the interior always an even number of pages — a blank page (`filler`)
 // added at the end when it would be odd, taken away when a page comes; default names (« Page 3 ») following their
 // place. Pure: a change gives the new skeleton and the pages to write or forget; the studio keeps its history.
@@ -94,10 +94,41 @@ export function insertBlank(book: Book, at: number, o: StructureOptions = {}): S
   return insertPage(book, at, page, { now, newId });
 }
 
+/** The page may be copied: not a cover (a blank page added at the end is copied as a page like the others). */
+const copyable = (ref: PageRef | undefined): ref is PageRef => !!ref && !isCover(ref.role);
+
+/** The page at `index` may be taken out: not a cover. */
+const removable = (book: Book, index: number): boolean =>
+  index > 0 && index < book.pages.length - 1 && !!book.pages[index];
+
+/** The page at `from` may be moved: an interior page, not the blank page kept last. */
+const movable = (book: Book, from: number): boolean => removable(book, from) && book.pages[from].role !== 'filler';
+
+/** What may be done to the page at `index`: moved by a drag, copied, removed, a page inserted before or after it. */
+export interface PageAbilities {
+  move: boolean;
+  duplicate: boolean;
+  remove: boolean;
+  insertBefore: boolean;
+  insertAfter: boolean;
+}
+
+export function pageCan(book: Pick<Book, 'pages'>, index: number): PageAbilities {
+  const ref = book.pages[index];
+  const last = book.pages.length - 1;
+  return {
+    move: movable(book as Book, index),
+    duplicate: copyable(ref),
+    remove: removable(book as Book, index),
+    insertBefore: !!ref && index > 0,
+    insertAfter: !!ref && index < last,
+  };
+}
+
 /** A copy of the page `page` (at `index`) put right after it; a cover is not copied. */
 export function duplicatePage(book: Book, index: number, page: Page, o: StructureOptions = {}): StructureChange {
   const ref = book.pages[index];
-  if (!ref || isCover(ref.role)) return { book, added: [], removed: [] };
+  if (!copyable(ref)) return { book, added: [], removed: [] };
   const { now, newId } = opts(o);
   const name = DEFAULT_NAME.test(ref.name) || ref.role === 'filler' ? `Page ${index + 1}` : `${ref.name} (copie)`;
   const copy: Page = { ...page, id: newId(), name: name.slice(0, 120), updatedAt: now.toISOString() };
@@ -107,7 +138,7 @@ export function duplicatePage(book: Book, index: number, page: Page, o: Structur
 /** The interior page at `index` taken out (a cover stays). */
 export function removePage(book: Book, index: number, o: StructureOptions = {}): StructureChange {
   const ref = book.pages[index];
-  if (!ref || index === 0 || index === book.pages.length - 1) return { book, added: [], removed: [] };
+  if (!ref || !removable(book, index)) return { book, added: [], removed: [] };
   const pages = book.pages.slice();
   pages.splice(index, 1);
   const r = balance(book, pages, opts(o));
@@ -116,9 +147,8 @@ export function removePage(book: Book, index: number, o: StructureOptions = {}):
 
 /** The interior page at `from` moved to `to` (both between the covers; a blank page stays last). */
 export function movePage(book: Book, from: number, to: number): Book {
-  const last = book.pages.length - 1;
   const ref = book.pages[from];
-  if (!ref || from <= 0 || from >= last || ref.role === 'filler') return book;
+  if (!ref || !movable(book, from)) return book;
   const pages = book.pages.slice();
   pages.splice(from, 1);
   const at = interiorSlot(pages, to);

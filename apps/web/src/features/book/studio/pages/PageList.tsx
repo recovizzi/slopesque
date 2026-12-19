@@ -4,7 +4,7 @@
 // open in the middle) and `grid` (« ⊞ »: every spread over the whole pane). Each shape has « + Page », the structure's
 // Annuler / Rétablir (and Ctrl+Z / Ctrl+Y in it) and its way to the others. Only what is near shows its picture: the
 // thumbnails are files.
-import { spreadsOf, type Book } from '@slopesque/book';
+import { pageCan, spreadsOf, type Book } from '@slopesque/book';
 import { useEffect, useRef } from 'react';
 import { IconButton, ScrollArea, cls, cssVars, revealIn } from '../../../../design';
 import type { Live } from '../../session/live';
@@ -59,7 +59,6 @@ export function PageList({ live, shape, onGrid, onRename, say }: PageListProps) 
     const el = view?.querySelector<HTMLElement>(`[data-page="${current}"]`);
     if (view && el) revealIn(view, el, { block: 'nearest', inline: 'center' });
   }, [current, shape]);
-  const last = book.pages.length - 1;
   const thumb = (index: number | null) =>
     index === null ? (
       <span className="mph-thumb-gap" />
@@ -72,7 +71,7 @@ export function PageList({ live, shape, onGrid, onRename, say }: PageListProps) 
         current={book.pages[index].id === current}
         loading={loading.has(book.pages[index].id)}
         drag={drag}
-        movable={writable && index > 0 && index < last && book.pages[index].role !== 'filler'}
+        movable={writable && pageCan(book, index).move}
         onOpen={() => {
           goTo(live, book.pages[index].id);
           if (shape === 'grid') onGrid?.(false);

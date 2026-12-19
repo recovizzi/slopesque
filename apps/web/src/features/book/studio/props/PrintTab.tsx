@@ -43,7 +43,7 @@ export function PrintTab({ live }: { live: Live }) {
       onFilter={f => live.s.getState().set({ printFilter: f })}
       page={page ?? null}
       lines={bookAlerts(book)}
-      pages={report}
+      report={report}
       onChoose={(pageId, a) => {
         goTo(live, pageId);
         chooseOnPage(live, pageId, a.layerIds);

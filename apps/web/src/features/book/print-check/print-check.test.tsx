@@ -57,10 +57,13 @@ function section(o: Partial<PrintCheckSectionProps> = {}) {
     onFilter: vi.fn(),
     page: { id: 'p4', label: '4', alerts: ALERTS },
     lines: [LINE],
-    pages: [
-      { pageId: 'p2', label: '2', name: 'Page 2', alerts: [ALERTS[1]] },
-      { pageId: 'p4', label: '4', name: 'La forêt', alerts: ALERTS },
-    ],
+    report: {
+      pages: [
+        { pageId: 'p2', label: '2', name: 'Page 2', alerts: [ALERTS[1]] },
+        { pageId: 'p4', label: '4', name: 'La forêt', alerts: ALERTS },
+      ],
+      unread: [],
+    },
     onChoose: vi.fn(),
     onFix: vi.fn(),
     onCheck: vi.fn(),
@@ -149,13 +152,19 @@ describe('the Impression tab, « Tout le livre »', () => {
   });
 
   it('says it reads the pages, then nothing to say', () => {
-    section({ filter: 'book', pages: null, lines: [] });
+    section({ filter: 'book', report: null, lines: [] });
     expect(screen.getByText('Vérification des pages…')).toBeTruthy();
   });
 
   it('says nothing to say for a book without alerts', () => {
-    section({ filter: 'book', pages: [], lines: [] });
+    section({ filter: 'book', report: { pages: [], unread: [] }, lines: [] });
     expect(screen.getByText(NOTHING_TO_SAY)).toBeTruthy();
+  });
+
+  it('says the pages it could not read, never « Rien à signaler » while one is unread', () => {
+    section({ filter: 'book', report: { pages: [], unread: ['p3'] }, lines: [] });
+    expect(screen.getByText('1 page n’a pas pu être contrôlée.')).toBeTruthy();
+    expect(screen.queryByText(NOTHING_TO_SAY)).toBeNull();
   });
 });
 

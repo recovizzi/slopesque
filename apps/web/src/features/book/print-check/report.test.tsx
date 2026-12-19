@@ -1,15 +1,16 @@
 // @vitest-environment happy-dom
 // The print report of the whole book (F-192, F-097d, F-097e): the pages with alerts in the book's order, by label and
-// name, a page that does not read left out; a page whose alerts are all checked listed, not counted; the report's
+// name, a page that does not read said apart,
+// never taken for clean; a page whose alerts are all checked listed, not counted; the report's
 // heading counts only the pages still to check, each line with « Contrôler » / « Contrôlé ».
-import { printCheck, type Page } from '@slopesque/book';
+import { bookReport, pagesToCheck, printCheck, type BookReport, type Page } from '@slopesque/book';
 import { squareBook } from '@slopesque/book/fixtures';
 import { addLayer, FULL_PROFILE, makeShape } from '@slopesque/draw';
 import { act, render, renderHook, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PrintReport, type PrintReportProps } from '../finish/PrintReport';
-import { bookReport, pagesToCheck, REPORT_DELAY, toCheckWords, useBookReport, type ReportPage } from './report';
+import { REPORT_DELAY, toCheckWords, uncheckedWords, useBookReport } from './report';
 
 /** The page with a rectangle whose stroke is too thin to print; `checked`: its alert checked. */
 function thin(page: Page, checked = false): Page {
@@ -28,14 +29,17 @@ async function reportOf(edit: (pages: Page[]) => void, unread: number[] = []) {
 }
 
 describe('the book’s report', () => {
-  it('its pages with alerts in order, by label and name; a page that does not read left out', async () => {
+  it('its pages with alerts in order, by label and name; a page that does not read said apart, not clean', async () => {
     const report = await reportOf(pages => [1, 3, 4].forEach(i => (pages[i] = thin(pages[i]))), [4]);
-    expect(report.map(r => [r.label, r.name])).toEqual([
+    expect(report.pages.map(r => [r.label, r.name])).toEqual([
       ['1', 'Page 1'],
       ['3', 'Page 3'],
     ]);
-    expect(pagesToCheck(report)).toBe(2);
+    expect(report.unread).toEqual([squareBook().book.pages[4].id]);
+    expect(pagesToCheck(report.pages)).toBe(2);
     expect(toCheckWords(2)).toBe('2 pages à vérifier');
+    expect(uncheckedWords(1)).toBe('1 page n’a pas pu être contrôlée.');
+    expect(uncheckedWords(3)).toBe('3 pages n’ont pas pu être contrôlées.');
   });
 
   it('a page whose alerts are all checked is listed, not counted', async () => {
@@ -43,9 +47,9 @@ describe('the book’s report', () => {
       pages[1] = thin(pages[1], true);
       pages[3] = thin(pages[3]);
     });
-    expect(report).toHaveLength(2);
-    expect(report[0].alerts[0].checked).toBe(true);
-    expect(pagesToCheck(report)).toBe(1);
+    expect(report.pages).toHaveLength(2);
+    expect(report.pages[0].alerts[0].checked).toBe(true);
+    expect(pagesToCheck(report.pages)).toBe(1);
   });
 });
 
@@ -73,7 +77,16 @@ describe('the open book’s report', () => {
     expect(read).not.toHaveBeenCalled();
     expect(hook.result.current).toBeNull();
     await later(1);
-    expect(hook.result.current?.map(p => p.label)).toEqual(['1']);
+    expect(hook.result.current?.pages.map(p => p.label)).toEqual(['1']);
+  });
+
+  it('pages that do not read are said unread, never an empty clean report', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { book } = reading();
+    const hook = renderHook(() => useBookReport(async () => null, book, false));
+    await later(REPORT_DELAY);
+    expect(hook.result.current?.pages).toEqual([]);
+    expect(hook.result.current?.unread).toEqual(book.pages.map(p => p.id));
   });
 
   it('with the Impression margins: none shown until read again with them, the book left as it is', async () => {
@@ -91,7 +104,7 @@ describe('the open book’s report', () => {
 });
 
 describe('the print report', () => {
-  const show = (report: ReportPage[], o: Partial<PrintReportProps> = {}) => {
+  const show = (report: BookReport, o: Partial<PrintReportProps> = {}) => {
     const p: PrintReportProps = {
       report,
       binding: [],
@@ -118,7 +131,13 @@ describe('the print report', () => {
     expect(checked.classList.contains('is-checked')).toBe(true);
     expect(within(checked).getByRole('button', { name: 'Contrôlé' }).getAttribute('aria-pressed')).toBe('true');
     await userEvent.click(within(open).getByRole('button', { name: 'Contrôler' }));
-    expect(p.onCheck).toHaveBeenCalledWith(report[1].pageId, report[1].alerts[0].key);
+    expect(p.onCheck).toHaveBeenCalledWith(report.pages[1].pageId, report.pages[1].alerts[0].key);
+  });
+
+  it('unread pages: said, and never « Rien à signaler »', () => {
+    show({ pages: [], unread: ['p1', 'p2'] });
+    expect(screen.getByText('2 pages n’ont pas pu être contrôlées.')).toBeTruthy();
+    expect(screen.queryByText(/Rien à signaler/)).toBeNull();
   });
 
   it('every alert checked: no page to check, the lines still there; nothing to toggle where the book is read', async () => {

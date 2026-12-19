@@ -14,3 +14,4 @@ export { applyPrintFix } from './fix.js';
 export { bookAlerts, fillLabel, rebindLabel, type BookAlert } from './book.js';
 export { toggleKey } from './keys.js';
 export { printZones, type PrintZones, type Side } from './zones.js';
+export { bookReport, pagesToCheck, type BookReport, type ReadPage, type ReportPage } from './report.js';

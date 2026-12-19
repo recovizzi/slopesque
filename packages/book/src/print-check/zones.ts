@@ -1,4 +1,4 @@
-// Where a page's drawing is safe to print (spec F-095, F-097, § 3.9b), in the drawing's pixels: the cut (an interior
+// Where a page's drawing is safe to print (spec F-095, F-097), in the drawing's pixels: the cut (an interior
 // page's finished size, a hard cover's board), the safety zone of the book's margin profile, the edges that have a
 // bleed to reach (an interior page: top, bottom and the fore-edge — the binding side has none; a hard cover: the
 // board's three free edges, its wrap beyond them; a soft cover: an interior page's) and the band along a cover's spine
