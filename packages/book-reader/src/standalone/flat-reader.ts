@@ -70,6 +70,8 @@ function flatZoom(box: HTMLElement, max: number): { by(factor: number): void } {
   };
   box.addEventListener('pointerup', end);
   box.addEventListener('pointercancel', end);
+  // A picture's own drag (the browser's) would cancel the pointer after its first move.
+  box.addEventListener('dragstart', e => e.preventDefault());
   return { by: factor => show(zoomFlat(view, factor, max, size())) };
 }
 

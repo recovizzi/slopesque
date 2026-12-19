@@ -52,6 +52,10 @@ test('without WebGL 2, − and + zoom the double page, dragged once zoomed', asy
   expect(box.style.transform).toBe('translate(50px, 0px) scale(1.25)');
   drag(-1000);
   expect(box.style.transform).toBe('translate(-375px, 0px) scale(1.25)');
+  // the browser's own drag of a picture would cancel the pointer
+  const own = new Event('dragstart', { bubbles: true, cancelable: true });
+  box.querySelector('img')!.dispatchEvent(own);
+  expect(own.defaultPrevented).toBe(true);
   dispatchEvent(new KeyboardEvent('keydown', { key: '+' }));
   expect(box.style.transform).toMatch(/scale\(1\.5625\)$/);
   dispatchEvent(new KeyboardEvent('keydown', { key: '−' }));
