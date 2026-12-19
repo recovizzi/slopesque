@@ -673,6 +673,10 @@ de composants des paquets touchés, les étapes `--only` concernées ; la porte 
       raison), le champ du chat n'est plus touché ; `findLinks` : `https://<domaine>/<nom>/` un lien, `127.0.0.1` jamais
       (ni en `http`, ni en `https`), `http://livres.localhost:…` un lien ; 4 tests de composants, 4 de `findLinks` ;
       étape `publish` : le message de Léa chez Hugo, du texte en développement, le champ de Léa vide (17 ✓)
-- [ ] 14.4 [docs] R6-04 — étude du partage du lien (`.ai-docs/apps-011/R6-PARTAGE.md`) et lot 10
-      (`QUESTIONS-10.md`) — Opus
-- [ ] 14.5 [e2e] Porte du round (limitée, à la demande de Rémi) — Opus (orchestrateur)
+- [x] 14.4 [docs] R6-04 — étude du partage du lien (`.ai-docs/apps-011/R6-PARTAGE.md`) et lot 10
+      (`QUESTIONS-10.md`) — Opus ; fait : 7 questions (Q10-01 à Q10-07), Q10-04 (un livre retiré : les aperçus gardés par
+      Slopesque) bloque la release ; aucun code
+- [x] 14.5 [e2e] Porte du round (limitée, à la demande de Rémi) — Opus (orchestrateur) ; faite sur `2840288e` : `pnpm
+      check`, `pnpm build`, `db:check`, `kit.mjs` (80 sections) au vert ; `book --only offline, offlineTurn,
+      offlineFixture, offlineSoft, offlinePerfect, flatReader, outputs, binding, publish, homeBook` : 126 ✓, 0 ✗ ; pas
+      de suite `run` (aucun code du chat changé) ; la porte de release refera toutes les suites
