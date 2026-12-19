@@ -769,7 +769,7 @@ chaque changement ; la porte du round : `pnpm check`, build (développement et `
 
 - [x] 17.0 [docs] Le round r9 écrit dans ce changement (proposal 118 à 121, design §19j, specs `book-publish` et
       `book-app`, 4.12 fermée) et les réponses dans `AVANT-RELEASE.md` — Opus (orchestrateur)
-- [ ] 17.1 [web] « Télécharger le QR code » (PNG, JPG, SVG) et le menu du clic droit sur le code (« Copier l'image »,
+- [x] 17.1 [web] « Télécharger le QR code » (PNG, JPG, SVG) et le menu du clic droit sur le code (« Copier l'image »,
       les téléchargements), au clavier aussi ; tests du composant (formats, modules, presse-papiers, menu), étape
       `publish` ; captures clair et sombre à 780 et 360 px — Opus
 - [ ] 17.2 [book-reader, tools] Le Lab hors de toute construction publiée : la construction du lecteur échoue si un

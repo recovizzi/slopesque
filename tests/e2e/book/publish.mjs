@@ -7,8 +7,8 @@
 // the endpaper changing once the page has landed (`endpaper-return.mjs`), ▶ and ◀ clicked turning its pages
 // (`click-turns.mjs`) —; Hugo, another account, finds the name taken; Léa « Retirer… » (its confirmation says the
 // previews sent elsewhere may stay): the address answers 404 « Ce livre n'est plus en ligne », Hugo's card turns
-// offline without a reload, and the name is free again for Hugo. The publication's screens in light and dark at 360
-// and 780 px.
+// offline without a reload, and the name is free again for Hugo. Its QR code downloaded and copied (`qr-share.mjs`).
+// The publication's screens in light and dark at 360 and 780 px, its QR code's menus open too.
 import { chromium } from 'playwright';
 import { toRoom } from '../apps.mjs';
 import { fieldValue } from '../field.mjs';
@@ -17,11 +17,14 @@ import { clickTurns } from './click-turns.mjs';
 import { endpaperReturn } from './endpaper-return.mjs';
 import { chooseOutput, openFinish, SOUND_BOOK } from './outputs.mjs';
 import { EDITOR_LOAD, newBookWindow, openBook, pane, panel, toastSays } from './setup.mjs';
+import { qrScreens, qrShare } from './qr-share.mjs';
 import { shareMenu } from './share-menu.mjs';
 
 /** A name of this run (the books stay online in the test database from one run to the next). */
 const NAME = `pipo-en-foret-${Date.now().toString(36)}`;
 const HUGO_BOOK = 'Le nuage de Hugo';
+/** The slug of SOUND_BOOK (outputs.mjs): its files' names. */
+const SOUND_SLUG = 'pipo-en-foret';
 const verdict = win => win.locator('.mph-pub-verdict');
 
 /** The window on « Publier en ligne » for the book `title`. */
@@ -105,8 +108,9 @@ async function screens(L, title) {
     for (const w of [360, 780]) {
       const p = await panel(L, { w, h: 620, colors });
       await openBook(p.frame);
-      await publishing(p.frame, title);
+      const win = await publishing(p.frame, title);
       await shot(p.page, `96-book-publish-online-${w}-${colors}`);
+      await qrScreens(p, win, `${w}-${colors}`);
       await p.page.close();
     }
 }
@@ -135,6 +139,7 @@ export async function publish(L, H) {
     `book publish: the link on the books' origin (BOOKS_PUBLIC_URL ${BOOKS_URL}), never the server's (${SERVER}) — ${url}`,
   );
   await shot(p.page, '96-book-publish-done-780-light');
+  await qrShare(p, win, SOUND_SLUG);
   await win.getByRole('button', { name: 'Envoyer le lien dans le chat' }).click();
   check(
     await toastSays(f, 'Lien envoyé dans le chat'),
