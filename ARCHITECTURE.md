@@ -145,7 +145,10 @@ books/        Ma Petite Histoire, les livres publiés (add-book-app) : l'hôte d
               `commit`), les lignes et les fichiers (`book-store.ts`, `book-files.ts`, `BookStoreModule`, aussi pour la
               console et la rétention), le lecteur lu une fois (`book-reader.ts`, la seule couture vers
               `@slopesque/book-reader` : ses fichiers construits, ou `BOOKS_READER_DIR`), le livre d'accueil
-              (`home-book.ts`, `apps/server/home-book/` à côté de `dist/`), l'aperçu Open Graph (`og-image.ts`), le
+              (`home-book.ts`, `apps/server/home-book/` à côté de `dist/`), l'aperçu Open Graph et la vignette de la
+              couverture (`og-image.ts`), la carte d'un livre dans le chat (`book-cards.ts`, `book:send` : le serveur
+              écrit ses données), ce que Slopesque montre d'un livre qui le suit (`book-follow.ts` : aperçus et cartes,
+              par les avis de la console aux salons ouverts, `book-follow-live.ts`), le
               ménage (`book-sweep.ts`, par la rétention : un compartiment des livres par base), l'état
               (`books-status.ts`, `/api/health`)
 messages/     le magasin des messages en base, sous le noyau : `MessageStore` (écrire, lire par pages, purger),
@@ -1086,9 +1089,14 @@ chargée à la demande par le registre des applications (`features/apps/registry
   ces seuls fichiers un par requête, le `commit` (fichiers encore manquants renvoyés, nom pris dit), un ticket expiré
   redemandé une fois ; annulable, et repris sous l'identifiant du premier ticket (`usePublishing.ts`) ; en ligne,
   l'état du livre écrit sans « modifié depuis » (`finish.amend`) et une version « Publié le … » ; le partage
-  (`Share.tsx` : lien, `QrCode`, « Envoyer le lien dans le chat », envoyé par `chat:send`) ; « Mes livres en ligne »
+  (`Share.tsx` : lien, `QrCode`, « Envoyer le lien dans le chat », envoyé par `book:send`) ; « Mes livres en ligne »
   (`useMyBooks.ts` : `book:list`, « Prolonger », « Retirer… », l'état des livres de l'appareil suivi par
   `BookStore.setPublish`). Supprimer de l'accueil un livre en ligne le retire d'abord (`withdrawBook`).
+- **La carte d'un livre dans le chat** (`chat-line.tsx`, déclarée par `registerChatLine`, chargée avec le panneau par
+  `app/chat-lines.ts` : légère, rien de la publication ni du moteur ; ses styles `book-chat.css`) : un message `book`
+  dont le serveur écrit et tient les données ; la couverture, « auteur · N pages », la fin en pastille (le ton d'attente
+  à trois jours ou moins), « Lire » (le menu des liens du chat), « Copier le lien » (`CopyLink.tsx`, partagé avec la
+  publication) ; hors ligne, ou sa fin passée à l'horloge du serveur, ni couverture ni bouton.
 - **Le contrôle d'impression** (`print-check/` du web, sur `packages/book/src/print-check/`) : l'onglet Impression
   des propriétés (`PrintCheckSection.tsx` : « Cette page », ses alertes et leurs corrections, appliquées par la poignée
   de l'éditeur en un pas d'annulation ; « Tout le livre », les lignes de sa reliure d'abord — `BindingAlerts.tsx`, sur

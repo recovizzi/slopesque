@@ -132,6 +132,11 @@ parler un autre protocole.
 > La 0.2.0 a porté le protocole 2 (openspec `update-protocol-v2`), publiée avec `--min-extension` (portée « tout ») :
 > le serveur refuse l'extension 0.1.0, et sa page dit « il demande la 0.2.0 ou plus récente » (`slopesque.minExtension`
 > de `apps/server/package.json`).
+>
+> **La prochaine release porte le protocole 3** (openspec `add-book-app` : la carte d'un livre dans le chat, une sorte
+> de message que la 0.2.x ne sait pas afficher). Elle se fait donc avec `pnpm release 0.3.0 --min-extension` (portée
+> « tout ») : le serveur refuse alors les extensions 0.2.x, et leur page dit « il demande la 0.3.0 ou plus récente ». Le
+> garde-fou refuse toute autre forme (une patch 0.2.1, une seule partie, sans `--min-extension`).
 
 ## Déployer à la main : `pnpm deploy:prod`
 
