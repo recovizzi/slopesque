@@ -20,6 +20,20 @@ export type Ack<T = null> = {
 
 export type ActivityChoice = z.infer<typeof activityChoice>;
 
+export interface BookCardView {
+    /** Its public address. */
+    url: string;
+    title: string;
+    author: string;
+    /** Its interior pages, as the studio counts them (covers and endpapers left out). */
+    pageCount: number;
+    /** Its cover's thumbnail on the books' host, versioned with the published version; null once offline. */
+    cover: string | null;
+    /** When it goes offline (ms, the server's clock). */
+    until: number;
+    offline: boolean;
+}
+
 export type BookCommitResult = Ack<BookOnline | {
     reason: 'taken';
 } | {
@@ -39,6 +53,10 @@ export interface BookHosting {
 export type BookManifestResult = Ack<{
     missing: string[];
 }>;
+
+export interface BookMessageData {
+    book: BookCardView;
+}
 
 export type BookNameCheck = {
     ok: true;
@@ -80,6 +98,7 @@ export interface BooksResults {
     'book:list': BookOnline[];
     'book:extend': BookOnline;
     'book:unpublish': null;
+    'book:send': null;
 }
 
 export type BotLevel = Bots.Level;
@@ -510,6 +529,7 @@ export interface MessageDataOf {
     removed: TextMessageData | null;
     doc: DocMessageData;
     proposal: ProposalMessageData;
+    book: BookMessageData;
 }
 
 export type MessageKind = keyof MessageDataOf;

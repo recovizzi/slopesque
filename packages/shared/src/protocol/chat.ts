@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { GIF_FAVORITES_MAX } from '../constants.js';
 import type { TextRange } from '../emoji-rename.js';
 import { MAX_MENTIONS, SPECIAL_MENTIONS, type Mention } from '../mentions.js';
+import type { BookMessageData } from './books.js';
 import type { ChatPollView } from './poll.js';
 import type { DocMessageData } from './doc.js';
 import type { ProposalMessageData } from './proposals.js';
@@ -61,7 +62,7 @@ export interface PollMessageData {
  *  its author took off, no text left (its `media` says what it was: « Image retirée »; openspec: add-message-edit);
  *  system, a line of the room; vote; credit, a change of social credit; poll, a poll of the chat; doc, a Texte riche
  *  document (its `text` the document's shown title; openspec: add-richtext-app); proposal, a proposition's
- *  publication (openspec: add-proposals-app). */
+ *  publication (openspec: add-proposals-app); book, a published book's card (its `text` the book's title; add-book-app). */
 export interface MessageDataOf {
   text: TextMessageData | null;
   system: TextMessageData | null;
@@ -72,6 +73,7 @@ export interface MessageDataOf {
   removed: TextMessageData | null;
   doc: DocMessageData;
   proposal: ProposalMessageData;
+  book: BookMessageData;
 }
 /** The kinds of message the room holds. */
 export type MessageKind = keyof MessageDataOf;

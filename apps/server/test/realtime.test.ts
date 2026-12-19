@@ -2,7 +2,7 @@
 // Needs the development services (`pnpm services:up`); skipped with a message when Postgres can't be reached.
 import { newCode } from '@slopesque/engines';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { behindSide, PROTOCOL_VERSION, protocolMinimum, type RoomState } from '@slopesque/shared';
+import { behindSide, PROTOCOL_VERSION, protocolMinimum, versionBelow, type RoomState } from '@slopesque/shared';
 import {
   ask,
   EXTENSION_VERSION,
@@ -67,6 +67,11 @@ describe.skipIf(!dbUp)('realtime', () => {
     expect(q).toMatchObject({ reason: 'protocol', protocol: PROTOCOL_VERSION, minExtension: MIN_EXTENSION });
     expect(q.version).toMatch(/^\d+\.\d+\.\d+$/);
     expect(behindSide(Number(q.protocol), PROTOCOL_VERSION + 1)).toBe('server');
+    // the published 0.2.x speaks protocol 2 (no book's card): refused, sent to a version after its own
+    const v2 = dial(srv.URL, { protocol: 2, version: '0.2.0' });
+    const r2 = (await refusal(v2)).data;
+    expect(r2).toMatchObject({ reason: 'protocol', protocol: 3 });
+    expect(versionBelow('0.2.0', String(r2.minExtension))).toBe(true);
     const b = dial(srv.URL, { code: 'ABC' });
     expect((await refusal(b)).data.reason).toBe('code');
     // an extension older than the server accepts (or saying no version): refused, with where to update
@@ -77,7 +82,7 @@ describe.skipIf(!dbUp)('realtime', () => {
       expect(e.extensionVersion).toBe(old);
       expect(String(e.downloadUrl)).toMatch(/^https:\/\//);
     }
-    for (const s of [a, n, b]) s.close();
+    for (const s of [a, n, v2, b]) s.close();
   });
 
   it('two players: the first hosts, the chat begins with the arrival, the other is seen', async () => {

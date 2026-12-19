@@ -1,6 +1,6 @@
 // Ma Petite Histoire's published books (add-book-app, book-publish): the intents that check a name, give an upload
-// ticket, list, extend and unpublish my books online; what the upload's HTTP routes answer; what `hello` says of the
-// publication; the server's texts the panel shows as they are. The book's files go over HTTP (`X-Ticket`), never the
+// ticket, list, extend and unpublish my books online, and share one into the room's chat (its card); what the upload's
+// HTTP routes answer; what `hello` says of the publication; the server's texts the panel shows as they are. The book's files go over HTTP (`X-Ticket`), never the
 // WebSocket (64 KB at most): the manifest first, one file per request, then the commit.
 import { z } from 'zod';
 import { MINUTE } from '../constants.js';
@@ -53,6 +53,29 @@ export interface BookOnline {
   buildHash: string;
 }
 
+/** A book's card in the chat (a message of kind `book`, sent by « Envoyer le lien dans le chat »): written by the
+ *  server alone from the book online, and kept right by it — « Prolonger » moves `until`, a republication under the
+ *  same name brings its new title, author, pages and cover, and every way its address stops leading to it (withdrawn,
+ *  ended, deleted, its name left for another) turns it `offline`, its cover then null. The panel also shows it offline
+ *  once `until` has passed by the server's clock. The book's internal id is never in it. */
+export interface BookCardView {
+  /** Its public address. */
+  url: string;
+  title: string;
+  author: string;
+  /** Its interior pages, as the studio counts them (covers and endpapers left out). */
+  pageCount: number;
+  /** Its cover's thumbnail on the books' host, versioned with the published version; null once offline. */
+  cover: string | null;
+  /** When it goes offline (ms, the server's clock). */
+  until: number;
+  offline: boolean;
+}
+/** A book message's `data`: its card. */
+export interface BookMessageData {
+  book: BookCardView;
+}
+
 const bookName = z.string().max(200);
 
 export const booksIntents = {
@@ -72,6 +95,9 @@ export const booksIntents = {
   'book:extend': z.object({ bookId: uuid }),
   /** « Retirer… » : offline at once, its files deleted, its name free. */
   'book:unpublish': z.object({ bookId: uuid }),
+  /** « Envoyer le lien dans le chat » : my book online, its card sent to my room's chat as my message (the server
+   *  writes the card: BookCardView). */
+  'book:send': z.object({ bookId: uuid }),
 } as const;
 
 export interface BooksResults {
@@ -80,6 +106,7 @@ export interface BooksResults {
   'book:list': BookOnline[];
   'book:extend': BookOnline;
   'book:unpublish': null;
+  'book:send': null;
 }
 
 /** PUT …/manifest: the fingerprints (SHA-256) the server does not have yet for this book. */
@@ -104,6 +131,7 @@ export const BOOK_ERRORS = {
   offline: "Ce livre n'est plus en ligne : publie-le de nouveau.",
   busy: 'Doucement : trop de publications, réessaie dans une heure.',
   names: 'Doucement : trop de vérifications, attends une minute.',
+  notMine: "Ce livre n'est pas le tien.",
 } as const;
 
 /** « Tu as déjà 5 livres en ligne… » (the account's quota). */

@@ -108,7 +108,7 @@ describe('loadChat / saveChat', () => {
     const kept = JSON.stringify({ messages: [msg(1)], more: false, start: 'begin' });
     store.set('slp-chat:s|r|me', kept); // before the chats were kept by version (protocol 1, the extension 0.1.0)
     store.set(`slp-chat:v${PROTOCOL_VERSION + 1}:s|r|me`, kept);
-    store.set(`slp-chat:v${PROTOCOL_VERSION}:s|r|me`, kept); // this protocol's, before its names (update-wire-names)
+    store.set(`slp-chat:v${PROTOCOL_VERSION - 1}-names:s|r|me`, kept); // the protocol before (its names: wire-names)
     store.set('slp-draft:s|r|me', '{}');
     expect(loadChat('s', 'r', 'me')).toBeNull();
     expect([...store.keys()]).toEqual(['slp-draft:s|r|me']);
@@ -123,7 +123,7 @@ describe('loadChat / saveChat', () => {
     expect(loadChat('s', 'r', 'me')).toBeNull();
   });
   test('a broken entry is null, a refused write is silent', () => {
-    store.set(`slp-chat:v${PROTOCOL_VERSION}-names:s|r|me`, '{nope');
+    store.set(`slp-chat:v${PROTOCOL_VERSION}:s|r|me`, '{nope');
     expect(loadChat('s', 'r', 'me')).toBeNull();
     vi.stubGlobal('localStorage', {
       getItem: () => null,

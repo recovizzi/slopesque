@@ -1,14 +1,13 @@
 // The chat kept on this device (openspec: chat-activity, Chargement du chat): the panel is created again on every page
 // and every opening, so the room's last messages are kept here and a join only asks for what came after them (with a
 // refresh of the last ones). What was loaded is never dropped while the panel lives; the device keeps the 300 last.
-// Kept under the protocol's version and its names (openspec: update-protocol-v2, update-wire-names: `-names`, the
-// protocol 2 renamed before its release): a chat another version wrote may have another shape, so it is never read,
-// and dropped from the device.
+// Kept under the protocol's version (openspec: update-protocol-v2): a chat another version wrote may have another
+// shape, so it is never read, and dropped from the device.
 import { PROTOCOL_VERSION, RETENTION, type ChatPage, type MessageView } from '@slopesque/shared';
 
 const KEEP = 300;
 const ANY = 'slp-chat:',
-  PREFIX = `${ANY}v${PROTOCOL_VERSION}-names:`;
+  PREFIX = `${ANY}v${PROTOCOL_VERSION}:`;
 const keyOf = (server: string, room: string, me: string) => `${PREFIX}${server}|${room}|${me}`;
 
 /** The chats another protocol's version kept on this device, dropped. */
