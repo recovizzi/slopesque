@@ -627,10 +627,15 @@ de régression ; les règles de test de `CLAUDE.perso.md` (« Tests et travail e
       changement — Sonnet
 - [x] 13.8 [all] Relecture à neuf de tout le diff de la passe par un relecteur qui n'a écrit aucune correction ; ses
       constats corrigés ou portés au lot 9 — Opus
-- [ ] 13.9 [e2e] **Porte complète** (celle que 7.14 demande avant la validation de Rémi) : `pnpm check`, `pnpm build`,
+- [x] 13.9 [e2e] **Porte complète** (celle que 7.14 demande avant la validation de Rémi) : `pnpm check`, `pnpm build`,
       `db:check`, **toutes** les suites e2e (`run`, `polls`, `proposals`, `cards`, `holdem`, `coinche`, `decks`,
       `draw`, `book`), une à la fois, `kit.mjs` et la fumée du développement ; un échec de timing relancé deux fois,
-      un vrai échec corrigé à sa cause — Opus (orchestrateur)
+      un vrai échec corrigé à sa cause — Opus (orchestrateur) ; faite sur 8265f5c9 : tout au vert (`run` 813,
+      `polls` 69, `proposals` 145, `holdem` 28, `coinche` 30, `decks` 48, `draw` 411, `book` 609 avec le Lab) ; `cards`
+      rouge une fois (Tarot à 5 : aucune main tirée ne permettait l'appel au Roi en 10 tables), relancée : un échec de
+      timing connu (le vol de ma carte au Trou du cul), puis deux fois au vert (41/41) ; plus l'image et la pile de
+      production construites sur Docker à part (son propre projet et son port) : `book` `--only publish,homeBook` (21) et
+      `run` (813) contre elle, au vert
 - [x] 13.10 [all] **Lot 9 appliqué** (décisions 90 à 101 ; chaque réponse dans la spec de sa capacité avant ou avec son
       code ; tests de régression) : L10-FORMAT (Q9-01 B : les compatibilités de développement retirées du livre, du
       `.mph`, du manifeste, du préréglage, du serveur, du lecteur et du Dessin ; Q9-12 b : les noms des reliures
