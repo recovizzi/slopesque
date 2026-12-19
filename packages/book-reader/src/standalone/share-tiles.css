@@ -1,0 +1,112 @@
+/* The share menu's marks (share.ts, share-targets.ts): a round tile and its name under it. The brands' tiles keep
+   their own colours: a glyph in white on its colour, or the brand's whole round mark (Facebook, Pinterest, Telegram
+   draw a circle with their sign cut out: shown whole, its sign white, as their rules ask); X and Threads, black only,
+   ringed on a dark menu. SMS and e-mail are the reader's own marks, on colours of their own. */
+:root {
+  --mph-brand-whatsapp: #25d366;
+  --mph-brand-facebook: #0866ff;
+  --mph-brand-pinterest: #bd081c;
+  --mph-brand-telegram: #26a5e4;
+  --mph-brand-x: #000000;
+  --mph-brand-bluesky: #1185fe;
+  --mph-brand-threads: #000000;
+  --mph-brand-on: #ffffff;
+  --mph-share-sms: #34b35a;
+  --mph-share-email: #4c7cf0;
+  --mph-share-done: #1f8a4c;
+}
+
+.mph-share-target {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 72px;
+  padding: 4px 0 6px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.mph-share-tile {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--mph-sheet-tile);
+  color: var(--mph-sheet-ink);
+  transition: transform 120ms ease;
+}
+.mph-share-target:hover .mph-share-tile {
+  transform: scale(1.06);
+}
+.mph-share-name {
+  display: -webkit-box;
+  max-width: 70px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.mph-share-target[data-done='true'] .mph-share-tile {
+  background: var(--mph-share-done);
+  color: var(--mph-brand-on);
+}
+.mph-share-target[data-target='whatsapp'] .mph-share-tile {
+  background: var(--mph-brand-whatsapp);
+  color: var(--mph-brand-on);
+}
+.mph-share-target[data-target='sms'] .mph-share-tile {
+  background: var(--mph-share-sms);
+  color: var(--mph-brand-on);
+}
+.mph-share-target[data-target='email'] .mph-share-tile {
+  background: var(--mph-share-email);
+  color: var(--mph-brand-on);
+}
+.mph-share-target[data-target='bluesky'] .mph-share-tile {
+  background: var(--mph-brand-bluesky);
+  color: var(--mph-brand-on);
+}
+.mph-share-target[data-target='x'] .mph-share-tile {
+  background: var(--mph-brand-x);
+  color: var(--mph-brand-on);
+  box-shadow: 0 0 0 1px var(--mph-sheet-ring);
+}
+.mph-share-target[data-target='threads'] .mph-share-tile {
+  background: var(--mph-brand-threads);
+  color: var(--mph-brand-on);
+  box-shadow: 0 0 0 1px var(--mph-sheet-ring);
+}
+/* a whole round mark: the tile is the mark, white only where its sign is cut out (1 px in: no white rim) */
+.mph-share-target:is([data-target='facebook'], [data-target='pinterest'], [data-target='telegram']) .mph-share-tile {
+  padding: 1px;
+  background: var(--mph-brand-on) content-box;
+}
+.mph-share-target:is([data-target='facebook'], [data-target='pinterest'], [data-target='telegram']) svg {
+  width: 52px;
+  height: 52px;
+  margin: -1px;
+}
+.mph-share-target[data-target='facebook'] .mph-share-tile {
+  color: var(--mph-brand-facebook);
+}
+.mph-share-target[data-target='pinterest'] .mph-share-tile {
+  color: var(--mph-brand-pinterest);
+}
+.mph-share-target[data-target='telegram'] .mph-share-tile {
+  color: var(--mph-brand-telegram);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mph-share-tile {
+    transition: none;
+  }
+}

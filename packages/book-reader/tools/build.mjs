@@ -6,8 +6,8 @@
 //   dist/reader.json   { hash, manifestVersions, sizes }: the reader's fingerprint (the server serves it as
 //                      `/_/reader-<hash>.js`), the manifest versions it reads, the gzip sizes: the reader, each ESM
 //                      file, and each ESM entry with the files it imports statically (what loading it costs)
-// The build fails when the engine or the reader is over its weight budget, or when one of them lacks three.js's
-// licence notice (tools/built.mjs): the minified outputs keep legal comments and no other.
+// The build fails when the engine or the reader is over its weight budget, when one of them lacks three.js's
+// licence notice, when the reader lacks its brand glyphs' notice or names the game (tools/built.mjs): the minified outputs keep legal comments and no other.
 // `--watch` (`pnpm dev`): `tsc --watch` for the types, and both builds again once the sources or a workspace package
 // they bundle (its dist) stop changing for QUIET_MS; a build that fails on a half-written package is made again at the
 // next write. The ESM entries are built aside then swapped in: the web's dev server never finds `dist/esm/` empty.
@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
-import { engineChunks, licenceProblems, weightProblems } from './built.mjs';
+import { engineChunks, licenceProblems, readerProblems, weightProblems } from './built.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
@@ -136,7 +136,7 @@ function describe() {
   return info;
 }
 
-/** Fails the build over its weight budget or without three.js's licence notice. */
+/** Fails the build over its weight budget, without its licence notices, or with the game's name in the reader. */
 function verify(/** @type {ReturnType<typeof describe>} */ info) {
   const esmDir = path.join(dist, 'esm');
   /** @type {Record<string, string>} */
@@ -146,6 +146,12 @@ function verify(/** @type {ReturnType<typeof describe>} */ info) {
   const engine = engineChunks(info);
   for (const f of engine.files) files[`dist/esm/${f}`] = fs.readFileSync(path.join(esmDir, f), 'utf8');
   problems.push(...engine.problems, ...licenceProblems(files));
+  problems.push(
+    ...readerProblems({
+      'dist/reader.iife.js': files['dist/reader.iife.js'],
+      'dist/reader.css': fs.readFileSync(path.join(dist, 'reader.css'), 'utf8'),
+    }),
+  );
   if (problems.length) throw new Error(`the engine's build is refused:\n${problems.join('\n')}`);
 }
 

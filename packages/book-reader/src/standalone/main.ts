@@ -4,6 +4,8 @@
 // title, mounts the engine (or the 2D reader without WebGL 2), its controls, its sound, the hidden text of the pages,
 // and keeps the address `#page-N` up to date. `?test=1`: the test mode.
 import './reader.css';
+import './share.css';
+import './share-tiles.css';
 import '../audio/control.css';
 import { FADE_MS } from '../audio/book-audio.js';
 import { engineDims, pageOfPosition, positionOfPage, spreadView, type BookDims } from '../book/layout.js';
@@ -16,6 +18,7 @@ import { spreadLabel, word } from '../i18n.js';
 import { webgl2Available } from '../support.js';
 import { mountControls } from './controls.js';
 import { mountFlatReader } from './flat-reader.js';
+import { sharedOf } from './share-targets.js';
 import { manifestSource, readerHost } from './page.js';
 import { flatHost, mountReaderSound, type ReaderSound } from './sound.js';
 import { watchPage } from './watch.js';
@@ -66,6 +69,8 @@ function start(book: EngineBook): void {
     history.replaceState(null, '', page === null ? location.pathname + location.search : `#page-${page}`);
   };
   const show = { nav: book.presentation.showNavButtons, indicator: book.presentation.showPageIndicator };
+  // « Partager » only on a page that has its own address: the published book, never a file or an archive
+  const shared = sharedOf(document);
 
   const flat = (from: number, why: string | null) => {
     if (why) element('div', 'mph-message', root).textContent = why;
@@ -79,7 +84,7 @@ function start(book: EngineBook): void {
     sound?.dispose();
     sound = mountReaderSound(host, book, base, started);
     controls?.dispose();
-    controls = mountControls(root, book.lang, r, show, sound?.control ?? null);
+    controls = mountControls(root, book.lang, r, show, sound?.control ?? null, shared);
     controls.setLabel(label(r.position()));
     watchPage({
       hash() {
@@ -120,7 +125,7 @@ function start(book: EngineBook): void {
     visible: shown => (shown ? engine.resume() : engine.pause()),
   });
   sound = mountReaderSound(engine, book, base);
-  controls = mountControls(root, book.lang, engine, show, sound?.control ?? null);
+  controls = mountControls(root, book.lang, engine, show, sound?.control ?? null, shared);
   controls.setLabel(label(engine.reading.position));
   engine.on(e => {
     if (e.type === 'loading') bar.style.width = `${Math.round(e.progress * 100)}%`;

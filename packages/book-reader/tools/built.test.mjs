@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUDGET, engineChunks, licenceProblems, weightProblems } from './built.mjs';
+import { BUDGET, engineChunks, licenceProblems, readerProblems, weightProblems } from './built.mjs';
 
 const info = (engine, reader) => ({
   sizes: { reader, entries: { index: { gzip: engine, files: ['index.js', 'post-x.js'] } } },
@@ -59,5 +59,20 @@ describe("the engine's chunks", () => {
   it('says a missing entry without throwing', () => {
     expect(engineChunks({ sizes: { entries: {} } }).files).toEqual([]);
     expect(engineChunks(null).problems).toHaveLength(1);
+  });
+});
+
+describe("the reader's own files", () => {
+  const notice = '/** @license Brand glyphs from Simple Icons 16.41.0, CC0-1.0. */';
+
+  it('accepts a reader that keeps its brand glyphs’ notice and never names the game', () => {
+    expect(readerProblems({ 'reader.iife.js': `${notice}var a=1;`, 'reader.css': '.a{}' })).toEqual([]);
+  });
+
+  it('names a reader without the notice, and any file that names the game', () => {
+    const problems = readerProblems({ 'reader.iife.js': 'var a="SloPesque";', 'reader.css': '/* slopesque */' });
+    expect(problems).toHaveLength(3);
+    expect(problems.filter(p => p.includes('names the game'))).toHaveLength(2);
+    expect(problems.find(p => p.includes('notice'))).toContain('Simple Icons');
   });
 });

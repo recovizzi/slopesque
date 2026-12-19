@@ -7,7 +7,8 @@
 // clicked turn its pages (`click-turns.mjs`); the
 // fixture also stapled (« non relié »: its covers the page's size, no spine) and perfect bound (« dos carré collé »:
 // soft covers, a flat spine as wide as its pages make it), the reader reading its binding; in Chromium, back to the
-// front endpaper, the endpaper no longer changing once the page has landed (`endpaper-return.mjs`).
+// front endpaper, the endpaper no longer changing once the page has landed (`endpaper-return.mjs`); a file has no
+// « Partager » (`share-menu.mjs`).
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -21,6 +22,7 @@ import { check, ROOT, SOFT_GL, until } from '../lib.mjs';
 import { clickTurns } from './click-turns.mjs';
 import { idle, state } from './engine.mjs';
 import { endpaperReturn } from './endpaper-return.mjs';
+import { noShareButton } from './share-menu.mjs';
 
 const READER = path.join(ROOT, 'packages/book-reader/dist');
 const CACHE = path.join(ROOT, 'tests/e2e/.cache/book');
@@ -209,6 +211,7 @@ export async function offline(file, label = 'the single file', { fixture = false
       `book offline (${name}): a page turns by a drag (${turned.from} → ${turned.to}, « ${turned.label} »)`,
     );
     await clickTurns(b.page, `book offline (${name}): ${label}`);
+    await noShareButton(b.page, `book offline (${name}): ${label}`);
     if (name === 'Chromium') await endpaperReturn(b.page, `book offline (${name}, ${binding})`);
     if (turned.audio === null)
       console.log(`  (book offline, ${name}: the reader has no sound yet — their decoding is checked once it has)`);
