@@ -1127,6 +1127,56 @@ codés (robots, balises, purge) ; deux attendent son choix sur maquettes (l'aper
   « Navigateur · Nouvel onglet » de « Lire » ; le bouton « Partager » du lecteur publié et son repli « Copier le lien ».
   Aucun code de ces options avant le choix de Rémi.
 
+### 19i. Round r8 : la carte du livre dans le chat, « Partager » et son menu (2026-12-19)
+
+Rémi a choisi sur les maquettes de `MAQUETTES-R7.md` (ses mots : `.ai-docs/apps-011/work/round-r8/remi-2026-12-19.txt` ;
+décisions 112 à 117 ; la liste : `tasks.md` §16).
+
+- **La carte (décision 112).** Une sorte de message `book` : `data.book` est une `BookCardView` (`url`, `title`,
+  `author`, `pageCount` — les pages intérieures, `interiorPageCount` —, `cover` — `null` hors ligne —, `until` en ms,
+  `offline`), tous les champs toujours envoyés (obligatoires). Le `text` du message est le titre : la citation dit
+  « Livre · *titre* ». En base, la carte garde aussi l'identifiant interne et le nom du livre (`StoredBookCard`) ; la vue
+  les retire (l'identifiant interne n'est jamais montré). L'intention `book:send { bookId }` passe par les gardes du chat
+  (dans un salon, limite des messages) ; refus : « Ce livre n'est pas le tien. », le livre hors ligne, hors d'un salon.
+- **La couverture réduite.** À la publication, à côté de `og.jpg`, le serveur fait une vignette carrée de 160 px (WebP)
+  de la couverture sur le fond du livre (la règle de `og.jpg`), rangée avec les fichiers du livre (sorte `cover`,
+  effacée avec eux) et servie par l'hôte des livres à `/<nom>/cover.webp` (1 jour, `Cross-Origin-Resource-Policy:
+  cross-origin`), 404 hors ligne ; la carte l'écrit `…/cover.webp?v=<build>` : une republication change l'adresse. La
+  CSP de l'extension ne limite pas les images.
+- **Suivre le livre.** Un seul mécanisme, `BookFollow` (`apps/server/src/books/book-follow.ts`) : `gone([{id, name}])`
+  oublie les aperçus (décision 108) et met les cartes hors ligne ; `published` / `updated` rafraîchissent les cartes
+  (titre, auteur, pages, couverture, fin) ; il regroupe les messages changés par salon, les marque réécrits, prévient le
+  serveur en marche depuis la console (avis `book-messages-changed`) et ne fait jamais échouer l'appelant ;
+  `BookFollowLive` envoie `message-updated` aux salons ouverts. Appelé au retrait, à « Prolonger », à la publication (nom
+  d'un livre fini repris, ancien nom quitté, même nom), au ménage, par `books:delete` et `accounts:delete` (avant la
+  cascade : les cartes, messages de l'auteur, partent avec ses messages). Une carte suit l'identifiant **et** le nom : un
+  livre republié sous un autre nom laisse ses anciennes cartes hors ligne. Le panneau compte lui-même la fin avec
+  l'horloge du serveur (« Encore 2 jours en ligne » à trois jours ou moins, « Dernier jour en ligne », hors ligne à la
+  date passée).
+- **La ligne.** `features/book/chat-line.tsx`, déclarée par `registerChatLine('book', …)` et chargée par
+  `app/chat-lines.ts` : légère (ni publication, ni QR, ni moteur ; `CopyLink` dans `features/book/CopyLink.tsx`), sa
+  feuille `book-chat.css` ne touche que `.bk-chat-*`.
+- **Le protocole 3.** Une sorte de message qu'une extension installée ne sait pas afficher : `PROTOCOL_VERSION` 2 → 3
+  (`RELEASE.md` « Quand augmenter `PROTOCOL_VERSION` »). Le serveur refuse l'extension 0.2.x (test
+  `realtime.test.ts`) ; la mémoire du chat de l'appareil change de clé (`v3:`). La prochaine release : `pnpm release
+  0.3.0 --min-extension`, portée « tout » (le garde-fou de `tools/release-guard.mjs` refuse le reste ; vérifié contre
+  les constantes de `v0.2.0`).
+- **La console (décision 115).** Deux colonnes écrites à la publication, `author` et `interior_pages` (migration
+  `0019`) ; `books:list` / `books:show` : « 24 pages, 28 images de page » ; `books:delete` dit combien de cartes passent
+  hors ligne.
+- **« Partager » (décision 113).** Dans le lecteur publié seulement (la page porte son `og:url` ; aussi le livre de
+  présentation de `/`) : `standalone/share.ts` (bouton et menu, un `<dialog>` modal), `share-targets.ts` (les adresses
+  de partage, fonctions pures), `share-row.ts` (la rangée qui défile, ses bords estompés et ses flèches à la souris),
+  `share-icons.ts` (les tracés de Simple Icons 16.41.0, CC0-1.0, et l'avis en commentaire légal gardé dans le fichier
+  du lecteur, comme celui de three.js), `share.css` / `share-tiles.css` (les couleurs des marques nommées en tête). Sur
+  téléphone, une feuille du bas avec sa poignée ; sur ordinateur, une bulle au-dessus du bouton, sans voile. En tête :
+  « Partager ce livre », le titre, l'adresse en lecture seule, « Fermer » ; puis « Copier le lien », un trait, et dans
+  l'ordre WhatsApp, SMS (téléphone), E-mail, Facebook, Pinterest (s'il y a une image), Telegram, X, Bluesky, Threads,
+  « Plus… » (`navigator.share`, si le navigateur l'a). Le menu suit `prefers-color-scheme` (papier clair, verre
+  sombre) ; la barre garde son verre sombre. Écartés (l'étude) : Messenger (identifiant d'application, pas sur
+  téléphone : par « Plus… »), LinkedIn, Signal, Snapchat, Instagram, Discord, Mastodon, Reddit, le QR code. La
+  construction du lecteur échoue si l'avis manque ou si « slopesque » apparaît dans son JS ou sa CSS.
+
 ## Risks / Trade-offs
 
 - **Les extensions cassent Dessin, Texte riche ou Propositions** (R-05) → tout derrière un champ de profil ou une prop

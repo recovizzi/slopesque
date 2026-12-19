@@ -2,9 +2,10 @@
 
 ### Requirement: Livres publiés en console
 La console d'admin SHALL offrir, pour les livres publiés de Ma Petite Histoire : `books:list [--account <uuid>]
-[--expiring]` (nom, titre, pseudo du compte, poids, date de publication, date de fin ; `--expiring` : ceux qui finissent
-dans les 7 jours), `books:show <nom|id>` (le détail, l'adresse, les fichiers et leur poids), `books:delete <nom|id>
-[--yes]` (le retrait immédiat d'un livre, ligne et fichiers, confirmé sauf `--yes` : la modération, faite sur demande)
+[--expiring]` (nom, titre, pseudo du compte, poids, les **pages** — intérieures, comme l'atelier — et les **images de
+page** — couvertures et gardes comprises —, chacune nommée, date de publication, date de fin ; `--expiring` : ceux qui finissent
+dans les 7 jours), `books:show <nom|id>` (le détail, l'adresse, les deux comptes de pages, les fichiers et leur poids), `books:delete <nom|id>
+[--yes]` (le retrait immédiat d'un livre, ligne et fichiers, ses cartes du chat hors ligne, confirmé sauf `--yes` : la modération, faite sur demande)
 et `books:stats` (nombre de livres en ligne, place prise, fins des 7 prochains jours). Un livre MUST se désigner par son
 nom (celui de l'adresse qu'on signale à l'admin) ou par son identifiant interne. Chaque commande qui change quelque
 chose MUST écrire sa ligne au journal d'admin. Il n'y a pas de commande de signalements.

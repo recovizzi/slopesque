@@ -677,6 +677,41 @@ Spec : F-161, T-073.
 - **WHEN** le système demande de réduire les animations et Hugo appuie sur la flèche droite
 - **THEN** la page tourne en un mouvement bref, sans arche ni rebond
 
+### Requirement: Partager le livre publié
+Le livre publié (la page qui porte sa propre adresse, `og:url`) SHALL offrir **« Partager »** : sur ordinateur dans la
+barre, après le plein écran, séparé d'un trait fin, l'icône et le mot ; sous 560 px de large, un bouton rond seul
+(44 px) en haut à droite, caché avec la barre. Le fichier unique téléchargé et l'archive MUST NOT l'avoir. Un appui
+MUST ouvrir un menu (une feuille du bas sur téléphone, une bulle au-dessus du bouton sur ordinateur) : « Partager ce
+livre », le titre et l'adresse, puis une rangée d'**icônes rondes** nommées qui **défile à l'horizontale**, avec
+**d'abord « Copier le lien »**, séparé des autres par un trait (« Lien copié » ; refusé : l'adresse sélectionnée et la
+phrase qui le dit), puis, dans cet ordre, WhatsApp, SMS (téléphone seulement), E-mail, Facebook, Pinterest (quand le
+livre a son image d'aperçu), Telegram, X, Bluesky, Threads, et « Plus… » (le partage du système, seulement là où le
+navigateur l'a). Chaque partage MUST ouvrir l'adresse de partage documentée du service (nouvel onglet sans lien de
+retour, ou `mailto:` / `sms:`) avec le titre et l'adresse du livre ; rien n'est chargé d'ailleurs (ni script, ni
+icône, ni police) et rien n'est envoyé avant le choix. Les icônes des marques MUST venir d'une source sous licence
+claire, copiées dans le lecteur avec leur avis ; aucune marque de Slopesque. Le menu MUST se piloter au clavier (focus
+dedans à l'ouverture et rendu au bouton, Échap, Tab sur chaque partage, la rangée suit le focus), se fermer d'un clic
+dehors, avoir un nom pour les lecteurs d'écran (« Partager sur WhatsApp »…), suivre le thème clair ou sombre du
+système, ne pas s'animer sous « réduire les animations », et tenir à 360 px. Les mots suivent la langue du livre.
+Spec : round r8, décisions 111 et 113 ; l'étude `.ai-docs/apps-011/R8-PARTAGE-MENU.md`.
+
+#### Scenario: Sur un téléphone
+- **WHEN** Hugo, sur son téléphone, appuie sur le bouton rond en haut à droite
+- **THEN** une feuille monte du bas avec « Copier le lien », un trait, puis WhatsApp, SMS, E-mail… qu'il fait défiler
+  du doigt
+
+#### Scenario: Copier
+- **WHEN** Hugo appuie sur « Copier le lien »
+- **THEN** l'adresse du livre est copiée et l'icône dit « Lien copié » un instant
+
+#### Scenario: Le fichier téléchargé
+- **WHEN** Hugo ouvre le fichier HTML unique du livre
+- **THEN** il n'y a pas de bouton « Partager »
+
+#### Scenario: Au clavier
+- **WHEN** Hugo ouvre le menu au clavier puis appuie sur Échap
+- **THEN** le menu se ferme et le focus revient sur « Partager »
+
 ### Requirement: Lecteur de secours sans WebGL
 Sans WebGL, le lecteur SHALL passer à un **lecteur 2D** : les pages en images, un tournage simple en CSS, les mêmes
 commandes, le même son, la même ancre. Ses boutons − et + (et les touches `−` et `+`) MUST faire un **zoom simple de la

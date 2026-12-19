@@ -378,7 +378,8 @@ republié sous un autre nom (pour l'ancien nom) : il MUST oublier l'aperçu qu'i
 formes) et MUST retirer l'aperçu (`data.preview`) de **tous** les messages du chat dont l'aperçu mène à ce nom sur
 l'hôte des livres, dans tous les salons ; les salons ouverts MUST le voir aussitôt (`message-updated`). Une
 republication sous le même nom MUST seulement oublier la clé Redis (le message suivant lit la nouvelle page). La purge
-MUST NOT bloquer ni faire échouer le retrait (un échec est dit au journal), et marche sans Redis. Un autre lien du
+MUST NOT bloquer ni faire échouer le retrait (un échec est dit au journal), et marche sans Redis. Les cartes de ce livre
+dans le chat MUST passer hors ligne aux mêmes moments (chat-activity « Carte d'un livre dans le chat »). Un autre lien du
 message, son texte et ses réactions ne changent pas. Ce que les autres applications ont gardé ne s'efface pas : la
 confirmation de « Retirer… » le dit (round r7, décision 108, Q10-04 A ; un nom repris ne montre jamais l'aperçu du
 livre d'un autre).
@@ -400,21 +401,27 @@ Spec : F-149b, F-136, T-186.
 ### Requirement: Partager après la publication
 Après une publication réussie, la sortie SHALL montrer l'adresse en lecture seule avec **« Copier »**, **« Ouvrir »**
 (le livre dans un nouvel onglet du navigateur), le **QR code** du lien et **« Envoyer le lien dans le chat »**. Ce
-dernier MUST **envoyer** dans le chat du salon un message qui porte le lien seul (par le chemin d'envoi du chat :
-le serveur valide et diffuse), le dire (« Lien envoyé dans le chat ») et dire un refus ; il ne passe plus par le champ
-de saisie (round r6, décision 104). Il n'y a pas de ligne de chat propre aux livres : le message est un message du chat
-comme un autre, avec son aperçu de lien. Le champ de l'adresse MUST garder sa casse (minuscules).
+dernier MUST envoyer dans le chat du salon **la carte du livre** (un message de la sorte `book`, intention
+`book:send` : voir chat-activity « Carte d'un livre dans le chat » ; round r8, décision 112), le dire (« Lien envoyé
+dans le chat ») et dire un refus ; il ne passe pas par le champ de saisie (round r6, décision 104). Le serveur MUST
+vérifier que le joueur est dans un salon, que le livre est le sien et qu'il est en ligne, et MUST écrire lui-même les
+données de la carte. Un lien de livre collé à la main reste un message ordinaire, avec l'aperçu de lien ordinaire. Le
+champ de l'adresse MUST garder sa casse (minuscules).
 Spec : F-145g, F-145i, F-007.
 
-#### Scenario: Envoyer le lien
+#### Scenario: Envoyer la carte
 - **WHEN** Léa appuie sur « Envoyer le lien dans le chat »
-- **THEN** le chat du salon montre, à Léa comme à Hugo, un message de Léa qui porte
-  `https://<domaine des livres>/pipo-le-petit-nuage/`, cliquable ; le champ de saisie du chat n'a pas changé
+- **THEN** le chat du salon montre, à Léa comme à Hugo, la carte du livre de Léa (couverture, titre, « Tata Léa · 24
+  pages », « En ligne jusqu'au … », « Lire », « Copier le lien ») ; le champ de saisie du chat n'a pas changé
+
+#### Scenario: Le livre d'un autre
+- **WHEN** un panneau envoie `book:send` avec l'identifiant d'un livre qui n'est pas à ce joueur, ou d'un livre retiré
+- **THEN** le serveur refuse (« Ce livre n'est pas le tien. », ou le livre n'est plus en ligne) et rien n'arrive dans
+  le chat
 
 #### Scenario: Le lien en développement
 - **WHEN** l'adresse publique des livres est une adresse IP (`http://127.0.0.1:…`, le développement)
-- **THEN** le message est envoyé, mais son adresse reste du texte (un lien du chat est un nom d'hôte à extension en
-  lettres) et il n'a pas d'aperçu (la récupération sûre refuse le bouclage)
+- **THEN** la carte arrive quand même (elle ne dépend pas d'un lien reconnu) ; un lien collé à la main y reste du texte
 
 #### Scenario: Le QR code
 - **WHEN** Hugo scanne le QR code affiché à côté de l'adresse
@@ -484,7 +491,8 @@ L'hôte des livres SHALL servir : `/`, le **livre de présentation** de Ma Petit
 l'hôte des livres » ; round r3, R3-12 : il remplace la petite page « les livres se partagent par lien »), **sans aucune
 liste** de livres ; `/<nom>` redirigé (301) vers
 `/<nom>/` ; `/<nom>/`, la page assemblée (`no-cache`) ; `/<nom>/manifest.json` (`no-cache`) ; `/<nom>/f/<empreinte>.webp`
-et `.mp3` (cache d'un an, immuable) ; `/<nom>/og.jpg` (1 jour) ; `/_/` les fichiers du lecteur du serveur (immuables) ;
+et `.mp3` (cache d'un an, immuable) ; `/<nom>/og.jpg` (1 jour) ; `/<nom>/cover.webp`, la couverture réduite de la carte du chat (1 jour, 404 hors
+ligne ; round r8) ; `/_/` les fichiers du lecteur du serveur (immuables) ;
 `/robots.txt` (les robots d'aperçu seuls, voir Lecture seule, par lien, jamais indexé) ; `/favicon.ico` et l'icône
 neutre sous `/_/`. Les ancres `#page-7` MUST ouvrir le livre à la page dite. Les lectures de la page et du
 manifeste MUST être limitées à 120 par minute et par adresse IP (au-delà : 429) ; les textures et les sons, en cache

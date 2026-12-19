@@ -415,6 +415,35 @@ round r5 de `tasks.md` §13 ; design §19e) :
     (« besoin de maquette pour le point a seulement »), Rémi décide ensuite ; (b) la carte Discord et (c) oEmbed,
     JSON-LD, vidéo d'aperçu : **pas pour la V1** (la recommandation, Rémi ne les a pas demandés).
 
+112. **Le livre dans le chat : la carte de livre** (Q10-05 B, maquette M2 ; « je choisi donc le style B quitte à
+    augmenter la version du protocole et donc forcer la mise à jour avec la prochaine release ») : « Envoyer le lien dans
+    le chat » envoie un message d'une **nouvelle sorte `book`** par l'intention **`book:send`** (le verbe `send` de la
+    liste fermée des noms du fil : « envoyer aux joueurs du salon un message du chat ») ; le serveur vérifie que le
+    livre est en ligne et à ce joueur, écrit lui-même les données de la carte (titre, auteur, nombre de pages
+    intérieures, couverture réduite, adresse, fin) et la tient juste : « Prolonger », republication sous le même nom,
+    et hors ligne dès que l'adresse ne mène plus au livre (retrait, ménage, `books:delete`, autre nom), aux mêmes
+    endroits que la purge des aperçus (décision 108). « Lire » ouvre le menu des liens (décision 110). **Le protocole
+    passe à 3** : la prochaine release est une version incompatible avec `--min-extension` (0.3.0, portée « tout »),
+    sans aucun reste pour l'ancienne extension.
+113. **« Partager » dans le livre publié, avec un menu moderne** (Q10-07 a : « je valide le placement pc et téléphone
+    qui est propre ») : la place maquettée (ordinateur : dans la barre ; téléphone : le bouton rond seul en haut à
+    droite) ; un appui ouvre un menu (feuille sur téléphone, bulle au-dessus du bouton sur ordinateur) : **d'abord
+    « Copier le lien », séparé par un trait**, puis une **rangée d'icônes rondes qui défile à l'horizontale** des
+    partages courants (choisis par l'étude `.ai-docs/apps-011/R8-PARTAGE-MENU.md`) et « Plus… », le partage du système
+    là où le navigateur l'a. Aucun script ni fichier d'ailleurs ; icônes de marques copiées d'une source CC0 avec leur
+    avis ; jamais dans le fichier téléchargé ; aucune marque de Slopesque.
+114. **Les phrases de « Retirer… » restent** (« Le lien ne marchera plus. Les aperçus déjà envoyés dans d'autres
+    applications peuvent y rester. Le projet reste sur cet appareil. ») : « cohérent avec la réalité et permet de
+    comprendre que ce n'est pas suppression mais bien une dépublication ».
+115. **La console compte les deux** (« je te laisse trancher ») : `books:list` et `books:show` disent les pages
+    intérieures, comme l'atelier, et les images de page (couvertures et gardes comprises), chacune nommée ; l'interface
+    graphique de la console viendra avec ADMIN-001.
+116. **L'icône reste telle quelle** : la couverture sur le fond choisi ; « c'est aussi à l'utilisateur de faire un choix
+    lisible ».
+117. **Ce qui reste avant la release** : listé dans `.ai-docs/apps-011/AVANT-RELEASE.md` (Essentiel, Recommandé, Peut
+    attendre), pour « minimiser les développements complémentaires et réaliser une release le plus tôt possible une fois
+    l'app validée » ; rien de cette liste n'est développé dans ce round.
+
 ## What Changes
 
 - **Nouvelle application « Ma Petite Histoire »** (`apps/web/src/features/book/`, id `book`, mémoire `device`) :

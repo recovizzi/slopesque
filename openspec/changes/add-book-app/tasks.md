@@ -695,7 +695,7 @@ de la publication et du retrait.
       (`Twitterbot`, `facebookexternalhit`, `LinkedInBot`, `Discordbot`, `TelegramBot`, `Slackbot-LinkExpanding`) puis
       `User-agent: *` / `Disallow: /` ; Googlebot, Bingbot, GPTBot, les autres agents de Meta et Slackbot simple refusés
       (test d'un appariement RFC 9309) ; `noindex` vérifié sur `robots.txt`, la page, `og.jpg` et `/`
-- [ ] 15.2 [book, server] R7-02 — balises (`og:site_name`, `og:locale`, type et texte de l'image, `theme-color`,
+- [x] 15.2 [book, server] R7-02 — balises (`og:site_name`, `og:locale`, type et texte de l'image, `theme-color`,
       `twitter:label/data`), icône neutre (`favicon`, `apple-touch-icon`, `/favicon.ico`), `og:image` versionnée,
       `og.jpg` ≤ ~550 Ko ; tests du gabarit et du serveur, « aucune marque » étendu — Opus ; fait : `packages/book`
       `html/site.ts` (nom du site, bleu nuit, `stageColour`, l'icône SVG), balises dans `bookPage()` (celles sans adresse
@@ -703,7 +703,7 @@ de la publication et du retrait.
       (sharp), `/favicon.ico` ; `og.jpg?v=<16 premiers caractères du build>` (livre et présentation) ; qualité 85 → 35
       puis un léger flou jusqu'à ≤ 550 000 octets ; « Pages » = les pages intérieures, comme l'atelier ; tests : 7 du
       gabarit, 3 `og-image`, 3 `book-site`, 4 `books-share`, `books-serve` étendu ; étapes `publish`, `homeBook` 25 ✓
-- [ ] 15.3 [server, web] R7-03 — la purge des aperçus de Slopesque au retrait, au ménage, par `books:delete`,
+- [x] 15.3 [server, web] R7-03 — la purge des aperçus de Slopesque au retrait, au ménage, par `books:delete`,
       `accounts:delete` et au changement de nom ; `message-updated` aux salons ouverts ; la phrase de « Retirer… » ;
       tests du serveur (dont la console) et du panneau ; étapes e2e du retrait — Opus ; fait : `BookPreviews.forget`
       (`books/book-previews.ts`) : les clés Redis par SCAN (`CacheService.drop`, jamais KEYS) et un filtre exact
@@ -714,7 +714,7 @@ de la publication et du retrait.
       `accounts:delete` ; ne fait jamais échouer l'appelant ; la phrase dans « Retirer… » et dans la suppression d'un
       projet en ligne de l'accueil ; tests : 8 du serveur réel (Redis, console, salon ouvert ; en échec sans la purge), 4
       de `bookNameIn`, 1 du réducteur ; étape `publish` 19 ✓ (en e2e l'adresse est une IP : aucun aperçu n'y existe)
-- [ ] 15.4 [docs] R7-04 — maquettes : Q10-05 A / B / C côte à côte (clair, sombre ; en ligne, hors ligne ; « Lire » par le
+- [x] 15.4 [docs] R7-04 — maquettes : Q10-05 A / B / C côte à côte (clair, sombre ; en ligne, hors ligne ; « Lire » par le
       menu des liens) et Q10-07 a (« Partager » dans le lecteur publié, repli « Copier le lien ») ;
       `.ai-docs/apps-011/MAQUETTES-R7.md` et ses captures ; aucun code de produit — Opus ; fait : 60 captures
       (`.ai-docs/apps-011/work/round-r7/mockups/shots/`), le harnais relançable (`…/mockups/harness/run.sh`, port
@@ -726,3 +726,31 @@ de la publication et du retrait.
       le chemin d'envoi et d'aperçu du chat n'a pas changé (une constante exportée, une méthode ajoutée au cache, un
       service ajouté au module des messages, tous couverts par les tests du serveur de `pnpm check`) ; la porte de
       release refera toutes les suites
+
+## 16. Round r8 (choix de Rémi sur les maquettes R7, 2026-12-19)
+
+Rémi a choisi sur `MAQUETTES-R7.md` (proposal, décisions 112 à 117 ; design §19i ; ses mots :
+`.ai-docs/apps-011/work/round-r8/remi-2026-12-19.txt`). Tests limités à chaque changement ; la porte du round : `pnpm
+check`, build, `db:check`, `?kit`, les étapes du livre de la publication, de l'accueil publié, du hors-ligne et du
+lecteur 2D, et la suite `run` entière (le chat change : une sorte de message, le registre des lignes, la mémoire du
+chat).
+
+- [x] 16.0 [docs] Le round r8 écrit dans ce changement (proposal 112 à 117, design §19i, specs `book-publish`,
+      `book-reader`, `chat-activity`, `admin-console`, ces tâches ; 15.2 à 15.4 cochées, faites au round r7) et les
+      réponses dans `QUESTIONS-10.md` et `MAQUETTES-R7.md` — Opus (orchestrateur)
+- [x] 16.1 [shared, server, web] La carte du livre dans le chat (Q10-05 B) : sorte `book`, intention `book:send`,
+      couverture réduite `/<nom>/cover.webp`, `BookFollow` (cartes et aperçus suivent le livre), la ligne
+      `features/book/chat-line.tsx` ; tests du protocole, du serveur (10, `books-card.test.ts`), du panneau (6 + réducteur
+      + publication) ; étape `publish` (Hugo voit la carte, « Lire », hors ligne au retrait) — Opus
+- [x] 16.2 [book-reader] « Partager » et son menu (Q10-07 a, décision 113) : l'étude `R8-PARTAGE-MENU.md`, le bouton à
+      sa place, le menu (« Copier le lien », un trait, la rangée d'icônes rondes, « Plus… »), Simple Icons CC0 et son
+      avis, la construction qui refuse l'avis manquant ou une marque de Slopesque ; tests du lecteur (27), étapes
+      `publish`, `offline` (Chromium, Firefox), `flatReader` ; captures clair et sombre, ordinateur et téléphone — Opus
+- [x] 16.3 [shared] Le protocole 3 (`PROTOCOL_VERSION`), le refus de l'extension 0.2.x testé, la clé de la mémoire du
+      chat ; `RELEASE.md` : la prochaine release est `pnpm release 0.3.0 --min-extension` (portée « tout ») — Opus
+- [x] 16.4 [server] La console : `books:list` et `books:show` disent les pages intérieures et les images de page
+      (colonnes `author`, `interior_pages`, migration `0019`) ; `books:delete` dit les cartes passées hors ligne ;
+      `ADMIN.md` — Opus
+- [x] 16.5 [docs] Ce qui reste avant la release : `.ai-docs/apps-011/AVANT-RELEASE.md` (Essentiel, Recommandé, Peut
+      attendre), sans développement — Opus
+- [ ] 16.6 [e2e] Porte du round (limitée) — Opus (orchestrateur)
