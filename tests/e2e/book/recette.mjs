@@ -1,4 +1,4 @@
-// What the acceptance run found (openspec add-book-app, task 7.11),
+// What the acceptance run found (openspec add-book-app),
 // each checked here: « Nouveau livre » with « Créer » in view in a low panel; a title and an author of 120 characters
 // without a space on the home, nothing wider than the panel; the sample book's thumbnails made though its pages were
 // never written; a sound dragged over the page says « Dépose ton son », never the editor's « Dépose ton image »; the

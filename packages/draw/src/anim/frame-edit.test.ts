@@ -1,4 +1,4 @@
-// Editing a frame of an evolution (add-draw-motion task 3.8; spec « Évolution : modifier entre deux étapes »): the
+// Editing a frame of an evolution (add-draw-motion; spec « Évolution : modifier entre deux étapes »): the
 // frame view, then the result settled — on a step, to that step; with the scope « Toutes », on any frame, the whole
 // motion moved, scaled, flipped and turned so that NO FRAME JUMPS; what does not evolve on every frame. A step put on
 // another frame: frame-step.test.ts.

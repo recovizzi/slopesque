@@ -1,4 +1,4 @@
-// An animated layer on Fabric (design.md, add-draw-app 4.5–4.6): the cell of the frame shown — its base (a
+// An animated layer on Fabric (design.md, add-draw-app): the cell of the frame shown — its base (a
 // picture of the imported file, a flattened picture, or nothing), then its stamps laid in order by their mode (`over`,
 // `under`: beneath what is there, `erase`) — as one picture of the layer's w × h in its local plane, drawn through the
 // layer's mask and effects like any layer (build.ts). A cell without stamps draws its base itself; a stamped one is

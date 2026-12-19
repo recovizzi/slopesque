@@ -1,4 +1,4 @@
-// What walks the tree (add-draw-motion task 2.5): the layer count, the blobs and the weight, the stamps, the canvas
+// What walks the tree (add-draw-motion): the layer count, the blobs and the weight, the stamps, the canvas
 // resized (every level moves as one), the content's box, the SVG's blockers.
 import { describe, expect, it } from 'vitest';
 import { contentBounds } from '../geometry/bounds.js';

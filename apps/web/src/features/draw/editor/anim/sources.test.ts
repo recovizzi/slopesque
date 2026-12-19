@@ -1,4 +1,4 @@
-// The animation's memory (add-draw-app 4.6): the frames' source pictures decoded once, only those the cells show, at
+// The animation's memory (add-draw-app): the frames' source pictures decoded once, only those the cells show, at
 // the layer's size, every bitmap closed with the project; a browser that can't decode keeps the first picture; the
 // LRU of composed cells keeps its size and lets the oldest go.
 import { describe, expect, test, vi } from 'vitest';

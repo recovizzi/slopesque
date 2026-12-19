@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // The export window of an animated work (openspec add-draw-app, « Exporter et envoyer », « Télécharger »;
-// add-draw-app 4.10): its cards' weights estimated (« ≈ »), the animated WebP made at the output's size when it is
+// add-draw-app): its cards' weights estimated (« ≈ »), the animated WebP made at the output's size when it is
 // sent; the downloads « WebP animé », « APNG », « GIF » (its progress, its 1-bit transparency said, « Tramage » on by
 // default and off again), « PNG (image 3) » and « WebP (image 3) » of the current frame, never an SVG.
 import { APNG_MAX_FRAMES } from '@slopesque/shared';

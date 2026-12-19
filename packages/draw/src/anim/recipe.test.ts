@@ -1,4 +1,4 @@
-// The frame recipe v2 (add-draw-motion task 2.6): recursive — a composition is its recipe at the frame it shows —,
+// The frame recipe v2 (add-draw-motion): recursive — a composition is its recipe at the frame it shows —,
 // each layer at its state (`layerAt`, the skeleton: itself), memoised; a still project takes the same path.
 import { describe, expect, it } from 'vitest';
 import { compAt, compView } from '../levels/lens.js';

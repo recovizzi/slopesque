@@ -1,4 +1,4 @@
-// « Figer en images » (add-draw-motion task 4.4; spec « Composition : mixer et figer », « Figer pour peindre »): one
+// « Figer en images » (add-draw-motion; spec « Composition : mixer et figer », « Figer pour peindre »): one
 // picture per distinct inner frame, keyed by the parent's frames; the composition's transform, opacity, mask,
 // effects, span and evolution kept, its origin moved to the box's centre; a still level: an image.
 import { describe, expect, it } from 'vitest';

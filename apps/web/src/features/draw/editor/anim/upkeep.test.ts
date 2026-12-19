@@ -1,4 +1,4 @@
-// What the model asks after a step (add-draw-app 4.6): a cell reaching 32 stamps is flattened — its picture rendered,
+// What the model asks after a step (add-draw-app): a cell reaching 32 stamps is flattened — its picture rendered,
 // kept as a blob, made its base —, an animation down to one frame becomes still; both within the step that caused
 // them (one undo goes back before it), never after an undo.
 import { deleteFrames, makeShape, stampFrames, FLATTEN_AT, type DrawDocument, type RenderJob } from '@slopesque/draw';

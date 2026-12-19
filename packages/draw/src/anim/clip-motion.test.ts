@@ -1,4 +1,4 @@
-// An evolution clipped to a range of frames (add-draw-motion task 4.1: a step outside a composition's span replaced
+// An evolution clipped to a range of frames (add-draw-motion: a step outside a composition's span replaced
 // by one at its bound, at the state computed there). Written to hold with any correct `layerAt`.
 import { describe, expect, it } from 'vitest';
 import { rect } from '../test-support.js';

@@ -54,6 +54,11 @@ describe('historyIn', () => {
     assert.deepEqual(rules('a.ts', '// spec § 5.4'), ['section-ref']);
     assert.deepEqual(rules('a.ts', '// spec F-102, T-150 and D-13'), []);
   });
+  it('finds an openspec task number, not a requirement identifier', () => {
+    assert.deepEqual(rules('a.ts', '// task 7.11 and tâche 4.6'), ['task-number']);
+    assert.deepEqual(rules('a.ts', '// (add-draw-app 4.6)'), ['task-number']);
+    assert.deepEqual(rules('a.ts', '// (openspec add-draw-app, design.md), T-150'), []);
+  });
   it('finds a dated comment, but not the duel measures', () => {
     assert.deepEqual(rules('a.ts', '// reviewed 2026-11-20'), ['date']);
     assert.deepEqual(rules('packages/engines/tools/x-duel.mjs', '// Measured on 2026-11-20'), []);

@@ -1,4 +1,4 @@
-// The level lens (add-draw-motion task 2.4): a composition three levels down seen as a document; existing operations
+// The level lens (add-draw-motion): a composition three levels down seen as a document; existing operations
 // of each family applied to it as they are, written back with structural sharing; the limits of the tree.
 import { describe, expect, it } from 'vitest';
 import { addFrame, deleteFrames, reverseFrames } from '../anim/frames.js';

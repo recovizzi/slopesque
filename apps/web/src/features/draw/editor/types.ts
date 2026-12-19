@@ -132,7 +132,7 @@ export interface DrawEditorHandle {
   still(o: StillOptions): Promise<Blob>;
   /** An animated document's animation: an animated WebP (looping, transparency kept), an APNG (lossless, transparency
    *  whole) or a GIF (a common palette, 1-bit transparency, dithered or not); every frame of the timeline, its longest
-   *  side at most `maxSide` — add-draw-app 4.10, 6.9. */
+   *  side at most `maxSide` — add-draw-app. */
   animation(o: AnimationOptions): Promise<Blob>;
   /** The animated WebP's weight (bytes) at `maxSide`, estimated from a few frames. */
   animationWeight(o: { maxSide: number | null }): Promise<number>;

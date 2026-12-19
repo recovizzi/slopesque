@@ -163,7 +163,7 @@ export interface EditorState {
   renaming: Id | null;
   /** The ink stroke chosen inside its layer (null: none; one that left the document counts for none). */
   stroke: ChosenStroke | null;
-  /** The frame strip's thumbnails (null: none, a test) — add-draw-app 4.6. */
+  /** The frame strip's thumbnails (null: none, a test) — add-draw-app. */
   readonly thumbs: FrameThumbs | null;
   /** The window waiting for an answer, if any (one at a time: store/ask.ts). */
   ask: EditorAsk | null;
