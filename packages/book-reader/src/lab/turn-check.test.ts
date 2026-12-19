@@ -91,10 +91,8 @@ describe('a turn, frame by frame', { timeout: 30_000 }, () => {
     it(`${name}: never under the page below, no opening at the gutter, an end without a jump`, () => {
       const d = book();
       for (const scenario of SCENARIOS)
-        // a click from both ends and the middle, the other scenarios from the middle
-        for (const start of scenario === 'click'
-          ? [2, Math.floor(d.leaves / 2), d.leaves - 2]
-          : [Math.floor(d.leaves / 2)])
+        // every scenario from both ends and from the middle
+        for (const start of [2, Math.floor(d.leaves / 2), d.leaves - 2])
           for (const dir of [1, -1] as const) {
             const frames = play(d, scenario, start, dir);
             const at = `${scenario} from ${start}, ${dir}`;
