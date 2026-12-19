@@ -6,9 +6,7 @@
 // every number of the studio (NumberStepper): brought into its range at its precision, a sentence saying so.
 import {
   coverSpineMm,
-  hasSpine,
   interiorCount,
-  isSoft,
   PERFECT_COVER_MM,
   PERFECT_PAGE_MM,
   perfectSpineMm,
@@ -48,9 +46,9 @@ export interface CoverPdfProps {
 
 /** The cover's section, as the book is bound. */
 export function CoverPdf(props: CoverPdfProps) {
-  const kind = useStudio(s => (!isSoft(s.book) ? 'hard' : hasSpine(s.book) ? 'perfect' : 'stapled'));
-  if (kind === 'hard') return <HardCover {...props} />;
-  return kind === 'perfect' ? <PerfectCover {...props} /> : <SoftCover {...props} />;
+  const kind = useStudio(s => s.book.binding.kind);
+  if (kind === 'hardcover') return <HardcoverCover {...props} />;
+  return kind === 'perfectBound' ? <PerfectBoundCover {...props} /> : <StapledCover {...props} />;
 }
 
 /** The section's frame: its heading, what the file holds, its options, the template's note, its button. */
@@ -87,7 +85,7 @@ function CoverSection({
   );
 }
 
-function HardCover(props: CoverPdfProps) {
+function HardcoverCover(props: CoverPdfProps) {
   const book = useStudio(s => s.book);
   const [marks, setMarks] = useState(true);
   const [paperMm, setPaperMm] = useState(PRINT_PAPER_MM);
@@ -118,7 +116,7 @@ function HardCover(props: CoverPdfProps) {
   );
 }
 
-function SoftCover(props: CoverPdfProps) {
+function StapledCover(props: CoverPdfProps) {
   const boardMm = useStudio(s => s.book.cover.boardMm);
   const [marks, setMarks] = useState(true);
   return (
@@ -137,7 +135,7 @@ function SoftCover(props: CoverPdfProps) {
   );
 }
 
-function PerfectCover(props: CoverPdfProps) {
+function PerfectBoundCover(props: CoverPdfProps) {
   const book = useStudio(s => s.book);
   const [marks, setMarks] = useState(true);
   const [paperMm, setPaperMm] = useState(PERFECT_PAGE_MM);

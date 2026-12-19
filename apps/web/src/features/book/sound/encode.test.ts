@@ -73,8 +73,8 @@ interface Answering {
   onerror: ((e: ErrorEvent) => void) | null;
 }
 
-/** A worker answering what the test says; the messages and transfers it got. */
-function fakeWorker(answer: (w: Answering, r: EncodeRequest) => void) {
+/** A worker answering what the test says (`refused`: the message is not sent); the messages and transfers it got. */
+function fakeWorker(answer: (w: Answering, r: EncodeRequest) => void, refused = false) {
   const made: FakeWorker[] = [];
   class FakeWorker {
     onmessage: ((e: MessageEvent<EncodeReply>) => void) | null = null;
@@ -88,6 +88,7 @@ function fakeWorker(answer: (w: Answering, r: EncodeRequest) => void) {
       made.push(this);
     }
     postMessage(request: EncodeRequest, transfer: Transferable[]) {
+      if (refused) throw new DOMException('not cloneable', 'DataCloneError');
       this.sent.push({ request, transfer });
       queueMicrotask(() => answer(this, request));
     }
@@ -141,6 +142,14 @@ describe('compressing in the worker', () => {
     await encodeSound(s, 'normal');
     await expect(encodeSound(s, 'normal')).rejects.toThrow(/already consumed/);
     expect(workers).toHaveLength(1);
+  });
+  test('a message the worker cannot be sent: refused, the worker ended, the sound still usable', async () => {
+    const workers = fakeWorker(() => undefined, true);
+    const s = sound();
+    await expect(encodeSound(s, 'normal')).rejects.toThrow('not cloneable');
+    expect(workers[0]?.terminated).toBe(true);
+    fakeWorker(w => w.reply({ type: 'done', mp3: Uint8Array.of(1) }));
+    await expect(encodeSound(s, 'normal')).resolves.toEqual(Uint8Array.of(1));
   });
   test('the encoder failing: a clear error', async () => {
     fakeWorker(w => w.reply({ type: 'error', message: 'oom' }));

@@ -4,8 +4,8 @@
 // Livre › Reliure (no « Tranche », its « Gardes » printed on the back of the cover sheet, no print line), opens its
 // front cover (a page's marks) and colours it, then exports
 // it: the print report says the × 4 (printing only) with its fix, the printer's interior pages, the cover PDF in two
-// spreads without a spine (2W × H trimmed, 3 mm of bleed; its inside the garde edge to edge), and the single HTML whose
-// manifest says the binding, with neither board nor spine. « Dos carré collé »: book/perfect.mjs.
+// spreads without a spine (2W × H trimmed, 3 mm of bleed; its inside the endpaper edge to edge), and the single HTML
+// whose manifest says the binding, with neither board nor spine. « Dos carré collé »: book/perfect.mjs.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -126,20 +126,20 @@ async function screens(L) {
         `book binding: the front cover open, edited like a page (${w} px, ${colors})`,
       );
       const page = await propsTab(app, 'Page');
-      // a coloured cover: the garde (auto) its colour lightened, seen in the cover PDF's inside
+      // a coloured cover: the endpaper (auto) its colour lightened, seen in the cover PDF's inside
       if (!made)
         await page
           .getByRole('group', { name: 'Couleur du fond' })
           .getByRole('button', { name: 'Couleur #c4e6fb' })
           .click();
       check(await saved(app), `book binding: the cover's colour written (${w} px, ${colors})`);
-      const gardes = page.getByRole('heading', { name: 'Gardes' });
-      check((await gardes.count()) === 1, `book binding: the front cover's « Gardes » encart (${w} px, ${colors})`);
+      const endpapers = page.getByRole('heading', { name: 'Gardes' });
+      check((await endpapers.count()) === 1, `book binding: the front cover's « Gardes » encart (${w} px, ${colors})`);
       check(
         (await page.innerText()).includes(SOFT_ENDPAPERS),
         `book binding: its help line, printed on the back of the cover sheet (${w} px, ${colors})`,
       );
-      await gardes.scrollIntoViewIfNeeded();
+      await endpapers.scrollIntoViewIfNeeded();
       await shot(p.page, `binding-stapled-endpapers-${colors}-${w}`);
       await p.page.keyboard.press('Escape');
       await p.page.close();

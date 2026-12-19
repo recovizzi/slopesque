@@ -70,7 +70,7 @@ const consumedSounds = new WeakSet<DecodedSound>();
 
 /** The sound as an MP3 of this quality, made in a worker. Its channels are given away (transferred) to the worker: the
  *  sound is consumed and cannot be encoded again (decode the file again); a call refused before the transfer (aborted,
- *  no worker) leaves it usable. */
+ *  no worker, its message not sent) leaves it usable. */
 export function encodeSound(consumed: DecodedSound, quality: SoundQuality, o: EncodeOptions = {}): Promise<Uint8Array> {
   return new Promise((resolve, reject) => {
     if (consumedSounds.has(consumed))
@@ -98,10 +98,16 @@ export function encodeSound(consumed: DecodedSound, quality: SoundQuality, o: En
       reject(new Error(`La compression du son a échoué : ${e.message}`));
     };
     const request: EncodeRequest = { channels: consumed.channels, quality };
+    try {
+      worker.postMessage(
+        request,
+        consumed.channels.map(c => c.buffer),
+      );
+    } catch (e) {
+      // not sent: nothing was transferred, the sound stays usable
+      end();
+      return reject(e);
+    }
     consumedSounds.add(consumed);
-    worker.postMessage(
-      request,
-      consumed.channels.map(c => c.buffer),
-    );
   });
 }

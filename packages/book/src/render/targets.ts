@@ -10,7 +10,7 @@
 //                       depends on the page's side of the binding); a hard cover: its whole surface
 //   thumb               the page list's and the home's picture: what the reader sees (a cover: its face), 256 px
 // A soft cover is a page like the interior ones (its binding's side on the spine): the same boxes. The endpapers: a
-// hard cover's drawing whole; a soft cover's garde as a page drawn with its bleed on its four sides.
+// hard cover's drawing whole; a soft cover's endpaper as a page drawn with its bleed on its four sides.
 import { endpaperSizeMm } from '../cover/endpapers.js';
 import {
   isCover,
@@ -131,8 +131,8 @@ export function pageRenderSpec(format: BookFormat, casing: Casing, place: PagePl
   return { target, box: pixels(box, surface), ...encoding(target, box) };
 }
 
-/** What a target renders of the endpapers' drawing: a hard cover's all of it; a soft cover's garde, its finished page
- *  (the whole inner face of the cover leaf), and for the printer its bleed too (the back of the cover sheet). */
+/** What a target renders of the endpapers' drawing: a hard cover's all of it; a soft cover's endpaper, its finished
+ *  page (the whole inner face of the cover leaf), and for the printer its bleed too (the back of the cover sheet). */
 export function endpaperRenderSpec(book: Pick<Book, 'format' | 'binding' | 'cover'>, target: RenderTarget): RenderSpec {
   const mm = endpaperSizeMm(book);
   if (!isSoft(book) || target === 'print') return wholeRenderSpec(surfacePx(mm), target);

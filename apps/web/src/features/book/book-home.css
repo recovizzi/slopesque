@@ -1,6 +1,7 @@
 /* Ma Petite Histoire (openspec add-book-app; features/book): its home — the tools, the active filters, the backup
-   reminder, the books' cards (a cover at its format's ratio, set by the component from the model's trim), the line about the device —, the windows of the home
-   (« Nouveau livre », Paramètres) and the studio's frame. The colours and geometry the feature shares: book.css. */
+   reminder, the books' cards (a cover at its format's ratio, set by the component from the model's trim), the line
+   about the device —, the windows of the home (« Nouveau livre », Paramètres) and the studio's frame. The colours and
+   geometry the feature shares: book.css. */
 .mph-home-body {
   display: flex;
   flex-direction: column;

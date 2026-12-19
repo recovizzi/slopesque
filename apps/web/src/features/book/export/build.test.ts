@@ -109,7 +109,7 @@ describe("a book's files", () => {
       expect(m).toMatchObject({ manifestVersion: 2, binding: made.book.binding, cover: null });
       expect(m.textures.spine === null).toBe(!perfect);
       expect(m.textures.pages[0]).toMatchObject({ w: m.textures.pages[1].w, h: m.textures.pages[1].h });
-      // the garde's texture: its finished page, the ratio of a page
+      // the endpaper's texture: its finished page, the ratio of a page
       expect(m.textures.endpapers[0]).toMatchObject({ w: m.textures.pages[1].w, h: m.textures.pages[1].h });
       const things = made.book.pages.length + (perfect ? 2 : 1);
       expect(progress).toHaveBeenLastCalledWith(things, things);

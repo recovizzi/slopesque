@@ -85,7 +85,7 @@ export async function makePrintPdf(ctx: OutputContext, o: { marks: boolean }): P
 }
 
 /** « PDF couverture »: a hard book's cover in one page, from the two covers and the spine (its colour under it); a soft
- *  book's in two, the covers (and a perfect bound one's spine) outside, the garde inside, edge to edge. */
+ *  book's in two, the covers (and a perfect bound one's spine) outside, the endpaper inside, edge to edge. */
 export async function makeCoverPdf(ctx: OutputContext, o: CoverPdfOptions): Promise<MadeFile> {
   const book = ctx.renders.book;
   const { coverPlan } = await import('@slopesque/book/pdf');
