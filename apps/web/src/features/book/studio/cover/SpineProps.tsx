@@ -1,8 +1,8 @@
 // The « Tranche » encart of the cover's properties (openspec add-book-app, « Couvertures, tranche et gardes »; spec
-// F-063, F-064, F-068, F-069b): « Titre et auteur » or « À moi » — then its text and its colour (the cover's
-// background until one is chosen) —, the spine as it will look (its colour, its text in the book's font, as thick as
-// it will be: its width in real millimetres on the screen), « 7 mm pour 12 pages · couleur du fond », and the alert of
-// a hard cover's spine too thin for its title. A perfect bound book's is « Dos »: under 5 mm it stays plain, and a note says why.
+// F-063, F-064, F-068, F-069b): « Titre et auteur » or « À moi » — then its text and its colour (the cover's background
+// until one is chosen) —, the spine as it will look (its colour, its text in the book's font, as thick as it will be:
+// its width in real millimetres on the screen), « 7 mm pour 12 pages · couleur du fond », and the alert of a hard
+// cover's spine too thin for its title. A perfect bound book's is « Dos »: under 5 mm it stays plain, a note says why.
 import { isSoft, spineAlert, spineLayout, type Book, type Spine } from '@slopesque/book';
 import { useEffect } from 'react';
 import { Button, ColorPicker, DrawerHeading, Field, Note, Segmented, TextInput, cssVars } from '../../../../design';

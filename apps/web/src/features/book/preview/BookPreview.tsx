@@ -18,7 +18,7 @@ import { FlatSpread } from './FlatSpread';
 import { useIdle, useShort, useToggleKeys } from './hooks';
 import { pageAt, positionOf } from './places';
 import { loadReader, testMode, type Reader } from './reader';
-import { PreviewBoundary } from './PreviewBoundary';
+import { CloseKeys, PreviewBoundary } from './PreviewBoundary';
 import { PreviewSound, type SoundBytes } from './Sound';
 import { Stage } from './Stage';
 
@@ -62,6 +62,8 @@ export function BookPreview(p: BookPreviewProps) {
   if (p.open && !reader) setReader(loadReader());
   if (p.open && !seen) setSeen(true);
   if (!seen || !reader) return null;
+  // open over its host: Escape and its keys close it even before its book is there (failed, or coming)
+  const close = p.open && !p.inset ? () => p.onClose(p.page) : null;
   return (
     <div
       className={cls('mph-preview', p.inset && 'is-inset')}
@@ -69,8 +71,15 @@ export function BookPreview(p: BookPreviewProps) {
       role={p.inset ? 'group' : 'dialog'}
       aria-label={`Aperçu de « ${p.book.title} »`}
     >
-      <PreviewBoundary onRetry={() => setReader(loadReader())} {...(!p.inset && { onClose: () => p.onClose(p.page) })}>
-        <Suspense fallback={<LoadingState>Le livre arrive…</LoadingState>}>
+      <PreviewBoundary onRetry={() => setReader(loadReader())} {...(close && { onClose: close })}>
+        <Suspense
+          fallback={
+            <>
+              {close && <CloseKeys onClose={close} />}
+              <LoadingState>Le livre arrive…</LoadingState>
+            </>
+          }
+        >
           <Loaded {...p} reader={reader} />
         </Suspense>
       </PreviewBoundary>

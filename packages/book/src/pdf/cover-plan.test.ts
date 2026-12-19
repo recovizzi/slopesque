@@ -1,7 +1,7 @@
 // The printer's covers planned and written, read back by pdf-lib: a stapled book's (two pages — the sheet's outer side
-// [quatrième | couverture], its inner side [2ᵉ | 3ᵉ de couverture], the garde edge to edge —, no spine whatever the
+// [quatrième | couverture], its inner side [2ᵉ | 3ᵉ de couverture], the endpaper edge to edge —, no spine whatever the
 // book's thickness) and a perfect bound book's (the outer side [quatrième | dos | couverture] with its spine, the inner
-// one the garde edge to edge but for the glue's band, the spine from the printer's paper); each the open spread as
+// one the endpaper edge to edge but for the glue's band, the spine from the printer's paper); each the open spread as
 // TrimBox, 3 mm of bleed on its four edges, its marks outside the bleed.
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
@@ -10,11 +10,10 @@ import { endpaperSizeMm } from '../cover/endpapers.js';
 import { perfectBook, stapledBook } from '../fixtures.js';
 import { PERFECT_GLUE_MM, perfectSpineMm, placeOf, type Rect } from '../geometry.js';
 import { pageRenderSpec } from '../render/targets.js';
-import { PX_PER_MM } from '../units.js';
+import { PT_PER_MM, PX_PER_MM } from '../units.js';
 import { coverPlan, type PlannedPage } from './layout.js';
 import { MARK_ROOM_MM } from './marks.js';
 import { flatJpeg, keptWriter } from './pdf-test-support.js';
-import { PT_PER_MM } from '../units.js';
 
 const JPEG = flatJpeg(8, 8);
 const SOFT = { kind: 'stapled', finish: 'paper' } as const;
@@ -63,7 +62,7 @@ describe('a soft book’s printer’s cover (F-193b)', () => {
     }
   });
 
-  it('outside, the back cover then the front, each its print picture; inside, the garde edge to edge', () => {
+  it('outside, the back cover then the front, each its print picture; inside, the endpaper edge to edge', () => {
     const [outer, inner] = coverPlan(book, options);
     const room = MARK_ROOM_MM;
     expect(sources(outer)).toEqual([last, 0]);
@@ -89,7 +88,7 @@ describe('a soft book’s printer’s cover (F-193b)', () => {
       expect(Math.abs(spec.box.h - box.h * PX_PER_MM)).toBeLessThan(1);
     }
     expect(sources(inner)).toEqual(['endpaper', 'endpaper']);
-    // the garde's whole drawing (its page and its bleed) behind each cover, cut at the fold: the sheet's back covered
+    // the endpaper's whole drawing (page and bleed) behind each cover, cut at the fold: the sheet's back covered
     const size = endpaperSizeMm(book);
     expect(size).toEqual({ w: 222, h: 222 });
     expect(inner.pictures.map(p => p.box)).toEqual([
@@ -175,7 +174,7 @@ describe('a perfect bound book’s printer’s cover', () => {
     expect(outer.marks).toHaveLength(8 + 4);
   });
 
-  it('inside: the garde behind each cover edge to edge, the glue’s band blank around the spine', () => {
+  it('inside: the endpaper behind each cover edge to edge, the glue’s band blank around the spine', () => {
     const [, inner] = coverPlan(book, options);
     const room = MARK_ROOM_MM;
     expect(sources(inner)).toEqual(['endpaper', 'endpaper']);

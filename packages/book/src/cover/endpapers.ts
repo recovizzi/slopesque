@@ -1,7 +1,7 @@
 // The endpapers (spec F-062, F-062b): the boards' inner faces. « Auto »: the front cover's background lightened; a
 // colour; or a picture (an asset of the book), laid over the auto colour. Pasted on the board, they cover its wrap but
 // for 3 mm on its three free edges. A soft cover (stapled or perfect bound) has no board and no turn-in: they are its
-// garde, the whole back of the cover sheet edge to edge — drawn like a page, the finished page and its bleed on the
+// endpaper, the whole back of the cover sheet edge to edge — drawn like a page, the finished page and its bleed on the
 // four sides; a screen shows its finished page, the printer gets its bleed too (render/targets.ts).
 import { isSoft, pageGeometry } from '../geometry.js';
 import type { Book } from '../schema/book.js';
@@ -29,7 +29,7 @@ export function endpaperLook(book: Pick<Book, 'endpapers'>, coverBackground: str
 }
 
 /** An endpaper's drawing size (mm): the board's face less what is left of the wrap on its three free edges; a soft
- *  cover's garde, the finished page and its bleed. */
+ *  cover's endpaper, the finished page and its bleed. */
 export const endpaperSizeMm = (book: Pick<Book, 'format' | 'binding' | 'cover'>): { w: number; h: number } =>
   isSoft(book)
     ? { ...pageGeometry(book.format, 'left').surface }

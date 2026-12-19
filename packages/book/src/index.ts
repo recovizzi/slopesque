@@ -41,7 +41,7 @@
 //   « Dos carré collé »     `perfectBound`  glued on a square spine; `isSoft` and `hasSpine`; the preset's `softCover`
 //                                           and `perfectBound` (its block), the `PERFECT_*` figures
 //   « souple »              soft            both bindings without boards (`isSoft`), a family and not a kind: their
-//                                           covers are pages, their endpaper the garde; the preset's `softCover`
+//                                           covers are pages, their endpaper (« garde ») behind them; `softCover`
 //   sheet                   a leaf, two pages (`sheetCount`, the manifest's `sheets`, a hard spine's width)
 //   signature               a sheet folded into four pages, a stapled book's unit (`SIGNATURE_PAGES`)
 // A kind is the book's adjective in camelCase English (a hardcover, stapled, perfect-bound book).

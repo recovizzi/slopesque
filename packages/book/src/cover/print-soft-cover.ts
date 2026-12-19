@@ -3,10 +3,10 @@
 // spine, glued on the block's back. Its outer side is the open spread [quatrième | dos | couverture] — each cover's
 // print picture, its finished page and its bleed on the top, bottom and outer edges, none at the spine
 // (render/targets.ts `printBoxMm`), the spine's band between them (none when stapled) —; its inner side, as the sheet
-// turned over shows it, [2ᵉ | 3ᵉ de couverture]: the garde edge to edge, the front cover's inside on the left, the back
-// cover's on the right, each the garde's whole drawing (its finished page and its bleed, cover/endpapers.ts) cut at the
-// fold — or, perfect bound, short of the glue's band, left blank around the spine. The sheet is the open spread and 3 mm
-// of bleed on its four edges; no board, no turn-in. Millimetres, from the sheet's top left corner.
+// turned over shows it, [2ᵉ | 3ᵉ de couverture]: the endpaper edge to edge, the front cover's inside on the left, the
+// back cover's on the right, each the endpaper's whole drawing (its finished page and its bleed, cover/endpapers.ts)
+// cut at the fold — or, perfect bound, short of the glue's band, left blank around the spine. The sheet is the open
+// spread and 3 mm of bleed on its four edges; no board, no turn-in. Millimetres, from the sheet's top left corner.
 import { coverSpineSide, PERFECT_GLUE_MM, type Rect, type Size } from '../geometry.js';
 import { printBoxMm } from '../render/targets.js';
 import type { BookFormat } from '../schema/format.js';
@@ -30,7 +30,7 @@ export interface SoftCoverTemplate {
   /** The spine's band from the top of the sheet to its bottom, and its finished part (null: stapled). */
   spine: Rect | null;
   spineFace: Rect | null;
-  /** The inner side: the garde's drawing behind each cover, cut at the fold or short of the glue. */
+  /** The inner side: the endpaper's drawing behind each cover, cut at the fold or short of the glue. */
   frontInside: ClippedBox;
   backInside: ClippedBox;
 }

@@ -143,13 +143,18 @@ export const chooseOnPage = (c: StudioCtx, pageId: string, ids: string[]) => onE
 /** The editor of the page `pageId`, if it is mounted. */
 const editorOn = (st: StudioState, pageId: string) => (st.editorPage === pageId ? st.editor : null);
 
+/** Whether an editor can still mount on the page: it is the open one, the book is written here, the page reads. */
+const editorMayCome = (st: StudioState, pageId: string) =>
+  st.current === pageId && st.writable && !st.broken.has(pageId);
+
 /** `f` given the page's editor once, when it is open there: now, or the frame after it mounts however long the page
- *  takes to read; given up when another page is opened first. */
+ *  takes to read; given up, its watch let go, as soon as no editor can come (editorMayCome: another page opened, the
+ *  page not read, the book read only). */
 export function onEditor(c: StudioCtx, pageId: string, f: (editor: DrawEditorHandle) => void) {
   const st = c.s.getState();
   const now = editorOn(st, pageId);
   if (now) return f(now);
-  if (st.current !== pageId) return;
+  if (!editorMayCome(st, pageId)) return;
   let done = false;
   let queued = false;
   const stop = () => {
@@ -158,7 +163,7 @@ export function onEditor(c: StudioCtx, pageId: string, f: (editor: DrawEditorHan
   };
   const off = c.s.subscribe(next => {
     if (done) return;
-    if (next.current !== pageId) return stop();
+    if (!editorMayCome(next, pageId)) return stop();
     if (!editorOn(next, pageId) || queued) return;
     queued = true;
     requestAnimationFrame(() => {

@@ -1,6 +1,6 @@
 // A page's background (openspec add-book-app, book-app « Fond de page »; spec F-056, F-058): its colour among the
-// book's swatches or any colour (the library's Swatches, its ColorPicker in a popover), a picture as a layer pinned at the bottom
-// that covers the page (« Image de fond »), and the background given to the other page of the spread (« À la
+// book's swatches or any colour (the library's Swatches, its ColorPicker in a popover), a picture as a layer pinned at
+// the bottom that covers the page (« Image de fond »), and the background given to the other page of the spread (« À la
 // planche ») or to every page of the book (« À tout le livre »).
 import { BACKGROUND_SWATCHES } from '@slopesque/book';
 import { useRef } from 'react';

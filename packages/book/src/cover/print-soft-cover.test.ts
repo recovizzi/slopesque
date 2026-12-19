@@ -1,12 +1,12 @@
-// The soft and perfect bound printer's cover templates: where the sheet folds, where the spine sits, each garde behind
-// its cover.
+// The soft and perfect bound printer's cover templates: where the sheet folds, where the spine sits, each endpaper
+// behind its cover.
 import { describe, expect, it } from 'vitest';
 import { makeFormat, type Rect } from '../geometry.js';
 import { SHAPES } from '../schema/format.js';
 import { softCoverTemplate } from './print-soft-cover.js';
 
 describe('the soft cover’s template', () => {
-  it('folds in the middle; turned over, each garde lies behind its cover, the two meeting at the fold', () => {
+  it('folds in the middle; turned over, each endpaper lies behind its cover, the two meeting at the fold', () => {
     for (const shape of SHAPES) {
       const format = makeFormat(shape, 'print');
       const t = softCoverTemplate(format);
@@ -15,7 +15,7 @@ describe('the soft cover’s template', () => {
       expect(t.folds).toEqual([t.size.w / 2]);
       expect([t.spine, t.spineFace]).toEqual([null, null]);
       expect(t.back.w + t.front.w).toBe(t.size.w);
-      // the sheet turned over around its fold's axis: x becomes size.w - x; each garde's finished page behind its
+      // the sheet turned over around its fold's axis: x becomes size.w - x; each endpaper's finished page behind its
       // cover's, the two clips covering the whole sheet
       const behind = (r: Rect) => ({ ...r, x: t.size.w - r.x - r.w });
       const finished = (c: { box: Rect }) => ({ x: c.box.x + 3, y: 3, w, h });
@@ -28,7 +28,7 @@ describe('the soft cover’s template', () => {
 });
 
 describe('the perfect bound cover’s template', () => {
-  it('folds at the spine’s edges; the gardes behind their covers', () => {
+  it('folds at the spine’s edges; the endpapers behind their covers', () => {
     for (const shape of SHAPES) {
       const format = makeFormat(shape, 'print');
       const t = softCoverTemplate(format, 6);

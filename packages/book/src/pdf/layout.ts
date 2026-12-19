@@ -14,7 +14,7 @@
 //             and the MediaBox keeps room around for the fold marks when they are asked for. A soft book's
 //             (cover/print-soft-cover.ts): two pages, the sheet's outer side [quatrième | dos | couverture] — each
 //             cover's print picture, a perfect bound book's spine as a hard one's — and its inner side [2ᵉ | 3ᵉ de
-//             couverture] — the garde edge to edge, cut at the fold or short of the glue —; the open spread the
+//             couverture] — the endpaper edge to edge, cut at the fold or short of the glue —; the open spread the
 //             TrimBox, its bleed on the four edges the BleedBox, and the MediaBox keeps room around for the trim marks
 //             and the folds' marks when asked for
 import { coverTemplate, type CoverPrintOptions } from '../cover/print-cover.js';

@@ -3,9 +3,10 @@
 // on the page it is let go over, the click that ends the drag opens nothing; Escape cancels it (the page stays, what
 // is let go after does nothing); a drag that ends outside the pages leaves the next Entrée on a page its own;
 // unmounted in the middle of a drag, nothing moves later.
-import { act, fireEvent, waitFor } from '@testing-library/react';
+import { act, fireEvent, renderHook, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { useEscape } from '../../../../design';
 import { fakeKit } from '../../../draw/editor/test/fake-engine';
 import { ids, pageListOf, thumb } from './test-support';
 
@@ -40,7 +41,15 @@ describe('by the mouse', () => {
     press(thumb('1'));
     moveTo(120);
     expect(thumb('3').className).toContain('is-drop');
+    const layer = vi.fn();
+    renderHook(() => useEscape(layer));
+    const panel = vi.fn();
+    const shell = (e: KeyboardEvent) => void (e.key === 'Escape' && !e.defaultPrevented && panel());
+    window.addEventListener('keydown', shell);
     fireEvent.keyDown(document.body, { key: 'Escape' });
+    window.removeEventListener('keydown', shell);
+    expect(layer).not.toHaveBeenCalled();
+    expect(panel).not.toHaveBeenCalled();
     expect(document.querySelectorAll('.is-held, .is-drop')).toHaveLength(0);
     moveTo(130);
     letGo(130);

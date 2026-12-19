@@ -1,4 +1,5 @@
-// The streaming PDF writer read back by pdf-lib: pages and their exact sizes, the printer's boxes, the JPEGs passed through, the sRGB output intent, the writing as it goes.
+// The streaming PDF writer read back by pdf-lib: pages and their exact sizes, the printer's boxes, the JPEGs passed
+// through, the sRGB output intent, the writing as it goes.
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream, type PDFPage } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { TRIM_MM, type Rect } from '../geometry.js';
@@ -157,7 +158,7 @@ describe('the PDF writer', () => {
     expect((await PDFDocument.load(k.bytes())).getPageCount()).toBe(2);
   });
 
-  it('clips a picture to its clip: only that part printed (a soft cover’s garde cut at the fold)', async () => {
+  it('clips a picture to its clip: only that part printed (a soft cover’s endpaper cut at the fold)', async () => {
     const k = keptWriter();
     const page = screenPage(flatJpeg(8, 8));
     const clip = { x: 0, y: 0, w: 100, h: 216 };

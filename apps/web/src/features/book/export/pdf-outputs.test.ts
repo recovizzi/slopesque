@@ -1,8 +1,8 @@
 // The PDF downloads made from the render pipeline (F-191…F-193b, T-264): each picture asked for its target, one at a
 // time, the pages and their boxes as planned, the cover's spine in its colour, a stapled book's cover in two pages
-// without a spine and a perfect bound one's with it, the garde clipped edge to edge, the progress after each picture,
-// the stop between two. The pages are rendered by a stand-in (a small JPEG); the files' structure is read back by
-// pdf-lib in packages/book (layout.test.ts), the boxes here from the file's text.
+// without a spine and a perfect bound one's with it, the endpaper clipped edge to edge, the progress after each
+// picture, the stop between two. The pages are rendered by a stand-in (a small JPEG); the files' structure is read back
+// by pdf-lib in packages/book (layout.test.ts), the boxes here from the file's text.
 import {
   coverTemplate,
   perfectSpineMm,
@@ -183,7 +183,7 @@ describe('a soft book’s printer’s PDFs (F-193b)', () => {
     const pictures = [made.pages.at(-1)!.id, made.pages[0]!.id, ENDPAPER];
     expect(asked.map(a => a.spec.box)).toEqual(pictures.map(what => renders.spec(what, 'print')!.box));
     expect((await textOf(file.blob)).match(/ Do Q/g)).toHaveLength(4);
-    // the garde edge to edge, its bleed too, each half clipped at the fold; no colour under it
+    // the endpaper edge to edge, its bleed too, each half clipped at the fold; no colour under it
     expect((await textOf(file.blob)).match(/ re W n /g)).toHaveLength(2);
     expect(await textOf(file.blob)).not.toContain('/CS0 cs');
   });
@@ -205,7 +205,7 @@ describe('a soft book’s printer’s PDFs (F-193b)', () => {
 });
 
 describe('a perfect bound book’s printer’s cover', () => {
-  it('two pages, its spine between the covers on its colour, the garde clipped short of the glue', async () => {
+  it('two pages, its spine between the covers on its colour, the endpaper clipped short of the glue', async () => {
     const { made, ctx, asked, renders } = await opened(24, PERFECT);
     const file = await makeCoverPdf(ctx, { paperMm: 0.06, boardMm: 2, marks: false });
     const trim = await boxes(file.blob, 'TrimBox');
