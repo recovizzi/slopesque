@@ -3,7 +3,7 @@
 // worker with its progress — cancellable —, kept as a file of the book, and added to its list; or put in place of a
 // sound of the list (« Remplacer », « Qualité » — compressed again from the sound kept —), its pages keeping it.
 // Brought in from the page turn's choice, it is chosen for it in the same step.
-import { addSound, changeSound, choosePageTurn, newUlid, type Sound } from '@slopesque/book';
+import { addSound, changeSound, choosePageTurn, NAME_MAX, newUlid, type Sound } from '@slopesque/book';
 import { decodeSound, encodeSound, type DecodedSound, type EncodeOptions, type SoundQuality } from '../../sound';
 import type { BookAssets } from '../../session/assets';
 import type { Session, SoundImport } from '../../session/types';
@@ -30,7 +30,7 @@ export function nameOfFile(name: string): string {
     .replace(/[-_]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 120);
+    .slice(0, NAME_MAX);
   return bare ? bare[0].toLocaleUpperCase('fr-FR') + bare.slice(1) : 'Son';
 }
 
@@ -67,7 +67,7 @@ export async function makeSound(
   if (!assetId) throw new Error('Le son n’a pas pu être gardé dans le livre.');
   o.signal?.throwIfAborted();
   const file = { assetId, durationS: decoded.durationS, bytes: mp3.byteLength, quality: what.quality };
-  const name = what.name.trim().slice(0, 120) || 'Son';
+  const name = what.name.trim().slice(0, NAME_MAX) || 'Son';
   const id = what.replace;
   if (id) {
     editPlan(x, plan => changeSound(plan, id, { ...file, name }));

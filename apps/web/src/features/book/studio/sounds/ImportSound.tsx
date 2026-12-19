@@ -4,7 +4,7 @@
 // guessed by its length (more than 20 s: an ambience), its quality and the size it will have; « Importer » compresses
 // it in the encoder's worker, the progress in a Meter, « Annuler » stopping it with nothing kept. The same window
 // replaces a sound by another file (its pages keep it) or compresses one again at another quality.
-import { PAGE_TURN_PLAY_S, type Sound } from '@slopesque/book';
+import { NAME_MAX, PAGE_TURN_PLAY_S, type Sound } from '@slopesque/book';
 import { useEffect, useRef, useState } from 'react';
 import {
   Button,
@@ -183,7 +183,7 @@ function ImportWindow({
         <>
           {asked.kind !== 'quality' && (
             <Field label="Nom">
-              <TextInput value={name} maxLength={120} disabled={busy} onChange={e => setName(e.target.value)} />
+              <TextInput value={name} maxLength={NAME_MAX} disabled={busy} onChange={e => setName(e.target.value)} />
             </Field>
           )}
           {asked.kind === 'new' ? (

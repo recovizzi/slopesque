@@ -57,7 +57,7 @@ async function askDelete() {
   await userEvent.click(within(confirm).getByRole('button', { name: 'Supprimer' }));
 }
 
-describe('deleting a book online', { timeout: 20_000 }, () => {
+describe('deleting a book online', () => {
   it('withdraws its copy first, then deletes the project', async () => {
     await askDelete();
     await waitFor(async () => expect(await store.list()).toEqual([]));

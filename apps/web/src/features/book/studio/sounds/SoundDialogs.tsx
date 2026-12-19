@@ -2,7 +2,7 @@
 // F-175): « Renommer… », « Volume relatif… » (the slider changes it at once: listen to hear it), « Supprimer… » — its
 // confirmation says how many pages carry it (and that the page turn goes back to the rustle when it was its sound),
 // and deleting it takes it off them.
-import { changeSound, dropSound, type Sound } from '@slopesque/book';
+import { changeSound, dropSound, NAME_MAX, type Sound } from '@slopesque/book';
 import { useState } from 'react';
 import { Button, ConfirmDialog, Field, Modal, ModalButtons, Slider, TextInput } from '../../../../design';
 import type { Live } from '../../session/live';
@@ -59,13 +59,13 @@ function RenameDialog({ live, sound, onClose }: { live: Live; sound: Sound; onCl
       onClose={onClose}
       onSubmit={e => {
         e.preventDefault();
-        const n = name.trim().slice(0, 120);
+        const n = name.trim().slice(0, NAME_MAX);
         if (n) editPlan(live, p => changeSound(p, sound.id, { name: n }));
         onClose();
       }}
     >
       <Field label="Nom">
-        <TextInput value={name} maxLength={120} autoFocus onChange={e => setName(e.target.value)} />
+        <TextInput value={name} maxLength={NAME_MAX} autoFocus onChange={e => setName(e.target.value)} />
       </Field>
       <ModalButtons>
         <Button type="button" variant="ghost" onClick={onClose}>

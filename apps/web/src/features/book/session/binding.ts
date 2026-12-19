@@ -13,9 +13,7 @@ export async function rebind(x: Session, binding: Binding): Promise<boolean> {
   for (let tries = 0; tries < 2; tries++) {
     const book = x.s.getState().book;
     if (sameBinding(book.binding, binding)) return false;
-    const covers = !coversMove(book.binding, binding)
-      ? []
-      : book.pages.filter(p => isCover(p.role)).map(p => p.id);
+    const covers = !coversMove(book.binding, binding) ? [] : book.pages.filter(p => isCover(p.role)).map(p => p.id);
     const read = await slotsOf(x, covers);
     if (!read) return false;
     const st = x.s.getState();

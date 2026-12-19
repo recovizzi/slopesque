@@ -1,4 +1,4 @@
-// « Terminer » (openspec add-book-app, book-export, book-publish; spec § 3.12, F-130…F-137): a window in two steps,
+// « Terminer » (openspec add-book-app, book-export, book-publish; spec F-130…F-137): a window in two steps,
 // « 1 · Présentation » (how the finished book is shown, with its live preview) and « 2 · Sorties » (the five outputs);
 // over the whole pane under 600 px. It gives its outputs what they read (context.ts): the open book's session (its
 // state provided here: the window needs no studio around it), store and render pipeline, the pending changes written

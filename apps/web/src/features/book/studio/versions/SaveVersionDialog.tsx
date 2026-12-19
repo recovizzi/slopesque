@@ -1,6 +1,7 @@
 // « Enregistrer une version » (openspec add-book-app, « Enregistrement et versions »; also Ctrl+S): its name, optional
 // — empty, the version is named by its date (« Version du 10 déc., 18:03 ») —; Enter saves; « Enregistrer » waits
 // for the save and never saves twice.
+import { NAME_MAX } from '@slopesque/book';
 import { useRef, useState } from 'react';
 import { useStore } from '../../../../app/store';
 import { Button, Field, Modal, ModalButtons, TextInput, useNow } from '../../../../design';
@@ -9,7 +10,7 @@ import type { VersionInfo, VersionsApi } from './api';
 import { defaultVersionName } from './model';
 
 /** A version's name at most (packages/book VersionRecordSchema). */
-export const VERSION_NAME_MAX = 120;
+export const VERSION_NAME_MAX = NAME_MAX;
 
 export interface SaveVersionDialogProps {
   api: Pick<VersionsApi, 'save'>;

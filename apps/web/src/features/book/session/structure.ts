@@ -10,6 +10,7 @@ import {
   fillSheets as fillBook,
   insertBlank,
   movePage,
+  NAME_MAX,
   promoteFiller,
   removePage,
   spreadPages,
@@ -137,7 +138,7 @@ export function promote(x: Session, id: string) {
 /** The page `id` renamed (its file follows when written). */
 export function rename(x: Session, id: string, name: string) {
   const st = x.s.getState();
-  const n = name.trim().slice(0, 120);
+  const n = name.trim().slice(0, NAME_MAX);
   if (!n) return;
   const slot = st.slots.get(id);
   st.set({
