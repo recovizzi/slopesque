@@ -1,7 +1,7 @@
 # The Slopesque server image (build from the repository's root: docker build -f apps/server/Dockerfile .).
 # Multi-stage: the workspace built with pnpm, then only the server and its production dependencies, run as a user
 # without privileges. Secrets come from the environment (the machine's .env), never from the image.
-FROM node:22-alpine AS build
+FROM node:25-alpine AS build
 RUN corepack enable
 WORKDIR /repo
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json .npmrc* ./
@@ -25,7 +25,7 @@ RUN pnpm --filter "@slopesque/server..." run build \
 RUN mkdir /reader && cd packages/book-reader/dist && cp reader.json reader.iife.js reader.css /reader/ \
  && find . -maxdepth 1 -name '*.woff2' -exec cp {} /reader/ \;
 
-FROM node:22-alpine
+FROM node:25-alpine
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build /out/package.json ./
