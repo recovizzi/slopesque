@@ -27,7 +27,7 @@ un fichier par sujet.
 | `coinche.mjs` | `coinche/` | la Coinche (robots à 300 ms) : ma main, les enchères, le capot et la coinche, le décompte |
 | `decks.mjs` | `decks/` | l'application Paquets de cartes : jeux d'atouts et dos créés par Léa, choisis par l'hôte à la table, noms de robots, dix créations au plus |
 | `draw.mjs` | `draw/` | l'application Dessin : accueil et projets, outils, gomme, couleurs, mixage, composition, calques, frise et animation, évolution, exports (PNG, SVG, GIF, WebP animé, APNG), panneaux étroits et bas, un projet de première version |
-| `book.mjs` | `book/` | Ma Petite Histoire : accueil vide, premier livre (titre demandé, format), atelier, recherche (« / », Ctrl+F) et filtres, Paramètres (l'auteur repris par « Nouveau livre »), `.mph` téléchargé puis importé, fichier refusé, livres et livre ouvert gardés après réouverture du panneau, écrans en clair et en sombre à 360, 780 et 1280 px et dans un panneau bas |
+| `book.mjs` | `book/` | Ma Petite Histoire : l'accueil (premier livre, recherche et filtres, Paramètres, `.mph` téléchargé puis importé, livres gardés après réouverture du panneau, sauvegarde automatique), l'atelier (pages, menu du titre, éditeur de page, tailles de panneau sans débordement, outils et boîte du texte, sons et bruit de page, reliures — relié, agrafé, dos carré collé —, contrôle d'impression), l'aperçu 3D et l'animation d'accueil, le Lab du moteur (couleurs, main, habillage, rotation, agrafes, tours de page, bandes, gardes, rechargement), les sorties de « Terminer » (EPUB, PDF, HTML unique ouvert hors ligne dans Chromium et Firefox, archive du site), la publication en ligne (Hugo lit le livre), le livre d'accueil et le lecteur 2D de l'hôte des livres, le contraste sur le verre ; écrans en clair et en sombre à 360, 780 et 1280 px et dans un panneau bas |
 
 Les aides communes sont à la racine, pas dans le dossier d'une suite :
 
@@ -44,6 +44,8 @@ Les aides communes sont à la racine, pas dans le dossier d'une suite :
 | `apps.mjs` | `launch` (ouvrir une application depuis le lanceur ou le rail), `toRoom` |
 | `page.mjs` | la page : image générée, message envoyé, fichier choisi, bulle d'aide, débordement, thème, mention |
 | `field.mjs`, `layers.mjs`, `redis.mjs` | le champ du chat (un contenteditable), la mesure des couches de la table, le moniteur Redis (pile seulement) |
+| `glass.mjs`, `contrast.mjs` | le ton du verre des éditeurs (sombre ou givré) et sa bascule ; le contraste mesuré (WCAG) de chaque texte et icône sur le verre, pour les étapes `glassContrast` du Dessin et du livre |
+| `home-book.mjs` | le livre d'accueil de l'hôte des livres refait par l'application depuis `home-book-source/` (`pnpm --filter @slopesque/e2e home-book`, après `pnpm build` ; écrit dans `apps/server/home-book/`, à versionner) |
 
 `bench/` mesure la lecture d'une animation du Dessin, hors des suites : `pnpm --filter @slopesque/e2e bench` (sur la
 construction du kit ; ses options en tête de `bench/motion.mjs`). Le budget du cache des compositions
@@ -75,8 +77,8 @@ bloquent pas), `ROBOT_DELAY_MS` (60 ms par défaut ; 400 pour `cards.mjs`, 900 p
 `book.mjs` et `draw.mjs` sont des tables d'étapes : `node book.mjs --only <étape>[,<étape>]` (de même `draw.mjs`, ou
 `--only=<étape>`) ne lance que ces étapes, dans l'ordre de la suite, chacune après **la mise en place qu'elle déclare**
 et rien d'autre ; sans l'option, toute la suite, comme avant (les mêmes étapes, le même ordre, les mêmes vérifications).
-Une étape inconnue est refusée aussitôt (code 2), la liste des étapes valides affichée. Toujours après `pnpm build`, et
-par `iso.mjs run` pour un agent. Chaque étape affiche sa durée (`(step <nom>: <s> s)`, ligne en retrait : pas une
+Une étape inconnue est refusée aussitôt (code 2), la liste des étapes valides affichée. Toujours après `pnpm build`.
+Chaque étape affiche sa durée (`(step <nom>: <s> s)`, ligne en retrait : pas une
 vérification).
 
 Le nom d'une étape est **le nom de sa fonction** (`book/sizes.mjs` exporte `kept` et `sizes` : deux étapes) ; une
@@ -168,7 +170,7 @@ change aussi, comparer la nouvelle passe à la référence **hors du bruit** mes
 
 | Commande | Rôle |
 |---|---|
-| `record <passe> [--suites run,polls,…]` | lance les huit suites (par défaut), vide `shots/` d'abord (après `pnpm build`), avec `E2E_DOM` et range la passe : `<passe>/shots/*.png`, `<passe>/dom/*.json`, `<passe>/style.css` (la CSS de l'extension construite), `<passe>/ref.txt` (le commit, les fichiers modifiés), `<passe>/log.txt` |
+| `record <passe> [--suites run,polls,…]` | lance toutes les suites (par défaut, `SUITES`), vide `shots/` d'abord (après `pnpm build`), avec `E2E_DOM` et range la passe : `<passe>/shots/*.png`, `<passe>/dom/*.json`, `<passe>/style.css` (la CSS de l'extension construite), `<passe>/ref.txt` (le commit, les fichiers modifiés), `<passe>/log.txt` |
 | `css <avant> <après> --dom <dossier>` | rend chaque DOM du dossier (ou d'une passe) avec les deux CSS et compare ; `<avant>` / `<après>` : une réf git (construite une fois dans un worktree temporaire, CSS gardée dans `.cache/visual/css/`) ou un dossier construit (`apps/web/dist`, `apps/extension/dist/extension/app`, une passe) |
 | `runs <référence> [<référence>…] --new <passe>` | compare la nouvelle passe à la première référence : ses captures, puis ses propres DOM rendus avec sa propre CSS contre ceux de la référence rendus avec la leur ; le bruit est l'union des écarts entre la première référence et les autres (`--grow <px>` autour de chaque pixel bruité, 12 par défaut) |
 

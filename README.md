@@ -2,12 +2,15 @@
 
 Des jeux entre amis dans un panneau flottant du navigateur. Un salon s'ouvre sur le **Chat** ; on y lance le
 **Demi-disque** (placer un mot entre deux extrémités), une **Roulette**, des **Cartes** (Trou du cul, Tarot, Texas
-Hold'em, Coinche) ou une page web intégrée ; chacun peut aussi envoyer un **Sondage** dans le chat depuis ses
-applications. Pas de compte ni de mot de passe : un **code utilisateur** relie la sauvegarde d'un
-joueur sur ses appareils.
+Hold'em, Coinche) ou une page web intégrée ; chacun a aussi ses **applications** : envoyer un **Sondage** ou un
+**Texte riche** dans le chat, des **Propositions** notées par le salon, **Dessin** (dessins et animations), **Paquets de
+cartes**, et **Ma Petite Histoire** (des livres illustrés, à télécharger ou à publier en ligne). Pas de compte ni de mot
+de passe : un **code utilisateur** relie la sauvegarde d'un joueur sur ses appareils.
 
-> Statut : **V1 jouable en local** (chat, Demi-disque, Roulette, Trou du cul, Tarot à 4 et 5, Texas Hold'em de 2 à 8, Coinche, palmarès ; les applications Sondage et Navigateur). Le concept et ses décisions sont dans [`openspec/`](openspec/) ; la maquette de
-> référence vit dans le dépôt `semicirculardisk`.
+> Statut : **V1 jouable en local** (chat, Demi-disque, Roulette, Trou du cul, Tarot à 4 et 5, Texas Hold'em de 2 à 8,
+> Coinche, palmarès ; les applications Sondage, Navigateur, Texte riche, Stickers et emoji, Propositions, Dessin,
+> Paquets de cartes et Ma Petite Histoire). Le concept et ses décisions sont dans [`openspec/`](openspec/) ; la
+> maquette de référence vit dans le dépôt `semicirculardisk`.
 
 ## Monorepo
 
@@ -18,6 +21,9 @@ joueur sur ses appareils.
 | [`apps/extension`](apps/extension) | Extension MV3 Chrome / Edge / Firefox | esbuild, web-ext |
 | [`packages/shared`](packages/shared) | Types, constantes, schémas du protocole et de la configuration | zod |
 | [`packages/engines`](packages/engines) | Règles des jeux et robots, sans entrée-sortie | TypeScript |
+| [`packages/draw`](packages/draw) | Le modèle du Dessin, pur : document, opérations, animation | zod, perfect-freehand |
+| [`packages/book`](packages/book) | Le modèle de Ma Petite Histoire, pur : livre, pages, sons, EPUB, PDF | zod |
+| [`packages/book-reader`](packages/book-reader) | Le lecteur 3D d'un livre, et le lecteur autonome d'un livre téléchargé ou publié | three.js |
 | [`infra`](infra) | Docker Compose (développement, production) | Postgres, Redis, RustFS |
 
 ## Développer
@@ -101,13 +107,16 @@ pnpm stack:down
 
 Dans « Slopesque (dev) » (chargée depuis `apps/extension/dist/extension`) : onglet **Extension** → **Serveur** →
 `http://localhost:23180`, puis « + Ajouter » avec la clé du salon. Seul le port du serveur est exposé ; Postgres, Redis
-et RustFS restent sur le réseau interne de Docker.
+et RustFS restent sur le réseau interne de Docker. Les livres publiés de cette pile se lisent sur le même port, par
+`http://127.0.0.1:23180` (un autre hôte, le même serveur : `BOOKS_PUBLIC_URL` dans `infra/.env`).
 
 ## Exploitation
 
 - **Aucune sauvegarde.** Une base, un disque ou un salon supprimés ne se récupèrent pas : le projet est volontairement
   jetable. Une sauvegarde éventuelle se fait à la main, hors du projet.
-- Conservation : messages du chat et propositions 30 jours, images du chat 7 jours, stickers, emoji et photos tant qu'ils servent.
+- Conservation : messages du chat et propositions 30 jours, images du chat 7 jours, stickers, emoji et photos tant qu'ils
+  servent, livres publiés en ligne 30 jours (prolongeables). Les livres de Ma Petite Histoire restent sur l'appareil du
+  joueur (le fichier `.mph` pour les sauvegarder).
 - Administration : seulement en console sur le serveur (`pnpm admin <commande>`), pas de panneau d'admin.
 
 ## Licence

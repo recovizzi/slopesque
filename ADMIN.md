@@ -73,7 +73,7 @@ pnpm prod:admin accounts:reset-code <uuid>                 # son nouveau code, �
 pnpm prod:admin accounts:delete --code XXXX-XXXX-XXXX-XXXX
 ```
 
-Son compte, ses places dans les salons, ses messages et ses résultats du palmarès sont effacés ; ses panneaux ouverts
+Son compte, ses places dans les salons, ses messages, ses résultats du palmarès et ses livres publiés sont effacés ; ses panneaux ouverts
 sont déconnectés. Les stickers et emoji qu'il a ajoutés restent au salon.
 
 **Un salon « créé » depuis l'extension attend.** Le joueur te donne sa clé : `pnpm prod:admin rooms:validate <clé>`.
@@ -99,6 +99,9 @@ pnpm prod:admin accounts:delete <uuid>    # si besoin, son auteur (et tous ses l
 
 Un livre publié reste en ligne 30 jours (`BOOKS_TTL_DAYS`), puis la purge horaire l'efface, fichiers compris. Les livres
 comptent dans la place du serveur : à 98 %, une nouvelle publication est refusée, les livres en ligne se lisent toujours.
+**Un compartiment des livres par base** : la purge efface du compartiment des livres (`S3_BUCKET_BOOKS`) tout fichier
+qu'aucun livre de sa base ne nomme (passé une heure : un envoi en cours garde les siens) ; deux serveurs sur deux bases
+ne partagent jamais ce compartiment (les tests du serveur prennent le leur, son nom suivi de `-test`).
 
 **Vérifier que tout va bien** : `pnpm prod:admin services:check`, ou `curl https://<ton domaine>/api/health`.
 
