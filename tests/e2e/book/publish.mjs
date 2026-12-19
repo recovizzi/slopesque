@@ -1,13 +1,16 @@
 // « Publier en ligne » with two players (openspec add-book-app, book-publish; T-198): Léa publishes « Pipo
 // en forêt » under a name of her choice (checked as typed: « Libre »), its progress, then its link: copied, its QR
-// code, sent to the room's chat (Hugo sees Léa's message, the link alone; Léa's field untouched) — on the books'
-// origin, never the server's —; a browser without the extension opens
+// code, sent to the room's chat as the book's card (Hugo sees it: its cover loaded from the books' origin, its title,
+// pages and end, « Lire » opening the chat's link menu; Léa's field untouched) — on the books' origin, never the
+// server's —; a browser without the extension opens
 // the address — the book's page from the books' origin, its Open Graph, its reader, back to its front endpaper without
 // the endpaper changing once the page has landed (`endpaper-return.mjs`), ▶ and ◀ clicked turning its pages
 // (`click-turns.mjs`) —; Hugo, another account, finds the name taken; Léa « Retirer… » (its confirmation says the
-// previews sent elsewhere may stay): the address answers 404 « Ce livre n'est plus en ligne », and the name is free
-// again for Hugo. The publication's screens in light and dark at 360 and 780 px.
+// previews sent elsewhere may stay): the address answers 404 « Ce livre n'est plus en ligne », Hugo's card turns
+// offline without a reload, and the name is free again for Hugo. The publication's screens in light and dark at 360
+// and 780 px.
 import { chromium } from 'playwright';
+import { toRoom } from '../apps.mjs';
 import { fieldValue } from '../field.mjs';
 import { BOOKS_URL, check, SERVER, shot, SOFT_GL, until } from '../lib.mjs';
 import { clickTurns } from './click-turns.mjs';
@@ -60,21 +63,40 @@ async function visit(url) {
   return seen;
 }
 
-/** Léa's message carrying the link alone (its body: her name, then the link), in Hugo's chat: a link of the chat
- *  only on a host that ends with letters (findLinks): the development's address, an IP, stays text. */
-async function sentToHugo(frame, url) {
-  const line = frame.locator('.msg:not(.sys)', { hasText: url }).last();
-  check(
-    await until(async () => (await line.count()) === 1, 8000),
-    `book publish: Léa's message with the link in Hugo's chat (${url})`,
+/** Léa's book card in Hugo's chat (a message of kind `book`, written by the server): its cover loaded from the books'
+ *  origin, its title, author and pages, its end; « Lire » opens the chat's link menu (closed again). */
+async function cardForHugo(frame, url, page) {
+  const line = frame.locator('.msg.has-book').last();
+  check(await until(async () => (await line.count()) === 1, 8000), "book publish: Léa's book card in Hugo's chat");
+  const card = line.locator('.bk-chat-card');
+  const text = (await card.innerText()).replace(/\s+/g, ' ');
+  const cover = line.locator('img.bk-chat-cover');
+  const loaded = await until(
+    async () => (await cover.count()) === 1 && (await cover.evaluate(i => i.complete && i.naturalWidth > 0)),
+    10000,
   );
-  const text = (await line.locator('.msg-body').innerText()).trim();
-  const named = !/^https?:\/\/[\d.]+[:/]/.test(url);
-  const links = await line.locator(`a.msg-link[href="${url}"]`).count();
   check(
-    text === `Léa ${url}` && links === (named ? 1 : 0),
-    `book publish: Léa's message is the link alone (« ${text} »), ${named ? 'a link' : 'text: an IP is no link of the chat'} (${links} link)`,
+    text.includes(SOUND_BOOK) && / · \d+ pages/.test(text) && /En ligne jusqu’au /.test(text),
+    `book publish: Hugo's card — its title, « auteur · N pages », its end (« ${text} »)`,
   );
+  const src = loaded ? await cover.getAttribute('src') : null;
+  check(
+    loaded && src.startsWith(`${url}cover.webp?v=`),
+    `book publish: the card's cover loaded from the books' origin (${src})`,
+  );
+  await shot(page, '96-book-card-hugo-780-light');
+  await line.getByRole('button', { name: 'Lire' }).click();
+  const menu = frame.getByRole('menu', { name: 'Ouvrir le lien' });
+  check(
+    (await until(async () => (await menu.count()) === 1, 4000)) &&
+      (await menu.getByRole('menuitem', { name: /navigateur intégré/ }).count()) === 1 &&
+      (await menu.getByRole('menuitem', { name: /nouvel onglet/ }).count()) === 1,
+    'book publish: « Lire » opens the link menu — the Navigateur or a new tab',
+  );
+  await shot(page, '96-book-card-menu-780-light');
+  await page.keyboard.press('Escape');
+  check(await until(async () => (await menu.count()) === 0, 4000), 'book publish: the link menu closed again');
+  return line;
 }
 
 async function screens(L, title) {
@@ -128,7 +150,7 @@ export async function publish(L, H) {
   );
 
   const h = await panel(H, { w: 780, h: 720 });
-  await sentToHugo(h.frame, url);
+  await cardForHugo(h.frame, url, h.page);
   await openBook(h.frame);
   // his first book (the form sent from its title: the window is taller than the panel)
   const created = await newBookWindow(h.frame);
@@ -145,6 +167,20 @@ export async function publish(L, H) {
     'book publish: Hugo cannot publish under a name taken',
   );
 
+  // Hugo's chat in a panel of its own (his first one shows his book): his card seen to turn offline there
+  const watch = await panel(H, { w: 780, h: 720 });
+  if (
+    await watch.frame
+      .locator('.app-rail')
+      .getByRole('button', { name: /^Salon/ })
+      .count()
+  )
+    await toRoom(watch.frame);
+  const hugosCard = watch.frame.locator('.msg.has-book').last();
+  check(
+    await until(async () => (await hugosCard.locator('img.bk-chat-cover').count()) === 1, 8000),
+    "book publish: Léa's card online in Hugo's other panel",
+  );
   // the book open in one panel at a time (another one reads it only): this one closed while the screens are taken
   await p.page.close();
   await screens(L, SOUND_BOOK);
@@ -165,6 +201,19 @@ export async function publish(L, H) {
     'book publish: « Retirer… » — offline, « Publier de nouveau » under the same name',
   );
   await shot(p.page, '96-book-publish-removed-780-light');
+  check(
+    await until(
+      async () =>
+        (await hugosCard.locator('.bk-chat-card.is-offline').count()) === 1 &&
+        (await hugosCard.locator('img').count()) === 0 &&
+        (await hugosCard.getByRole('button').count()) === 0 &&
+        (await hugosCard.innerText()).includes('Ce livre n’est plus en ligne.'),
+      15000,
+    ),
+    "book publish: « Retirer… » — Hugo's card offline at once, no reload: no cover, nothing to open nor copy",
+  );
+  await shot(watch.page, '96-book-card-offline-780-light');
+  await watch.page.close();
   const gone = await visit(url);
   check(
     gone.status === 404 && /n.est plus en ligne/.test(gone.text),
