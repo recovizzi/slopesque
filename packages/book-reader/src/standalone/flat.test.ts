@@ -3,7 +3,7 @@
 // pictures, with the same label and address as the 3D reader; the pictures of the spreads left far behind are freed;
 // − and + zoom the double page, dragged once zoomed.
 import { expect, test, vi } from 'vitest';
-import { word } from '../i18n.js';
+import { word, type Words } from '../i18n.js';
 import { flatPictures, openReader } from './test-support.js';
 
 vi.mock('../support.js', () => ({ webgl2Available: () => false }));
@@ -37,7 +37,8 @@ test('without WebGL 2, − and + zoom the double page, dragged once zoomed', asy
     Object.defineProperty(img, 'offsetWidth', { value: 300 });
     Object.defineProperty(img, 'offsetHeight', { value: 400 });
   }
-  const button = (name: string) => host.querySelector<HTMLButtonElement>(`button[aria-label="${word('fr', name)}"]`)!;
+  const button = (name: keyof Words) =>
+    host.querySelector<HTMLButtonElement>(`button[aria-label="${word('fr', name)}"]`)!;
   const drag = (dx: number) => {
     box.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1, clientX: 100, clientY: 100 }));
     box.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientX: 100 + dx, clientY: 100 }));
