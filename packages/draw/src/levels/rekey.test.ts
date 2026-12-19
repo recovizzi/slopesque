@@ -1,4 +1,4 @@
-// New ids for a level (add-draw-motion task 4.2): a composition's copy gets new ids in its whole subtree, its layers'
+// New ids for a level (add-draw-motion): a composition's copy gets new ids in its whole subtree, its layers'
 // frame references following; the references to the parent's frames kept.
 import { describe, expect, it } from 'vitest';
 import { ids } from '../anim/test-support.js';

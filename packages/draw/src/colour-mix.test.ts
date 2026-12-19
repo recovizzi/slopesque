@@ -1,4 +1,4 @@
-// Colours on their way (add-draw-motion task 3.2; spec « Évolution : ce qui évolue »): OKLab, the alpha apart,
+// Colours on their way (add-draw-motion; spec « Évolution : ce qui évolue »): OKLab, the alpha apart,
 // premultiplied, « Aucune » as the colour transparent, outlines from nothing, exact ends, the gamut kept.
 import { describe, expect, it } from 'vitest';
 import { colourParts } from './colour.js';

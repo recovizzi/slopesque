@@ -1,4 +1,4 @@
-// Mixing what varies in time (add-draw-motion task 4.3; spec « Composition : mixer et figer », « Mixer, combiner,
+// Mixing what varies in time (add-draw-motion; spec « Composition : mixer et figer », « Mixer, combiner,
 // pixelliser »): the bake plan (its box over every frame, its groups of frames showing the same picture, its span),
 // then the pictures taken — nothing moves, the count goes down, the cells shared by a group.
 import { describe, expect, it } from 'vitest';

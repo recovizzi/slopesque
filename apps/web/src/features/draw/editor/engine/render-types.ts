@@ -40,7 +40,7 @@ export interface LayersRenderOptions {
   maxSide: number | null;
   /** `auto`: WebP 0.92 when every pixel is opaque, else PNG (lossless edges and transparency). */
   type: 'image/png' | 'image/webp' | 'auto';
-  /** The animation frame drawn (an animated layer: its cell on it; frame null: the first) — add-draw-app 4.6. */
+  /** The animation frame drawn (an animated layer: its cell on it; frame null: the first) — add-draw-app. */
   at?: { doc: DrawDocument; frame: Id | null };
 }
 
@@ -65,13 +65,13 @@ export interface DrawRenderer {
   /** The work as an image: its board (« Libre »: cropped to its content), at most `maxSide` px on its long side. */
   still(doc: DrawDocument, blobs: DrawBlobs, o: RenderOptions): Promise<Blob>;
   /** These layers as they are shown (their transforms, opacity, masks and effects), bottom first, without the
-   *  background, in `box` (board px) — added for the layers panel and « Mixer » (add-draw-app 2.17, 2.19). */
+   *  background, in `box` (board px) — added for the layers panel and « Mixer » (add-draw-app). */
   layers(layers: readonly Layer[], blobs: DrawBlobs, box: Rect, o: LayersRenderOptions): Promise<RenderedPicture>;
-  /** An animation's frame as pixels, the still's box at most `maxSide` px (the GIF's frames) — add-draw-app 4.10. */
+  /** An animation's frame as pixels, the still's box at most `maxSide` px (the GIF's frames) — add-draw-app. */
   pixels(doc: DrawDocument, blobs: DrawBlobs, o: FramePixelsOptions): Promise<ImageData>;
   /** A group of a job the model asked (a baked mix, a frozen composition, a composition mixed into cells, a cell
    *  alone): its recipe drawn in the job's box, one pixel per px of the recipe's plane (`view`: the level the recipe
-   *  comes from), without a background; `type` as a mix's (a cell: PNG) — add-draw-app 4.6, add-draw-motion. */
+   *  comes from), without a background; `type` as a mix's (a cell: PNG) — add-draw-app, add-draw-motion. */
   job(
     view: DrawDocument,
     job: RenderJob,

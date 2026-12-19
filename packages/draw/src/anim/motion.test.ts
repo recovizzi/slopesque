@@ -1,4 +1,4 @@
-// A layer at a frame of its evolution (add-draw-motion task 3.3; spec « Évolution : ce qui évolue », « le bandeau et
+// A layer at a frame of its evolution (add-draw-motion; spec « Évolution : ce qui évolue », « le bandeau et
 // les étapes »): by the time, eased, exact on the steps, held around them (the same objects), every kind's fields,
 // what switches, « Rebond » bounded; the recipe draws it (a « Fondu » twice, a « Machine à écrire » revealed).
 import { describe, expect, it } from 'vitest';

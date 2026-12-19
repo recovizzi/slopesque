@@ -1,4 +1,4 @@
-// The operations of an evolution (add-draw-motion task 3.7; spec « Évolution : faire évoluer un calque », « le
+// The operations of an evolution (add-draw-motion; spec « Évolution : faire évoluer un calque », « le
 // bandeau et les étapes »): « Faire évoluer », « Ajouter des images », a passage's options,
 // a step dragged, « Supprimer l'évolution », the reflection of the « Début ».
 import { describe, expect, it } from 'vitest';

@@ -1,4 +1,4 @@
-// Paths on their way (add-draw-motion task 3.5; spec « Évolution : les vecteurs et les formes »): the direct case,
+// Paths on their way (add-draw-motion; spec « Évolution : les vecteurs et les formes »): the direct case,
 // paths by rank, subpaths by size, direction, nodes added without changing the curve, the start point, open ↔ closed
 // fading, the basic shapes into each other.
 import { describe, expect, it } from 'vitest';

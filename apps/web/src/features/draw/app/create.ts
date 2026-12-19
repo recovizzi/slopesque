@@ -2,7 +2,7 @@
 // fond »): the model's empty document — the format's size, « Libre » at the picture's own size (turned, 2048 at most),
 // capped to 800 px for an animation — and the picture, pre-compressed, in it as its first layer: centred, as large as
 // it can be without distortion, at its angle (the editor's import/place.ts) —; an SVG's drawing as a vector layer with its texts and pictures as layers;
-// an animated picture (« Animation » left on, add-draw-app 4.5) as an animated layer over its file, admitted or
+// an animated picture (« Animation » left on, add-draw-app) as an animated layer over its file, admitted or
 // reduced first: the project's timeline is the file's.
 import {
   emptyDocument,

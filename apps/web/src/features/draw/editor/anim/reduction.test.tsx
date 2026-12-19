@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// An imported animation (add-draw-app 4.5): admitted as it is when it fits; past the limits the reduction window,
+// An imported animation (add-draw-app): admitted as it is when it fits; past the limits the reduction window,
 // asked once, with its figures (« 212 images, 640 × 360 → … »), « Réduire la taille » checked, « une image sur deux »,
 // the cut said, « Image fixe (la première) »; a paste or a drop in the editor becomes an animated layer (the file kept
 // as an asset), the window answered through the store (two at once: one window after the other); a still canvas too

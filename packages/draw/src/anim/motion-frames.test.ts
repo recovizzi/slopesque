@@ -1,4 +1,4 @@
-// The steps when the frame list changes (add-draw-motion task 3.9; spec « Évolution : la frise change »): sliding
+// The steps when the frame list changes (add-draw-motion; spec « Évolution : la frise change »): sliding
 // inward, an evolution stopped at one step, Inverser played exactly backwards, Aller-retour's return, frames
 // duplicated or added between two steps interpolated, a still project keeping the state.
 import { describe, expect, it } from 'vitest';

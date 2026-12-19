@@ -1,4 +1,4 @@
-// A text on its way (add-draw-motion task 3.6; spec « Évolution : le texte »): the mode chosen from the two texts,
+// A text on its way (add-draw-motion; spec « Évolution : le texte »): the mode chosen from the two texts,
 // a counter's numbers, typing by grapheme with the whole text laid out, a deterministic scramble.
 import { describe, expect, it } from 'vitest';
 import { countApplies, countText, graphemes, resolveTextMode, scrambleText, typeText } from './text-motion.js';

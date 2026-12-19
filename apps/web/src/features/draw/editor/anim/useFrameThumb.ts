@@ -1,4 +1,4 @@
-// A frame's thumbnail for the strip (add-draw-app 4.6, 4.7): its image URL, or null while it is first rendered; it
+// A frame's thumbnail for the strip (add-draw-app): its image URL, or null while it is first rendered; it
 // is made again when what the frame shows changes (anim/thumbs.ts), the last one shown meanwhile.
 import { useEffect, useSyncExternalStore } from 'react';
 import type { Id } from '@slopesque/draw';

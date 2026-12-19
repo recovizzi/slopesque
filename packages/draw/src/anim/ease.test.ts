@@ -1,4 +1,4 @@
-// The six eases (add-draw-motion task 3.1): CSS cubic-bezier curves solved like browsers do, a hold, exact ends.
+// The six eases (add-draw-motion): CSS cubic-bezier curves solved like browsers do, a hold, exact ends.
 import { describe, expect, it } from 'vitest';
 import { EASES } from '../schema/motion.js';
 import { bezierAt, EASE_CURVES, easeAt, mirrorEase } from './ease.js';

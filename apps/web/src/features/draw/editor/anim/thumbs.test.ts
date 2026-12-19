@@ -1,4 +1,4 @@
-// The strip's thumbnails (add-draw-app 4.6): a frame rendered once, ≈ 48 px high (twice for a dense screen), again
+// The strip's thumbnails (add-draw-app): a frame rendered once, ≈ 48 px high (twice for a dense screen), again
 // only when what it shows changed (another frame's change leaves it), the old URL revoked; all revoked at the close.
 import { makeShape, setSpan } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';

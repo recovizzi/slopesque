@@ -1,4 +1,4 @@
-// The animated outputs (design.md « Encoder », add-draw-app 4.10, 6.9): each frame rendered by the renderer,
+// The animated outputs (design.md « Encoder », add-draw-app): each frame rendered by the renderer,
 // then either encoded as a still picture by the browser and the stills assembled by one of the model's muxers — a
 // still WebP each into one animated WebP (what is sent: the server reads it as it is), a still PNG each into one APNG
 // (a download only) —, or given as pixels to the GIF worker (gif.ts: a common palette from one frame in eight and the

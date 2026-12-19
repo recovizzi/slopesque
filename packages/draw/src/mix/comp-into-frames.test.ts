@@ -1,4 +1,4 @@
-// « Mixer dans l'animation » of a composition and of an evolving layer (add-draw-motion task 4.4; spec « Animation :
+// « Mixer dans l'animation » of a composition and of an evolving layer (add-draw-motion; spec « Animation :
 // plages et mixage dans les images », « Composition : mixer et figer »): the cells aimed at flattened with the
 // composition's picture (two times); an evolving layer's state of each frame stamped, one stamp per distinct state; a
 // « Machine à écrire » stamped as its still state (`stillAt`: the revealed text, anchored where it reads from).

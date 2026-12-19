@@ -1,4 +1,4 @@
-// The compositions' operations (add-draw-motion tasks 4.1, 4.2; spec « Composition : animer un calque », « le temps »,
+// The compositions' operations (add-draw-motion; spec « Composition : animer un calque », « le temps »,
 // « imbrication et limites », « dupliquer et supprimer »): compose, its refusals, playback, the parent's timeline
 // fitted on the way up, duplicate, delete.
 import { describe, expect, it } from 'vitest';

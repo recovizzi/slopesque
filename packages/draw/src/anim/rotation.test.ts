@@ -1,4 +1,4 @@
-// The rotation's direction and turns (add-draw-motion task 3.4; spec « Évolution : le sens de la rotation »): an
+// The rotation's direction and turns (add-draw-motion; spec « Évolution : le sens de la rotation »): an
 // explicit travel, never a shortest path; a gesture on a step adds its signed cumulative angle; 20 turns at most.
 import { describe, expect, it } from 'vitest';
 import { makeShape } from '../layers.js';

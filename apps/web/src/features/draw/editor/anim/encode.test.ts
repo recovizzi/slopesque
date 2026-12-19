@@ -1,4 +1,4 @@
-// The animated outputs' orchestration (add-draw-app 4.10, 6.9), on a fake renderer: every frame rendered once, in
+// The animated outputs' orchestration (add-draw-app), on a fake renderer: every frame rendered once, in
 // order; the stills assembled into one animated WebP that parses back (VP8X animated, ANIM looping, one ANMF per frame
 // with its delay and the still's VP8L), or the PNG stills into one APNG (acTL, an fcTL per frame with its delay); the
 // GIF's palette from one frame in eight, then every frame with its delay, the writer closed even on a failure; the

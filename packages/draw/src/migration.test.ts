@@ -1,4 +1,4 @@
-// Old projects (add-draw-motion task 2.3, spec « Document v2 et anciens projets »): REAL v1 documents and kept
+// Old projects (add-draw-motion, spec « Document v2 et anciens projets »): REAL v1 documents and kept
 // histories, made by the v1 model as merged (fixtures/v1-*.json: a still picture with every kind of layer, effects
 // and a mask; an animation with delays, blank, source and flattened cells, stamps over / under / erase shared by
 // cells, an imported source, a span, frames reversed) open migrated, show each frame exactly as v1 did (its recipe,

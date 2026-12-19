@@ -1,4 +1,4 @@
-// The document v2 (add-draw-motion tasks 2.1, 2.2): `motion` on every layer, always written; the steps and their
+// The document v2 (add-draw-motion): `motion` on every layer, always written; the steps and their
 // poses by kind; the composition, recursive; and what `parseDocument` checks over the tree.
 import { describe, expect, it } from 'vitest';
 import { FULL_PROFILE } from './profile.js';

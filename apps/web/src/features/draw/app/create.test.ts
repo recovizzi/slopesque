@@ -1,4 +1,4 @@
-// A new project from an animated picture (add-draw-app 4.5): « Animation » left on, the project's timeline is the
+// A new project from an animated picture (add-draw-app): « Animation » left on, the project's timeline is the
 // file's (its kept frames and delays), its canvas the animation's (« Libre » at the picture's size, 800 px at most),
 // one animated layer over the file kept as it is, contained and at the picture's angle; no empty « Animation » layer.
 import { FULL_PROFILE } from '@slopesque/draw';
