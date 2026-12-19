@@ -5,7 +5,7 @@
 //   runs <base>... --new <run>         a change of the markup: the new run against the baseline's, its screenshots and
 //                                      its own DOMs rendered with its own CSS, outside the noise of the baseline's runs
 // Options: --out <dir> (default tests/e2e/.cache/visual/<command>), --grow <px> (around a noisy pixel, default 12),
-// --suites run,polls,… (record: default all eight). Exit code 1 when a screen differs.
+// --suites run,polls,… (record: default every suite of SUITES). Exit code 1 when a screen differs.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
