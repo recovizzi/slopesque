@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUDGET, licenceProblems, weightProblems } from './built.mjs';
+import { BUDGET, engineChunks, licenceProblems, weightProblems } from './built.mjs';
 
 const info = (engine, reader) => ({
   sizes: { reader, entries: { index: { gzip: engine, files: ['index.js', 'post-x.js'] } } },
@@ -44,5 +44,20 @@ describe("three.js's licence notice", () => {
     expect(licenceProblems({ 'reader.iife.js': '/** Three.js Authors */' })[0]).toContain(
       'SPDX-License-Identifier: MIT',
     );
+  });
+});
+
+describe("the engine's chunks", () => {
+  it('checks the chunk that bundles three.js', () => {
+    const chunks = engineChunks(info(BUDGET, 0));
+    expect(chunks.files).toEqual([]);
+    expect(chunks.problems[0]).toContain('no engine-* chunk');
+    const named = { sizes: { entries: { index: { files: ['index.js', 'engine-x.js'] } } } };
+    expect(engineChunks(named)).toEqual({ files: ['engine-x.js'], problems: [] });
+  });
+
+  it('says a missing entry without throwing', () => {
+    expect(engineChunks({ sizes: { entries: {} } }).files).toEqual([]);
+    expect(engineChunks(null).problems).toHaveLength(1);
   });
 });

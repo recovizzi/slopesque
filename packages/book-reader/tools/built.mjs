@@ -39,3 +39,15 @@ export function licenceProblems(files) {
   }
   return out;
 }
+
+/** The ESM entry's chunks that bundle three.js (named `engine-*` by the build), and the problem when there is none: its
+ *  licence notice would go unchecked. */
+export function engineChunks(info) {
+  const files = (info?.sizes?.entries?.index?.files ?? []).filter(f => f.startsWith('engine-'));
+  return {
+    files,
+    problems: files.length
+      ? []
+      : ["no engine-* chunk in the ESM entry: three.js's licence notice is not checked there"],
+  };
+}
