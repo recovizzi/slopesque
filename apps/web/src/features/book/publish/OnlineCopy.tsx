@@ -15,6 +15,8 @@ import { booksOnline, changedSince, onlineUntil, PUBLIC_WORDS, publishedOn } fro
 export interface OnlineCopyProps {
   publish: NonNullable<Book['publish']>;
   title: string;
+  /** The book's slug: its QR code's files are named after it. */
+  slug: string;
   changed: boolean;
   now: number;
   hosting: BookHosting;
@@ -62,7 +64,7 @@ export function OnlineCopy(p: OnlineCopyProps) {
           </Button>
         </Note>
       )}
-      <ShareLink url={url} bookId={publish.bookId}>
+      <ShareLink url={url} bookId={publish.bookId} slug={p.slug}>
         <Stack dir="row" wrap gap={2} align="center">
           <Button variant="ghost" size="sm" icon="clock" busy={busy === 'extend'} onClick={() => act('extend')}>
             Prolonger

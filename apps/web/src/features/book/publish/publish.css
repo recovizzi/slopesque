@@ -1,5 +1,6 @@
 /* « Publier en ligne » (features/book/publish/): the book online — its QR code beside its address and its actions,
-   in one column under 600 px —, « Mes livres en ligne » apart under a line. */
+   in one column under 600 px; the code takes the focus (its menu: QrShare.tsx), ringed then —, « Mes livres en ligne »
+   apart under a line. */
 .mph-pub-share {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -8,6 +9,10 @@
 }
 .mph-pub-qr {
   border-radius: var(--radius-sm);
+}
+.mph-pub-qr:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .mph-pub-side {
   min-width: 0;

@@ -82,6 +82,7 @@ function Publication({ hosting, weigh, reason }: { hosting: BookHosting; weigh: 
             <OnlineCopy
               publish={copy}
               title={book.title}
+              slug={book.slug}
               changed={state === 'published-dirty'}
               now={now}
               hosting={hosting}

@@ -6,7 +6,7 @@
 // Props: value (the text: the address), label (its accessible name: « Code QR du livre »), level (error correction:
 // `M`, the default; `Q` or `H` to survive a logo or a print), size, className. Sheet: qr-code.css.
 import { useEffect, useSyncExternalStore } from 'react';
-import { loadQr, onQrReady, qrModules, qrPath, qrReady, type QrLevel } from '../../lib/qr';
+import { loadQr, onQrReady, QR_MARGIN as MARGIN, qrModules, qrPath, qrReady, type QrLevel } from '../../lib/qr';
 import { cls } from '../cls';
 
 export interface QrCodeProps {
@@ -16,9 +16,6 @@ export interface QrCodeProps {
   size?: number;
   className?: string;
 }
-
-/** The quiet zone around the modules. */
-const MARGIN = 4;
 
 /** The side of the smallest code (version 1) and its margin: the ground shown while the library loads. */
 const WAITING_SIDE = 21 + 2 * MARGIN;

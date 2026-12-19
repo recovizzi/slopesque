@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { loadQr, qrModules, qrPath, qrReady } from './qr';
+import { loadQr, qrModules, qrPath, qrReady, qrRuns } from './qr';
 
 test('loaded on demand: no code before, the library once loaded', async () => {
   expect(qrReady()).toBe(false);
@@ -43,4 +43,12 @@ test('the path draws each dark run once', () => {
       [false, true, true, true],
     ]),
   ).toBe('M0 0h2v1h-2zM3 0h1v1h-1zM1 2h3v1h-3z');
+});
+
+test('the runs: each dark run of a row, left to right', () => {
+  expect(qrRuns([[true, true, false, true], [false], [false, true, true]])).toEqual([
+    { x: 0, y: 0, w: 2 },
+    { x: 3, y: 0, w: 1 },
+    { x: 1, y: 2, w: 2 },
+  ]);
 });

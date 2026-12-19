@@ -78,3 +78,12 @@ export const preparing = (done: number, total: number) =>
 
 /** « Envoi (12 / 18 Mo)… ». */
 export const sending = (sent: number, total: number) => `Envoi (${formatBytesPair(sent, total)})…`;
+
+/** The QR code's copy and files (QrShare.tsx, qr-files.ts). */
+export const QR_WORDS = {
+  copied: 'QR code copié',
+  noCopy: 'Ce navigateur ne sait pas copier une image : télécharge le QR code plutôt (« Télécharger le QR code »).',
+  refused: 'Le navigateur a refusé la copie : télécharge le QR code plutôt (« Télécharger le QR code »).',
+  notReady: 'Le QR code n’est pas encore prêt : réessaie dans un instant.',
+  notSaved: 'Le QR code n’a pas pu être enregistré : réessaie.',
+};
