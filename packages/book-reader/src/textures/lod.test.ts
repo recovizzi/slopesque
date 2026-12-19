@@ -40,7 +40,7 @@ describe('the textures’ levels of detail', () => {
     }
   });
 
-  it('what one turn can show in full at every position — the spread just left, a garde, a first or last page —, within the budget', () => {
+  it('what one turn can show in full at every position — the spread just left, an endpaper, a first or last page —, within the budget', () => {
     const books = [dims, stapledDims, perfectDims];
     for (const make of books)
       for (const sheets of [6, 24, 60])

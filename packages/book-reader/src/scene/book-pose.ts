@@ -3,8 +3,8 @@
 // held there; a soft cover's leaves under their block or on its top), given to their materials; the boards turned
 // about the spine (rigid, T-024); the spine bowed between them; a perfect bound one's flat spine between its covers;
 // a stapled book's fold and staples; the blocks at their shown heights (they settle in 150 ms after a turn; none on a
-// side every sheet is leaving: the garde shows under them as a page does), the higher one dipping into the gutter with
-// its top page; the turning page's shadow given to the pages below.
+// side every sheet is leaving: the endpaper shows under them as a page does), the higher one dipping into the gutter
+// with its top page; the turning page's shadow given to the pages below.
 import { bindingZ, leafCurls, leafWidth } from '../book/layout.js';
 import { curlFrame, liftAngle } from '../curl/curl.js';
 import { clamp } from '../math.js';

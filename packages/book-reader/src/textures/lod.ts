@@ -2,8 +2,8 @@
 // definition, for the spread shown. Every texture exists in 512 px (decoded at the start, kept off the GPU when far).
 // In full definition, first what can come into view within one turn: the spread shown and the two next to it,
 // with what each of them shows of the book's dressing (a hard cover's covers: their wrap shows inside the boards at
-// every open spread) — so that turning a page, or coming back to the one just left, a garde, a first or a last page,
-// never shows a picture loading. Then the book's dressing — its covers, its spine, its endpapers — kept in full for
+// every open spread) — so that turning a page, or coming back to the one just left, an endpaper, a first or a last
+// page, never shows a picture loading. Then the book's dressing — its covers, its spine, its endpapers — kept in full for
 // the book's life where it fits beside that (the same choice at every position: never released, never sent again);
 // then the small ones, nearest first; all within the budget of GPU memory (a texture and its mipmaps: 4/3 of its
 // pixels × 4 bytes). When the budget cannot hold what one turn can show at the pictures' own definition (the panel's
