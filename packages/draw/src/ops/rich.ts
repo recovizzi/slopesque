@@ -1,4 +1,4 @@
-// The rich text layer (spec draw-app « Calque texte riche dans le document »; add-book-app design.md § 3, § 5): a box
+// The rich text layer (spec draw-app « Calque texte riche dans le document »; add-book-app design.md): a box
 // holding a text of the rich text's « livre » dialect, shown by a picture its host makes. Its operations: write it
 // (`editRich`: its text, vertical alignment, fitting — even locked: a locked box stays in place, its text is still
 // written), turn a plain text into a rich one and back (`toRich`, `toPlain`: a paragraph per line, its font, size and

@@ -1,5 +1,5 @@
-// The rules of Dessin's projects on the device (openspec add-draw-app, draw-app « Projets sur l'appareil », design.md
-// § 11): 10 projects at most (the 11th asks to delete one, the least recently opened proposed: never silent), each
+// The rules of Dessin's projects on the device (openspec add-draw-app, draw-app « Projets sur l'appareil », design.md):
+// 10 projects at most (the 11th asks to delete one, the least recently opened proposed: never silent), each
 // one deleted 30 days after its last OPENING, 40 MB at most per project. Pure: the stores (device.ts, memory.ts) and
 // the home apply them.
 import { PROJECT_BYTES } from '@slopesque/draw';

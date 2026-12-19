@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// An evolving layer INSIDE a composition, on the renderer's path (add-draw-motion design.md § 4, § 5.4, § 13): the
+// An evolving layer INSIDE a composition, on the renderer's path (add-draw-motion design.md): the
 // project's recipe holds the composition with its own recipe at the frame it shows (a loop of 5 frames in a project
 // of 10), each evolving layer there at its state; the steps' objects are what build.ts makes of them — the shape
 // placed where the evolution has it, the « Machine à écrire » text built from what the model reveals on that frame

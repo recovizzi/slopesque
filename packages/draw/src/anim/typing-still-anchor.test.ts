@@ -1,5 +1,5 @@
 // A « Machine à écrire » text is drawn on a frame as its WHOLE text laid out, the graphemes still to come transparent
-// (design.md § 5.4): a centred or right-aligned line shows its typed graphemes where the whole line puts them. Its
+// (design.md): a centred or right-aligned line shows its typed graphemes where the whole line puts them. Its
 // still state on that frame (`stillAt`: what « Retirer l'évolution » keeps, what a step put there by a gesture holds,
 // what « Mixer dans l'animation » stamps) must show those graphemes at the same place: nothing moves on screen.
 import { describe, expect, it } from 'vitest';

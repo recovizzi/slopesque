@@ -1,4 +1,4 @@
-// The page curl (spec § 4.4, D-04): a sheet folded over a cylinder, in the sheet's frame — the binding on x = 0, the
+// The page curl (spec D-04): a sheet folded over a cylinder, in the sheet's frame — the binding on x = 0, the
 // sheet over x ∈ [0, W], y ∈ [0, H] (y up). This TypeScript copy places the shadows, finds the page under the
 // pointer and is tested; `curl-glsl.ts` is its copy for the vertex shader, kept equivalent by a test (1e-3 cm).
 //

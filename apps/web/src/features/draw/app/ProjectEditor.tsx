@@ -1,4 +1,4 @@
-// A project open in the editor (openspec add-draw-app, « Enregistrement », design.md § 4): the reusable editor
+// A project open in the editor (openspec add-draw-app, « Enregistrement », design.md): the reusable editor
 // (features/draw/editor) mounted with the full profile and the project's kept undo steps, one mounting per project
 // (`key`), the host's slots filled — the title (the project's name, a click renames it; its saving state, « Réessayer
 // ») and the « envoyer » round (export/: the export window) —, the pickers of « Insérer » (the room's sticker or emoji,

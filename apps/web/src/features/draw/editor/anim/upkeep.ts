@@ -1,4 +1,4 @@
-// What the model asks the editor to render after a step (design.md § 9, add-draw-app 4.6), done here so that no action
+// What the model asks the editor to render after a step (design.md, add-draw-app 4.6), done here so that no action
 // has to think of it: one job (`cellJob`) — the cells of 32 stamps or more flattened, or an animation down to one frame
 // (from two or more) made still —, its cells rendered in order (each its own `RenderJob`, drawn by the renderer's `job`
 // like a mix's, as a PNG), their pictures taken by the model (`applyCellJob`). The result replaces the present without

@@ -1,4 +1,4 @@
-// An animated file arriving in a work (spec draw-app « Animation : importer un GIF », design.md § 9): read by the
+// An animated file arriving in a work (spec draw-app « Animation : importer un GIF », design.md): read by the
 // decoding worker for its figures (one picture's size, its delays), admitted or reduced (reduction.ts), then an
 // animated layer over the file kept as it is — its asset, re-decoded at each opening at the layer's size —, contained
 // in the canvas like a picture; in an animated project, re-timed onto its timeline (the model's `addAnimatedLayer`).

@@ -1,4 +1,4 @@
-// The steps of an evolution when the frame list changes (openspec add-draw-motion, design.md § 6.3; every action of
+// The steps of an evolution when the frame list changes (openspec add-draw-motion, design.md; every action of
 // the strip goes through `reshape`). A step whose frame goes SLIDES INWARD (the rule of a span's bounds), onto the
 // nearest frame left on its neighbour's side — the first after it for the « Début » and a middle step, the last
 // before it for the « Fin » — without reaching the old frame of its nearest neighbour that stays (a neighbour gone too

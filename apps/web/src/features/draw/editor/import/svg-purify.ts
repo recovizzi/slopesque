@@ -1,4 +1,4 @@
-// DOMPurify for an SVG file (openspec add-draw-app, « Importer, coller, déposer »; design.md § 14), loaded on demand,
+// DOMPurify for an SVG file (openspec add-draw-app, « Importer, coller, déposer »; design.md), loaded on demand,
 // the first time an SVG comes: the file sanitised for SVG, parsed by the browser into an inert document (never shown):
 // scripts, event handlers and references outside the file dropped. A URI attribute (`href`, `xlink:href`) keeps only
 // what is no address elsewhere (`#gradient`) or an image of the file itself: `data:` in PNG, JPEG, WebP or GIF, in

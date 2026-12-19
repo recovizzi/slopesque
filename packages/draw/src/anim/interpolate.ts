@@ -1,4 +1,4 @@
-// A layer between two steps of its evolution (openspec add-draw-motion, design.md § 5): at eased progress e, its
+// A layer between two steps of its evolution (openspec add-draw-motion, design.md): at eased progress e, its
 // evolving fields mixed — position in a straight line, rotation by the passage's travel (rotation.ts), scale by its
 // logarithm (a flip that differs: the signed scale linearly, the « card turn », kept off 0), opacity; a shape's size,
 // corners, star hollow and paints, or its paths when it turns into another sort (match.ts: a vector of the same id

@@ -1,4 +1,4 @@
-// The decoding worker (design.md § 9 « Décoder »): WebCodecs' `ImageDecoder` reads a GIF, an
+// The decoding worker (design.md « Décoder »): WebCodecs' `ImageDecoder` reads a GIF, an
 // animated WebP or PNG and gives each picture whole (the browser composes them: disposal and blending done), with
 // its duration. A file of the bundle (`new Worker(new URL(…), { type: 'module' })`): never a `blob:` worker, the
 // extension's CSP is `script-src 'self'`. Every picture is decoded in order (a GIF's pictures build on each other);

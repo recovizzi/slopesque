@@ -1,4 +1,4 @@
-// A page's rich texts (openspec add-book-app, book-app « Mode texte riche », « Texte d'un livre »; design.md § 5; spec
+// A page's rich texts (openspec add-book-app, book-app « Mode texte riche », « Texte d'un livre »; design.md; spec
 // F-071, F-071b, F-071e, F-076, F-077, T-157, T-158c): the Dessin's rich text plug-in filled by the book — the box
 // written in is the Texte riche's `DocBox` (its bar in the editor's tool column, on the editor's glass and in its tone,
 // the book's look, its fonts and palette, its pictures kept on the device as the book's files), its history the page's

@@ -1,4 +1,4 @@
-// A small least-recently-used cache (design.md § 9 « En mémoire »: about 16 composed frames kept): a read moves an
+// A small least-recently-used cache (design.md « En mémoire »: about 16 composed frames kept): a read moves an
 // entry to the front; past `size`, the oldest leaves and is handed to `evicted` (a canvas released, an URL revoked).
 export class Lru<K, V> {
   private readonly map = new Map<K, V>();

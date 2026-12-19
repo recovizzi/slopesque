@@ -16,6 +16,10 @@ export const RULES = [
     why: 'a round or wave of work',
     notIn: /cards|tarot|holdem|coinche/,
   },
+  // `F-`, `T-` and `D-` spec identifiers are allowed: they lead to a requirement in openspec/.
+  { rule: 'round-id', regex: /\bR\d+[A-Z]?-\d+\b/, why: 'a quality-pass round identifier' },
+  { rule: 'round-n', regex: /\brounds? r\d+\b/i, why: 'a round of work' },
+  { rule: 'section-ref', regex: /§\s*\d/, why: 'a section number of a document' },
   { rule: 'milestone', regex: /\bjalons?\b/i, why: 'a milestone of the plan' },
   { rule: 'mockup-repo', regex: /semicirculardisk|@scd\//i, why: 'the mockup repository' },
   {

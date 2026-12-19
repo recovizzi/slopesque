@@ -1,4 +1,4 @@
-// Check 11 of check-source.mjs: the drawing editor's boundaries (openspec add-draw-app, design.md § 4). The editor
+// Check 11 of check-source.mjs: the drawing editor's boundaries (openspec add-draw-app, design.md). The editor
 // (features/draw/editor/) is a reusable component: it imports only the library (design/), lib/, the bundled fonts
 // (fonts/), the workspace's packages (@slopesque/*), React, its allowed libraries and its own files — never the shell
 // (app/), another feature or the app that hosts it (features/draw/app/): everything else comes through its props. Fabric is imported only by

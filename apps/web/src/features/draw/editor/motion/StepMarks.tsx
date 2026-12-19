@@ -1,4 +1,4 @@
-// The ◆ of an evolving layer's steps on its span bar (spec « Évolution : le bandeau et les étapes »; design.md § 11):
+// The ◆ of an evolving layer's steps on its span bar (spec « Évolution : le bandeau et les étapes »; design.md):
 // one at each step's frame, a full line between the first and the last. A click goes to the step; a click on the step
 // the playhead is on opens its options (the evolution's ease, the passage's sense and turns, « Supprimer l'étape », « Retirer
 // l'évolution »); dragging moves it between its neighbours, its state with it (`moveStep`, one step for the drag), as

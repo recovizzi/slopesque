@@ -1,4 +1,4 @@
-// The post-process (spec § 4.9, D-15, T-081): three.js's own passes, as few as can be. The scene in HDR → a glow pass
+// The post-process (spec D-15, T-081): three.js's own passes, as few as can be. The scene in HDR → a glow pass
 // (the scene drawn again where only what shines is lit — the backgrounds' stars and flakes; the book stays black: no
 // halo on its cover or its pages — then `UnrealBloomPass`'s blur) → one pass of ours (the bloom added, a light vignette,
 // the grain, none by default) → SMAA → `OutputPass` (tone mapping, sRGB). Low quality draws the scene straight to the

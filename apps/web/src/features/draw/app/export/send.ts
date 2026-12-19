@@ -1,4 +1,4 @@
-// What the window's outputs ask of the chat and the library (openspec add-draw-app, design.md § 15): the pipes already
+// What the window's outputs ask of the chat and the library (openspec add-draw-app, design.md): the pipes already
 // there — `upload`, `chat:send-image`, `addEmoji` and `addSticker` of the Stickers et emoji app — with their limits and their refusals said
 // as they come. Each returns the error to say, or null once done.
 import { request } from '../../../../app/net';

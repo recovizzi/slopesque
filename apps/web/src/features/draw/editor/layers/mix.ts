@@ -1,4 +1,4 @@
-// « Mixer », « Combiner », « Pixelliser » made (spec « Mixer, combiner, pixelliser »; design.md § 8): the model plans
+// « Mixer », « Combiner », « Pixelliser » made (spec « Mixer, combiner, pixelliser »; design.md): the model plans
 // (`planMix`, `planPixelise`), the editor makes what needs it — paper.js for a boolean (geometry/boolean.ts), the
 // off-screen renderer for a picture — and the model puts the result in place (`apply*`), one step of the history,
 // the result chosen. No jump: a picture is rendered in the plan's integer box, one pixel per board pixel (its side

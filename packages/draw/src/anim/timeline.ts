@@ -1,4 +1,4 @@
-// The timeline read (design.md § 9, animation.md § 4): one timeline per project, its frames in playing order with
+// The timeline read (design.md, animation.md): one timeline per project, its frames in playing order with
 // stable ids and delays; a frame selection is a set of frame ids, always taken in the timeline's order; a layer's
 // span is by frame ids (inserting or deleting frames shifts nothing). Visible on frame i:
 // `!hidden && (span === null || index(from) ≤ i ≤ index(to))`; an empty span: on no frame.

@@ -1,4 +1,4 @@
-// The material of a leaf that curls (spec § 4.3, T-010, T-033, T-035): a sheet's matte paper, or a soft cover's
+// The material of a leaf that curls (spec T-010, T-033, T-035): a sheet's matte paper, or a soft cover's
 // surface (« impression »: a light sheen, a clear coat; « papier »: matte, the paper's grain). One shader patch for
 // both: the curl in the vertex shader, recto and verso two textures chosen by the facing, the shadows of the gutter,
 // of the curl's hollow and of a turning page — those two on a cover's inner face only, never on its outside.

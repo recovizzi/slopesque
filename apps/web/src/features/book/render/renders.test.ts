@@ -1,4 +1,4 @@
-// The pictures of an open book (spec § 8, F-102, T-150, T-154, T-156): rendered once and kept (memory, then the book's
+// The pictures of an open book (spec F-102, T-150, T-154, T-156): rendered once and kept (memory, then the book's
 // render-cache), each target's box, the spine and the endpapers, a page being edited rendered again small then in
 // full after half a second, an outdated render dropped, the pages one at a time for an export. The drawing's renderer
 // is a stand-in that says what it was asked (the real one is tried by the end-to-end suite).

@@ -1,4 +1,4 @@
-// The editor's profile (design.md § 5; add-book-app design.md § 3): what one mounting of the editor allows — its
+// The editor's profile (design.md; add-book-app design.md): what one mounting of the editor allows — its
 // tools, its limits, its formats, the animation, the mixing, the effects, the imports, the grid, the help, the
 // arrows' step, the rich text layer. The editor shows only what its profile allows and the model's operations take
 // their limits from it, never from a constant. Dessin uses FULL_PROFILE; a book's page a smaller one (its host's), an
@@ -25,7 +25,7 @@ export const TOOL_IDS = [
 ] as const;
 export type ToolId = (typeof TOOL_IDS)[number];
 
-/** The limits of an animated project (animation.md § 1.6). */
+/** The limits of an animated project (animation.md). */
 export interface AnimLimits {
   /** The longest side of an animated canvas (px). */
   side: number;

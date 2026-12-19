@@ -1,4 +1,4 @@
-// The frames' source pictures of one editor (design.md § 9 « En mémoire », add-draw-app 4.6): an animated layer's
+// The frames' source pictures of one editor (design.md « En mémoire », add-draw-app 4.6): an animated layer's
 // imported file decoded at the layer's size — only the pictures its cells show —, kept as ImageBitmaps while the
 // project is open, every one closed when it closes (`close`, at the editor's unmount). A browser that can't decode
 // the file keeps its first picture for every frame.

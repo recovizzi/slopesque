@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The rich layers' pictures (openspec add-book-app design.md § 5, T-155, T-159): one job at a time in the queue, the
+// The rich layers' pictures (openspec add-book-app design.md T-155, T-159): one job at a time in the queue, the
 // next told once the first is answered, a failure given to its own caller only; our serializer's SVG — the element
 // and its pictures inlined, the faces of the families it uses as `data:` URLs, drawn at the scale asked —; the stage
 // rendering the job's text, its fonts loaded first, the fitting measured only when it is on.

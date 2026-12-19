@@ -1,4 +1,4 @@
-// The rest of the project around the open composition, given to the engine (add-draw-motion design.md § 11): in a
+// The rest of the project around the open composition, given to the engine (add-draw-motion design.md): in a
 // composition, the parts under and over it (levels/rest.ts) rendered off screen as two pictures of the board (the
 // renderer's `bitmap`), at most 2048 px on a side, drawn by the engine at 30 % (`engine.rest`), or hidden with
 // « Voir le reste ». Made again only when what they show changed (their key), never while the animation plays (the

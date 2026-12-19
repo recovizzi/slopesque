@@ -1,4 +1,4 @@
-// The rotation of an evolution (openspec add-draw-motion, design.md § 5.1): each passage has an EXPLICIT direction —
+// The rotation of an evolution (openspec add-draw-motion, design.md): each passage has an EXPLICIT direction —
 // « horaire » (`cw`: clockwise on the screen, where Fabric's angle grows, y down) or « antihoraire » — and whole
 // turns; NEVER a hidden shortest path. From angle a to angle b (degrees, stored as they are, compared modulo 360) the
 // travel is, clockwise, the gap from a to b counted that way (0 to 360) plus 360 per turn, anticlockwise the same the

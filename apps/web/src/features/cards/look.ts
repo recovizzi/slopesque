@@ -1,4 +1,4 @@
-// The cards' look at this table as this panel shows it (openspec add-decks-app, design § 10): the snapshot of the
+// The cards' look at this table as this panel shows it (openspec add-decks-app, design.md): the snapshot of the
 // host's choice the server sends with the table (`look`, read again at each deal), or Classique everywhere when this
 // device asked for it (« Toujours voir les cartes Classique »). The same object while it doesn't change (`stable`: the
 // table's views come anew with each event): the cards drawn with it are drawn again only when it does.

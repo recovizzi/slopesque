@@ -110,7 +110,7 @@ export interface EditorState {
   readonly profile: EditorProfile;
   /** The whole document's history; read the document through store/levels.ts (`rootDoc`, `levelDoc`, `frameDoc`). */
   history: DrawHistory;
-  /** The open level: `[]` the project, else the ids of the compositions down to it (add-draw-motion § 11). */
+  /** The open level: `[]` the project, else the ids of the compositions down to it (add-draw-motion). */
   level: LevelPath;
   /** What the other levels keep (their frame, strip selection, scope, chosen layers), by `levelKey`: given back when
    *  the editor comes back to them. */
@@ -134,12 +134,12 @@ export interface EditorState {
   /** The open level's strip scope: the frames the next action goes to (anim/scope.ts); `selection` at each opening
    *  of a project and at a level's first visit. */
   scope: Scope;
-  /** The next evolution's ease: the last one chosen (« Faire évoluer », add-draw-motion § 6.1). */
+  /** The next evolution's ease: the last one chosen (« Faire évoluer », add-draw-motion). */
   lastEase: Ease;
   /** « Déplacer toute l'évolution »: the next gesture goes to the chosen layers' whole evolutions (the scope
    *  « Toutes » for it), then the mode ends (motion/whole.ts). */
   wholeMotion: boolean;
-  /** « Voir le reste » in a composition: the rest of the project dimmed or hidden (add-draw-motion § 11). */
+  /** « Voir le reste » in a composition: the rest of the project dimmed or hidden (add-draw-motion). */
   rest: 'dim' | 'hidden';
   /** « Aussi sur »: the last action of the scope, offered again on the frames it missed (anim/reapply.ts). */
   reapply: Reapply | null;

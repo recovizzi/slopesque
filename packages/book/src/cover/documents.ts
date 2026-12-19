@@ -1,4 +1,4 @@
-// The spine and the endpapers as small drawings (add-book-app design.md § 7), made here and rendered like the pages
+// The spine and the endpapers as small drawings (add-book-app design.md), made here and rendered like the pages
 // (300 dpi, « Fixe »): the spine its colour and its text turned a quarter — a French book's read from the bottom up,
 // an English one's from the top down —, the endpaper its colour and, when it has one, its picture covering it. Their
 // layers have fixed ids: the same book, the same drawing (the render cache's key).

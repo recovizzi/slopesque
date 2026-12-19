@@ -1,4 +1,4 @@
-// New frame and layer ids for a level (add-draw-motion design.md § 1, invariant 1; § 7): frame ids are unique in the
+// New frame and layer ids for a level (add-draw-motion design.md, invariant 1): frame ids are unique in the
 // whole document and layer ids in the whole tree, so a composition made from a level's frames, or duplicated, gets
 // new ids — its timeline's, its layers' (at any depth) — and its layers' references to their level's frames (their
 // span, their evolution's steps, an animated layer's cells) follow. Stamps stay shared: a copied cell names the same

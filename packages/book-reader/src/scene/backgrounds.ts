@@ -1,4 +1,4 @@
-// The background behind the book (spec § 4.8, F-130…F-134): Uni (a colour and soft halos on the sides), Étoilé (night
+// The background behind the book (spec F-130…F-134): Uni (a colour and soft halos on the sides), Étoilé (night
 // blue, stars twinkling slowly, none in the oval behind the book, more on the edges), Neige (frost, flakes falling
 // behind the book on three depths). Seeded, so a test sees the same sky twice; frozen under « reduce motion »; one
 // draw for the quad and one for the particles (T-074).

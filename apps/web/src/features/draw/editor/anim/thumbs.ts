@@ -1,4 +1,4 @@
-// The frame strip's thumbnails (design.md § 9 « En mémoire », add-draw-app 4.6): each frame rendered once, ≈ 48 px
+// The frame strip's thumbnails (design.md « En mémoire », add-draw-app 4.6): each frame rendered once, ≈ 48 px
 // high, as a PNG behind an object URL, and again only when what it shows changed — its recipe (frameRecipe: the
 // layers visible on it, an animated layer by its cell), whose parts the model shares while they don't change. Asked
 // for by the strip's thumbnails that are mounted (`want`), one render at a time, the newest documents first; every

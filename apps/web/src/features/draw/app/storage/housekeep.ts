@@ -1,4 +1,4 @@
-// Dessin's housekeeping (registry `housekeep`, run when the apps load, Dessin open or not; design.md § 12): the
+// Dessin's housekeeping (registry `housekeep`, run when the apps load, Dessin open or not; design.md): the
 // projects opened for the last time 30 days ago or more deleted, with their blobs, in EVERY `slp-draw:*` database (each
 // server and account of this device). A small module of its own: it loads neither the app nor the editor.
 import { listDatabases, openDb } from '../../../../lib/idb';

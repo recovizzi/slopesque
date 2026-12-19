@@ -1,4 +1,4 @@
-// The eases of an evolution (openspec add-draw-motion, design.md § 5; decision 37): six — Douce (the default, CSS
+// The eases of an evolution (openspec add-draw-motion, design.md; decision 37): six — Douce (the default, CSS
 // `ease-in-out`), Régulière (linear), Accélère (`ease-in`), Ralentit (`ease-out`), Rebond (it overshoots by about
 // 10 % and comes back) and D'un coup (a hold: each step's state until the next step's frame). ONE ease for the whole
 // evolution, from its « Début » to its « Fin »: the first step's (`evolutionEase`; the others' are written alike and

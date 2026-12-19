@@ -1,4 +1,4 @@
-// The evolution's banner (spec « Évolution : le bandeau et les étapes »; design.md § 11): above the board when the
+// The evolution's banner (spec « Évolution : le bandeau et les étapes »; design.md): above the board when the
 // chosen layer evolves, a glass bar « ◆ Début | Fin ◆ · Douce ▾ · ✕ » — the steps, each taking the playhead there and
 // pressed when it is there; more than two: two buttons (`stepNav`: « ◆ Début » or « ‹ Précédent », « Suivant › » or
 // « Fin ◆ »; held 2 s or with Maj, Précédent and Suivant go to the end) and between them the step's name, « 2 » or

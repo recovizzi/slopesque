@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// What an evolving text draws on a frame (add-draw-motion design.md § 5.4): « Machine à écrire » lays out the whole
+// What an evolving text draws on a frame (add-draw-motion design.md): « Machine à écrire » lays out the whole
 // text, the graphemes still to come transparent (an emoji counted once, a line break not a character of a line), so
 // that no word jumps to another line. (The objects themselves need a canvas and a loaded font: the e2e and the
 // visual checks see them.)

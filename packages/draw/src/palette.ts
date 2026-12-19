@@ -1,4 +1,4 @@
-// The colours as data (design.md § 1: in the package, out of the web's hard-coded colour rule): the default palette,
+// The colours as data (design.md: in the package, out of the web's hard-coded colour rule): the default palette,
 // the 16 quick swatches, the canvas backgrounds of the creation window, and Paint's rule of the two colours — which
 // colour paints which part of each element kind (new elements and « recolour the selection » both follow it).
 import type { Paint, Palette, Rgba } from './types.js';

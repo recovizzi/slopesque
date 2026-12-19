@@ -1,5 +1,5 @@
 // Reading a document whose evolving layer does not reflect its first step (openspec add-draw-motion, decision 40,
-// design.md § 2). A stored document can hold one: an edit on the « Début » frame written to the layer only, its
+// design.md). A stored document can hold one: an edit on the « Début » frame written to the layer only, its
 // « Début » étape left as it was; an evolving layer copied on another frame and pasted where nothing else evolved, the
 // layer holding that frame's state. The two cannot be told apart (a pasted state may be exactly what an edit on the
 // « Début » leaves), and the layer is what every frame up to the « Début » shows: so the « Début » étape takes the

@@ -1,8 +1,8 @@
-// The editor's contract with its host (openspec add-draw-app, design.md § 4–5): what a host gives the editor — its
+// The editor's contract with its host (openspec add-draw-app, design.md–5): what a host gives the editor — its
 // profile, the document to edit and its blobs, callbacks, slots — and the handle it gets back to render the work. The
 // personal app (features/draw/app/) is one host; an activity built on drawing will be another, with its own profile
 // and its own submit button. The editor never imports its host, the panel's store or the network. A host that needs
-// more (the book's page, openspec add-book-app design.md § 3) gives its marks, its section of a layer's « ⋯ », its
+// more (the book's page, openspec add-book-app design.md) gives its marks, its section of a layer's « ⋯ », its
 // fonts, the rich text's plug-in, its history and its pickers: each optional, absent the editor is the Dessin's
 // (host.ts).
 import type { ReactNode, Ref } from 'react';

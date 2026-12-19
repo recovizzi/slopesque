@@ -1,4 +1,4 @@
-// A rotation gesture's cumulative signed turn (add-draw-motion design.md § 5.1: the sense and the turns of an evolving
+// A rotation gesture's cumulative signed turn (add-draw-motion design.md: the sense and the turns of an evolving
 // layer's rotation come from the gesture, never from a shortest way): each move's change of angle, brought into
 // (−180, 180], added up — a gesture past a half turn keeps its sense, one of several turns counts them. Clockwise is
 // positive (Fabric's angles, the model's rotation).

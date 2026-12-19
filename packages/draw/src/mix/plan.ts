@@ -1,4 +1,4 @@
-// « Mixer » and « Combiner » planned (design.md § 8, spec « Mixer, combiner, pixelliser »): what the chosen layers
+// « Mixer » and « Combiner » planned (design.md, spec « Mixer, combiner, pixelliser »): what the chosen layers
 // become, decided by the model, made by the editor when it needs pixels or paper.js.
 // - `vector`: vectors, shapes, ink strokes (their outlines) and texts (their glyphs' outlines, given by the editor's
 //   `textPaths`; none given: the text needs pixels) make ONE compound vector whose paths keep their points and their
@@ -11,7 +11,7 @@
 //   opacities or effects —: the integer-pixel box (the union of the rotated boxes with their effects, rounded
 //   outwards) where the editor renders the sources as shown, glass and grain baked; `applyRasterMix` takes the
 //   picture back.
-// - `bake` (add-draw-motion design.md § 8): a source varies in time at its level — a composition in an animated
+// - `bake` (add-draw-motion design.md): a source varies in time at its level — a composition in an animated
 //   level, an evolving layer, an animated layer —: the sources baked frame by frame into one animated layer
 //   (mix/bake.ts); their spans may differ. In a still level, a composition is a picture (its first frame): `raster`.
 // Hidden layers are left out (they stay as they are). Refused: fewer than two shown layers, a locked one, different

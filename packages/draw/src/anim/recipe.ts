@@ -1,4 +1,4 @@
-// What a frame shows, as data (add-draw-app animation.md § 4, « Rendu d'une image »; add-draw-motion design.md § 4):
+// What a frame shows, as data (add-draw-app animation.md, « Rendu d'une image »; add-draw-motion design.md):
 // from the bottom up, the layers of a level visible on it, each at its state on that frame (`layerAt`: an evolving
 // layer computed), an animated layer being its cell — the base (a source picture, a flattened one, or nothing), then
 // its stamps in their order, each laid by its mode (`over`: source-over, `under`: destination-over, `erase`:

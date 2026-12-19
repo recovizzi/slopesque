@@ -1,4 +1,4 @@
-// An evolving layer edited on its « Début » through the store (add-draw-motion design.md § 6.2; spec « Évolution :
+// An evolving layer edited on its « Début » through the store (add-draw-motion design.md; spec « Évolution :
 // modifier entre deux étapes », decision 31): there the canvas shows the layer itself — its first step's state —, and
 // the edit still goes to the « Début » étape, every passage computed again from it, exactly as an edit on the « Fin »
 // goes to the Fin; on a frame before the « Début », the edit puts a new « Début » there. The layer keeps reflecting

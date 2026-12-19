@@ -1,4 +1,4 @@
-// The picture of a piece of the page's DOM, by our own serializer (openspec add-book-app design.md § 5 and § 15, D-13,
+// The picture of a piece of the page's DOM, by our own serializer (openspec add-book-app design.md, D-13,
 // T-159): the element cloned with its computed styles written on each node, its pictures and the faces of the fonts it
 // uses inlined as `data:` URLs, the whole in an SVG `foreignObject` loaded from a `data:` URL (never `blob:`, which
 // taints the canvas in Chrome), drawn on a canvas at `scale`, given back as a PNG. What it needs of the page — the

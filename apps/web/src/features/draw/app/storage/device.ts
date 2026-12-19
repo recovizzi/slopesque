@@ -1,4 +1,4 @@
-// Dessin's projects on the device (design.md § 11), in the database of their scope (db.ts): a save is ONE
+// Dessin's projects on the device (design.md), in the database of their scope (db.ts): a save is ONE
 // transaction — the new blobs, the document, the project, its new kept undo steps (and their order), the blobs and
 // steps no longer referenced deleted; the list reads the projects' records only (meta and preview).
 import { newId, type BlobId, type KeptStep } from '@slopesque/draw';

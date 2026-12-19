@@ -1,4 +1,4 @@
-/* The evolution in the editor (features/draw/editor/motion, add-draw-motion § 11): the banner above the board, its
+/* The evolution in the editor (features/draw/editor/motion, add-draw-motion): the banner above the board, its
    content's width on one row, centred over the free area (between the tools and the layers, under the title's row)
    while it fits there, else over the layers' room too, without the step's name when it lacks room for it, compact in
    a narrow or low panel (a text's mode then in the passage's menu); the menus of its passage and

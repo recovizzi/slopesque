@@ -35,7 +35,7 @@ export function weightSamples(job: WeightJob): number[] {
 }
 
 /** What a baked mix, a freeze or a flattening would weigh, said by its confirmation before it is rendered whole
- *  (design.md § 8: « 24 images, ≈ 6,2 Mo »): `pictures` to render, the `frames` they cover, the bytes they add (the
+ *  (design.md: « 24 images, ≈ 6,2 Mo »): `pictures` to render, the `frames` they cover, the bytes they add (the
  *  mean of the samples rendered first, times the pictures), the project's weight with them (`total`), and the
  *  refusal past the profile's weight (« Ce projet dépasse 40 Mo. »), said before the rest is rendered. The exact
  *  weight is checked again once everything is rendered, before it enters the project. */

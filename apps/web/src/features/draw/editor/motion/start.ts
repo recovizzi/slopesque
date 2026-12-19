@@ -1,4 +1,4 @@
-// The evolution's actions on the store (openspec add-draw-motion, design.md § 6.1, § 11; spec « Évolution : faire
+// The evolution's actions on the store (openspec add-draw-motion, design.md; spec « Évolution : faire
 // évoluer un calque », « le bandeau et les étapes »), each one step of the history built on the level's view: « Faire
 // évoluer » on one layer or several — on the strip's selection of several frames, from its first to its last (fewer
 // than 3 frames: the window « Ajouter des images » asked first, the store's `ask` of kind `evolve`); otherwise the same

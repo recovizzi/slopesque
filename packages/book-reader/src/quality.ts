@@ -1,4 +1,4 @@
-// The quality levels (spec § 4.11, T-100, T-101), pure: what each level draws, the level to start with, and the
+// The quality levels (spec T-100, T-101), pure: what each level draws, the level to start with, and the
 // adaptive step down — when the mean frame time stays over the budget for 2 s, one level less, never back up by
 // itself in the session.
 

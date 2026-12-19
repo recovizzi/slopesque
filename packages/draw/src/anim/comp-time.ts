@@ -1,4 +1,4 @@
-// A composition's time in its parent (openspec add-draw-motion, design.md § 4; spec « Composition : le temps »): by
+// A composition's time in its parent (openspec add-draw-motion, design.md; spec « Composition : le temps »): by
 // the milliseconds, like a second imported GIF. At the parent's frame i, which starts at T_i, a composition visible
 // from the start of its span (T_s; no span: 0) shows the frame of ITS timeline at t = T_i − T_s: « En boucle », t
 // modulo its length; « Une fois », past its end, its last frame. In a still level, its first frame. No speed and no

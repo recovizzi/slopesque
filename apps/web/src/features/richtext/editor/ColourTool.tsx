@@ -3,7 +3,7 @@
 // the highlight's, its frame alone at « Aucun ») and that opens its window next to it — the document's own colour
 // (« Par défaut ») or no highlight (« Aucun »), the book's palette (its host's), and any colour (the library's
 // ColorPicker) —, on the theme's surface (the glass tone's from a glass bar: the Floating's `surface`). The window
-// opens through the Floating's portal, out of the page's zoom (a box mounted in a scaled page, design.md § 15).
+// opens through the Floating's portal, out of the page's zoom (a box mounted in a scaled page, design.md).
 import { useEditorState, type Editor } from '@tiptap/react';
 import { useState } from 'react';
 import { Button, ColorPicker, cssVars, Floating, IconButton, Pressable } from '../../../design';

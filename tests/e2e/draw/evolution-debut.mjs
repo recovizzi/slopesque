@@ -1,4 +1,4 @@
-// An evolving layer moved on its « Début » (openspec add-draw-motion design.md § 6.2, spec « Évolution : modifier
+// An evolving layer moved on its « Début » (openspec add-draw-motion design.md, spec « Évolution : modifier
 // entre deux étapes »: on a step, the edit goes to that step): a rectangle evolves over 1 s, moved on its Fin (the
 // evolution goes there), then dragged down on its Début (frame 1): no step added, and frame 5, between the two, is
 // computed again from the new Début; one Annuler gives frame 5 back; closed and opened again, the project opens and

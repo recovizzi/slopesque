@@ -1,4 +1,4 @@
-// The commit funnel (openspec add-draw-motion, design.md § 6.2, § 9, § 11): every change of the document goes through
+// The commit funnel (openspec add-draw-motion, design.md): every change of the document goes through
 // here before it becomes a step. An operation is built on one of the three views (store/levels.ts) — `frame` (the
 // default: what the canvas shows and the tools read), `level` (the strip's actions on the timeline), `root` (what
 // changes the shared canvas' size: the format, « Animer » resizing) —; its result goes back the way it came: an edit

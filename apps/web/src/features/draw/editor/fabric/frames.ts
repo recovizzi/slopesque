@@ -1,4 +1,4 @@
-// An animated layer on Fabric (design.md § 9, add-draw-app 4.5–4.6): the cell of the frame shown — its base (a
+// An animated layer on Fabric (design.md, add-draw-app 4.5–4.6): the cell of the frame shown — its base (a
 // picture of the imported file, a flattened picture, or nothing), then its stamps laid in order by their mode (`over`,
 // `under`: beneath what is there, `erase`) — as one picture of the layer's w × h in its local plane, drawn through the
 // layer's mask and effects like any layer (build.ts). A cell without stamps draws its base itself; a stamped one is
@@ -24,7 +24,7 @@ import { effectCaching } from './effects';
 import { drawPicture } from './picture';
 import { place } from './place';
 
-/** Composed cells kept (design.md § 9: « un cache LRU d'environ 16 images composées »). */
+/** Composed cells kept (design.md: « un cache LRU d'environ 16 images composées »). */
 const COMPOSED_CELLS = 16;
 
 /** What an animated layer is drawn with in a document: the document, the frame shown, the onion skin, the cells. */
@@ -180,7 +180,7 @@ function frameBefore(a: AnimContext, frame: Id | null): Id | null {
   return i > 0 ? frames[i - 1]!.id : null;
 }
 
-/** The onion skin (spec draw-app « Animation : la frise », design.md § 9): on an animated layer, the frame before the
+/** The onion skin (spec draw-app « Animation : la frise », design.md): on an animated layer, the frame before the
  *  one shown (none before the first) drawn at 30 % under its cell, in the same object — so it follows the layer's
  *  place, mask and effects, and the off-screen renderer (exports, thumbnails), which never asks for it, never shows it.
  *  The cell's object with the frame before under it, faded (as it is when there is none, or while either waits). */

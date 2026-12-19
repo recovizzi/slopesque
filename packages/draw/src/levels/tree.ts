@@ -1,4 +1,4 @@
-// The layer tree (openspec add-draw-motion, design.md § 1, § 3, § 9): the project's layers and, inside each
+// The layer tree (openspec add-draw-motion, design.md): the project's layers and, inside each
 // composition, its own — at any depth. What walks the document walks this tree: the layer count of the 40, the
 // blobs a document references, the stamps its cells use, the frame ids of every timeline, a change made to every
 // layer (the canvas shifted). A composition's plane is the canvas (its layers in canvas pixels), its local origin the
@@ -21,7 +21,7 @@ export function treeLayers(layers: readonly Layer[]): Layer[] {
   return out;
 }
 
-/** The layers of the tree (design.md § 9, the 40): each layer, a composition included (it counts for one, its
+/** The layers of the tree (design.md, the 40): each layer, a composition included (it counts for one, its
  *  layers more); the stamps mixed into frames do not count. */
 export const countLayers = (doc: Pick<DrawDocument, 'layers'>): number => treeLayers(doc.layers).length;
 
@@ -37,7 +37,7 @@ function treeTimelines(doc: Pick<DrawDocument, 'layers' | 'timeline'>): Timeline
   return doc.timeline ? [doc.timeline, ...comps] : comps;
 }
 
-/** Every frame id of the document, in every timeline (unique in the whole document, design.md § 1). */
+/** Every frame id of the document, in every timeline (unique in the whole document, design.md). */
 export const treeFrameIds = (doc: Pick<DrawDocument, 'layers' | 'timeline'>): Id[] =>
   treeTimelines(doc).flatMap(t => t.frames.map(f => f.id));
 

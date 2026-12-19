@@ -1,4 +1,4 @@
-// Dessin's projects (design.md § 11): the store of a scope — on the device, or in memory only when IndexedDB is
+// Dessin's projects (design.md): the store of a scope — on the device, or in memory only when IndexedDB is
 // missing or refuses to open (rule 5) —, its projects past their 30 days deleted as it opens. The folder's entry: the
 // app imports storage/ through it only, by name (draw-boundaries.mjs); the housekeeping (`housekeep.ts`) is its own
 // small chunk, loaded by the apps' registry.

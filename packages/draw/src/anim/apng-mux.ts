@@ -1,4 +1,4 @@
-// The APNG muxer (spec draw-app « Télécharger », design.md § 9 « APNG »): still PNG pictures (the browser's `toBlob`)
+// The APNG muxer (spec draw-app « Télécharger », design.md « APNG »): still PNG pictures (the browser's `toBlob`)
 // become the frames of one animated PNG, bytes in, bytes out, in pure JS. Our own, like the WebP one, rather than a
 // library: the browser already compresses each frame (no zlib to carry: UPNG.js needs pako, ≈ 10 Ko + 45 Ko, and
 // re-encodes every picture), the container is a few chunks, and it stays in the extension's CSP (no WebAssembly).

@@ -1,4 +1,4 @@
-// The engine behind an interface (openspec add-draw-app, design.md § 6): the editor speaks to the canvas only through
+// The engine behind an interface (openspec add-draw-app, design.md): the editor speaks to the canvas only through
 // `DrawEngine` (the interactive view) and `DrawRenderer` (off-screen pictures); the Fabric adapter (../fabric/) is the
 // one implementation, the only folder that imports `fabric`. One write direction: a gesture ends in the engine → an
 // event in document terms (`transformed`, `pointer`…) → the editor turns it into a model operation → a new document
@@ -79,7 +79,7 @@ export interface PreviewMark {
   fill: boolean;
 }
 
-/** An evolving layer's way, shown on one of its steps (add-draw-motion § 5.1, § 11; motion/model.ts makes it,
+/** An evolving layer's way, shown on one of its steps (add-draw-motion; motion/model.ts makes it,
  *  fabric/motion.ts paints it over the layers, in the theme's colours). The other step's ghost is a preview layer. */
 export interface MotionPreview {
   /** The centre's trajectory, one point per frame (document px): the spacing shows the ease. */
@@ -99,7 +99,7 @@ export interface Preview {
   /** Points to show with their handles, in document coordinates (the pen's path being drawn); `chosen`: the one lit. */
   nodes?: { nodes: readonly PathNode[]; chosen: number | null };
   marks?: readonly PreviewMark[];
-  /** An evolving layer's way: its trajectory, its rotation's arc, the board's border (add-draw-motion § 11). */
+  /** An evolving layer's way: its trajectory, its rotation's arc, the board's border (add-draw-motion). */
   motion?: MotionPreview;
 }
 
@@ -109,7 +109,7 @@ export interface RestPicture {
   box: Rect;
 }
 
-/** In a composition, the rest of the project around it (add-draw-motion § 11, M13 renders the pictures): what lies
+/** In a composition, the rest of the project around it (add-draw-motion, M13 renders the pictures): what lies
  *  under it and over it, drawn at 30 % and never chosen; `hidden`: « Voir le reste » off. */
 export interface RestView {
   under: RestPicture | null;

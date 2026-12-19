@@ -1,4 +1,4 @@
-// The `.mph` file (spec § 5.3): a book's project in a zip — `mph.json` (the versions of the format and of the
+// The `.mph` file (spec): a book's project in a zip — `mph.json` (the versions of the format and of the
 // extension), `book.json`, `pages/<id>.json`, `assets/<sha256>.<ext>`, `thumbs/<pageId>-<hash>.webp` — without the
 // versions. The same paths name the files of a book on the device (its folder, the extension's storage). Here: the
 // paths, the assets a book uses, and the reading of a project's files into a new book (every file checked: schemas,

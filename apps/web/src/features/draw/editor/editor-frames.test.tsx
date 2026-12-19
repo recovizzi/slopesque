@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The canvas of a mounted editor on its current frame (add-draw-motion § 6.2, § 11): the engine shows the open level's
+// The canvas of a mounted editor on its current frame (add-draw-motion): the engine shows the open level's
 // frame view — an evolving layer at its state there, again at each frame —, a gesture's turn reaches the evolution,
 // and a gesture the funnel leaves unchanged is shown again (the objects go back); a font becoming ready shows the
 // frame again, its texts measured with it.

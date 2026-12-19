@@ -1,4 +1,4 @@
-// What Dessin's projects are kept in (design.md § 11): one interface, two stores — on the device (IndexedDB, one
+// What Dessin's projects are kept in (design.md): one interface, two stores — on the device (IndexedDB, one
 // database per server and account: device.ts) or in memory only, when IndexedDB is missing or refused (a private
 // window of Firefox: memory.ts, said on the home and in the editor). The content of a save, measured the same way by
 // both: the document as it is (its JSON is the truth) without the assets nothing references any more (`pruneAssets`),

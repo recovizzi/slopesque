@@ -1,4 +1,4 @@
-// An evolving layer's way over the layers (engine/types.ts `MotionPreview`; add-draw-motion § 5.1, § 11), on a step:
+// An evolving layer's way over the layers (engine/types.ts `MotionPreview`; add-draw-motion), on a step:
 // the accent border around the board, the centre's trajectory — a dot per frame, their spacing the ease — and the
 // rotation's arc around the layer's origin, from the passage's start angle (the layer's up), along its sense, an arrow
 // at its end; more than a turn, a whole circle and its words (« 1 tour + 90° ») on a pill. In the document's pixels

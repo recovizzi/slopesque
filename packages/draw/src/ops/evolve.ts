@@ -1,4 +1,4 @@
-// « Faire évoluer » on one or several layers (openspec add-draw-motion, design.md § 6.1, spec « Évolution : faire
+// « Faire évoluer » on one or several layers (openspec add-draw-motion, design.md, spec « Évolution : faire
 // évoluer un calque »; proposal decisions 28 and 29): which layers may evolve together (each as it could alone: not
 // locked, not evolving yet), where an evolution of a chosen length and rate starts — on the current frame, its delay
 // suggesting the rate (a still project: the profile's initial delay) — and how many frames it may cover; then the

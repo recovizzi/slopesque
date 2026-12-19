@@ -1,4 +1,4 @@
-// What a text that evolves draws on a frame besides itself (openspec add-draw-motion, design.md § 5.4; the model's
+// What a text that evolves draws on a frame besides itself (openspec add-draw-motion, design.md; the model's
 // `drawnOfShown`, as the recipe draws it): a « Machine à écrire » is its WHOLE text laid out, the graphemes still to
 // come painted transparent (per-character styles: no word jumps to another line), and a « Fondu » its two texts over
 // each other, each its own style and opacity, in one object placed as the layer shown (each text at its place in that

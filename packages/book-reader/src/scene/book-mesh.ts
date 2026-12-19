@@ -1,4 +1,4 @@
-// The book's objects (spec § 4.2.2, T-006), and them only: its covers — a hard cover's two boards (rounded, the cover
+// The book's objects (spec T-006), and them only: its covers — a hard cover's two boards (rounded, the cover
 // wrapped over their edges, an endpaper glued inside) and the spine joining them, or a soft cover's two leaves (the
 // sheets' plane, curled like them, in their finish) and a perfect bound one's flat spine or a stapled one's fold
 // (scene/fold.ts) —, the sheets (one plane shared, curled by each material), the two blocks of pages, a stapled

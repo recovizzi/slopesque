@@ -1,4 +1,4 @@
-// The tools' registry (design.md § 7): every tool of the editor, in the column's order. Adding a tool is adding its
+// The tools' registry (design.md): every tool of the editor, in the column's order. Adding a tool is adding its
 // file (tools/<tool>.ts(x), its `ToolDef`) and one line here. What a mounting shows is this list filtered by its
 // profile: the column, the « ⋯ », the keys, the help.
 import type { EditorProfile, ToolId } from '@slopesque/draw';

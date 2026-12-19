@@ -1,7 +1,7 @@
 // An imported animation (a GIF or an animated WebP, kept as its file) becomes an animated layer whose cells are the
 // file's pictures. In a still project, the timeline takes its frames and delays (the project becomes animated); in an
 // animated one there is one clock only: the animation is re-timed onto the project's timeline — each project frame
-// shows the picture that would be on at that moment, the animation looping when it is shorter (animation.md § 2.5).
+// shows the picture that would be on at that moment, the animation looping when it is shorter (animation.md).
 import { newId } from '../ids.js';
 import { makeFrames, type Placement } from '../layers.js';
 import { NO_ANIMATION, layersRefusal, sideRefusal, type OpResult } from '../op-result.js';

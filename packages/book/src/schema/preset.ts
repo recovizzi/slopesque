@@ -1,4 +1,4 @@
-// The render preset of the 3D reader (spec § 15.1): every number of the engine — camera, book, materials, a soft
+// The render preset of the 3D reader (spec): every number of the engine — camera, book, materials, a soft
 // cover's leaves, a stapled book's staples, a perfect bound book's block, page curl, lights, post-processing, arrival, rotation of the closed book,
 // backgrounds, quality. The default lives in the reader's package (`@slopesque/book-reader/presets/default.json`);
 // the book keeps the author's overrides (a part of it); a published or downloaded book carries the resolved whole.

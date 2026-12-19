@@ -1,4 +1,4 @@
-// A layer's effects on its Fabric object (design.md § 8 « Effets V1 »), the same on the interactive canvas and in
+// A layer's effects on its Fabric object (design.md « Effets V1 »), the same on the interactive canvas and in
 // the still renderer (both build through build.ts), and the same as the model's SVG (svg/layer.ts):
 // - the gradient: a Fabric `Gradient` in place of each paint (fills; an ink stroke's paint), over the layer's local
 //   box (`localBounds`) along the model's `gradientGeometry` — in pixels from each painted object's own corner;

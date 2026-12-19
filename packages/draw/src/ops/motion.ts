@@ -1,4 +1,4 @@
-// The operations of an evolution (openspec add-draw-motion, design.md § 6.1, spec « Évolution »), on a level seen as a
+// The operations of an evolution (openspec add-draw-motion, design.md, spec « Évolution »), on a level seen as a
 // document (levels/lens.ts): « Faire évoluer » (two steps, the « Début » and the « Fin », at the layer's state; a length
 // from the current frame, several layers, a still project: ops/evolve.ts), « Ajouter des images » (frames inserted
 // after the « Début » when the strip's selection covers fewer than 3), a passage's options (direction, turns, a

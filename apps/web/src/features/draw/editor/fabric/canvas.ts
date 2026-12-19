@@ -1,4 +1,4 @@
-// The editor's Fabric canvas (design.md § 6; openspec add-draw-motion, decision 24, spec « Sélection : le calque choisi
+// The editor's Fabric canvas (design.md; openspec add-draw-motion, decision 24, spec « Sélection : le calque choisi
 // garde la prise »): Fabric's own, its target finding made the editor's — the chosen object keeps the grab. Fabric
 // gives the chosen object its handles wherever they are, and, its objects kept in their stacking order
 // (`preserveObjectStacking`), a press on its body to the top-most object there: a small layer chosen under a big one

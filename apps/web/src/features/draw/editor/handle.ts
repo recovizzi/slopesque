@@ -1,4 +1,4 @@
-// The handle the host gets (design.md § 4): the whole document as it is (wherever the editor is; the project's current
+// The handle the host gets (design.md): the whole document as it is (wherever the editor is; the project's current
 // frame), what it is made of (for the export window), and its pictures — the still from the off-screen renderer, the SVG of a vector work, an animation's animated WebP, APNG
 // or GIF (anim/encode.ts), each frame from the renderer, a part of the board (`box`: a book's page without its bleed) —,
 // the chosen layers, and an operation of the model applied as a step (a host's panel: a layer's place, its opacity).

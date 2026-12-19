@@ -1,4 +1,4 @@
-// The undo steps kept with a work (openspec add-draw-app « Annuler et rétablir », design.md § 3): the newest
+// The undo steps kept with a work (openspec add-draw-app « Annuler et rétablir », design.md): the newest
 // `limits.keptHistory` steps of the past (never the redos), kept compactly as a chain of differences going back from
 // the present. A step holds only what differs from the step after it (the newer one; the present for the newest),
 // found by reference (delta.ts): the snapshots share every part a change did not touch, so a moved layer costs its
@@ -14,11 +14,11 @@
 // remembers each step under its key; the first step that doesn't read ends the chain (the older ones are differences
 // from it), silently.
 //
-// v2 (add-draw-motion design.md § 2, § 10): a step keeps its level (where it was done). The deltas walk the layer
+// v2 (add-draw-motion design.md): a step keeps its level (where it was done). The deltas walk the layer
 // tree like any JSON: the lists of objects with an id inside a composition (its layers, its timeline's frames) are
 // matched by id as the document's are. A step of v1 is read at the project's level, its document migrated
 // (`upgradeDocument`: the layers it brings back have no `motion`) before it is checked. A step kept while the
-// documents were v2 (add-book-app design.md § 3) brings back layers without their `pin`: they get it
+// documents were v2 (add-book-app design.md) brings back layers without their `pin`: they get it
 // (`upgradeLayers`), and the step is encoded again (a new key) for the next save.
 //
 // A document repaired as it is read (anim/repair.ts: an evolving layer saved without reflecting its first step) is

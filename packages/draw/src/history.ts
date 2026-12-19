@@ -1,4 +1,4 @@
-// Undo and redo (add-draw-app design.md § 3; add-draw-motion design.md § 10): snapshots of the immutable WHOLE
+// Undo and redo (add-draw-app design.md; add-draw-motion design.md): snapshots of the immutable WHOLE
 // document (structural sharing: a step costs the root, the path down to the level it touched and the layer it
 // touched), `limits.history` steps back at most (50), and bounded by the bytes of the blobs the snapshots retain
 // (`limits.historyBytes`): beyond, the oldest steps drop. ONE history for the whole tree; each snapshot knows the

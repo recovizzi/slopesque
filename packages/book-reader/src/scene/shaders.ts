@@ -1,4 +1,4 @@
-// The shader pieces the book's materials share (spec § 4.3): the shadow of the turning page on the pages below (T-015),
+// The shader pieces the book's materials share (spec): the shadow of the turning page on the pages below (T-015),
 // soft at every edge, the gutter's shadow (T-017), the glow pass (only what shines is drawn: the stars, the flakes; the
 // book black) and the focus of portrait reading (the other page dimmed).
 import type { IUniform } from 'three';

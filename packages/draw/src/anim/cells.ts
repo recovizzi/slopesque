@@ -1,10 +1,10 @@
-// The animated layer's cells and their stamps (design.md § 9, animation.md § 2.3, § 4): « Mixer dans l'animation »
+// The animated layer's cells and their stamps (design.md, animation.md): « Mixer dans l'animation »
 // keeps the layer once as a stamp and adds it to the cells of the chosen frames (no pixel copied, undone by the
 // history); the brush and the eraser on the animated layer stamp the selection's cells the same way. A stamp lives in
 // the animated layer's local plane (it moves with it); its mode lays it on the cell in the cell's order: `over`,
 // `under` (slipped beneath what is there), `erase`. A cell of `FLATTEN_AT` stamps or more is flattened: the editor
 // renders it (base and stamps, at the layer's w × h), `applyFlatten` makes that picture its base.
-// An evolving layer mixed into frames (add-draw-motion design.md § 8) leaves on each frame a stamp of its state
+// An evolving layer mixed into frames (add-draw-motion design.md) leaves on each frame a stamp of its state
 // there (one stamp per distinct state, without evolution, no pixel); into an evolving animated layer, each frame's
 // stamp is placed in that layer's plane at its state on that frame. A composition is flattened with the cells
 // instead (two times: mix/comp-into-frames.ts).

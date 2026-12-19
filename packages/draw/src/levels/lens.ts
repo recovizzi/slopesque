@@ -1,4 +1,4 @@
-// The level lens (openspec add-draw-motion, design.md § 3): a composition seen AS A DOCUMENT — its layers and its
+// The level lens (openspec add-draw-motion, design.md): a composition seen AS A DOCUMENT — its layers and its
 // timeline, with the document's canvas, stamps, assets, palette and view —, so that every existing operation (add,
 // transform, mix, the strip, stamps, spans…) applies to it as it is; its result is written back at its path, the
 // chain of parents rebuilt up to the root (structural sharing: nothing else copied). A level is named by its PATH:

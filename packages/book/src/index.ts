@@ -3,7 +3,7 @@
 //   units.ts, ids.ts         millimetres, points and pixels; ULIDs
 //   schema/                  the zod schemas (types inferred): format, page, book, sound, presentation, preset, meta,
 //                            manifest, version; `draw-seam.ts` is the one file that reads the drawing's document
-//   book-rules.ts, load.ts   the book's invariants (spec § 5.4) and their repair; loading a book and its pages
+//   book-rules.ts, load.ts   the book's invariants (spec) and their repair; loading a book and its pages
 //   geometry.ts              the formats, the margin profiles, the geometry of a page and of a cover, the spine
 //                            (`@slopesque/book/geometry`, without zod: the reader's bundle)
 //   reader-rules.ts          the hard cover, the preset a book is shown with, the small texture's side

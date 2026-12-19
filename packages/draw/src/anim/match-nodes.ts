@@ -1,4 +1,4 @@
-// The subpath work of the matching (anim/match.ts, design.md § 5.3): areas and centres, the direction turned over,
+// The subpath work of the matching (anim/match.ts, design.md): areas and centres, the direction turned over,
 // nodes added without changing the curve — shared among the segments in proportion to their lengths (the largest
 // remainders), a segment getting m nodes cut into m + 1 equal parts by de Casteljau (`insertNode`): the original nodes
 // stay, the corners do not slide — and the start point of a closed subpath found by least squares, centres taken out.

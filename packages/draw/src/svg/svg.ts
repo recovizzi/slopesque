@@ -1,4 +1,4 @@
-// The SVG of a vector document (design.md § 8, spec « Télécharger »): vectors and shapes as paths, ink strokes as
+// The SVG of a vector document (design.md, spec « Télécharger »): vectors and shapes as paths, ink strokes as
 // their outlines, texts as texts in their fonts — embedded as `@font-face` data the editor gives (the package has no
 // fonts) —, masks as SVG masks, the shadow as `feDropShadow`, the blur as `feGaussianBlur`, the gradient as a linear
 // or radial gradient. The canvas' size, « Libre » cropped to its content like the other exports. What cannot be

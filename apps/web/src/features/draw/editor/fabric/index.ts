@@ -1,8 +1,8 @@
-// The Fabric adapter (design.md § 4, § 6): the one folder that imports `fabric`. An editor makes one kit at its mount:
+// The Fabric adapter (design.md): the one folder that imports `fabric`. An editor makes one kit at its mount:
 // its renderer, and a new engine each time its canvas mounts (StrictMode mounts twice), sharing one cache of
 // decoded pictures and one of an animation's cells (its source pictures, its composed cells: closed with the
 // renderer, when the editor — the project — closes), and the pictures of the compositions (`comps`, comps.ts:
-// design.md § 13, closed with them; without it a composition is an empty box).
+// design.md, closed with them; without it a composition is an empty box).
 import { config } from 'fabric';
 import { FrameSources } from '../anim/sources';
 import type { EngineKit } from '../engine/types';

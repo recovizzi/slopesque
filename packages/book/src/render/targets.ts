@@ -1,4 +1,4 @@
-// The pictures a book is rendered to (spec § 8 « Pipeline », T-156, T-090, T-091, T-252, F-191): for each place of the
+// The pictures a book is rendered to (spec « Pipeline », T-156, T-090, T-091, T-252, F-191): for each place of the
 // book — a cover, an interior page, the spine, an endpaper — and each target, the part of its drawing shown (a box of
 // the drawing, in its pixels at 300 dpi), the longest side of the picture and its encoding. The web renders them with
 // the drawing's renderer (`still({ box, maxSide })`); the engine, the exports and the publication read them.

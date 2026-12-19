@@ -1,5 +1,5 @@
-// @slopesque/draw — the pure drawing model of « Dessin » (openspec add-draw-app, design.md § 1–3, 5; add-book-app,
-// design.md § 3): no DOM, no I/O, usable by the web editor, the book's model and, one day, by the server. One file per
+// @slopesque/draw — the pure drawing model of « Dessin » (openspec add-draw-app, design.md–3, 5; add-book-app,
+// design.md): no DOM, no I/O, usable by the web editor, the book's model and, one day, by the server. One file per
 // concern:
 //   schema.ts, types.ts   the document v3 (zod) and its types       document.ts  parseDocument, emptyDocument
 //   schema/               its parts, the evolution's steps, a rich  upgrade.ts   v1, v2 → v3
@@ -27,7 +27,7 @@
 // above them, then levels/, then anim/, then ops/, mix/ and svg/. A helper several of these folders share lives in the
 // root or in geometry/, never in ops/.
 //
-// Levels (add-draw-motion design.md § 3): an operation works on a LEVEL seen as a document — the project itself, or
+// Levels (add-draw-motion design.md): an operation works on a LEVEL seen as a document — the project itself, or
 // a composition through `levelView` / `withinLevel` —, never on a path; the history and the kept steps hold the whole
 // document and the level of each step.
 //

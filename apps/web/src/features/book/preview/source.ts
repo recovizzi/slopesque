@@ -1,4 +1,4 @@
-// The open book as the 3D engine reads it (openspec add-book-app design.md § 7, § 15): its size, binding, presentation
+// The open book as the 3D engine reads it (openspec add-book-app design.md): its size, binding, presentation
 // and preset (the default one with the book's overrides), and its pictures from the render pipeline — a texture of a
 // page, a cover, the spine (a hard cover's: a soft book has none) or an endpaper is its picture for the 3D book's
 // target (`screen`, `screen-hd`; small: `screen-low`).

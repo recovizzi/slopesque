@@ -1,4 +1,4 @@
-// The picture of a rich layer (spec § 5.4 invariant 9, D-13): made by the web from the layer's text, its box, its
+// The picture of a rich layer (spec invariant 9, D-13): made by the web from the layer's text, its box, its
 // alignment, its fitting being on, the book's look (default font, size, colour, spacing), the book's own fonts and the
 // renderer's version. Its key names all of that, so a picture is up to date exactly when its layer's `pictureKey` is
 // the key of the layer now (the editor compares them); the web keeps the key with the picture (`RichPlugin.key`). Pure and

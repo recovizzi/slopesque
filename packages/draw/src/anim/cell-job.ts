@@ -1,4 +1,4 @@
-// What the editor renders after a step (design.md § 9, add-draw-app 4.6), as ONE job: the cells of animated layers to
+// What the editor renders after a step (design.md, add-draw-app 4.6), as ONE job: the cells of animated layers to
 // draw — each a `RenderJob` of its own (`cellRender`: a picture of its base and stamps at its layer's w × h, rendered
 // like any other job) — and how the document takes those pictures. An animation down to one frame (from two or
 // more) becomes still: the cells that are more than a picture (`stillNeeds`), then `toStill`; otherwise each cell of
