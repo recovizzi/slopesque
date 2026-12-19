@@ -12,6 +12,7 @@ const UNIT = [
   'test/cards/**/*.test.ts',
   'scripts/**/*.test.mjs',
   'test/apng.test.ts',
+  'test/book-previews-pure.test.ts',
   'test/doc-pure.test.ts',
   'test/draw-webp-mux.test.ts',
   'test/gif-original.test.ts',

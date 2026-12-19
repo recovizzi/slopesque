@@ -52,6 +52,23 @@ describe('the chat', () => {
     const updated = applyRoomEvent(room, { type: 'message-updated', message: msg(3, { text: 'neuf' }) });
     expect(updated.chat.messages[2]!.text).toBe('neuf');
   });
+  test("a message updated without its preview (its book's address gone) loses it, its reactions with the rest", () => {
+    const preview = {
+      kind: 'card' as const,
+      url: 'https://books.example/pipo/',
+      site: 'Ma Petite Histoire',
+      title: 'Pipo',
+      text: null,
+      image: null,
+      videoId: null,
+    };
+    const room = roomState({ chat: chat(msg(1, { preview, reactions: { '👍': ['hugo'] } }), msg(2)) });
+    const bare = msg(1, { reactions: { '👍': ['hugo'] } });
+    const next = applyRoomEvent(room, { type: 'message-updated', message: bare });
+    expect(next.chat.messages[0]!.preview).toBeNull();
+    expect(next.chat.messages[0]!.reactions).toEqual({ '👍': ['hugo'] });
+    expect(next.chat.messages[1]).toBe(room.chat.messages[1]);
+  });
   test('a message edited: in its place, its new quote over each reply to it', () => {
     const reply = msg(2, { reply: quote(1, 'avant') });
     const room = roomState({ chat: chat(msg(1), reply, msg(3)) });

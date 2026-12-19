@@ -44,7 +44,7 @@ entre guillemets : `pnpm prod:admin rooms:create --name "Le salon du jeudi"`.
 | `accounts:find [--name …] [--room XXXX-XXXX] [--seen-after AAAA-MM-JJ]` | Retrouve des comptes (uuid, pseudos, salons, dates) ; jamais de code |
 | `accounts:show <uuid>` | Le détail d'un compte |
 | `accounts:reset-code <uuid>` | Donne au compte un nouveau code, affiché une seule fois ; l'ancien ne marche plus |
-| `accounts:delete <uuid>` ou `accounts:delete --code XXXX-XXXX-XXXX-XXXX` | Efface un joueur et tout ce qui le concerne : compte, places dans les salons, messages, palmarès, livres publiés |
+| `accounts:delete <uuid>` ou `accounts:delete --code XXXX-XXXX-XXXX-XXXX` | Efface un joueur et tout ce qui le concerne : compte, places dans les salons, messages, palmarès, livres publiés (et leurs aperçus dans le chat) |
 | `credit:reset <clé> [--account <uuid>]` | Remet à zéro le crédit social d'un joueur, ou de tout le salon |
 | `messages:delete <id>` | Retire un message (modération) : « Message retiré par un admin » |
 | `media:delete <id>` | Retire une image, un sticker ou un emoji, partout où il sert |
@@ -52,7 +52,7 @@ entre guillemets : `pnpm prod:admin rooms:create --name "Le salon du jeudi"`.
 | `decks:delete <id>` | Supprime une création (modération) : ses images effacées, les salons qui la montraient reprennent le Classique à la donne suivante |
 | `books:list [--account <uuid>] [--expiring]` | Les livres publiés en ligne (Ma Petite Histoire) : nom, titre, auteur, poids, fin, adresse ; `--expiring` : ceux qui finissent dans les 7 jours |
 | `books:show <nom\|id>` | Un livre, par le nom de son adresse ou son identifiant interne : adresse, auteur, dates, fichiers |
-| `books:delete <nom\|id>` | Retire un livre tout de suite (sur demande, après un abus) : il n'est plus en ligne, son nom est libre, ses fichiers effacés |
+| `books:delete <nom\|id>` | Retire un livre tout de suite (sur demande, après un abus) : il n'est plus en ligne, son nom est libre, ses fichiers effacés, ses aperçus retirés du chat de Slopesque (les salons ouverts le voient aussitôt) |
 | `books:stats` | Les livres en ligne, leur place, ceux qui finissent dans les 7 jours, les réglages |
 | `media:stats` | La place prise par usage, les images du chat qui expirent dans les 24 h |
 | `purge:run` | La purge planifiée tout de suite (messages et propositions de plus de 30 jours, images expirées, livres publiés arrivés à leur fin et fichiers de livres sans livre) |

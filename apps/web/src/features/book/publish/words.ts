@@ -34,6 +34,8 @@ export const NO_ANSWER = 'Le serveur ne répond pas. Ton livre est intact ; rée
 export const ONLINE_NOT_RECORDED = 'Le livre est en ligne, mais son état n’a pas été enregistré sur cet appareil.';
 /** « Prolonger », « Retirer… » done on the server, the record of the book on this device not written. */
 export const LOCAL_NOT_RECORDED = 'C’est fait en ligne, mais l’état du livre n’a pas été enregistré sur cet appareil.';
+/** A book withdrawn (« Retirer… », a project online deleted from the home): what Slopesque cannot take back. */
+export const PREVIEWS_ELSEWHERE = 'Les aperçus déjà envoyés dans d’autres applications peuvent y rester.';
 /** Under the progress (the mockup's line). */
 export const KEEP_OPEN = 'Tu peux continuer à lire ; ne ferme pas le panneau.';
 /** Said when the link was sent to the room's chat. */

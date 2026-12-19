@@ -25,8 +25,9 @@ export interface BookVersion {
   pages: number;
   files: BookFileRow[];
 }
-/** A commit: the book online (and the files of its previous version, to delete after the switch), or why not. */
-export type StoreCommit = { row: BookRow; previous: BookFileRow[] } | 'taken' | 'quota' | 'owner';
+/** A commit: the book online (and the files of its previous version, to delete after the switch; `gone`, the names
+ *  whose address leads to another book or none now — an ended book's taken, this book's former one), or why not. */
+export type StoreCommit = { row: BookRow; previous: BookFileRow[]; gone: string[] } | 'taken' | 'quota' | 'owner';
 
 /** A book's internal id, as the console is given it. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -144,7 +145,10 @@ export class BookStore {
         const [old] = await tx.select().from(books).where(eq(books.id, v.bookId)).for('update');
         if (old && old.ownerId !== v.ownerId) return 'owner';
         // an ended book still holding the name lets it go now (its files go at the sweep)
-        await tx.delete(books).where(and(eq(books.name, v.name), lte(books.expiresAt, now), ne(books.id, v.bookId)));
+        const ended = await tx
+          .delete(books)
+          .where(and(eq(books.name, v.name), lte(books.expiresAt, now), ne(books.id, v.bookId)))
+          .returning({ id: books.id });
         const previous = old ? await tx.select().from(bookFiles).where(eq(bookFiles.bookId, v.bookId)) : [];
         const values = {
           name: v.name,
@@ -165,7 +169,8 @@ export class BookStore {
               .returning();
         await tx.delete(bookFiles).where(eq(bookFiles.bookId, v.bookId));
         await tx.insert(bookFiles).values(v.files.map(f => ({ bookId: v.bookId, ...f })));
-        return { row: row!, previous: previous.map(({ kind, sha256, bytes }) => ({ kind, sha256, bytes })) };
+        const gone = [...(ended.length ? [v.name] : []), ...(old && old.name !== v.name ? [old.name] : [])];
+        return { row: row!, previous: previous.map(({ kind, sha256, bytes }) => ({ kind, sha256, bytes })), gone };
       });
     } catch (e) {
       if (isUniqueViolation(e)) return 'taken';

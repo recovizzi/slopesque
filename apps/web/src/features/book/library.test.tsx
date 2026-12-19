@@ -102,7 +102,10 @@ describe('Ma Petite Histoire', { timeout: 3 * OPENING }, () => {
     await userEvent.click(screen.getByRole('button', { name: 'Actions : Nuage' }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'Supprimer…' }));
     const confirm = screen.getByRole('alertdialog', { name: 'Supprimer ce livre ?' });
-    expect(confirm.textContent).toContain('C’est définitif : pas de corbeille.');
+    expect(confirm.textContent).toContain(
+      'C’est définitif : pas de corbeille. Ses sauvegardes .mph dans Téléchargements restent.',
+    );
+    expect(confirm.textContent).not.toContain('aperçus'); // not online: nothing said of its previews
     await userEvent.click(within(confirm).getByRole('button', { name: 'Supprimer' }));
     await waitFor(() => expect(screen.queryByText('Nuage', { selector: '.mph-book-title' })).toBeNull());
     expect((await store.list()).map(b => b.title)).toEqual(['Pipo']);

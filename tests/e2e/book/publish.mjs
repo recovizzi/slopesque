@@ -4,9 +4,9 @@
 // origin, never the server's —; a browser without the extension opens
 // the address — the book's page from the books' origin, its Open Graph, its reader, back to its front endpaper without
 // the endpaper changing once the page has landed (`endpaper-return.mjs`), ▶ and ◀ clicked turning its pages
-// (`click-turns.mjs`) —; Hugo, another account, finds the name
-// taken; Léa « Retirer… »: the address answers 404 « Ce livre n'est plus en ligne », and the name is free again for
-// Hugo. The publication's screens in light and dark at 360 and 780 px.
+// (`click-turns.mjs`) —; Hugo, another account, finds the name taken; Léa « Retirer… » (its confirmation says the
+// previews sent elsewhere may stay): the address answers 404 « Ce livre n'est plus en ligne », and the name is free
+// again for Hugo. The publication's screens in light and dark at 360 and 780 px.
 import { chromium } from 'playwright';
 import { fieldValue } from '../field.mjs';
 import { BOOKS_URL, check, SERVER, shot, SOFT_GL, until } from '../lib.mjs';
@@ -154,6 +154,11 @@ export async function publish(L, H) {
   win = await publishing(f, SOUND_BOOK);
   await win.getByRole('button', { name: 'Retirer…' }).first().click();
   const confirm = f.getByRole('alertdialog', { name: 'Retirer ce livre ?' });
+  const warned = await confirm.innerText();
+  check(
+    warned.includes('Le lien ne marchera plus. Les aperçus déjà envoyés dans d’autres applications peuvent y rester.'),
+    `book publish: « Retirer… » says the previews sent elsewhere may stay (« ${warned.replace(/\s+/g, ' ')} »)`,
+  );
   await confirm.getByRole('button', { name: 'Retirer', exact: true }).click();
   check(
     await until(async () => /Hors ligne depuis/.test(await win.innerText()), 15000),
