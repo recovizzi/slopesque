@@ -18,6 +18,9 @@ const refusedWith = async (s: Parameters<typeof ask>[0], ev: string, body: unkno
   return r.ok ? 'accepted' : r.error;
 };
 
+/** The name of a book this file keeps online, read again by the full server. */
+let onlineHere: string | undefined;
+
 describe.skipIf(!dbUp)('Ma Petite Histoire: the limits of the publication', () => {
   beforeAll(async () => {
     srv = await startServer({ env: { BOOKS_PER_ACCOUNT: '1', BOOKS_MAX_MB: '1', BOOKS_TTL_DAYS: '14' } });
@@ -143,6 +146,7 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the limits of the publication', () =
     const again = await publish(lea, first.name, book, first.bookId);
     expect([again.bookId, again.name]).toEqual([first.bookId, first.name]);
     expect(again.expiresAt).toBeGreaterThan(Date.now());
+    onlineHere = again.name;
   });
 
   it('gives 10 tickets an hour per account', async () => {
@@ -177,8 +181,9 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: a server full', () => {
     expect(
       await refusedWith(lea.s, 'book:get-ticket', { bookId: null, name: unique('plein'), bytes: 1000, fileCount: 3 }),
     ).toBe(BOOK_ERRORS.full);
-    const [online] = await srv.db<{ name: string }[]>`select name from books where expires_at > now() limit 1`;
-    expect((await load(`${srv.BOOKS}/${online!.name}/manifest.json`)).status).toBe(200);
+    // a book this file published: another file's book may be half sent or swept while this one runs
+    expect(onlineHere).toBeDefined();
+    expect((await load(`${srv.BOOKS}/${onlineHere!}/manifest.json`)).status).toBe(200);
   });
 });
 
