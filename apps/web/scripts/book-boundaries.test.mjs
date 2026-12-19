@@ -16,7 +16,8 @@ describe("Ma Petite Histoire's boundaries", () => {
         'features/book/export/reader.ts': "import reader from '@slopesque/book-reader/iife?raw';",
         'features/book/export/pdf.ts':
           "import type { PdfPage } from '@slopesque/book/pdf';\nconst { pdfWriter } = await import('@slopesque/book/pdf');",
-        'features/book/lab/BookLab.tsx': "import { createEngine } from '@slopesque/book-reader';",
+        'features/book/lab/BookLab.tsx':
+          "import { createEngine } from '@slopesque/book-reader';\nimport { labPasses } from '@slopesque/book-reader/lab';",
         'features/book/raster/rich.ts': "import { toBlob } from 'html-to-image';",
         'features/book/sound/encode.ts':
           "const w = new Worker(new URL('./encode.worker.ts', import.meta.url));\nimport x from 'wasm-media-encoders';",
@@ -52,6 +53,16 @@ describe("Ma Petite Histoire's boundaries", () => {
       'features/book/studio/x.ts': "import '@slopesque/book-reader/control.css';",
     });
     expect(css).toHaveLength(2);
+  });
+
+  it("keeps the engine's lab tools in the lab", () => {
+    const p = check({
+      'features/book/preview/Preview.tsx': "const { labPasses } = await import('@slopesque/book-reader/lab');",
+      'features/book/preview/preview.test.tsx': "vi.mock('@slopesque/book-reader/lab');",
+      'features/book/lab/LabStats.tsx': "import { engineNumbers } from '@slopesque/book-reader/lab';",
+    });
+    expect(p).toHaveLength(1);
+    expect(p[0]).toMatch(/Preview\.tsx:1: .*book-reader\/lab.*features\/book\/lab\/'s alone/);
   });
 
   it('keeps the raster library, fflate and the encoder in their folders', () => {

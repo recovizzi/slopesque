@@ -3,7 +3,7 @@
 //  1. three.js is never imported by the web app: only @slopesque/book-reader holds it;
 //  2. @slopesque/book-reader only from features/book/preview/ (the 3D preview, a dynamic import), features/book/export/
 //     (the standalone reader as text) and features/book/lab/ (?book-lab) — but its stylesheets, from the one list of
-//     stylesheets (app/styles.ts);
+//     stylesheets (app/styles.ts); its lab's tools (@slopesque/book-reader/lab) from features/book/lab/ alone;
 //  3. the DOM rasterising library only from features/book/raster/;
 //  4. features/book/page/ (the editors' host) imports none of preview/, export/, publish/, storage/;
 //  5. storage/, export/, publish/ are imported through their entry (`index.ts`) only, from outside them — but the
@@ -27,6 +27,8 @@ import { lineOf, stripTs } from './source-scan.mjs';
 const BOOK = 'features/book';
 const READER = '@slopesque/book-reader';
 const READER_MAY = ['preview', 'export', 'lab'].map(d => `${BOOK}/${d}`);
+/** The engine's tools of the lab: the development's lab alone loads them. */
+const READER_LAB = { spec: `${READER}/lab`, may: `${BOOK}/lab` };
 /** The one list of stylesheets: it may take the reader's sheets (no code). */
 const STYLES = 'app/styles.ts';
 /** The libraries that turn DOM into a picture (the rich layers' raster). */
@@ -83,6 +85,8 @@ export function bookBoundaryProblems(files, read) {
       if (pkg === 'three') out.push(`${where}: imports ${spec}: three.js is @slopesque/book-reader's alone`);
       if (pkg === READER && !test && !READER_MAY.some(d => within(f, d)) && !(f === STYLES && spec.endsWith('.css')))
         out.push(`${where}: imports ${spec}: only ${READER_MAY.join('/, ')}/ may (the engine loads on demand)`);
+      if (spec === READER_LAB.spec && !test && !within(f, READER_LAB.may))
+        out.push(`${where}: imports ${spec}: the lab's tools are ${READER_LAB.may}/'s alone (development only)`);
       if (pkg && RASTER_LIBS.includes(pkg) && !within(f, `${BOOK}/raster`))
         out.push(`${where}: imports ${spec}: the DOM's raster is ${BOOK}/raster/'s alone`);
       if (pkg === 'fflate' && !ZIP_LIB.includes(f) && !ENTRIES.slice(0, 2).some(d => within(f, d)))
