@@ -3,8 +3,9 @@
 // as « Pipo en forêt »); its window — the
 // presentation beside the small live book, then the five outputs —; each download made by the panel and read back
 // by its structure (files.mjs): the single HTML (then opened offline in Chromium and Firefox: offline.mjs), the site
-// archive, the EPUB (EPUBCheck when Java is there), the screen PDF in pages and in spreads, the printer's interior
-// pages after the print report, the one-piece cover, the `.mph`; a version kept for each. Returns the single file.
+// archive, the EPUB (its endpapers in its spine; EPUBCheck when Java is there), the screen PDF in pages and in
+// spreads, the printer's interior pages after the print report, the one-piece cover, the `.mph`; a version kept for
+// each. Returns the single file.
 import fs from 'node:fs';
 import path from 'node:path';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
@@ -131,6 +132,30 @@ async function html(p, win) {
   return { file, pages: h.manifest.textures.pages.length };
 }
 
+/** The EPUB's spine as the open book's spreads: its `pages` (covers included) and the two endpapers, n + 4 in all,
+ *  their sides alternating from the cover on the right; the endpapers facing page 1 and the last page, one JPEG at the
+ *  pages' size for both, without words, sound or button. */
+export function epubSpine(e, pages, what) {
+  const n = pages - 2;
+  const name = i => `page-${String(i).padStart(3, '0')}`;
+  const ids = [name(0), 'endpaper-front', ...Array.from({ length: n }, (_, i) => name(i + 1)), 'endpaper-back'];
+  check(
+    e.spine === n + 4 && e.sides === 'RL'.repeat(n / 2 + 2) && [...ids, name(n + 1)].join() === e.ids.join(),
+    `${what}: the EPUB's spine — ${n + 4} pages for ${n} interior ones, the endpapers facing page 1 and page ${n} (${e.sides})`,
+  );
+  const [front, back] = e.endpapers;
+  check(
+    e.endpapers.length === 2 &&
+      front.path === back.path &&
+      front.w > 0 &&
+      Math.abs(front.w - e.page1.w) <= 1 &&
+      Math.abs(front.h - e.page1.h) <= 1 &&
+      !front.words &&
+      !back.words,
+    `${what}: the EPUB's endpapers — one JPEG ${front?.w} × ${front?.h} for both, at the pages' size (${e.page1.w} × ${e.page1.h}), no words`,
+  );
+}
+
 async function epub(p, win, pages) {
   await chooseOutput(win, 'Livre numérique \\(EPUB\\)');
   const e = await readEpub(await download(p, win, /^Télécharger l’EPUB/));
@@ -142,10 +167,7 @@ async function epub(p, win, pages) {
     e.opf && e.meta.length === 0 && e.nav && e.cover,
     `book outputs: the EPUB's OPF, its metadata, nav.xhtml and its cover image (missing ${e.meta.join(', ') || 'nothing'})`,
   );
-  check(
-    e.spine === pages && e.sides.startsWith('R') && !e.sides.includes('-'),
-    `book outputs: the spine — one entry per page, each with its side (${e.spine} for ${pages}: ${e.sides})`,
-  );
+  epubSpine(e, pages, 'book outputs');
   check(
     e.orphans.length === 0 && e.absent.length === 0 && e.viewports,
     `book outputs: every picture and sound in the OPF and back, each viewport its JPEG's size`,

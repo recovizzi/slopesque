@@ -659,8 +659,11 @@ de composants des paquets touchés, les étapes `--only` concernées ; la porte 
       `book-export`, ces tâches) — Opus (orchestrateur)
 - [ ] 14.1 [book-reader] R6-01 — ◀ ▶ − + du livre publié et du HTML téléchargé : la vraie cause, la correction, un test
       qui clique chaque bouton, les étapes e2e du livre publié et du hors-ligne qui cliquent ▶ ◀ — Opus
-- [ ] 14.2 [book] R6-02 — les gardes dans l'EPUB, à leur place pour chaque reliure ; tests de l'écrivain EPUB,
-      EPUBCheck, étape e2e des sorties — Opus
+- [x] 14.2 [book] R6-02 — les gardes dans l'EPUB, à leur place pour chaque reliure ; tests de l'écrivain EPUB,
+      EPUBCheck, étape e2e des sorties — Opus ; fait : l'épine suit les planches (`spreadFaces`, partagé avec les
+      planches du PDF écran), n + 4 pages, côtés alternés ; une image JPEG pour les deux gardes, leur face au format
+      fini (celle d'un livre relié centrée, aussi pour le PDF écran) ; « Garde de devant » / « Garde de fin » ; poids
+      estimé ; tests `packages/book` et web, EPUBCheck, étapes `outputs` (relié) et `binding` (agrafé)
 - [ ] 14.3 [web] R6-03 — « Envoyer le lien dans le chat » envoie le message ; le diagnostic du lien cliquable prouvé
       par un test (`findLinks`) ; étape e2e de la publication — Opus
 - [ ] 14.4 [docs] R6-04 — étude du partage du lien (`.ai-docs/apps-011/R6-PARTAGE.md`) et lot 10

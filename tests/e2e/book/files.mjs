@@ -74,7 +74,8 @@ const META = [
   'dcterms:modified',
 ];
 
-/** The EPUB: its first entry (stored, exact), its OPF, nav, spine, pictures and sound; `pages`: its spine's length. */
+/** The EPUB: its first entry (stored, exact), its OPF, nav, spine (its ids, its endpapers' pages), pictures and sound;
+ *  `spine`: its length. */
 export async function readEpub(file) {
   const bytes = fs.readFileSync(file);
   const first = {
@@ -96,14 +97,25 @@ export async function readEpub(file) {
   const spine = [...opf.matchAll(/<itemref\b[^>]*>/g)].map(m => m[0]);
   const media = Object.keys(files).filter(n => /\.(jpe?g|png|mp3)$/.test(n));
   const pages = items.filter(i => i.type === 'application/xhtml+xml' && !i.props.includes('nav'));
+  /** A page's picture: its path in the zip and its JPEG's size (null: not a JPEG). */
+  const pictureOf = page => {
+    const img = /<img[^>]* src="([^"]+)"/.exec(text(files, page.href))?.[1];
+    const path = img ? new URL(img, `file:///${page.href}`).pathname.slice(1) : '';
+    return { path, info: jpegInfo(files[path] ?? new Uint8Array()) };
+  };
   const viewports = pages.every(p => {
-    const x = text(files, p.href);
-    const vp = /<meta name="viewport" content="width=(\d+), height=(\d+)"/.exec(x);
-    const img = /<img[^>]* src="([^"]+)"/.exec(x)?.[1];
-    if (!vp || !img) return false;
-    const info = jpegInfo(files[new URL(img, `file:///${p.href}`).pathname.slice(1)] ?? new Uint8Array());
-    return !!info && info.width === Number(vp[1]) && info.height === Number(vp[2]);
+    const vp = /<meta name="viewport" content="width=(\d+), height=(\d+)"/.exec(text(files, p.href));
+    const { info } = pictureOf(p);
+    return !!vp && !!info && info.width === Number(vp[1]) && info.height === Number(vp[2]);
   });
+  const ids = spine.map(s => attrs(s, 'idref')[0]);
+  const byId = id => pages.find(p => p.id === id) ?? { href: '' };
+  /** The spine's endpapers and its first interior page: their picture, its size, their words. */
+  const read = id => {
+    const { path, info } = pictureOf(byId(id));
+    const x = text(files, byId(id).href);
+    return { id, path, w: info?.width ?? 0, h: info?.height ?? 0, words: /mph-text|<audio|<button/.test(x) };
+  };
   const xhtml = pages.map(p => text(files, p.href)).join('\n');
   const java = javaVersion();
   const jar = jarPath();
@@ -113,6 +125,9 @@ export async function readEpub(file) {
     opf: !!opf,
     meta: META.filter(k => !opf.includes(k)),
     spine: spine.length,
+    ids,
+    endpapers: ids.filter(id => id.startsWith('endpaper-')).map(read),
+    page1: read(ids[2] ?? ''),
     sides: spine.map(s => (/page-spread-right/.test(s) ? 'R' : /page-spread-left/.test(s) ? 'L' : '-')).join(''),
     nav: items.some(i => i.props.includes('nav') && files[i.href]),
     cover: items.some(i => i.props.includes('cover-image')),
