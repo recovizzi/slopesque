@@ -18,9 +18,10 @@ import { setRun } from './styles';
 import { mountBox, page, tiptap } from './test/box';
 
 const DOC = page('Il était une fois');
+const INK = '#222222'; // the document's own text colour
 
 function mount(tone?: 'glass') {
-  const { tools, view } = mountBox(DOC, { tone, palette: ['#aa3300', '#0055ff'], zoom: 0.5 });
+  const { tools, view } = mountBox(DOC, INK, { tone, palette: ['#aa3300', '#0055ff'], zoom: 0.5 });
   return { tools: within(tools), view };
 }
 const bar = (button: HTMLElement) => button.querySelector<HTMLElement>('.icon-btn-swatch')!;
@@ -36,7 +37,7 @@ describe('the colour buttons', () => {
     const { tools } = mount();
     const colour = tools.getByRole('button', { name: 'Couleur du texte' });
     const highlight = tools.getByRole('button', { name: 'Surligner' });
-    expect(swatch(colour)).toBe('#222222'); // the document's own
+    expect(swatch(colour)).toBe(INK); // the document's own
     expect(swatch(highlight)).toBe('transparent'); // none: its frame alone
     act(() => void tiptap().commands.selectAll());
     await userEvent.click(colour);
@@ -52,7 +53,7 @@ describe('the colour buttons', () => {
     // back to the document's own colour: its bar too
     await userEvent.click(tools.getByRole('button', { name: 'Couleur du texte' }));
     await userEvent.click(screen.getByRole('button', { name: 'Par défaut' }));
-    expect(swatch(tools.getByRole('button', { name: 'Couleur du texte' }))).toBe('#222222');
+    expect(swatch(tools.getByRole('button', { name: 'Couleur du texte' }))).toBe(INK);
   });
 
   test("their window on the theme's surface; from a glass bar, the glass tone's", async () => {

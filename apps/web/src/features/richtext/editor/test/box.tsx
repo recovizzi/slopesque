@@ -22,13 +22,9 @@ export const ROOM = {
   upload: () => Promise.reject(new Error('no upload')),
   fail: () => {},
 };
-export const LOOK = {
-  font: { kind: 'builtin', key: 'lora' },
-  size: 14,
-  color: '#222222',
-  leading: 1.3,
-  ptPx: 300 / 72,
-} as const;
+/** A book's look, its text in `ink` (the colour is the test's: it asserts it). */
+const lookOf = (ink: string) =>
+  ({ font: { kind: 'builtin', key: 'lora' }, size: 14, color: ink, leading: 1.3, ptPx: 300 / 72 }) as const;
 
 /** A book's page of one paragraph. */
 export const page = (text: string): BookDoc => ({
@@ -41,8 +37,8 @@ export const page = (text: string): BookDoc => ({
 export const tiptap = () =>
   (screen.getByRole('textbox', { name: 'Texte de la page' }) as HTMLElement & { editor?: Editor }).editor!;
 
-/** A DocBox over `doc`, its props overridden by `over`; `kept` lists the drafts the box kept. */
-export function mountBox(doc: BookDoc, over: Partial<DocBoxProps> = {}) {
+/** A DocBox over `doc`, its text in `ink`, its props overridden by `over`; `kept` lists the drafts the box kept. */
+export function mountBox(doc: BookDoc, ink: string, over: Partial<DocBoxProps> = {}) {
   const tools = render(<aside />).container.firstElementChild as HTMLElement;
   const kept: BookDraft[] = [];
   let now: BookDraft = { doc, pictures: {} };
@@ -54,7 +50,7 @@ export function mountBox(doc: BookDoc, over: Partial<DocBoxProps> = {}) {
       draft={draft}
       room={ROOM}
       tools={tools}
-      look={LOOK}
+      look={lookOf(ink)}
       box={{ w: 600, h: 400, valign: 'top' }}
       fit={false}
       label="Texte de la page"

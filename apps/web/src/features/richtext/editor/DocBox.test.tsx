@@ -11,6 +11,8 @@ import { emptyBookDoc, type BookDoc } from '@slopesque/shared';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { mountBox, page, tiptap } from './test/box';
 
+const INK = '#222222';
+
 const loaded = vi.hoisted(() => new Set<string>());
 vi.mock('../fonts', async orig => ({
   ...(await orig<typeof import('../fonts')>()),
@@ -24,7 +26,7 @@ function mount(
 ) {
   const onChange = vi.fn(),
     onFit = vi.fn();
-  const box = mountBox(doc, {
+  const box = mountBox(doc, INK, {
     box: { w: 600, h: 400, valign: 'center' },
     fit: true,
     onFit,
@@ -51,7 +53,7 @@ describe('DocBox', () => {
     expect(box.style.getPropertyValue('--rt-box-w')).toBe('600px');
     expect(box.style.getPropertyValue('--rt-box-h')).toBe('400px');
     expect(box.style.getPropertyValue('--book-size')).toBe('14');
-    expect(box.style.getPropertyValue('--book-color')).toBe('#222222');
+    expect(box.style.getPropertyValue('--book-color')).toBe(INK);
     expect(box.style.getPropertyValue('--rt-box-zoom')).toBe('0.5');
     expect(textbox().className).toContain('rt-doc rt-editor rt-book');
     expect(textbox().textContent).toBe('Il était une fois');

@@ -22,10 +22,6 @@ export const COLOURS_TS = {
     3,
     "the ?kit page's colour pickers start on a code: the value a picker is given",
   ],
-  'features/richtext/editor/test/box.tsx': [
-    1,
-    "a test helper (not named .test.tsx): the book look's text colour the writing box's tests assert",
-  ],
 };
 
 /** Components that import a stylesheet themselves instead of app/styles.ts. */

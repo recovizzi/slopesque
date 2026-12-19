@@ -15,9 +15,10 @@ vi.mock('../useShort', async orig => ({
 }));
 
 const DOC = page('Il était');
+const INK = '#222222';
 
 function mount() {
-  const { tools, handle } = mountBox(DOC);
+  const { tools, handle } = mountBox(DOC, INK);
   act(() => void tiptap().commands.selectAll());
   return { bar: within(tools), handle };
 }
