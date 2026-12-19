@@ -359,8 +359,10 @@ Le **PDF couverture** d'un livre en **dos carré collé** SHALL être un fichier
 la page 1 est l'**extérieur** [quatrième | dos | couverture], la page 2 l'**intérieur** [garde de la couverture | bande
 de colle | garde de la quatrième]. Chaque page MUST avoir une `TrimBox` de (2 × la largeur de page + la largeur du dos)
 sur la hauteur de page et une `BleedBox` plus grande de 3 mm sur les quatre bords ; des repères de pli aux deux bords du
-dos et les traits de coupe sont en option, hors du fond perdu. Le dos MUST avoir la largeur de `perfectSpineMm` (celle
-de l'éditeur : aucune épaisseur ne se saisit) et le rendu de la tranche (son texte, ou uni sous 5 mm). La garde MUST
+dos et les traits de coupe sont en option, hors du fond perdu. Le dos MUST avoir la largeur de `perfectSpineMm` au papier
+du champ « Papier (mm par page) » (0,06 mm par défaut, celui de l'éditeur ; de 0,03 à 0,25 mm, au centième, ramené dans
+sa plage comme les autres nombres de l'atelier ; décision 76) et porter le rendu de la tranche (son texte, ou uni sous
+5 mm), dessiné à la largeur de l'éditeur et centré sur le dos. La garde MUST
 être imprimée bord à bord, sauf la **bande de colle** — le dos et 4,5 mm de chaque côté —, laissée **blanche** (la
 colle tient mal sur l'encre). L'interface MUST dire la largeur du dos prise (« Dos : 5,4 mm pour 80 pages, papier de
 0,06 mm par page ») et que le gabarit est générique, à vérifier avec celui de son imprimeur. Un test MUST relire le PDF
