@@ -109,6 +109,23 @@ describe('the manifest read by the reader', () => {
     );
   });
 
+  it('refuses a preset whose group lacks one of its values, or holds one of another kind', () => {
+    const preset = (group: 'book' | 'curl', values: object) => ({
+      ...DEFAULT_PRESET,
+      [group]: { ...DEFAULT_PRESET[group], ...values },
+    });
+    const { gutterCm: _, ...book } = DEFAULT_PRESET.book;
+    expect(() => readManifest({ ...sample(true), preset: { ...DEFAULT_PRESET, book } }, null)).toThrow(
+      'preset.book.gutterCm',
+    );
+    expect(() => readManifest({ ...sample(true), preset: preset('curl', { segments: 48 }) }, null)).toThrow(
+      'preset.curl.segments',
+    );
+    expect(() => readManifest({ ...sample(true), preset: preset('book', { gutterCm: '1' }) }, null)).toThrow(
+      'preset.book.gutterCm',
+    );
+  });
+
   it('decodes a data URI byte for byte', async () => {
     const b = dataUriBlob('data:application/octet-stream;base64,AAEC/w==');
     expect([...new Uint8Array(await b.arrayBuffer())]).toEqual([0, 1, 2, 255]);

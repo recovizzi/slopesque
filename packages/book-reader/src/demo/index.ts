@@ -1,4 +1,4 @@
-// @slopesque/book-reader/demo — a book whose pictures the engine draws itself: the lab's fixtures (square, portrait,
+// @slopesque/book-reader/demo — a book whose pictures the engine draws itself: the lab's books (square, portrait,
 // landscape; hard bound, stapled or perfect bound) before the studio renders real pages, and a book to show when there
 // is none (the home animation). A soft cover's pictures are its face, the page's size (no wrap); a stapled book has no
 // spine, a perfect bound one's is as wide as its pages make it, its title only on a wide enough spine.
@@ -46,25 +46,20 @@ export const DEMO_BACKGROUNDS: Readonly<Record<Background['kind'], Background>> 
   snow: { kind: 'snow', density: 0.5, intensity: 'normal' },
 };
 
-export const DEMO_FIXTURES: Readonly<Record<BookShape, Pick<DemoOptions, 'title' | 'author' | 'seed'>>> = {
-  square: { title: 'Pipo le petit nuage', author: 'Léa', seed: 3 },
-  portrait: { title: 'La forêt des lucioles', author: 'Max', seed: 11 },
-  landscape: { title: 'Le voyage de Lou', author: 'Hugo', seed: 23 },
-};
-
 const fit = (w: number, h: number, side: number): PictureSize => {
   const k = side / Math.max(w, h);
   return { w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)) };
 };
 
-export function demoBook(o: Partial<DemoOptions> & { shape: BookShape }): EngineBook {
-  const fixture = DEMO_FIXTURES[o.shape];
+/** A demo book of `o.shape`, titled, signed and drawn after `o.seed` as its caller says (the lab's samples:
+ *  `DEMO_FIXTURES` of `@slopesque/book-reader/lab`). */
+export function demoBook(
+  o: Partial<DemoOptions> & Pick<DemoOptions, 'shape' | 'title' | 'author' | 'seed'>,
+): EngineBook {
   const pages = Math.max(2, o.pages ?? 12);
   const sheets = Math.ceil(pages / 2);
   const side = o.side ?? 2048;
-  const seed = o.seed ?? fixture.seed;
-  const title = o.title ?? fixture.title;
-  const author = o.author ?? fixture.author;
+  const { seed, title, author } = o;
   const trimMm = TRIM_MM[o.shape];
   const cover = COVER_GEOMETRY;
   const format = {

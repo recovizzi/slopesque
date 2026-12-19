@@ -36,6 +36,7 @@ vi.mock('@slopesque/book-reader/demo', async original => {
   return { ...d, demoBook: (o: { background: unknown }) => ({ title: 'Démo', background: o.background }) };
 });
 vi.mock('@slopesque/book-reader/lab', () => ({
+  DEMO_FIXTURES: { square: { title: 'Démo', author: '', seed: 1 } },
   engineNumbers: () => ({ textureMb: 1, calls: 2, quality: 'high' }),
   DebugLayer: class {
     dispose() {}

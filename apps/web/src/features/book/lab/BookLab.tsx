@@ -12,6 +12,7 @@ import {
   bandsCheck,
   colourFidelity,
   curlEquivalence,
+  DEMO_FIXTURES,
   DebugLayer,
   foldCheck,
   endpaperCheck,
@@ -81,6 +82,7 @@ const SHAPES: readonly BookShape[] = ['square', 'portrait', 'landscape'];
 
 function bookOf(c: LabChoice, preset: RenderPreset): EngineBook {
   return demoBook({
+    ...DEMO_FIXTURES[c.shape],
     shape: c.shape,
     binding: c.binding,
     pages: c.pages,

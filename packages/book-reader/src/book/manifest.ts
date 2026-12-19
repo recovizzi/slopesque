@@ -5,7 +5,7 @@
 // `endpapers`: none (plain paper), one (both), or the front one then the back one (a soft cover's insides). Version 2
 // says the binding; a soft cover's has no board (`cover`: null), a stapled one no spine either (null), a perfect bound
 // one its flat spine. Only the current form is read: nothing upgraded, no default put in place of what lacks.
-import type { Binding, BookManifest, RenderPreset, TextureRef } from '@slopesque/book';
+import type { Binding, BookManifest, TextureRef } from '@slopesque/book';
 import { COVER_GEOMETRY } from '@slopesque/book/geometry';
 import type { ManifestSound } from '@slopesque/book/sound';
 import type { Level, TextureKey } from '../textures/keys.js';
@@ -105,8 +105,18 @@ function bindingOf(v: unknown): Binding {
   throw new ManifestError('Manifeste incomplet : binding');
 }
 
-/** The preset's groups: a manifest's preset must have each (the engine reads them all). */
-const PRESET_GROUPS = Object.keys(DEFAULT_PRESET).filter(k => isObject(DEFAULT_PRESET[k as keyof RenderPreset]));
+/** The first place where `v` lacks a value of `model` or holds one of another kind (a number, a list…), its path;
+ *  null when none: a manifest's preset has every value the engine reads (no default put in its place). */
+function shapeGap(v: unknown, model: unknown, path: string): string | null {
+  if (Array.isArray(model)) return Array.isArray(v) ? null : path;
+  if (!isObject(model)) return typeof v === typeof model ? null : path;
+  if (!isObject(v)) return path;
+  for (const [k, m] of Object.entries(model)) {
+    const gap = shapeGap(v[k], m, `${path}.${k}`);
+    if (gap) return gap;
+  }
+  return null;
+}
 
 function check(m: Record<string, unknown>): asserts m is Record<string, unknown> & BookManifest {
   const fail = (what: string) => {
@@ -131,8 +141,8 @@ function check(m: Record<string, unknown>): asserts m is Record<string, unknown>
   else if (t.pages.length !== 2 * (m.sheets as number) + 2) fail('textures.pages');
   if (!Array.isArray(m.text)) fail('text');
   if (!isObject(m.presentation)) fail('presentation');
-  if (!isObject(m.preset)) fail('preset');
-  else for (const g of PRESET_GROUPS) if (!isObject(m.preset[g])) fail(`preset.${g}`);
+  const gap = shapeGap(m.preset, DEFAULT_PRESET, 'preset');
+  if (gap) fail(gap);
 }
 
 /** A manifest (parsed JSON) read into the engine's book. */

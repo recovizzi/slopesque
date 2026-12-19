@@ -75,6 +75,7 @@ export function Welcome({ onDone }: { onDone(): void }) {
             shape: 'square',
             title: 'Ma Petite Histoire',
             author: '',
+            seed: 3,
             pages: 4,
             side: 1024,
           });

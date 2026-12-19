@@ -54,7 +54,7 @@ export function leavesOf(
     target: sheetsBySide(d, r.flipper.left),
     curl: r.preset.curl,
     segments,
-    // an older preset has no soft cover's group: a hard cover never reads it
+    // a soft cover's leaf is stiffer than a page; a hard cover's boards never curl
     stiffness: d.soft ? r.preset.softCover.stiffness : 1,
     // a perfect bound block, glued: its pages open less flat
     rise: d.soft && d.spined ? r.preset.perfectBound : null,
@@ -98,7 +98,7 @@ export function turnCurl(d: BookDims, s: LeavesState, t: Turn): CurlParams {
 }
 
 /** The sheets at rest on a side, in order: not turning (nor lifted by a corner) — the leaves of its block. What the
- *  blocks draw, the top pages and the garde's checks all ask this. */
+ *  blocks draw, the top pages and the endpaper's checks all ask this. */
 export function restingSheets(d: BookDims, f: Flipper, onLeft: boolean): number[] {
   const turning = new Set(f.turns.map(t => t.leaf));
   return [...Array(d.leaves).keys()].filter(
@@ -107,7 +107,7 @@ export function restingSheets(d: BookDims, f: Flipper, onLeft: boolean): number[
 }
 
 /** The blocks' sheets as drawn: as shown (they settle after a turn), but none on a side where no sheet rests — every
- *  sheet there turning (or lifted by a corner): what lies under them shows as they leave, the garde as a page does,
+ *  sheet there turning (or lifted by a corner): what lies under them shows as they leave, the endpaper as a page does,
  *  never a block's top in its place until the block has settled. */
 export function blockSheets(d: BookDims, s: Pick<LeavesState, 'flipper' | 'shown'>): { left: number; right: number } {
   const rests = (onLeft: boolean) => restingSheets(d, s.flipper, onLeft).length > 0;

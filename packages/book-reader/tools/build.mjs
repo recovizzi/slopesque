@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
-import { licenceProblems, weightProblems } from './built.mjs';
+import { engineChunks, licenceProblems, weightProblems } from './built.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
@@ -141,9 +141,11 @@ function verify(/** @type {ReturnType<typeof describe>} */ info) {
   const esmDir = path.join(dist, 'esm');
   /** @type {Record<string, string>} */
   const files = { 'dist/reader.iife.js': fs.readFileSync(path.join(dist, 'reader.iife.js'), 'utf8') };
-  for (const f of info.sizes.entries.index.files)
-    if (f.startsWith('engine-')) files[`dist/esm/${f}`] = fs.readFileSync(path.join(esmDir, f), 'utf8');
-  const problems = [...weightProblems(info), ...licenceProblems(files)];
+  // the weight's problems first: a missing entry is said there (« rebuild »), not met here
+  const problems = weightProblems(info);
+  const engine = engineChunks(info);
+  for (const f of engine.files) files[`dist/esm/${f}`] = fs.readFileSync(path.join(esmDir, f), 'utf8');
+  problems.push(...engine.problems, ...licenceProblems(files));
   if (problems.length) throw new Error(`the engine's build is refused:\n${problems.join('\n')}`);
 }
 
