@@ -10,8 +10,9 @@ export const ROOT = path.resolve(import.meta.dirname, '../..');
 // with infra/.env as it is (the default limit of wrong codes, the GIF keys if any); stack.override.yml only gives the
 // server each suite's ROBOT_DELAY_MS (startServer() recreates it when the value changes)
 export const STACK = process.env.E2E_STACK === '1';
-// E2E_PORT: another port for the built server, to run several suites at once (worktrees)
-export const PORT = STACK ? 23180 : Number(process.env.E2E_PORT ?? 23198),
+// E2E_PORT: another port for the built server, to run several suites at once (worktrees); E2E_STACK_PORT: the stack's
+// PUBLIC_PORT when a second stack runs under its own COMPOSE_PROJECT_NAME
+export const PORT = STACK ? Number(process.env.E2E_STACK_PORT ?? 23180) : Number(process.env.E2E_PORT ?? 23198),
   SERVER = `http://localhost:${PORT}`;
 /** The published books' origin (add-book-app): a second origin of the same server, 127.0.0.1 next to localhost (the
  *  stack's BOOKS_PUBLIC_URL is the same, tools/stack.mjs). */
