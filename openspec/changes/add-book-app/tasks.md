@@ -790,4 +790,9 @@ chaque changement ; la porte du round : `pnpm check`, build (développement et `
       processeur au repos, ou une reconstruction mesurablement plus longue. Aucun n'est atteint : **pas d'option**, la
       méthode actuelle reste (décision 120). Ouvert : 5,2 s jusqu'au Lab prêt (SwiftShader), +55 Mo pour Vite, aucune
       nouvelle optimisation de dépendances ni rechargement
-- [ ] 17.4 [e2e] Porte du round (limitée) — Opus (orchestrateur)
+- [x] 17.4 [e2e] Porte du round (limitée) — Opus (orchestrateur) ; faite sur `d06aaa49` : `pnpm check` (dont
+      `db:check` ; schéma inchangé), `pnpm build` et `SLOPESQUE_RELEASE=1 pnpm build` (la sonde de la release au vert),
+      `kit.mjs` (80 sections) au vert ; `book --only publish, studio, titleMenu, outputs, homeBook` : 113 ✓, 0 ✗ ;
+      `draw --only playAndMenus, escapeMenu, evolutionMenu, layerSections, insert` : 51 ✓, 0 ✗ (`design/` change : un
+      menu flottant ouvert depuis une fenêtre passe au-dessus d'elle, ses autres utilisateurs essayés) ; la
+      vérification complète viendra après la validation de Rémi (décision 121)
