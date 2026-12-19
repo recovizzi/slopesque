@@ -8,7 +8,7 @@
 // the centre spread and on the closed book's fold; a perfect bound book's flat spine, its pages rising at the gutter;
 // a turn each way measured frame by frame (`lab-turns.mjs`); the staples never popping through a turn; no block
 // showing through the pages at any quality level (`lab-bands.mjs`); the gardes like pages, nothing but a turning leaf
-// over them at any frame (`lab-garde.mjs`); no picture loading in view, coming back to a garde or a spread just left
+// over them at any frame (`lab-endpaper.mjs`); no picture loading in view, coming back to a garde or a spread just left
 // (`lab-reload.mjs`). One step per check (`labColours` … `labReload`, book.mjs), each on the three bindings in turn, in
 // one page built once (`labPage`).
 import { chromium } from 'playwright';
@@ -18,11 +18,14 @@ import { buildKit, KIT_DIST, serveDist } from '../visual/kit-build.mjs';
 import { gluedSpine, staples } from './lab-binding.mjs';
 import { turnFrames } from './lab-turns.mjs';
 import { bands } from './lab-bands.mjs';
-import { gardes } from './lab-garde.mjs';
+import { endpapers } from './lab-endpaper.mjs';
 import { noReload } from './lab-reload.mjs';
 
 const ORIGIN = 'http://lab.test';
 const MAX_MEAN = 6;
+/** The pages of the lab's sample (the page's `pages=`): each binding's book opened with them, whatever the binding
+ *  shown before (a perfect bound sample has more), so that a step sees the same book alone or after another. */
+const PAGES = 12;
 
 /** In the page: the engine's pointer, by hand (canvas CSS pixels, the test's clock moved 1/60 s between moves). */
 const POINTER = () => {
@@ -238,7 +241,7 @@ export async function labPage() {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await serveDist(page, KIT_DIST, ORIGIN);
-  await page.goto(`${ORIGIN}/index.html?book-lab&test=1&theme=light&shape=square&bg=solid&pages=12`);
+  await page.goto(`${ORIGIN}/index.html?book-lab&test=1&theme=light&shape=square&bg=solid&pages=${PAGES}`);
   await page.waitForFunction(() => window.__MPH_TEST__ && window.bookLab, null, { timeout: 120000 });
   return { browser, page, errors };
 }
@@ -246,7 +249,10 @@ export async function labPage() {
 /** The lab's book of `kind` shown (opened again only when another binding is shown), still, the hand installed. */
 async function labBook(page, kind) {
   if ((await state(page)).binding.kind !== kind) {
-    await api(page, k => window.bookLab.open({ binding: { kind: k, finish: 'print' } }), kind);
+    await api(page, ([k, n]) => window.bookLab.open({ binding: { kind: k, finish: 'print' }, pages: n }), [
+      kind,
+      PAGES,
+    ]);
     // a new engine: every picture of the book decoded again under SwiftShader
     await page.waitForFunction(k => window.__MPH_TEST__?.getState().binding.kind === k, kind, { timeout: 120000 });
   }
@@ -282,7 +288,7 @@ export const labStaples = eachBinding(async (page, kind) => {
 });
 export const labTurns = eachBinding(turnFrames);
 export const labBands = eachBinding(bands);
-export const labGarde = eachBinding(gardes);
+export const labEndpapers = eachBinding(endpapers);
 export const labReload = eachBinding(noReload);
 
 /** The lab's page closed, no error seen in it through its steps. */

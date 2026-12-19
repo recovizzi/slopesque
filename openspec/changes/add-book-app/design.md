@@ -132,7 +132,7 @@ three.js (WebGL 2, MIT), cœur TypeScript sans React, un petit hôte React dans 
 modules de three.js (bloom, SMAA, sortie ; vignette et grain dans une passe à nous). Chargement en trois niveaux : MPH
 sans three ; le moteur à la première animation ou au premier aperçu, gardé (rendu en pause) ; le reste (capture,
 zip, encodeur, PDF, lecteur IIFE en texte) à la demande. Budgets : l'entrée du moteur et le lecteur autonome ≤ 250 000 octets gzip chacun,
-three.js et ce qu'ils importent de `book` compris (vérifié par le lint, contrôle 21), textures ≤ 128 Mo dans le panneau (GPU partagé avec la page), contexte libéré en quittant. Mode test
+three.js et ce qu'ils importent de `book` compris (vérifié par la construction du moteur, qui garde aussi la mention de licence MIT de three.js), textures ≤ 128 Mo dans le panneau (GPU partagé avec la page), contexte libéré en quittant. Mode test
 déterministe (`?test=1`, horloge virtuelle, graine fixe, `window.__MPH_TEST__`). Préréglage par défaut versionné
 (`presets/default.json`), figé après la porte **G1**.
 
@@ -754,7 +754,8 @@ développement** : l'orchestrateur aligne ce texte sur le code à la fusion.
   Slopesque ni n'y renvoie : l'accueil (le livre de présentation remplace la petite page « Livres créés par des joueurs
   de Slopesque… »), les pages 404 et 503, le chrome du lecteur (titres, aides, liens, icône), le `<title>` et les
   balises méta, l'image d'aperçu, `robots.txt`, les fichiers du lecteur (`/_/`, commentaires et bannières de licence
-  compris : les licences restent servies par le dépôt et l'extension) et les **en-têtes** (ni `Server`, ni
+  compris : les licences restent servies par le dépôt et l'extension ; seule la mention de licence MIT de three.js,
+  qui ne nomme que three.js, reste dans le lecteur, décision 92) et les **en-têtes** (ni `Server`, ni
   `X-Powered-By`, ni rien qui dise le nom). Un test du serveur parcourt toutes les routes de l'hôte des livres (accueil
   et ses fichiers, un livre publié, son manifeste, `og.jpg`, une adresse inconnue, le 503, `robots.txt`, `/_/`) et
   vérifie qu'aucun corps texte ni aucun en-tête ne contient « slopesque » (sans casse). Le domaine des livres est
@@ -983,23 +984,23 @@ Rémi a essayé `feat/book-app` à `7eefb9b7` (proposal, décisions 86 à 89 ; s
   montre sous la page qui la quitte, avec l'ombre de celle-ci, comme une page sous une page ; tout autre bloc garde
   son épaisseur et son tassement (`blockSheets`, `turns/leaf-pose.ts`). Aucune mémoire de plus ; le plan des textures
   ne change pas (l'habillage reste gardé en pleine définition pour la vie du livre où il tient, §19d). Tests : le
-  livre posé image par image dans chaque reliure (`scene/garde.test.ts`), et dans le Lab, chaque image de la
+  livre posé image par image dans chaque reliure (`scene/endpaper.test.ts`), et dans le Lab, chaque image de la
   couverture ouverte, d'une page tournée sur la garde puis du retour, devant et derrière, lue telle quelle et garde
-  seule (`bookLab.gardeCheck`, `tests/e2e/book/lab-garde.mjs`) ; l'aperçu du panneau, le HTML hors ligne (Chromium)
+  seule (`bookLab.endpaperCheck`, `tests/e2e/book/lab-endpaper.mjs`) ; l'aperçu du panneau, le HTML hors ligne (Chromium)
   et le livre publié reviennent sur la garde d'une planche 2 : une fois la page posée, la garde ne change plus
-  (`garde-return.mjs`).
+  (`endpaper-return.mjs`).
 - **La passe de qualité.** Sur la méthode d'ARCH-004 : mesures du code ajouté, revues par zone, constats dans
   `.ai-docs/apps-011/work/AUDIT-MPH.md`, « À faire » corrigés sans changement de comportement, de protocole, de schéma
   ni de format, « À décider » au lot 9 (`.ai-docs/apps-011/QUESTIONS-9.md`), docs remises à jour, relecture à neuf ;
   puis la porte complète (§13.9), celle que 7.14 attend.
 - **Le contrôle du Lab et la CI (décisions 98 à 100).** Le Lab de la suite `book` est découpé en neuf étapes
-  (`labColours`, `labHand`, `labDressing`, `labRotation`, `labStaples`, `labTurns`, `labBands`, `labGarde`,
-  `labReload`), chacune sur les trois reliures, sur une page construite une fois (`labPage`) : `--only labGarde` ne
+  (`labColours`, `labHand`, `labDressing`, `labRotation`, `labStaples`, `labTurns`, `labBands`, `labEndpapers`,
+  `labReload`), chacune sur les trois reliures, sur une page construite une fois (`labPage`) : `--only labEndpapers` ne
   paie plus que la garde, et chaque partie a son temps. La garde et le retour sans rechargement se lisent sur une page de
   280 × 200 (sous SwiftShader, chaque image dessinée coûte ses pixels ; les textures n'en dépendent pas). La garde est
   lue **par les pixels** sur le relié et **par la pose** du livre sur les deux autres
-  (`gardePose` : le bloc de son côté ou une feuille au repos dessinés sur elle, sans dessin), avec le **témoin**
-  `gardeWitness` (les blocs posés par leur ancienne règle) que le contrôle doit voir — sur le relié par les pixels, en
+  (`endpaperPose` : le bloc de son côté ou une feuille au repos dessinés sur elle, sans dessin), avec le **témoin**
+  `endpaperWitness` (les blocs posés par leur ancienne règle) que le contrôle doit voir — sur le relié par les pixels, en
   agrafé par la pose ; en dos carré collé, le bloc d'une feuille de l'exemple est trop mince pour être dessiné, le
   défaut n'y apparaissait pas (`lab/garde-pose.test.ts` le dit aussi). Les très grandes pages (3072 px) sur le seul
   relié ; les deux autres font le même parcours dans les images du Lab (2048 px). Mesuré sous SwiftShader : la garde de 502 s à 57–85 s, le
@@ -1052,7 +1053,7 @@ Rémi a essayé `feat/book-app` à `7eefb9b7` (proposal, décisions 86 à 89 ; s
 - **Courbure peu naturelle** (R-01) → prototype précoce dans `?book-lab`, porte G1, test de conservation des longueurs.
 - **GPU et mémoire du panneau** (R-04, R-16, R-24) → budgets « mobile », LOD, qualité adaptative, contexte libéré,
   historique borné en octets, rendu d'export page par page.
-- **Taille de l'extension** (R-19) → trois niveaux de chargement, budget vérifié par le lint, encodeur et polices à la
+- **Taille de l'extension** (R-19) → trois niveaux de chargement, budget vérifié par la construction du moteur, encodeur et polices à la
   demande.
 - **Tiptap dans une page zoomée** (R-20) → banc M0 passé (§15) : flottants par portail ; repli (édition à l'échelle 1
   dans un calque superposé) gardé en réserve.

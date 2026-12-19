@@ -85,7 +85,7 @@ function Loaded({ renders, book, open, page, thumbs = NO_THUMBS, sound, onEdit, 
     book.format.trimMm,
     sheetsOf(book),
     book.cover,
-    reader.resolvePreset(book.renderOverrides).book,
+    reader.resolvePreset(reader.DEFAULT_PRESET, book.renderOverrides).book,
   );
   const [at, setAt] = useState({ open, page, position: positionOf(reader, book, dims, page) });
   if (at.open !== open || (inset && at.page !== page))

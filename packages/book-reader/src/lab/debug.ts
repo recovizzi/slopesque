@@ -19,13 +19,14 @@ export interface DebugFlags {
 export class DebugLayer {
   readonly lines: LineSegments<BufferGeometry, LineBasicMaterial>;
   flags: DebugFlags = { wireframe: false, foldAxis: false, anchor: false, hitBoxes: false };
+  private readonly off: () => void;
 
   constructor(private readonly engine: BookEngine) {
     this.lines = new LineSegments(new BufferGeometry(), new LineBasicMaterial({ color: 0xff3b6b, depthTest: false }));
     this.lines.renderOrder = 100;
     this.lines.frustumCulled = false;
     (engine.meshes.content as Object3D).add(this.lines);
-    engine.afterPose = () => this.update();
+    this.off = engine.onPose(() => this.update());
   }
 
   set(flags: Partial<DebugFlags>): void {
@@ -82,7 +83,7 @@ export class DebugLayer {
   }
 
   dispose(): void {
-    this.engine.afterPose = null;
+    this.off();
     this.lines.removeFromParent();
     this.lines.geometry.dispose();
     this.lines.material.dispose();

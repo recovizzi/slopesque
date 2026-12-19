@@ -6,6 +6,8 @@
 //   book-rules.ts, load.ts   the book's invariants (spec § 5.4) and their repair; loading a book and its pages
 //   geometry.ts              the formats, the margin profiles, the geometry of a page and of a cover, the spine
 //                            (`@slopesque/book/geometry`, without zod: the reader's bundle)
+//   reader-rules.ts          the hard cover, the preset a book is shown with, the small texture's side
+//                            (`@slopesque/book/reader-rules`, without zod: the reader's bundle)
 //   page/                    a page of the book: the editor's profile, its invariants, the « Page texte » zone
 //   sound/                   the ambience timeline, the sounds of a place, the effects' queue, the manifest's sound
 //                            (`@slopesque/book/sound`, without zod: the reader's bundle); the sound plan's invariants,
@@ -164,6 +166,7 @@ export {
   type MphRefusal,
 } from './mph.js';
 export {
+  HOME_BOOK_MAX_BYTES,
   manifestFiles,
   manifestIssues,
   mapManifestFiles,

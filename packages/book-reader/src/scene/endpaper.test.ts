@@ -1,10 +1,10 @@
-// A garde shown like a page: turning back to it (or turning its last page away), nothing but the turning leaf lies over
-// it — the block of the sheets leaving it is no longer drawn, from the turn's first frame to the end of its settling —,
-// while every other block is drawn as before: under a resting page, at its shown height. A reading stepped frame by
-// frame, the book posed at each, every binding.
+// An endpaper shown like a page: turning back to it (or turning its last page away), nothing but the turning leaf lies
+// over it — the block of the sheets leaving it is no longer drawn, from the turn's first frame to the end of its
+// settling —, while every other block is drawn as before: under a resting page, at its shown height. A reading stepped
+// frame by frame, the book posed at each, every binding.
 import { describe, expect, it } from 'vitest';
 import type { BookDims } from '../book/layout.js';
-import type { EngineBinding } from '../book/source.js';
+import type { Binding } from '@slopesque/book';
 import { Reading } from '../engine/reading.js';
 import { DEFAULT_PRESET } from '../preset.js';
 import { dims, PERFECT, perfectDims, stapledDims } from '../test-support.js';
@@ -15,7 +15,7 @@ import { sharedUniforms } from './shaders.js';
 
 const shared = sharedUniforms();
 const SEGMENTS: [number, number] = [8, 2];
-const BINDINGS: [string, BookDims, EngineBinding][] = [
+const BINDINGS: [string, BookDims, Binding][] = [
   ['hard cover', dims(6), { kind: 'hardcover' }],
   ['stapled', stapledDims(6), { kind: 'stapled', finish: 'print' }],
   ['perfect bound', perfectDims(24), PERFECT],
@@ -32,7 +32,7 @@ interface Frame {
 }
 
 /** A reading settled at `from`, a turn `dir`, each frame posed until all is still (and a few more). */
-function frames(d: BookDims, binding: EngineBinding, from: number, dir: 1 | -1): Frame[] {
+function frames(d: BookDims, binding: Binding, from: number, dir: 1 | -1): Frame[] {
   const b: BookMeshes = buildBook(d, binding, shared, DEFAULT_PRESET, SEGMENTS);
   const r = new Reading(d, DEFAULT_PRESET, { start: from, reduced: false });
   r.goTo(from);
@@ -60,9 +60,9 @@ function frames(d: BookDims, binding: EngineBinding, from: number, dir: 1 | -1):
 
 const blockHeight = (d: BookDims, count: number) => Math.max(0.001, count * d.ts - 0.01);
 
-describe('a garde shown like a page', () => {
+describe('an endpaper shown like a page', () => {
   for (const [name, d, binding] of BINDINGS) {
-    it(`${name}: back to the front garde, no block over it at any frame`, () => {
+    it(`${name}: back to the front endpaper, no block over it at any frame`, () => {
       const f = frames(d, binding, 2, -1);
       expect(f.some(x => x.turning.length)).toBe(true);
       expect(f.at(-1)!.left).toBe(1);
@@ -71,7 +71,7 @@ describe('a garde shown like a page', () => {
       for (const x of f) expect([x.blocks.left, x.resting.left]).toEqual([false, []]);
     });
 
-    it(`${name}: the last page turned away from the back garde, no block over it at any frame`, () => {
+    it(`${name}: the last page turned away from the back endpaper, no block over it at any frame`, () => {
       const last = d.leaves - 1;
       const f = frames(d, binding, last - 1, 1);
       expect(f.at(-1)!.left).toBe(last);
@@ -79,7 +79,7 @@ describe('a garde shown like a page', () => {
       for (const x of f) expect([x.blocks.right, x.resting.right]).toEqual([false, []]);
     });
 
-    it(`${name}: a page turned over the garde: its block grows under it once it rests there, as before`, () => {
+    it(`${name}: a page turned over the endpaper: its block grows under it once it rests there, as before`, () => {
       const f = frames(d, binding, 1, 1);
       for (const x of f.filter(y => y.turning.length)) expect(x.blocks.left).toBe(false);
       const end = f.at(-1)!;

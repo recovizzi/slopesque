@@ -4,7 +4,7 @@ import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { BookDims } from '../book/layout.js';
 import { centreSpread } from '../book/staples.js';
-import type { EngineBinding } from '../book/source.js';
+import type { Binding } from '@slopesque/book';
 import { DEFAULT_PRESET } from '../preset.js';
 import { dims, restPose, settings, stapledDims } from '../test-support.js';
 import { newFlipper, requestTurn, stepFlipper, type Flipper } from '../turns/flipper.js';
@@ -13,9 +13,9 @@ import { poseBook } from './book-pose.js';
 import { sharedUniforms } from './shaders.js';
 
 const shared = sharedUniforms();
-const STAPLED: EngineBinding = { kind: 'stapled', finish: 'paper' };
+const STAPLED: Binding = { kind: 'stapled', finish: 'paper' };
 
-const book = (d: BookDims, binding: EngineBinding) => buildBook(d, binding, shared, DEFAULT_PRESET, [8, 2]);
+const book = (d: BookDims, binding: Binding) => buildBook(d, binding, shared, DEFAULT_PRESET, [8, 2]);
 
 function pose(b: BookMeshes, f: Flipper): void {
   poseBook(b, shared, restPose(b.dims, f));

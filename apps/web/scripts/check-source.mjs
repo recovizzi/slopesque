@@ -44,15 +44,15 @@
 //  20. Ma Petite Histoire's boundaries (scripts/book-boundaries.mjs): three.js only through @slopesque/book-reader, which
 //      only its preview, export and lab import; its raster, zip and audio libraries each in one folder; its storage,
 //      export and publication by their entries; outside features/book/, only its top-level files.
-//  21. the book's weight (scripts/book-weight.mjs): the engine and the reader within their gzip budget, as the engine's
-//      build measured them, and neither the engine nor three in the panel's entry chunk.
+//  21. the book's weight (scripts/book-weight.mjs): neither the engine nor three in the panel's entry chunk (the
+//      engine's own budget is checked by its build).
 // Exceptions: scripts/source-allowlist.mjs, each one named with its reason (the lists only shrink).
 import fs from 'node:fs';
 import path from 'node:path';
 import { barrelOrderProblems, designLayerProblems } from './design-layers.mjs';
 import { appsBoundaryProblems } from './apps-boundaries.mjs';
 import { bookBoundaryProblems } from './book-boundaries.mjs';
-import { entryChunkProblems, readWeights, weightProblems } from './book-weight.mjs';
+import { entryChunkProblems } from './book-weight.mjs';
 import { cardsBoundaryProblems } from './cards-boundaries.mjs';
 import { chatBoundaryProblems } from './chat-boundaries.mjs';
 import { drawBoundaryProblems } from './draw-boundaries.mjs';
@@ -107,7 +107,6 @@ const errors = [
   ...bookBoundaryProblems(files, read),
   ...featureImportProblems(files, read, allowlist.CROSS_IMPORTS),
   ...entryChunkProblems(files, read),
-  ...weightProblems(readWeights(path.resolve(import.meta.dirname, '../../../packages/book-reader/dist/reader.json'))),
   // the library's guardrails (10): every finding is an error, unless it is a named exception
   ...library.strict,
   ...libraryProblems(

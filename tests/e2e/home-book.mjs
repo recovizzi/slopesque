@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { strFromU8, unzipSync } from 'fflate';
-import { mapManifestFiles } from '@slopesque/book';
+import { HOME_BOOK_MAX_BYTES, mapManifestFiles } from '@slopesque/book';
 import { check, player, ROOT, startServer, until } from './lib.mjs';
 import { createRoom, enter, finish } from './room.mjs';
 import { importFile } from './book/mph.mjs';
@@ -17,8 +17,6 @@ import { homeMph } from './home-book-source/project.mjs';
 import { TITLE } from './home-book-source/story.mjs';
 
 const OUT = path.join(ROOT, 'apps/server/home-book');
-/** What the server accepts at most (apps/server/src/books/home-book.ts HOME_BOOK_MAX_BYTES). */
-const MAX_BYTES = 2 * 1024 * 1024;
 const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps/extension/package.json'), 'utf8')).version;
 
 /** The book opened in the studio from the home: writable (the lock it held a moment ago given back: read only until
@@ -145,8 +143,8 @@ const archive = await download(p, win, /^Télécharger ma-petite-histoire-site\.
 await win.getByRole('button', { name: 'Fermer' }).first().click();
 const made = writeBook(archive);
 check(
-  made.bytes <= MAX_BYTES,
-  `home book: ${made.pages} textures of pages, ${made.files} files, ${(made.bytes / 1024).toFixed(0)} Ko (at most ${MAX_BYTES / 1024} Ko) in apps/server/home-book/`,
+  made.bytes <= HOME_BOOK_MAX_BYTES,
+  `home book: ${made.pages} textures of pages, ${made.files} files, ${(made.bytes / 1024).toFixed(0)} Ko (at most ${HOME_BOOK_MAX_BYTES / 1024} Ko) in apps/server/home-book/`,
 );
 await p.page.close();
 await finish(L);

@@ -6,11 +6,6 @@
       "outputs": ["dist/**"],
       "env": ["SLOPESQUE_RELEASE", "VITE_SERVER_URL"]
     },
-    "@slopesque/server#build": {
-      "dependsOn": ["^build", "@slopesque/book-reader#build"],
-      "outputs": ["dist/**"],
-      "env": ["SLOPESQUE_RELEASE", "VITE_SERVER_URL"]
-    },
     "typecheck": {
       "dependsOn": ["^build"]
     },
@@ -25,16 +20,6 @@
     },
     "@slopesque/extension#lint": {
       "dependsOn": ["build"],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/eslint.config.js",
-        "$TURBO_ROOT$/tools/check-size.mjs",
-        "$TURBO_ROOT$/tools/check-comments.mjs",
-        "$TURBO_ROOT$/tools/comments.mjs"
-      ]
-    },
-    "@slopesque/web#lint": {
-      "dependsOn": ["@slopesque/book-reader#build"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/eslint.config.js",

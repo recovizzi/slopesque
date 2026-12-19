@@ -4,7 +4,7 @@
 export {
   EPUB_SIDES,
   epubModel,
-  epubPictureSize,
+  epubTarget,
   type EpubImage,
   type EpubInput,
   type EpubModel,

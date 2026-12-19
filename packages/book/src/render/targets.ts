@@ -25,6 +25,7 @@ import {
   type Size,
   type SpineSide,
 } from '../geometry.js';
+import { LOW_SIDE } from '../reader-rules.js';
 import { px } from '../units.js';
 import type { Book } from '../schema/book.js';
 import type { BookFormat } from '../schema/format.js';
@@ -53,9 +54,9 @@ export interface RenderSpec {
 }
 
 /** The textures' sides (T-090, T-092) and the WebP quality everywhere (T-091). */
+export { LOW_SIDE };
 export const SCREEN_SIDE = 2048;
 export const HD_SIDE = 3072;
-export const LOW_SIDE = 512;
 export const THUMB_SIDE = 256;
 export const EPUB_SIDE = 1600;
 export const EPUB_LARGE_SIDE = 2048;

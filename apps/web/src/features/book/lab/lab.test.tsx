@@ -17,6 +17,7 @@ vi.mock('@slopesque/book-reader', async original => {
   const r = await original<typeof import('@slopesque/book-reader')>();
   class FakeEngine {
     drawn = 0;
+    stage = { renderer: {} };
     constructor(o: { quality?: string; book: { background: unknown } }) {
       built.push(o);
     }
@@ -41,6 +42,7 @@ vi.mock('@slopesque/book-reader/lab', () => ({
   },
   labPasses: () => ({ dispose() {} }),
   FIDELITY_MAX_MEAN: 1,
+  gutterEquivalence: () => ({ maxError: 2e-4, points: 770, shapes: 24, worst: null }),
 }));
 vi.mock('./pane', () => ({ mountPane: () => ({ dispose() {}, current: () => ({}), reset() {} }) }));
 
@@ -92,6 +94,15 @@ describe('the engine’s numbers', () => {
     expect(screen.getByText(/^60 img\/s/)).toBeTruthy();
     tick();
     expect(screen.getByText(/^60 img\/s/)).toBeTruthy();
+  });
+});
+
+describe('the checks', () => {
+  test('the gutter’s GLSL checked against its TypeScript, its largest gap said', async () => {
+    const engine: BookEngine = Reflect.construct(BookEngine, [{ book: {} }]);
+    render(<LabSide {...props(() => engine)} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Vérifier la gouttière' }));
+    expect(screen.getByText(/^Gouttière GLSL ↔ TS : écart max 2\.00e-4 cm \(24 formes × 770 points\)/)).toBeTruthy();
   });
 });
 

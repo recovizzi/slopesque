@@ -8,12 +8,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { afterEach, describe, expect, it } from 'vitest';
+import { HOME_BOOK_MAX_BYTES } from '@slopesque/book';
 import { fixtureManifest } from '@slopesque/book/fixtures';
 import { parseEnv } from '@slopesque/shared';
 import type { BookRow } from '../../src/books/book-store.js';
 import { bookOnline } from '../../src/books/book-view.js';
 import { BooksConfig } from '../../src/books/books-config.js';
-import { HOME_BOOK_DIR, HOME_BOOK_MAX_BYTES, readHomeBook } from '../../src/books/home-book.js';
+import { HOME_BOOK_DIR, readHomeBook } from '../../src/books/home-book.js';
 
 const VERSIONS = { min: 2, max: 2 };
 const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');

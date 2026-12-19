@@ -62,8 +62,8 @@ export abstract class EngineCore {
 
   /** The pictures drawn so far (the lab's frame rate). */
   drawn = 0;
-  /** Hooks of the lab (its helpers drawn after the pose). */
-  afterPose: (() => void) | null = null;
+  /** What runs after each pose, before the picture is drawn: the lab's helpers and checks. */
+  private readonly poseHooks = new Set<() => void>();
 
   constructor(protected readonly o: EngineOptions) {
     this.book = o.book;
@@ -225,12 +225,19 @@ export abstract class EngineCore {
     return !this.reduced && this.stage.backdrop.animated;
   }
 
+  /** `hook` run after each pose, before the picture is drawn, until the returned function takes it off. */
+  onPose(hook: () => void): () => void {
+    const own = () => hook();
+    this.poseHooks.add(own);
+    return () => void this.poseHooks.delete(own);
+  }
+
   /** One picture of the scene as it is now. */
   draw(): void {
     if (this.lost || this.disposed) return;
     this.pictures.rebind(this.meshes);
     poseScene(this.meshes, this.stage, this.reading, this.segments);
-    this.afterPose?.();
+    for (const hook of this.poseHooks) hook();
     const s = this.stage.size;
     tickBackground(this.stage.backdrop, this.reduced ? 0 : this.time, s.w / s.h, s.dpr);
     this.stage.render(QUALITY[this.quality]);

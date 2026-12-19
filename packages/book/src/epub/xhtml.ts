@@ -59,7 +59,7 @@ export function epubPageXhtml(model: EpubModel, page: EpubPage, image: EpubImage
       ...(scripted ? [`<script src="${fromPage(EPUB_PATHS.script)}"></script>`] : []),
     ]),
     `<body${type}>`,
-    `<img class="mph-picture" src="${fromPage(EPUB_PATHS.image(page, image))}" alt="${xmlText(page.label)}" width="${image.w}" height="${image.h}"/>`,
+    `<img class="mph-picture" src="${fromPage(EPUB_PATHS.image(page))}" alt="${xmlText(page.label)}" width="${image.w}" height="${image.h}"/>`,
     ...(lines.length ? ['<div class="mph-text">', ...lines.map(l => `<p>${xmlText(l)}</p>`), '</div>'] : []),
     ...page.sounds.map(
       u =>

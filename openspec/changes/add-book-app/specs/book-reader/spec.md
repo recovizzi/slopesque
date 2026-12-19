@@ -26,8 +26,10 @@ Le moteur SHALL se charger en trois niveaux : (1) le morceau de l'application, �
 le moteur, importé à la **première** animation d'accueil ou au premier aperçu, puis gardé (rendu en pause pendant
 l'édition) ; (3) ce qui ne sert qu'à l'export, chargé à la demande. Le démarrage du panneau MUST ne charger rien de
 l'application. L'entrée du moteur (avec ce qu'elle importe : three.js par morceaux choisis et `@slopesque/book`) et le
-lecteur autonome MUST tenir chacun dans un **budget de poids** de 250 000 octets gzip, vérifié par le `lint` du web, et
-le morceau d'entrée du panneau MUST rester inchangé.
+lecteur autonome MUST tenir chacun dans un **budget de poids** de 250 000 octets gzip, vérifié par la construction du
+moteur (`packages/book-reader`), qui échoue au-delà, et le morceau d'entrée du panneau MUST rester inchangé (vérifié par
+le `lint` du web). Le lecteur autonome et le morceau du moteur qui porte three.js MUST garder la **mention de licence
+MIT de three.js** (ses commentaires de licence, et aucun autre commentaire), vérifiée par la même construction.
 Spec : T-103, T-104, T-107, F-103b.
 
 #### Scenario: Ouvrir l'atelier ne charge pas la 3D
@@ -40,7 +42,12 @@ Spec : T-103, T-104, T-107, F-103b.
 
 #### Scenario: Un moteur trop lourd
 - **WHEN** un changement fait passer le morceau du moteur au-delà de son budget
-- **THEN** le `lint` du web échoue en nommant le morceau, sa taille et le budget
+- **THEN** la construction du moteur échoue en nommant le morceau, sa taille et le budget
+
+#### Scenario: La licence de three.js gardée
+- **WHEN** le moteur est construit
+- **THEN** `reader.iife.js` et le morceau du moteur contiennent la mention « Copyright … Three.js Authors » et
+  « SPDX-License-Identifier: MIT », sinon la construction échoue
 
 ### Requirement: WebGL 2 dans le panneau et budget de mémoire
 Le moteur SHALL rendre en **WebGL 2** dans le cadre du panneau de l'extension (Chrome et Firefox), avec le budget de
@@ -672,13 +679,20 @@ Spec : F-161, T-073.
 
 ### Requirement: Lecteur de secours sans WebGL
 Sans WebGL, le lecteur SHALL passer à un **lecteur 2D** : les pages en images, un tournage simple en CSS, les mêmes
-commandes, le même son, la même ancre. Dans l'aperçu de l'application, MUST s'afficher « La 3D n'est pas disponible
+commandes, le même son, la même ancre. Ses boutons − et + (et les touches `−` et `+`) MUST faire un **zoom simple de la
+double page**, de ×1 au zoom maximal du préréglage, par les mêmes pas que le lecteur 3D ; zoomée, la double page MUST se
+déplacer en la faisant glisser, sans qu'aucun de ses bords ne dépasse le milieu de la vue ; revenue à ×1, elle reprend
+sa place. Dans l'aperçu de l'application, MUST s'afficher « La 3D n'est pas disponible
 ici : lecture en pages simples. ».
 Spec : F-162.
 
 #### Scenario: Un navigateur sans WebGL
 - **WHEN** Hugo ouvre le livre dans un navigateur où WebGL est désactivé
 - **THEN** il lit les pages en 2D et les tourne avec les flèches ou les boutons ◀ ▶
+
+#### Scenario: Zoomer en 2D
+- **WHEN** Hugo, dans le lecteur 2D, appuie deux fois sur + puis fait glisser la double page
+- **THEN** elle grandit (×1,5625) puis suit son geste ; − deux fois la remet à sa place
 
 ### Requirement: Ancre d'une page
 L'adresse du lecteur SHALL accepter une ancre `#page-N` qui ouvre le livre sur la page N (sa planche en paysage), et la

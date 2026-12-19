@@ -47,12 +47,7 @@ export function epubPackageOpf(model: EpubModel, images: readonly EpubImage[]): 
     ...(scripted ? [item('script', EPUB_PATHS.script, 'application/javascript')] : []),
     ...model.pages.flatMap((p, i) => [
       item(p.name, EPUB_PATHS.page(p), 'application/xhtml+xml', p.sounds.length ? ['scripted'] : []),
-      item(
-        imageId(p.name),
-        EPUB_PATHS.image(p, images[i]),
-        images[i].type === 'png' ? 'image/png' : 'image/jpeg',
-        i === 0 ? ['cover-image'] : [],
-      ),
+      item(imageId(p.name), EPUB_PATHS.image(p), 'image/jpeg', i === 0 ? ['cover-image'] : []),
     ]),
     ...model.sounds.map(s => item(`snd-${s.id.toLowerCase()}`, EPUB_PATHS.sound(s), 'audio/mpeg')),
     '</manifest>',

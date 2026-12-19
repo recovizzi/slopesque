@@ -126,6 +126,20 @@ async function foldColours(page, kind) {
     spine.staples <= 1 && turned.edge <= 6,
     `book lab (${kind}): no halo round the staples (ΔE2000 ${spine.staples.toFixed(2)} on ${spine.points} points of the fold off their wire), the fold continuing the cover (${turned.edge.toFixed(2)})`,
   );
+  // the checks draw beside the debugging helpers: their hit boxes (an open spread's) still drawn after them
+  await api(page, () => window.__MPH_TEST__.goToSpread(2));
+  await idle(page);
+  const debug = await api(page, () => {
+    const d = window.bookLab.debug();
+    d.set({ hitBoxes: true });
+    window.bookLab.engine().draw();
+    const shown = d.lines.visible;
+    d.set({ hitBoxes: false });
+    window.bookLab.engine().draw();
+    return shown;
+  });
+  check(debug, `book lab (${kind}): the debugging helpers still drawn after the fold's check (hit boxes ${debug})`);
+  await idle(page);
 }
 
 /** A perfect bound book's flat spine: standing along the closed book's fold, under the open book; its

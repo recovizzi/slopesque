@@ -4,9 +4,10 @@
 //   dist/reader.iife.js, dist/reader.css   the reader of a downloaded or published book: a classic script (it must
 //                      run from `file://`), its stylesheet
 //   dist/reader.json   { hash, manifestVersions, sizes }: the reader's fingerprint (the server serves it as
-//                      `/_/reader-<hash>.js`), the manifest versions it reads, the gzip sizes (the web's weight check,
-//                      apps/web/scripts/book-weight.mjs): the reader, each ESM file, and each ESM entry with the files
-//                      it imports statically (what loading it costs)
+//                      `/_/reader-<hash>.js`), the manifest versions it reads, the gzip sizes: the reader, each ESM
+//                      file, and each ESM entry with the files it imports statically (what loading it costs)
+// The build fails when the engine or the reader is over its weight budget, or when one of them lacks three.js's
+// licence notice (tools/built.mjs): the minified outputs keep legal comments and no other.
 // `--watch` (`pnpm dev`): `tsc --watch` for the types, and both builds again once the sources or a workspace package
 // they bundle (its dist) stop changing for QUIET_MS; a build that fails on a half-written package is made again at the
 // next write. The ESM entries are built aside then swapped in: the web's dev server never finds `dist/esm/` empty.
@@ -16,10 +17,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
+import { licenceProblems, weightProblems } from './built.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
 const watch = process.argv.includes('--watch');
+
+/** The minified outputs keep the licence notices (three's MIT one) and nothing else: no JSDoc, no annotation. */
+const LEGAL_ONLY = { legal: true, annotation: false, jsdoc: false };
 
 /** @returns {import('vite').InlineConfig} */
 const common = () => ({
@@ -53,6 +58,7 @@ async function esm() {
       // the chunk the entries share with three and the scene is the engine's (else named after its first module)
       rollupOptions: {
         output: {
+          comments: LEGAL_ONLY,
           chunkFileNames: chunk =>
             chunk.moduleIds.some(id => /[\\/]node_modules[\\/]three[\\/]/.test(id))
               ? 'engine-[hash].js'
@@ -83,6 +89,7 @@ async function iife() {
         fileName: () => 'reader.iife.js',
         cssFileName: 'reader',
       },
+      rollupOptions: { output: { comments: LEGAL_ONLY } },
     },
   });
 }
@@ -126,12 +133,24 @@ function describe() {
     sizes: { reader: gz(reader), esm: esmSizes, entries },
   };
   fs.writeFileSync(path.join(dist, 'reader.json'), `${JSON.stringify(info, null, 2)}\n`);
+  return info;
+}
+
+/** Fails the build over its weight budget or without three.js's licence notice. */
+function verify(/** @type {ReturnType<typeof describe>} */ info) {
+  const esmDir = path.join(dist, 'esm');
+  /** @type {Record<string, string>} */
+  const files = { 'dist/reader.iife.js': fs.readFileSync(path.join(dist, 'reader.iife.js'), 'utf8') };
+  for (const f of info.sizes.entries.index.files)
+    if (f.startsWith('engine-')) files[`dist/esm/${f}`] = fs.readFileSync(path.join(esmDir, f), 'utf8');
+  const problems = [...weightProblems(info), ...licenceProblems(files)];
+  if (problems.length) throw new Error(`the engine's build is refused:\n${problems.join('\n')}`);
 }
 
 async function buildAll() {
   await esm();
   await iife();
-  describe();
+  verify(describe());
 }
 
 if (watch) {

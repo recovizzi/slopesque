@@ -5,12 +5,13 @@
 // `endpapers`: none (plain paper), one (both), or the front one then the back one (a soft cover's insides). Version 2
 // says the binding; a soft cover's has no board (`cover`: null), a stapled one no spine either (null), a perfect bound
 // one its flat spine. Only the current form is read: nothing upgraded, no default put in place of what lacks.
-import type { BookManifest, RenderPreset, TextureRef } from '@slopesque/book';
+import type { Binding, BookManifest, RenderPreset, TextureRef } from '@slopesque/book';
 import { COVER_GEOMETRY } from '@slopesque/book/geometry';
 import type { ManifestSound } from '@slopesque/book/sound';
 import type { Level, TextureKey } from '../textures/keys.js';
 import { DEFAULT_PRESET } from '../preset.js';
-import { HARDCOVER, lowSize, type BookSource, type EngineBinding, type EngineBook, type Picture } from './source.js';
+import { HARDCOVER, lowSize } from '@slopesque/book/reader-rules';
+import type { BookSource, EngineBook, Picture } from './source.js';
 
 /** The manifest versions this reader reads, in their current form. */
 export const MANIFEST_VERSIONS = { min: 2, max: 2 } as const;
@@ -95,7 +96,7 @@ function soundOf(v: unknown): ManifestSound | null {
 }
 
 /** The binding a manifest says (a hard cover; a stapled or perfect bound soft one and its finish). */
-function bindingOf(v: unknown): EngineBinding {
+function bindingOf(v: unknown): Binding {
   if (isObject(v) && v.kind === 'hardcover') return HARDCOVER;
   if (isObject(v) && (v.finish === 'print' || v.finish === 'paper')) {
     if (v.kind === 'stapled') return { kind: 'stapled', finish: v.finish };

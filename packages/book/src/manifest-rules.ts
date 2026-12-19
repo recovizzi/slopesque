@@ -6,6 +6,9 @@
 import { hasSpine, isSoft } from './geometry.js';
 import type { BookManifest, TextureRef } from './schema/manifest.js';
 
+/** What the books host's home book weighs at most, its manifest and files together: the server refuses more at start, its generator writes no more. */
+export const HOME_BOOK_MAX_BYTES = 2 * 1024 * 1024;
+
 export type ManifestFileKind = 'texture' | 'audio';
 /** A file the manifest references: its reference as written, its kind, and where (a path in the manifest). */
 export interface ManifestFile {

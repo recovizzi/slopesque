@@ -14,10 +14,11 @@ import {
   curlEquivalence,
   DebugLayer,
   foldCheck,
-  gardeCheck,
-  gardePose,
-  gardeWitness,
+  endpaperCheck,
+  endpaperPose,
+  endpaperWitness,
   gutterColumn,
+  gutterEquivalence,
   labPasses,
   leavesCheck,
   seenAt,
@@ -25,10 +26,11 @@ import {
   type ColourCheck,
   type CurlCheck,
   type FoldCheck,
-  type GardeCheck,
-  type GardePose,
-  type GardeSide,
+  type EndpaperCheck,
+  type EndpaperPose,
+  type EndpaperSide,
   type GutterCheck,
+  type GutterShapeCheck,
   type LabPasses,
   type LeavesCheck,
 } from '@slopesque/book-reader/lab';
@@ -43,7 +45,12 @@ export interface BookLab {
   /** Shows a demo book (a new engine, its arrival). */
   open(choice: Partial<LabChoice>): void;
   scenario(id: Scenario): Promise<void>;
+  /** The lab's debugging helpers on the engine shown. */
+  debug(): DebugLayer | null;
+  /** The curl's GLSL copy run on the GPU against its TypeScript (spec « Deux copies équivalentes de la courbure »). */
   curlCheck(): CurlCheck | null;
+  /** The same for the gutter: a leaf's height across it and a block's top dipping with its page. */
+  gutterShapeCheck(): GutterShapeCheck | null;
   /** The colour fidelity on the demo book's chart (its last spread shown). */
   colourCheck(): Promise<ColourCheck | null>;
   /** The leaves measured at this moment (a turning one under the pages, standing over them, the gutter's opening). */
@@ -54,12 +61,12 @@ export interface BookLab {
   foldCheck(): FoldCheck | null;
   /** The pages along the binding read with the blocks and without them (a block showing through: a band). */
   bandsCheck(): BandsCheck | null;
-  /** A garde no sheet rests on, read with what lies over it and alone (null: it is not to be seen lying open). */
-  gardeCheck(side: GardeSide): GardeCheck | null;
-  /** The same garde by the book's pose, without drawing: its block or a sheet at rest drawn over it. */
-  gardePose(side: GardeSide): GardePose | null;
-  /** The witness of the garde's checks on or off: the blocks posed by their old rule, which covered the garde. */
-  gardeWitness(on: boolean): void;
+  /** An endpaper no sheet rests on, read with what lies over it and alone (null: it is not to be seen lying open). */
+  endpaperCheck(side: EndpaperSide): EndpaperCheck | null;
+  /** The same endpaper by the book's pose, without drawing: its block or a sheet at rest drawn over it. */
+  endpaperPose(side: EndpaperSide): EndpaperPose | null;
+  /** The witness of the endpapers' checks on or off: the blocks posed by their old rule, which covered them. */
+  endpaperWitness(on: boolean): void;
   /** The textures a position shows (its pages, its endpapers, a hard cover's covers when open). */
   seenAt(position: number): string[];
 }
@@ -161,17 +168,19 @@ function Lab({ initial, test }: { initial: LabChoice; test: boolean }) {
         const e = engine.current;
         if (e) await play(id, e, () => setShown(was => ({ ...was, n: was.n + 1 })));
       },
+      debug: () => debug.current,
       curlCheck: () => (engine.current ? curlEquivalence(engine.current.stage.renderer) : null),
+      gutterShapeCheck: () => (engine.current ? gutterEquivalence(engine.current.stage.renderer) : null),
       colourCheck: async () => (engine.current ? colourFidelity(engine.current) : null),
       leavesCheck: () => (engine.current ? leavesCheck(engine.current) : null),
       gutterCheck: () => (engine.current ? gutterColumn(engine.current) : null),
       foldCheck: () => (engine.current ? foldCheck(engine.current) : null),
       bandsCheck: () => (engine.current ? bandsCheck(engine.current) : null),
-      gardeCheck: side => (engine.current ? gardeCheck(engine.current, side) : null),
-      gardePose: side => (engine.current ? gardePose(engine.current, side) : null),
-      gardeWitness: on => {
+      endpaperCheck: side => (engine.current ? endpaperCheck(engine.current, side) : null),
+      endpaperPose: side => (engine.current ? endpaperPose(engine.current, side) : null),
+      endpaperWitness: on => {
         witness?.();
-        witness = on && engine.current ? gardeWitness(engine.current) : null;
+        witness = on && engine.current ? endpaperWitness(engine.current) : null;
       },
       seenAt: p => (engine.current ? seenAt(engine.current.dims, p) : []),
     };

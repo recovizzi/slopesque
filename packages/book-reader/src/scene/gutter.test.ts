@@ -11,7 +11,7 @@ import {
 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { bindingZ, restZ, sheetsBySide, type BookDims } from '../book/layout.js';
-import type { EngineBinding } from '../book/source.js';
+import type { Binding } from '@slopesque/book';
 import { bindTextures, placeholders } from '../engine/bind.js';
 import { DEFAULT_PRESET } from '../preset.js';
 import { dims, PERFECT, perfectDims, restPose, settings, stapledDims } from '../test-support.js';
@@ -24,8 +24,8 @@ import { foldDepth } from './fold.js';
 import { sharedUniforms } from './shaders.js';
 
 const shared = sharedUniforms();
-const STAPLED: EngineBinding = { kind: 'stapled', finish: 'paper' };
-const book = (d: BookDims, binding: EngineBinding) => buildBook(d, binding, shared, DEFAULT_PRESET, [8, 2]);
+const STAPLED: Binding = { kind: 'stapled', finish: 'paper' };
+const book = (d: BookDims, binding: Binding) => buildBook(d, binding, shared, DEFAULT_PRESET, [8, 2]);
 const pose = (b: BookMeshes, f: Flipper) => poseBook(b, shared, restPose(b.dims, f));
 
 const fold = (b: BookMeshes) => {
@@ -70,7 +70,7 @@ describe('the leaves at the binding', () => {
     expect(right.material.mph.uDrop.value).toBeCloseTo(0, 9);
   });
   it('every leaf that curls takes it, in every binding (a landing fold drew a dark slit at the gutter in each)', () => {
-    const books: [BookDims, EngineBinding][] = [
+    const books: [BookDims, Binding][] = [
       [dims(6), { kind: 'hardcover' }],
       [stapledDims(6), STAPLED],
       [perfectDims(24), PERFECT],

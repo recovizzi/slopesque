@@ -2,7 +2,7 @@
 // landscape; hard bound, stapled or perfect bound) before the studio renders real pages, and a book to show when there
 // is none (the home animation). A soft cover's pictures are its face, the page's size (no wrap); a stapled book has no
 // spine, a perfect bound one's is as wide as its pages make it, its title only on a wide enough spine.
-import type { Background, BookShape, Presentation, RenderPreset } from '@slopesque/book';
+import type { Background, Binding, BookShape, Presentation, RenderPreset } from '@slopesque/book';
 import {
   COVER_GEOMETRY,
   coverMarks,
@@ -11,15 +11,8 @@ import {
   spineWidthMm,
   TRIM_MM,
 } from '@slopesque/book/geometry';
-import {
-  HARDCOVER,
-  lowSize,
-  type BookSource,
-  type EngineBinding,
-  type EngineBook,
-  type Picture,
-  type PictureSize,
-} from '../book/source.js';
+import { HARDCOVER, lowSize } from '@slopesque/book/reader-rules';
+import type { BookSource, EngineBook, Picture, PictureSize } from '../book/source.js';
 import type { Lang } from '../i18n.js';
 import { DEFAULT_PRESET } from '../preset.js';
 import type { Level, TextureKey } from '../textures/keys.js';
@@ -32,7 +25,7 @@ export const chartPage = (sheets: number) => ({ slot: 2 * sheets, position: shee
 
 export interface DemoOptions {
   shape: BookShape;
-  binding: EngineBinding;
+  binding: Binding;
   /** Interior pages (rounded up to whole sheets). */
   pages: number;
   title: string;

@@ -182,8 +182,9 @@ applications montrent les planches (la couverture à droite, la quatrième à ga
 identifiant `urn:x-mph:<identifiant du livre>`) ; l'image de couverture déclarée, la face du carton de la couverture
 (d'une reliure souple : sa page de couverture, au format fini). L'EPUB ne dit pas la reliure : seule l'image de
 couverture change. Le
-fichier `mimetype` MUST être le premier, non compressé. Chaque page MUST être son image en pleine taille, en **JPEG
-qualité 90** (PNG s'il y a de la transparence), **1600 px** de côté long par défaut (2048 en option).
+fichier `mimetype` MUST être le premier, non compressé. Chaque page MUST être son image en pleine taille, **toujours en
+JPEG qualité 90** (chaque page est rendue posée sur son papier : jamais de transparence, jamais de PNG), **1600 px** de
+côté long par défaut (2048 en option).
 Spec : F-180, F-181, T-250, T-251, T-252.
 
 #### Scenario: Les planches sur une tablette
@@ -194,6 +195,11 @@ Spec : F-180, F-181, T-250, T-251, T-252.
 - **WHEN** le test ouvre le zip de l'EPUB
 - **THEN** la première entrée est `mimetype`, non compressée, et chaque page de l'épine porte `page-spread-left` ou
   `page-spread-right` selon sa place
+
+#### Scenario: Des images JPEG
+- **WHEN** le test lit le document du paquet de l'EPUB
+- **THEN** chaque image de page est un `.jpg` déclaré `image/jpeg`, celle de la couverture `cover-image`, aucune
+  `image/png`
 
 ### Requirement: Texte de l'EPUB pour l'accessibilité
 Le texte de chaque page SHALL être présent dans sa page EPUB, **invisible à l'écran**, échappé, pour les lecteurs

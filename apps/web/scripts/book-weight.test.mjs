@@ -1,29 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { BUDGET, entryChunkProblems, weightProblems } from './book-weight.mjs';
+import { entryChunkProblems } from './book-weight.mjs';
 
 const check = files => entryChunkProblems(Object.keys(files), f => files[f]);
-const info = (engine, reader) => ({
-  sizes: { reader, entries: { index: { gzip: engine, files: ['index.js', 'post-x.js'] } } },
-});
-
-describe("the book's weight", () => {
-  it('accepts an engine and a reader within their budget', () => {
-    expect(weightProblems(info(BUDGET, 190_000))).toEqual([]);
-  });
-
-  it('names the chunks, the size and the budget of an engine too heavy', () => {
-    const [problem] = weightProblems(info(260_400, 190_000));
-    expect(problem).toContain('index.js + post-x.js');
-    expect(problem).toContain('260.4 KB');
-    expect(problem).toContain('250.0 KB');
-  });
-
-  it('fails a reader too heavy, and sizes missing', () => {
-    expect(weightProblems(info(200_000, 251_000))[0]).toContain('reader.iife.js');
-    expect(weightProblems(null)[0]).toContain('build the engine first');
-    expect(weightProblems({ sizes: {} })[0]).toContain('rebuild');
-  });
-});
 
 describe("the panel's entry chunk", () => {
   it('accepts the book loaded on demand, a type-only import and a stylesheet', () => {

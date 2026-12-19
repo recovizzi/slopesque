@@ -79,13 +79,7 @@ function start(book: EngineBook): void {
     sound?.dispose();
     sound = mountReaderSound(host, book, base, started);
     controls?.dispose();
-    controls = mountControls(
-      root,
-      book.lang,
-      { prev: r.prev, next: r.next, zoomIn: () => {}, zoomOut: () => {} },
-      show,
-      sound?.control ?? null,
-    );
+    controls = mountControls(root, book.lang, r, show, sound?.control ?? null);
     controls.setLabel(label(r.position()));
     watchPage({
       hash() {

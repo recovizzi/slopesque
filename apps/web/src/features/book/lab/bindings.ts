@@ -2,9 +2,9 @@
 // or perfect bound, a soft cover in either finish (their look's values are the preset's `softCover`, the staples',
 // the perfect bound block's). A perfect bound sample has at least the pages a glued spine holds.
 import { PERFECT_MIN_PAGES } from '@slopesque/book';
-import type { EngineBinding } from '@slopesque/book-reader';
+import type { Binding } from '@slopesque/book';
 
-export type LabKind = EngineBinding['kind'];
+export type LabKind = Binding['kind'];
 export type LabFinish = 'print' | 'paper';
 
 export const KIND_LABEL: Readonly<Record<LabKind, string>> = {
@@ -18,21 +18,21 @@ export const FINISH_LABEL: Readonly<Record<LabFinish, string>> = { print: 'Impre
 export const PERFECT_SAMPLE_PAGES = 48;
 
 /** A binding of a kind and a finish (a hard cover has none). */
-export function bindingOf(kind: LabKind, finish: LabFinish): EngineBinding {
+export function bindingOf(kind: LabKind, finish: LabFinish): Binding {
   if (kind === 'hardcover') return { kind };
   return { kind, finish };
 }
 
 /** The binding the address asks: `?binding=hardcover|stapled|perfectBound` and `?finish=print|paper`; `print` and
  *  `paper` alone, a stapled book in that finish; anything else, a hard cover. */
-export function labBinding(binding: string | null, finish: string | null = null): EngineBinding {
+export function labBinding(binding: string | null, finish: string | null = null): Binding {
   if (binding === 'print' || binding === 'paper') return bindingOf('stapled', binding);
   const f: LabFinish = finish === 'paper' ? 'paper' : 'print';
   return binding === 'stapled' || binding === 'perfectBound' ? bindingOf(binding, f) : { kind: 'hardcover' };
 }
 
-export const finishOf = (b: EngineBinding): LabFinish => (b.kind === 'hardcover' ? 'print' : b.finish);
+export const finishOf = (b: Binding): LabFinish => (b.kind === 'hardcover' ? 'print' : b.finish);
 
 /** The pages a book of this binding is shown with: a perfect bound one, never fewer than a glued spine holds. */
-export const samplePages = (b: EngineBinding, pages: number): number =>
+export const samplePages = (b: Binding, pages: number): number =>
   b.kind === 'perfectBound' && pages < PERFECT_MIN_PAGES ? PERFECT_SAMPLE_PAGES : pages;

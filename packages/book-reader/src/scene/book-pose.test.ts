@@ -3,7 +3,7 @@
 import { DataTexture, type Texture } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { BookDims } from '../book/layout.js';
-import type { EngineBinding } from '../book/source.js';
+import type { Binding } from '@slopesque/book';
 import { bindTextures, placeholders } from '../engine/bind.js';
 import { DEFAULT_PRESET } from '../preset.js';
 import { dims, restPose, settings, stapledDims } from '../test-support.js';
@@ -13,10 +13,10 @@ import { buildBook, curledLeaves, tuneBook, type BookMeshes } from './book-mesh.
 import { poseBook } from './book-pose.js';
 import { sharedUniforms } from './shaders.js';
 
-const PRINT: EngineBinding = { kind: 'stapled', finish: 'print' };
+const PRINT: Binding = { kind: 'stapled', finish: 'print' };
 const shared = sharedUniforms();
 
-const book = (d: BookDims, binding: EngineBinding) => buildBook(d, binding, shared, DEFAULT_PRESET, [8, 2]);
+const book = (d: BookDims, binding: Binding) => buildBook(d, binding, shared, DEFAULT_PRESET, [8, 2]);
 
 function pose(b: BookMeshes, f: Flipper, stiffness = DEFAULT_PRESET.softCover.stiffness): void {
   poseBook(b, shared, restPose(b.dims, f, { stiffness }));

@@ -75,7 +75,7 @@ describe('the EPUB', () => {
   it('refuses a picture that is not of its type', async () => {
     const made = makeEpub(
       epubJob('landscape', {
-        picture: async page => ({ bytes: Uint8Array.of(1, 2, 3, 4), image: { ...page.size, type: 'png' } }),
+        picture: async () => ({ bytes: Uint8Array.of(1, 2, 3, 4), image: { w: 1, h: 1 } }),
       }),
     );
     await expect(made).rejects.toThrow(EpubError);

@@ -7,7 +7,7 @@ import { bindingZ } from '../book/layout.js';
 import type { BookEngine } from '../engine/engine.js';
 import { screenOf } from '../engine/test-api.js';
 import { deltaE2000, rgbLab, type Rgb } from './colour.js';
-import { readAround } from './fidelity.js';
+import { readAround } from './read.js';
 
 export interface GutterCheck {
   /** The smallest ΔE2000 between a pixel of the gutter and the background. */

@@ -13,6 +13,10 @@
       "types": "./dist/geometry.d.ts",
       "default": "./dist/geometry.js"
     },
+    "./reader-rules": {
+      "types": "./dist/reader-rules.d.ts",
+      "default": "./dist/reader-rules.js"
+    },
     "./page-ids": {
       "types": "./dist/html/contract.d.ts",
       "default": "./dist/html/contract.js"

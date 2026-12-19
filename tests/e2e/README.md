@@ -104,7 +104,7 @@ vérification.
 | Étape | Il lui faut |
 |---|---|
 | `manifest`, `offlineFixture`, `offlineSoft`, `offlinePerfect` | rien (ni serveur ni joueur) |
-| `labColours`, `labHand`, `labDressing`, `labRotation`, `labStaples`, `labTurns`, `labBands`, `labGarde`, `labReload` | `labPage` (chacune sur les trois reliures) |
+| `labColours`, `labHand`, `labDressing`, `labRotation`, `labStaples`, `labTurns`, `labBands`, `labEndpapers`, `labReload` | `labPage` (chacune sur les trois reliures) |
 | `firstBooks` | `lea` (un accueil vide) ; fabrique `bookHome`, `books` |
 | `settings` | `lea`, `bookHome` |
 | `mphRoundTrip`, `kept`, `studio`, `noShift`, `titleMenu`, `edges`, `sizes`, `autoBackup` | `lea`, `books` |
@@ -116,7 +116,7 @@ vérification.
 | `perfect` | `lea`, `stapled` ; fabrique `thick` |
 | `bottomClicks` | `lea`, `stapled`, `thick` |
 | `publish` | `lea`, `hugo`, `soundBook` |
-| `homeBook` | `server` |
+| `homeBook`, `flatReader` | `server` |
 
 ### `draw.mjs`
 

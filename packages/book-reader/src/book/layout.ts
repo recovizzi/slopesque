@@ -11,9 +11,10 @@
 // on the block; their insides take the endpapers' places. Stapled, it has no spine: its cover is folded round its
 // sheets (the fold as wide as the block and the two covers, `scene/fold.ts`); perfect bound, a flat glued spine as wide as the printer makes it (`perfectSpineMm`): the
 // sheets drawn as thick as that width says.
-import type { CoverGeometry, RenderPreset } from '@slopesque/book';
+import type { Binding, CoverGeometry, RenderPreset } from '@slopesque/book';
 import { perfectSpineMm } from '@slopesque/book/geometry';
-import { HARDCOVER, type EngineBinding, type EngineBook } from './source.js';
+import { HARDCOVER } from '@slopesque/book/reader-rules';
+import type { EngineBook } from './source.js';
 
 export interface BookDims {
   /** A soft cover: its covers are leaves that curl (no board). */
@@ -54,7 +55,7 @@ export function bookDims(
   sheets: number,
   cover: CoverGeometry,
   b: RenderPreset['book'],
-  binding: EngineBinding = HARDCOVER,
+  binding: Binding = HARDCOVER,
   softCm = 0,
 ): BookDims {
   const W = trimMm.w / 10;
@@ -116,7 +117,7 @@ export const engineDims = (book: EngineBook, preset: RenderPreset): BookDims =>
   bookDims(book.trimMm, book.sheets, book.cover, preset.book, book.binding, softThickness(book.binding, preset));
 
 /** A soft cover's thickness from the preset (a hard cover: none). */
-const softThickness = (binding: EngineBinding, preset: RenderPreset): number =>
+const softThickness = (binding: Binding, preset: RenderPreset): number =>
   binding.kind === 'hardcover' ? 0 : preset.softCover.thicknessCm;
 
 export type LeafKind = 'front' | 'sheet' | 'back';

@@ -5,7 +5,7 @@
 import { Line3, Vector3, type Object3D } from 'three';
 import type { BookEngine } from '../engine/engine.js';
 import { deltaE2000, rgbLab, type Lab } from './colour.js';
-import { readAround } from './fidelity.js';
+import { drawWithout, readAround, screenAt } from './read.js';
 
 export interface FoldCheck {
   /** The mean ΔE2000 between the fold with its staples and without them, off their wire. */
@@ -21,22 +21,17 @@ const ALONG = 24;
 /** How far from the fold's edge the cover is read (cm), and which step of the fold by that edge. */
 const COVER_IN = 0.4;
 
-const screen = (e: BookEngine, p: Vector3) => {
-  const v = p.clone().project(e.stage.camera);
-  const s = e.stage.size;
-  return { x: ((v.x + 1) / 2) * s.w, y: ((1 - v.y) / 2) * s.h };
-};
-
 /** Every point's colour on a picture drawn now, with `hide` hidden. */
 function readAll(e: BookEngine, points: Vector3[], hide: Object3D | null): Lab[] {
-  e.afterPose = hide ? () => void (hide.visible = false) : null;
-  e.draw();
-  const out = points.map(p => {
-    const at = screen(e, p);
-    return rgbLab(readAround(e, at.x, at.y, 0));
-  });
-  e.afterPose = null;
-  return out;
+  return drawWithout(
+    e,
+    () => (hide ? [hide] : []),
+    () =>
+      points.map(p => {
+        const at = screenAt(e, p);
+        return rgbLab(readAround(e, at.x, at.y, 0));
+      }),
+  );
 }
 
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);

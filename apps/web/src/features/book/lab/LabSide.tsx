@@ -2,8 +2,8 @@
 // quality, the scenarios, the debugging helpers (LabChecks.tsx), the engine's numbers (LabStats.tsx) and the preset's
 // live settings (the Tweakpane, mounted in `paneBox`).
 import { useRef, useState, type ReactNode } from 'react';
-import type { Background, BookShape } from '@slopesque/book';
-import type { BookEngine, EngineBinding, EngineBook, Quality } from '@slopesque/book-reader';
+import type { Background, Binding, BookShape } from '@slopesque/book';
+import type { BookEngine, EngineBook, Quality } from '@slopesque/book-reader';
 import type { DebugLayer, LabPasses } from '@slopesque/book-reader/lab';
 import { Button, Field, FileInput, Note, ScrollArea, Select, Stack } from '../../../design';
 import { drawnLabBook, openBookFile, type Opened } from './book-file';
@@ -15,7 +15,7 @@ import { SCENARIOS, type Scenario } from './scenarios';
 
 export interface LabChoice {
   shape: BookShape;
-  binding: EngineBinding;
+  binding: Binding;
   pages: number;
   background: Background['kind'];
   /** The quality chosen in the list (none yet: the preset's own default, the list showing « high »). */

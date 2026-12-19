@@ -19,7 +19,7 @@ import { BlobParts } from './parts';
 
 export const EPUB_TYPE = 'application/epub+zip';
 
-/** A page's picture as rendered for the EPUB: its JPEG (PNG with transparency) and its size. */
+/** A page's picture as rendered for the EPUB: its JPEG and its size. */
 export interface EpubPicture {
   bytes: Uint8Array;
   image: EpubImage;
@@ -31,7 +31,7 @@ export interface EpubJob {
   texts: readonly string[];
   side: EpubSide;
   now: Date;
-  /** The page rendered for its box (`page.box`) at its size (`page.size`). */
+  /** The page rendered for its box (`page.box`) at the job's side. */
   picture(page: EpubPage): Promise<EpubPicture>;
   /** The MP3 of a sound of the book (its asset). */
   sound(assetId: string): Promise<Uint8Array>;
@@ -42,7 +42,6 @@ export interface EpubJob {
 
 const encoder = new TextEncoder();
 const JPEG = [0xff, 0xd8, 0xff];
-const PNG = [0x89, 0x50, 0x4e, 0x47];
 const startsWith = (b: Uint8Array, magic: readonly number[]) => magic.every((x, i) => b[i] === x);
 
 export class EpubError extends Error {}
@@ -64,9 +63,8 @@ export async function makeEpub(job: EpubJob): Promise<{ blob: Blob; name: string
   for (const page of model.pages) {
     const { bytes, image } = await job.picture(page);
     job.signal?.throwIfAborted();
-    if (!startsWith(bytes, image.type === 'png' ? PNG : JPEG))
-      throw new EpubError(`${page.label} : l'image n'est pas un ${image.type === 'png' ? 'PNG' : 'JPEG'}.`);
-    zip.add(EPUB_PATHS.image(page, image), bytes, true);
+    if (!startsWith(bytes, JPEG)) throw new EpubError(`${page.label} : l'image n'est pas un JPEG.`);
+    zip.add(EPUB_PATHS.image(page), bytes, true);
     zip.add(EPUB_PATHS.page(page), encoder.encode(epubPageXhtml(model, page, image)), false);
     images.push(image);
     step();
