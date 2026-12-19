@@ -2,7 +2,7 @@
 // opened by a right click, by a long press of a finger or a pen (`TOUCH_HOLD_MS`, the finger kept still: the library's long press, pointer-drag.ts), or by Shift+F10 /
 // the Menu key on what has the focus, then under that element. At a point it opens under the pointer, and anywhere it is
 // a FloatingMenu (`place="point"`): in <body>, its width its items', kept inside the panel (the other side of the point,
-// or above it, when there is no room). Its entries are a Menu's — MenuItem (`danger`, `keys`…), MenuSection — and the
+// or above it, when there is no room), over the window its element is in (its area is where it comes `from`). Its entries are a Menu's — MenuItem (`danger`, `keys`…), MenuSection — and the
 // arrows go from one to the next; Escape closes it (the layered pieces' rule) and gives the focus back to what had it;
 // an item closes it as it acts. A press that opened it by touch does not click what is under the finger. A field that
 // is typed in keeps the browser's own menu, and a nested ContextMenu is the one that opens (the first to handle the event).
@@ -36,6 +36,8 @@ const pointerOf = (e: Event) => ('pointerType' in e && typeof e.pointerType === 
 export function ContextMenu({ label, items, disabled, touchHold = true, children }: ContextMenuProps) {
   const [opening, setOpening] = useState<Opening | null>(null);
   const [point, setPoint] = useState<HTMLElement | null>(null);
+  /** Its area: where a menu opened at a point comes from (over the window it is in). */
+  const [area, setArea] = useState<HTMLElement | null>(null);
   /** What had the focus: it gets it back. */
   const [opener, setOpener] = useState<HTMLElement | null>(null);
   const hold = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null);
@@ -100,6 +102,7 @@ export function ContextMenu({ label, items, disabled, touchHold = true, children
   const anchor = !opening ? null : 'el' in opening ? opening.el : point;
   return (
     <div
+      ref={setArea}
       className="context-area"
       onContextMenu={onContextMenu}
       onKeyDown={onKeyDown}
@@ -122,7 +125,7 @@ export function ContextMenu({ label, items, disabled, touchHold = true, children
           document.body,
         )}
       {anchor && (
-        <FloatingMenu anchor={anchor} place="point" focusBack={opener} label={label} onClose={close}>
+        <FloatingMenu anchor={anchor} from={area} place="point" focusBack={opener} label={label} onClose={close}>
           {items(close)}
         </FloatingMenu>
       )}

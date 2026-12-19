@@ -150,6 +150,8 @@ export function MenuSection({ title, children }: { title: string; children: Reac
 
 export interface FloatingMenuProps {
   anchor: HTMLElement;
+  /** Where it opened from, when its anchor is a point of the view (Floating's `from`). */
+  from?: HTMLElement | null;
   onClose: () => void;
   label: string;
   className?: string;
@@ -167,6 +169,7 @@ export interface FloatingMenuProps {
 
 export function FloatingMenu({
   anchor,
+  from,
   onClose,
   label,
   className,
@@ -179,6 +182,7 @@ export function FloatingMenu({
   return (
     <Floating
       anchor={anchor}
+      from={from}
       onClose={onClose}
       portal
       fit

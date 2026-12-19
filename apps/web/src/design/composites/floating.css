@@ -1,5 +1,6 @@
 /* Floating: the surface of a window next to its button (.pop): fixed (its component sets top, left, width and
-   height), at the floating windows' depth, rounded, shadowed and clipped; hidden by `hidden`. Its background and
+   height), at the floating windows' depth (opened from a window: over it, .over-window), rounded, shadowed and
+   clipped; hidden by `hidden`. Its background and
    border are its content's, or its own (.pop-surface: the theme's surface, border and text — the glass tone's when
    it opened from the glass, glass.css). No custom property. */
 .pop {
@@ -8,6 +9,9 @@
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   overflow: hidden;
+}
+.pop.over-window {
+  z-index: var(--z-pop-window);
 }
 .pop-surface {
   background: var(--surface);

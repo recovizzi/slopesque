@@ -13,7 +13,9 @@
 // Opened from the glass (its anchor in a `.glass` or a `.glass-tone`): `.glass-tone`, what it holds in the glass's
 // colours (glass.css: a Menu dark, its text light — openspec ui-library, « Contrôles sur le verre ») and in the tone of
 // the interface it is in (GlassTone: `data-glass`).
-// Props: anchor, onClose, maxW, maxH, fit, hug, under, portal, surface, onPlace, ref, className (its own layout:
+// Opened from a window (a Modal: its anchor, or `from`, in a `.modal`): over that window, not under it (`.over-window`,
+// --z-pop-window). `from`: where it opened from when its anchor is not there (a context menu's point, in <body>).
+// Props: anchor, from, onClose, maxW, maxH, fit, hug, under, portal, surface, onPlace, ref, className (its own layout:
 // `.gif-pop`), the div's attributes.
 import { useEffect, useLayoutEffect, useRef, type HTMLAttributes, type Ref } from 'react';
 import { createPortal } from 'react-dom';
@@ -24,11 +26,15 @@ import { useGlassTone } from './GlassTone';
 
 /** A glass surface, or what opened from one: what a Floating opened from it takes its colours from. */
 const GLASS = '.glass, .glass-tone';
+/** A window (Modal): what floats from it goes over it. */
+const WINDOW = '.modal';
 /** The view's sides kept free (lib/floating.ts: 8 px each). */
 const FIT_MARGIN = 16;
 
 export interface FloatingProps extends HTMLAttributes<HTMLDivElement> {
   anchor: Element;
+  /** Where it opened from, when its anchor is elsewhere (a point of the view): a window's piece goes over the window. */
+  from?: Element | null;
   onClose: () => void;
   maxW?: number;
   maxH?: number;
@@ -48,6 +54,7 @@ export interface FloatingProps extends HTMLAttributes<HTMLDivElement> {
 
 export function Floating({
   anchor,
+  from,
   onClose,
   maxW = 352,
   maxH = 380,
@@ -112,11 +119,12 @@ export function Floating({
   };
   // opened from the glass (its anchor on a glass surface, or in what opened from one): the glass's colours (glass.css)
   const glass = anchor.closest(GLASS) !== null;
+  const overWindow = (from ?? anchor).closest(WINDOW) !== null;
   const tone = useGlassTone();
   const win = (
     <div
       ref={setRef}
-      className={cls('pop', surface && 'pop-surface', glass && 'glass-tone', className)}
+      className={cls('pop', surface && 'pop-surface', glass && 'glass-tone', overWindow && 'over-window', className)}
       data-glass={glass ? tone : null}
       {...rest}
     />

@@ -120,6 +120,7 @@
   --z-pop: 60; /* a floating window, a menu */
   --z-modal-backdrop: 70; /* behind a window */
   --z-modal: 71; /* a window */
+  --z-pop-window: 72; /* a floating window, a menu opened from a window: over it */
   --z-tip: 75; /* the hover tip: over what it explains — a menu's item, a window's control */
   --z-toast: 80; /* a toast: over everything, a window included */
 

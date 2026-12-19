@@ -95,6 +95,35 @@ test("Floating surface: its own, the theme's; opened from the glass, the glass t
   anchor.remove();
 });
 
+test('Floating opened from a window (its anchor, or `from`, in a .modal): over it; elsewhere, at its own depth', () => {
+  const win = document.body.appendChild(document.createElement('div'));
+  win.className = 'modal';
+  const inside = win.appendChild(document.createElement('button'));
+  const outside = document.body.appendChild(document.createElement('span'));
+  const { unmount } = render(
+    <Floating anchor={inside} onClose={vi.fn()} portal role="menu">
+      x
+    </Floating>,
+  );
+  expect(screen.getByRole('menu').className).toBe('pop over-window');
+  unmount();
+  const r = render(
+    <Floating anchor={outside} from={inside} onClose={vi.fn()} portal role="menu">
+      x
+    </Floating>,
+  );
+  expect(screen.getByRole('menu').className).toBe('pop over-window');
+  r.unmount();
+  render(
+    <Floating anchor={outside} onClose={vi.fn()} portal role="menu">
+      x
+    </Floating>,
+  );
+  expect(screen.getByRole('menu').className).toBe('pop');
+  win.remove();
+  outside.remove();
+});
+
 test("Floating fit: its height its content's, at most maxH", () => {
   const anchor = document.body.appendChild(document.createElement('button'));
   const tall = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(90);

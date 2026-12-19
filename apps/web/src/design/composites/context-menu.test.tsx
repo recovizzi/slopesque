@@ -132,3 +132,18 @@ test('touchHold off: a finger’s long press opens nothing, the browser’s own 
   act(() => vi.advanceTimersByTime(HOLD_MS + 50));
   expect(menu()).not.toBeNull();
 });
+
+test('in a window (a Modal), a menu opened at the pointer or under the element goes over the window', () => {
+  render(
+    <div className="modal">
+      <Card />
+    </div>,
+  );
+  const card = screen.getByRole('button', { name: 'Page 3' });
+  fireEvent.contextMenu(card, { clientX: 20, clientY: 20 });
+  expect(menu()?.closest('.pop')?.classList.contains('over-window')).toBe(true);
+  fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+  card.focus();
+  fireEvent.keyDown(card, { key: 'F10', shiftKey: true });
+  expect(menu()?.closest('.pop')?.classList.contains('over-window')).toBe(true);
+});
