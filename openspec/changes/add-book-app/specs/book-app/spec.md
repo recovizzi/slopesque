@@ -907,12 +907,20 @@ d'exemple (carré, portrait, paysage, chacun dans les trois reliures) ou un `.mp
 souple, des **préréglages** JSON (le préréglage par
 défaut versionné dans le dépôt, une surcharge par livre gardée dans le projet, « Copier le JSON »), des aides de débogage
 (images/s, mémoire GPU estimée, fil de fer, axe du pli, point d'accroche) et des scénarios rejouables pour les preuves et
-l'e2e. Elle sert à la porte de validation du rendu.
+l'e2e. Elle a servi à la porte de validation du rendu (G1, fermée au round r9 : le préréglage par défaut est celui de
+la V1, décision 120) et reste pour affiner le rendu plus tard. Le Lab MUST rester au développement : ni dans
+l'extension publiée, ni dans l'image du serveur ni sur l'hôte des livres, ni dans le lecteur d'un livre publié ou
+téléchargé ; une vérification des constructions MUST échouer si son code ou son entrée s'y trouve.
 Spec : F-100, F-104, F-105, F-106, F-107, F-108.
 
 #### Scenario: Absente de l'extension
 - **WHEN** on cherche `book-lab` dans la construction de l'extension
 - **THEN** elle n'y est pas ; `pnpm dev` puis `?book-lab` l'ouvre
+
+#### Scenario: Absente du livre publié et du livre téléchargé
+- **WHEN** la construction du lecteur (le fichier que servent l'hôte des livres et que porte un livre téléchargé)
+  contiendrait un module du Lab
+- **THEN** la construction échoue en le nommant
 
 ### Requirement: Terminer
 « Terminer » SHALL ouvrir une fenêtre en deux étapes « 1 Présentation · 2 Sorties » (sur tout le volet sous 600 px).

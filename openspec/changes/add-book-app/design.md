@@ -1177,6 +1177,29 @@ décisions 112 à 117 ; la liste : `tasks.md` §16).
   téléphone : par « Plus… »), LinkedIn, Signal, Snapchat, Instagram, Discord, Mastodon, Reddit, le QR code. La
   construction du lecteur échoue si l'avis manque ou si « slopesque » apparaît dans son JS ou sa CSS.
 
+### 19j. Round r9 : le QR code téléchargé et copié, G1 fermé, le Lab au développement (2026-12-19)
+
+Les mots de Rémi : `.ai-docs/apps-011/work/round-r9/remi-2026-12-19.txt` ; décisions 118 à 121 ; la liste :
+`tasks.md` §17.
+
+- **Le QR code (décision 118).** Une seule source : les modules que `lib/qr.ts` calcule pour le code affiché (même
+  texte, même niveau). Le SVG reprend la géométrie de `QrCode` (le fond blanc, le tracé noir, la marge de quatre
+  modules ; les couleurs écrites dans le fichier, qui doit se lire hors du panneau) ; le PNG et le JPG sont dessinés
+  sur un `OffscreenCanvas` à une échelle entière choisie pour atteindre 1024 px au moins, sans lissage ; le JPG part
+  d'un fond blanc. Le fichier s'enregistre par `lib/save-file.ts` (le lien caché d'un composant), nommé d'après le
+  livre. « Télécharger le QR code » est un `MenuButton` de `design/` (trois entrées) ; le code est entouré d'un
+  `ContextMenu` (« Copier l'image », un trait, les trois téléchargements) et prend le focus pour la touche Menu et
+  Maj+F10. La copie demande le presse-papiers dans le geste même (`ClipboardItem` avec la promesse du PNG, comme la
+  visionneuse), la dit, ou dit le refus et propose le téléchargement.
+- **Le Lab (décision 120).** Le Lab vit dans `features/book/lab/` (`?book-lab`, chargé par `main.tsx` seulement quand
+  `import.meta.env.DEV` ou le mode `kit`) et dans l'entrée `lab` de `@slopesque/book-reader` (outils de mesure). La
+  construction de l'extension le laisse de côté (la sonde `tools/release-probe.mjs` cherche `book-lab` et `tweakpane`
+  dans l'extension publiée) ; l'image du serveur ne copie du lecteur que `reader.iife.js`, `reader.css`,
+  `reader.json` et les polices ; la construction du lecteur échoue si un module de `src/lab/` entre dans
+  `reader.iife.js` (le fichier que servent l'hôte des livres et que porte un livre téléchargé). Le coût du Lab dans
+  `pnpm dev` est mesuré au round r9 (démarrage, mémoire, processeur au repos, sans l'ouvrir puis ouvert) ; l'option
+  de lancement n'existe que si la mesure la justifie (le résultat : `tasks.md` 17.3).
+
 ## Risks / Trade-offs
 
 - **Les extensions cassent Dessin, Texte riche ou Propositions** (R-05) → tout derrière un champ de profil ou une prop

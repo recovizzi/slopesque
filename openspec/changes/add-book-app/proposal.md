@@ -444,6 +444,36 @@ round r5 de `tasks.md` §13 ; design §19e) :
     attendre), pour « minimiser les développements complémentaires et réaliser une release le plus tôt possible une fois
     l'app validée » ; rien de cette liste n'est développé dans ce round.
 
+118. **Le QR code du livre publié : le télécharger et le copier** (round r9 ; « il faut en plus des bouton copier le
+    lien, ouvrir, envoyer dans le chat avoir ensuite un bouton télécharger le qr code afin de choisir entre le
+    télécharger en png, jpg et si il est facilement disponible en svg pour n'avoir aucune perte du au format » ; « Un
+    clique droit sur le code qr doit aussi permettre de le copier avec un menu custom afin de le mettre en image dans le
+    presse papier ») : dans le bloc « Partager » de l'atelier, après « Copier le lien », « Ouvrir » et « Envoyer le lien
+    dans le chat », un bouton **« Télécharger le QR code »** propose **PNG, JPG et SVG** (le SVG : le code sans aucune
+    perte) ; un **clic droit** sur le code (ou la touche Menu, Maj+F10 sur le code qui a le focus, un appui long au
+    doigt) ouvre le **menu du jeu** (`ContextMenu` de `design/`, jamais celui du navigateur) avec **« Copier l'image »**
+    (le code en PNG dans le presse-papiers) et les trois téléchargements.
+119. **La méthode de partage et le menu du round r8 sont validés tels quels** (« Pour le reste je valide la méthode de
+    partage et le menu que tu as fait ») : les « à confirmer » du round r8 (`AVANT-RELEASE.md` Q9) restent comme
+    recommandés : Facebook par `sharer.php` ; pas de QR code dans le menu « Partager » du livre publié en V1 ; le menu suit
+    le thème clair ou sombre du système et la barre garde son verre sombre ; l'intention `book:send`, le champ
+    `pageCount`, la phrase de la console après `books:delete` et « Lien envoyé dans le chat ». `sms:?&body=` sans
+    destinataire reste à essayer sur de vrais téléphones pendant la recette en production.
+120. **G1 fermé : le rendu actuel du livre est celui de la V1** (« je valide le rendu actuel du livre alors on peut
+    conserver les paramétrage actuel ») : le préréglage `packages/book-reader/presets/default.json` est figé tel quel
+    (tâche 4.12). **Le Lab reste, pour le développement seulement** (« le lab n'a pas sa place en prod et doit bien être
+    uniquement sur le local dev ») : ni dans l'extension publiée, ni dans l'image du serveur ni sur l'hôte des livres, ni
+    dans le lecteur d'un livre publié ou téléchargé ; une vérification de la construction le garde. S'il coûte à `pnpm
+    dev` alors que personne ne l'ouvre, il ne démarre qu'avec une option de plus à la commande ; sinon, rien ne change
+    (« si ce n'est pas gourmand alors on conserve la méthode actuel ») : tranché par la mesure (design §19j).
+121. **La vérification complète vient après la validation de Rémi** (« on la fera une fois que j'aurais validé le rendu
+    des derniers changements à faible impact comme ça cela nous servira de vérife de qualité de codebase avant de merge
+    notre nouvelle apps sur main puis ensuite on fera la release une fois la ci entièrement passé ») : Rémi essaie les
+    changements du round r9, confirme les points essentiels et valide l'application ; puis une seule porte complète,
+    qui sert aussi de contrôle de qualité de la base de code avant la fusion dans `main` ; la release vient une fois la
+    CI entièrement passée. Les autres questions de `AVANT-RELEASE.md` (Q2, Q4 à Q8) restent ouvertes jusqu'à sa
+    validation.
+
 ## What Changes
 
 - **Nouvelle application « Ma Petite Histoire »** (`apps/web/src/features/book/`, id `book`, mémoire `device`) :

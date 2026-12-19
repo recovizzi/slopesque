@@ -162,11 +162,12 @@ liste dans son compte rendu les exigences (`F-`/`T-`) qu'elle couvre et joint se
       T-103, TS-FRT-*
 - [x] 4.11 [e2e] Scènes du moteur en mode test (couverture fermée, planche 2, page à 50 % depuis le coin haut, zoom ×2,
       tranche, trois fonds ; aperçu du panneau) ; **porte M4** — Sonnet · TS-LEC-*, T-112
-- [ ] 4.12 [docs] **G1** : Rémi essaie `?book-lab` et l'aperçu dans le panneau (tournage, brillance, arrivée, fonds) ;
+- [x] 4.12 [docs] **G1** : Rémi essaie `?book-lab` et l'aperçu dans le panneau (tournage, brillance, arrivée, fonds) ;
       ajustements ; préréglage figé ; seuil de fidélité des couleurs (T-133) ; décision sur une bibliothèque de tournage
       (critères de Rémi) ; ses points ouverts sont les questions Q6-06 à Q6-12 de `.ai-docs/apps-011/QUESTIONS-6.md`
       (sens de rotation du livre fermé, tournage, brillance, arrivée, fonds, bibliothèque, seuil ΔE) ; répondues le
-      2026-12-16 (proposal 39–51 ; round r1, §8) ; restent les préréglages, réglés avec Rémi après le round r1 — Opus
+      2026-12-16 (proposal 39–51 ; round r1, §8) ; restent les préréglages, réglés avec Rémi après le round r1 — Opus ; **fermée au round r9** : le rendu
+      actuel et le préréglage par défaut sont ceux de la V1 (décision 120, 17.0)
 
 ## 5. M5 — Sons
 
@@ -758,3 +759,21 @@ chat).
       flatReader` : 71 ✓, 0 ✗ ; la suite `run` entière : 813 ✓, 0 ✗ (le chat a changé : une sorte de message, le
       contexte des lignes, la clé de la mémoire du chat ; `run.mjs` n'a pas de filtre d'étapes) ; la porte de release
       refera toutes les suites
+
+## 17. Round r9 (le QR code, G1 fermé, le Lab au développement, 2026-12-19)
+
+Rémi valide le partage et le menu du round r8, ferme G1 et demande le téléchargement et la copie du QR code (proposal,
+décisions 118 à 121 ; design §19j ; ses mots : `.ai-docs/apps-011/work/round-r9/remi-2026-12-19.txt`). Tests limités à
+chaque changement ; la porte du round : `pnpm check`, build (développement et `SLOPESQUE_RELEASE=1`), `?kit`, les
+étapes du livre touchées. La vérification complète vient après la validation de Rémi (décision 121).
+
+- [x] 17.0 [docs] Le round r9 écrit dans ce changement (proposal 118 à 121, design §19j, specs `book-publish` et
+      `book-app`, 4.12 fermée) et les réponses dans `AVANT-RELEASE.md` — Opus (orchestrateur)
+- [ ] 17.1 [web] « Télécharger le QR code » (PNG, JPG, SVG) et le menu du clic droit sur le code (« Copier l'image »,
+      les téléchargements), au clavier aussi ; tests du composant (formats, modules, presse-papiers, menu), étape
+      `publish` ; captures clair et sombre à 780 et 360 px — Opus
+- [ ] 17.2 [book-reader, tools] Le Lab hors de toute construction publiée : la construction du lecteur échoue si un
+      module du Lab entre dans `reader.iife.js` ; la sonde de l'extension publiée et l'image du serveur vérifiées — Opus
+- [ ] 17.3 [tools] Le coût du Lab dans `pnpm dev`, mesuré (démarrage, mémoire, processeur au repos, sans l'ouvrir puis
+      ouvert) ; l'option de lancement seulement si la mesure la justifie — Opus
+- [ ] 17.4 [e2e] Porte du round (limitée) — Opus (orchestrateur)

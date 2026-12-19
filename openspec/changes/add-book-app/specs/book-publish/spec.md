@@ -427,6 +427,34 @@ Spec : F-145g, F-145i, F-007.
 - **WHEN** Hugo scanne le QR code affiché à côté de l'adresse
 - **THEN** son téléphone ouvre le livre de Léa
 
+### Requirement: Télécharger et copier le QR code
+Le bloc « Partager » de l'atelier SHALL avoir, après « Copier le lien », « Ouvrir » et « Envoyer le lien dans le
+chat », un bouton **« Télécharger le QR code »** qui propose **PNG**, **JPG** et **SVG** (round r9, décision 118). Le
+fichier MUST porter exactement le code affiché (mêmes modules, même niveau de correction), avec sa marge de quatre
+modules, noir sur blanc : le PNG et le JPG à **1024 px de côté au moins**, chaque module un nombre entier de pixels (net à
+l'impression), le JPG sur fond blanc ; le SVG sans perte (un tracé, aucune image incluse). Son nom MUST venir du nom du
+livre. Un **clic droit** sur le code (et la touche Menu ou Maj+F10 sur le code qui a le focus, un appui long au doigt)
+MUST ouvrir le menu du jeu (`ContextMenu` de `design/`), jamais celui du navigateur : **« Copier l'image »** (le code en
+PNG dans le presse-papiers) puis les trois téléchargements. La copie MUST être dite (« QR code copié ») et un refus du
+navigateur dit clairement, avec le téléchargement proposé à la place.
+
+#### Scenario: Télécharger en SVG
+- **WHEN** Léa appuie sur « Télécharger le QR code » puis « SVG »
+- **THEN** le navigateur enregistre un fichier `.svg` nommé d'après son livre, dont les modules sont ceux du code affiché
+
+#### Scenario: Copier par le clic droit
+- **WHEN** Léa fait un clic droit sur le QR code puis choisit « Copier l'image »
+- **THEN** le presse-papiers reçoit le code en PNG et le panneau dit « QR code copié » ; le menu du navigateur ne s'est
+  pas ouvert
+
+#### Scenario: Le navigateur refuse la copie
+- **WHEN** le navigateur ne sait pas copier une image ou la refuse
+- **THEN** le panneau le dit et propose de télécharger le code plutôt ; rien d'autre ne change
+
+#### Scenario: Au clavier
+- **WHEN** Léa met le focus sur le QR code et appuie sur Maj+F10
+- **THEN** le même menu s'ouvre sous le code ; Échap le ferme et rend le focus au code
+
 ### Requirement: Aperçu de lien par Open Graph
 La page d'un livre publié SHALL porter `og:title` (le titre), `og:description`, `og:type` `book`, `og:url`,
 `book:author` (le nom d'auteur du livre) et `og:image`, une adresse **absolue** vers une image 1200 × 630 que le
