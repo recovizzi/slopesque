@@ -15,11 +15,6 @@
   display: block;
   overflow: hidden;
   max-width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
   text-align: start;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -37,14 +32,6 @@
   font-size: var(--text-sm);
   color: var(--muted);
 }
-button.mph-save {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
 .mph-save.is-failed {
   color: var(--danger);
   font-weight: 700;
@@ -60,14 +47,9 @@ button.mph-save {
 }
 .mph-page-nav-label {
   padding: 0 var(--space-2);
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
   font-size: var(--text-sm);
   font-weight: 600;
   white-space: nowrap;
-  cursor: pointer;
 }
 /* narrow: « Versions… » in « ⋯ », the counter without its word */
 .mph-studio[data-width='narrow'] .mph-versions-menu,

@@ -14,11 +14,13 @@ export {
   useDismiss,
   useEscape,
   useFileDrop,
+  useFullscreen,
   useKeyed,
   useMedia,
   type FileDropOptions,
 } from './hooks';
 export { useLongPress } from './long-press';
+export { usePointerDrag, type PointerDragHandlers, type PointerDragOptions, type PointerPoint } from './pointer-drag';
 export { Avatar, type AvatarProps, type AvatarSize } from './primitives/Avatar';
 export { Badge, type BadgeProps, type BadgeSize, type BadgeTone } from './primitives/Badge';
 export {
@@ -75,6 +77,7 @@ export { Floating, type FloatingProps } from './composites/Floating';
 export { GlassToneButton, GlassToneProvider, type GlassTone, type GlassToneButtonProps } from './composites/GlassTone';
 export { HoverTip } from './composites/HoverTip';
 export { ImageGrid, type ImageGridItem, type ImageGridProps } from './composites/ImageGrid';
+export { InlineEdit, type InlineEditProps } from './composites/InlineEdit';
 export { InputGroup, type InputGroupProps } from './composites/InputGroup';
 export { Lightbox, type LightboxProps } from './composites/Lightbox';
 export { List, ListRow, type ListProps, type ListRowProps } from './composites/List';
@@ -91,6 +94,7 @@ export { PageCard, type PageCardProps } from './composites/PageCard';
 export { Panel, PanelHead, type PanelHeadProps, type PanelProps, type PanelTone } from './composites/Panel';
 export { Popover, type PopoverProps } from './composites/Popover';
 export { Reader, type ReaderProps } from './composites/Reader';
+export { RenameDialog, type RenameDialogProps } from './composites/RenameDialog';
 export { RichInput, type RichInputHandle, type RichInputProps, type RichPicture } from './composites/RichInput';
 export { RichSelect, type RichOption, type RichSelectProps } from './composites/RichSelect';
 export { CustomEmoji, RichText, type RichTextProps } from './composites/RichText';
@@ -106,6 +110,7 @@ export {
   type SuggestListState,
   type SuggestShown,
 } from './composites/SuggestList';
+export { Swatches, type SwatchesProps } from './composites/Swatches';
 export { Tabs, type TabItem, type TabsProps } from './composites/Tabs';
 export { Tilt, type TiltProps } from './composites/Tilt';
 export { Timer, type TimerProps } from './composites/Timer';

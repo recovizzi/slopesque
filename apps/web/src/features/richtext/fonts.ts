@@ -4,7 +4,7 @@
 // book's own font by its family (the book declares it). The same everywhere: editor, preview, reader, card.
 import { useEffect } from 'react';
 import { fontCss, type FontKey, type FontRef } from '@slopesque/shared';
-import { FONTS, fontStack, loadFonts } from '../draw/editor/fonts';
+import { FONTS, fontStack, loadFonts } from '../../fonts';
 
 /** The bundled fonts, in their order (the handwritten ones first): key, label, kind. */
 export { FONTS };

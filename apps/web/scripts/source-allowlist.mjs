@@ -175,9 +175,13 @@ export const NO_KIT = {
     'a function, no view: the book studio’s strip of pages and its frieze of sounds keep the page open in view with it, nothing else scrolled (tested)',
   useEscape:
     'a hook, no view: every layered piece closes with it, and the Launcher (tested: the piece opened last takes Escape)',
+  useFullscreen:
+    'a hook, no view: the book studio’s « Plein écran » and its preview’s (tested: the document, an element)',
   useKeyed: 'a hook, no view: the card table’s choices that hold for a turn (my cards, a bid, my chips) (tested)',
   useLongPress:
     'a hook, no view: the long press of Dessin’s « ‹ Précédent » / « Suivant › », which goes to an end (tested)',
+  usePointerDrag:
+    'a hook, no view: the book studio’s pages moved in their list and its sounds carried to the frieze (tested: threshold, drop, Escape, a finger’s hold)',
   useMedia: 'a hook, no view: the Marquee stands still with it, the Paquets de cartes narrow (tested)',
   useNow: 'a hook, no view: the clock under Countdown and Elapsed, which the ?kit page shows (tested)',
   toolbarRows:

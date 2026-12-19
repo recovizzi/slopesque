@@ -1,8 +1,8 @@
-// The handle's SVG (design.md § 4, spec « Télécharger »): the text of a vector work with its texts as texts, null (and
-// the reasons in `info()`) for a work with a picture; the fonts' embedding (base64 of the woff2 file).
+// The handle's SVG (spec « Télécharger »): the text of a vector work with its texts as texts, null (and
+// the reasons in `info()`) for a work with a picture; the fonts' embedding.
 import { makeImage, makeText, type DrawDocument } from '@slopesque/draw';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { svgFonts, toBase64 } from './fonts/svg-fonts';
+import { svgFonts } from './fonts/svg-fonts';
 import { editorHandle } from './handle';
 import { blank, plus, storeOf } from './test/docs';
 import { fakeRenderer } from './test/fake-engine';
@@ -54,11 +54,6 @@ describe('handle.apply()', () => {
     h.apply(fade(0.4), { gesture: 'opacity' });
     expect(store.getState().history.past.length).toBe(steps + 1);
   });
-});
-
-test('a font file as base64, chunk by chunk (no stack overflow on a large file)', () => {
-  expect(toBase64(new Uint8Array([104, 105]))).toBe('aGk=');
-  expect(toBase64(new Uint8Array(200_000)).length).toBe(Math.ceil(200_000 / 3) * 4);
 });
 
 describe('the fonts an SVG embeds', () => {

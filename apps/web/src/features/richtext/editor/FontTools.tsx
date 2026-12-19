@@ -21,7 +21,7 @@ const DEFAULT = 'Par défaut';
 const same = (a: FontRef | null, b: FontRef | null) => JSON.stringify(a) === JSON.stringify(b);
 const fmt = (n: number) => n.toLocaleString('fr-FR');
 
-export function FontMenu({ editor, bookFonts = [] }: { editor: Editor; bookFonts?: readonly string[] }) {
+export function FontMenu({ editor, hostFonts = [] }: { editor: Editor; hostFonts?: readonly string[] }) {
   const font = useEditorState({ editor, selector: ({ editor: e }) => JSON.stringify(runStyle(e).font) });
   const now = JSON.parse(font) as FontRef | null;
   const pick = (close: () => void, f: FontRef | null) => () => (close(), setRun(editor, 'font', f));
@@ -58,9 +58,9 @@ export function FontMenu({ editor, bookFonts = [] }: { editor: Editor; bookFonts
               <span style={{ fontFamily: bundledFamily(f.key) }}>{f.label}</span>
             </MenuItem>
           ))}
-          {bookFonts.length > 0 && (
+          {hostFonts.length > 0 && (
             <MenuSection title="Polices du livre">
-              {bookFonts.map(family => {
+              {hostFonts.map(family => {
                 const ref: FontRef = { kind: 'book', family };
                 return (
                   <MenuItem key={family} checked={same(now, ref)} onClick={pick(close, ref)}>

@@ -5,6 +5,7 @@ import type { BookNameReason } from '@slopesque/shared';
 import type { PublishNameReason } from '@slopesque/book';
 import { daysUntil } from '@slopesque/book';
 import { shortDay } from '../finish/context';
+import { formatBytesPair } from '../../../lib/bytes';
 
 /** Why a name cannot be taken, as the field says it under the address. */
 export const NAME_WORDS: Record<BookNameReason, string> = {
@@ -65,12 +66,9 @@ export const booksOnline = (n: number, limit: number) => `${n} livre${n < 2 ? ''
 export const daysLeft = (expiresAt: number, now: number, most: number) =>
   `encore ${left(new Date(expiresAt).toISOString(), now, most)} j · jusqu’au ${day(expiresAt)}`;
 
-const MO = 1024 * 1024;
-const mo = (bytes: number) => (bytes / MO).toLocaleString('fr-FR', { maximumFractionDigits: bytes < 10 * MO ? 1 : 0 });
-
 /** « Préparation des pages (6/14)… ». */
 export const preparing = (done: number, total: number) =>
   total ? `Préparation des pages (${done}/${total})…` : 'Préparation des pages…';
 
 /** « Envoi (12 / 18 Mo)… ». */
-export const sending = (sent: number, total: number) => `Envoi (${mo(sent)} / ${mo(total)} Mo)…`;
+export const sending = (sent: number, total: number) => `Envoi (${formatBytesPair(sent, total)})…`;

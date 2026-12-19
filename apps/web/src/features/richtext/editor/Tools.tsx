@@ -36,7 +36,7 @@ import { AlignMenu, blockItems, ListsMenu, ParagraphMenu, PlaceMenu, ToolMenu, t
  *  are offered with it), the book's own fonts, its palette and its text's own colour, the text's place in its box. */
 export interface ToolsExtras {
   base?: StyleBase;
-  bookFonts?: readonly string[];
+  hostFonts?: readonly string[];
   palette?: readonly string[];
   ink?: string;
   place?: PlaceChoice;
@@ -88,7 +88,7 @@ export function Tools({ editor, short, onLink, extras = {}, tone = 'plain', them
   return (
     <Toolbar label="Mise en forme" orientation="vertical" wrap tone={tone} className="rt-tools">
       <ParagraphMenu editor={editor} h1={s.h1} h2={s.h2} />
-      {parts.fonts && <FontMenu editor={editor} bookFonts={extras.bookFonts} />}
+      {parts.fonts && <FontMenu editor={editor} hostFonts={extras.hostFonts} />}
       {base && !short && <SizeMenu editor={editor} base={base} />}
       {base && !short && <LeadingMenu editor={editor} base={base} />}
       <AlignMenu editor={editor} align={s.align} justify={styles} />

@@ -35,6 +35,7 @@ export function PageThumb({ book, index, src, current, loading, drag, movable, o
     <div className={cls('mph-thumb-item', current && 'is-current')}>
       <ContextMenu label={`Page ${label}`} items={menu} touchHold={false}>
         <Pressable
+          bare
           className={cls(
             'mph-thumb',
             current && 'is-current',
@@ -74,6 +75,7 @@ function PageMore({ name, label, menu }: { name: string; label: string; menu(clo
   return (
     <>
       <Pressable
+        bare
         className="mph-thumb-more"
         aria-label={`Actions : ${name}`}
         data-tip={`Actions : ${name}`}

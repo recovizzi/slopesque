@@ -1,9 +1,10 @@
-# Polices de Dessin
+# Polices fournies
 
-Les seize polices de l'outil Texte (openspec `add-draw-app`, design.md § 14 ; les six dernières, lisibles pour les
-enfants : `add-book-app`), copiées telles quelles des paquets npm de
+Les seize polices de l'outil Texte du Dessin, du menu « Police » du Texte riche et des livres (openspec
+`add-draw-app` ; les six dernières, lisibles pour les enfants : `add-book-app`), copiées telles quelles des paquets npm de
 Fontsource (sous-ensemble `latin` : U+0000-00FF, Œ œ, €, ponctuation ; woff2), chacune dans son dossier avec sa
-licence. Le build les range dans `fonts/<clé>/` (vite.config.ts). Déclarées par `families.ts`, chargées par `load.ts`.
+licence. Le build les range dans `fonts/<clé>/` (vite.config.ts). Déclarées par `families.ts`, chargées par `load.ts`,
+importées par leur entrée `index.ts` seulement (`scripts/draw-boundaries.mjs`).
 
 | Dossier     | Famille               | Paquet                                        | Fichiers         | Licence    |
 | ----------- | --------------------- | --------------------------------------------- | ---------------- | ---------- |

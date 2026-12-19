@@ -2,16 +2,14 @@
 // filling it, the page's words hidden from sight, its sounds and their button —, and the navigation (a minimal table
 // of contents — the cover, the beginning, the end —, the landmarks, the list of pages). Every text of a player is
 // escaped, and stripped of what XML cannot hold.
+import { xmlChars } from '@slopesque/draw';
 import type { Language } from '../schema/common.js';
 import { escapeHtml } from '../html/escape.js';
 import { EPUB_PATHS, fromPackage, fromPage } from './files.js';
 import type { EpubImage, EpubModel, EpubPage } from './model.js';
 
-/** Characters XML 1.0 refuses (controls, lone surrogates, U+FFFE and U+FFFF). */
-const NOT_XML = /[^\t\n\r -퟿-�\u{10000}-\u{10FFFF}]/gu;
-
 /** A text as XML text or as an attribute's value (between double quotes). */
-export const xmlText = (text: string): string => escapeHtml(text.replace(NOT_XML, ''));
+export const xmlText = (text: string): string => escapeHtml(xmlChars(text));
 
 const WORDS: Record<Language, { play: string; stop: string; toc: string; landmarks: string; pages: string }> = {
   fr: {

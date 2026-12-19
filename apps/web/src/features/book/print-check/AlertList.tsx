@@ -23,7 +23,7 @@ export function AlertList({ alerts, label, onChoose, onFix, onCheck }: AlertList
     <Stack as="ul" gap={3} align="stretch" aria-label={label}>
       {alerts.map(a => (
         <li key={a.key} className={cls('mph-print-alert', `is-${a.level}`, a.checked && 'is-checked')}>
-          <Pressable className="mph-print-risk" onClick={() => onChoose(a)}>
+          <Pressable bare className="mph-print-risk" onClick={() => onChoose(a)}>
             <Dot color={levelColour(a.level)} aria-hidden="true" />
             <span>{a.message}</span>
           </Pressable>

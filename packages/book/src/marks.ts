@@ -2,7 +2,7 @@
 // accent), its bleed veiled on the four edges, the binding's side shaded; a hard cover's board edge, its wrap's fold,
 // its hinge hatched and veiled, its safety zone; a soft cover's, an interior page's (its binding's side on the spine;
 // a perfect bound cover's comfort score hatched there). In the drawing's pixels; painted and snapped to by the editor,
-// never rendered. The shape is the editor's `PageMarks` (its host gives them as they are).
+// never rendered. The page's host maps them to the editor's `HostMarks` (a line's kind to its style).
 import { isCover, isSoft, placeMarks, placeOf, placeSpineSide, type Rect } from './geometry.js';
 import type { Book } from './schema/book.js';
 import { pxRect } from './units.js';

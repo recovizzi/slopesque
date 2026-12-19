@@ -49,20 +49,35 @@ describe("the drawing editor's boundaries", () => {
     expect(p).toHaveLength(3);
     expect(p.every(x => /outside features\/draw\/editor\/(fabric|geometry)\//.test(x))).toBe(true);
   });
-  it("lets a host import the editor's entry only, or its fonts' entry (its stylesheets and tests left out)", () => {
+  it("lets a host import the editor's entry only (its stylesheets and tests left out)", () => {
     const p = check({
       'features/draw/app/A.tsx':
         "import { DrawEditor } from '../editor';\nimport { x } from '../editor/import/picture';",
       'features/draw/lab/L.tsx': "import { DrawEditor } from '../editor';",
-      'features/richtext/view/V.tsx': "import { loadFonts } from '../../draw/editor/fonts';",
-      'features/book/B.tsx': "import { FONTS } from '../draw/editor/fonts/index';",
-      'features/book/C.tsx': "import { loadFonts } from '../draw/editor/fonts/load';",
       'features/draw/app/A.test.tsx': "vi.mock('../editor/import/svg', () => ({}));",
       'app/styles.ts': "import '../features/draw/editor/editor.css';",
     });
-    expect(p).toHaveLength(2);
+    expect(p).toHaveLength(1);
     expect(p[0]).toMatch(/^features\/draw\/app\/A\.tsx:2: .*the editor's entry only/);
-    expect(p[1]).toMatch(/^features\/book\/C\.tsx:1: .*fonts\/load inside the drawing editor/);
+  });
+  it('keeps the bundled fonts behind their entry, free of the features and the shell', () => {
+    const p = check({
+      'features/richtext/view/V.tsx': "import { loadFonts } from '../../../fonts';",
+      'features/book/B.tsx': "import { FONTS } from '../../fonts/index';",
+      'features/draw/editor/tools/text.tsx': "import { FONTS } from '../../../../fonts';",
+      'features/book/C.tsx': "import { loadFonts } from '../../fonts/load';",
+      'features/draw/editor/fabric/text.ts': "import { fontStack } from '../../../../fonts/families';",
+      'fonts/families.ts': "import { ENTRIES } from './entries';\nimport { formatBytes } from '../lib/bytes';",
+      'fonts/load.ts': "import { useStudio } from '../features/book/studio/session/state';",
+      'fonts/match.ts': "import { useApp } from '../app/store';",
+      'fonts/fonts.test.ts': "import { FontLoader } from './load';",
+      'features/draw/editor/fonts/measure.test.ts': "import { drawFonts } from '../../../../fonts/load';",
+    });
+    expect(p).toHaveLength(4);
+    expect(p[0]).toMatch(/^features\/book\/C\.tsx:1: imports fonts\/load inside the bundled fonts/);
+    expect(p[1]).toMatch(/^features\/draw\/editor\/fabric\/text\.ts:1: .*fonts\/families inside the bundled fonts/);
+    expect(p[2]).toMatch(/^fonts\/load\.ts:1: .*neither a feature nor the shell/);
+    expect(p[3]).toMatch(/^fonts\/match\.ts:1: .*neither a feature nor the shell/);
   });
   it('keeps the fabric adapter to the component, its entry and the tests', () => {
     const p = check({

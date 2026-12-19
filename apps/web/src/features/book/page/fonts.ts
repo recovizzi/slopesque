@@ -2,7 +2,7 @@
 // fonts declared in the page's fonts while the studio shows it (FontFace, their files given by the studio as object
 // URLs), and every face a rich text's picture may embed — the bundled ones and the book's.
 import { useEffect } from 'react';
-import { FONTS } from '../../draw/editor/fonts';
+import { FONTS } from '../../../fonts';
 import type { FontSource } from '../raster';
 
 /** A face of the book's own fonts: its family, weight, style and the address of its file. */

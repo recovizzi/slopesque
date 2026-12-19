@@ -207,6 +207,7 @@ export { setZone, ZONE_AMOUNT, type ZoneSettings } from './ops/zone.js';
 export { editText, keepFittedSize, styleTexts, type TextPatch } from './ops/text.js';
 // the rich text layer (its text is its host's: the model reads what it needs, rich-text.ts)
 export { RichDocSchema, TextFontSchema, VALIGNS } from './schema.js';
+export { HOST_FONT_PREFIX, hostFamily, hostFontKey, isHostFont, type HostFont } from './schema/parts.js';
 export { makeRich } from './layers.js';
 export { editRich, plainLoses, resizeRich, setRichPicture, toPlain, toRich, type RichPatch } from './ops/rich.js';
 export { plainOfRich, richFontOf, richOfLines, textFontOf, type RunStyle } from './rich-text.js';
@@ -223,6 +224,7 @@ export { stepsBox } from './mix/box.js';
 export { compose, composeRefusal, fitParentTimeline, setPlayback } from './ops/comp.js';
 export { layerCopy, type LayerCopy, pasteLayers, stillCopy, stillCopyPlan, type StillPicture } from './ops/paste.js';
 export { chainMotion, chainRefusal, chainRoom, chainStart } from './ops/chain.js';
+export { xmlChars } from './svg/xml.js';
 export { type SvgBlocker, svgBlockers, type SvgFont, type SvgFonts, toSvg } from './svg/svg.js';
 // reading an SVG file (its import as vectors: the editor walks the sanitised tree)
 export { numberList, parsePathData } from './svg/read-path.js';

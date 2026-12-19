@@ -4,7 +4,7 @@
 // reports to its listeners; the guides a move snapped to are kept here, between the gestures and the painting.
 import type { DrawDocument, Guide, Id, Pt } from '@slopesque/draw';
 import type { EngineEvents, EngineMode, EngineTheme, RestView, Snapper } from '../engine/types';
-import type { PageMarks } from '../host';
+import type { HostMarks } from '../host';
 import type { DrawCanvas } from './canvas';
 import { attachGestures } from './gestures';
 import { attachPainting } from './painting';
@@ -21,7 +21,7 @@ export interface WiredEngine {
   doc(): DrawDocument | null;
   theme(): EngineTheme | null;
   rest(): RestView | null;
-  page(): PageMarks | null;
+  hostMarks(): HostMarks | null;
   snapper(): Snapper | null;
   mode(): EngineMode;
   spaceHeld(): boolean;
@@ -42,7 +42,7 @@ export function wireCanvas(canvas: DrawCanvas, e: WiredEngine) {
     if (!doc || !theme) return null;
     const p = e.previewed;
     const { marks, motion } = p;
-    return { doc, theme, guides: [...guides, ...p.guides], marks, motion, rest: e.rest(), page: e.page() };
+    return { doc, theme, guides: [...guides, ...p.guides], marks, motion, rest: e.rest(), hostMarks: e.hostMarks() };
   });
   attachGestures(canvas, {
     scene: e.scene,

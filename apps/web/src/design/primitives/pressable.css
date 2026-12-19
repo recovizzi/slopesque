@@ -1,0 +1,7 @@
+/* Pressable `bare`: a button without its own look (the feature's class gives the rest, after this sheet). */
+.pressable-bare {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}

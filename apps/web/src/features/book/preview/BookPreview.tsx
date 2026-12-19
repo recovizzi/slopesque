@@ -9,12 +9,12 @@
 import { sheetsOf, type Book } from '@slopesque/book';
 import type { BookEngine } from '@slopesque/book-reader';
 import { Suspense, use, useEffect, useEffectEvent, useRef, useState } from 'react';
-import { cls, LoadingState, Note, useEscape } from '../../../design';
+import { cls, LoadingState, Note, useEscape, useFullscreen } from '../../../design';
 import { useAppShown } from '../../apps/api';
 import type { BookRenders } from '../render';
 import { Controls } from './Controls';
 import { FlatSpread } from './FlatSpread';
-import { useFullscreen, useIdle, useShort, useToggleKeys } from './hooks';
+import { useIdle, useShort, useToggleKeys } from './hooks';
 import { pageAt, positionOf } from './places';
 import { loadReader, testMode } from './reader';
 import { PreviewSound, type SoundBytes } from './Sound';

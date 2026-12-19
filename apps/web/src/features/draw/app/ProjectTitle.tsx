@@ -4,7 +4,7 @@
 // device, 40 MB) and « Réessayer », or, without storage, that nothing is kept — those two marked `data-urgent`: in a
 // narrow panel (where the title is hidden) the editor shows the title for them, state only.
 import { useState, useSyncExternalStore } from 'react';
-import { Button, Pressable, TextInput, cls } from '../../../design';
+import { Button, InlineEdit, Pressable, cls } from '../../../design';
 import { NAME_MAX, cleanName } from './model';
 import { MEMORY_ONLY } from './storage';
 import type { SaveState, SaveStatus } from './useSaver';
@@ -23,33 +23,25 @@ const stateText = (s: SaveState, memory: boolean) =>
   s.kind === 'failed' ? s.message : s.kind === 'saving' ? 'Enregistrement…' : memory ? MEMORY_ONLY : 'Enregistré';
 
 export function ProjectTitle({ name, state, memory, onRename, onRetry }: ProjectTitleProps) {
-  const [typing, setTyping] = useState<string | null>(null);
-  const done = () => {
-    const next = cleanName(typing ?? '');
-    setTyping(null);
-    if (next && next !== name) onRename(next);
-  };
+  const [typing, setTyping] = useState(false);
   const urgent = state.kind === 'failed' || memory;
   return (
     <span className="dw-title" data-urgent={urgent ? '' : undefined}>
-      {typing === null ? (
-        <Pressable className="dw-title-name" data-tip="Renommer" onClick={() => setTyping(name)}>
+      {!typing ? (
+        <Pressable className="dw-title-name" data-tip="Renommer" onClick={() => setTyping(true)}>
           {name}
         </Pressable>
       ) : (
-        <TextInput
+        <InlineEdit
           className="dw-title-input"
           aria-label="Nom du projet"
-          value={typing}
+          value={name}
           maxLength={NAME_MAX}
           autoFocus
-          onChange={e => setTyping(e.target.value)}
-          onBlur={done}
-          onKeyDown={e => {
-            e.stopPropagation(); // the editor's shortcuts stay out of the name
-            if (e.key === 'Enter') done();
-            if (e.key === 'Escape') setTyping(null);
-          }}
+          clean={cleanName}
+          onCommit={onRename}
+          onEnd={() => setTyping(false)}
+          onKeyDown={e => e.stopPropagation()} // the editor's shortcuts stay out of the name
         />
       )}
       <span className={cls('dw-title-state', urgent && 'is-warn')}>

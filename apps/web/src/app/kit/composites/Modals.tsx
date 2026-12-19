@@ -1,13 +1,22 @@
-// ?kit: Modal (sizes sm, md, lg; a form window and its buttons; a tall one, its buttons kept in view) and ConfirmDialog (danger, primary, a subject); the
+// ?kit: Modal (sizes sm, md, lg; a form window and its buttons; a tall one, its buttons kept in view), ConfirmDialog (danger, primary, a subject) and RenameDialog; the
 // buttons of a window (ModalButtons), on a row, then one under the other where they don't hold on one.
 import { useState } from 'react';
-import { Button, ConfirmDialog, Field, Modal, ModalButtons, TextInput, type ModalSize } from '../../../design';
+import {
+  Button,
+  ConfirmDialog,
+  Field,
+  Modal,
+  ModalButtons,
+  RenameDialog,
+  TextInput,
+  type ModalSize,
+} from '../../../design';
 import { KitItem } from '../parts';
 
-export const title = 'Modal, ConfirmDialog';
+export const title = 'Modal, ConfirmDialog, RenameDialog';
 export const order = 91;
 
-type Open = ModalSize | 'form' | 'tall' | 'danger' | 'primary' | 'subject' | null;
+type Open = ModalSize | 'form' | 'tall' | 'danger' | 'primary' | 'subject' | 'rename' | null;
 
 export default function Modals() {
   const [open, setOpen] = useState<Open>(null);
@@ -49,7 +58,21 @@ export default function Modals() {
         <Button variant="ghost" onClick={() => setOpen('subject')}>
           Confirmer (une liste)
         </Button>
+        <Button variant="ghost" onClick={() => setOpen('rename')}>
+          Renommer
+        </Button>
       </div>
+      {open === 'rename' && (
+        <RenameDialog
+          title="Renommer le livre"
+          label="Titre"
+          value="La forêt  des   lucioles"
+          maxLength={120}
+          clean={s => s.replace(/\s+/g, ' ').trim()}
+          onRename={close}
+          onCancel={close}
+        />
+      )}
       {(open === 'sm' || open === 'md' || open === 'lg') && (
         <Modal title={`Une fenêtre ${open}`} size={open} closeButton onClose={close}>
           <p className="modal-text">

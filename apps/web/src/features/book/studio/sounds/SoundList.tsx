@@ -71,6 +71,7 @@ export function SoundList({ live, drag, listen, armed, onArmed, say }: SoundList
                 selected={armed === s.id}
                 media={
                   <Pressable
+                    bare
                     className="mph-sound-handle"
                     style={cssVars({ 'mph-fz-colour': colour })}
                     aria-label={`Choisir ${s.name} pour le poser sur une page`}

@@ -1,5 +1,5 @@
 // A book's imported fonts declared in the page (spec T-160): the drawing writes a text in one as `book:<family>` and
-// asks the page for its faces (features/draw/editor/fonts/load.ts); each face is declared once, from its asset, before
+// asks the page for its faces (fonts/load.ts); each face is declared once, from its asset, before
 // a drawing that uses it is rendered, under the family the drawing asks for (`cssFamily`, as the studio declares it).
 import type { Book } from '@slopesque/book';
 import { cssFamily } from '../page/fonts';

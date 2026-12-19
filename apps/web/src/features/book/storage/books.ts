@@ -16,7 +16,7 @@ import {
 } from '@slopesque/book';
 import { byEdit, rebuildIndex, reconcileIndex, type BookIndex } from './book-index';
 import { BookFiles, copyBook, repairPages } from './files';
-import { sha256 } from './hash';
+import { sha256Hex as sha256 } from '../../../lib/blob-id';
 import { BookGate, type BookLocks, type Held } from './lock';
 import { TreeRenders } from './render-cache';
 import { exportMph, importMph } from './mph-zip';

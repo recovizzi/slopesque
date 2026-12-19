@@ -3,6 +3,7 @@
 // one deleted 30 days after its last OPENING, 40 MB at most per project. Pure: the stores (device.ts, memory.ts) and
 // the home apply them.
 import { PROJECT_BYTES } from '@slopesque/draw';
+import { asStoreError } from '../../../../lib/storage-error';
 
 export const MAX_PROJECTS = 10;
 export const KEEP_DAYS = 30;
@@ -74,8 +75,9 @@ export const LOST = 'Les derniers changements ne sont pas enregistrés.';
 export const MEMORY_ONLY = 'Pas de stockage sur cet appareil : télécharge ton dessin pour le garder.';
 
 /** Any failure of the stores, as a StorageError (a full disk: `QuotaExceededError`). */
-export function asStorageError(e: unknown): StorageError {
-  if (e instanceof StorageError) return e;
-  const name = e instanceof Error || e instanceof DOMException ? e.name : '';
-  return new StorageError(name === 'QuotaExceededError' ? 'quota' : 'broken');
-}
+export const asStorageError = (e: unknown): StorageError =>
+  asStoreError(
+    e,
+    (x): x is StorageError => x instanceof StorageError,
+    kind => new StorageError(kind),
+  );

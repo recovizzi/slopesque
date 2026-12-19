@@ -130,4 +130,11 @@ describe('formatDuration', () => {
     expect(at(3_600_000)).toEqual(['3600 s', '1 h 00', '1 h 00 min', '1:00:00']);
     expect(at(36_061_000)).toEqual(['36061 s', '10 h 01', '10 h 01 min', '10:01:01']);
   });
+
+  test("'nearest' rounds a length to the closest second", () => {
+    const at = (ms: number) => formatDuration(ms, 'short', { round: 'nearest', hours: false });
+    expect([0, 400, 500, 59_500, 3_725_400, -3000].map(at)).toEqual(['0:00', '0:00', '0:01', '1:00', '62:05', '0:00']);
+    expect(formatDuration(1_499, 'seconds', { round: 'nearest' })).toBe('1 s');
+    expect(formatDuration(1_500, 'seconds', { round: 'nearest' })).toBe('2 s');
+  });
 });

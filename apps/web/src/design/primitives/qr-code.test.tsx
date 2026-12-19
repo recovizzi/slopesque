@@ -1,10 +1,19 @@
 // @vitest-environment happy-dom
-// QrCode: an image named by its label, the modules as one path in the quiet margin, black on white by classes; nothing
-// for a text no code holds.
-import { render, screen } from '@testing-library/react';
+// QrCode: its library loaded on demand (its ground of the same size until then); an image named by its label, the
+// modules as one path in the quiet margin, black on white by classes; nothing for a text no code holds.
+import { render, screen, waitFor } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { QrCode } from '..';
 import { qrModules } from '../../lib/qr';
+
+test('before its library is loaded: its ground, its size, its name; then the code', async () => {
+  render(<QrCode value="https://exemple.org/livre" label="Code QR du livre" size={200} />);
+  const svg = screen.getByRole('img', { name: 'Code QR du livre' });
+  expect(svg.getAttribute('width')).toBe('200');
+  expect(svg.querySelector('.qr-ground')).not.toBeNull();
+  expect(svg.querySelector('.qr-dark')).toBeNull();
+  await waitFor(() => expect(svg.querySelector('.qr-dark')).not.toBeNull());
+});
 
 test('an svg image named by its label, the margin of 4 modules around the grid', () => {
   render(<QrCode value="https://exemple.org/livre" label="Code QR du livre" size={200} />);

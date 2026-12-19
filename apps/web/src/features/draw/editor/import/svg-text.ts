@@ -4,7 +4,7 @@
 // slant, alignment (`text-anchor`) and colour, and the matrix that carries it. What it does not read (a `textPath`,
 // per-letter positions, a stroke-only text) is lost or left out; a text with no fill is not drawn.
 import { TEXT_MAX, type FontKey, type Matrix, type Rgba, type TextLayer } from '@slopesque/draw';
-import { matchFont } from '../fonts/match';
+import { matchFont } from '../../../../fonts';
 import type { Style } from './svg-style';
 
 /** A text read, before it is placed: `matrix` carries its own plane (the anchor at (x, y), baseline-based) to the SVG's. */

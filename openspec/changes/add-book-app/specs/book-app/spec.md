@@ -234,7 +234,8 @@ L'atelier SHALL montrer les pages en miniatures **groupées par planche** (la co
 la quatrième seule à gauche), le numéro sous chaque page, la page ouverte cerclée, les pastilles ♪ (un son posé) et du
 contrôle d'impression (orange, rouge), la page blanche ajoutée en pointillés. Les pages MUST se réordonner une par une,
 par glisser-déposer à la souris ou au stylet et au clavier par `Alt+←` / `Alt+→` ; au doigt, glisser fait défiler la
-bande, et **appui long puis glisser** MUST déplacer la page (Q6-03 B, réponse de Rémi du 2026-12-16). En large, la liste
+bande, et **appui long puis glisser** MUST déplacer la page (Q6-03 B, réponse de Rémi du 2026-12-16). **Échap** pendant
+un glisser MUST l'annuler : la page reste à sa place et le geste ne fait rien d'autre (décision 101 f). En large, la liste
 est une colonne ; en normal et étroit, une bande qui défile avec la page ouverte au centre, et « ⊞ » ouvre la grille des
 pages sur tout le volet. Le menu d'une page (clic droit, `Maj+F10`, « ⋯ » ; au doigt, **seulement** « ⋯ » : l'appui long
 ne l'ouvre plus) MUST offrir : Ouvrir, Dupliquer, Insérer une page avant / après (vierge ou page texte), « Faire de cette
@@ -245,6 +246,11 @@ Spec : F-052, F-053, F-055, F-065, F-066.
 #### Scenario: Réordonner
 - **WHEN** Léa glisse la page 5 avant la page 3 dans la grille des pages
 - **THEN** l'ordre change, les numéros suivent, et la structure peut s'annuler
+
+#### Scenario: Annuler un glisser par Échap
+- **WHEN** Léa glisse la page 5 au-dessus de la page 3 puis tape Échap avant de lâcher
+- **THEN** la page 5 reste à sa place, rien n'entre dans l'historique, et lâcher ensuite ne la déplace pas ; Entrée sur
+  une miniature l'ouvre comme d'habitude
 
 #### Scenario: Déplacer une page au doigt
 - **WHEN** sur un écran tactile, Léa appuie longuement sur la page 5 de la bande puis la glisse avant la page 3
@@ -945,7 +951,8 @@ pages le portent) et la **frise des pages** groupées par planche, avec une pist
 chaque ambiance, un drapeau à son début, les silences hachurés ; en paysage, la portion gauche d'une planche à deux
 ambiances en pointillés, « En paysage, la page de droite l'emporte ») et une piste de bruitages. On dépose un son ou «
 Silence » en le glissant, ou en le choisissant puis en touchant une page (une pose par choix) ; un repère se déplace en
-glissant et se retire par ✕ ou Suppr. Un gros livre MUST faire défiler la frise, la planche ouverte au centre, avec «
+glissant et se retire par ✕ ou Suppr ; **Échap** pendant un glisser MUST l'annuler (rien n'est posé ni déplacé, décision
+101 f). Un gros livre MUST faire défiler la frise, la planche ouverte au centre, avec «
 Tout voir ». L'onglet Page MUST montrer les deux emplacements et « On entend : Forêt (depuis la page 2) » ; les pages
 qui portent un son ont ♪ dans la liste ; « Écouter depuis cette page » ouvre l'aperçu sur la planche. Supprimer une page
 retire son repère ; supprimer un son retire ses repères. Le fondu enchaîné entre deux ambiances se règle de 0 à 5 s par
@@ -964,6 +971,10 @@ Spec : F-172, F-173, F-175, F-178.
 #### Scenario: Annuler la pose d'un son
 - **WHEN** Léa pose « Mer » sur la page 8 puis tape `Ctrl+Z`
 - **THEN** le repère de la page 8 disparaît et la frise redevient celle d'avant ; `Ctrl+Y` le remet
+
+#### Scenario: Annuler le glisser d'un son par Échap
+- **WHEN** Léa glisse « Mer » au-dessus de la page 8 puis tape Échap avant de lâcher
+- **THEN** rien n'est posé, la frise reste celle d'avant, et lâcher ensuite ne pose rien
 
 #### Scenario: Silence
 - **WHEN** Léa pose « Silence » sur la page 5

@@ -18,7 +18,7 @@ import { SuggestionList } from '../../pickers/Suggestions';
 import { fitScale } from '../fit';
 import { useFonts } from '../fonts';
 import { FOLD_BELOW, useShort } from '../useShort';
-import { boxStyle, type BookLook, type BoxAlign, type BoxGeometry } from '../view/book-look';
+import { boxStyle, type BoxLook, type BoxAlign, type BoxGeometry } from '../view/box-look';
 import { BoxCaret, useBoxCaret } from './BoxCaret';
 import type { DialectDraft } from './codec';
 import { Insert } from './Insert';
@@ -57,16 +57,18 @@ export interface DocBoxProps<K extends DocDialect = 'book'> {
   tools: HTMLElement | null;
   /** Its bar's tone: `glass` in a host's glass interface (its tone, `data-glass`, read from there); default `plain`. */
   tone?: 'plain' | 'glass';
-  look: BookLook;
+  look: BoxLook;
   box: BoxGeometry;
   /** The text's place in its box, chosen in the bar's alignments (absent: not offered). */
   onValign?: (valign: BoxAlign) => void;
   /** The automatic fitting on: the text's scale follows, said by `onFit` each time it changes. */
   fit: boolean;
   onFit?: (scale: number) => void;
-  /** The book's own fonts and its palette, offered in the bar. */
-  bookFonts?: readonly string[];
+  /** The host's own fonts and its palette, offered in the bar. */
+  hostFonts?: readonly string[];
   palette?: readonly string[];
+  /** The editable's accessible name (default: « Texte du document »). */
+  label?: string;
   /** The page's zoom on the box (its CSS scale). */
   zoom?: number;
   /** Each change, at once (the draft is kept a moment later): the host reads `can()` again. */
@@ -75,7 +77,7 @@ export interface DocBoxProps<K extends DocDialect = 'book'> {
   className?: string;
 }
 
-export function DocBox<K extends DocDialect = 'book'>(props: DocBoxProps<K>) {
+export function DocBox<K extends DocDialect>(props: DocBoxProps<K>) {
   const { profile } = props;
   const [writing] = useState(() => ({ dialect: profile.dialect, parts: partsOf(profile) }));
   return (
@@ -92,7 +94,7 @@ export function DocBox<K extends DocDialect = 'book'>(props: DocBoxProps<K>) {
 function DocBoxBody<K extends DocDialect>(p: DocBoxProps<K>) {
   const suggest = useSuggest(p.profile.mentions.specials);
   const [linking, setLinking] = useState(false);
-  const d = useDocEditor(p.draft, p.profile, suggest.bridge, () => setLinking(true));
+  const d = useDocEditor(p.draft, p.profile, suggest.bridge, () => setLinking(true), p.label);
   const [short, side] = useShort(FOLD_BELOW);
   const { editor } = d;
   const caret = useBoxCaret(editor);
@@ -156,7 +158,7 @@ function DocBoxBody<K extends DocDialect>(p: DocBoxProps<K>) {
               short={short}
               tone={p.tone}
               onLink={() => setLinking(true)}
-              extras={{ base: p.look, bookFonts: p.bookFonts, palette: p.palette, ink: p.look.color, place }}
+              extras={{ base: p.look, hostFonts: p.hostFonts, palette: p.palette, ink: p.look.color, place }}
             />
           </div>,
           p.tools,

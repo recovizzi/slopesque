@@ -11,6 +11,7 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import {
   FONT_KEYS,
+  hostFontKey,
   styleTexts,
   TEXT_PT,
   type TextFont,
@@ -19,9 +20,8 @@ import {
   type VAlign,
 } from '@slopesque/draw';
 import { IconButton, RichSelect, type RichOption } from '../../../../design';
-import { EASY_FONTS, FONTS, fontLabel, fontStack } from '../fonts/families';
+import { EASY_FONTS, FONTS, fontLabel, fontStack, loadFonts } from '../../../../fonts';
 import type { HostFont } from '../host';
-import { loadFonts } from '../fonts/load';
 import { currentMeasure } from '../fonts/measure';
 import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { frameDoc } from '../store/levels';
@@ -90,11 +90,11 @@ const FONT_OPTIONS: RichOption<TextFont>[] = FONTS.map(f => ({
 /** A host's fonts in the list, after the bundled ones. */
 const hostOptions = (fonts: readonly HostFont[]): RichOption<TextFont>[] =>
   fonts.map(f => {
-    const key: TextFont = `book:${f.family}`;
+    const key: TextFont = hostFontKey(f.family);
     return { id: key, label: f.family, group: 'Polices importées', node: fontName(key, 'draw-font-name') };
   });
 /** The keys of a host's fonts. */
-const hostKeys = (fonts: readonly HostFont[]): TextFont[] => fonts.map(f => `book:${f.family}` as const);
+const hostKeys = (fonts: readonly HostFont[]): TextFont[] => fonts.map(f => hostFontKey(f.family));
 
 function TextOptionsBar({ compact }: OptionsProps): ReactNode {
   const store = useEditorStore();

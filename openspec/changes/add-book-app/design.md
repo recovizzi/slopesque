@@ -218,8 +218,11 @@ a son ton, réglable et partagé par le Dessin et le texte riche (§18) ; la pag
 `apps/web/scripts/book-boundaries.mjs` (+ test), lancé par `check-source.mjs` : three seulement dans `book-reader` ; le
 moteur importé seulement par `preview/` (dynamique), `export/` (`?raw`) et `lab/` ; la capture DOM seulement dans
 `raster/` ; `page/` n'importe ni `preview/`, ni `export/`, ni `publish/`, ni `storage/` ; `storage/`, `export/`,
-`publish/` par leur `index.ts` ; `fflate` seulement dans `storage/` et `export/` ; l'encodeur seulement dans `sound/`.
-`richtext-boundaries` : `HOSTS += features/book` ; `feature-imports` : `GOVERNED += features/book`. Aucune exception
+`publish/` par leur `index.ts` ; `fflate` seulement dans `storage/`, `export/` et `lib/zip.ts` (l'écrivain partagé) ; l'encodeur seulement dans `sound/`.
+`richtext-boundaries` : `HOSTS += features/book` ; `feature-imports` : `GOVERNED += features/book`. Les polices fournies
+ont leur dossier, `apps/web/src/fonts/` (décision 101 i : elles servent le Dessin, le Texte riche et le livre ;
+l'exception `FONTS_ENTRY` de l'éditeur du Dessin disparaît) : leur entrée `fonts/index.ts` seulement, et elles n'importent ni une
+fonctionnalité ni la coque (`draw-boundaries`). Aucune exception
 attendue dans `source-allowlist.mjs` (canvas de l'aperçu et scène de capture rendus par React) ; si une devient
 nécessaire, nommée avec sa raison. Les gabarits HTML/XHTML de `packages/book` sont des formats de fichier hors de la
 règle « pas de HTML texte ».

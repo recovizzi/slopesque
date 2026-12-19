@@ -3,19 +3,9 @@
 // language, margin profile (changing it offers to lay the main texts again at the new margins, never by itself), its
 // binding (BindingSection), its text's font, size and colour by default, its imported fonts (their licence is the
 // author's), its spine and endpapers.
-import { makeFormat, slugFromTitle, TEXT_SWATCHES, type Book, type BookFormat } from '@slopesque/book';
+import { makeFormat, NAME_MAX, retitle, TEXT_SWATCHES, type Book, type BookFormat } from '@slopesque/book';
 import { useState } from 'react';
-import {
-  Button,
-  cls,
-  cssVars,
-  Field,
-  NumberStepper,
-  Pressable,
-  Segmented,
-  Select,
-  TextInput,
-} from '../../../../design';
+import { Button, Field, InlineEdit, NumberStepper, Segmented, Select, Swatches } from '../../../../design';
 import { fitAllTextZones } from '../actions';
 import type { BookAssets } from '../assets';
 import { CoverProps } from '../cover/CoverProps';
@@ -26,38 +16,6 @@ import { BindingSection } from './BindingSection';
 import { BookFacts } from './BookFacts';
 import { FontField, FontImport } from './FontField';
 import { LANGUAGES, MARGINS } from './words';
-
-/** A text field written on leaving it (or Enter). */
-function Written({
-  label,
-  value,
-  onDone,
-  max,
-}: {
-  label: string;
-  value: string;
-  onDone(v: string): void;
-  max: number;
-}) {
-  const [text, setText] = useState(value);
-  const [was, setWas] = useState(value);
-  if (was !== value) {
-    setWas(value);
-    setText(value);
-  }
-  const done = () => (text.trim() && text.trim() !== value ? onDone(text.trim()) : setText(value));
-  return (
-    <Field label={label}>
-      <TextInput
-        value={text}
-        maxLength={max}
-        onChange={e => setText(e.target.value)}
-        onBlur={done}
-        onKeyDown={e => e.key === 'Enter' && done()}
-      />
-    </Field>
-  );
-}
 
 export function BookTab(p: { live: Live; assets: BookAssets; say(m: string): void }) {
   const writable = useStudio(s => s.writable);
@@ -74,15 +32,12 @@ function BookFields({ live, assets, say }: { live: Live; assets: BookAssets; say
   const d = book.defaults;
   return (
     <div className="mph-book-tab">
-      <Written
-        label="Titre"
-        value={book.title}
-        max={120}
-        onDone={title =>
-          set({ title, slug: book.slug === slugFromTitle(book.title) ? slugFromTitle(title) : book.slug })
-        }
-      />
-      <Written label="Auteur" value={book.author} max={120} onDone={author => set({ author })} />
+      <Field label="Titre">
+        <InlineEdit value={book.title} maxLength={NAME_MAX} onCommit={title => set(retitle(book, title))} />
+      </Field>
+      <Field label="Auteur">
+        <InlineEdit value={book.author} maxLength={NAME_MAX} onCommit={author => set({ author })} />
+      </Field>
       <Field label="Langue du livre">
         <Select options={LANGUAGES} value={book.language} onChange={v => set({ language: v === 'en' ? 'en' : 'fr' })} />
       </Field>
@@ -126,18 +81,13 @@ function BookFields({ live, assets, say }: { live: Live; assets: BookAssets; say
           />
         </Field>
       </div>
-      <div className="mph-swatches" role="group" aria-label="Couleur du texte">
-        {TEXT_SWATCHES.map(c => (
-          <Pressable
-            key={c}
-            className={cls('mph-swatch', d.textColor === c && 'is-on')}
-            style={cssVars({ swatch: c })}
-            aria-label={`Couleur du texte ${c}`}
-            aria-pressed={d.textColor === c}
-            onClick={() => set({ defaults: { ...d, textColor: c } })}
-          />
-        ))}
-      </div>
+      <Swatches
+        label="Couleur du texte"
+        swatches={TEXT_SWATCHES}
+        value={d.textColor}
+        onChange={c => set({ defaults: { ...d, textColor: c } })}
+        swatchLabel={c => `Couleur du texte ${c}`}
+      />
       <FontImport book={book} assets={assets} onChange={customFonts => set({ customFonts })} say={say} />
       <CoverProps
         book={book}

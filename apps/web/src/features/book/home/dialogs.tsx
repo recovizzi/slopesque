@@ -1,49 +1,26 @@
 // The home's small windows (openspec add-book-app, « Accueil »): renaming a book, and deleting one for good — no
 // bin; an online book is said to leave the books' domain too (« Il sera aussi retiré de <domaine> »: F-017, F-149b);
 // its `.mph` backups in the downloads stay.
-import { useState } from 'react';
-import { Button, ConfirmDialog, Field, Modal, ModalButtons, TextInput } from '../../../design';
+import { NAME_MAX } from '@slopesque/book';
+import { ConfirmDialog, RenameDialog as Rename } from '../../../design';
 
-/** A book's title at most. */
-export const TITLE_MAX = 120;
+/** A book's title at most (the model's name). */
+export const TITLE_MAX = NAME_MAX;
 /** A title as kept: spaces squeezed, trimmed, cut to its length. */
 export const cleanTitle = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, TITLE_MAX);
 
-export function RenameDialog({
-  title,
-  onRename,
-  onCancel,
-}: {
-  title: string;
-  onRename: (title: string) => void;
-  onCancel: () => void;
-}) {
-  const [typed, setTyped] = useState(title);
-  const next = cleanTitle(typed);
-  return (
-    <Modal
-      title="Renommer le livre"
-      as="form"
-      onClose={onCancel}
-      onSubmit={e => {
-        e.preventDefault();
-        if (next) onRename(next);
-      }}
-    >
-      <Field label="Titre">
-        <TextInput value={typed} maxLength={TITLE_MAX} autoFocus onChange={e => setTyped(e.target.value)} />
-      </Field>
-      <ModalButtons>
-        <Button variant="ghost" onClick={onCancel}>
-          Annuler
-        </Button>
-        <Button type="submit" disabled={!next}>
-          Renommer
-        </Button>
-      </ModalButtons>
-    </Modal>
-  );
-}
+/** « Renommer le livre »: its title, cleaned. */
+export const RenameDialog = (p: { title: string; onRename: (title: string) => void; onCancel: () => void }) => (
+  <Rename
+    title="Renommer le livre"
+    label="Titre"
+    value={p.title}
+    maxLength={TITLE_MAX}
+    clean={cleanTitle}
+    onRename={p.onRename}
+    onCancel={p.onCancel}
+  />
+);
 
 export function DeleteDialog({
   title,

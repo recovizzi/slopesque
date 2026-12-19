@@ -47,21 +47,6 @@ export function useShort(): [boolean, (el: HTMLElement | null) => (() => void) |
   return [short, ref];
 }
 
-/** Whether `el` is in full screen, and its toggle. */
-export function useFullscreen(el: { current: HTMLElement | null }): [boolean, () => void] {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    const changed = () => setOn(document.fullscreenElement !== null && document.fullscreenElement === el.current);
-    document.addEventListener('fullscreenchange', changed);
-    return () => document.removeEventListener('fullscreenchange', changed);
-  }, [el]);
-  const toggle = useCallback(() => {
-    if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => {});
-    else void el.current?.requestFullscreen?.().catch(() => {});
-  }, [el]);
-  return [on, toggle];
-}
-
 /** Ctrl+Entrée anywhere and Tab on the book close the preview while it is open: caught first (the capture phase) and
  *  marked handled (`defaultPrevented`), so that the studio's own toggle leaves them. */
 export function useToggleKeys(on: boolean, onToggle: () => void): void {

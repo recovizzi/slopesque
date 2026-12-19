@@ -52,10 +52,13 @@ describe("Ma Petite Histoire's boundaries", () => {
       'features/book/home/zip.ts': "import { zipSync } from 'fflate';",
       'features/book/studio/sound.ts': "import enc from 'wasm-media-encoders';\nimport w from './mp3.wasm?url';",
       'features/chat/x.ts': "import { toBlob } from 'html-to-image';",
+      'features/chat/zip.ts': "import { zipSync } from 'fflate';",
+      'lib/zip.ts': "import { Zip } from 'fflate';",
     });
-    expect(p).toHaveLength(5);
+    expect(p).toHaveLength(6);
     expect(p.filter(x => /raster/.test(x))).toHaveLength(2);
-    expect(p.filter(x => /fflate/.test(x))).toHaveLength(1);
+    expect(p.filter(x => /fflate/.test(x))).toHaveLength(2);
+    expect(p.some(x => x.startsWith('lib/zip.ts'))).toBe(false);
     expect(p.filter(x => /encoder/.test(x))).toHaveLength(2);
   });
 

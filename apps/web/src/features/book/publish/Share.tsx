@@ -5,8 +5,12 @@
 import type { ReactNode } from 'react';
 import { useStore } from '../../../app/store';
 import { Button, InputGroup, LinkButton, QrCode, Stack, TextInput, useCopy } from '../../../design';
+import { loadQr } from '../../../lib/qr';
 import { insertInChat } from '../../chat/insert';
 import { IN_CHAT } from './words';
+
+// the code's library asked for as the publication loads, so that it is there when the code is drawn
+void loadQr().catch(() => {});
 
 /** « Copier le lien », then « Lien copié » (or the clipboard's refusal) for a moment. */
 export function CopyLink({ url, quiet = false }: { url: string; quiet?: boolean }) {

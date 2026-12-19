@@ -7,7 +7,7 @@ import {
   RESERVED_BOOK_NAMES,
   type PublishNameReason,
 } from './publish-name.js';
-import { FALLBACK_SLUG, SlugSchema, slugFromTitle } from './slug.js';
+import { FALLBACK_SLUG, retitle, SlugSchema, slugFromTitle } from './slug.js';
 
 describe('foldName', () => {
   it.each([
@@ -93,5 +93,18 @@ describe('slugFromTitle', () => {
   it('refuses what is not a slug', () => {
     for (const bad of ['', 'A', 'a b', '-a', 'a-', 'a--b', 'a'.repeat(61)])
       expect(SlugSchema.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe('retitle', () => {
+  it('the slug follows the title while it is the old title’s; one chosen stays', () => {
+    expect(retitle({ title: 'Le lac', slug: 'le-lac' }, 'Le grand lac')).toEqual({
+      title: 'Le grand lac',
+      slug: 'le-grand-lac',
+    });
+    expect(retitle({ title: 'Le lac', slug: 'mon-lac' }, 'Le grand lac')).toEqual({
+      title: 'Le grand lac',
+      slug: 'mon-lac',
+    });
   });
 });

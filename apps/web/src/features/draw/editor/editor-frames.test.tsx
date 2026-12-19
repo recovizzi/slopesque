@@ -14,7 +14,7 @@ import {
 } from '@slopesque/draw';
 import { act, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { drawFonts } from './fonts/load';
+import { drawFonts } from '../../../fonts';
 import { fakeKit } from './test/fake-engine';
 import { layerOf, withRects } from './test/docs';
 import { countingText, evolving, wideCanvas } from './test/levels';

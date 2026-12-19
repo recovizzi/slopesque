@@ -1,15 +1,15 @@
 // Check 11 of check-source.mjs: the drawing editor's boundaries (openspec add-draw-app, design.md § 4). The editor
-// (features/draw/editor/) is a reusable component: it imports only the library (design/), lib/, the workspace's
-// packages (@slopesque/*), React, its allowed libraries and its own files — never the shell (app/), another feature
-// or the app that hosts it (features/draw/app/): everything else comes through its props. Fabric is imported only by
+// (features/draw/editor/) is a reusable component: it imports only the library (design/), lib/, the bundled fonts
+// (fonts/), the workspace's packages (@slopesque/*), React, its allowed libraries and its own files — never the shell
+// (app/), another feature or the app that hosts it (features/draw/app/): everything else comes through its props. Fabric is imported only by
 // its adapter (features/draw/editor/fabric/), paper.js only by the editor's geometry (features/draw/editor/geometry/),
 // so that a major version of either touches one folder. Tests may also import their tools (vitest, Testing Library).
-// Its hosts import the editor's entry (features/draw/editor) only — or, to write with the bundled fonts without the
-// editor, its fonts' light entry (features/draw/editor/fonts: the rich text, the book); inside it, the adapter is read by its component and
+// Its hosts import the editor's entry (features/draw/editor) only; inside it, the adapter is read by its component and
 // its entry only: the rest, the host's contract included, goes through the DrawEngine and the EngineKit. (A host's stylesheets, listed by app/styles.ts,
 // and the tests, which mock what the editor loads, are left out.) The app's own folders with an entry (export/,
 // storage/) are imported through it only — its `index.ts`, by name — save the housekeeping, a chunk of its own the
-// apps' registry loads; the same exceptions.
+// apps' registry loads; the same exceptions. The bundled fonts (fonts/: the editor, the rich text and the book write
+// with them) are imported through their entry (fonts/index.ts) only, and import neither a feature nor the shell.
 import path from 'node:path';
 import { lineOf, stripTs } from './source-scan.mjs';
 
@@ -37,8 +37,9 @@ const CONFINED = [
  *  fakes (test/); the rest goes through the DrawEngine. */
 const ADAPTER_READERS = ['DrawEditor.tsx', 'index.ts'].map(n => `${EDITOR}${n}`);
 const ADAPTER = `${EDITOR}fabric`;
-/** The editor's second entry, light: the bundled fonts (their names, families and files, their loader). */
-const FONTS_ENTRY = [`${EDITOR}fonts`, `${EDITOR}fonts/index`];
+/** The bundled fonts' folder (their names, families and files, their loader), and its entry. */
+const FONTS = 'fonts';
+const FONTS_ENTRY = [FONTS, `${FONTS}/index`];
 const within = (target, dir) => target === dir || target.startsWith(`${dir}/`);
 
 /** The app's folders imported through their entry (`index.ts`) only, from outside them. */
@@ -87,13 +88,18 @@ export function drawBoundaryProblems(files, read) {
     for (const { spec, line, target } of importsOf(f, read(f))) {
       const where = `${f}:${line}`;
       const pkg = spec.startsWith('.') ? null : packageOf(spec);
+      const inFonts = within(f, FONTS);
+      if (target && !test && !inFonts && within(target, FONTS) && !FONTS_ENTRY.includes(target))
+        out.push(`${where}: imports ${target} inside the bundled fonts: import their entry (${FONTS}) only`);
+      if (target && inFonts && /^(features|app)(\/|$)/.test(target))
+        out.push(`${where}: the bundled fonts import ${target}: they import neither a feature nor the shell`);
       for (const c of CONFINED)
         if (pkg && c.names.includes(pkg) && !f.startsWith(c.folder))
           out.push(`${where}: imports ${spec} outside ${c.folder} (the one folder that may: the editor's adapter)`);
       const entry = target && !test && !f.startsWith(EDITOR) ? pastEntry(f, target) : undefined;
       if (entry) out.push(`${where}: imports ${target}: from outside ${entry}/, import its entry (${entry}) only`);
       if (!f.startsWith(EDITOR)) {
-        if (target?.startsWith(EDITOR) && !test && !target.endsWith('.css') && !FONTS_ENTRY.includes(target))
+        if (target?.startsWith(EDITOR) && !test && !target.endsWith('.css'))
           out.push(
             `${where}: imports ${target} inside the drawing editor: a host imports the editor's entry only (${EDITOR.slice(0, -1)})`,
           );
@@ -115,10 +121,10 @@ export function drawBoundaryProblems(files, read) {
         if (!fine) out.push(`${where}: the drawing editor imports ${spec}: not one of its allowed libraries`);
         continue;
       }
-      const inside = [EDITOR.slice(0, -1), 'design', 'lib'].some(d => target === d || target.startsWith(`${d}/`));
+      const inside = [EDITOR.slice(0, -1), 'design', 'lib', FONTS].some(d => within(target, d));
       if (!inside)
         out.push(
-          `${where}: the drawing editor imports ${target}: it imports only design/, lib/ and itself (its host gives it the rest through its props)`,
+          `${where}: the drawing editor imports ${target}: it imports only design/, lib/, fonts/ and itself (its host gives it the rest through its props)`,
         );
     }
   }

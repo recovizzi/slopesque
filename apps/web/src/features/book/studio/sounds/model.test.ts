@@ -22,6 +22,14 @@ describe('the words of the sounds', () => {
   it('a length, its facts, the total', () => {
     expect(formatDuration(102.4)).toBe('1:42');
     expect(formatDuration(3)).toBe('0:03');
+    expect([0, 0.4, 0.5, 59.5, 3725.4, -3].map(formatDuration)).toEqual([
+      '0:00',
+      '0:00',
+      '0:01',
+      '1:00',
+      '62:05',
+      '0:00',
+    ]);
     expect(soundFacts(sound({ quality: 'light' }))).toBe('1:42 · 1,2 Mo · légère');
     const plan = { ...squareBook().book.sound, sounds: [sound({}), sound({ id: '01JF0000000000000000000001' })] };
     expect(soundsTotal(plan)).toBe('2 sons · 2,4 Mo');

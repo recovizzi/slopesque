@@ -1,5 +1,13 @@
 import { expect, test } from 'vitest';
-import { qrModules, qrPath } from './qr';
+import { loadQr, qrModules, qrPath, qrReady } from './qr';
+
+test('loaded on demand: no code before, the library once loaded', async () => {
+  expect(qrReady()).toBe(false);
+  expect(qrModules('x')).toBeNull();
+  await Promise.all([loadQr(), loadQr()]);
+  expect(qrReady()).toBe(true);
+  expect(qrModules('x')).not.toBeNull();
+});
 
 test('a text gives a square grid with the finder patterns at three corners', () => {
   const m = qrModules('https://exemple.org/livre')!;

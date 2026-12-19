@@ -23,6 +23,9 @@ export default function Bare() {
           <Avatar name="Léa" hue={hue} />
         </Pressable>
         <Note as="span">{`Cliquée ${clicks} fois`}</Note>
+        <Pressable bare title="Nue : sans marge, bord ni fond" onClick={() => setClicks(clicks + 1)}>
+          Un titre cliquable
+        </Pressable>
       </div>
       <div className="kit-row">
         <Button variant="ghost" size="sm" icon="file" onClick={() => file.current?.click()}>

@@ -21,7 +21,7 @@ import {
 import { Button, MenuButton, MenuItem } from '../../../design';
 import { blobId } from '../../../lib/blob-id';
 import type { RunStyle } from '@slopesque/draw';
-import type { DrawEditorProps, PageMarks, RichBoxProps, RichPlugin } from '../editor';
+import type { DrawEditorProps, HostMarks, RichBoxProps, RichPlugin } from '../editor';
 
 const PAGE = { width: 1240, height: 1748 };
 const BLEED = 36;
@@ -40,22 +40,22 @@ export const HOST_PROFILE: EditorProfile = {
   text: { pxPerPt: PT, size: BASE.size },
 };
 
-const MARKS: PageMarks = {
+const MARKS: HostMarks = {
   lines: [
-    { axis: 'x', at: BLEED, kind: 'trim' },
-    { axis: 'x', at: PAGE.width - BLEED, kind: 'trim' },
-    { axis: 'y', at: BLEED, kind: 'trim' },
-    { axis: 'y', at: PAGE.height - BLEED, kind: 'trim' },
-    { axis: 'x', at: SAFE, kind: 'safe' },
-    { axis: 'x', at: PAGE.width - SAFE, kind: 'safe' },
-    { axis: 'y', at: SAFE, kind: 'safe' },
-    { axis: 'y', at: PAGE.height - SAFE, kind: 'safe' },
+    { axis: 'x', at: BLEED, style: 'solid' },
+    { axis: 'x', at: PAGE.width - BLEED, style: 'solid' },
+    { axis: 'y', at: BLEED, style: 'solid' },
+    { axis: 'y', at: PAGE.height - BLEED, style: 'solid' },
+    { axis: 'x', at: SAFE, style: 'accent' },
+    { axis: 'x', at: PAGE.width - SAFE, style: 'accent' },
+    { axis: 'y', at: SAFE, style: 'accent' },
+    { axis: 'y', at: PAGE.height - SAFE, style: 'accent' },
   ],
   zones: [
-    { rect: { x: 0, y: 0, w: PAGE.width, h: BLEED }, kind: 'bleed' },
-    { rect: { x: 0, y: PAGE.height - BLEED, w: PAGE.width, h: BLEED }, kind: 'bleed' },
-    { rect: { x: 0, y: BLEED, w: BLEED, h: PAGE.height - 2 * BLEED }, kind: 'bleed' },
-    { rect: { x: PAGE.width - BLEED, y: BLEED, w: BLEED, h: PAGE.height - 2 * BLEED }, kind: 'bleed' },
+    { rect: { x: 0, y: 0, w: PAGE.width, h: BLEED } },
+    { rect: { x: 0, y: PAGE.height - BLEED, w: PAGE.width, h: BLEED } },
+    { rect: { x: 0, y: BLEED, w: BLEED, h: PAGE.height - 2 * BLEED } },
+    { rect: { x: PAGE.width - BLEED, y: BLEED, w: BLEED, h: PAGE.height - 2 * BLEED } },
   ],
   shown: true,
   snap: true,

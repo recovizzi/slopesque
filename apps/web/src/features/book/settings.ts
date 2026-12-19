@@ -4,53 +4,26 @@
 // the app clears; read at the first render, checked by the model (unreadable or invalid: the defaults).
 import { BookSettingsSchema, DEFAULT_SETTINGS, type BookSettings } from '@slopesque/book';
 import { useSyncExternalStore } from 'react';
+import { scopedLocal } from '../../lib/scoped-store';
 
 /** The storage key's start. */
 export const SETTINGS_KEY = 'slp-book-settings:';
-const cache = new Map<string, BookSettings>();
-const listeners = new Set<() => void>();
+const store = scopedLocal(SETTINGS_KEY, raw => {
+  const r = BookSettingsSchema.safeParse(raw);
+  return r.success ? r.data : DEFAULT_SETTINGS;
+});
 
 /** The settings kept for `scope` (none, unreadable or invalid: the defaults). */
-export function loadSettings(scope: string): BookSettings {
-  try {
-    const raw: unknown = JSON.parse(localStorage.getItem(SETTINGS_KEY + scope) ?? 'null');
-    const r = BookSettingsSchema.safeParse(raw);
-    return r.success ? r.data : DEFAULT_SETTINGS;
-  } catch {
-    return DEFAULT_SETTINGS;
-  }
-}
-
-function read(scope: string): BookSettings {
-  let s = cache.get(scope);
-  if (!s) {
-    s = loadSettings(scope);
-    cache.set(scope, s);
-  }
-  return s;
-}
+export const loadSettings = (scope: string): BookSettings => store.load(scope);
 
 /** The settings changed for `scope`, kept (in memory only when the device refuses). */
 export function saveSettings(scope: string, patch: Partial<Omit<BookSettings, 'schemaVersion'>>) {
-  const next = { ...read(scope), ...patch };
-  cache.set(scope, next);
-  try {
-    localStorage.setItem(SETTINGS_KEY + scope, JSON.stringify(next));
-  } catch {
-    /* full or refused: kept in memory for the panel's life */
-  }
-  listeners.forEach(l => l());
+  store.save(scope, { ...store.read(scope), ...patch });
 }
-
-const subscribe = (l: () => void) => {
-  listeners.add(l);
-  return () => void listeners.delete(l);
-};
 
 /** The settings of `scope`, followed. */
-export function useBookSettings(scope: string): BookSettings {
-  return useSyncExternalStore(subscribe, () => read(scope));
-}
+export const useBookSettings = (scope: string): BookSettings =>
+  useSyncExternalStore(store.subscribe, () => store.read(scope));
 
 /** Forgets what was read (tests: the device storage was reset). */
-export const resetSettings = () => cache.clear();
+export const resetSettings = () => store.reset();

@@ -4,6 +4,7 @@
 // the keys stay the field's; on the page, the editor's (each page has its own history).
 import type { KeyboardEvent } from 'react';
 import { IconButton } from '../../../../design';
+import { typesText } from '../../../../lib/typing';
 import { redoStructure, undoStructure } from '../session/history';
 import type { Live } from '../session/live';
 import { useStudio } from '../session/state';
@@ -19,17 +20,10 @@ export function StructureHistory({ live }: { live: Live }) {
   );
 }
 
-/** Whether the key comes from a place that types (a field, a text being written). */
-const typing = (t: EventTarget) =>
-  t instanceof HTMLElement &&
-  (t.isContentEditable ||
-    t.tagName === 'TEXTAREA' ||
-    (t instanceof HTMLInputElement && !['range', 'checkbox', 'radio', 'button'].includes(t.type)));
-
 /** The keys of the structure's history, for the element that holds a place where it is changed (its onKeyDown). */
 export function structureKeys(live: Live) {
   return (e: KeyboardEvent<HTMLElement>) => {
-    if (e.defaultPrevented || !(e.ctrlKey || e.metaKey) || e.altKey || typing(e.target)) return;
+    if (e.defaultPrevented || !(e.ctrlKey || e.metaKey) || e.altKey || typesText(e.target)) return;
     const key = e.key.toLowerCase();
     const redo = key === 'y' || (key === 'z' && e.shiftKey);
     if (key !== 'z' && !redo) return;

@@ -2,6 +2,7 @@
 // PageDown change the page (not from a field), Ctrl+S asks for a version (a book that can be changed), Ctrl+Entrée —
 // or Tab with the focus on the page itself — shows the book.
 import { useEffect } from 'react';
+import { takesKeys } from '../../../lib/typing';
 import { togglesPreview } from '../preview';
 import type { Live } from './session/live';
 import { step } from './session/pages';
@@ -16,11 +17,6 @@ function onThePage(target: Element): boolean {
   return pane !== null;
 }
 
-/** Whether the key comes from a place that types (a field, a text being written). */
-const typing = (e: KeyboardEvent) =>
-  e.target instanceof HTMLElement &&
-  (e.target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName));
-
 export function useStudioKeys(live: Live, writable: boolean, onPreview: (pageId: string) => void) {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -32,7 +28,7 @@ export function useStudioKeys(live: Live, writable: boolean, onPreview: (pageId:
       } else if (togglesPreview(e, e.target instanceof Element && onThePage(e.target))) {
         e.preventDefault();
         onPreview(live.s.getState().current);
-      } else if ((e.key === 'PageUp' || e.key === 'PageDown') && !typing(e)) {
+      } else if ((e.key === 'PageUp' || e.key === 'PageDown') && !takesKeys(e.target)) {
         e.preventDefault();
         step(live, e.key === 'PageUp' ? -1 : 1);
       }

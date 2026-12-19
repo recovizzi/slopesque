@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Pressable: the bare button.
+// Pressable: the bare button, and its `bare` look.
 import { expect, test } from 'vitest';
 import { Pressable } from '..';
 import { outline } from '../../testing/outline';
@@ -21,5 +21,20 @@ test('the bare button, its look from the feature', () => {
     tag: 'button',
     attrs: { type: 'submit' },
     children: ['y'],
+  });
+});
+
+test("bare: the button's own look taken off, the feature's class kept", () => {
+  expect(
+    outline(
+      <Pressable bare className="mph-thumb">
+        z
+      </Pressable>,
+    ),
+  ).toEqual({
+    tag: 'button',
+    classes: ['mph-thumb', 'pressable-bare'],
+    attrs: { type: 'button' },
+    children: ['z'],
   });
 });

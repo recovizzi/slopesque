@@ -6,8 +6,8 @@ import { render } from '@testing-library/react';
 import type { BookDoc } from '@slopesque/shared';
 import { describe, expect, test, vi } from 'vitest';
 
-vi.mock('../../draw/editor/fonts', async orig => ({
-  ...(await orig<typeof import('../../draw/editor/fonts')>()),
+vi.mock('../../../fonts', async orig => ({
+  ...(await orig<typeof import('../../../fonts')>()),
   loadFonts: () => Promise.resolve(),
 }));
 

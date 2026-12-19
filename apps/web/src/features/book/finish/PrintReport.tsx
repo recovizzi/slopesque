@@ -44,6 +44,7 @@ export function PrintReport(p: PrintReportProps) {
             page.alerts.map(a => (
               <li key={`${page.pageId}:${a.key}`} className={cls('mph-pdf-alert', a.checked && 'is-checked')}>
                 <Pressable
+                  bare
                   className={cls('mph-pdf-risk', `is-${a.level}`)}
                   onClick={() => onOpen(page.pageId, a.layerIds[0] ?? null)}
                 >

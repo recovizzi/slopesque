@@ -17,3 +17,10 @@ export function slugFromTitle(title: string): string {
   const slug = foldName(title).slice(0, SLUG_MAX).replace(/-$/u, '');
   return slug === '' ? FALLBACK_SLUG : slug;
 }
+
+/** A book retitled: its slug follows the new title while it is still the one the old title gave (never one its author
+ *  chose). */
+export const retitle = (book: { title: string; slug: string }, title: string): { title: string; slug: string } => ({
+  title,
+  slug: book.slug === slugFromTitle(book.title) ? slugFromTitle(title) : book.slug,
+});

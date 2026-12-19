@@ -6,7 +6,7 @@ import type { ComponentType, ReactNode } from 'react';
 import type { Asset, BlobId, Id, Rect, RichLayer, RichPatch, RunStyle } from '@slopesque/draw';
 import type { DrawBlobs } from './engine/render-types';
 
-/** A font the host brings (a book's imported font), by its family: a text written in it is `book:<family>`. */
+/** A font the host brings (a book's imported font), by its family: a text written in it keeps the model's `hostFontKey(family)`. */
 export interface HostFont {
   family: string;
 }
@@ -15,18 +15,18 @@ export interface HostFont {
 export interface MarkLine {
   axis: 'x' | 'y';
   at: number;
-  kind: 'trim' | 'safe' | 'fold' | 'hinge';
+  /** How it is drawn: a plain line, a dashed one, or dashed in the accent. */
+  style: 'solid' | 'dashed' | 'accent';
 }
 
-/** A zone the host shows (veiled): the bleed, the gutter, a cover's wrap or hinge. */
+/** A zone the host shows, veiled. */
 export interface MarkZone {
   rect: Rect;
-  kind: 'bleed' | 'gutter' | 'wrap' | 'hinge';
 }
 
 /** The host's guides: painted over the layers in the theme's colours (`shown`), snapped to (`snap`), never
  *  rendered. */
-export interface PageMarks {
+export interface HostMarks {
   lines: readonly MarkLine[];
   zones: readonly MarkZone[];
   shown: boolean;
@@ -101,7 +101,7 @@ export interface InsertPlugin {
 
 /** The host's parts, as the editor keeps them. */
 export interface EditorHost {
-  marks: PageMarks | null;
+  marks: HostMarks | null;
   fonts: readonly HostFont[];
   layerMenu: ((ids: readonly Id[]) => ReactNode) | null;
   rich: RichPlugin | null;

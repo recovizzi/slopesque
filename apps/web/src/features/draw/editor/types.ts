@@ -10,7 +10,7 @@ import type { DrawDocument, EditorProfile, Id, OpResult, Rect, Snapshot } from '
 import type { GlassTone } from '../../../design';
 import type { EngineKit } from './engine/types';
 import type { DrawBlobs } from './engine/render-types';
-import type { HostFont, HostHistory, InsertPlugin, PageMarks, RichPlugin } from './host';
+import type { HostFont, HostHistory, InsertPlugin, HostMarks, RichPlugin } from './host';
 
 export type { DrawBlobs, EngineKit };
 export type * from './host';
@@ -63,7 +63,7 @@ export interface DrawEditorProps {
    *  the editor never closes it (`createFabric()` makes one, its renderer's `dispose()` closes it). */
   kit?: EngineKit;
   /** The host's guides (the page's trim, margins, bleed), painted over the layers and snapped to; never rendered. */
-  marks?: PageMarks;
+  marks?: HostMarks;
   /** The host's items added to the « ⋯ » of the chosen layers (`MenuItem`s, in their own section). */
   layerMenu?(ids: readonly Id[]): ReactNode;
   /** Each change of the chosen layers of the open level. */

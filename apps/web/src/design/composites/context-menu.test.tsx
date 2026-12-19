@@ -7,7 +7,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { ContextMenu, MenuItem, MenuSection } from '..';
-import { HOLD_MS } from './ContextMenu';
+import { TOUCH_HOLD_MS as HOLD_MS } from '../pointer-drag';
 
 function Card({ onPick = () => {}, onClick = () => {} }: { onPick?: (what: string) => void; onClick?: () => void }) {
   return (

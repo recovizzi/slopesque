@@ -7,7 +7,7 @@ import type { Editor } from '@tiptap/react';
 import type { ReactNode } from 'react';
 import { IconButton, MenuButton, MenuItem, type IconName } from '../../../design';
 import { ALIGNS } from '../model';
-import type { BoxAlign } from '../view/book-look';
+import type { BoxAlign } from '../view/box-look';
 import { ALIGN_KEYS, setAlign } from './align';
 import type { BookAlign } from '@slopesque/shared';
 

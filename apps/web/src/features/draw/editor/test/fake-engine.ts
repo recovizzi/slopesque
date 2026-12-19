@@ -4,7 +4,7 @@ import type { DrawDocument, Id, Layer, Pt, Rect, RenderJob, Rgba, TextLayer } fr
 import type { ChosenNode, DrawEngine, EngineEvents, EngineMode, Preview, RestView } from '../engine/types';
 import type { DrawRenderer, LayersRenderOptions, RecipePart, RenderOptions } from '../engine/render-types';
 import type { EngineKit } from '../engine/types';
-import type { PageMarks } from '../host';
+import type { HostMarks } from '../host';
 
 export class FakeEngine implements DrawEngine {
   shown: DrawDocument | null = null;
@@ -22,7 +22,7 @@ export class FakeEngine implements DrawEngine {
   /** A text is being written on the canvas (a test sets it). */
   writing = false;
   /** The host's marks shown. */
-  page: PageMarks | null = null;
+  hostMarksSet: HostMarks | null = null;
   private readonly listeners = new Set<EngineEvents>();
 
   readonly view = {
@@ -38,8 +38,8 @@ export class FakeEngine implements DrawEngine {
   mount() {
     this.mounted = true;
   }
-  pageMarks(m: PageMarks | null) {
-    this.page = m;
+  hostMarks(m: HostMarks | null) {
+    this.hostMarksSet = m;
   }
   dispose() {
     this.disposed = true;

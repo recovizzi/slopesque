@@ -1,4 +1,4 @@
-// A book's text as it is drawn (openspec: add-book-app, F-072, F-077, T-157): the book's defaults (its font, size in
+// A text box's look as it is drawn (a book's page): its defaults (its font, size in
 // points, colour, line spacing), the size of a point in the page's pixels, and the fitting's scale — set as CSS custom
 // properties on the document (`.rt-book`), which its sheet (book-text.css) and each run's size (`sizeCss`) read. The box in
 // which it is written (DocBox) and its picture (BookDocView) draw it the same way. Pure but for the CSS it writes.
@@ -6,7 +6,7 @@ import { BOOK_HEADING_SCALE, type FontRef } from '@slopesque/shared';
 import { cssVars } from '../../../design';
 import { familyOf } from '../fonts';
 
-export interface BookLook {
+export interface BoxLook {
   /** The text's font, size (points), colour (`#rrggbb`) and line spacing (a factor of the size) by default. */
   font: FontRef;
   size: number;
@@ -30,7 +30,7 @@ export function lineSizeCss(sizes: readonly (number | null)[], level: 1 | 2 | nu
 }
 
 /** The box's custom properties for this look (the fitting's scale is the document's own: `--book-scale`). */
-const lookVars = (look: BookLook) => ({
+const lookVars = (look: BoxLook) => ({
   'book-pt': `${look.ptPx}px`,
   'book-size': String(look.size),
   'book-font': familyOf(look.font),
@@ -48,7 +48,7 @@ export interface BoxGeometry {
 }
 
 /** The box's style: its size and the look's properties. */
-export const boxStyle = (box: BoxGeometry, look: BookLook, more: Record<string, string | number | null> = {}) =>
+export const boxStyle = (box: BoxGeometry, look: BoxLook, more: Record<string, string | number | null> = {}) =>
   cssVars({ 'rt-box-w': `${box.w}px`, 'rt-box-h': `${box.h}px`, ...lookVars(look), ...more });
 
 /** The vertical alignment of the text in its box. */

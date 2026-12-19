@@ -1,6 +1,6 @@
 // The automatic fitting of a book's text (openspec: add-book-app, F-077, T-157): the largest scale, in hundredths, at
 // which the text holds in a height — found by halving on `--book-scale`, the property every size of the text
-// multiplies (view/book-look.ts), measured in the page's own layout (a zoom on the box left out). The same measure in
+// multiplies (view/box-look.ts), measured in the page's own layout (a zoom on the box left out). The same measure in
 // the writing box (DocBox, live) and wherever the picture of the text is made: the result is kept in the layer
 // (`fit.scale`), so every rendering reads the same scale. DOM only, no React.
 

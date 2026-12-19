@@ -3,12 +3,12 @@
 // (a bundled one or one of the book) and size in points, the highlight (`<mark>`), and a line's spacing. Each value is
 // written in a `data-*` attribute next to its style and read back from it only: a copy inside the editor keeps it,
 // a page pasted from elsewhere brings none of its own styles (F-078). The size multiplies the book's point
-// (`--book-pt`) and the fitting's scale (`--book-scale`), set on the document by its look (view/book-look.ts).
+// (`--book-pt`) and the fitting's scale (`--book-scale`), set on the document by its look (view/box-look.ts).
 import { Extension, Mark, mergeAttributes, type Editor } from '@tiptap/core';
 import { TextStyle } from '@tiptap/extension-text-style';
 import { FONT_KEYS, fontRef, type FontKey, type FontRef } from '@slopesque/shared';
 import { bundledFamily, familyOf } from '../fonts';
-import { sizeCss } from '../view/book-look';
+import { sizeCss } from '../view/box-look';
 import { LineSize } from './line-size';
 
 type Attrs = Record<string, unknown>;

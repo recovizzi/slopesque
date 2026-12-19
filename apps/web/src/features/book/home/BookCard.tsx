@@ -73,7 +73,7 @@ export function BookCard({ book, now, onAction }: BookCardProps) {
   return (
     <li className="mph-book">
       <ContextMenu label={book.title} items={items}>
-        <Pressable className="mph-book-open" onClick={() => onAction('open')}>
+        <Pressable bare className="mph-book-open" onClick={() => onAction('open')}>
           <span className={cls('mph-cover', `is-${book.shape}`)} style={{ aspectRatio: trimRatio(book.shape) }}>
             {book.url ? <img src={book.url} alt="" /> : <span className="mph-cover-title">{book.title}</span>}
           </span>

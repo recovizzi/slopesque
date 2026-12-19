@@ -14,7 +14,7 @@ import type { BookStore } from './store';
 
 export type { BookStore, StoreKind, VersionInfo } from './store';
 export { asStorageError, MEMORY_ONLY, MPH_ERRORS, STORAGE_ERRORS, StorageError } from './store';
-export { sha256 } from './hash';
+export { sha256Hex as sha256 } from '../../../lib/blob-id';
 
 interface StoreOptions {
   /** The OPFS's root (the browser's by default; null: none, as where it is missing). */
