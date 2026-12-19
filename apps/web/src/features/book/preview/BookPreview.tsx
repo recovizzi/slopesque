@@ -5,7 +5,8 @@
 // « Éditer cette page » the page under the mouse, else the right one (a version read has none). The book's sound plays
 // while it is open (Sound.tsx). No WebGL 2, or its context not back: the pages side by side (FlatSpread), said once.
 // `inset`: the same book small inside its host's box (« Terminer »'s live preview of the presentation), without its
-// controls nor its keys, on the page asked as it changes.
+// controls nor its keys, on the page asked as it changes. An engine that does not load says so in its place, with
+// « Réessayer » (PreviewBoundary.tsx).
 import { sheetsOf, type Book } from '@slopesque/book';
 import type { BookEngine } from '@slopesque/book-reader';
 import { Suspense, use, useEffect, useEffectEvent, useRef, useState } from 'react';
@@ -16,7 +17,8 @@ import { Controls } from './Controls';
 import { FlatSpread } from './FlatSpread';
 import { useIdle, useShort, useToggleKeys } from './hooks';
 import { pageAt, positionOf } from './places';
-import { loadReader, testMode } from './reader';
+import { loadReader, testMode, type Reader } from './reader';
+import { PreviewBoundary } from './PreviewBoundary';
 import { PreviewSound, type SoundBytes } from './Sound';
 import { Stage } from './Stage';
 
@@ -55,8 +57,11 @@ const shapeOf = (b: Book) =>
 
 export function BookPreview(p: BookPreviewProps) {
   const [seen, setSeen] = useState(p.open);
+  // the engine asked once for this preview: a failure stays said until « Réessayer » asks it again
+  const [reader, setReader] = useState<Promise<Reader> | null>(null);
+  if (p.open && !reader) setReader(loadReader());
   if (p.open && !seen) setSeen(true);
-  if (!seen) return null;
+  if (!seen || !reader) return null;
   return (
     <div
       className={cls('mph-preview', p.inset && 'is-inset')}
@@ -64,15 +69,18 @@ export function BookPreview(p: BookPreviewProps) {
       role={p.inset ? 'group' : 'dialog'}
       aria-label={`Aperçu de « ${p.book.title} »`}
     >
-      <Suspense fallback={<LoadingState>Le livre arrive…</LoadingState>}>
-        <Loaded {...p} />
-      </Suspense>
+      <PreviewBoundary onRetry={() => setReader(loadReader())} {...(!p.inset && { onClose: () => p.onClose(p.page) })}>
+        <Suspense fallback={<LoadingState>Le livre arrive…</LoadingState>}>
+          <Loaded {...p} reader={reader} />
+        </Suspense>
+      </PreviewBoundary>
     </div>
   );
 }
 
-function Loaded({ renders, book, open, page, thumbs = NO_THUMBS, sound, onEdit, onClose, inset }: BookPreviewProps) {
-  const reader = use(loadReader());
+function Loaded(p: BookPreviewProps & { reader: Promise<Reader> }) {
+  const { renders, book, open, page, thumbs = NO_THUMBS, sound, onEdit, onClose, inset } = p;
+  const reader = use(p.reader);
   const engine = useRef<BookEngine | null>(null);
   const [made, setMade] = useState<BookEngine | null>(null);
   const root = useRef<HTMLDivElement>(null);

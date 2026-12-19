@@ -16,6 +16,13 @@
   z-index: var(--z-overlay);
   background: var(--mph-preview-bg);
 }
+.mph-preview-failed {
+  /* in the preview's place, centred */
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+}
 .mph-preview.is-inset {
   z-index: auto; /* the small book inside its host's box (« Terminer ») */
 }
