@@ -3,7 +3,8 @@
 // request at all, no console error; the WebGL canvas draws the cover (the same picture twice, its colour there); a
 // page turns by a drag; the sounds are `data:` addresses the reader decodes. On the single file the panel downloaded
 // (outputs.mjs), and on a fixture made the same way — `bookPage` (inline) around the built reader and a manifest whose
-// textures and sound are `data:` addresses (`fixtureHtml`) —, its cover an orange the canvas is searched for; the
+// textures and sound are `data:` addresses (`fixtureHtml`) —, its cover an orange the canvas is searched for; ▶ and ◀
+// clicked turn its pages (`click-turns.mjs`); the
 // fixture also stapled (« non relié »: its covers the page's size, no spine) and perfect bound (« dos carré collé »:
 // soft covers, a flat spine as wide as its pages make it), the reader reading its binding; in Chromium, back to the
 // front endpaper, the endpaper no longer changing once the page has landed (`endpaper-return.mjs`).
@@ -17,6 +18,7 @@ import pixelmatch from 'pixelmatch';
 import { chromium, firefox } from 'playwright';
 import { PNG } from 'pngjs';
 import { check, ROOT, SOFT_GL, until } from '../lib.mjs';
+import { clickTurns } from './click-turns.mjs';
 import { idle, state } from './engine.mjs';
 import { endpaperReturn } from './endpaper-return.mjs';
 
@@ -206,6 +208,7 @@ export async function offline(file, label = 'the single file', { fixture = false
       turned.to === turned.from + 1,
       `book offline (${name}): a page turns by a drag (${turned.from} → ${turned.to}, « ${turned.label} »)`,
     );
+    await clickTurns(b.page, `book offline (${name}): ${label}`);
     if (name === 'Chromium') await endpaperReturn(b.page, `book offline (${name}, ${binding})`);
     if (turned.audio === null)
       console.log(`  (book offline, ${name}: the reader has no sound yet — their decoding is checked once it has)`);

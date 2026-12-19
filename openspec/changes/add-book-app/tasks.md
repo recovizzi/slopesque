@@ -657,8 +657,11 @@ de composants des paquets touchés, les étapes `--only` concernées ; la porte 
 
 - [x] 14.0 [docs] Le round r6 écrit dans ce changement (proposal 102 à 104, design §19g, specs `book-publish` et
       `book-export`, ces tâches) — Opus (orchestrateur)
-- [ ] 14.1 [book-reader] R6-01 — ◀ ▶ − + du livre publié et du HTML téléchargé : la vraie cause, la correction, un test
-      qui clique chaque bouton, les étapes e2e du livre publié et du hors-ligne qui cliquent ▶ ◀ — Opus
+- [x] 14.1 [book-reader] R6-01 — ◀ ▶ − + du livre publié et du HTML téléchargé : la vraie cause, la correction, un test
+      qui clique chaque bouton, les étapes e2e du livre publié et du hors-ligne qui cliquent ▶ ◀ — Opus ; fait : les
+      méthodes du moteur passées détachées à `addEventListener` (« this.send is not a function » à chaque clic),
+      `controls.ts` les appelle par leur objet ; `controls.test.ts` (3 tests, échouent sans la correction) ;
+      `book/click-turns.mjs` dans `offline` (Chromium, Firefox) et `publish`, en échec sans la correction
 - [ ] 14.2 [book] R6-02 — les gardes dans l'EPUB, à leur place pour chaque reliure ; tests de l'écrivain EPUB,
       EPUBCheck, étape e2e des sorties — Opus
 - [ ] 14.3 [web] R6-03 — « Envoyer le lien dans le chat » envoie le message ; le diagnostic du lien cliquable prouvé
