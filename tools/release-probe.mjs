@@ -11,7 +11,10 @@ export const RELEASE_MARKERS = [
   { marker: 'slp-book-test', what: "l'interrupteur du mode test du livre (localStorage)" },
   { marker: 'Pipo le petit nuage', what: "le livre d'exemple (jeux d'essai)" },
   { marker: 'book-lab', what: 'le labo du livre' },
-  { marker: 'tweakpane', what: 'le panneau de réglages de développement' },
+  // minified, Tweakpane never writes its name: the class of its root view, in the stylesheet it injects, says it
+  { marker: 'tp-rotv', what: 'le panneau de réglages de développement (Tweakpane)' },
+  // the ambient occlusion of the lab's passes (@slopesque/book-reader/lab), the name of its three.js shader
+  { marker: 'GTAOShader', what: 'les outils de mesure du labo du livre (@slopesque/book-reader/lab)' },
 ];
 
 /**

@@ -27,7 +27,7 @@ describe('releaseLeaks', () => {
       assert.deepEqual(releaseLeaks(dir), [{ file: join(dir, 'app', 'assets', 'bad.js'), marker }]);
     });
   it('ignores what is not a script', () =>
-    assert.deepEqual(releaseLeaks(build({ 'a.css': 'tweakpane', 'a.json': 'slp-book-test' })), []));
+    assert.deepEqual(releaseLeaks(build({ 'a.css': '.tp-rotv{}', 'a.json': 'slp-book-test' })), []));
   it('fails on a folder without app/assets', () => assert.throws(() => releaseLeaks(root + '/missing'), /app\/assets/));
 });
 
@@ -40,9 +40,9 @@ describe('the command', () => {
     assert.match(r.stdout, /^✓ /);
   });
   it('names each leak and exits 1', () => {
-    const r = probe(build({ 'a.js': 'tweakpane' }), root + '/missing');
+    const r = probe(build({ 'a.js': '.tp-rotv{}' }), root + '/missing');
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /tweakpane/);
+    assert.match(r.stderr, /tp-rotv/);
     assert.match(r.stderr, /missing/);
   });
 });

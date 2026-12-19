@@ -1,6 +1,8 @@
 // What the engine's build checks of its own output (build.mjs): the weight budget of the engine and of the reader, the
 // licence notice of three.js kept in each file that bundles it, and the reader's own: the brand glyphs' notice kept,
-// and no name of the game in what the books host serves. Pure: build.mjs reads the files.
+// no name of the game in what the books host serves, and nothing of the Lab (development only) in it. Pure: build.mjs
+// reads the files and gives the modules each build bundled.
+import path from 'node:path';
 
 /** The budget of the engine and of the reader, gzip bytes (250 KB). */
 export const BUDGET = 250_000;
@@ -67,4 +69,37 @@ export function readerProblems(files) {
       out.push(`${name}: the brand glyphs' notice is missing (« ${missing.join(' », « ')} »): keep legal comments`);
   }
   return out;
+}
+
+/** What only the development's Lab (`?book-lab`) holds, wherever it is imported from: its sources, and Tweakpane (the
+ *  web's settings panel, never a dependency of the engine). */
+const LAB_ONLY = [/[\\/]src[\\/]lab[\\/]/, /[\\/]node_modules[\\/](?:tweakpane|@tweakpane[\\/][^\\/]+)[\\/]/];
+
+/** The modules of the ESM build (its chunks as the bundler gives them: fileName, name, isEntry, imports,
+ *  dynamicImports, moduleIds) that only its `lab` entry loads: those of the chunks no other entry reaches. */
+export function labOnlyModules(chunks) {
+  const byFile = new Map(chunks.map(c => [c.fileName, c]));
+  const reach = (chunk, seen = new Set()) => {
+    if (!chunk || seen.has(chunk.fileName)) return seen;
+    seen.add(chunk.fileName);
+    for (const f of [...chunk.imports, ...chunk.dynamicImports]) reach(byFile.get(f), seen);
+    return seen;
+  };
+  const entries = chunks.filter(c => c.isEntry);
+  const others = new Set(entries.filter(c => c.name !== 'lab').flatMap(c => [...reach(c)]));
+  const lab = entries.find(c => c.name === 'lab');
+  return lab ? [...reach(lab)].filter(f => !others.has(f)).flatMap(f => byFile.get(f).moduleIds) : [];
+}
+
+/** The problems of the reader's modules (`reader.iife.js`, ids as the bundler gives them, named from `root`): one of
+ *  the Lab's — under src/lab/, Tweakpane, or one that only the ESM build's `lab` entry loads (`labOnly`). The books
+ *  host serves this file and a downloaded book carries it: the Lab stays in development. */
+export function labProblems(readerModules, labOnly, root) {
+  const only = new Set(labOnly);
+  return readerModules
+    .filter(id => only.has(id) || LAB_ONLY.some(re => re.test(id)))
+    .map(
+      id =>
+        `dist/reader.iife.js: bundles ${path.relative(root, id.replace(/^\0/, '')).replaceAll('\\', '/')}, the Lab's (development only): the reader of a published or downloaded book never carries it`,
+    );
 }

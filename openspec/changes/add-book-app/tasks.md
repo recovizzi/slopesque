@@ -772,8 +772,22 @@ chaque changement ; la porte du round : `pnpm check`, build (développement et `
 - [x] 17.1 [web] « Télécharger le QR code » (PNG, JPG, SVG) et le menu du clic droit sur le code (« Copier l'image »,
       les téléchargements), au clavier aussi ; tests du composant (formats, modules, presse-papiers, menu), étape
       `publish` ; captures clair et sombre à 780 et 360 px — Opus
-- [ ] 17.2 [book-reader, tools] Le Lab hors de toute construction publiée : la construction du lecteur échoue si un
+- [x] 17.2 [book-reader, tools] Le Lab hors de toute construction publiée : la construction du lecteur échoue si un
       module du Lab entre dans `reader.iife.js` ; la sonde de l'extension publiée et l'image du serveur vérifiées — Opus
-- [ ] 17.3 [tools] Le coût du Lab dans `pnpm dev`, mesuré (démarrage, mémoire, processeur au repos, sans l'ouvrir puis
-      ouvert) ; l'option de lancement seulement si la mesure la justifie — Opus
+      (`tools/built.mjs` : `labOnlyModules`, `labProblems`, sur les identifiants de modules ; la sonde : `tp-rotv` au lieu
+      de `tweakpane`, que Tweakpane minifié n'écrit pas, et `GTAOShader` ; `@slopesque/book-reader/lab` réservé à
+      `features/book/lab/` par `book-boundaries`. L'entrée `lab` reste construite hors de `pnpm dev` : le kit, les tests
+      du web et l'e2e du Lab la lisent dans `dist/`, et rien de publié ne la copie)
+- [x] 17.3 [tools] Le coût du Lab dans `pnpm dev`, mesuré (démarrage, mémoire, processeur au repos, sans l'ouvrir puis
+      ouvert) ; l'option de lancement seulement si la mesure la justifie — Opus. Mesuré le 2026-12-19 (médianes de 3
+      démarrages à froid par variante, alternés, cache de Vite vidé ; la machine portait le `pnpm dev` de Rémi au
+      repos), avec le Lab contre sans lui (la branche `?book-lab` de `main.tsx` et l'entrée `lab` retirées) : Vite prêt
+      en 196 contre 183 ms, dépendances pré-groupées en 1,41 contre 1,45 s (Tweakpane en plus : 227 Ko, une fois, dans
+      le cache), panneau chargé en 3,1 contre 3,2 s, mémoire au repos 517 contre 503 Mo (écart de ±30 Mo d'un essai à
+      l'autre), processeur au repos 0,23 % contre 0,23 %, 2 238 surveillances de fichiers des deux côtés ; la
+      reconstruction ESM du moteur, chaude comme dans la surveillance, 189 contre 197 ms (12 essais ; `lab.js` :
+      63 Ko, 16 Ko gzip). Seuil fixé : 10 % sur le démarrage, le premier chargement ou la mémoire, 0,5 point de
+      processeur au repos, ou une reconstruction mesurablement plus longue. Aucun n'est atteint : **pas d'option**, la
+      méthode actuelle reste (décision 120). Ouvert : 5,2 s jusqu'au Lab prêt (SwiftShader), +55 Mo pour Vite, aucune
+      nouvelle optimisation de dépendances ni rechargement
 - [ ] 17.4 [e2e] Porte du round (limitée) — Opus (orchestrateur)

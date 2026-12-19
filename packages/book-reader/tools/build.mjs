@@ -7,7 +7,8 @@
 //                      `/_/reader-<hash>.js`), the manifest versions it reads, the gzip sizes: the reader, each ESM
 //                      file, and each ESM entry with the files it imports statically (what loading it costs)
 // The build fails when the engine or the reader is over its weight budget, when one of them lacks three.js's
-// licence notice, when the reader lacks its brand glyphs' notice or names the game (tools/built.mjs): the minified outputs keep legal comments and no other.
+// licence notice, when the reader lacks its brand glyphs' notice, names the game or bundles a module of the Lab (under
+// src/lab/, or one only the `lab` entry loads) (tools/built.mjs): the minified outputs keep legal comments and no other.
 // `--watch` (`pnpm dev`): `tsc --watch` for the types, and both builds again once the sources or a workspace package
 // they bundle (its dist) stop changing for QUIET_MS; a build that fails on a half-written package is made again at the
 // next write. The ESM entries are built aside then swapped in: the web's dev server never finds `dist/esm/` empty.
@@ -17,7 +18,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
-import { engineChunks, licenceProblems, readerProblems, weightProblems } from './built.mjs';
+import {
+  engineChunks,
+  labOnlyModules,
+  labProblems,
+  licenceProblems,
+  readerProblems,
+  weightProblems,
+} from './built.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
@@ -25,6 +33,12 @@ const watch = process.argv.includes('--watch');
 
 /** The minified outputs keep the licence notices (three's MIT one) and nothing else: no JSDoc, no annotation. */
 const LEGAL_ONLY = { legal: true, annotation: false, jsdoc: false };
+
+/** The chunks a build wrote (their modules, their imports). @param {Awaited<ReturnType<typeof build>>} out */
+const chunksOf = out =>
+  (Array.isArray(out) ? out : 'output' in out ? [out] : []).flatMap(o =>
+    o.output.flatMap(c => (c.type === 'chunk' ? [c] : [])),
+  );
 
 /** @returns {import('vite').InlineConfig} */
 const common = () => ({
@@ -35,11 +49,12 @@ const common = () => ({
   define: { 'process.env.NODE_ENV': '"production"' },
 });
 
+/** The ESM entries, swapped in once built; their chunks. */
 async function esm() {
   const next = path.join(dist, 'esm.next'),
     out = path.join(dist, 'esm'),
     old = path.join(dist, 'esm.old');
-  await build({
+  const built = await build({
     ...common(),
     build: {
       outDir: next,
@@ -71,10 +86,12 @@ async function esm() {
   if (fs.existsSync(out)) fs.renameSync(out, old);
   fs.renameSync(next, out);
   fs.rmSync(old, { recursive: true, force: true });
+  return chunksOf(built);
 }
 
+/** The standalone reader; its chunks. */
 async function iife() {
-  await build({
+  const out = await build({
     ...common(),
     build: {
       outDir: dist,
@@ -92,6 +109,7 @@ async function iife() {
       rollupOptions: { output: { comments: LEGAL_ONLY } },
     },
   });
+  return chunksOf(out);
 }
 
 const gz = (/** @type {string} */ file) => gzipSync(fs.readFileSync(file), { level: 9 }).length;
@@ -136,8 +154,13 @@ function describe() {
   return info;
 }
 
-/** Fails the build over its weight budget, without its licence notices, or with the game's name in the reader. */
-function verify(/** @type {ReturnType<typeof describe>} */ info) {
+/** Fails the build over its weight budget, without its licence notices, with the game's name in the reader, or with a
+ *  module of the Lab in it (`readerModules`: what the reader bundles; `labOnly`: what only the `lab` entry loads). */
+function verify(
+  /** @type {ReturnType<typeof describe>} */ info,
+  /** @type {string[]} */ readerModules,
+  /** @type {string[]} */ labOnly,
+) {
   const esmDir = path.join(dist, 'esm');
   /** @type {Record<string, string>} */
   const files = { 'dist/reader.iife.js': fs.readFileSync(path.join(dist, 'reader.iife.js'), 'utf8') };
@@ -151,14 +174,15 @@ function verify(/** @type {ReturnType<typeof describe>} */ info) {
       'dist/reader.iife.js': files['dist/reader.iife.js'],
       'dist/reader.css': fs.readFileSync(path.join(dist, 'reader.css'), 'utf8'),
     }),
+    ...labProblems(readerModules, labOnly, root),
   );
   if (problems.length) throw new Error(`the engine's build is refused:\n${problems.join('\n')}`);
 }
 
 async function buildAll() {
-  await esm();
-  await iife();
-  verify(describe());
+  const labOnly = labOnlyModules(await esm());
+  const reader = (await iife()).flatMap(c => c.moduleIds);
+  verify(describe(), reader, labOnly);
 }
 
 if (watch) {
