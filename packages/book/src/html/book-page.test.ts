@@ -12,7 +12,7 @@ const inline = (m: BookManifest = manifest(), more: Partial<BookPageInput> = {})
     mode: 'inline',
     manifest: m,
     reader,
-    icon: 'data:image/png;base64,AAAA',
+    icon: { href: 'data:image/png;base64,AAAA', touch: null },
     links: null,
     ...more,
   } as BookPageInput);
@@ -22,8 +22,8 @@ const files = (m: BookManifest = manifest()) =>
     manifest: m,
     reader: { script: '/_/reader-abc.js', style: '/_/reader-abc.css' },
     manifestUrl: 'manifest.json',
-    icon: null,
-    links: { url: 'http://books.test/pipo/', image: 'http://books.test/pipo/og.jpg' },
+    icon: { href: '/_/book-icon-abc.svg', touch: '/_/book-icon-abc-180.png' },
+    links: { url: 'http://books.test/pipo/', image: 'http://books.test/pipo/og.jpg?v=abc' },
   });
 /** The text between the inline manifest's script tags. */
 const inlineJson = (html: string) => {
@@ -39,6 +39,7 @@ describe('bookPage, inline (the single file)', () => {
     expect(JSON.parse(inlineJson(html))).toEqual(manifest());
     expect(html).not.toMatch(/<script[^>]* src=|type="module"|<link rel="stylesheet"/);
     expect(html).toContain('<link rel="icon" href="data:image/png;base64,AAAA">');
+    expect(html).not.toContain('apple-touch-icon');
     expect(html.match(/^<script/gm)).toHaveLength(2);
     expect(html.match(/<\/script>/g)).toHaveLength(2); // the reader's own `</script>` cannot end its element
     expect(html).toContain('window.r = "<\\/script><\\x21--<script>"; /* <\\/SCRIPT> */');
@@ -78,7 +79,9 @@ describe('bookPage, files (an archive, the server)', () => {
     expect(html).toContain('<link rel="stylesheet" href="/_/reader-abc.css">');
     expect(html).toContain('<script src="/_/reader-abc.js" defer></script>');
     expect(metaOf(html, BOOK_PAGE_IDS.manifest)).toBe('manifest.json');
-    expect(html).not.toMatch(/<style|<script>|<script type=|data:|<link rel="icon"/);
+    expect(html).not.toMatch(/<style|<script>|<script type=|data:/);
+    expect(html).toContain('<link rel="icon" href="/_/book-icon-abc.svg">');
+    expect(html).toContain('<link rel="apple-touch-icon" href="/_/book-icon-abc-180.png">');
   });
 
   it('writes the head: language, description, Open Graph with absolute addresses', () => {
@@ -86,7 +89,7 @@ describe('bookPage, files (an archive, the server)', () => {
     expect(html).toMatch(/^<!doctype html>\n<html lang="fr">/);
     expect(metaOf(html, 'og:type')).toBe('book');
     expect(metaOf(html, 'og:url')).toBe('http://books.test/pipo/');
-    expect(metaOf(html, 'og:image')).toBe('http://books.test/pipo/og.jpg');
+    expect(metaOf(html, 'og:image')).toBe('http://books.test/pipo/og.jpg?v=abc');
     expect(metaOf(html, 'description')).toBe('Un livre de Léa Martin, à feuilleter page à page.');
     expect(metaOf(html, 'og:description')).toBe(metaOf(html, 'description'));
     const en = files({ ...manifest(), lang: 'en' }).join('');
@@ -111,10 +114,9 @@ describe('bookPage, files (an archive, the server)', () => {
       manifest: manifest(),
       reader: { script: 'reader.js', style: 'reader.css' },
       manifestUrl: 'manifest.json',
-      icon: 'cover.png',
+      icon: null,
       links: null,
     }).join('');
-    expect(html).not.toMatch(/og:url|og:image|twitter:card/);
-    expect(html).toContain('<link rel="icon" href="cover.png">');
+    expect(html).not.toMatch(/og:url|og:image|twitter:card|twitter:image|rel="icon"|apple-touch-icon/);
   });
 });

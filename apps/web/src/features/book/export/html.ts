@@ -37,7 +37,7 @@ export async function singleHtml(
     mode: 'inline',
     manifest,
     reader: { code: reader.code, css: reader.css },
-    icon,
+    icon: icon === null ? null : { href: icon, touch: null },
     links: null,
   });
   return { blob: new Blob(parts, { type: `${HTML_TYPE};charset=utf-8` }), name: `${built.book.slug}.html` };

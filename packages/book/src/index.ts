@@ -24,7 +24,8 @@
 //   mph.ts                   the files of a book's project (`.mph` and the device's folder), read into a new book
 //   manifest-rules.ts        a manifest's files and coherence (checked by the server before it publishes)
 //   html/                    the HTML page of a book (`bookPage`: a single file, an archive, the server), its build
-//                            hash and its contract with the reader (`@slopesque/book/page-ids`)
+//                            hash and its contract with the reader (`@slopesque/book/page-ids`); what its pages share
+//                            with the books host (`site.ts`: the tool's name, the colour behind the book, the icon)
 //   print-check/             the print check of a page: its zones, its alerts and their fixes; the book's binding lines
 //   cover/                   the spine and the endpapers: their text, colours and small drawings; the printer's cover
 //   render/                  what a book is rendered to: each target's box and encoding, the paper under a render, the
@@ -180,9 +181,12 @@ export {
   BOOK_PAGE_IDS,
   bookPage,
   defaultDescription,
+  interiorPageCount,
+  type BookPageIcon,
   type BookPageInput,
   type BookPageLinks,
 } from './html/book-page.js';
+export { BOOK_ICON_SVG, BOOK_SITE_NAME, NIGHT_BLUE, stageColour } from './html/site.js';
 export { bookBuildHash } from './html/build-hash.js';
 export * from './print-check/index.js';
 export * from './cover/index.js';
