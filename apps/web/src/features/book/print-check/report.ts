@@ -2,8 +2,8 @@
 // read before the printer's PDFs are made and in the Impression tab's « Tout le livre » — never a block. Its pages are
 // read by the caller's reader (the session's pages in memory first: their marks « Contrôlé » as they are now). With the
 // Écran margins, it can be read with the Impression ones instead, the book left as it is (a temporary look, as the
-// margin profile's change offers). A page whose alerts are all checked is listed, not counted;
-// a page that did not read is said, never taken for clean (the model's `bookReport`).
+// margin profile's change offers). A page whose alerts are all checked is listed, not counted; a page that did not
+// read is said, never taken for clean (the model's `bookReport`).
 import { bookReport, type Book, type BookReport, type ReadPage } from '@slopesque/book';
 import { useEffect, useState } from 'react';
 

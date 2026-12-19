@@ -2,8 +2,9 @@
 // d'impression », « Alertes contrôlées »; spec F-097d, F-097, F-097e, F-095): « Cette page » / « Tout le livre ». The
 // page open: its alerts (AlertList), or « Rien à signaler pour l'impression. ». The whole book: its binding lines first
 // (BindingAlerts: on the way to the printer only, never a dot), then each page with alerts under its name — choosing an
-// alert of another page goes there —, « Vérification des pages… » while they are read, and the pages that could not be read said apart. Each alert with its fix and
-// « Contrôler » / « Contrôlé ». Then « Repères d'impression », the marks shown in the editor or not.
+// alert of another page goes there —, « Vérification des pages… » while they are read, the pages that could not be
+// read said apart. Each alert with its fix and « Contrôler » / « Contrôlé ». Then « Repères d'impression », the marks
+// shown in the editor or not.
 import type { BookAlert, BookReport, PrintAlert } from '@slopesque/book';
 import { Icon, LoadingState, Note, Segmented, Stack, Switch } from '../../../design';
 import { AlertList } from './AlertList';

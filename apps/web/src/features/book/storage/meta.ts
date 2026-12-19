@@ -1,15 +1,15 @@
 // What the home lists of a book without opening it: its summary in the device's index (`slp-book:<scope>`), read back
 // checked by its schema. The model's state of publication and reminders read it through `CareFields`.
 import {
-  publishStateOf,
-  PUBLISH_STATES,
-  ShapeSchema,
-  UlidSchema,
   CountSchema,
   IsoSchema,
   NameSchema,
+  PUBLISH_STATES,
+  publishStateOf,
+  ShapeSchema,
+  UlidSchema,
+  type Book,
 } from '@slopesque/book';
-import type { Book } from '@slopesque/book';
 import { z } from 'zod';
 
 export const ProjectMetaSchema = z.strictObject({
