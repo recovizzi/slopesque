@@ -1,4 +1,4 @@
-// The editor's contract with its host (openspec add-draw-app, design.md–5): what a host gives the editor — its
+// The editor's contract with its host (openspec add-draw-app, design.md): what a host gives the editor — its
 // profile, the document to edit and its blobs, callbacks, slots — and the handle it gets back to render the work. The
 // personal app (features/draw/app/) is one host; an activity built on drawing will be another, with its own profile
 // and its own submit button. The editor never imports its host, the panel's store or the network. A host that needs

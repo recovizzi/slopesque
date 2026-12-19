@@ -137,7 +137,7 @@ test('a rename that fails gives the old name back, said', async () => {
   expect(toasts()).toEqual([['Ce projet n’est plus sur cet appareil.', 'danger']]);
 });
 
-test('working in s.memory only is said in the editor, and on Ctrl+S', async () => {
+test('working in memory only is said in the editor, and on Ctrl+S', async () => {
   s.store = s.memory;
   mount();
   const said = 'Pas de stockage sur cet appareil : télécharge ton dessin pour le garder.';

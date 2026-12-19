@@ -1,4 +1,4 @@
-// @slopesque/draw — the pure drawing model of « Dessin » (openspec add-draw-app, design.md–3, 5; add-book-app,
+// @slopesque/draw — the pure drawing model of « Dessin » (openspec add-draw-app, design.md; add-book-app,
 // design.md): no DOM, no I/O, usable by the web editor, the book's model and, one day, by the server. One file per
 // concern:
 //   schema.ts, types.ts   the document v3 (zod) and its types       document.ts  parseDocument, emptyDocument
