@@ -1,4 +1,4 @@
-// The pictures of the compositions (add-draw-motion design.md § 11, § 13): in its parent, a composition is ONE
+// The pictures of the compositions (add-draw-motion design.md): in its parent, a composition is ONE
 // picture object — its own recipe at the frame it shows (`compFrameAt`), drawn through steps.ts on a canvas of its
 // content's box (its plane: the canvas, not cut to it), then that picture drawn as the layer (its transform, opacity,
 // mask and effects: build.ts `buildComp`). The picture is made at the scale it is drawn at — read on the drawing

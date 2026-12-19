@@ -1,4 +1,4 @@
-// An evolving layer edited through the store (add-draw-motion design.md § 5.2, § 6.2): the canvas' frame view, an
+// An evolving layer edited through the store (add-draw-motion design.md): the canvas' frame view, an
 // edit on a step going to that step (or to every step with the scope « Toutes »), on another frame putting a step
 // there (8 steps: refused, its notice), a rotation gesture's turn reading the passage's sense and turns again.
 import { setTransform, translateLayers } from '@slopesque/draw';

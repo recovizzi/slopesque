@@ -13,7 +13,7 @@ import { paintMarks } from './marks';
 import { paintHostMarks } from './host-marks';
 import { paintMotion } from './motion';
 
-/** The rest of the project around a composition: this see-through (design.md § 11). */
+/** The rest of the project around a composition: this see-through (design.md). */
 const REST_OPACITY = 0.3;
 
 /** What the engine paints with, read at each render. */

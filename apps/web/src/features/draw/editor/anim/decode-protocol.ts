@@ -1,4 +1,4 @@
-// The messages of the decoding worker (decode.worker.ts, design.md § 9 « Décoder »): an animated file in, its size,
+// The messages of the decoding worker (decode.worker.ts, design.md « Décoder »): an animated file in, its size,
 // its pictures' delays and the pictures asked for out, already composed by the browser (a GIF's disposal done).
 export interface DecodeRequest {
   id: number;

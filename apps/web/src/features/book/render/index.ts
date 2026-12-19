@@ -1,4 +1,4 @@
-// The render pipeline of Ma Petite Histoire (openspec add-book-app design.md § 7, spec § 8): a book's pages, spine and
+// The render pipeline of Ma Petite Histoire (openspec add-book-app design.md, spec): a book's pages, spine and
 // endpapers as pictures for each target (`@slopesque/book` render/targets.ts: the 3D book's textures, the EPUB's, the
 // PDF's, the printer's, the thumbnails), rendered off screen by the drawing's renderer one at a time, kept by their
 // fingerprint in memory and in the book's `render-cache/`. The preview, the thumbnails, every export and the

@@ -1,4 +1,4 @@
-// The animated WebP Dessin sends (openspec add-draw-app, design.md § 9 and § 15): still WebP frames encoded by sharp
+// The animated WebP Dessin sends (openspec add-draw-app, design.md): still WebP frames encoded by sharp
 // (lossy, lossless, lossy with alpha — what a browser's convertToBlob writes), assembled by @slopesque/draw's muxer,
 // are read back by sharp with their frames, delays and loop, told animated by sniffImage, and kept animated by the
 // server's own decoding and conversion. No server, no database.

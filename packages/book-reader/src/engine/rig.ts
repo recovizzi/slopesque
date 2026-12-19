@@ -1,4 +1,4 @@
-// The camera's rig (spec § 4.6, T-050…T-056), pure: the box to frame for the book's state — the open spread
+// The camera's rig (spec T-050…T-056), pure: the box to frame for the book's state — the open spread
 // (landscape), the page looked at (portrait), the cover it is closed on — followed while leaves turn (the same curve
 // as the turn), then the frame smoothed toward it (critically damped: resize and orientation 300 ms, zoom 120 ms, the
 // portrait pan 600 ms with its pull-back).

@@ -1,4 +1,4 @@
-// An SVG file read as a drawing (openspec add-draw-app, « Importer, coller, déposer »; design.md § 14): sanitised
+// An SVG file read as a drawing (openspec add-draw-app, « Importer, coller, déposer »; design.md): sanitised
 // first (svg-purify.ts: scripts, event handlers and references outside the file dropped), then walked (svg-walk.ts)
 // into our paths, texts and pictures — never kept nor sent as an SVG, never drawn as an image of itself —. Its size: the
 // file's (viewBox, width and height), its longest side brought between 1024 and 2048 (vectors have no pixels); what it

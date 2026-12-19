@@ -1,4 +1,4 @@
-// An imported animation past the limits (spec draw-app « Animation : importer un GIF », design.md § 9): the model's
+// An imported animation past the limits (spec draw-app « Animation : importer un GIF », design.md): the model's
 // admission (`admitAnimation`: 800 px, 150 frames, 20 s, 40 Mpx decoded — 20 on a modest device) and, beyond, the
 // reduction window's question (ReduceWindow.tsx), asked once: reduce the size (checked), keep one frame in two, the
 // cut completing what still does not fit — or the file's first picture as a still image.

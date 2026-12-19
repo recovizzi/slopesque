@@ -1,4 +1,4 @@
-// An evolution clipped to a range of its level's frames (add-draw-motion design.md § 7, « Animer ce calque »): the
+// An evolution clipped to a range of its level's frames (add-draw-motion design.md, « Animer ce calque »): the
 // composition's timeline is a copy of its span's frames only, so a step outside it is replaced by a step at the
 // range's bound, holding what that frame shows (`poseAt`: a « Machine à écrire » text its typed graphemes, a shape
 // between two sorts the nearer step's sort); its passage keeps its direction, its whole turns re-read from the travel

@@ -6,7 +6,7 @@
 // the device). The automatic fitting measures the text after each change, each new box and each font loaded
 // (fit.ts) and says its scale (`onFit`). The handle drives its history (the host's own Annuler / Rétablir: F-071e),
 // keeps its draft now and gives it, and makes the fitted size the text's own (« Accepter la taille réduite »:
-// fit-size.ts). Every window it opens goes through the Floating's portal (design.md § 15); a picture's bar keeps its
+// fit-size.ts). Every window it opens goes through the Floating's portal (design.md); a picture's bar keeps its
 // size under the zoom (`zoom`); its caret is its own, readable at any zoom (BoxCaret.tsx). In a host's glass interface
 // (a book's page, in the Dessin's editor), its bar wears the glass (`tone`): the host's tone, light or dark, so both
 // show one theme.

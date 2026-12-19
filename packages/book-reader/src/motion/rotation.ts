@@ -1,4 +1,4 @@
-// The closed book turned by hand (spec § 4.6, T-053, F-157…F-159), pure: a horizontal drag turns the book (not the
+// The closed book turned by hand (spec T-053, F-157…F-159), pure: a horizontal drag turns the book (not the
 // camera) about its vertical axis, all the way round, with inertia (exponential decay, half-life 250 ms); a vertical
 // drag tilts it, ±25° at most. Once it stops within `faceSnapDeg` (25°) of a view on an axis — its cover, a side of its
 // spine, its back cover; a soft cover has no spine: its cover and its back cover only — it settles squarely on that

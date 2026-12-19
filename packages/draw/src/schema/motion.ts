@@ -1,4 +1,4 @@
-// A layer's evolution (openspec add-draw-motion, design.md § 1, § 5): its steps — « Début », « Fin » and, after
+// A layer's evolution (openspec add-draw-motion, design.md): its steps — « Début », « Fin » and, after
 // « Aller-retour », those between —, each on a frame of its layer's level, each holding the layer's WHOLE state of
 // the fields that evolve (its `pose`, discriminated by the layer's kind like the layers), and the options of the
 // passage that STARTS at it (the last step's are kept, unused). The frames between two steps are computed
@@ -37,7 +37,7 @@ export const PoseSchema = z.discriminatedUnion('kind', [
 ]);
 
 /** A step: its frame (of its layer's level), its pose, and the passage that starts at it: its ease, its rotation's
- *  direction and its whole turns (design.md § 5.1: never a shortest path). */
+ *  direction and its whole turns (design.md: never a shortest path). */
 export const KeySchema = z.strictObject({
   frame: IdSchema,
   pose: PoseSchema,

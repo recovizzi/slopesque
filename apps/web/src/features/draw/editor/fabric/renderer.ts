@@ -1,4 +1,4 @@
-// The DrawRenderer on Fabric (design.md § 6, § 8 « Export », « Mixage »; add-draw-motion § 4, § 13): a StaticCanvas
+// The DrawRenderer on Fabric (design.md « Export », « Mixage »; add-draw-motion): a StaticCanvas
 // built from the document — never from the interactive canvas (with Fabric 7.4, the guides' extension there makes
 // toDataURL fail) —, the same objects as the interactive canvas (build.ts), everything they show ready first (a few
 // rounds while pictures decode and fonts load); encoded by the browser (PNG, or WebP at the quality asked). `still`

@@ -1,10 +1,12 @@
 // Comment check of a package (run by its `lint` next to check-size.mjs): the comments of every source file of the
-// folder it runs in describe the code, never its history — no task identifier, round, wave, milestone, mockup
-// repository or « Moved from <file> » (comments.mjs). A true exception is named below, with its file and its reason.
+// folder it runs in describe the code, never its history — no task identifier, round (or its identifier), wave,
+// milestone, mockup repository, « Moved from <file> » or « § n.n » reference (comments.mjs). The spec identifiers
+// F-, T- and D- are allowed: they lead to a requirement in openspec/. A true exception is named below, with its file
+// and its reason. `tools/` also checks the `#` comments of the workflows and of infra/.
 // Usage, from a package: node ../../tools/check-comments.mjs
 import fs from 'node:fs';
 import path from 'node:path';
-import { historyIn } from './comments.mjs';
+import { RULES, historyIn } from './comments.mjs';
 
 const SOURCE = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|css)$/;
 const SKIPPED = new Set(['node_modules', 'dist', '.turbo', 'drizzle', 'coverage', '.cache']);
@@ -25,6 +27,22 @@ const files = [];
 })(root);
 
 const errors = [];
+// `tools/` also checks the `#` comments of the workflows and the shell scripts of infra/.
+if (path.basename(root) === 'tools') {
+  const extra = [
+    ...fs.readdirSync(path.join(repo, '.github/workflows')).map(n => `.github/workflows/${n}`),
+    ...fs.readdirSync(path.join(repo, 'infra')).map(n => `infra/${n}`),
+  ].filter(r => /\.(ya?ml|sh)$/.test(r));
+  for (const rel of extra)
+    fs.readFileSync(path.join(repo, rel), 'utf8')
+      .split('\n')
+      .forEach((text, i) => {
+        if (!/^\s*#(?!!)/.test(text)) return;
+        for (const r of RULES)
+          if (r.regex.test(text) && !(r.notIn && r.notIn.test(rel)))
+            errors.push(`${rel}:${i + 1}: ${r.why} (${r.rule}) in a comment: describe the code as it is`);
+      });
+}
 for (const f of files) {
   const rel = path.relative(repo, f);
   for (const { line, rule, why } of historyIn(rel, fs.readFileSync(f, 'utf8')))

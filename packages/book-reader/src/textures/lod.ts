@@ -1,4 +1,4 @@
-// The levels of detail of the textures (spec § 4.10, T-090…T-093), pure: which texture is on the GPU, and in which
+// The levels of detail of the textures (spec T-090…T-093), pure: which texture is on the GPU, and in which
 // definition, for the spread shown. Every texture exists in 512 px (decoded at the start, kept off the GPU when far).
 // In full definition, first what can come into view within one turn: the spread shown and the two next to it,
 // with what each of them shows of the book's dressing (a hard cover's covers: their wrap shows inside the boards at

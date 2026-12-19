@@ -1,5 +1,5 @@
 // The points of a vector (or of a shape turning into another sort) from one step to the next (openspec
-// add-draw-motion, design.md § 5.3). The common case is direct: the end is a copy of the start, the same paths and
+// add-draw-motion, design.md). The common case is direct: the end is a copy of the start, the same paths and
 // the same nodes, each point going to its partner. Otherwise: paths paired BY RANK (one without a partner shrinks
 // into its centre, alpha → 0); in a pair, subpaths by AREA then CLOSENESS of their centres (greedy, the largest
 // first; one without a partner shrinks into a point); their DIRECTION aligned (signed area; open ones: the smaller

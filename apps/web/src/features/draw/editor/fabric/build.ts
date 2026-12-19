@@ -6,7 +6,7 @@
 // effects (effects.ts). An animated layer is the cell of the frame shown (frames.ts; an empty box of its size without
 // an animation context, or while it decodes). A composition is what the context's `comps` draws of it (comps.ts: its
 // picture at the frame it shows, from the shared cache), then through its mask and effects; without one, an empty box.
-// A rich text is the picture its host made of it (add-book-app design.md § 5), laid on its box like an image; without
+// A rich text is the picture its host made of it (add-book-app design.md), laid on its box like an image; without
 // one yet, an empty box.
 import { FabricImage, Group, Path, Rect, type FabricObject } from 'fabric';
 import {
@@ -39,7 +39,7 @@ export interface Built {
   pending?: Promise<unknown>;
 }
 
-/** What draws a composition (add-draw-motion § 11, § 13): the shared picture cache (comps.ts; `createFabric`,
+/** What draws a composition (add-draw-motion): the shared picture cache (comps.ts; `createFabric`,
  *  fabric/index.ts, gives it to the engine and the renderer). */
 export interface CompPictures {
   /** The composition's object at the frame it shows — `inner`, its recipe there, when the caller has it (a recipe's

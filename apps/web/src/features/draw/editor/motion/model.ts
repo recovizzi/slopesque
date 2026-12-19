@@ -1,4 +1,4 @@
-// The evolution as the editor shows it (openspec add-draw-motion, design.md § 5.1, § 11; spec « Évolution : le bandeau
+// The evolution as the editor shows it (openspec add-draw-motion, design.md; spec « Évolution : le bandeau
 // et les étapes »), pure: the banner of the chosen evolving layer — its steps (« Début », « 2 », « 3 »…, « Fin »), the
 // one the playhead is on, the evolution's one ease, the passage whose options « ▾ » opens (on a step: the one leaving
 // it, on the last: the one arriving there; between two: the one under way), its sense and turns, a text's mode and the
@@ -210,7 +210,7 @@ export function stepPreview(
 }
 
 /** The frames in the middle of each passage of every evolution of the document (its own level; a frame where a
- *  colour passes by that one frame in eight may miss): what the GIF's palette samples too (design.md § 4). */
+ *  colour passes by that one frame in eight may miss): what the GIF's palette samples too (design.md). */
 export function middleFrames(doc: DrawDocument): Id[] {
   const frames = framesOf(doc);
   const out = new Set<Id>();

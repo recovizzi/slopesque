@@ -1,4 +1,4 @@
-// The rest of the project around the open composition (add-draw-motion design.md § 11; spec « Composition : entrer et
+// The rest of the project around the open composition (add-draw-motion design.md; spec « Composition : entrer et
 // appliquer »), pure: what the canvas shows at 30 % under and over the open level — each parent level's layers below
 // and above the composition that leads down to it, at the parent's frame that shows the composition's current frame
 // (the frame the editor was on in that parent when it still shows it, else the first that does), each brought into

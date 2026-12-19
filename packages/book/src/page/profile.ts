@@ -1,4 +1,4 @@
-// The drawing editor's profile for a book's page (spec F-081…F-086, F-083, F-085c; design.md § 2): every tool of the
+// The drawing editor's profile for a book's page (spec F-081…F-086, F-083, F-085c; design.md): every tool of the
 // Dessin but « Toile et format » (the format is the book's) — « Insérer » among them (an image covering the page, a
 // sticker or an emoji at its centre: the host's pickers) —, no animation nor composition (nothing animated in a book,
 // a picture pasted or dropped enters as its first image), ten layers by level, mixing and effects kept, the arrows

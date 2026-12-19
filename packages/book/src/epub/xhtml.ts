@@ -1,4 +1,4 @@
-// The XHTML of a book's EPUB (spec § 9.8, T-251, F-183, F-185): a page — its viewport the picture's size, the picture
+// The XHTML of a book's EPUB (spec T-251, F-183, F-185): a page — its viewport the picture's size, the picture
 // filling it, the page's words hidden from sight, its sounds and their button —, and the navigation (a minimal table
 // of contents — the cover, the beginning, the end —, the landmarks, the list of pages). Every text of a player is
 // escaped, and stripped of what XML cannot hold.

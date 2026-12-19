@@ -1,4 +1,4 @@
-// The eraser's mask on Fabric (spec « Gomme en masque », design.md § 8): nothing is lost, the layer is drawn through
+// The eraser's mask on Fabric (spec « Gomme en masque », design.md): nothing is lost, the layer is drawn through
 // its mask. Fabric does the composition: an object with a clip path is painted into its own canvas in memory (at the
 // view's resolution, again when the zoom changes), then the clip path's layer is composed over it in
 // `destination-in`. The clip path here is the mask itself: an opaque layer, painted by the model's steps

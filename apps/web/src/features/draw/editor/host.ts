@@ -1,4 +1,4 @@
-// What a host may add to the editor (openspec add-book-app design.md § 3, spec draw-app « Repères de l'hôte »,
+// What a host may add to the editor (openspec add-book-app design.md, spec draw-app « Repères de l'hôte »,
 // « Calque texte riche », « Insérer »): its marks, its fonts, its section of a layer's « ⋯ », the rich text's plug-in,
 // its own history and the pickers « Insérer » opens. Each is optional: absent, the editor is exactly the Dessin's. The
 // store keeps them as the host gives them (`EditorState.host`), the parts read them there.

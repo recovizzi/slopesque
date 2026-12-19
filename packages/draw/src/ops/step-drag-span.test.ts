@@ -1,4 +1,4 @@
-// Dragging the ◆ of the « Début » or of the « Fin » outward along the span bar lengthens the evolution (design.md § 5:
+// Dragging the ◆ of the « Début » or of the « Fin » outward along the span bar lengthens the evolution (design.md:
 // « un ◆ du bout glissé » re-spreads the ease over the new length). Like every other way of lengthening it — a step put
 // before the « Début » or after the « Fin » (decision 31), « Enchaîner », « Faire évoluer » (decision 27) — the layer
 // must stay visible over its whole evolution: its span covers the step's new frame.

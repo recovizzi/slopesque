@@ -1,4 +1,4 @@
-// What listing the projects costs (design.md § 11): the home reads the `projects` store only — ten small records, each
+// What listing the projects costs (design.md): the home reads the `projects` store only — ten small records, each
 // its meta and its preview —, never a document. Measured against fake-indexeddb (a structured clone per record read,
 // as a browser does) with ten projects of about 2 MB of document each: the records as version 2 kept them (the
 // document inside, read whole by the list) against version 3's. The numbers are printed for the bench note.

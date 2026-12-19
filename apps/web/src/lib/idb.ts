@@ -1,4 +1,4 @@
-// Our small promise wrapper of IndexedDB (openspec add-draw-app, design.md § 11): open a database with its upgrade,
+// Our small promise wrapper of IndexedDB (openspec add-draw-app, design.md): open a database with its upgrade,
 // run a transaction, a request as a promise, list and delete databases. No dependency (`idb` is ISC, outside the
 // licences we take). What a store keeps is its owner's (features/draw/app/storage/).
 //

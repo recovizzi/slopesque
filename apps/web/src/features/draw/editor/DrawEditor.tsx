@@ -1,4 +1,4 @@
-// The drawing editor (openspec add-draw-app, design.md § 4–7): a reusable component configured by its profile; its host
+// The drawing editor (openspec add-draw-app, design.md–7): a reusable component configured by its profile; its host
 // gives it a document and its blobs, gets each step back (`onChange`) and a handle to render the work (types.ts). Per
 // mounting: one store (store/), one Fabric kit (fabric/: the renderer now, an engine per canvas mount), the tools of
 // the registry the profile allows. Its root holds the focus: the shortcuts are read there (keys.ts; Ctrl+S is the

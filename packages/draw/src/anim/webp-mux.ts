@@ -1,4 +1,4 @@
-// The animated WebP muxer (design.md § 9, animation.md § 1.3): still WebP pictures (the browser's `convertToBlob`)
+// The animated WebP muxer (design.md, animation.md): still WebP pictures (the browser's `convertToBlob`)
 // become the frames of one animated WebP, bytes in, bytes out, in pure JS (no WebAssembly: the extension's CSP). The
 // RIFF container (developers.google.com/speed/webp/docs/riff_container): `RIFF` size `WEBP`, then `VP8X` (the
 // animation flag, the alpha flag when a frame has alpha, the canvas size − 1 on 24 bits), `ANIM` (the background as

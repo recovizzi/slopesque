@@ -1,4 +1,4 @@
-// The part of the board a still shows and its scale (design.md § 8 « Export »): the renderer paints it, the handle's
+// The part of the board a still shows and its scale (design.md « Export »): the renderer paints it, the handle's
 // `info()` gives its size (the export window, a sticker's or an emoji's size). Texts measured with their fonts.
 import { FORMATS, shownBounds, type DrawDocument, type Rect } from '@slopesque/draw';
 import { currentMeasure } from './fonts/measure';

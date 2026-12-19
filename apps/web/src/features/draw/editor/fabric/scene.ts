@@ -1,4 +1,4 @@
-// The reconciliation of the document with Fabric's objects (design.md § 6): one object per layer, found by its id.
+// The reconciliation of the document with Fabric's objects (design.md): one object per layer, found by its id.
 // A layer's object is built again only when its content changed — the model shares what did not change, so the same
 // layer object means the same revision, and a moved layer keeps every field but its transform; a layer whose
 // placement, visibility, lock or opacity changed only gets its object's properties set. Objects whose layer left the

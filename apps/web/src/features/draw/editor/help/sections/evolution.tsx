@@ -1,4 +1,4 @@
-// L'Évolution (spec « Aide », design.md § 17): Faire évoluer, Début et Fin, the banner (Précédent / Suivant, the long
+// L'Évolution (spec « Aide », design.md): Faire évoluer, Début et Fin, the banner (Précédent / Suivant, the long
 // press), the six eases and their curves (one for the whole evolution), « Enchaîner », the sense and the turns, a step
 // put by an edit between two, the text's modes, the scope « Toutes », an evolving layer mixed (« Mixer »: kept frame by
 // frame; « Mixer dans l'animation »: every frame of it). Only with a

@@ -1,4 +1,4 @@
-// The editor going from level to level (openspec add-draw-motion, design.md § 10, § 11): entering a composition (its
+// The editor going from level to level (openspec add-draw-motion, design.md): entering a composition (its
 // frame the one it shows at its parent's, no layer chosen), leaving it for its parent (`fitParentTimeline`: a parent
 // still or of one frame takes the composition's delays, one step done at the parent's level), and an undo or a redo
 // taking the editor to its step's level (entering and leaving are not steps; within a level, the strip and the chosen

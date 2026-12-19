@@ -1,4 +1,4 @@
-// The time of a frame's recipe (add-draw-motion design.md § 13, the model's part): an animation of 150 frames of
+// The time of a frame's recipe (add-draw-motion design.md, the model's part): an animation of 150 frames of
 // 100 ms with an animated layer, shapes, evolving layers and a chain of three nested compositions (each of 30 frames
 // of 50 ms, with shapes and an evolving layer), every frame's recipe computed — after an edit (a new document: the
 // recipes and the level views computed again, the layers' states memoised), after an edit of the evolving layers (their

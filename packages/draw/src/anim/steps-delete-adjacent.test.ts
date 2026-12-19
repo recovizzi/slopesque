@@ -1,4 +1,4 @@
-// Deleting the frames of two consecutive steps at once (add-draw-motion design.md § 6.3): a step slides toward its
+// Deleting the frames of two consecutive steps at once (add-draw-motion design.md): a step slides toward its
 // neighbour, so the « Fin » whose neighbour went too must land on the frame left nearest to it — the evolution is
 // not lost while frames between the surviving steps still hold motion.
 import { describe, expect, it } from 'vitest';

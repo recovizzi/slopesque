@@ -1,4 +1,4 @@
-// The invariants of spec § 5.4 and their repair.
+// The invariants of the spec and their repair.
 import { describe, expect, it } from 'vitest';
 import { bookIssues, interiorOf, repairBook } from './book-rules.js';
 import { pageIssues, repairPage, MAX_PAGE_LAYERS } from './page/rules.js';

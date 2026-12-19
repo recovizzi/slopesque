@@ -1,4 +1,4 @@
-// A cache of pictures bounded in PIXELS (add-draw-motion design.md § 13: the pictures of the compositions): a read
+// A cache of pictures bounded in PIXELS (add-draw-motion design.md: the pictures of the compositions): a read
 // makes an entry the most recent; a new entry takes the place of the least recently used ones — but only of those
 // not read for `hold` ms: when the whole budget was read lately (a playback going round more pictures than fit), the
 // new one is simply not kept, so the pictures that fit stay instead of being chased one by one at each frame. An

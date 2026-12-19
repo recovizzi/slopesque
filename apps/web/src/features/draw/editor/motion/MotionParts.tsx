@@ -1,4 +1,4 @@
-// The evolution's parts of the overlay (openspec add-draw-motion, design.md § 11): the banner above the board, the
+// The evolution's parts of the overlay (openspec add-draw-motion, design.md): the banner above the board, the
 // windows « Ajouter des images » and « Enchaîner une évolution », and — on a step of the chosen evolving layer, the animation not playing — its way on the canvas (the
 // engine's `motion` preview channel: the other step's ghost at 30 %, the trajectory, the rotation's arc, the board's
 // border).

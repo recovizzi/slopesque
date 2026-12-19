@@ -1,4 +1,4 @@
-// The EPUB of a book, before its files are written (spec § 9.8, F-180…F-185, T-250…T-255): one EPUB page a page of
+// The EPUB of a book, before its files are written (spec F-180…F-185, T-250…T-255): one EPUB page a page of
 // the book, covers included, each on its real side (the front cover and the odd interior pages on the right, the even
 // ones and the back cover on the left: where their binding is not); the part of the page each one shows (the finished
 // page, a cover's board); the words of the page; the sounds its cue plays and the corner of its sound button, outside

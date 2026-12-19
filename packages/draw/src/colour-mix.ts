@@ -1,4 +1,4 @@
-// Mixing two colours of an evolution (openspec add-draw-motion, design.md § 5): in OKLab — no muddy middle as in sRGB
+// Mixing two colours of an evolution (openspec add-draw-motion, design.md): in OKLab — no muddy middle as in sRGB
 // (red → green does not go through a grey brown), no rainbow as in OKLCH —, the alpha linear apart, the colour
 // PREMULTIPLIED while mixed (a transparent colour does not pull its hidden hue). « Aucune » (null) against a colour is
 // that colour at alpha 0 (it fades in or out); null on both sides stays null; a missing outline is the other one at

@@ -1,4 +1,4 @@
-// « Aller-retour » and the evolutions (openspec add-draw-motion, design.md § 6.3): when the selection holds a step,
+// « Aller-retour » and the evolutions (openspec add-draw-motion, design.md): when the selection holds a step,
 // the copies show the states their originals had — a step on the copy of each step's frame of the selection and on
 // the last copy (its computed state), the return's passages turned over —; a step is also set on the turn (the
 // selection's last frame) and on the frame after the copies when they fall inside a passage. Each new passage's

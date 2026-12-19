@@ -1,4 +1,4 @@
-// The files of a book's EPUB and where they sit (spec § 9.8, T-250): `mimetype` first (stored, never compressed —
+// The files of a book's EPUB and where they sit (spec T-250): `mimetype` first (stored, never compressed —
 // the zip's affair, the web's), the container naming the package, then everything under `EPUB/`: the package
 // document, the navigation, the style sheet, the sound button's script, a page's XHTML and its picture, the sounds.
 import type { EpubPage, EpubSound } from './model.js';

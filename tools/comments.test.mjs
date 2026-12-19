@@ -48,6 +48,12 @@ describe('historyIn', () => {
     assert.deepEqual(rules('a.ts', '// Moved from apps/web/src/old.ts'), ['moved-from']);
     assert.deepEqual(rules('a.ts', '// the chat moved from the drawer to the stage'), []);
   });
+  it('finds round identifiers and section references, and lets the F-, T- and D- spec identifiers through', () => {
+    assert.deepEqual(rules('a.ts', '// R2B-04 and R5-01'), ['round-id']);
+    assert.deepEqual(rules('a.ts', '// round r4'), ['round-n']);
+    assert.deepEqual(rules('a.ts', '// spec § 5.4'), ['section-ref']);
+    assert.deepEqual(rules('a.ts', '// spec F-102, T-150 and D-13'), []);
+  });
   it('finds a dated comment, but not the duel measures', () => {
     assert.deepEqual(rules('a.ts', '// reviewed 2026-11-20'), ['date']);
     assert.deepEqual(rules('packages/engines/tools/x-duel.mjs', '// Measured on 2026-11-20'), []);

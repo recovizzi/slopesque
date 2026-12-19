@@ -1,4 +1,4 @@
-// The static bands of a frame (add-draw-motion design.md § 13): a frame's recipe cut into runs of steps — those that
+// The static bands of a frame (add-draw-motion design.md): a frame's recipe cut into runs of steps — those that
 // are the same from frame to frame (a layer drawn as it is in its level: neither evolving, nor an animated layer's
 // cell, nor a composition) and the others. The renderer keeps the picture of a static run (a few, least recently
 // used) and draws only the others again at each frame of an export. A step that reads what lies under it (a blurring

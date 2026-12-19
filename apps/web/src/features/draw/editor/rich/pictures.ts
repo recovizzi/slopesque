@@ -1,4 +1,4 @@
-// The pictures of the rich layers (add-book-app design.md § 5, D-13): at rest a rich layer is drawn by the picture
+// The pictures of the rich layers (add-book-app design.md D-13): at rest a rich layer is drawn by the picture
 // its host makes of it (host.ts `RichPlugin.picture`), at the size of its box. A layer of the project whose picture is
 // missing or was made from something else (its key, `RichPlugin.key`, no longer the layer's) gets a new one — after
 // its writing, a conversion, a resize, its box fitted —, laid without a step of its own (`settle`): it belongs to the

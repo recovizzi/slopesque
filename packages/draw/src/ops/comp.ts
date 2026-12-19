@@ -1,4 +1,4 @@
-// The compositions' operations (add-draw-motion design.md § 7; spec « Composition : animer un calque », « le temps »,
+// The compositions' operations (add-draw-motion design.md; spec « Composition : animer un calque », « le temps »,
 // « dupliquer et supprimer »). Each works on a LEVEL seen as a document (levels/lens.ts) and is run through
 // `withinLevel`, which also refuses past the project's 40 layers (`allLayers`). Duplicating a composition rekeys its
 // subtree (ops/layers.ts, `duplicateLayers`); deleting one deletes its subtree (`removeLayers`, its stamps pruned).

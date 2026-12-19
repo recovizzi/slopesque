@@ -1,4 +1,4 @@
-// A book's EPUB 3 in fixed layout (spec § 9.8): the model of its pages (model.ts), its files and their paths
+// A book's EPUB 3 in fixed layout (spec): the model of its pages (model.ts), its files and their paths
 // (files.ts), the XHTML of a page and the navigation (xhtml.ts), the package document (opf.ts). The web renders the
 // pictures and zips the files as they come (features/book/export/).
 export {

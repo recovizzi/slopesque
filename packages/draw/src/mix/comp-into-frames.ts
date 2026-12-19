@@ -1,4 +1,4 @@
-// « Mixer dans l'animation » of a composition (add-draw-motion design.md § 8, default choice 7; spec « Animation :
+// « Mixer dans l'animation » of a composition (add-draw-motion design.md, default choice 7; spec « Animation :
 // plages et mixage dans les images »): the chosen frames' cells of an animated layer FLATTENED with the composition's
 // picture of each frame, over or under them as the list orders them — in two times, like the flattening of a cell:
 // the model says what to render (each group of frames showing the same cell and the same composition picture, and

@@ -1,4 +1,4 @@
-// A gesture holding the canvas (design.md § 6): while Fabric transforms an object — a move, a resize, a turn, the
+// A gesture holding the canvas (design.md): while Fabric transforms an object — a move, a resize, a turn, the
 // pointer pressed —, anything that discards the active object ends that transform (Fabric's `_discardActiveObject` →
 // `endCurrentTransform`), and the rest of the drag does nothing. What the engine is asked meanwhile — the document
 // shown again (a picture decoded, a font loaded, a cell flattened, a step made elsewhere), the selection or the mode

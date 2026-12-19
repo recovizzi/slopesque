@@ -1,4 +1,4 @@
-// Snapping (design.md § 1, spec « Grille, aimantation et repères »): a moved box, or a point being drawn, snaps on
+// Snapping (design.md, spec « Grille, aimantation et repères »): a moved box, or a point being drawn, snaps on
 // each axis to the smart guides first — the edges and centres of the other layers and of the canvas, within a
 // tolerance given in screen pixels — and else to the grid (step 16 by default) by its nearest edge. The result is the
 // delta to apply and the guide lines to draw. Ctrl (no snapping) is the caller's: it does not call this.

@@ -1,4 +1,4 @@
-// The arrival (spec § 4.7, T-060…T-064), pure: the book comes down from above the view turning once about its vertical
+// The arrival (spec T-060…T-064), pure: the book comes down from above the view turning once about its vertical
 // axis, tilted at first and flat at the end, in 3 s; its shadow grows as it nears the ground; a light bounce as it
 // lands. A click makes it end within 300 ms; « reduce motion »: a fade of 400 ms, no fall, no turn.
 import type { RenderPreset } from '@slopesque/book';

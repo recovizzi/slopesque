@@ -1,4 +1,4 @@
-// The package document of a book's EPUB (spec § 9.8, T-250, T-255, F-181): EPUB 3 in fixed layout (`pre-paginated`,
+// The package document of a book's EPUB (spec T-250, T-255, F-181): EPUB 3 in fixed layout (`pre-paginated`,
 // spreads in landscape), its metadata (title, author, the book's language, date, identifier), every file declared
 // once with its type — the pictures (the front cover's as `cover-image`), the sounds (MP3), the pages that play one
 // as `scripted` — and the spine, each page on its side.

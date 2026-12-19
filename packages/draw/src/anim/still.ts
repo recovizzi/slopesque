@@ -15,7 +15,7 @@ import { pruneStamps } from './reshape.js';
 import { orderedFrames, spanIndices } from './timeline.js';
 
 /** How a still document becomes animated: its frames (of the initial delay; default 1) and whether an empty animated
- *  layer is added on top (default; « Faire évoluer » adds none: add-draw-motion design.md § 6.1). */
+ *  layer is added on top (default; « Faire évoluer » adds none: add-draw-motion design.md). */
 export interface AnimateOptions {
   frames?: number;
   layer?: boolean;

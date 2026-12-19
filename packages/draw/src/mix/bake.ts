@@ -1,4 +1,4 @@
-// Mixing what varies in time (add-draw-motion design.md § 8, decision 2; spec « Composition : mixer et figer »): when
+// Mixing what varies in time (add-draw-motion design.md, decision 2; spec « Composition : mixer et figer »): when
 // a chosen layer varies in time at its level — a composition in an animated level, an evolving layer, an animated
 // layer —, « Mixer » BAKES the sources into ONE animated layer, frame by frame on the level's timeline. In two
 // times, like the flattening of a cell (anim/cell-job.ts): the model says what to render (`planBake`: the box, the

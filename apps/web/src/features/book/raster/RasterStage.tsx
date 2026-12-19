@@ -1,4 +1,4 @@
-// Where the rich layers' pictures are made (openspec add-book-app design.md § 5, D-13, T-151, T-157, T-159): the job
+// Where the rich layers' pictures are made (openspec add-book-app design.md D-13, T-151, T-157, T-159): the job
 // on the queue's stage rendered by the Texte riche's own view (BookDocView: the same elements and styles as the writing
 // box) in a hidden container at the box's exact size, out of the view; once its fonts are loaded and its pictures
 // decoded, its fitting measured (`fitScale`, the same measure as while it is written) and set, then its picture made

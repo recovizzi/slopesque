@@ -1,4 +1,4 @@
-// The framing (spec § 4.6, T-050…T-056), pure: what the camera looks at and from how far. A perspective camera of
+// The framing (spec T-050…T-056), pure: what the camera looks at and from how far. A perspective camera of
 // `fovDeg` (vertical), looking down at the book by `tiltDeg`; the framed box (the open book in landscape, one page in
 // portrait, the cover of the closed book) fills `fill` of the limiting dimension of the view. The zoom (×1 to ×max)
 // moves the camera toward the point under the pointer, which stays under it; zoomed, the view pans in limits that keep

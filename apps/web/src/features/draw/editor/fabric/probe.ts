@@ -1,4 +1,4 @@
-// What lies at a document point, read from the canvas as it is shown (design.md § 6): the top visible layer whose
+// What lies at a document point, read from the canvas as it is shown (design.md): the top visible layer whose
 // object holds it (`hit`: a double click, the eraser, the text tool…), the layer a press there takes (`grabLayer`:
 // the Points tool — a chosen layer keeps the grab within its bounds, even under another; decision 24, as the canvas's
 // own target finding does for Sélection: canvas.ts), the colour painted there (`sample`: the eyedropper — every layer,

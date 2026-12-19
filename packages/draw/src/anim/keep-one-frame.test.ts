@@ -1,4 +1,4 @@
-// « Garder seulement » one frame of an evolution (add-draw-motion design.md § 6.3): an evolution reduced to one frame
+// « Garder seulement » one frame of an evolution (add-draw-motion design.md): an evolution reduced to one frame
 // stops, and the layer keeps the state that frame showed — not the state of a step that slid onto it.
 import { describe, expect, it } from 'vitest';
 import { keepFrames } from './frames.js';

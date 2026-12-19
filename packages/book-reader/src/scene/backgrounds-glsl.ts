@@ -1,4 +1,4 @@
-// The shaders of the three backgrounds (spec § 4.8, T-070…T-072): one full-screen quad (the plain colour and its
+// The shaders of the three backgrounds (spec T-070…T-072): one full-screen quad (the plain colour and its
 // drifting halos, the night's gradient, the frost) and one draw of points (the stars, the flakes), both in screen
 // space behind the book (the book's depth hides them). In the glow pass the quad is black and the points shine.
 

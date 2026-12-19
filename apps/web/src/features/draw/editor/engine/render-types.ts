@@ -1,4 +1,4 @@
-// The off-screen side of the engine (openspec add-draw-app, design.md § 6; add-draw-motion § 8): `DrawRenderer` draws
+// The off-screen side of the engine (openspec add-draw-app, design.md; add-draw-motion): `DrawRenderer` draws
 // pictures of a document — a still, a frame's pixels, some layers, a group of a job the model asked (`RenderJob`: a
 // mix, a cell), parts of recipes as a bitmap — never from the interactive canvas, with the options of each, and the
 // blobs a document's pictures come from.
@@ -71,7 +71,7 @@ export interface DrawRenderer {
   pixels(doc: DrawDocument, blobs: DrawBlobs, o: FramePixelsOptions): Promise<ImageData>;
   /** A group of a job the model asked (a baked mix, a frozen composition, a composition mixed into cells, a cell
    *  alone): its recipe drawn in the job's box, one pixel per px of the recipe's plane (`view`: the level the recipe
-   *  comes from), without a background; `type` as a mix's (a cell: PNG) — add-draw-app 4.6, add-draw-motion § 8. */
+   *  comes from), without a background; `type` as a mix's (a cell: PNG) — add-draw-app 4.6, add-draw-motion. */
   job(
     view: DrawDocument,
     job: RenderJob,
@@ -80,7 +80,7 @@ export interface DrawRenderer {
     o: { type: LayersRenderOptions['type'] },
   ): Promise<RenderedPicture>;
   /** Parts of recipes, bottom first, without a background, in `box` (px of the picture's plane) at `scale` (picture
-   *  px per plane px), as a bitmap to draw: the rest of the project around a composition (add-draw-motion § 11). */
+   *  px per plane px), as a bitmap to draw: the rest of the project around a composition (add-draw-motion). */
   bitmap(parts: readonly RecipePart[], blobs: DrawBlobs, box: Rect, scale: number): Promise<ImageBitmap>;
   /** Its caches released — once the stills and pixels being rendered are done. */
   dispose(): void;

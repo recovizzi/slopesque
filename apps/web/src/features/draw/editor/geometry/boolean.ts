@@ -1,4 +1,4 @@
-// « Combiner » (spec « Mixer, combiner, pixelliser »; design.md § 8): union, subtraction, intersection, exclusion of
+// « Combiner » (spec « Mixer, combiner, pixelliser »; design.md): union, subtraction, intersection, exclusion of
 // the chosen vectors, by paper.js (MIT; `paper-core`: no PaperScript, so no eval — the extension's CSP holds), loaded
 // on demand the first time and only here (the editor's geometry: scripts/draw-boundaries.mjs). The model plans it
 // (`planMix(…, { op })`: each source's paths on the board, bottom first) and takes the single path back

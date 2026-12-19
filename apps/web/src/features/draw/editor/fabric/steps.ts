@@ -1,4 +1,4 @@
-// A frame's recipe as Fabric objects (add-draw-motion design.md § 4, § 13): the model says what a frame of a level
+// A frame's recipe as Fabric objects (add-draw-motion design.md): the model says what a frame of a level
 // shows (`levelRecipe`: each layer at its state, an animated layer's cell, a composition with its own recipe at the
 // frame it shows); each step becomes its layer's object, placed on its level's plane with its opacity and cache —
 // a layer and a cell as build.ts builds them (the cell of the recipe's frame), a composition as its picture at the

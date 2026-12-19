@@ -1,4 +1,4 @@
-// The strip's scope (spec draw-app « Frise : portée des actions »; design.md § 12), pure: which frames the next action
+// The strip's scope (spec draw-app « Frise : portée des actions »; design.md), pure: which frames the next action
 // goes to — `frame`, the current frame; `selection`, the strip's selection (« 8 → 20 »; one frame chosen: the current
 // one); `all`, the whole timeline. The store keeps the open level's scope (`scope`, back to `selection` at each
 // opening of a project); the brush and the eraser on an animated layer, « Mixer dans l'animation », « Durée… » and

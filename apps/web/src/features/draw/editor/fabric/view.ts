@@ -1,4 +1,4 @@
-// The view of the interactive canvas (design.md § 8): Fabric's viewportTransform, never a canvas the board's size.
+// The view of the interactive canvas (design.md): Fabric's viewportTransform, never a canvas the board's size.
 // The board is centred in the free area (between the tools and the layers, under the top bar, above the bottom
 // bars), given by the editor in the host's px. Until the person zooms or pans, the view keeps fitting the board
 // (the panel resized, the board grown); after, it stays where they put it, until « Ajuster » (Ctrl+0).

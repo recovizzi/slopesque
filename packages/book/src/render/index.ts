@@ -1,4 +1,4 @@
-// What a book is rendered to (spec § 8 « Pipeline »): each target's box and encoding (targets.ts), the paper under a
+// What a book is rendered to (spec « Pipeline »): each target's box and encoding (targets.ts), the paper under a
 // render (paper.ts), the outputs' weights before they are made (estimate.ts), the render cache's fingerprints
 // (render-key.ts), the pages' words (text.ts).
 export {

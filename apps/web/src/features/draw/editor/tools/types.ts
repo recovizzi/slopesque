@@ -1,4 +1,4 @@
-// A tool of the editor (design.md § 7): one file per tool (tools/<tool>.ts(x)) exports its `ToolDef`, and one line of
+// A tool of the editor (design.md): one file per tool (tools/<tool>.ts(x)) exports its `ToolDef`, and one line of
 // registry.ts lists it. Everything the editor shows of a tool comes from its definition, filtered by the profile: the
 // column (`group: 'main'`) and the « ⋯ » (`rare`), its icon and label (`look`: from its options — Formes shows the
 // chosen shape), its keys, its options bar (`Options`, a component reading the editor's store), its section of the

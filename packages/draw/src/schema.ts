@@ -1,5 +1,5 @@
-// The drawing document v3 (openspec add-book-app, design.md § 3: a layer's `pin`, the `fixed` format, the `rich` kind;
-// v2: add-draw-motion, design.md § 1; v1: add-draw-app, design.md § 2): our JSON is
+// The drawing document v3 (openspec add-book-app, design.md: a layer's `pin`, the `fixed` format, the `rich` kind;
+// v2: add-draw-motion, design.md; v1: add-draw-app, design.md): our JSON is
 // the truth, the engine (Fabric) only a view of it. Coordinates are canvas pixels; a layer's content is in its own
 // local plane, centred on its origin, and its transform `t` places that origin on its level's plane (translate,
 // rotate around it, scale, flip). A composition (`comp`) CONTAINS its layers and its timeline: a level like the

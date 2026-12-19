@@ -1,4 +1,4 @@
-// The leaves in motion (spec § 4.4.4, T-036…T-039), pure: which leaves turn, where the pointer of each is, their
+// The leaves in motion (spec T-036…T-039), pure: which leaves turn, where the pointer of each is, their
 // progress. A turn lives in its leaf's frame — the leaf at rest over x ∈ [0, width], its grab G and its pointer T —
 // mirrored when it turns back (left to right). Motions: held by a hand (drag: T follows the hand's target, critically
 // damped — no jump on a small move), automatic (an arc of Bézier, click and keys), a spring (released), a peel (a

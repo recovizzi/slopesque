@@ -1,4 +1,4 @@
-// The interaction, an explicit state machine (spec § 4.5, T-040): arrival, idle, pressed (not yet a drag: under the
+// The interaction, an explicit state machine (spec T-040): arrival, idle, pressed (not yet a drag: under the
 // threshold it is a click), drag (a page), release (its spring), peel (a corner under the mouse), rotate (the closed
 // book), return to face, pinch (zoom), pan (zoomed). Pure: the engine feeds it pointer events (screen pixels) with
 // what lies under the pointer, and the view's state; it answers with a new state and the effects to apply.

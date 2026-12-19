@@ -1,4 +1,4 @@
-// The book's materials (spec § 4.3, T-010…T-018): the cover (laminated board: clearcoat, a generated grain, the
+// The book's materials (spec T-010…T-018): the cover (laminated board: clearcoat, a generated grain, the
 // hinge's groove), the endpapers and the edges (matte), the blocks' paper edge (fine lines); the leaves that curl —
 // the pages, a soft cover — in `sheet-material.ts`. Each patches three's lit material by `patchMaterial`, so the light
 // stays three's; a chunk three renamed throws instead of the patch vanishing.

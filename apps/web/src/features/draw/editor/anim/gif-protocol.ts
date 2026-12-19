@@ -1,4 +1,4 @@
-// The messages of the GIF worker (gif.worker.ts, design.md § 9 « Encoder »): sample frames for the common palette,
+// The messages of the GIF worker (gif.worker.ts, design.md « Encoder »): sample frames for the common palette,
 // then every frame in order (dithered or not), then the file; each message answered once (the page waits: one frame's
 // pixels in flight).
 export type GifRequest =

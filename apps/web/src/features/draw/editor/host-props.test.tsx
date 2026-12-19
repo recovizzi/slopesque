@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// What a host adds to the editor (host.ts; openspec add-book-app design.md § 3), on a fake engine: its marks shown and
+// What a host adds to the editor (host.ts; openspec add-book-app design.md), on a fake engine: its marks shown and
 // snapped to, its section of a layer's « ⋯ », the chosen layers told, no ✕ without `onClose`, the handle's selection
 // and operation, a still of a part of the board, a kit given never closed by the editor, the profile's arrow steps,
 // its fonts in the text tool, its history in Annuler / Rétablir. Without them, the Dessin's editor (DrawEditor.test).

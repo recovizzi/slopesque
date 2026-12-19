@@ -1,5 +1,5 @@
 // The editors' host (openspec add-book-app, book-app « L'éditeur de page est le Dessin au profil livre », « Mode texte
-// riche »; design.md § 3; spec F-050, F-080…F-089, F-071b): a page of the book edited by the Dessin's editor itself,
+// riche »; design.md; spec F-050, F-080…F-089, F-071b): a page of the book edited by the Dessin's editor itself,
 // mounted with the book page's profile (no « Toile et format », 10 layers, the page's exact size, 1 mm nudges), the
 // page's marks (trim, bleed, safety zone, binding side; a cover's board, folds and hinge), the book's fonts, the
 // « Livre » section of a layer's « ⋯ », the rich text's plug-in (text.tsx), the pickers of « Insérer » (the room's

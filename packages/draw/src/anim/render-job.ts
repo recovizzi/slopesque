@@ -1,5 +1,5 @@
-// What the model asks the web to render, in one shape for every picture made in two times (design.md § 9; add-draw-
-// motion design.md § 8): a box and groups of frames showing the same picture, each with its recipe. The web draws each
+// What the model asks the web to render, in one shape for every picture made in two times (design.md; add-draw-
+// motion design.md): a box and groups of frames showing the same picture, each with its recipe. The web draws each
 // group's recipe in the box (one picture per group, in order), the model takes the pictures — a baked mix
 // (mix/bake.ts), a frozen composition (mix/freeze.ts), a composition mixed into an animation's cells
 // (mix/comp-into-frames.ts), and a cell alone (`cellRender`: flattened at `FLATTEN_AT` stamps, or the picture a

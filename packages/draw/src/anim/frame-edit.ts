@@ -1,4 +1,4 @@
-// Editing a frame of an evolution (openspec add-draw-motion, design.md § 5.2, § 6.2): no operation rewritten. The
+// Editing a frame of an evolution (openspec add-draw-motion, design.md): no operation rewritten. The
 // editor shows and edits a FRAME VIEW — the level where each evolving layer is MATERIALISED on that frame (its evolving
 // fields its state there, `layerAt`; its `motion` the same object) —, its tools work on it as they always did, and
 // their result goes through `settleFrameEdit` before it enters the document. It takes the level, the frame and the
@@ -25,7 +25,7 @@ import { putStep, spanOverSteps, vectorSteps } from './frame-step.js';
 import { byMeasure, layerAt, measureOf, stepIndices, type MotionOptions } from './motion.js';
 import { mod360, turnStep } from './rotation.js';
 
-/** What the strip's actions and an evolving layer's edits apply to (design.md § 12). */
+/** What the strip's actions and an evolving layer's edits apply to (design.md). */
 export type StripScope = 'frame' | 'selection' | 'all';
 
 /** Where an edit was made: the level's frame (null: a still level), the strip's scope, and a rotation gesture's

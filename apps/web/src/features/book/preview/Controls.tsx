@@ -1,4 +1,4 @@
-// The preview's controls (spec F-102, F-103, F-152, the mockup « Voir le livre », DESIGN § 4.8): at the top right
+// The preview's controls (spec F-102, F-103, F-152, the mockup « Voir le livre », DESIGN): at the top right
 // « Éditer cette page » (not for a version read) and « Fermer »; at the bottom the reader's glass bar — ◀, where the
 // reader is, ▶, the sound (the book has some), the zoom (the 3D book only), the full screen — and a thin meter while pictures come. A short pane
 // (under 460 px): « Éditer cette page » as an icon. They fade after 3 s without the mouse, unless the focus is in them

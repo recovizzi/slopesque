@@ -1,4 +1,4 @@
-// The database of Dessin's projects (design.md § 11): one per server and account (`slp-draw:<scope>`, the scope of the
+// The database of Dessin's projects (design.md): one per server and account (`slp-draw:<scope>`, the scope of the
 // apps' memory), four stores — `projects` (key `id`: what the home lists and nothing more — the meta and the preview,
 // a small WebP of the work, its first frame for an animation, with the save it shows; index `openedAt`), `docs` (key
 // `id`: the project's document, read only to open it), `blobs` (key `[project, id]`, index `project`: a blob belongs

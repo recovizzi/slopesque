@@ -1,5 +1,5 @@
 // Documents built with the model for the drawing lab (apps/web ?draw-lab): the benchmark's (add-draw-motion
-// design.md § 13: 800 × 800, 150 frames of 100 ms, three evolving layers — a shape, a text « Compteur », a vector
+// design.md: 800 × 800, 150 frames of 100 ms, three evolving layers — a shape, a text « Compteur », a vector
 // that bends — and a live composition three levels deep, each level an evolving layer and an ink layer) and the
 // screenshots' (a night sky with a star in a composition, nested compositions).
 import {

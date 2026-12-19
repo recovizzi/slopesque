@@ -1,4 +1,4 @@
-// The book's dimensions and its stacking (spec § 4.2, T-005, T-007), in cm (1 unit = 1 cm). The book lies in the
+// The book's dimensions and its stacking (spec T-005, T-007), in cm (1 unit = 1 cm). The book lies in the
 // plane XY, its face toward +Z (the camera), the binding along Y at x = 0, the back board on the ground (z = 0).
 //
 // Leaves: the front board (leaf 0), the sheets (leaves 1…n, sheet i = leaf i + 1: page 2i + 1 on its recto, 2i + 2 on

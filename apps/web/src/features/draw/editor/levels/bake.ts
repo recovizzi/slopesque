@@ -1,4 +1,4 @@
-// Baking what varies in time (spec « Composition : mixer et figer »; add-draw-motion design.md § 8): « Mixer » of
+// Baking what varies in time (spec « Composition : mixer et figer »; add-draw-motion design.md): « Mixer » of
 // layers one of which varies in time (a composition, an evolving layer, an animated layer), « Figer en images » of a
 // composition, « Mixer dans l'animation » of a composition — the same mechanism. The model plans on the open level
 // (`planBake`, `planFreeze`, `planCompIntoFrames`: a box and the groups of frames showing the same picture, each with

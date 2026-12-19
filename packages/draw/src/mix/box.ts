@@ -1,4 +1,4 @@
-// The box of what a recipe draws (add-draw-motion design.md § 8): the steps of a frame — a layer at its state, a
+// The box of what a recipe draws (add-draw-motion design.md): the steps of a frame — a layer at its state, a
 // cell, a composition and, inside it, its own steps through its matrix — measured on the plane of their level,
 // their effects included, in integer pixels outward. What a baked mix, a frozen composition and a still mix holding a
 // composition render in.

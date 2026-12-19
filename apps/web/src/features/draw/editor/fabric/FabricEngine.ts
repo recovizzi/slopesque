@@ -1,4 +1,4 @@
-// The DrawEngine on Fabric.js 7 (design.md § 6): the interactive canvas (canvas.ts: Fabric's, the chosen layer keeping
+// The DrawEngine on Fabric.js 7 (design.md): the interactive canvas (canvas.ts: Fabric's, the chosen layer keeping
 // the grab; sized to its host × devicePixelRatio), what is painted around the layers (painting.ts: the board, the rest
 // of the project around a composition, an evolving layer's way), the layers reconciled with the level shown on its
 // frame (scene.ts), the view (view.ts), the selection's gestures (gestures.ts), the pointer (pointer.ts) — those three

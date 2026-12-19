@@ -1,4 +1,4 @@
-// The pictures of one open book (openspec add-book-app design.md § 7, spec § 8, F-102, T-150, T-156): what each page,
+// The pictures of one open book (openspec add-book-app design.md, spec F-102, T-150, T-156): what each page,
 // the spine and the endpapers look like for each target, from the render cache — in memory, then the book's
 // `render-cache/` — or rendered off screen, one at a time (queue.ts). The studio tells it the pages being edited (their
 // newest content, and the pictures they bring not yet stored): half a second after the last change, the page is

@@ -1,4 +1,4 @@
-// The invariants of a page (spec § 5.4: 2 and 9) and their repair on load. The drawing's own invariants (references,
+// The invariants of a page (spec: invariants 2 and 9) and their repair on load. The drawing's own invariants (references,
 // layer ids, one pinned layer at the bottom) are the drawing model's; here, what the book asks of it.
 import { hasAnimation, kindOf, pinnedBottom, richLayers, richTextOf } from '../draw-seam.js';
 import { pageSurfacePx } from '../geometry.js';

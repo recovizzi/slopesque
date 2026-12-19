@@ -1,4 +1,4 @@
-// The editor's levels (openspec add-draw-motion, design.md § 3, § 6.2, § 10, § 11), pure: the store keeps the WHOLE
+// The editor's levels (openspec add-draw-motion, design.md), pure: the store keeps the WHOLE
 // document in its history and the open level's path (`level`: `[]` the project, else the ids of the compositions
 // down to it). What the editor reads is one of three views of it — the whole document (`rootDoc`: the host, the
 // exports, the breadcrumb), the open level seen as a document (`levelDoc`: the strip, its timeline), and that level

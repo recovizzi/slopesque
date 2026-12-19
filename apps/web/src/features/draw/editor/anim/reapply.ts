@@ -1,4 +1,4 @@
-// « Aussi sur » (spec draw-app « Frise : « Aussi sur » »; design.md § 12), pure and store-side: after an action of the
+// « Aussi sur » (spec draw-app « Frise : « Aussi sur » »; design.md), pure and store-side: after an action of the
 // scope done on fewer frames than the selection or the whole strip — a stroke of the brush or the eraser, « Mixer dans
 // l'animation », « Durée… » — the strip offers to do **the same action** on the frames that miss: the same stamps
 // added to the other cells (nothing copied), the same delay. Each button is one step of the history; the frames it

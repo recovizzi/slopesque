@@ -1,4 +1,4 @@
-// Reading a document of an older version (openspec add-draw-motion, design.md § 2; add-book-app, design.md § 3): a v1
+// Reading a document of an older version (openspec add-draw-motion, design.md; add-book-app, design.md): a v1
 // or v2 document becomes a v3 one — `v: 3`, `motion: null` (v1) and `pin: null` (v1, v2) on each layer that has
 // none, in the whole tree (a composition's layers) and on each stamp's element —, and its texts (a layer, an
 // evolution's step) get `box: null` for their `boxWidth` (never set: a point text, as it showed); nothing else changes.

@@ -1,4 +1,4 @@
-// The drawing lab as a host would mount it (`?draw-lab&host`, add-book-app design.md § 3): a fixed page with its
+// The drawing lab as a host would mount it (`?draw-lab&host`, add-book-app design.md): a fixed page with its
 // marks (bleed, trim, safe area), a section in a layer's « ⋯ », a title with a menu, an imported font, the rich text's
 // plug-in — a plain box that writes the text's first line, its picture drawn on an OffscreenCanvas — for the
 // screenshots of the editor's host parts. Nothing here is the book's: its parts are its own (features/book).

@@ -44,7 +44,7 @@ function motionIssues(l: Layer, frames: LevelFrames, where: string): string[] {
   return issues;
 }
 
-/** What the schema cannot check: references between the document's parts, over the layer tree (design.md § 1). */
+/** What the schema cannot check: references between the document's parts, over the layer tree (design.md). */
 function references(doc: DrawDocument): string[] {
   const issues: string[] = [];
   const allFrames = treeFrameIds(doc);

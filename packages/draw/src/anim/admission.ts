@@ -1,4 +1,4 @@
-// The admission of an imported animation (animation.md § 1.6, spec draw-app « Animation : importer un GIF »): its
+// The admission of an imported animation (animation.md, spec draw-app « Animation : importer un GIF »): its
 // delays read as the browsers show them (`importDelay`), then the profile's limits — the longest side, the frames,
 // the length, the decoded pixels (frames × w × h; half on a modest device). Beyond, the reduction window offers,
 // with their numbers (« 212 images, 640 × 360 → 150 images, 640 × 360 »): reduce the size (checked; down to

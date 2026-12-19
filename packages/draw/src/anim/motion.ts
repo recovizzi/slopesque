@@ -1,4 +1,4 @@
-// A layer at a frame of its level (openspec add-draw-motion, design.md § 4, § 5): itself when it does not evolve;
+// A layer at a frame of its level (openspec add-draw-motion, design.md): itself when it does not evolve;
 // else its evolving fields replaced by the state computed between its two steps around that frame, its other fields
 // (mask, effects, strokes, cells, layers, name) kept. The progress is read BY THE TIME (frame starts in ms: frames
 // inserted between two steps are interpolated, Durée… keeps the speed) and eased ONCE for the whole evolution

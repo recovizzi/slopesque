@@ -1,4 +1,4 @@
-// « Figer en images » (add-draw-motion design.md § 8, default choice 8; spec « Composition : mixer et figer »): a
+// « Figer en images » (add-draw-motion design.md, default choice 8; spec « Composition : mixer et figer »): a
 // composition becomes an animated layer to paint on frame by frame — the same mechanism as a baked mix, with one
 // input rendered in the composition's OWN plane: one picture per distinct inner picture it shows (inner frames that
 // draw the same share one), its cells keyed by the PARENT's frames. Only its inner frames are baked: it keeps its

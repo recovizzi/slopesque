@@ -1,4 +1,4 @@
-// A blurring zone on Fabric (spec « Flouter une zone », design.md § 8): it changes nothing, it shows what is already
+// A blurring zone on Fabric (spec « Flouter une zone », design.md): it changes nothing, it shows what is already
 // painted under it — the board and the layers below, on the interactive canvas as in the off-screen renderer —,
 // copied from the canvas being drawn, blurred or pixelated, cut to its shape (a rectangle, an ellipse). Its amount
 // is in document px: a blur's radius, a pixel's side; the copy is taken at the canvas' own resolution (the view's

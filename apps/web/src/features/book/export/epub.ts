@@ -1,4 +1,4 @@
-// The book as an EPUB (spec « EPUB à mise en page fixe », § 9.8): the files `packages/book` writes, zipped as
+// The book as an EPUB (spec « EPUB à mise en page fixe »): the files `packages/book` writes, zipped as
 // they come — `mimetype` first and stored, a page's picture (already compressed: stored) and its XHTML as soon as the
 // page is rendered, the sounds, then the package, the navigation and the style. The caller renders the pages (the
 // render pipeline); this asks for them one at a time, says how far it is and stops when asked to: nothing is kept.

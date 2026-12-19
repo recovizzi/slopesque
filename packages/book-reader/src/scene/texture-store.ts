@@ -1,4 +1,4 @@
-// The book's pictures on the GPU (spec § 4.10, T-090…T-093): decoded off the main thread (`createImageBitmap`,
+// The book's pictures on the GPU (spec T-090…T-093): decoded off the main thread (`createImageBitmap`,
 // flipped for WebGL), kept decoded in memory (the small ones always, the full ones while the plan wants them), sent to
 // the GPU one per frame (no stutter), released when the plan drops them. After a lost context, the kept pictures are
 // sent again as they are needed. A picture changed at its source (a page edited in the studio), or one the plan wants

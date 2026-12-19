@@ -1,4 +1,4 @@
-// How a text goes from one step to the next (openspec add-draw-motion, design.md § 5.4). « Automatique » chooses from
+// How a text goes from one step to the next (openspec add-draw-motion, design.md). « Automatique » chooses from
 // the two texts: « Compteur » when they are equal once their numbers are taken out (as many numbers), else « Machine à
 // écrire » when they share a non-empty start or one is empty, else « Fondu ». Chosen by hand: Compteur (when it
 // applies), Machine à écrire, Fondu, « Brouillage ».
