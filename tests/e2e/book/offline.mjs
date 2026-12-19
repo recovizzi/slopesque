@@ -6,7 +6,7 @@
 // textures and sound are `data:` addresses (`fixtureHtml`) —, its cover an orange the canvas is searched for; the
 // fixture also stapled (« non relié »: its covers the page's size, no spine) and perfect bound (« dos carré collé »:
 // soft covers, a flat spine as wide as its pages make it), the reader reading its binding; in Chromium, back to the
-// front garde, the garde no longer changing once the page has landed (`endpaper-return.mjs`).
+// front endpaper, the endpaper no longer changing once the page has landed (`endpaper-return.mjs`).
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -161,8 +161,9 @@ async function open(type, args, file) {
   return { browser, page, requests, errors, shot };
 }
 
-/** The file opened offline in Chromium and Firefox: no request, its cover drawn, a page turned, its sounds decoded. `fixture`: the file is
- *  fixtureHtml()'s, its cover the orange looked for; another book's cover is checked drawn over its background.
+/** The file opened offline in Chromium and Firefox: no request, its cover drawn, a page turned, its sounds decoded.
+ *  `fixture`: the file is fixtureHtml()'s, its cover the orange looked for; another book's cover is checked drawn over
+ *  its background.
  *  `binding`: the binding the reader must read from its manifest (`hardcover`, `stapled`, `perfectBound`). */
 export async function offline(file, label = 'the single file', { fixture = false, binding = 'hardcover' } = {}) {
   const html = fs.readFileSync(file, 'utf8');

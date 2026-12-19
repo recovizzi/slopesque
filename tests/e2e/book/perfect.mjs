@@ -3,7 +3,7 @@
 // opens its front cover: its « Dos » 5,4 mm wide carries its title; its cover PDF has the spine between the covers
 // (2W + 5,4 mm trimmed). Then the stapled book of binding.mjs goes « Dos carré collé » in one click: its 14 pages make
 // a 1,4 mm spine, plain, the cover's « Dos » says why; the print report says it is too thin to glue, with its fix
-// (back to stapled, one click), and its cover PDF has its thin spine, its inside the garde short of the glue.
+// (back to stapled, one click), and its cover PDF has its thin spine, its inside the endpaper short of the glue.
 import { check, shot, until } from '../lib.mjs';
 import { home, near, pdfShot, propsTab, saved, TITLE, TRIM } from './binding.mjs';
 import { readPdf } from './files.mjs';
@@ -162,7 +162,7 @@ async function thinPrint(L) {
     `book perfect: the thin book's cover PDF — its spine of ${THIN_MM.toFixed(2)} mm between the covers`,
   );
   pdfShot(file, 1, 'perfect-pdf-cover-outside-thin');
-  pdfShot(file, 2, 'perfect-pdf-inside-perfectbound');
+  pdfShot(file, 2, 'perfect-pdf-cover-inside');
   await report.getByRole('button', { name: 'Passer en non relié (agrafé)' }).click();
   check(
     await until(async () => /il manque 2 pages intérieures/.test(await report.innerText()), 10000),

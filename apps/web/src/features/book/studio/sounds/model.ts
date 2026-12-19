@@ -1,7 +1,7 @@
 // What the Sons tab says and changes of the book's sounds (openspec add-book-app, book-app « Sons d'un livre »,
 // « Poser les sons sur les pages »; spec F-171, F-175, T-271): a sound's length and weight in words, its colour on the
 // frieze, the sentence of the Page tab (« On entend : Forêt (depuis la page 2) »), and the plan changed in the session,
-// each change a step of the structure's history (the model's rules decide: `@slopesque/book` sound-edit.ts).
+// each change a step of the structure's history (the model's rules decide: `@slopesque/book` sound/edit.ts).
 import {
   hearingAt,
   pageLabel,

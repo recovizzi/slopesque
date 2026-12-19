@@ -877,7 +877,8 @@ en plein écran), ouvert sur la planche de la page éditée. Il s'ouvre et se fe
 **seulement** quand le focus est sur la page (jamais dans un champ, sur un bouton ou dans un texte) et par le bouton. Le
 passage MUST être instantané (le moteur reste chargé, rendu en pause, textures calculées en fond pendant l'édition et
 gardées ; livre visible en moins de 300 ms pour 24 pages, une page dont la texture n'est pas prête montrée d'abord par
-sa miniature, la planche visible d'abord) ; Échap ferme l'aperçu avant le panneau. Toutes les interactions du lecteur y
+sa miniature, la planche visible d'abord) ; Échap ferme l'aperçu avant le panneau, aussi pendant qu'il se charge ou
+après un échec de chargement. Toutes les interactions du lecteur y
 marchent, plus « Éditer cette page » qui revient à l'atelier sur la page visée ; fermer l'aperçu revient sur la page
 affichée. Une page modifiée MUST être re-rendue seule, en tâche de fond, au plus toutes les 500 ms, en basse définition
 d'abord. Sans WebGL : « La 3D n'est pas disponible ici : lecture en pages simples. », sans son. Un moteur 3D qui ne se
@@ -895,8 +896,8 @@ Spec : F-101, F-102, F-103, F-103b, F-162, F-178.
 
 #### Scenario: Le moteur ne se charge pas
 - **WHEN** Léa ouvre « Voir le livre » et que le moteur 3D ne se charge pas
-- **THEN** l'aperçu dit qu'il n'a pas pu se charger, avec « Réessayer » ; l'atelier reste ouvert derrière ; « Réessayer »
-  le charge de nouveau et le livre s'affiche
+- **THEN** l'aperçu dit qu'il n'a pas pu se charger, avec « Réessayer » ; l'atelier reste ouvert derrière ; Échap ferme
+  l'aperçu, pas le panneau ; « Réessayer » le charge de nouveau et le livre s'affiche
 
 ### Requirement: Page de réglage du rendu
 Le développement SHALL avoir une page `?book-lab` (dans `pnpm dev` et le kit seulement, **absente de l'extension**) :

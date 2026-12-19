@@ -81,7 +81,7 @@ describe('outputWeights of a soft book', () => {
 });
 
 describe('outputWeights of a perfect bound book', () => {
-  it('weigh its spine and its gardes in the printer’s cover', () => {
+  it('weigh its spine and its endpapers in the printer’s cover', () => {
     const perfect = outputWeights(perfectBook(40).book, { readerBytes: 0 });
     const stapled = outputWeights(
       { ...perfectBook(40).book, binding: { kind: 'stapled', finish: 'paper' } },

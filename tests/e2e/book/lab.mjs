@@ -7,10 +7,10 @@
 // settles on it, a stapled one stays turned; a soft cover curls as it turns, like a page; a stapled book's staples at
 // the centre spread and on the closed book's fold; a perfect bound book's flat spine, its pages rising at the gutter;
 // a turn each way measured frame by frame (`lab-turns.mjs`); the staples never popping through a turn; no block
-// showing through the pages at any quality level (`lab-bands.mjs`); the gardes like pages, nothing but a turning leaf
-// over them at any frame (`lab-endpaper.mjs`); no picture loading in view, coming back to a garde or a spread just left
-// (`lab-reload.mjs`). One step per check (`labColours` … `labReload`, book.mjs), each on the three bindings in turn, in
-// one page built once (`labPage`).
+// showing through the pages at any quality level (`lab-bands.mjs`); the endpapers like pages, nothing but a turning
+// leaf over them at any frame (`lab-endpaper.mjs`); no picture loading in view, coming back to an endpaper or a spread
+// just left (`lab-reload.mjs`). One step per check (`labColours` … `labReload`, book.mjs), each on the three bindings
+// in turn, in one page built once (`labPage`).
 import { chromium } from 'playwright';
 import { check, SOFT_GL } from '../lib.mjs';
 import { api, idle, state } from './engine.mjs';

@@ -1,10 +1,10 @@
 // « Voir le livre » (F-101 to F-103, F-123, T-110, T-111). The preview of a drawn book (« Livre d'exemple », the
-// development build's) from its studio by Ctrl+Entrée, the engine in its test mode: its real pages rendered, the scenes of the engine — the closed cover, spread 2, a page lifted halfway
-// from its top corner, the zoom ×2, the spine, the three backgrounds — each drawn twice the same, pixel for pixel; back
-// to the front garde, the garde no longer changing once the page has landed (`endpaper-return.mjs`);
-// Escape closes the preview, not the panel: the studio again. Tab on the page opens it, « Éditer cette page » comes
-// back on the page aimed at; a version « Ouvrir en lecture », read only. Then the preview's screens in light and dark,
-// at 360, 780 and 1280 px, and in a low panel.
+// development build's) from its studio by Ctrl+Entrée, the engine in its test mode: its real pages rendered, the scenes
+// of the engine — the closed cover, spread 2, a page lifted halfway from its top corner, the zoom ×2, the spine, the
+// three backgrounds — each drawn twice the same, pixel for pixel; back to the front endpaper, the endpaper no longer
+// changing once the page has landed (`endpaper-return.mjs`); Escape closes the preview, not the panel: the studio
+// again. Tab on the page opens it, « Éditer cette page » comes back on the page aimed at; a version « Ouvrir en
+// lecture », read only. Then the preview's screens in light and dark, at 360, 780 and 1280 px, and in a low panel.
 import fs from 'node:fs';
 import path from 'node:path';
 import pixelmatch from 'pixelmatch';
@@ -158,7 +158,8 @@ async function editAndTab(f, page) {
   check(back, `book: « Éditer cette page » — the studio on the page aimed at (${before} → ${await nav(f)})`);
 }
 
-/** A version saved, then « Ouvrir en lecture »: the preview with nothing to edit; Escape, the versions again (F-123). */
+/** A version saved, then « Ouvrir en lecture »: the preview with nothing to edit; Escape, the versions again
+ *  (F-123). */
 async function readVersion(f, page) {
   const app = pane(f);
   await app
