@@ -16,6 +16,8 @@ const UNIT = [
   'test/draw-webp-mux.test.ts',
   'test/gif-original.test.ts',
   'test/youtube-page.test.ts',
+  'test/og-image.test.ts',
+  'test/book-site.test.ts',
 ];
 
 export default defineConfig({

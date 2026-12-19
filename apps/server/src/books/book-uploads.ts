@@ -16,7 +16,7 @@ import { BookStore, type BookFileRow } from './book-store.js';
 import { BookTickets, type UploadTicket } from './book-tickets.js';
 import { bookOnline } from './book-view.js';
 import { BooksConfig } from './books-config.js';
-import { ogBackground, ogImage } from './og-image.js';
+import { ogImage } from './og-image.js';
 
 export const UPLOAD_ERRORS = {
   manifestFirst: "Envoie d'abord le manifeste.",
@@ -142,7 +142,7 @@ export class BookUploads {
       bookKey(t.bookId, 'texture', t.manifest.manifest.textures.pages[0]!.full),
     );
     if (!cover) return { reason: 'missing', missing: [t.manifest.manifest.textures.pages[0]!.full] };
-    const og = await ogImage(cover, ogBackground(manifest.presentation));
+    const og = await ogImage(cover, manifest.presentation);
     await this.files.put(bookKey(t.bookId, 'manifest', hash), json, BOOK_FILE_TYPES.manifest.type);
     await this.files.put(bookKey(t.bookId, 'og', hash), og, BOOK_FILE_TYPES.og.type);
     rows.push({ kind: 'manifest', sha256: hash, bytes: json.length }, { kind: 'og', sha256: hash, bytes: og.length });

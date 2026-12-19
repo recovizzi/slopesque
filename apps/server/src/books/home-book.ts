@@ -13,7 +13,7 @@ import { sha256 } from '../hash.js';
 import { BOOK_FILE_TYPES } from './book-files.js';
 import { readManifest, servedManifest } from './book-manifest.js';
 import { BookReader } from './book-reader.js';
-import { ogBackground, ogImage } from './og-image.js';
+import { ogImage } from './og-image.js';
 
 /** The home book's folder in the repository and in the server's image (next to `dist/`). */
 export const HOME_BOOK_DIR = fileURLToPath(new URL('../../home-book/', import.meta.url));
@@ -89,7 +89,7 @@ export class HomeBook {
 
   /** Its link preview picture (1200 × 630 JPEG), made from its cover once. */
   ogImage(home: HomeBookBuild): Promise<Buffer> {
-    this.og ??= ogImage(home.cover, ogBackground(home.manifest.presentation)).catch((e: unknown) => {
+    this.og ??= ogImage(home.cover, home.manifest.presentation).catch((e: unknown) => {
       this.og = null;
       throw e;
     });

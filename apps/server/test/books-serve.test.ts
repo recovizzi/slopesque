@@ -44,7 +44,9 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the books host', () => {
     expect(html).toContain('<link rel="stylesheet" href="/_/reader-test0001.css">');
     expect(html).toContain('<meta name="mph-manifest" content="manifest.json">');
     expect(html).toContain(`<meta property="og:url" content="${srv.BOOKS}/${online.name}/">`);
-    expect(html).toContain(`<meta property="og:image" content="${srv.BOOKS}/${online.name}/og.jpg">`);
+    expect(html).toMatch(
+      new RegExp(`<meta property="og:image" content="${srv.BOOKS}/${online.name}/og\\.jpg\\?v=[0-9a-f]{16}">`),
+    );
     expect(html).toContain('<meta property="og:image:width" content="1200">');
     expect(html).toContain('<meta property="og:type" content="book">');
     expect(html).toContain(`Un livre de ${book.manifest.author}`);
@@ -126,7 +128,9 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the books host', () => {
     expect(html).toContain('<script src="/_/reader-test0001.js" defer></script>');
     expect(html).toContain('<meta name="mph-manifest" content="_/home/manifest.json">');
     expect(html).toContain(`<meta property="og:url" content="${srv.BOOKS}/">`);
-    expect(html).toContain(`<meta property="og:image" content="${srv.BOOKS}/_/home/og.jpg">`);
+    expect(html).toMatch(
+      new RegExp(`<meta property="og:image" content="${srv.BOOKS}/_/home/og\\.jpg\\?v=[0-9a-f]{16}">`),
+    );
     expect(html).not.toContain(online.name);
     expect(html).not.toMatch(/<script>|<style>/);
     expect((await at('/', { headers: { 'if-none-match': r.headers.get('etag')! } })).status).toBe(304);
@@ -148,7 +152,6 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the books host', () => {
     const meta = await sharp(Buffer.from(await og.arrayBuffer())).metadata();
     expect([meta.format, meta.width, meta.height]).toEqual(['jpeg', 1200, 630]);
     expect((await at(`/_/home/${'0'.repeat(64)}.webp`)).status).toBe(404);
-    expect(await (await at('/robots.txt')).text()).toBe('User-agent: *\nDisallow: /\n');
   });
 
   it('keeps / of the API host as it was, and the home book off it', async () => {
@@ -158,7 +161,9 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the books host', () => {
     expect((await load(`${srv.URL}/_/home/manifest.json`)).status).toBe(404);
   });
 
-  it('never names the game around it: the home book, a book, a book gone, the reader, the headers', async () => {
+  it('never names the game around it: the home book, a book, a book gone, the reader, the icon, the headers', async () => {
+    const page = await (await at(`/${online.name}/`)).text();
+    const icon = (rel: string) => page.match(new RegExp(`<link rel="${rel}" href="([^"]+)">`))![1]!;
     const texts = [
       '/',
       '/_/home/manifest.json',
@@ -169,8 +174,9 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the books host', () => {
       '/robots.txt',
       '/_/reader-test0001.js',
       '/_/reader-test0001.css',
+      icon('icon'),
     ];
-    const pictures = ['/_/home/og.jpg', `/${online.name}/og.jpg`];
+    const pictures = ['/_/home/og.jpg', `/${online.name}/og.jpg`, '/favicon.ico', icon('apple-touch-icon')];
     for (const path of [...texts, ...pictures]) {
       const r = await at(path);
       const headers = [...r.headers.entries()].map(([k, v]) => `${k}: ${v}`).join('\n');
@@ -201,6 +207,7 @@ describe.skipIf(!dbUp)('Ma Petite Histoire: the books host', () => {
       `/${online.name}/manifest.json`,
       ...home,
       '/robots.txt',
+      '/favicon.ico',
       '/nope/',
       '/_/x',
     ]) {
