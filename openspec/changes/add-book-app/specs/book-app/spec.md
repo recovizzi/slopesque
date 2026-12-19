@@ -490,7 +490,9 @@ couleur gardées, sa transparence comprise, comme au retour en simple) ; revenir
 »** (à l'ajout d'une page, ou « Faire de cette page une page texte » dans le menu et les réglages d'une page) MUST poser
 un calque `rich` « zone principale » aux marges (étroite, normale, large, selon le profil ; plus de marge côté reliure,
 qui change de côté entre gauche et droite), important pour l'impression, verrouillé en place, et ouvrir directement le
-mode texte riche ; « Ajuster la zone aux marges » la replace. Sur une page qui a déjà des calques, « Faire de cette page
+mode texte riche ; « Ajuster la zone aux marges », dans le menu d'une page texte (« ⋯ », clic droit, `Maj+F10`) et
+ses réglages (onglet Page), MUST la replacer aux marges du livre, à sa taille (étroite, normale, large) gardée, en un pas
+de l'historique de la page (décision 94, Q9-05 A). Sur une page qui a déjà des calques, « Faire de cette page
 une page texte » MUST **ajouter** la zone principale **sans retirer ni changer** aucun calque : la zone se pose aux
 marges, **sous les calques existants**, juste au-dessus du fond (le calque épinglé en bas ; tout en bas s'il n'y en a
 pas) : le dessin reste par-dessus le texte (round r2b, Q7-07 B ; au round r1, elle se posait au-dessus), dans la limite
@@ -500,6 +502,12 @@ toujours le calque du dessus. La boîte d'un calque `rich` MUST se manipuler com
 poignées changent la boîte, le texte se replie, sa taille reste celle choisie. Changer le profil de marges MUST proposer
 d'ajuster les zones principales (page par page ou tout le livre) sans les déplacer d'office.
 Spec : F-070, F-071, F-071c, F-075, F-077b, F-042b, F-089.
+
+#### Scenario: Ajuster la zone d'une page
+- **WHEN** la zone principale de la page texte 4 a été déplacée hors des marges et Léa choisit « Ajuster la zone aux
+  marges » dans le « ⋯ » de la page (ou dans l'onglet Page de ses réglages)
+- **THEN** la zone revient aux marges du livre ; Ctrl+Z dans la page la remet où elle était ; une page qui n'est pas une
+  page texte n'offre pas l'action
 
 #### Scenario: Ajouter une page texte
 - **WHEN** Léa insère une « page texte » après la page 4
@@ -754,7 +762,8 @@ L'onglet **Impression** des propriétés SHALL lister les alertes d'impression e
 « Repères d'impression », filtrées par **« Cette page »** (par défaut) ou **« Tout le livre »** ; « Tout le livre » MUST
 montrer d'abord les lignes du livre (multiple de 4, trop épais, trop mince), puis les alertes de chaque page sous son
 nom, calculées depuis les pages enregistrées (un état « Vérification des pages… » tant que le calcul d'un gros livre
-dure) ; choisir une alerte d'une autre page MUST aller sur cette page et choisir son élément. Le « ⋯ » d'une page (bande,
+dure) ; une page qui ne se relit pas MUST NOT compter comme sans alerte : « Tout le livre » le dit (« 1 page n'a pas pu
+être contrôlée. ») et ne dit pas « Rien à signaler » ; choisir une alerte d'une autre page MUST aller sur cette page et choisir son élément. Le « ⋯ » d'une page (bande,
 grille, bouton de la page) MUST offrir **« Vérifier »** quand la page a au moins une alerte non contrôlée : il ouvre les
 propriétés (colonne ou tiroir) sur l'onglet Impression filtré sur la page. Les lignes du livre MUST rester hors de
 l'édition (ni pastille, ni bandeau : Q7-04) : elles ne se voient que dans « Tout le livre » de l'onglet Impression et dans
@@ -771,6 +780,11 @@ Spec : F-097d, F-097, F-054.
   ont des alertes, puis choisit l'alerte de la page 7
 - **THEN** la ligne « il en manque 2 » du livre est en tête, puis les alertes des pages 2 et 7 sous leur nom ; le choix
   ouvre la page 7 et choisit l'élément en faute
+
+#### Scenario: Une page qui ne se relit pas
+- **WHEN** dans « Tout le livre », la page 6 ne peut pas être relue (lecture vide ou en erreur)
+- **THEN** une note dit « 1 page n'a pas pu être contrôlée. » ; « Rien à signaler pour l'impression. » n'apparaît pas ;
+  les autres pages sont contrôlées et listées ; si le rapport entier échoue, toutes les pages sont dites non contrôlées
 
 #### Scenario: Pas de « Vérifier » sans alerte à vérifier
 - **WHEN** une page n'a aucune alerte, ou seulement des alertes contrôlées
@@ -866,7 +880,9 @@ gardées ; livre visible en moins de 300 ms pour 24 pages, une page dont la text
 sa miniature, la planche visible d'abord) ; Échap ferme l'aperçu avant le panneau. Toutes les interactions du lecteur y
 marchent, plus « Éditer cette page » qui revient à l'atelier sur la page visée ; fermer l'aperçu revient sur la page
 affichée. Une page modifiée MUST être re-rendue seule, en tâche de fond, au plus toutes les 500 ms, en basse définition
-d'abord. Sans WebGL : « La 3D n'est pas disponible ici : lecture en pages simples. », sans son.
+d'abord. Sans WebGL : « La 3D n'est pas disponible ici : lecture en pages simples. », sans son. Un moteur 3D qui ne se
+charge pas MUST mettre une erreur **à la place de l'aperçu seulement** (l'atelier, « Terminer » et l'accueil restent),
+avec « Réessayer », qui le charge de nouveau (décision 95, Q9-06 B).
 Spec : F-101, F-102, F-103, F-103b, F-162, F-178.
 
 #### Scenario: Aller-retour
@@ -876,6 +892,11 @@ Spec : F-101, F-102, F-103, F-103b, F-162, F-178.
 #### Scenario: Tab dans un champ
 - **WHEN** le focus est dans le champ du nom de la page et Léa tape `Tab`
 - **THEN** le focus passe au champ suivant ; l'aperçu ne s'ouvre pas
+
+#### Scenario: Le moteur ne se charge pas
+- **WHEN** Léa ouvre « Voir le livre » et que le moteur 3D ne se charge pas
+- **THEN** l'aperçu dit qu'il n'a pas pu se charger, avec « Réessayer » ; l'atelier reste ouvert derrière ; « Réessayer »
+  le charge de nouveau et le livre s'affiche
 
 ### Requirement: Page de réglage du rendu
 Le développement SHALL avoir une page `?book-lab` (dans `pnpm dev` et le kit seulement, **absente de l'extension**) :
@@ -901,7 +922,9 @@ volume de départ ; les métadonnées de partage (titre, description, image tir�
 de la couverture). **Sorties** : une liste de cinq (icône, nom, une ligne d'aide, taille estimée) — Publier en ligne,
 Télécharger le livre (HTML), Livre numérique (EPUB), PDF (écran ou imprimeur), Projet à partager (.mph) — la choisie
 s'ouvrant dessous (à 360 px, elle remplace la liste, « ‹ Sorties »). Chaque sortie MUST créer une version ; une
-publication ou une sauvegarde `.mph` MUST NOT marquer le livre modifié.
+version qui ne s'enregistre pas MUST le dire d'un message bref (« La version « EPUB du 14 déc. » n'a pas pu être
+gardée. »), le fichier restant fait (décision 95, Q9-06 B). Une publication ou une sauvegarde `.mph` MUST NOT marquer le
+livre modifié.
 Spec : F-130, F-131, F-132, F-133, F-134, F-135, F-136, F-137.
 
 #### Scenario: Choisir la neige
@@ -911,6 +934,10 @@ Spec : F-130, F-131, F-132, F-133, F-134, F-135, F-136, F-137.
 #### Scenario: À 360 px
 - **WHEN** Léa ouvre la sortie EPUB dans un panneau de 360 px
 - **THEN** la sortie prend toute la fenêtre avec « ‹ Sorties » pour revenir
+
+#### Scenario: Une version qui ne s'enregistre pas
+- **WHEN** Léa télécharge l'EPUB et que l'appareil refuse d'écrire la version « EPUB du 14 déc. »
+- **THEN** le fichier est enregistré par le navigateur et un message bref dit que la version n'a pas pu être gardée
 
 ### Requirement: Sons d'un livre
 Un livre SHALL pouvoir avoir plusieurs sons, importés depuis un fichier (MP3, M4A/AAC, OGG, WAV, FLAC) ou glissés sur
@@ -987,7 +1014,8 @@ page tout en gardant le choix du par défaut qui est intégré ») : « Aucun »
 « Froissement (intégré) » (le son du lecteur), ou **un son de la liste du livre** (Q8-01 ⭐), un seul pour tout le livre
 (Q8-02 ⭐). L'onglet **Sons** MUST offrir ce choix (« Bruit de page » : « Aucun », « Froissement (intégré) », les
 bruitages du livre, puis « Importer un son… », qui ouvre la fenêtre d'import au type « bruitage » et, l'import fini,
-choisit le son), avec un bouton pour l'écouter ; Terminer › Présentation MUST montrer le même choix. Un son plus long
+choisit le son), avec un bouton pour l'écouter ; Terminer › Présentation MUST montrer le même choix, et y dire comme
+dans l'onglet Sons un son qui ne se joue pas (« Ce son ne se lit pas. », décision 95, Q9-06 B). Un son plus long
 que 3 s MUST le dire (« Comme bruit de page, seules ses 3 premières secondes s'entendront. »), sans être refusé
 (Q8-03 ⭐). Le son choisi reste un son de la liste (posable sur une page, son type gardé), marqué « Bruit de page » ;
 le supprimer MUST rendre le froissement, et la confirmation le dit ; « Remplacer » et « Qualité… » le gardent. Choisir

@@ -334,12 +334,19 @@ Spec : F-145b, F-148, F-015, F-016, F-005c.
 ### Requirement: Mes livres en ligne
 L'onglet Publier SHALL montrer **« Mes livres en ligne »** : les livres en ligne du compte, lus sur le serveur (titre,
 lien, poids, date de fin), chacun avec « Copier le lien », « Prolonger » et « Retirer… », **y compris un livre dont le
-projet n'est pas sur cet appareil**. La liste MUST suivre les prolongations et les retraits sans recharger.
+projet n'est pas sur cet appareil**. La liste MUST suivre les prolongations et les retraits sans recharger. L'état du
+livre sur cet appareil après « Prolonger » ou « Retirer… » (et après une publication) qui ne s'enregistre pas MUST être
+dit d'un message bref, jamais comme un échec de l'action faite en ligne (décision 95, Q9-06 B).
 Spec : F-145c.
 
 #### Scenario: Un livre publié depuis un autre ordinateur
 - **WHEN** Léa ouvre « Mes livres en ligne » sur un appareil qui n'a pas le projet de son livre publié ailleurs
 - **THEN** le livre est dans la liste et elle peut le prolonger ou le retirer
+
+#### Scenario: L'état local qui ne s'enregistre pas
+- **WHEN** Léa prolonge un livre et que l'appareil refuse d'écrire son nouvel état
+- **THEN** le livre est prolongé (la liste le dit) et un message bref dit que son état n'a pas été enregistré sur cet
+  appareil
 
 ### Requirement: Retirer un livre
 **« Retirer… »** SHALL demander confirmation (« Le lien ne marchera plus. ») puis retirer le livre **tout de suite** :

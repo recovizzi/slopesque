@@ -2,7 +2,8 @@
 // the paper's and the board's thickness (the printer's figures, written here), its fold marks if wanted —; a soft
 // book's in two pages — the outside and the inside of its cover, its cut and fold marks if wanted: a stapled one's
 // without a spine, a perfect bound one's with its spine from the pages and the paper's thickness by page (the printer's
-// figure, written here). Each said a generic template, to check with the printer's own.
+// figure, written here). Each said a generic template, to check with the printer's own. A thickness is written like
+// every number of the studio (NumberStepper): brought into its range at its precision, a sentence saying so.
 import {
   coverSpineMm,
   hasSpine,
@@ -12,12 +13,13 @@ import {
   PERFECT_PAGE_MM,
   perfectSpineMm,
   PRINT_BOARD_RANGE_MM,
+  PRINT_PAGE_RANGE_MM,
   PRINT_PAPER_MM,
   PRINT_PAPER_RANGE_MM,
   sheetsOf,
 } from '@slopesque/book';
 import { useState, type ReactNode } from 'react';
-import { Button, Checkbox, Field, Note, Stack, TextInput } from '../../../design';
+import { Button, Checkbox, Field, Note, NumberStepper, Stack } from '../../../design';
 import { formatBytes } from '../../../lib/bytes';
 import { makeCoverPdf, type CoverPdfOptions } from '../export';
 import { useStudio } from '../session/state';
@@ -26,15 +28,16 @@ import type { MakeOrder } from './making';
 /** « 0,1 » as the field shows it. */
 export const frMm = (n: number) => n.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
 
-/** A thickness written in the field (« 0,12 » or « 0.12 »), or null when it is not one within `range`. */
-export function readMm(text: string, range: { min: number; max: number }): number | null {
-  const t = text.trim().replace(',', '.');
-  if (!/^\d*\.?\d+$/.test(t)) return null;
-  const n = Number(t);
-  return n >= range.min && n <= range.max ? n : null;
+/** A thickness's field: its label, its value brought into `range` (mm). */
+function MmField(p: { label: string; value: number; range: MmRange; onChange(mm: number): void }) {
+  return (
+    <Field label={p.label} as="div">
+      <NumberStepper aria-label={p.label} value={p.value} {...p.range} onChange={p.onChange} />
+    </Field>
+  );
 }
 
-const between = (r: { min: number; max: number }) => `Entre ${frMm(r.min)} et ${frMm(r.max)} mm.`;
+type MmRange = { min: number; max: number; step: number };
 
 export interface CoverPdfProps {
   /** The file's estimated weight. */
@@ -42,9 +45,6 @@ export interface CoverPdfProps {
   busy: boolean;
   make(order: MakeOrder): void;
 }
-
-/** A page of a perfect bound book's paper, within reason (mm). */
-export const PRINT_PAGE_RANGE_MM = { min: 0.03, max: 0.25 } as const;
 
 /** The cover's section, as the book is bound. */
 export function CoverPdf(props: CoverPdfProps) {
@@ -61,7 +61,7 @@ function CoverSection({
   busy,
   make,
   children,
-}: CoverPdfProps & { holds: string; options: CoverPdfOptions | null; children: ReactNode }) {
+}: CoverPdfProps & { holds: string; options: CoverPdfOptions; children: ReactNode }) {
   return (
     <Stack as="section" gap={3} align="stretch" aria-label="Couverture">
       <h3 className="mph-pdf-heading">Couverture</h3>
@@ -71,9 +71,8 @@ function CoverSection({
         <Button
           variant="ghost"
           icon="download"
-          disabled={busy || !options}
+          disabled={busy}
           onClick={() =>
-            options &&
             make({
               label: 'Préparation de la couverture',
               version: 'PDF couverture',
@@ -91,27 +90,21 @@ function CoverSection({
 function HardCover(props: CoverPdfProps) {
   const book = useStudio(s => s.book);
   const [marks, setMarks] = useState(true);
-  const [paper, setPaper] = useState(frMm(PRINT_PAPER_MM));
-  const [board, setBoard] = useState(frMm(book.cover.boardMm));
-  const paperMm = readMm(paper, PRINT_PAPER_RANGE_MM);
-  const boardMm = readMm(board, PRINT_BOARD_RANGE_MM);
-  const figures = paperMm !== null && boardMm !== null ? { paperMm, boardMm } : null;
-  const spine = figures && coverSpineMm({ sheets: sheetsOf(book), ...figures });
+  const [paperMm, setPaperMm] = useState(PRINT_PAPER_MM);
+  const [boardMm, setBoardMm] = useState(book.cover.boardMm);
+  const figures = { paperMm, boardMm };
+  const spine = coverSpineMm({ sheets: sheetsOf(book), ...figures });
   return (
     <CoverSection
       {...props}
       holds="D’un seul tenant : rabat, quatrième, charnière, dos, charnière, couverture, rabat (rabats de 15 mm)."
-      options={figures && { ...figures, marks }}
+      options={{ ...figures, marks }}
     >
       <div className="mph-pdf-fields">
-        <Field label="Papier (mm par feuille)" error={paperMm === null ? between(PRINT_PAPER_RANGE_MM) : undefined}>
-          <TextInput inputMode="decimal" value={paper} onChange={e => setPaper(e.currentTarget.value)} />
-        </Field>
-        <Field label="Carton (mm)" error={boardMm === null ? between(PRINT_BOARD_RANGE_MM) : undefined}>
-          <TextInput inputMode="decimal" value={board} onChange={e => setBoard(e.currentTarget.value)} />
-        </Field>
+        <MmField label="Papier (mm par feuille)" value={paperMm} range={PRINT_PAPER_RANGE_MM} onChange={setPaperMm} />
+        <MmField label="Carton (mm)" value={boardMm} range={PRINT_BOARD_RANGE_MM} onChange={setBoardMm} />
       </div>
-      {figures && spine !== null && (
+      {spine !== null && (
         <p className="mph-out-small">
           Dos de {frMm(spine)} mm pour {interiorCount(book)} pages ({sheetsOf(book)} feuilles × {frMm(figures.paperMm)}{' '}
           mm + 2 cartons de {frMm(figures.boardMm)} mm).
@@ -147,25 +140,20 @@ function SoftCover(props: CoverPdfProps) {
 function PerfectCover(props: CoverPdfProps) {
   const book = useStudio(s => s.book);
   const [marks, setMarks] = useState(true);
-  const [paper, setPaper] = useState(frMm(PERFECT_PAGE_MM));
-  const paperMm = readMm(paper, PRINT_PAGE_RANGE_MM);
+  const [paperMm, setPaperMm] = useState(PERFECT_PAGE_MM);
   const pages = interiorCount(book);
   return (
     <CoverSection
       {...props}
       holds="Deux pages : l’extérieur (quatrième, dos, couverture) et l’intérieur de la couverture, avec 3 mm de fond perdu."
       // the board is not read: a soft cover has none
-      options={paperMm === null ? null : { paperMm, boardMm: book.cover.boardMm, marks }}
+      options={{ paperMm, boardMm: book.cover.boardMm, marks }}
     >
-      <Field label="Papier (mm par page)" error={paperMm === null ? between(PRINT_PAGE_RANGE_MM) : undefined}>
-        <TextInput inputMode="decimal" value={paper} onChange={e => setPaper(e.currentTarget.value)} />
-      </Field>
-      {paperMm !== null && (
-        <p className="mph-out-small">
-          Dos de {frMm(perfectSpineMm(pages, paperMm))} mm pour {pages} pages ({pages} × {frMm(paperMm)} mm +{' '}
-          {frMm(PERFECT_COVER_MM)} mm de couverture).
-        </p>
-      )}
+      <MmField label="Papier (mm par page)" value={paperMm} range={PRINT_PAGE_RANGE_MM} onChange={setPaperMm} />
+      <p className="mph-out-small">
+        Dos de {frMm(perfectSpineMm(pages, paperMm))} mm pour {pages} pages ({pages} × {frMm(paperMm)} mm +{' '}
+        {frMm(PERFECT_COVER_MM)} mm de couverture).
+      </p>
       <Checkbox checked={marks} onChange={setMarks} label="Traits de coupe et repères de pli" />
       <Note tone="pending" size="sm">
         Gabarit générique : vérifie la largeur du dos avec ton imprimeur, selon son papier.

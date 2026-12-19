@@ -3,9 +3,12 @@
 // « Barre du livre », « Enregistrement et versions »; T-150, T-151): wide, the pages' column, the editor and the
 // properties' column; normal, the strip and the properties in a drawer; low, the strip folded and a note said once;
 // the bar — the title changed in place, the saving state and its failure tried again, « ‹ Page 1 / 4 › » and
-// PageUp / PageDown, « Terminer » opening its window (finish/'s tests) —; a page inserted and the structure undone. « Voir le
-// livre » is preview.test.tsx's.
+// PageUp / PageDown, « Terminer » opening its window on the open book — its outputs, a print risk going back to its
+// page (the outputs themselves are finish/'s and publish/'s tests, on a session alone) —; a page
+// inserted and the structure undone. « Voir le livre » is preview.test.tsx's.
+import { px } from '@slopesque/book';
 import { squareBook } from '@slopesque/book/fixtures';
+import { addLayer, FULL_PROFILE, makeShape } from '@slopesque/draw';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -35,8 +38,7 @@ const kit = () => fakeKit().kit;
 beforeEach(() => resetLater());
 afterEach(() => cleanup());
 
-async function show(layout: FrameLayout) {
-  const b = squareBook();
+async function show(layout: FrameLayout, b = squareBook()) {
   store = MemoryBooks.open(`http://s|studio-${++n}`);
   await store.create(b);
   const r = render(<Studio store={store} id={b.book.id} onBack={() => {}} kit={kit} layout={layout} saveDelay={0} />);
@@ -127,6 +129,29 @@ describe('the bar', () => {
     expect(within(win).getByRole('tab', { name: '1 · Présentation', selected: true })).toBeTruthy();
     await userEvent.click(within(win).getAllByRole('button', { name: 'Fermer' })[0]!);
     await waitFor(() => expect(screen.queryByRole('dialog', { name: /Terminer/ })).toBeNull());
+  });
+
+  it('« Terminer » › Sorties: the outputs listed; a print risk closes the window on its page, chosen', async () => {
+    const b = squareBook();
+    const draw = b.pages[2]!.draw;
+    const s = makeShape(draw, { shape: 'rect', w: px(20), h: px(20), strokeWidth: 0 }, { x: px(13), y: px(60) });
+    const added = addLayer(draw, s, FULL_PROFILE);
+    if (!added.ok) throw new Error('refused');
+    b.pages[2] = { ...b.pages[2]!, draw: added.doc };
+    await show(WIDE, b);
+    const bar = screen.getByRole('region', { name: 'Ma Petite Histoire' });
+    await userEvent.click(within(bar).getByRole('button', { name: /Terminer/ }));
+    const win = await screen.findByRole('dialog', { name: /^Terminer/ });
+    await userEvent.click(within(win).getByRole('button', { name: 'Suivant' }));
+    for (const name of [/Publier en ligne/, /HTML/, /EPUB/, /\.mph/])
+      expect(within(win).getByRole('button', { name })).toBeTruthy();
+    await userEvent.click(within(win).getByRole('button', { name: /^PDF/ }));
+    await userEvent.click(within(win).getByRole('button', { name: 'Imprimeur' }));
+    const report = within(win).getByRole('region', { name: 'Rapport d’impression' });
+    await userEvent.click(await within(report).findByRole('button', { name: /fond perdu/ }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: /^Terminer/ })).toBeNull());
+    const thumb = screen.getByRole('button', { name: /, 2$/ });
+    await waitFor(() => expect(thumb.getAttribute('aria-current')).toBe('page'));
   });
 
   it('« ‹ Page 1 / 4 › », the arrows and PageUp / PageDown change the page', async () => {

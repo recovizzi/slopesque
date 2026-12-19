@@ -13,17 +13,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useStore } from '../../../app/store';
 import { OFFLINE } from '../../../lib/text';
 import { answerTo, resetNet, sent } from '../../../testing/net';
-import { fakeKit } from '../../draw/editor/test/fake-engine';
 import { resetLater } from '../memory';
 import { MemoryBooks, type BookStore } from '../storage';
 import { NO_ACCOUNT, NO_SERVER } from './hosting';
 import { BOOK_ID, builtBook, fakeFetch, fakeServer, type FakeServer } from './test-support';
-import { connected, HOSTING, onlineBook, openOutputs, openPublish } from './test-studio';
+import { connected, HOSTING, onlineBook, openOutputs, openPublish } from './test-outputs';
 import { NO_ANSWER, ONLINE_NOT_RECORDED } from './words';
-import { loadChunksFirst } from '../test-chunks';
+import { closeFinishes } from '../finish/test-support';
 
 const MB = 1024 * 1024;
-const kit = () => fakeKit().kit;
 const weights = vi.hoisted(() => ({ publish: 3 * 1024 * 1024 }));
 
 vi.mock('../../../app/net', () => import('../../../testing/net').then(m => m.fakeNet));
@@ -63,8 +61,9 @@ beforeEach(() => {
   connected();
   store = MemoryBooks.open(`http://s|publish-${++n}`);
 });
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  await closeFinishes();
   vi.unstubAllGlobals();
 });
 
@@ -76,12 +75,10 @@ const retype = async (out: HTMLElement, text: string) => {
   await userEvent.type(field(out), text);
 };
 
-loadChunksFirst();
-
-describe('« Publier en ligne » greyed', { timeout: 20_000 }, () => {
+describe('« Publier en ligne » greyed', () => {
   it('says why under its row; the downloads stay; the help says the days', async () => {
     useStore.setState({ conn: 'reconnecting' });
-    const win = await openOutputs(store, squareBook(), kit);
+    const win = await openOutputs(store, squareBook());
     const row = () => within(win).getByRole('button', { name: /Publier en ligne/ });
     expect(row().textContent).toContain(NO_SERVER);
     expect(row()).toHaveProperty('disabled', true);
@@ -96,10 +93,10 @@ describe('« Publier en ligne » greyed', { timeout: 20_000 }, () => {
   });
 });
 
-describe('the name of the address', { timeout: 20_000 }, () => {
+describe('the name of the address', () => {
   it('is the slug at first, checked as it is typed: free, too short, reserved, taken, folded', async () => {
     const b = squareBook();
-    const out = await openPublish(store, b, kit);
+    const out = await openPublish(store, b);
     expect(within(out).getByText(`${new URL(HOSTING.origin).host}/`)).toBeTruthy();
     expect(field(out)).toHaveProperty('value', b.book.slug);
     expect(within(out).getByText('Qui connaît l’adresse peut lire le livre.')).toBeTruthy();
@@ -125,7 +122,7 @@ describe('the name of the address', { timeout: 20_000 }, () => {
 
   it('checks the name again as soon as the connection comes back', async () => {
     answerTo('book:check-name', () => ({ ok: false, error: OFFLINE }));
-    const out = await openPublish(store, squareBook(), kit);
+    const out = await openPublish(store, squareBook());
     act(() => useStore.setState({ conn: 'reconnecting' }));
     expect(await within(out).findByText(OFFLINE)).toBeTruthy();
     expect(within(out).getByText(NO_SERVER)).toBeTruthy();
@@ -138,16 +135,16 @@ describe('the name of the address', { timeout: 20_000 }, () => {
 
   it('says the server’s refusal of a check and keeps the field', async () => {
     answerTo('book:check-name', () => ({ ok: false, error: BOOK_ERRORS.names }));
-    const out = await openPublish(store, squareBook(), kit);
+    const out = await openPublish(store, squareBook());
     expect(await within(out).findByText(BOOK_ERRORS.names)).toBeTruthy();
     expect(field(out)).toHaveProperty('readOnly', false);
   });
 });
 
-describe('publishing', { timeout: 20_000 }, () => {
+describe('publishing', () => {
   it('puts the book online: progress, the missing files, its record without « modifié depuis », its version', async () => {
     const b = squareBook();
-    const out = await openPublish(store, b, kit);
+    const out = await openPublish(store, b);
     await within(out).findByText('Libre');
     const held = server.holdNext();
     await userEvent.click(publishButton(out));
@@ -171,7 +168,7 @@ describe('publishing', { timeout: 20_000 }, () => {
   });
 
   it('online, its record not written on the device: said as such, never as a failure to retry', async () => {
-    const out = await openPublish(store, squareBook(), kit);
+    const out = await openPublish(store, squareBook());
     await within(out).findByText('Libre');
     vi.spyOn(store, 'writeBook').mockRejectedValueOnce(new Error('disk full'));
     await userEvent.click(publishButton(out));
@@ -182,7 +179,7 @@ describe('publishing', { timeout: 20_000 }, () => {
   });
 
   it('« Annuler » stops it, nothing committed; publishing again resumes under the same server id', async () => {
-    const out = await openPublish(store, squareBook(), kit);
+    const out = await openPublish(store, squareBook());
     await within(out).findByText('Libre');
     const held = server.holdNext();
     await userEvent.click(publishButton(out));
@@ -197,7 +194,7 @@ describe('publishing', { timeout: 20_000 }, () => {
   });
 
   it('goes on when the connection is lost during the upload (its files go over HTTP)', async () => {
-    const out = await openPublish(store, squareBook(), kit);
+    const out = await openPublish(store, squareBook());
     await within(out).findByText('Libre');
     const held = server.holdNext();
     await userEvent.click(publishButton(out));
@@ -209,7 +206,7 @@ describe('publishing', { timeout: 20_000 }, () => {
   });
 
   it('a cut on the way: said with « Réessayer », which sends only what the server still misses', async () => {
-    const out = await openPublish(store, squareBook(), kit);
+    const out = await openPublish(store, squareBook());
     await within(out).findByText('Libre');
     server.dropAfter(4);
     await userEvent.click(publishButton(out));
@@ -222,7 +219,7 @@ describe('publishing', { timeout: 20_000 }, () => {
   });
 
   it('the name taken at the commit: said, the field back, the files kept for another name', async () => {
-    const out = await openPublish(store, squareBook(), kit);
+    const out = await openPublish(store, squareBook());
     await within(out).findByText('Libre');
     server.takeNext();
     await userEvent.click(publishButton(out));
@@ -239,7 +236,7 @@ describe('publishing', { timeout: 20_000 }, () => {
 
   it('says the weight over the limit and the quota reached, and sends nothing', async () => {
     weights.publish = 72 * MB;
-    const out = await openPublish(store, squareBook(), kit);
+    const out = await openPublish(store, squareBook());
     expect(within(out).getByText(/^72 Mo, 60 au plus : baisse la définition des textures ou des sons\./)).toBeTruthy();
     expect(publishButton(out).getAttribute('aria-disabled')).toBe('true');
     cleanup();
@@ -248,7 +245,7 @@ describe('publishing', { timeout: 20_000 }, () => {
     weights.publish = 3 * MB;
     const five = [1, 2, 3, 4, 5].map(i => onlineBook({ bookId: `11111111-2222-4333-8444-55555555555${i}` }));
     answerTo('book:list', () => ({ ok: true, value: five }));
-    const again = await openPublish(store, squareBook(), kit);
+    const again = await openPublish(store, squareBook());
     expect(await within(again).findByText(bookQuotaError(5))).toBeTruthy();
     await within(again).findByText('Libre');
     expect(publishButton(again).getAttribute('aria-disabled')).toBe('true');
@@ -258,7 +255,7 @@ describe('publishing', { timeout: 20_000 }, () => {
 
   it('says a refusal of the server at the ticket as it gives it', async () => {
     answerTo('book:get-ticket', () => ({ ok: false, error: BOOK_ERRORS.rights }));
-    const out = await openPublish(store, squareBook(), kit);
+    const out = await openPublish(store, squareBook());
     await within(out).findByText('Libre');
     await userEvent.click(publishButton(out));
     expect(await screen.findByText(BOOK_ERRORS.rights)).toBeTruthy();

@@ -9,6 +9,7 @@ export {
   coverTemplate,
   PRINT_BOARD_RANGE_MM,
   PRINT_PAPER_MM,
+  PRINT_PAGE_RANGE_MM,
   PRINT_PAPER_RANGE_MM,
   type CoverPart,
   type CoverPrintOptions,

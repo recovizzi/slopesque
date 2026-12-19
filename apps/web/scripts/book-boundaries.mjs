@@ -15,8 +15,12 @@
 //  8. outside features/book/, only its top-level files are imported (BookApp.tsx, the registry's entry; the
 //     housekeeping) — and its lab, by the development entry (main.tsx). Stylesheets (app/styles.ts) are left out;
 //  9. the PDF writer (@slopesque/book/pdf) only from features/book/export/, by a dynamic `import()` (its types
-//     statically): it loads at the first PDF.
-// The tests may reach inside (rules 2, 4, 5, 8: they mock what the app loads); never for the libraries (1, 3, 6, 7, 9).
+//     statically): it loads at the first PDF;
+// 10. the studio (features/book/studio/) is a screen: inside the book, only its own files and the book's top-level ones
+//     (Library.tsx loads it) import it — « Terminer », « Publier », the home and the pieces they share (parts/) work on
+//     the open book's session (features/book/session/), which imports none of these screens.
+// The tests may reach inside (rules 2, 4, 5, 8: they mock what the app loads); never for the libraries (1, 3, 6, 7, 9)
+// nor for the studio (10: a test of an output opens a session, not the studio).
 import { importsOf } from './draw-boundaries.mjs';
 import { lineOf, stripTs } from './source-scan.mjs';
 
@@ -37,6 +41,10 @@ const ZIP_LIB = ['lib/zip.ts', 'lib/zip.test.ts'];
 const PAGE = `${BOOK}/page`;
 const PAGE_NEVER = ['preview', 'export', 'publish', 'storage'].map(d => `${BOOK}/${d}`);
 const DEV_ENTRY = { file: 'main.tsx', may: `${BOOK}/lab` };
+const STUDIO = `${BOOK}/studio`;
+const SESSION = `${BOOK}/session`;
+/** The screens the session never imports. */
+const SCREENS = ['studio', 'finish', 'publish', 'home', 'parts'].map(d => `${BOOK}/${d}`);
 const PDF = { spec: '@slopesque/book/pdf', may: `${BOOK}/export` };
 /** The lines of `text` that import the PDF writer's values statically (not its types alone, not `import()`). */
 const STATIC_PDF = /^[ \t]*(?:import|export)(?![ \t]+type\b)[^'";]*?\bfrom[ \t]*['"]@slopesque\/book\/pdf['"]/gm;
@@ -47,6 +55,8 @@ const staticPdfLines = text => {
 
 const within = (target, root) => target === root || target.startsWith(`${root}/`);
 const isTest = f => /\.test\.tsx?$/.test(f);
+/** A file at the book's top level (features/book/<file>). */
+const topOfBook = f => within(f, BOOK) && !f.slice(BOOK.length + 1).includes('/');
 /** A bare import's package: `three/addons/x` → three, `@slopesque/book-reader/iife` → @slopesque/book-reader. */
 const packageOf = spec =>
   spec
@@ -81,6 +91,10 @@ export function bookBoundaryProblems(files, read) {
         out.push(`${where}: imports ${spec}: the audio encoder is ${BOOK}/sound/'s alone`);
       if (spec === PDF.spec && !within(f, PDF.may))
         out.push(`${where}: imports ${spec}: the PDF writer is ${PDF.may}/'s alone`);
+      if (target && inBook && within(target, STUDIO) && !within(f, STUDIO) && !topOfBook(f))
+        out.push(`${where}: imports ${target}: the studio is a screen: only ${STUDIO}/ and the book's top level may`);
+      const screen = target && within(f, SESSION) && SCREENS.find(d => within(target, d));
+      if (screen) out.push(`${where}: imports ${target}: the session (${SESSION}/) never imports ${screen}/`);
       if (!target || target.endsWith('.css') || test) continue;
       if (within(f, PAGE)) {
         const never = PAGE_NEVER.find(d => within(target, d));

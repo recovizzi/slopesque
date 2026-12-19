@@ -1,27 +1,20 @@
 // @vitest-environment happy-dom
-// « Terminer » over a book in memory, opened from the studio's bar (openspec add-book-app, book-export « Terminer »,
+// « Terminer » over a book in memory, on its session alone (openspec add-book-app, book-export « Terminer »,
 // « Tout se fabrique dans le panneau »; T-104): the presentation changes the book, its page turn's noise chosen as in
 // the Sons tab, without the import; the five outputs with their weights, the chosen one under the list, in its place
 // when narrow; a download with its progress, stopped by « Annuler » (nothing saved, no version) or saved with its
 // version; the heavy single file said, « Passer en Standard » offered.
 import { squareBook } from '@slopesque/book/fixtures';
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FrameLayout } from '../../../design';
+import { useStore } from '../../../app/store';
 import { saveAs } from '../../../lib/save-file';
-import { fakeKit } from '../../draw/editor/test/fake-engine';
 import type { MadeFile } from '../export';
 import { resetLater } from '../memory';
-import { MemoryBooks, type BookStore } from '../storage';
-import { Studio } from '../studio/Studio';
+import { outputVersionName, versionNotKept } from './context';
 import { SITE_NOTE } from './HtmlOutput';
-import { loadChunksFirst } from '../test-chunks';
-import { thumbsCaughtUp } from '../studio/test-support';
-
-/** « Terminer » shown (its chunk loaded before: test-chunks.ts), on a busy machine. */
-const LAZY_WINDOW = 8000;
-loadChunksFirst();
+import { closeFinishes, openFinish, outputRow as row, toOutputs } from './test-support';
 
 const MB = 1024 * 1024;
 const made = vi.hoisted(() => ({ next: null as null | ((f: { blob: Blob; name: string }) => void) }));
@@ -50,14 +43,22 @@ vi.mock('./weights', () => ({
   }),
 }));
 vi.mock('../../../lib/save-file', () => ({ saveAs: vi.fn() }));
+const engine = vi.hoisted(() => ({ fails: false }));
+vi.mock('../preview/reader', async importOriginal => ({
+  ...(await importOriginal<typeof import('../preview/reader')>()),
+  loadReader: () => (engine.fails ? Promise.reject(new Error('no engine')) : new Promise(() => {})),
+}));
 
-const WIDE: FrameLayout = { width: 'wide', low: false };
-let store: BookStore,
-  n = 0;
+const toasts = () => useStore.getState().toasts.map(t => t.message);
 
-beforeEach(() => resetLater());
-afterEach(() => {
+beforeEach(() => {
+  resetLater();
+  useStore.setState({ toasts: [] });
+  engine.fails = false;
+});
+afterEach(async () => {
   cleanup();
+  await closeFinishes();
   vi.unstubAllGlobals();
   vi.mocked(saveAs).mockClear();
   made.next = null;
@@ -65,19 +66,8 @@ afterEach(() => {
 
 async function finish() {
   const b = squareBook();
-  store = MemoryBooks.open(`http://s|finish-${++n}`);
-  await store.create(b);
-  render(<Studio store={store} id={b.book.id} onBack={() => {}} kit={() => fakeKit().kit} layout={WIDE} />);
-  await screen.findByRole('navigation', { name: 'Pages' });
-  await thumbsCaughtUp();
-  const bar = screen.getByRole('region', { name: 'Ma Petite Histoire' });
-  await userEvent.click(within(bar).getByRole('button', { name: /Terminer/ }));
-  const win = await screen.findByRole('dialog', { name: /^Terminer/ }, { timeout: LAZY_WINDOW });
-  return { b, win };
+  return { b, ...(await openFinish(b)) };
 }
-
-const toOutputs = async (win: HTMLElement) => userEvent.click(within(win).getByRole('button', { name: 'Suivant' }));
-const row = (win: HTMLElement, name: RegExp) => within(win).getByRole('button', { name });
 
 describe('1 · Présentation', () => {
   it('the background and the link’s description change the book', async () => {
@@ -105,6 +95,14 @@ describe('1 · Présentation', () => {
     await userEvent.selectOptions(choice, 'rustle');
     expect(choice.value).toBe('rustle');
     expect(within(win).getByRole('button', { name: 'Écouter le bruit de page' })).toHaveProperty('disabled', false);
+  });
+
+  it('a page turn’s noise that does not play says so', async () => {
+    engine.fails = true;
+    const { win } = await finish();
+    await userEvent.selectOptions(within(win).getByRole('combobox', { name: 'Bruit de page' }), 'rustle');
+    await userEvent.click(within(win).getByRole('button', { name: 'Écouter le bruit de page' }));
+    await waitFor(() => expect(toasts()).toContain('Ce son ne se lit pas.'));
   });
 });
 
@@ -135,7 +133,7 @@ describe('2 · Sorties', () => {
   });
 
   it('a download: its progress, « Annuler » saves nothing; then saved, and the book kept as a version', async () => {
-    const { b, win } = await finish();
+    const { b, win, store } = await finish();
     await toOutputs(win);
     await userEvent.click(row(win, /HTML/));
     const download = within(win).getByRole('button', { name: /Télécharger .*\.html/ });
@@ -155,8 +153,20 @@ describe('2 · Sorties', () => {
     );
   });
 
+  it('a version that could not be kept after a download is said; the file is saved', async () => {
+    const { b, win, store } = await finish();
+    vi.spyOn(store, 'saveVersion').mockRejectedValue(new Error('full'));
+    await toOutputs(win);
+    await userEvent.click(row(win, /HTML/));
+    await userEvent.click(within(win).getByRole('button', { name: /Télécharger .*\.html/ }));
+    await waitFor(() => expect(made.next).toBeTruthy());
+    made.next!({ blob: new Blob(['<!doctype html>']), name: `${b.book.slug}.html` });
+    expect(await within(win).findByText(new RegExp(`${b.book.slug}\\.html enregistré`))).toBeTruthy();
+    await waitFor(() => expect(toasts()).toContain(versionNotKept(outputVersionName('HTML', new Date()))));
+  });
+
   it('the .mph stopped once made: not handed to the browser, no backup date; saved, the date kept', async () => {
-    const { b, win } = await finish();
+    const { b, win, store } = await finish();
     const exported = vi.spyOn(store, 'exportMph');
     let give: (f: { blob: Blob; name: string }) => void = () => {};
     exported.mockImplementationOnce(() => new Promise(resolve => (give = resolve)));

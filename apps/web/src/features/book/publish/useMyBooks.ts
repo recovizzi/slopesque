@@ -3,7 +3,8 @@
 // the output opens; « Prolonger » and « Retirer… » change the list at once, and the record of the book here when the
 // device has it: the open book through « Terminer » (never « modifié depuis »), another one through the store (its lock
 // taken; a book open in another panel keeps its record until it is published again). The open book's record follows the
-// server's list as it is read (prolonged elsewhere, withdrawn elsewhere).
+// server's list as it is read (prolonged elsewhere, withdrawn elsewhere). A record that cannot be written here is said
+// (a toast), never as a failure of what the server did.
 import type { Book } from '@slopesque/book';
 import { BOOK_ERRORS, type BookOnline } from '@slopesque/shared';
 import { useEffect, useEffectEvent, useState } from 'react';
@@ -11,6 +12,7 @@ import { request } from '../../../app/net';
 import { useStore } from '../../../app/store';
 import { useFinish, type FinishContext } from '../finish/context';
 import { localTime } from './hosting';
+import { LOCAL_NOT_RECORDED } from './words';
 import { withdrawBook } from './withdraw';
 
 type Copy = NonNullable<Book['publish']>;
@@ -20,18 +22,24 @@ const iso = (ms: number) => new Date(ms).toISOString();
 /** Minutes of difference under which two ends are the same (the clocks' skew). */
 const SAME_END_MS = 60_000;
 
-/** The record of the book whose server id is `bookId` changed here (the open book, or one of the store). */
+/** Says that a record could not be written here. */
+const notRecorded = () => useStore.getState().fail(LOCAL_NOT_RECORDED);
+
+/** The record of the book whose server id is `bookId` changed here (the open book, or one of the store); rejects when
+ *  one could not be written (the others are). */
 async function syncLocal(finish: FinishContext, bookId: string, change: (p: Copy) => Copy) {
   const open = finish.session.s.getState().book.publish;
   if (open?.bookId === bookId) return finish.amend({ publish: change(open) });
   const metas = await finish.store.list();
+  let failed: unknown = null;
   for (const m of metas) {
     const p = m.publish;
     if (p.bookId !== bookId || p.name === null || p.at === null || p.expiresAt === null || p.buildHash === null)
       continue;
     const record = { bookId, name: p.name, lastAt: p.at, lastBuildHash: p.buildHash, expiresAt: p.expiresAt };
-    await finish.store.setPublish(m.id, change(record)).catch(() => null);
+    await finish.store.setPublish(m.id, change(record)).catch((e: unknown) => (failed = e));
   }
+  if (failed) throw failed;
 }
 
 /** Offline from now: « Hors ligne depuis le … », « Publier de nouveau » under the same name if it is still free. */
@@ -45,9 +53,9 @@ function followList(finish: FinishContext, books: readonly BookOnline[]) {
   const p = finish.session.s.getState().book.publish;
   if (!p || Date.parse(p.expiresAt) <= Date.now()) return;
   const there = books.find(b => b.bookId === p.bookId);
-  if (!there) return void finish.amend({ publish: offline(p) }).catch(() => null);
+  if (!there) return void finish.amend({ publish: offline(p) }).catch(notRecorded);
   if (Math.abs(localTime(there.expiresAt) - Date.parse(p.expiresAt)) > SAME_END_MS)
-    void finish.amend({ publish: endsAt(there.expiresAt)(p) }).catch(() => null);
+    void finish.amend({ publish: endsAt(there.expiresAt)(p) }).catch(notRecorded);
 }
 
 export function useMyBooks() {
@@ -84,7 +92,7 @@ export function useMyBooks() {
       return false;
     }
     set(bs => bs.map(b => (b.bookId === bookId ? r.value : b)));
-    await syncLocal(finish, bookId, endsAt(r.value.expiresAt)).catch(() => null);
+    await syncLocal(finish, bookId, endsAt(r.value.expiresAt)).catch(notRecorded);
     return true;
   };
 
@@ -96,7 +104,7 @@ export function useMyBooks() {
       return false;
     }
     drop(bookId);
-    await syncLocal(finish, bookId, offline).catch(() => null);
+    await syncLocal(finish, bookId, offline).catch(notRecorded);
     return true;
   };
 

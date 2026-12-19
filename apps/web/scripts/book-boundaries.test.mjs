@@ -21,6 +21,14 @@ describe("Ma Petite Histoire's boundaries", () => {
         'features/book/sound/encode.ts':
           "const w = new Worker(new URL('./encode.worker.ts', import.meta.url));\nimport x from 'wasm-media-encoders';",
         'features/book/housekeep.ts': "import { rawMetas } from './storage/index-db';",
+        'features/book/Library.tsx': "const Studio = lazy(() => import('./studio/Studio'));",
+        'features/book/test-chunks.ts': "await import('./studio/Studio');",
+        'features/book/studio/Studio.tsx':
+          "import { openSession } from '../session/live';\nimport { Finish } from '../finish/Finish';",
+        'features/book/finish/Presentation.tsx':
+          "import { setBook } from '../session/structure';\nimport { PageTurnChoice } from '../parts/PageTurn';",
+        'features/book/finish/finish.test.tsx': "import { createSession } from '../session/live';",
+        'features/book/session/types.ts': "import type { PrintFilter } from '../print-check/report';",
         'features/apps/registry.ts':
           "const a = () => import('../book/BookApp');\nconst b = () => import('../book/housekeep');",
         'main.tsx': "const lab = await import('./features/book/lab/BookLab');",
@@ -96,6 +104,23 @@ describe("Ma Petite Histoire's boundaries", () => {
     });
     expect(p).toHaveLength(4);
     expect(p.every(x => /only its top-level files|its entry/.test(x))).toBe(true);
+  });
+
+  it('keeps the studio a screen: no other folder of the book imports it, and the session imports no screen', () => {
+    const p = check({
+      'features/book/finish/Outputs.tsx': "import { useStudio } from '../studio/session/state';",
+      'features/book/publish/test-studio.tsx': "import { Studio } from '../studio/Studio';",
+      'features/book/parts/PageTurn.tsx': "import { editPlan } from '../studio/sounds/model';",
+      'features/book/session/structure.ts':
+        "import { x } from '../finish/context';\nimport { y } from '../parts/PageTurn';",
+      'features/book/session/live.ts': "import type { BookStore } from '../storage';",
+    });
+    expect(p).toHaveLength(5);
+    expect(p[0]).toMatch(/finish\/Outputs\.tsx:1: .*studio is a screen/);
+    expect(p[1]).toMatch(/publish\/test-studio\.tsx:1: .*studio is a screen/);
+    expect(p[2]).toMatch(/parts\/PageTurn\.tsx:1: .*studio is a screen/);
+    expect(p[3]).toMatch(/session\/structure\.ts:1: .*never imports features\/book\/finish/);
+    expect(p[4]).toMatch(/session\/structure\.ts:2: .*never imports features\/book\/parts/);
   });
 
   it('loads the PDF writer on demand, from the export only', () => {

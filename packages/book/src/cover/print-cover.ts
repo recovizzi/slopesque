@@ -11,9 +11,11 @@ import type { BookFormat } from '../schema/format.js';
 /** A sheet of the printer's paper, by default (mm). */
 export const PRINT_PAPER_MM = 0.1;
 
-/** The figures the printer gives, within reason (mm). */
-export const PRINT_PAPER_RANGE_MM = { min: 0.05, max: 0.5 } as const;
-export const PRINT_BOARD_RANGE_MM = { min: 0.5, max: 5 } as const;
+/** The figures the printer gives, within reason (mm), and the precision they are written at: a sheet of paper, a
+ *  board, a page of a perfect bound book's paper. */
+export const PRINT_PAPER_RANGE_MM = { min: 0.05, max: 0.5, step: 0.01 } as const;
+export const PRINT_BOARD_RANGE_MM = { min: 0.5, max: 5, step: 0.1 } as const;
+export const PRINT_PAGE_RANGE_MM = { min: 0.03, max: 0.25, step: 0.01 } as const;
 
 export interface CoverPrintOptions {
   /** The book's sheets (two interior pages each). */

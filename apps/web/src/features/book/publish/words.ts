@@ -32,6 +32,8 @@ export const PUBLIC_WORDS = 'Qui connaît l’adresse peut lire le livre.';
 export const NO_ANSWER = 'Le serveur ne répond pas. Ton livre est intact ; réessaie plus tard.';
 /** The book went online, but its record could not be written on this device: not a failure to publish again. */
 export const ONLINE_NOT_RECORDED = 'Le livre est en ligne, mais son état n’a pas été enregistré sur cet appareil.';
+/** « Prolonger », « Retirer… » done on the server, the record of the book on this device not written. */
+export const LOCAL_NOT_RECORDED = 'C’est fait en ligne, mais l’état du livre n’a pas été enregistré sur cet appareil.';
 /** Under the progress (the mockup's line). */
 export const KEEP_OPEN = 'Tu peux continuer à lire ; ne ferme pas le panneau.';
 /** Said when the link went to the chat's field. */

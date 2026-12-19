@@ -9,17 +9,17 @@ import { squareBook } from '@slopesque/book/fixtures';
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useStore } from '../../../app/store';
 import { answerTo, resetNet, sent } from '../../../testing/net';
 import { onChatInsert } from '../../chat/insert';
-import { fakeKit } from '../../draw/editor/test/fake-engine';
 import { resetLater } from '../memory';
 import { MemoryBooks, type BookStore } from '../storage';
 import { BOOK_ID, builtBook, fakeFetch, fakeServer, ORIGIN, type FakeServer } from './test-support';
-import { connected, onlineBook, openPublish } from './test-studio';
-import { loadChunksFirst } from '../test-chunks';
+import { connected, onlineBook, openPublish } from './test-outputs';
+import { LOCAL_NOT_RECORDED } from './words';
+import { closeFinishes } from '../finish/test-support';
 
 const DAY = 86_400_000;
-const kit = () => fakeKit().kit;
 
 vi.mock('../../../app/net', () => import('../../../testing/net').then(m => m.fakeNet));
 vi.mock('../preview', async importOriginal => ({
@@ -48,8 +48,9 @@ beforeEach(() => {
   connected();
   store = MemoryBooks.open(`http://s|online-${++n}`);
 });
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  await closeFinishes();
   vi.unstubAllGlobals();
 });
 
@@ -73,15 +74,13 @@ const mineOf = (b: BookWithPages) => {
   return onlineBook({ bookId: BOOK_ID, name: p.name, title: b.book.title, url, expiresAt: Date.parse(p.expiresAt) });
 };
 
-loadChunksFirst();
-
-describe('a book online', { timeout: 20_000 }, () => {
+describe('a book online', () => {
   it('shares its address: read only, copied, opened, as a QR code, written in the chat’s field', async () => {
     const write = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: write }, configurable: true });
     const b = published();
     answerTo('book:list', () => ({ ok: true, value: [mineOf(b)] }));
-    const out = await openPublish(store, b, kit);
+    const out = await openPublish(store, b);
     const url = `${ORIGIN}/pipo-le-nuage/`;
     expect(within(out).getByText(/^En ligne jusqu’au .+ \(encore 26 j\)$/)).toBeTruthy();
     const address = within(out).getByRole('textbox', { name: 'Adresse du livre' });
@@ -104,7 +103,7 @@ describe('a book online', { timeout: 20_000 }, () => {
   it('changed since: « Republier » under its name and id', async () => {
     const b = published({ changed: true });
     answerTo('book:list', () => ({ ok: true, value: [mineOf(b)] }));
-    const out = await openPublish(store, b, kit);
+    const out = await openPublish(store, b);
     expect(within(out).getByText(/tu l’as modifié depuis\. Republier remplace le livre/)).toBeTruthy();
     await userEvent.click(within(out).getByRole('button', { name: /Republier/ }));
     await waitFor(() => expect(within(out).queryByText(/tu l’as modifié depuis/)).toBeNull());
@@ -115,7 +114,7 @@ describe('a book online', { timeout: 20_000 }, () => {
   it('offline since: « Publier de nouveau » under the former name while it is free, else asks another', async () => {
     const b = published({ days: -3 });
     answerTo('book:list', () => ({ ok: true, value: [] }));
-    const out = await openPublish(store, b, kit);
+    const out = await openPublish(store, b);
     expect(within(out).getByText(/^Hors ligne depuis le /)).toBeTruthy();
     const name = within(out).getByRole('textbox', { name: 'Nom de l’adresse' });
     expect(name).toHaveProperty('value', 'pipo-le-nuage');
@@ -131,13 +130,13 @@ describe('a book online', { timeout: 20_000 }, () => {
       const { name: asked } = b as { name: string };
       return { ok: true, value: { ok: false, name: asked, reason: 'taken' } };
     });
-    const again = await openPublish(store, published({ days: -3 }), kit);
+    const again = await openPublish(store, published({ days: -3 }));
     expect(await within(again).findByText('Déjà pris par un livre en ligne')).toBeTruthy();
     expect(within(again).getByRole('textbox', { name: 'Nom de l’adresse' })).toHaveProperty('readOnly', false);
   });
 });
 
-describe('« Mes livres en ligne »', { timeout: 20_000 }, () => {
+describe('« Mes livres en ligne »', () => {
   it('lists my books, one of another device too; « Prolonger » and « Retirer… » follow at once, here too', async () => {
     const other = squareBook();
     const otherId = '99999999-2222-4333-8444-555555555555';
@@ -174,7 +173,7 @@ describe('« Mes livres en ligne »', { timeout: 20_000 }, () => {
       value: { ...kept, bookId: (b as { bookId: string }).bookId, expiresAt: later },
     }));
     answerTo('book:unpublish', () => ({ ok: true, value: null }));
-    const out = await openPublish(store, squareBook(), kit);
+    const out = await openPublish(store, squareBook());
     const mine = within(out).getByRole('region', { name: 'Mes livres en ligne' });
     const row = async (title: string) => (await within(mine).findByText(title)).closest('li')!;
     expect(within(await row('D’ailleurs')).getByText(`${ORIGIN}/la-foret-bleue/`)).toBeTruthy();
@@ -205,7 +204,7 @@ describe('« Mes livres en ligne »', { timeout: 20_000 }, () => {
     answerTo('book:list', () => ({ ok: true, value: [mineOf(b)] }));
     answerTo('book:extend', () => ({ ok: true, value: { ...mineOf(b), expiresAt: Date.now() + 30 * DAY } }));
     answerTo('book:unpublish', () => ({ ok: true, value: null }));
-    const out = await openPublish(store, b, kit);
+    const out = await openPublish(store, b);
     expect(within(out).getByText(/\(encore 2 j\)$/)).toBeTruthy();
     const copy = () =>
       within(out)
@@ -218,5 +217,18 @@ describe('« Mes livres en ligne »', { timeout: 20_000 }, () => {
     await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Retirer' }));
     expect(await within(out).findByText(/^Hors ligne depuis le /)).toBeTruthy();
     expect((await store.list())[0]?.publish.state).toBe('expired');
+  });
+
+  it('« Prolonger » done online, its record not written here: said, the book still prolonged', async () => {
+    const b = published({ days: 2 });
+    answerTo('book:list', () => ({ ok: true, value: [mineOf(b)] }));
+    answerTo('book:extend', () => ({ ok: true, value: { ...mineOf(b), expiresAt: Date.now() + 30 * DAY } }));
+    const out = await openPublish(store, b);
+    vi.spyOn(store, 'writeBook').mockRejectedValue(new Error('disk full'));
+    const mine = within(out).getByRole('region', { name: 'Mes livres en ligne' });
+    const row = (await within(mine).findByText(b.book.title)).closest('li')!;
+    await userEvent.click(within(row).getByRole('button', { name: 'Prolonger' }));
+    await waitFor(() => expect(useStore.getState().toasts.map(t => t.message)).toContain(LOCAL_NOT_RECORDED));
+    expect(within(row).getByText(/encore 30 j/)).toBeTruthy();
   });
 });

@@ -295,7 +295,8 @@ Avant de fabriquer le PDF imprimeur, la sortie SHALL montrer le **rapport comple
 à vérifier ») ; un clic sur une alerte MUST ouvrir la page et choisir l'élément en cause. Le rapport MUST ne rien
 bloquer. Si le livre est en profil de marges **Écran**, il MUST rappeler que les marges sont réduites et proposer de
 vérifier avec le profil Impression : « Vérifier avec le profil Impression » montre le rapport calculé avec ses marges,
-sans rien changer au livre. Le rapport MUST commencer par les **lignes du livre** (« Contrôle d'impression »,
+sans rien changer au livre. Une page qui ne se relit pas MUST être dite (« 1 page n'a pas pu être contrôlée. »), jamais
+comptée sans alerte. Le rapport MUST commencer par les **lignes du livre** (« Contrôle d'impression »,
 `book-app`) : agrafé, des pages intérieures qui ne sont pas un multiple de 4 (avec « Ajouter 2 pages ») et un livre
 trop épais pour être agrafé (avec « Passer en dos carré collé ») ; dos carré collé, moins de 32 pages. C'est le seul
 endroit, avec le rapport du PDF couverture (le même, montré avant de le fabriquer), où ces conseils se montrent ; ils
@@ -313,7 +314,9 @@ Spec : F-192, F-097, F-097b, F-097c, F-098, F-065b.
 ### Requirement: PDF couverture imprimeur
 Le **PDF couverture** d'un livre **relié** SHALL être un fichier à part d'une seule page : rabat, quatrième, charnière, dos, charnière,
 couverture, rabat, avec des rabats de 15 mm. La largeur du dos MUST être le nombre de feuilles × l'épaisseur du papier
-(0,1 mm par défaut) + 2 × l'épaisseur du carton, ces valeurs modifiables ; les repères de pli sont en option. Il MUST
+(0,1 mm par défaut) + 2 × l'épaisseur du carton, ces valeurs modifiables : chacune MUST se ramener dans sa plage
+(papier de 0,05 à 0,5 mm par feuille, au centième ; carton de 0,5 à 5 mm, au dixième) comme les autres nombres de
+l'atelier, une phrase disant ce qui a changé (décision 101 g, Q9-12 g) ; les repères de pli sont en option. Il MUST
 être fabriqué depuis les deux pages de couverture et la tranche. L'interface MUST dire que le gabarit est générique et
 qu'il faut le vérifier avec celui de son imprimeur.
 Spec : F-193, T-262.
@@ -321,6 +324,10 @@ Spec : F-193, T-262.
 #### Scenario: Un livre plus épais
 - **WHEN** Léa passe son livre de 24 à 48 pages intérieures et refait le PDF couverture
 - **THEN** le dos est plus large de 12 × l'épaisseur d'une feuille, le reste du gabarit inchangé
+
+#### Scenario: Une épaisseur hors de sa plage
+- **WHEN** Léa écrit « 0,9 » dans « Papier (mm par feuille) » et quitte le champ
+- **THEN** le champ montre « 0,5 », la phrase dit « Ramené au maximum : 0,5. » et le dos se calcule avec 0,5 mm
 
 ### Requirement: PDF couverture d'un livre non relié
 Le **PDF couverture** d'un livre **agrafé** SHALL être un fichier à part de **deux pages**, sans dos : la
