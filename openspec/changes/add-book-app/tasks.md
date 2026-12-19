@@ -661,8 +661,12 @@ de composants des paquets touchés, les étapes `--only` concernées ; la porte 
       qui clique chaque bouton, les étapes e2e du livre publié et du hors-ligne qui cliquent ▶ ◀ — Opus
 - [ ] 14.2 [book] R6-02 — les gardes dans l'EPUB, à leur place pour chaque reliure ; tests de l'écrivain EPUB,
       EPUBCheck, étape e2e des sorties — Opus
-- [ ] 14.3 [web] R6-03 — « Envoyer le lien dans le chat » envoie le message ; le diagnostic du lien cliquable prouvé
-      par un test (`findLinks`) ; étape e2e de la publication — Opus
+- [x] 14.3 [web] R6-03 — « Envoyer le lien dans le chat » envoie le message ; le diagnostic du lien cliquable prouvé
+      par un test (`findLinks`) ; étape e2e de la publication — Opus — fait : `Share.tsx` envoie le lien seul par
+      `chat:send` (occupé pendant l'envoi, « Lien envoyé dans le chat » ou le refus dit, grisé hors d'un salon avec sa
+      raison), le champ du chat n'est plus touché ; `findLinks` : `https://<domaine>/<nom>/` un lien, `127.0.0.1` jamais
+      (ni en `http`, ni en `https`), `http://livres.localhost:…` un lien ; 4 tests de composants, 4 de `findLinks` ;
+      étape `publish` : le message de Léa chez Hugo, du texte en développement, le champ de Léa vide (17 ✓)
 - [ ] 14.4 [docs] R6-04 — étude du partage du lien (`.ai-docs/apps-011/R6-PARTAGE.md`) et lot 10
       (`QUESTIONS-10.md`) — Opus
 - [ ] 14.5 [e2e] Porte du round (limitée, à la demande de Rémi) — Opus (orchestrateur)

@@ -1,22 +1,23 @@
 // @vitest-environment happy-dom
 // A book online in « Terminer » (book-publish « Partager après la publication », « Mes livres en ligne », « Prolonger,
 // republier, publier de nouveau », « Retirer un livre », « État de publication d'un projet »): its address read only,
-// copied, opened, as a QR code, sent to the chat's field; « Mes livres en ligne » — a book of another device too —,
-// « Prolonger » and « Retirer… », the books' records here following; changed since: « Republier » under the same name
-// and id; offline since: « Publier de nouveau ».
+// copied, opened, as a QR code, sent to the room's chat (said, refused, out of a room); « Mes livres en ligne » — a
+// book of another device too —, « Prolonger » and « Retirer… », the books' records here following; changed since:
+// « Republier » under the same name and id; offline since: « Publier de nouveau ».
 import type { Book, BookWithPages } from '@slopesque/book';
 import { squareBook } from '@slopesque/book/fixtures';
-import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useStore } from '../../../app/store';
 import { answerTo, resetNet, sent } from '../../../testing/net';
+import { roomState } from '../../../testing/room';
 import { onChatInsert } from '../../chat/insert';
 import { resetLater } from '../memory';
 import { MemoryBooks, type BookStore } from '../storage';
 import { BOOK_ID, builtBook, fakeFetch, fakeServer, ORIGIN, type FakeServer } from './test-support';
 import { connected, onlineBook, openPublish } from './test-outputs';
-import { LOCAL_NOT_RECORDED } from './words';
+import { LOCAL_NOT_RECORDED, NO_ROOM_TO_SHARE, SENT_TO_CHAT } from './words';
 import { closeFinishes } from '../finish/test-support';
 
 const DAY = 86_400_000;
@@ -38,6 +39,7 @@ let store: BookStore,
   server: FakeServer,
   n = 0;
 const iso = (ms: number) => new Date(ms).toISOString();
+const toasts = () => useStore.getState().toasts.map(({ message, tone }) => ({ message, tone }));
 
 beforeEach(() => {
   resetLater();
@@ -46,6 +48,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', fakeFetch(server));
   answerTo('book:check-name', b => ({ ok: true, value: { ok: true, name: (b as { name: string }).name } }));
   connected();
+  useStore.setState({ room: null });
   store = MemoryBooks.open(`http://s|online-${++n}`);
 });
 afterEach(async () => {
@@ -75,7 +78,7 @@ const mineOf = (b: BookWithPages) => {
 };
 
 describe('a book online', () => {
-  it('shares its address: read only, copied, opened, as a QR code, written in the chat’s field', async () => {
+  it('shares its address: read only, copied, opened, as a QR code', async () => {
     const write = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: write }, configurable: true });
     const b = published();
@@ -92,11 +95,50 @@ describe('a book online', () => {
     await userEvent.click(within(out).getAllByRole('button', { name: /Copier le lien/ })[0]!);
     expect(write).toHaveBeenCalledWith(url);
     expect(await within(out).findAllByText('Lien copié')).toBeTruthy();
+  });
+
+  it('« Envoyer le lien dans le chat » sends the link alone, says it, the chat’s field untouched', async () => {
+    useStore.setState({ room: roomState() });
+    const b = published();
+    answerTo('book:list', () => ({ ok: true, value: [mineOf(b)] }));
+    const out = await openPublish(store, b);
+    const url = `${ORIGIN}/pipo-le-nuage/`;
     const inserted: string[] = [];
     const stop = onChatInsert(t => inserted.push(t));
-    await userEvent.click(within(out).getByRole('button', { name: /Envoyer le lien dans le chat/ }));
+    let release: (r: { ok: true; value: unknown }) => void = () => {};
+    answerTo('chat:send', () => new Promise(r => (release = r)));
+    const button = within(out).getByRole('button', { name: /Envoyer le lien dans le chat/ });
+    await userEvent.dblClick(button);
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(sent.filter(s => s.ev.startsWith('chat'))).toEqual([
+      { ev: 'chat:send', body: { text: url, replyTo: null, mentions: [] } },
+    ]);
+    act(() => release({ ok: true, value: null }));
+    await waitFor(() => expect(toasts()).toContainEqual({ message: SENT_TO_CHAT, tone: 'ok' }));
+    expect(within(out).getByRole('button', { name: /Envoyer le lien dans le chat/ })).toHaveProperty('disabled', false);
     stop();
-    expect(inserted).toEqual([`${url} `]);
+    expect(inserted).toEqual([]);
+  });
+
+  it('« Envoyer le lien dans le chat » refused: the server’s reason said, the button ready again', async () => {
+    useStore.setState({ room: roomState() });
+    const b = published();
+    answerTo('book:list', () => ({ ok: true, value: [mineOf(b)] }));
+    answerTo('chat:send', () => ({ ok: false, error: 'Doucement : trop de messages.' }));
+    const out = await openPublish(store, b);
+    await userEvent.click(within(out).getByRole('button', { name: /Envoyer le lien dans le chat/ }));
+    await waitFor(() => expect(toasts()).toContainEqual({ message: 'Doucement : trop de messages.', tone: 'danger' }));
+    expect(toasts().map(t => t.message)).not.toContain(SENT_TO_CHAT);
+    expect(within(out).getByRole('button', { name: /Envoyer le lien dans le chat/ })).toHaveProperty('disabled', false);
+  });
+
+  it('out of a room, « Envoyer le lien dans le chat » says why and sends nothing', async () => {
+    const b = published();
+    answerTo('book:list', () => ({ ok: true, value: [mineOf(b)] }));
+    const out = await openPublish(store, b);
+    const button = within(out).getByRole('button', { name: /Envoyer le lien dans le chat/ });
+    expect([button.getAttribute('aria-disabled'), button.getAttribute('data-tip')]).toEqual(['true', NO_ROOM_TO_SHARE]);
+    await userEvent.click(button);
     expect(sent.some(s => s.ev.startsWith('chat'))).toBe(false);
   });
 

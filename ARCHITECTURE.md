@@ -1084,7 +1084,7 @@ chargée à la demande par le registre des applications (`features/apps/registry
   ces seuls fichiers un par requête, le `commit` (fichiers encore manquants renvoyés, nom pris dit), un ticket expiré
   redemandé une fois ; annulable, et repris sous l'identifiant du premier ticket (`usePublishing.ts`) ; en ligne,
   l'état du livre écrit sans « modifié depuis » (`finish.amend`) et une version « Publié le … » ; le partage
-  (`Share.tsx` : lien, `QrCode`, « Envoyer le lien dans le chat » par `insertInChat`) ; « Mes livres en ligne »
+  (`Share.tsx` : lien, `QrCode`, « Envoyer le lien dans le chat », envoyé par `chat:send`) ; « Mes livres en ligne »
   (`useMyBooks.ts` : `book:list`, « Prolonger », « Retirer… », l'état des livres de l'appareil suivi par
   `BookStore.setPublish`). Supprimer de l'accueil un livre en ligne le retire d'abord (`withdrawBook`).
 - **Le contrôle d'impression** (`print-check/` du web, sur `packages/book/src/print-check/`) : l'onglet Impression

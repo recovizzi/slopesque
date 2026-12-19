@@ -36,8 +36,10 @@ export const ONLINE_NOT_RECORDED = 'Le livre est en ligne, mais son état n’a 
 export const LOCAL_NOT_RECORDED = 'C’est fait en ligne, mais l’état du livre n’a pas été enregistré sur cet appareil.';
 /** Under the progress (the mockup's line). */
 export const KEEP_OPEN = 'Tu peux continuer à lire ; ne ferme pas le panneau.';
-/** Said when the link went to the chat's field. */
-export const IN_CHAT = 'Le lien est dans le champ du chat : envoie-le quand tu veux.';
+/** Said when the link was sent to the room's chat. */
+export const SENT_TO_CHAT = 'Lien envoyé dans le chat';
+/** Why « Envoyer le lien dans le chat » cannot be pressed: no room, no chat. */
+export const NO_ROOM_TO_SHARE = 'Rejoins un salon pour y envoyer le lien.';
 /** The publish button blocked while the name is not free. */
 export const NAME_FIRST = 'Choisis d’abord un nom libre.';
 
