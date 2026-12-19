@@ -622,10 +622,10 @@ de régression ; les règles de test de `CLAUDE.perso.md` (« Tests et travail e
       partagée) ; aucune « À décider » appliquée — Opus / Sonnet
 - [x] 13.6 [docs] Les « À décider » dans `.ai-docs/apps-011/QUESTIONS-9.md` (format du lot 8, une ⭐ chacune, celles
       qui bloquent la release signalées) — Opus (orchestrateur)
-- [ ] 13.7 [docs] Les docs justes après la passe : `CLAUDE.md` (table du rangement : nouveaux paquets, fonctionnalité,
+- [x] 13.7 [docs] Les docs justes après la passe : `CLAUDE.md` (table du rangement : nouveaux paquets, fonctionnalité,
       module serveur ; commandes), `apps/web/ARCHITECTURE.md`, `RELEASE.md`, `ADMIN.md`, `tests/e2e/README.md`, ce
       changement — Sonnet
-- [ ] 13.8 [all] Relecture à neuf de tout le diff de la passe par un relecteur qui n'a écrit aucune correction ; ses
+- [x] 13.8 [all] Relecture à neuf de tout le diff de la passe par un relecteur qui n'a écrit aucune correction ; ses
       constats corrigés ou portés au lot 9 — Opus
 - [ ] 13.9 [e2e] **Porte complète** (celle que 7.14 demande avant la validation de Rémi) : `pnpm check`, `pnpm build`,
       `db:check`, **toutes** les suites e2e (`run`, `polls`, `proposals`, `cards`, `holdem`, `coinche`, `decks`,
