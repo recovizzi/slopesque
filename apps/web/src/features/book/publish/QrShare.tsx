@@ -75,11 +75,12 @@ export function QrShareCode({
   );
 }
 
-/** « Télécharger le QR code »: PNG, JPG or SVG. */
+/** « Télécharger le QR code »: PNG, JPG or SVG, in a menu above it (the share block ends the window). */
 export function QrDownload({ actions }: { actions: QrActions }) {
   return (
     <MenuButton
       label={QR_DOWNLOAD}
+      side="top"
       trigger={(open, toggle) => (
         <Button variant="ghost" size="sm" icon="download" aria-haspopup="menu" aria-expanded={open} onClick={toggle}>
           {QR_DOWNLOAD}
