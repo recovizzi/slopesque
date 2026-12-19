@@ -37,6 +37,26 @@ describe('findLinks', () => {
   });
 });
 
+describe('findLinks on the address of a book published online (book-publish « Partager après la publication »)', () => {
+  test('its address on the books’ domain is one link, its trailing slash kept', () => {
+    const url = 'https://livres.exemple.com/pipo-le-petit-nuage/';
+    expect(findLinks(url)).toEqual([{ start: 0, end: url.length, text: url, href: url }]);
+    expect(hrefs(`${url} `)).toEqual([url]);
+  });
+  test('an IP address, the development’s, is no link, with http:// or https:// (a host ends with letters)', () => {
+    expect(hrefs('http://127.0.0.1:23100/pipo-le-petit-nuage/')).toEqual([]);
+    expect(hrefs('https://127.0.0.1:23100/pipo-le-petit-nuage/')).toEqual([]);
+  });
+  test('a name under .localhost, with http://, is a link: the scheme is not what stops one', () => {
+    expect(hrefs('http://livres.localhost:23100/pipo-le-petit-nuage/')).toEqual([
+      'http://livres.localhost:23100/pipo-le-petit-nuage/',
+    ]);
+  });
+  test('without its scheme, a .localhost name is text (an extension not in the list)', () => {
+    expect(hrefs('livres.localhost:23100/pipo-le-petit-nuage/')).toEqual([]);
+  });
+});
+
 describe('youtubeId', () => {
   test('reads the id of each address a video has', () => {
     for (const href of [
