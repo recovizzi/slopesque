@@ -4,6 +4,8 @@
 // used. No editing, no « Signaler ». Plain DOM: the reader has no React.
 import { word, type Lang } from '../i18n.js';
 
+/** What the buttons ask of the reader. Each is called through this object (`a.next()`), never detached: a class's
+ *  methods keep their `this` (the 3D engine gives its own; the 2D reader, plain functions). */
 export interface ControlActions {
   prev(): void;
   next(): void;
@@ -64,11 +66,15 @@ export function mountControls(
     if (document.fullscreenElement) void document.exitFullscreen();
     else void root.requestFullscreen?.();
   });
-  if (show.nav) bar.append(button(word(lang, 'previous'), '◀', a.prev));
+  if (show.nav) bar.append(button(word(lang, 'previous'), '◀', () => a.prev()));
   if (show.indicator) bar.append(indicator);
-  if (show.nav) bar.append(button(word(lang, 'next'), '▶', a.next));
+  if (show.nav) bar.append(button(word(lang, 'next'), '▶', () => a.next()));
   if (sound) bar.append(sound);
-  bar.append(button(word(lang, 'zoomOut'), '−', a.zoomOut), button(word(lang, 'zoomIn'), '+', a.zoomIn), full);
+  bar.append(
+    button(word(lang, 'zoomOut'), '−', () => a.zoomOut()),
+    button(word(lang, 'zoomIn'), '+', () => a.zoomIn()),
+    full,
+  );
   root.append(bar);
   const fullChange = () => {
     const on = !!document.fullscreenElement;
