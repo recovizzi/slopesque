@@ -1,8 +1,9 @@
 // The home's small windows (openspec add-book-app, « Accueil »): renaming a book, and deleting one for good — no
-// bin; an online book is said to leave the books' domain too (« Il sera aussi retiré de <domaine> »: F-017, F-149b);
-// its `.mph` backups in the downloads stay.
+// bin; an online book is said to leave the books' domain too (« Il sera aussi retiré de <domaine> »: F-017, F-149b;
+// its previews sent elsewhere may stay); its `.mph` backups in the downloads stay.
 import { NAME_MAX } from '@slopesque/book';
 import { ConfirmDialog, RenameDialog as Rename } from '../../../design';
+import { PREVIEWS_ELSEWHERE } from '../publish';
 
 /** A book's title at most (the model's name). */
 export const TITLE_MAX = NAME_MAX;
@@ -51,8 +52,9 @@ export function DeleteDialog({
       onCancel={onCancel}
     >
       C’est définitif : pas de corbeille.
-      {online && ` Il est en ligne : il sera aussi retiré de ${domain ?? 'son domaine des livres'}.`} Ses sauvegardes
-      .mph dans Téléchargements restent.
+      {online &&
+        ` Il est en ligne : il sera aussi retiré de ${domain ?? 'son domaine des livres'}. ${PREVIEWS_ELSEWHERE}`}{' '}
+      Ses sauvegardes .mph dans Téléchargements restent.
     </ConfirmDialog>
   );
 }

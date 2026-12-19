@@ -231,7 +231,9 @@ describe('« Mes livres en ligne »', () => {
 
     await userEvent.click(within(await row('Mon autre livre')).getByRole('button', { name: 'Retirer…' }));
     const confirm = screen.getByRole('alertdialog', { name: 'Retirer ce livre ?' });
-    expect(within(confirm).getByText(/Le lien ne marchera plus\./)).toBeTruthy();
+    expect(confirm.textContent).toContain(
+      'Le lien ne marchera plus. Les aperçus déjà envoyés dans d’autres applications peuvent y rester.',
+    );
     await userEvent.click(within(confirm).getByRole('button', { name: 'Retirer' }));
     await waitFor(() => expect(within(mine).queryByText('Mon autre livre')).toBeNull());
     expect(sent.find(s => s.ev === 'book:unpublish')?.body).toEqual({ bookId: otherId });
@@ -256,7 +258,9 @@ describe('« Mes livres en ligne »', () => {
     expect(await within(out).findByText(/\(encore 30 j\)$/)).toBeTruthy();
     expect((await store.list())[0]?.publish.state).toBe('published');
     await userEvent.click(within(copy()).getByRole('button', { name: 'Retirer…' }));
-    await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Retirer' }));
+    const confirm = screen.getByRole('alertdialog', { name: 'Retirer ce livre ?' });
+    expect(confirm.textContent).toContain('Les aperçus déjà envoyés dans d’autres applications peuvent y rester.');
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Retirer' }));
     expect(await within(out).findByText(/^Hors ligne depuis le /)).toBeTruthy();
     expect((await store.list())[0]?.publish.state).toBe('expired');
   });

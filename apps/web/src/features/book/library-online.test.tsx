@@ -53,7 +53,10 @@ async function askDelete() {
   await userEvent.click(await screen.findByRole('button', { name: `Actions : ${title()}` }));
   await userEvent.click(screen.getByRole('menuitem', { name: 'Supprimer…' }));
   const confirm = screen.getByRole('alertdialog', { name: 'Supprimer ce livre ?' });
-  expect(confirm.textContent).toContain('Il est en ligne : il sera aussi retiré de livres.test.');
+  expect(confirm.textContent).toContain(
+    'Il est en ligne : il sera aussi retiré de livres.test. Les aperçus déjà envoyés dans d’autres applications ' +
+      'peuvent y rester. Ses sauvegardes .mph',
+  );
   await userEvent.click(within(confirm).getByRole('button', { name: 'Supprimer' }));
 }
 

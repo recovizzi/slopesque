@@ -1,14 +1,14 @@
 // « Mes livres en ligne », under the publication (book-publish « Mes livres en ligne », « Retirer un livre »; F-145c,
 // F-149b): each book of my account online — its title, its link, its weight, its end —, with « Copier le lien »,
-// « Prolonger » and « Retirer… » (confirmed: « Le lien ne marchera plus. »), a book published from another device
-// too. The list follows each change at once (useMyBooks.ts).
+// « Prolonger » and « Retirer… » (confirmed: « Le lien ne marchera plus. », the previews elsewhere may stay), a book
+// published from another device too. The list follows each change at once (useMyBooks.ts).
 import type { BookOnline } from '@slopesque/shared';
 import { useState } from 'react';
 import { Button, ConfirmDialog, List, ListRow, Note, Stack, useNow } from '../../../design';
 import { formatBytes } from '../../../lib/bytes';
 import { CopyLink } from './Share';
 import type { Mine } from './useMyBooks';
-import { daysLeft } from './words';
+import { daysLeft, PREVIEWS_ELSEWHERE } from './words';
 
 export interface MyBooksProps {
   mine: Mine;
@@ -40,7 +40,7 @@ export function RemoveDialog({
       onConfirm={onConfirm}
       onCancel={onCancel}
     >
-      Le lien ne marchera plus. Le projet reste sur cet appareil.
+      Le lien ne marchera plus. {PREVIEWS_ELSEWHERE} Le projet reste sur cet appareil.
     </ConfirmDialog>
   );
 }

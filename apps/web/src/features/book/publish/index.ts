@@ -1,6 +1,6 @@
 // « Publier en ligne » (openspec add-book-app, book-publish): the output of « Terminer » that puts the book online on
 // the server's books' domain, shares its link, and lists « Mes livres en ligne »; what the home reads of it (the books'
-// domain, a copy withdrawn before its project is deleted). This entry is the folder's only way in
+// domain, a copy withdrawn before its project is deleted, what its confirmation says). This entry is the folder's only way in
 // (scripts/book-boundaries.mjs).
 //   hosting.ts        `hello.books`, why the output is greyed, its line of help, the books' domain
 //   flow.ts           the upload: weight, ticket, manifest, the missing files only, commit (upload.ts: its HTTP routes)
@@ -11,3 +11,4 @@
 export { PublishOutput } from './PublishOutput';
 export { booksDomain, useBookHosting, usePublishHelp, usePublishReason } from './hosting';
 export { withdrawBook } from './withdraw';
+export { PREVIEWS_ELSEWHERE } from './words';
