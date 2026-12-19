@@ -23,11 +23,11 @@ export interface OwnLine {
   content: ReactNode;
 }
 /** What a player's message gives its kind's content: the chat's « (modifié à 14:35) », its edit (mine, still
- *  editable), the menu of a link clicked (LinkMenu). */
+ *  editable), the menu of a link clicked (LinkMenu), against the link or the button that opens it. */
 export interface BodyContext extends LineContext {
   edited: ReactNode;
   onEdit?: () => void;
-  onLink: (href: string, link: HTMLAnchorElement) => void;
+  onLink: (href: string, link: HTMLElement) => void;
 }
 
 /** A kind of line, as its feature declares it. */

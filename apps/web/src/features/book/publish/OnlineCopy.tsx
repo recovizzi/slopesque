@@ -62,7 +62,7 @@ export function OnlineCopy(p: OnlineCopyProps) {
           </Button>
         </Note>
       )}
-      <ShareLink url={url}>
+      <ShareLink url={url} bookId={publish.bookId}>
         <Stack dir="row" wrap gap={2} align="center">
           <Button variant="ghost" size="sm" icon="clock" busy={busy === 'extend'} onClick={() => act('extend')}>
             Prolonger

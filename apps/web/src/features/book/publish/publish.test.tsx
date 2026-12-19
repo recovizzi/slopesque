@@ -167,8 +167,8 @@ describe('publishing', () => {
     const url = `${HOSTING.origin}/${b.book.slug}/`;
     expect(within(out).getByRole('textbox', { name: 'Adresse du livre' })).toHaveProperty('value', url);
     await userEvent.click(within(out).getByRole('button', { name: /Envoyer le lien dans le chat/ }));
-    expect(sent.filter(s => s.ev === 'chat:send')).toEqual([
-      { ev: 'chat:send', body: { text: url, replyTo: null, mentions: [] } },
+    expect(sent.filter(s => s.ev === 'book:send' || s.ev === 'chat:send')).toEqual([
+      { ev: 'book:send', body: { bookId: BOOK_ID } },
     ]);
     await waitFor(() => expect(useStore.getState().toasts.map(t => t.message)).toContain(SENT_TO_CHAT));
   });

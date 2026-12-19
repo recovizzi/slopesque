@@ -1,7 +1,7 @@
 // The room's state under each event of the protocol (room-events.ts), the function alone: the room given is never
 // changed, the rest of it is the same objects.
 import { describe, expect, test } from 'vitest';
-import type { MessageBase, MessageView, Quote, RoomEvent } from '@slopesque/shared';
+import type { BookCardView, MessageBase, MessageView, Quote, RoomEvent } from '@slopesque/shared';
 import { member, roomState } from '../testing/room';
 import { applyRoomEvent, prependChatPage } from './room-events';
 
@@ -67,6 +67,24 @@ describe('the chat', () => {
     const next = applyRoomEvent(room, { type: 'message-updated', message: bare });
     expect(next.chat.messages[0]!.preview).toBeNull();
     expect(next.chat.messages[0]!.reactions).toEqual({ '👍': ['hugo'] });
+    expect(next.chat.messages[1]).toBe(room.chat.messages[1]);
+  });
+  test("a book's card updated (extended, offline): the card replaced in its place, its reactions kept", () => {
+    const card: BookCardView = {
+      url: 'https://books.example/pipo/',
+      title: 'Pipo',
+      author: 'Léa',
+      pageCount: 24,
+      cover: 'https://books.example/pipo/cover.webp?v=1',
+      until: 10,
+      offline: false,
+    };
+    const book = (b: BookCardView): MessageView => ({ ...msg(1, { text: 'Pipo' }), kind: 'book', data: { book: b } });
+    const room = roomState({ chat: chat({ ...book(card), reactions: { '👍': ['hugo'] } }, msg(2)) });
+    const gone = { ...book({ ...card, offline: true, cover: null }), reactions: { '👍': ['hugo'] } };
+    const next = applyRoomEvent(room, { type: 'message-updated', message: gone });
+    expect(next.chat.messages[0]).toBe(gone);
+    expect(next.chat.messages[0]!.kind === 'book' && next.chat.messages[0]!.data.book.offline).toBe(true);
     expect(next.chat.messages[1]).toBe(room.chat.messages[1]);
   });
   test('a message edited: in its place, its new quote over each reply to it', () => {

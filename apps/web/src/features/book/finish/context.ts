@@ -5,6 +5,7 @@
 // below it; nothing of the studio's (the outputs open on a session alone: their tests mount no studio).
 import type { Book, VersionOrigin } from '@slopesque/book';
 import { createContext, use } from 'react';
+import { shortDay } from '../dates';
 import type { OutputContext } from '../export';
 import type { BookRenders } from '../render';
 import type { BookStore } from '../storage';
@@ -46,9 +47,6 @@ export function useFinish(): FinishContext {
   if (!c) throw new Error('useFinish outside « Terminer »');
   return c;
 }
-
-/** « 14 déc. ». */
-export const shortDay = (at: Date) => at.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 
 /** The name of the version an output keeps: « HTML du 14 déc. »; a publication « Publié le 14 déc. ». */
 export const outputVersionName = (what: string, at: Date) => `${what} du ${shortDay(at)}`;

@@ -6,7 +6,7 @@ import type { BookOnline } from '@slopesque/shared';
 import { useState } from 'react';
 import { Button, ConfirmDialog, List, ListRow, Note, Stack, useNow } from '../../../design';
 import { formatBytes } from '../../../lib/bytes';
-import { CopyLink } from './Share';
+import { CopyLink } from '../CopyLink';
 import type { Mine } from './useMyBooks';
 import { daysLeft, PREVIEWS_ELSEWHERE } from './words';
 

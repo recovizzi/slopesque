@@ -9,6 +9,7 @@ import { squareBook } from '@slopesque/book/fixtures';
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { BOOK_ERRORS } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
 import { answerTo, resetNet, sent } from '../../../testing/net';
 import { roomState } from '../../../testing/room';
@@ -97,21 +98,20 @@ describe('a book online', () => {
     expect(await within(out).findAllByText('Lien copié')).toBeTruthy();
   });
 
-  it('« Envoyer le lien dans le chat » sends the link alone, says it, the chat’s field untouched', async () => {
+  it('« Envoyer le lien dans le chat » sends the book’s card (the server writes it), says it, the field untouched', async () => {
     useStore.setState({ room: roomState() });
     const b = published();
     answerTo('book:list', () => ({ ok: true, value: [mineOf(b)] }));
     const out = await openPublish(store, b);
-    const url = `${ORIGIN}/pipo-le-nuage/`;
     const inserted: string[] = [];
     const stop = onChatInsert(t => inserted.push(t));
     let release: (r: { ok: true; value: unknown }) => void = () => {};
-    answerTo('chat:send', () => new Promise(r => (release = r)));
+    answerTo('book:send', () => new Promise(r => (release = r)));
     const button = within(out).getByRole('button', { name: /Envoyer le lien dans le chat/ });
     await userEvent.dblClick(button);
     expect(button.getAttribute('aria-busy')).toBe('true');
-    expect(sent.filter(s => s.ev.startsWith('chat'))).toEqual([
-      { ev: 'chat:send', body: { text: url, replyTo: null, mentions: [] } },
+    expect(sent.filter(s => s.ev.startsWith('chat') || s.ev === 'book:send')).toEqual([
+      { ev: 'book:send', body: { bookId: BOOK_ID } },
     ]);
     act(() => release({ ok: true, value: null }));
     await waitFor(() => expect(toasts()).toContainEqual({ message: SENT_TO_CHAT, tone: 'ok' }));
@@ -124,10 +124,10 @@ describe('a book online', () => {
     useStore.setState({ room: roomState() });
     const b = published();
     answerTo('book:list', () => ({ ok: true, value: [mineOf(b)] }));
-    answerTo('chat:send', () => ({ ok: false, error: 'Doucement : trop de messages.' }));
+    answerTo('book:send', () => ({ ok: false, error: BOOK_ERRORS.offline }));
     const out = await openPublish(store, b);
     await userEvent.click(within(out).getByRole('button', { name: /Envoyer le lien dans le chat/ }));
-    await waitFor(() => expect(toasts()).toContainEqual({ message: 'Doucement : trop de messages.', tone: 'danger' }));
+    await waitFor(() => expect(toasts()).toContainEqual({ message: BOOK_ERRORS.offline, tone: 'danger' }));
     expect(toasts().map(t => t.message)).not.toContain(SENT_TO_CHAT);
     expect(within(out).getByRole('button', { name: /Envoyer le lien dans le chat/ })).toHaveProperty('disabled', false);
   });
@@ -139,7 +139,7 @@ describe('a book online', () => {
     const button = within(out).getByRole('button', { name: /Envoyer le lien dans le chat/ });
     expect([button.getAttribute('aria-disabled'), button.getAttribute('data-tip')]).toEqual(['true', NO_ROOM_TO_SHARE]);
     await userEvent.click(button);
-    expect(sent.some(s => s.ev.startsWith('chat'))).toBe(false);
+    expect(sent.some(s => s.ev.startsWith('chat') || s.ev === 'book:send')).toBe(false);
   });
 
   it('changed since: « Republier » under its name and id', async () => {

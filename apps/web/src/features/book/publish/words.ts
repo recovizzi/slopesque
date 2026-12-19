@@ -4,7 +4,7 @@
 import type { BookNameReason } from '@slopesque/shared';
 import type { PublishNameReason } from '@slopesque/book';
 import { daysUntil } from '@slopesque/book';
-import { shortDay } from '../finish/context';
+import { shortDay } from '../dates';
 import { formatBytesPair } from '../../../lib/bytes';
 
 /** Why a name cannot be taken, as the field says it under the address. */

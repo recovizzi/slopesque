@@ -1,0 +1,59 @@
+/* A published book's card in the chat (chat-line.tsx): in the player's bubble, under his name; its cover's thumbnail,
+   its title, author and pages, how long it stays online, « Lire » and « Copier le lien »; offline, an icon in the
+   cover's place and the title greyed. */
+.bk-chat-card {
+  --panel-gap: var(--space-3);
+  width: 100%;
+  max-width: 420px;
+  margin-top: var(--space-1);
+}
+.bk-chat-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.bk-chat-cover {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  box-shadow: var(--shadow-thumb);
+}
+.bk-chat-cover.is-empty {
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--muted);
+  box-shadow: none;
+}
+.bk-chat-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.bk-chat-title {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-lg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bk-chat-meta {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.bk-chat-gone {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.bk-chat-card.is-offline .bk-chat-title {
+  color: var(--muted);
+}
+.bk-chat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

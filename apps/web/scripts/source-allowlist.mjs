@@ -36,6 +36,10 @@ export const CROSS_IMPORTS = {
   'features/apps': {
     'features/draw/app': "the apps' registry loads the Dessin app (a lazy chunk); it has no top-level entry",
   },
+  'features/book': {
+    'features/chat/messages':
+      'declares its line of the chat by registerChatLine (messages/lines.ts), the registry has no entry file',
+  },
   'features/credit': {
     'features/chat/messages':
       'declares its line of the chat by registerChatLine (messages/lines.ts), the registry has no entry file',
