@@ -129,10 +129,9 @@ Une extension plus ancienne que X est refusée (`outdated`) et la page nomme X. 
 relève), la page nomme la première version incompatible après la sienne (0.1.0 → 0.2.0), la plus ancienne qui puisse
 parler un autre protocole.
 
-> **La prochaine release est la 0.2.0** et porte le protocole 2 (openspec `update-protocol-v2`, 2026-11-29 : l'extension
-> 0.1.0 n'est plus suivie ; 2026-11-30 : 0.2.0, pas 1.0.0). La faire avec **`pnpm release 0.2.0 --min-extension`**
-> (portée « tout ») : l'extension 0.1.0 est refusée et sa page dit « il demande la 0.2.0 ou plus récente » — ce
-> qu'elle dit déjà face à un serveur de cette branche avant la release.
+> La 0.2.0 a porté le protocole 2 (openspec `update-protocol-v2`), publiée avec `--min-extension` (portée « tout ») :
+> le serveur refuse l'extension 0.1.0, et sa page dit « il demande la 0.2.0 ou plus récente » (`slopesque.minExtension`
+> de `apps/server/package.json`).
 
 ## Déployer à la main : `pnpm deploy:prod`
 
@@ -173,8 +172,8 @@ variable `PUBLIC_URL` du dépôt, lue au build de la release.
 ### L'exposition du serveur
 
 Avec `PROXY_NETWORK`, le serveur **ne publie aucun port sur la machine** : seul Caddy le joint, sur le réseau du
-proxy, et Postgres, Redis et RustFS restent sur le réseau interne de la pile. Ce qui passait par `127.0.0.1:23180`
-passe par le conteneur : le contrôle de santé (`wget` dans le conteneur du serveur, et le `healthcheck` du compose
+proxy, et Postgres, Redis et RustFS restent sur le réseau interne de la pile. Ce qui passerait par un port de la
+machine passe par le conteneur : le contrôle de santé (`wget` dans le conteneur du serveur, et le `healthcheck` du compose
 qu'attend `up --wait`), l'admin (`pnpm prod:admin`, le conteneur trouvé par ses étiquettes). Sans `PROXY_NETWORK`
 (Caddy sur le réseau de la machine, ou une machine sans domaine), le serveur garde son port, `PUBLIC_BIND:PUBLIC_PORT`
 (`127.0.0.1` pour un Caddy sur la machine ; `0.0.0.0`, le défaut, pour une machine servie en `IP:port`) ; la pile
@@ -187,28 +186,29 @@ Les fichiers de la machine (`infra/`) : `docker-compose.prod.yml` (la pile, sans
 relancerait le serveur hors du réseau du proxy. `sh compose.sh exposure` dit ce que la pile expose ; `pnpm deploy:prod
 --check` l'affiche aussi.
 
-**Passer une machine existante sans port (la première fois)** — la machine du projet a aujourd'hui `PROXY_NETWORK`, le
-site Caddy sur `slopesque-server:23100` et, en plus, le port `127.0.0.1:23180` :
+**Une machine déployée avant le serveur sans port (le premier déploiement)** — une machine qui a `PROXY_NETWORK`, son
+site Caddy sur `slopesque-server:23100` et encore le port `PUBLIC_BIND:PUBLIC_PORT` publié :
 
 1. `pnpm deploy:prod --check` (lecture seule) : chaque bloc du site en ✓ sur `slopesque-server:23100`, et
-   l'exposition « ⚠ slopesque-server : port publié 127.0.0.1:23180->23100/tcp : aucun attendu avec PROXY_NETWORK ».
+   l'exposition « ⚠ slopesque-server : port publié <PUBLIC_BIND>:<PUBLIC_PORT>->23100/tcp : aucun attendu avec
+   PROXY_NETWORK ».
    Un bloc en ✖ sur une adresse (`127.0.0.1:…`) : s'arrêter là, le site ne joint pas le conteneur.
-2. Si un de tes scripts ou une supervision appelle `127.0.0.1:23180` **sur la machine**, le passer par le conteneur
+2. Si un de tes scripts ou une supervision appelle ce port **sur la machine**, le passer par le conteneur
    (`sh ~/slopesque/infra/compose.sh exec -T server wget -qO- http://127.0.0.1:23100/api/health`) ou par l'adresse
    publique : ce port va disparaître.
-3. Le premier déploiement de la version qui porte ce changement (la release, ou `pnpm deploy:prod`) recrée le
+3. Le premier déploiement d'une version au serveur sans port (la release, ou `pnpm deploy:prod`) recrée le
    conteneur du serveur sans le port. **Caddy n'est pas rechargé** et n'a pas à l'être : il joint déjà le serveur par
    son nom, que le nouveau conteneur garde, sur le même réseau ; la coupure est celle de tout déploiement (le temps
    du redémarrage). Le journal du déploiement finit par « ✓ slopesque-server : aucun port publié ».
 4. `pnpm deploy:prod --check` : l'exposition en ✓ ; `https://<ton domaine>/api/health` répond ; sur la machine,
-   `ss -ltn | grep 23180` ne montre plus rien. `PUBLIC_PORT` et `PUBLIC_BIND` restent dans le `infra/.env` de la
+   `ss -ltn | grep <PUBLIC_PORT>` ne montre plus rien. `PUBLIC_PORT` et `PUBLIC_BIND` restent dans le `infra/.env` de la
    machine, sans effet tant que `PROXY_NETWORK` y est.
 5. Ensuite seulement, `pnpm deploy:prod --books` (plus bas) : le serveur est recréé avec `BOOKS_PUBLIC_URL`, **puis**
    le site récrit avec ses deux blocs sur le conteneur et Caddy rechargé (le bloc de Slopesque ne change pas d'amont :
    rien ne casse entre les deux).
 
-Revenir à une version d'avant ce changement (relancer la release d'un ancien tag) recopie ses propres fichiers : le
-port `127.0.0.1:23180` revient avec elle, et son `deploy.sh` vérifie la santé par lui.
+Revenir à une version d'avant le serveur sans port (relancer la release d'un ancien tag) recopie ses propres fichiers :
+le port `PUBLIC_BIND:PUBLIC_PORT` revient avec elle, et son `deploy.sh` vérifie la santé par lui.
 
 ### Les livres publiés (Ma Petite Histoire)
 
@@ -216,6 +216,8 @@ Les livres publiés ont **leur propre domaine** (un autre que celui de Slopesque
 servi par le même serveur, sur le même port : il les reconnaît à l'en-tête `Host`. Ce domaine n'est jamais dans le
 dépôt : `PROD_BOOKS_URL=https://<domaine des livres>` dans ton `.env`, devenu `BOOKS_PUBLIC_URL` dans le `infra/.env`
 de la machine. Sans lui, la publication est désactivée (l'extension le dit, les livres se téléchargent toujours).
+L'image du serveur porte le lecteur des livres, ses seuls fichiers construits (`/app/book-reader`, que nomme
+`BOOKS_READER_DIR`) : ni le moteur de l'atelier ni three.js, que le serveur ne charge jamais.
 
 1. Le DNS du domaine des livres pointe sur la machine (comme celui de Slopesque).
 2. `pnpm deploy:prod --dry-run --books` : relire le site Caddy (deux blocs : Slopesque, puis les livres en lecture

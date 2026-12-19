@@ -9,11 +9,13 @@ Où ranger quoi, et pourquoi. Décisions et contexte : `openspec/changes/refacto
 packages/shared    le protocole (intentions zod, événements, vues), constantes, schéma de l'environnement
 packages/engines   les règles pures et testées (Demi-disque, Sondage, Roulette, cartes, robots…) : aucun I/O
 packages/draw      le modèle pur du dessin (document v3 zod, opérations, niveaux, historique, géométrie, couleurs,
-                   profil d'éditeur) : sans DOM ni I/O, pour l'éditeur de Dessin et un jour le serveur
+                   profil d'éditeur) : sans DOM ni I/O, pour l'éditeur de Dessin et, par `packages/book`, le serveur
 packages/book      le modèle pur de « Ma Petite Histoire » (livre, page = un document du Dessin à 300 dpi, sons,
                    manifeste, invariants et réparation, formats et géométrie, nom de l'adresse publiée, la page
                    d'un livre, cibles de rendu, tranche et pages de garde, empreintes des images rendues, l'EPUB,
                    l'écrivain PDF) : sans DOM
+packages/book-reader le moteur de lecture 3D (three 0.170.0) et le lecteur autonome d'un livre (IIFE) : sans React ;
+                   le web l'importe à la demande, le serveur n'en lit que les fichiers construits (dist/)
 apps/server        NestJS : salons en mémoire + Postgres, une activité = un module
 apps/web           React : une fonctionnalité = un dossier, sur une bibliothèque de composants
 apps/extension     MV3 : le panneau qui affiche apps/web
@@ -23,13 +25,16 @@ tests/e2e          Playwright : deux navigateurs avec la vraie extension contre 
 Une règle de jeu vit dans `packages/engines` (pure, testée) ; le serveur l'applique et diffuse ; l'interface
 l'affiche. Le protocole ne bouge qu'avec `packages/shared`, des deux côtés à la fois.
 
-**Sens des dépendances** : `engines` ← `shared` ← `draw` ← `book` ← `apps/*`. `packages/engines` ne dépend d'aucun paquet du
+**Sens des dépendances** : `engines` ← `shared` ← `draw` ← `book` ← `book-reader` ← `apps/*`. `packages/engines` ne dépend d'aucun paquet du
 dépôt ; `packages/shared` dépend de `packages/engines` (des types pour les vues, et quelques valeurs : `KEY_ALPHABET`, `Holdem.STACKS` / `EVERY`, `Coinche.TARGETS` / `VALUES` / `CAPOT` / `TRUMPS`, `Bots.LEVELS`, `BotNames.COUNT` / `problems`, `Proposals.RATING_MAX`, les catalogues du Sondage, de la Roulette et du Tarot) ;
 `shared` expose aussi `@slopesque/shared/syntax` (la syntaxe du texte : `EMOJI_NAME`, `mapDocInlines`…, hors de l'export racine) ;
 `packages/draw` dépend de `packages/shared` (les formes des cartes, `CARD_SHAPES`, pour les formats Atout et Dos),
 de zod et de perfect-freehand ; les applications (`apps/*`) dépendent de `packages/shared`, de `packages/engines` et,
-pour le web, de `packages/draw` ; `packages/book` dépend de `packages/draw` (le document d'une page : tout passe par son
-`draw-seam.ts`) et de zod, jamais du DOM. Jamais dans l'autre sens.
+pour le web et le serveur, de `packages/book` et `packages/book-reader` (le web : aussi `packages/draw` ; le serveur ne
+lit du lecteur que ses fichiers construits, une dépendance de développement) ; `packages/book` dépend de
+`packages/draw` (le document d'une page : tout passe par son `draw-seam.ts`), de `packages/shared` et de zod, jamais
+du DOM ; `packages/book-reader` de three et de `packages/book` : ses types, et pour les valeurs ses seuls sous-chemins sans zod
+(`@slopesque/book/geometry`, `/reader-rules`, `/sound`, `/page-ids`). Jamais dans l'autre sens.
 
 **Le modèle du dessin** (`packages/draw/src`, add-draw-app, add-draw-motion, add-book-app) : un fichier par sujet —
 `schema.ts` / `schema/` / `types.ts` (le document v3 : notre JSON fait foi, Fabric n'en est qu'une vue ; chaque calque
@@ -131,6 +136,18 @@ decks/        les paquets de cartes des joueurs (add-decks-app : jeux d'atouts, 
               moteurs —, dix créations au plus par compte ;
               `RoomDecks` : les créations des membres d'un salon, un créateur qui part ou une création supprimée →
               Classique à la donne suivante)
+books/        Ma Petite Histoire, les livres publiés (add-book-app) : l'hôte des livres choisi par `Host`
+              (`books-host.ts`, monté avant Nest dans `main.ts` : sur cet hôte seulement ses chemins, ni API, ni
+              images, ni socket ; ses en-têtes `book-headers.ts`, ses propres pages `book-site.ts`), `book:*`
+              (`books.gateway.ts`, `books.service.ts` : droits, quotas, nom), l'envoi en HTTP par ticket
+              (`book-tickets.ts`, `book-upload.controller.ts`, son corps lu avant Nest par `upload-body.ts`,
+              `book-uploads.ts` : manifeste, fichiers un par requête jugés par leurs octets — `book-bytes.ts` —,
+              `commit`), les lignes et les fichiers (`book-store.ts`, `book-files.ts`, `BookStoreModule`, aussi pour la
+              console et la rétention), le lecteur lu une fois (`book-reader.ts`, la seule couture vers
+              `@slopesque/book-reader` : ses fichiers construits, ou `BOOKS_READER_DIR`), le livre d'accueil
+              (`home-book.ts`, `apps/server/home-book/` à côté de `dist/`), l'aperçu Open Graph (`og-image.ts`), le
+              ménage (`book-sweep.ts`, par la rétention : un compartiment des livres par base), l'état
+              (`books-status.ts`, `/api/health`)
 messages/     le magasin des messages en base, sous le noyau : `MessageStore` (écrire, lire par pages, purger),
               `message-views.ts` et `view-batch.ts` (la vue d'un message : `messageView` recopie champ par champ le `data` de
               chaque sorte, typé par `MessageData` de `db/tables/message-data.ts` ; la vue, `MessageView` de
@@ -154,10 +171,11 @@ accounts/ media/ cache/ storage/ health/   un module par domaine (service, contr
 upkeep/       les tâches de fond du serveur, jamais de la console : `Upkeep` (au démarrage, RustFS contrôlé — ses
               compartiments créés s'ils manquent — puis sa place surveillée ; la rétention au démarrage et toutes les
               heures) ; `Retention` (`RetentionModule`, sans minuteur, aussi celui de `purge:run`) : messages de plus
-              de 30 jours, puis propositions, puis images que plus rien n'utilise, dans cet ordre
+              de 30 jours, puis propositions, puis images que plus rien n'utilise, puis livres publiés arrivés à leur
+              fin et fichiers de livres sans livre, dans cet ordre
 unread/       POST /api/unread : le compte de la bulle de l'icône de l'extension, panneau fermé (add-unread-badge)
-admin/        les commandes de la console (admin.ts) : salons, comptes, modération (dont les propositions),
-              exploitation ; une commande = `{ usage, help, run }`, l'aide en est faite
+admin/        les commandes de la console (admin.ts) : salons, comptes, modération (dont les propositions), livres
+              publiés (`books:*`), exploitation ; une commande = `{ usage, help, run }`, l'aide en est faite
 external/     `ExternalModule` : les services lus à l'extérieur pour le chat — GIF (`GifService`), aperçus de liens
               (`PreviewService`, `page-meta.ts` : les balises d'une page, pures) et la page du lecteur YouTube
               (/embed/youtube/:id) ; `safeFetch` (la seule requête sortante d'un joueur : http(s), une adresse interne
@@ -165,16 +183,20 @@ external/     `ExternalModule` : les services lus à l'extérieur pour le chat �
 db/ config/   Postgres (`db/schema.ts` : l'index des tables de `db/tables/`, `core.ts` puis un fichier par
                         module, qui importe `core.ts` et jamais l'inverse) et configuration (modules globaux)
 console.module.ts   ce qu'utilise la console d'admin (admin.ts) : comptes, lignes des salons, messages, images,
-                    rétention… ; aucun module n'y lance de tâche de fond (`UpkeepModule` n'est importé que par AppModule)
+                    livres publiés, rétention… ; aucun module n'y lance de tâche de fond (`UpkeepModule` n'est importé que par AppModule)
 ```
 
 **Les modules** (un par domaine, `exports` explicites, aucun `forwardRef`, aucun cycle) :
 
 ```
-AppModule      Config, Db (globaux), Health, Accounts, Media, Decks, Socket, Realtime, Hub, Activities, Unread, Upkeep
+AppModule      Config, Db (globaux), Health, Accounts, Media, Decks, Books, Socket, Realtime, Hub, Activities, Unread, Upkeep
                + ConnectionGateway, AccountsGateway (ils touchent aux salons joués ; la seconde lit `RoomDecks`)
 HubModule      RoomStore, Messages, Socket, Realtime, Chat
 DecksModule    Media, Realtime
+BooksModule    BookStore, Storage, Cache, Realtime (+ BookUploadController ; exporte BooksHost, BookUploads : main.ts les
+               monte avant Nest)
+BookStoreModule Storage (la configuration des livres, le lecteur, les lignes, les fichiers, le ménage, l'état)
+HealthModule   Cache, Storage, BookStore
 ChatModule     Messages, Media, Accounts, Cache, Realtime, External
 ExternalModule Cache, Media
 RealtimeModule Cache, Rooms (réexporté : le module d'une passerelle n'importe que lui)
@@ -183,10 +205,11 @@ MessagesModule Media, RoomStore
 MediaModule    Storage, Cache (+ `UploadBody` : le corps de POST /api/media)
 AccountsModule Cache, AdminLog
 UpkeepModule   Storage, Retention (les tâches de fond du serveur ; jamais importé par la console)
-RetentionModule Messages, Media (la passe de purge, sans minuterie : `purge:run` et Upkeep)
+RetentionModule Messages, Media, BookStore (la passe de purge, sans minuterie : `purge:run` et Upkeep)
 UnreadModule   Accounts, Cache
 RoomStoreModule, CacheModule, StorageModule, SocketModule, AdminLogModule : aucun
-ConsoleModule  Config, Db, Cache, Storage, Media, Accounts, Messages, RoomStore, Retention (la console ne joue aucun salon)
+ConsoleModule  Config, Db, Cache, Storage, Media, Accounts, Messages, RoomStore, BookStore, Retention (la console ne joue
+               aucun salon)
 ```
 
 Le noyau (`RoomsModule`) ne dépend ni du chat joué, ni du moyeu, ni d'une activité ; `RoomRegistry` ne dépend ni de
@@ -346,12 +369,14 @@ app/        la coque : App (état partagé de la coque), Header, LeftDrawer, Sta
             numérotés ; socket.ts, request.ts, room-session.ts, upload.ts en sont les morceaux ; les GIF du serveur :
             `features/pickers/gifs/server-gifs.ts`, le code : `features/account/check.ts`), settings/ (onglets), pages/ (hors ligne, fatale,
             avis), players.ts (usePlayers() : nom ou « Toi », teinte et couleur d'un joueur, une seule teinte de secours
-            DEFAULT_HUE), styles.ts (LA liste ordonnée des feuilles de style), kit/ (la page ?kit : une section par fichier,
+            DEFAULT_HUE), styles.ts (LA liste ordonnée des feuilles de style), glass.ts (le ton du verre des éditeurs, un
+            réglage de l'appareil : `Device.glass`), kit/ (la page ?kit : une section par fichier,
             dans le dossier de sa couche — tokens/ primitives/ composites/ game/ cards/ poll/ —, trouvée sans liste)
 design/     la bibliothèque de composants, en couches (chacune n'importe que celles au-dessus d'elle) ; la liste complète
             de ses pièces : `design/index.ts` et la page `?kit` :
   tokens/     tokens.css (les jetons : couleurs, espacements, rayons, textes, profondeurs --z-*, teintes, durées), base.css
-  primitives/ un élément sans logique d'application : Button / LinkButton, IconButton, Pressable, TextInput,
+  primitives/ un élément sans logique d'application : Button / LinkButton, IconButton, Pressable (`bare` : sans aspect,
+              pour un titre, une carte, une ligne qu'on touche), TextInput,
               Select, Checkbox, Switch (un interrupteur, `role="switch"`), Range, FileInput, Icon (+ icons.tsx, et
               icons-editor, icons-media, icons-draw, icons-apps, icons-book : les outils du Texte riche, le son, le Dessin, les
               applications, Ma Petite Histoire), QrCode (le code QR d'une adresse, en SVG : `lib/qr.ts`), Avatar, Badge, Counter, Crown, CrownRating (l'envie en couronnes : 0 à 10 par
@@ -366,7 +391,7 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               ConfirmDialog, ModalButtons (les boutons d'une fenêtre, empilés à l'étroit ; ou la prop `buttons` de Modal : sous le corps qui défile, toujours visibles), InputGroup (un champ et son préfixe), Slider,
               Sortable (`useSortable`, `SortHandle` : une liste qu'on réordonne), Drawer / DrawerBody / DrawerHeading (un tiroir ouvert
               par sa prop `open`, son corps qui défile, un titre et son trait), Popover / FloatingMenu / Menu / MenuItem / MenuSection (ses sections titrées ; un choix dans un
-              menu : Segmented `menu` ; un réglage : MenuSub, son sous-menu à la place du menu ; un menu tenu à la hauteur de sa place défile jusqu'au bout), UnitInput (un nombre et son unité qui bascule : s ⇄ images), NumberStepper (un nombre, entier ou au pas décimal écrit en français, « − » et « + », `role="spinbutton"`, pas et bornes : `lib/number-step.ts`), SearchField (la recherche d'une liste : Effacer, Échap, raccourci ; `lib/search.ts`), ContextMenu (le menu d'un élément : clic droit, appui long — `touchHold={false}` le laisse à l'élément —, Maj+F10), AppFrame (le cadre plein panneau d'une application : barre qui replie ses actions dans « ⋯ », gabarit mesuré), RichSelect (une liste
+              menu : Segmented `menu` ; un réglage : MenuSub, son sous-menu à la place du menu ; un menu tenu à la hauteur de sa place défile jusqu'au bout), UnitInput (un nombre et son unité qui bascule : s ⇄ images), NumberStepper (un nombre, entier ou au pas décimal écrit en français, « − » et « + », `role="spinbutton"`, pas et bornes : `lib/number-step.ts`), SearchField (la recherche d'une liste : Effacer, Échap, raccourci ; `lib/search.ts`), ContextMenu (le menu d'un élément : clic droit, appui long — `touchHold={false}` le laisse à l'élément —, Maj+F10), AppFrame (le cadre plein panneau d'une application : barre qui replie ses actions dans « ⋯ », gabarit mesuré), Swatches (une rangée de pastilles de couleur, « Autre couleur » ouvrant le ColorPicker), InlineEdit (un nom changé dans son champ, gardé en quittant le champ), RenameDialog (renommer dans une petite fenêtre), MiniPlayer (les commandes d'un petit lecteur : lecture, position, durée ; le son est à l'hôte), RichSelect (une liste
               déroulante dont chaque option est un aperçu), Marquee (une rangée qui défile au survol), Tilt (une pièce
               qui s'incline sous le pointeur, son reflet), Toolbar (une pastille de boutons, ← → ; en colonne, `wrap` : la suite dans une deuxième colonne quand la place est basse), Lightbox (le
               calque assombri et modal de la visionneuse, sur la zone de son parent), ColorPicker (le sélecteur de
@@ -401,7 +426,8 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               des jeux de cartes partout : l'issue, les points, un court détail en étapes nommées, le calcul à la
               demande), HostNext (« Nouvelle manche » ou « L'hôte lance… »), Announce, RulesModal /
               RulesSection, Felt (le tapis de jeu)
-  cls.ts (cls, cssVars), hooks.ts (useEscape, useDismiss, useCopy, useFileDrop…), clock.ts (useNow) : sous toutes les couches ; index.ts : tout, réexporté
+  cls.ts (cls, cssVars), hooks.ts (useEscape, useDismiss, useCopy, useFileDrop…), clock.ts (useNow), pointer-drag.ts
+  (usePointerDrag : porter quelque chose au pointeur, au doigt après un appui tenu ; Échap l'annule) : sous toutes les couches ; index.ts : tout, réexporté
 features/   une fonctionnalité = ses composants + ses styles + sa logique pure (model.ts, testée)
             chat/ (messages/ — Line.tsx, la ligne d'un message, de ses cartes et des lignes système ; lines.ts, le
             registre des sortes de ligne (`registerChatLine`) : chaque fonctionnalité déclare la sienne, le chat n'en
@@ -489,7 +515,11 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             du chat : chat-line.tsx)
             book/ (Ma Petite Histoire, add-book-app : voir « Ma Petite Histoire » plus bas)
 lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), mentions (mentions.ts), textes (text.ts), tailles de fichier (bytes.ts), routes des images (media-url.ts), les données d'un message relues prudemment — un document, une proposition — et le vote en cours (message-data.ts), durées (time.ts), liens, emoji, appareil,
-            caches, géométrie, IndexedDB (idb.ts : notre enveloppe à promesses), sortie du son du panneau (sound-output.ts : un AudioContext partagé — audioContext() —, le gain général), une image gardée dans une œuvre (keep-picture.ts : compressée sur l'appareil, le Dessin et le livre),
+            caches, géométrie, IndexedDB (idb.ts : notre enveloppe à promesses), sortie du son du panneau (sound-output.ts : un AudioContext partagé — audioContext() —, le gain général), une image gardée dans une œuvre (keep-picture.ts : compressée sur l'appareil, le Dessin et le livre) et l'empreinte
+            d'un fichier (blob-id.ts : SHA-256), une valeur par serveur et compte dans `localStorage` (scoped-store.ts),
+            le disque plein dit à part des autres échecs d'un magasin (storage-error.ts), un zip écrit fichier par fichier
+            (zip.ts : fflate, pour les sorties du livre), le code QR (qr.ts, sa bibliothèque chargée à la demande), une
+            touche gardée par le champ où l'on écrit (typing.ts), une liste cherchée sans casse ni accents (search.ts),
             messages non lus (unread.ts : ce que le panneau décide ; la règle des pastilles — compte,
             mentions, réglage, ton — est celle de @slopesque/shared, partagée avec la bulle de l'icône)
             (sans DOM, sauf la copie de secours clipboard.ts, et image-file.ts : le
@@ -933,10 +963,12 @@ chargée à la demande par le registre des applications (`features/apps/registry
   `slp-book:<portée>`) tient les `ProjectMeta` : l'accueil ne lit aucun livre, l'index se refait depuis les fichiers
   s'il manque. `TreeBooks` (`books.ts`, contrat `BookStore` de `store.ts`) : créer, ouvrir (verrou `navigator.locks`
   par livre, `lock.ts` : un second panneau l'ouvre en lecture seule), pages et médias écrits par l'empreinte, versions
-  (`versions.ts` ; `readVersion` lit une version entière, son squelette et ses pages, pour la lire), ménage des médias qu'aucune page ne cite (`sweep.ts`), `.mph` (`mph-zip.ts`, fflate sans worker :
-  la CSP). Ses erreurs sont des `StorageError` à phrase française.
+  (`versions.ts` ; `readVersion` lit une version entière, son squelette et ses pages, pour la lire), ménage des médias qu'aucune page ne cite (`sweep.ts`), `.mph` (`mph-zip.ts` : écrit
+  par `lib/zip.ts`, lu par fflate, sans worker : la CSP). Ses erreurs sont des `StorageError` à phrase française (le
+  disque plein dit à part : `lib/storage-error.ts`).
 - **L'application** : `BookApp.tsx` → `Library.tsx` (l'accueil ou le livre ouvert, gardé dans la mémoire de
-  l'application : `memory.ts`) ; `home/` (l'accueil, ses cartes, filtres, « Nouveau livre », Paramètres),
+  l'application : `memory.ts` ; ce que fait l'accueil — créer, copier, importer, télécharger, supprimer, fermer — :
+  `useLibraryActions.ts`) ; `home/` (l'accueil, ses cartes, filtres, « Nouveau livre », Paramètres),
   `studio/` (l'atelier, voir plus bas), `page/` (l'hôte de l'éditeur du Dessin sur une page : `PageHost.tsx`, au profil
   `BOOK_PAGE_PROFILE`, ses repères, la section « Livre » du « ⋯ » d'un calque, le greffon du texte riche `text.tsx` —
   la boîte `DocBox` du Texte riche à la taille du calque, au zoom de la page, ce que dit l'ajustement —, les polices du
@@ -965,7 +997,7 @@ chargée à la demande par le registre des applications (`features/apps/registry
   et « Qualité » —, la frise par planche — ce qu'elle montre vient de `friezeOf` de `packages/book`, un repère posé en
   choisissant un son puis en touchant une page, ou porté par le pointeur (`drag.ts`), déplacé par ← →, retiré par ✕ ou
   Suppr —, les deux emplacements et « On entend » de l'onglet Page ; chaque changement passe par les règles du plan,
-  `sound-edit.ts` de `packages/book`, et fait un pas de l'historique de la structure), `EditorPane.tsx` (un éditeur à la fois, une `key` par page), `actions.ts` (ce que l'atelier change d'une page : par la
+  `sound/edit.ts` de `packages/book`, et fait un pas de l'historique de la structure), `EditorPane.tsx` (un éditeur à la fois, une `key` par page), `actions.ts` (ce que l'atelier change d'une page : par la
   poignée de l'éditeur quand elle est ouverte, dans son contenu sinon), `cover/` (tranche, gardes). « Voir le livre »
   (le bouton de la barre — le seul —, Ctrl+Entrée, Tab sur la page) ouvre l'aperçu sur la page ouverte
   (`Preview.tsx`) ; la fermeture revient sur la page montrée, « Éditer cette page » sur la page visée. Ses images
@@ -980,8 +1012,7 @@ chargée à la demande par le registre des applications (`features/apps/registry
   dessin et de la cible (`render/render-key.ts`), sinon rendue hors écran par le moteur du Dessin
   (`raster.ts` : `createFabric()`, `still({ box })`, jamais un éditeur monté ; une couche riche au repos = son image),
   une à la fois par ordre d'urgence (`queue.ts` : la planche vue d'abord). Une page éditée (`edited`) est rendue de
-  nouveau 500 ms après son dernier changement, en petit puis en grand, et les écouteurs prévenus ; `bookPictures`
-  sert un export page par page.
+  nouveau 500 ms après son dernier changement, en petit puis en grand, et les écouteurs prévenus.
 - **L'aperçu et l'animation d'accueil** (`preview/`, seuls hôtes du moteur 3D, `@slopesque/book-reader` importé à la
   demande : `reader.ts`) : `BookPreview` (« Voir le livre », sur tout le volet ; ses props : le livre, ses images
   `BookRenders`, ouvert ou non, la page, les miniatures, les octets des sons, `onEdit` — absent : rien à éditer —,
@@ -999,8 +1030,8 @@ chargée à la demande par le registre des applications (`features/apps/registry
   `.mph` et ce livre dessiné par le même pipeline.
 - **Les sons** : la frise est pure (`packages/book/src/sound/`, sans zod par `@slopesque/book/sound` : l'ambiance
   d'une page, « Silence » compris, les sons d'une planche — en paysage la page de droite l'emporte —, la file de 3
-  effets sans doublon, le `ManifestSound` d'un livre ; pour l'atelier, `sound-edit.ts` — un repère posé, déplacé,
-  retiré, un son ajouté ou changé, jamais contre l'invariant 8 — et `sound-frieze.ts` — ce que montrent la frise et
+  effets sans doublon, le `ManifestSound` d'un livre ; pour l'atelier, `sound/edit.ts` — un repère posé, déplacé,
+  retiré, un son ajouté ou changé, jamais contre l'invariant 8 — et `sound/frieze.ts` — ce que montrent la frise et
   l'onglet Page) ; le moteur les joue (`packages/book-reader/src/audio/` :
   `attachAudio` reçoit le contexte et la sortie de l'hôte — `bookOutput()` dans le panneau, sur `lib/sound-output.ts`
   — ou crée le sien dans le lecteur autonome ; une voix par ambiance en boucle et ses fondus, le bus des ambiances
@@ -1015,7 +1046,7 @@ chargée à la demande par le registre des applications (`features/apps/registry
 - **Les téléchargements** (`export/`, entrée `export/index.ts`, chargé à la demande) : tout se fabrique dans le panneau
   à partir de ce qu'écrit `packages/book` — l'EPUB (`packages/book/src/epub/` : le modèle des pages, leur côté, leur
   cadre et la taille de leur image, leurs mots cachés et leurs sons, puis XHTML, `nav.xhtml`, `package.opf` ;
-  `export/epub.ts` le zippe par fflate au fil des pages rendues, `mimetype` d'abord, non compressé), le PDF
+  `export/epub.ts` le zippe par `lib/zip.ts` au fil des pages rendues, `mimetype` d'abord, non compressé), le PDF
   (`packages/book/src/pdf/`, entrée `@slopesque/book/pdf` : l'écrivain en flux, une page écrite puis lâchée avant la
   suivante, boîtes `MediaBox ⊇ BleedBox ⊇ TrimBox`, JPEG passés tels quels, profil sRGB écrit d'après la norme ; les
   pages des trois PDF planifiées avant le rendu par `pdf/layout.ts` — écran, page à page ou en planches ; imprimeur,
@@ -1048,11 +1079,44 @@ chargée à la demande par le registre des applications (`features/apps/registry
   (`Share.tsx` : lien, `QrCode`, « Envoyer le lien dans le chat » par `insertInChat`) ; « Mes livres en ligne »
   (`useMyBooks.ts` : `book:list`, « Prolonger », « Retirer… », l'état des livres de l'appareil suivi par
   `BookStore.setPublish`). Supprimer de l'accueil un livre en ligne le retire d'abord (`withdrawBook`).
-- **Les frontières** (`scripts/book-boundaries.mjs`, contrôle 20 de `check-source`) : `features/book/` n'importe ni
-  Fabric, ni paper.js, ni Tiptap ; le moteur de lecture (`@slopesque/book-reader`) seulement depuis `preview/`,
-  `export/` et `lab/` (et sa feuille `control.css` par `app/styles.ts`) ; l'encodeur MP3 (son worker, son `.wasm`) seulement dans `sound/` ; fflate seulement dans `storage/` et `export/` ; `page/` n'importe ni l'aperçu, ni l'export,
-  ni la publication, ni le stockage ; `storage/`, `export/`, `publish/` s'importent par leur `index.ts` ; hors du
-  dossier, seulement ses fichiers de premier niveau ; l'écrivain PDF seulement depuis `export/`, par un `import()`.
+- **Le contrôle d'impression** (`print-check/` du web, sur `packages/book/src/print-check/`) : l'onglet Impression
+  des propriétés (`PrintCheckSection.tsx` : « Cette page », ses alertes et leurs corrections, appliquées par la poignée
+  de l'éditeur en un pas d'annulation ; « Tout le livre », les lignes de sa reliure d'abord — `BindingAlerts.tsx`, sur
+  le chemin de l'imprimeur seulement —, puis chaque page à vérifier), le point d'une page dans la liste
+  (`PrintDot.tsx`, sa couleur par niveau : `level.ts`), « Contrôlé » (la clé d'une alerte, gardée par la session) et le
+  rapport du livre (`report.ts`), lu aussi par le rapport d'impression avant le PDF imprimeur (`finish/PrintReport.tsx`).
+  Jamais un blocage.
+- **Le moteur de lecture** (`packages/book-reader`, add-book-app) : un seul moteur three.js (0.170.0, épinglé et
+  embarqué), sans React ni zod, pour l'aperçu et l'animation d'accueil (son entrée ESM `.`), le livre téléchargé ou
+  publié (le lecteur autonome, IIFE : `src/standalone/`, son repli 2D sans WebGL 2, `#page-N`) et le labo (`./lab`) ;
+  `./demo` dessine ses propres livres. Des modèles purs, testés sans GPU — `curl/` (la courbure et sa copie GLSL,
+  vérifiées égales), `interaction/` (la machine des gestes), `turns/` (les feuilles qui tournent), `motion/`, `camera/`,
+  `textures/` (les niveaux de détail : ce qui peut entrer en vue en un tour est en pleine définition), `book/` (le
+  manifeste lu, les planches) —, à part de la scène three (`scene/` : les trois reliures, matériaux, lumière, fonds,
+  post-traitement) et de la boucle (`engine/` : `BookEngine`, rendu à la demande, perte de contexte, qualité
+  adaptative ; le mode test `window.__MPH_TEST__`, posé seulement avec `test: true`, sur l'horloge du test) ; le son
+  (`audio/`). Le préréglage par défaut (`presets/default.json`) est résolu sans les schémas : du modèle, seulement ses
+  types et ses sous-chemins sans zod. Sa construction (`tools/build.mjs`) écrit `dist/esm/`, `dist/reader.iife.js`,
+  `dist/reader.css` et `dist/reader.json` (empreinte, versions du manifeste lues, tailles gzip) et échoue quand le
+  moteur ou le lecteur dépasse 250 Ko gzip ou perd la licence de three.js (`tools/built.mjs`). Le serveur ne lit que
+  ces fichiers construits (son image n'a qu'eux, `BOOKS_READER_DIR`) ; le web importe le moteur à la demande.
+- **Le labo** (`lab/`, `?book-lab`, en `pnpm dev` et dans la construction du kit seulement, jamais dans l'extension) :
+  le moteur sur les livres de démonstration — relié, agrafé ou dos carré collé, chaque forme —, sur un livre exporté
+  (`.html`, `.json`) ou un projet `.mph` passé par le rendu des pages, son préréglage réglé en direct (Tweakpane),
+  ses aides de débogage, ses scénarios rejouables et ses contrôles (`@slopesque/book-reader/lab`), que pilotent les
+  étapes `lab*` de la suite e2e du livre.
+- **Les frontières** (`scripts/book-boundaries.mjs`, contrôle 20 de `check-source`) : three.js n'est jamais importé
+  par le web, seulement par `@slopesque/book-reader` ; le moteur de lecture seulement depuis `preview/`, `export/` et
+  `lab/` (et sa feuille `control.css` par `app/styles.ts`) ; la bibliothèque qui rend du DOM en image seulement dans
+  `raster/` ; `page/` n'importe ni l'aperçu, ni l'export, ni la publication, ni le stockage ; `storage/`, `export/`,
+  `publish/` s'importent par leur `index.ts` (le ménage `housekeep.ts` lit le seul index, `storage/index-db.ts`) ;
+  fflate seulement dans `storage/`, `export/` et `lib/zip.ts` ; l'encodeur MP3 (son worker, son `.wasm`) seulement
+  dans `sound/` ; l'écrivain PDF seulement depuis `export/`, par un `import()` ; hors du dossier, seulement ses
+  fichiers de premier niveau (et `lab/` par l'entrée de développement `main.tsx`). Fabric et paper.js restent derrière
+  les frontières du Dessin, l'éditeur du Texte riche derrière ses deux entrées.
+- **Le morceau d'entrée** (`scripts/book-weight.mjs`, contrôle 21) : aucun fichier que l'entrée du panneau
+  (`main.tsx`) atteint par des imports statiques n'importe le moteur ni three ; le livre se charge par un `import()`.
+  Le poids du moteur et du lecteur autonome est vérifié par leur propre construction (plus haut).
 
 ## Vérifier
 
@@ -1063,6 +1127,10 @@ pnpm build && pnpm --filter @slopesque/e2e e2e   # bout en bout ; E2E_PORT=… p
                                              # garder le DOM de chaque capture (comparer avant / après)
 pnpm --filter @slopesque/e2e kit             # une capture par section de la page ?kit (clair, sombre)
 pnpm --filter @slopesque/e2e visual …        # preuve visuelle (tests/e2e/README.md)
+node tests/e2e/book.mjs --only <étape>[,…]   # des étapes seules de la suite du livre (de même draw.mjs), après pnpm build
+node tests/e2e/all.mjs --set smoke           # le court passage du livre de la CI ; la suite entière avant chaque release
+node apps/web/scripts/epubcheck.mjs install  # EPUBCheck figé, pour ses tests (Java requis ; sans lui, sautés et dit)
+pnpm --filter @slopesque/e2e home-book       # le livre d'accueil de l'hôte des livres refait (après pnpm build)
 ```
 
 Les captures de `tests/e2e/shots/` se comparent à la référence locale `tests/e2e/.baseline/` (non versionnée) ; la

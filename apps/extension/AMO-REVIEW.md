@@ -22,8 +22,8 @@ script-src 'self' 'wasm-unsafe-eval'; object-src 'self'
   côté.
 - **Provenance** : LAME 3.100 (LGPL 2 ou suivante), non modifié, compilé par Emscripten ; fichier copié tel quel du
   paquet npm `wasm-media-encoders` 0.7.0 (`wasm/mp3.wasm`, enveloppe JavaScript sous licence MIT). Empreinte, sources
-  et reconstruction : `apps/web/src/features/book/sound/lame/README.md` ; le test `mp3.test.ts` du même dossier vérifie
-  que le fichier copié est celui du paquet.
+  et reconstruction : `apps/web/src/features/book/sound/lame/README.md` ; le test `sound/mp3.test.ts`, à côté de
+  `lame/`, vérifie que le fichier copié est celui du paquet.
 - **Licence** : le `.wasm` est un fichier séparé et remplaçable, sa licence (`lame/COPYING.txt`) livrée à côté.
 
 ## Texte pour « Notes to reviewer »
