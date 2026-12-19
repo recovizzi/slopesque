@@ -16,7 +16,7 @@ ligne** chez tous les joueurs des salons ouverts sans recharger (`message-update
 « Ce livre n'est plus en ligne. », ni « Lire » ni copie. Le panneau MUST aussi la montrer hors ligne de lui-même une
 fois la fin passée. Une carte supprimée avec le compte de son auteur part avec ses messages. Cette sorte de message
 porte le protocole 3 : une extension du protocole 2 est refusée (« Mets l'extension à jour »).
-Spec : F-145g, F-007 ; round r8, décisions 110 et 112.
+Spec : F-145g, F-007 ; round r8, décisions 110, 112 et 122.
 
 #### Scenario: Hugo reçoit la carte
 - **WHEN** Léa envoie la carte de « Pipo le petit nuage » dans le salon
@@ -38,3 +38,8 @@ Spec : F-145g, F-007 ; round r8, décisions 110 et 112.
 #### Scenario: Citée
 - **WHEN** Hugo répond à la carte
 - **THEN** sa réponse cite « Livre · Pipo le petit nuage »
+
+#### Scenario: Non lue
+- **WHEN** Léa envoie la carte de son livre pendant que Hugo n'a pas le chat sous les yeux
+- **THEN** la carte compte dans les non lus de Hugo et dans la pastille de l'icône, comme un document ; la carte de
+  Hugo lui-même ne compte pas

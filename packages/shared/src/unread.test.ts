@@ -24,6 +24,8 @@ describe('isPlayerMessage', () => {
     expect(isPlayerMessage(msg(1, MIA, 'media'), ME)).toBe(true);
     expect(isPlayerMessage(msg(1, MIA, 'proposal'), ME)).toBe(true); // the line of a published proposition
     expect(isPlayerMessage(msg(1, ME, 'proposal'), ME)).toBe(false);
+    expect(isPlayerMessage(msg(1, MIA, 'book'), ME)).toBe(true); // the card of a published book
+    expect(isPlayerMessage(msg(1, ME, 'book'), ME)).toBe(false);
   });
   test("mine, the room's system lines and the commands' results don't", () => {
     expect(isPlayerMessage(msg(1, ME), ME)).toBe(false);

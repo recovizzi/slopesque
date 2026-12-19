@@ -473,6 +473,9 @@ round r5 de `tasks.md` §13 ; design §19e) :
     qui sert aussi de contrôle de qualité de la base de code avant la fusion dans `main` ; la release vient une fois la
     CI entièrement passée. Les autres questions de `AVANT-RELEASE.md` (Q2, Q4 à Q8) restent ouvertes jusqu'à sa
     validation.
+122. **La carte d'un livre compte comme non lue, comme un document** (audit final AF-1 ; demandé par Rémi) : la carte
+    d'un livre envoyée par un autre joueur compte dans les non lus du chat et dans la pastille de l'icône, comme `doc` et
+    `proposal` ; la sorte `book` rejoint les sortes comptées.
 
 ## What Changes
 

@@ -32,15 +32,16 @@ export class PreviewDrops {
       .from(messages)
       .where(sql`${previewUrl} ilike ${`http%://${likeLiteral(hostname)}%`}`);
     const hits = found.filter(m => leads(m.url));
-    const urls = [...new Set(hits.map(m => m.url))];
+    const urlOf = new Map(hits.map(m => [m.id, m.url]));
     const byRoom = new Map<string, number[]>();
     const now = new Date();
     for (const ids of chunks(hits.map(m => m.id))) {
+      const batchUrls = [...new Set(ids.map(id => urlOf.get(id)!))];
       // only while the preview is still one of these (an edit made meanwhile keeps the preview of its new link)
       const changed = await this.db
         .update(messages)
         .set({ data: sql`nullif(${messages.data} - 'preview', '{}'::jsonb)`, rewrittenAt: now })
-        .where(and(inArray(messages.id, ids), inArray(previewUrl, urls)))
+        .where(and(inArray(messages.id, ids), inArray(previewUrl, batchUrls)))
         .returning({ id: messages.id, roomId: messages.roomId });
       for (const m of changed) byRoom.set(m.roomId, [...(byRoom.get(m.roomId) ?? []), m.id]);
     }

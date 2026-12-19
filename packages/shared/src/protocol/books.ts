@@ -1,7 +1,8 @@
 // Ma Petite Histoire's published books (add-book-app, book-publish): the intents that check a name, give an upload
 // ticket, list, extend and unpublish my books online, and share one into the room's chat (its card); what the upload's
-// HTTP routes answer; what `hello` says of the publication; the server's texts the panel shows as they are. The book's files go over HTTP (`X-Ticket`), never the
-// WebSocket (64 KB at most): the manifest first, one file per request, then the commit.
+// HTTP routes answer; what `hello` says of the publication; the server's texts the panel shows as they are. The book's
+// files go over HTTP (`X-Ticket`), never the WebSocket (64 KB at most): the manifest first, one file per request, then
+// the commit.
 import { z } from 'zod';
 import { MINUTE } from '../constants.js';
 import { uuid } from './common.js';

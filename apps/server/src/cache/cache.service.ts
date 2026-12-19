@@ -7,7 +7,7 @@ import { startupStep } from '../startup.js';
 
 const SWEEP_MS = 60_000;
 /** How many keys a SCAN step looks at (a hint to Redis). */
-const SCAN_COUNT = 500;
+const SCAN_COUNT = 1000;
 
 type CacheState = 'ok' | 'down' | 'off';
 

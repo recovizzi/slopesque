@@ -3,8 +3,7 @@
 // bytes judged, its fingerprint recomputed), then the commit: every file there, the weight within the limit, the
 // manifest the server writes (the files' addresses, the build hash for its own reader), the preview picture and the
 // cover's thumbnail stored, and the book switched to its new version in one transaction; what Slopesque shows of the
-// book then follows it (BookFollow). The files of an abandoned upload wait for a retry,
-// then the sweep takes them.
+// book then follows it (BookFollow). The files of an abandoned upload wait for a retry, then the sweep takes them.
 import { Injectable, Logger } from '@nestjs/common';
 import { interiorPageCount } from '@slopesque/book';
 import { BOOK_ERRORS, BOOK_UPLOAD, bookQuotaError, bookWeightError, type BookCommitResult } from '@slopesque/shared';

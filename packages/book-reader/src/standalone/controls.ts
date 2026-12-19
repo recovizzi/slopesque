@@ -1,7 +1,8 @@
 // The reader's controls (spec « Commandes du lecteur », F-160): ◀, the page indicator, ▶, the sound (its own control,
 // audio/control.ts), zoom − and +, full screen, and « Partager » on a published book (share.ts: in the bar on a
-// computer, alone in the top right corner on a phone, where the bar is already full); in the book's language; hidden after 3 s without the pointer moving (on a computer), kept while the keyboard is
-// used. No editing, no « Signaler ». Plain DOM: the reader has no React.
+// computer, alone in the top right corner on a phone, where the bar is already full); in the book's language; hidden
+// after 3 s without the pointer moving (on a computer), kept while the keyboard is used. No editing, no « Signaler ».
+// Plain DOM: the reader has no React.
 import { word, type Lang } from '../i18n.js';
 import { mountShare } from './share.js';
 import type { Shared } from './share-targets.js';

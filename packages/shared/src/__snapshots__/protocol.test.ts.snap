@@ -438,6 +438,7 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
     "media",
     "doc",
     "proposal",
+    "book",
   ],
   "DAY": 86400000,
   "DECK_LIMIT": 10,

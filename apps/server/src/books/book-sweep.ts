@@ -1,7 +1,8 @@
 // The books' step of the retention's pass (data-retention, T-186): the books ended deleted — rows, Slopesque's previews
-// of their addresses and their cards in the chat (BookFollow), files — and the books' bucket swept of the files no book references any more,
-// once older than BOOKS_UPLOAD_KEEP_MS (an upload abandoned, a version replaced, a book taken by another's name, an
-// account deleted); an upload under way keeps its files. Idempotent: what a failure leaves, the next pass takes.
+// of their addresses and their cards in the chat (BookFollow), files — and the books' bucket swept of the files no book
+// references any more, once older than BOOKS_UPLOAD_KEEP_MS (an upload abandoned, a version replaced, a book taken by
+// another's name, an account deleted); an upload under way keeps its files. Idempotent: what a failure leaves, the next
+// pass takes.
 import { Injectable, Logger } from '@nestjs/common';
 import { BookFiles, bookKey, leftToSweep } from './book-files.js';
 import { BookFollow } from './book-follow.js';
