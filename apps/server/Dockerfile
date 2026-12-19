@@ -20,6 +20,10 @@ COPY apps/server ./apps/server
 # installs the server's dependencies only: the web's patches (emoji-picker-element) have nothing to patch
 RUN pnpm --filter "@slopesque/server..." run build \
  && pnpm --config.allow-unused-patches=true --filter @slopesque/server deploy --prod --legacy /out
+# the books' reader as the server reads it (src/books/book-reader.ts): its built files and the fonts beside them, never
+# the engine's ESM build nor three.js, which the server does not load (@slopesque/book-reader is a dev dependency)
+RUN mkdir /reader && cd packages/book-reader/dist && cp reader.json reader.iife.js reader.css /reader/ \
+ && find . -maxdepth 1 -name '*.woff2' -exec cp {} /reader/ \;
 
 FROM node:22-alpine
 ENV NODE_ENV=production
@@ -30,6 +34,9 @@ COPY --from=build /repo/apps/server/dist ./dist
 COPY --from=build /repo/apps/server/drizzle ./drizzle
 # the books host's home book (src/books/home-book.ts: next to dist/)
 COPY --from=build /repo/apps/server/home-book ./home-book
+# the books' reader, as copied above: the server reads it from BOOKS_READER_DIR
+COPY --from=build /reader ./book-reader
+ENV BOOKS_READER_DIR=/app/book-reader
 RUN printf '#!/bin/sh\nexec node /app/dist/admin.js "$@"\n' > /usr/local/bin/admin && chmod +x /usr/local/bin/admin
 USER node
 EXPOSE 23100
