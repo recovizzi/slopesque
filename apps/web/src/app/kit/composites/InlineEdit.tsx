@@ -22,7 +22,7 @@ function InPlace() {
           onEnd={() => setEditing(false)}
         />
       ) : (
-        <Pressable title="Renommer" onClick={() => setEditing(true)}>
+        <Pressable bare title="Renommer" onClick={() => setEditing(true)}>
           {name}
         </Pressable>
       )}
