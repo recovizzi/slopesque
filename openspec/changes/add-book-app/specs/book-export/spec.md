@@ -176,8 +176,11 @@ Spec : T-174, F-136.
 
 ### Requirement: EPUB à mise en page fixe
 « Livre numérique (EPUB) » SHALL donner un **EPUB 3 à mise en page fixe** (`<slug>.epub`) : une page EPUB par page du
-livre, couverture et quatrième comprises, chacune déclarée à gauche ou à droite selon sa vraie place, pour que les
-applications montrent les planches (la couverture à droite, la quatrième à gauche) ; une table des matières minimale
+livre, couverture et quatrième comprises, **et une par garde** (round r6, décision 103), chacune déclarée à gauche ou à
+droite selon sa vraie place, pour que les applications montrent les planches comme le livre : la couverture seule à
+droite, la garde de devant à gauche face à la page 1, 2 | 3, …, la dernière page à gauche face à la garde de fin, la
+quatrième seule à gauche. Une garde est rendue comme dans les planches du PDF écran (sa face visible, au format fini,
+posée sur son papier) ; une table des matières minimale
 (couverture, début, « Fin » qui mène à la quatrième) ; les métadonnées (titre, auteur, **langue du livre**, date,
 identifiant `urn:x-mph:<identifiant du livre>`) ; l'image de couverture déclarée, la face du carton de la couverture
 (d'une reliure souple : sa page de couverture, au format fini). L'EPUB ne dit pas la reliure : seule l'image de
@@ -189,7 +192,14 @@ Spec : F-180, F-181, T-250, T-251, T-252.
 
 #### Scenario: Les planches sur une tablette
 - **WHEN** Max ouvre l'EPUB d'un livre de 24 pages dans Apple Books, tablette en paysage
-- **THEN** il voit les planches telles que dans le livre, chaque page à sa place
+- **THEN** il voit les planches telles que dans le livre, chaque page à sa place, la page 1 face à la garde de devant
+  et la dernière page face à la garde de fin
+
+#### Scenario: Les gardes dans l'EPUB
+- **WHEN** le test lit l'épine de l'EPUB d'un livre de n pages intérieures, relié, agrafé ou en dos carré collé
+- **THEN** elle compte n + 4 pages : couverture (droite), garde de devant (gauche), pages 1 à n en alternance à
+  partir de la droite, garde de fin (droite), quatrième (gauche) ; chaque garde est une image JPEG avec son texte
+  vide
 
 #### Scenario: La structure
 - **WHEN** le test ouvre le zip de l'EPUB

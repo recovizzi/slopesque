@@ -367,13 +367,21 @@ Spec : F-149b, F-017, T-184.
 ### Requirement: Partager après la publication
 Après une publication réussie, la sortie SHALL montrer l'adresse en lecture seule avec **« Copier »**, **« Ouvrir »**
 (le livre dans un nouvel onglet du navigateur), le **QR code** du lien et **« Envoyer le lien dans le chat »**. Ce
-dernier MUST poser le lien dans le champ de saisie du chat, prêt à envoyer, sans l'envoyer ; il n'y a pas de ligne de
-chat propre aux livres. Le champ de l'adresse MUST garder sa casse (minuscules).
+dernier MUST **envoyer** dans le chat du salon un message qui porte le lien seul (par le chemin d'envoi du chat :
+le serveur valide et diffuse), le dire (« Lien envoyé dans le chat ») et dire un refus ; il ne passe plus par le champ
+de saisie (round r6, décision 104). Il n'y a pas de ligne de chat propre aux livres : le message est un message du chat
+comme un autre, avec son aperçu de lien. Le champ de l'adresse MUST garder sa casse (minuscules).
 Spec : F-145g, F-145i, F-007.
 
 #### Scenario: Envoyer le lien
 - **WHEN** Léa appuie sur « Envoyer le lien dans le chat »
-- **THEN** le champ du chat contient `<domaine des livres>/pipo-le-petit-nuage/` ; rien n'est envoyé avant qu'elle valide
+- **THEN** le chat du salon montre, à Léa comme à Hugo, un message de Léa qui porte
+  `https://<domaine des livres>/pipo-le-petit-nuage/`, cliquable ; le champ de saisie du chat n'a pas changé
+
+#### Scenario: Le lien en développement
+- **WHEN** l'adresse publique des livres est une adresse IP (`http://127.0.0.1:…`, le développement)
+- **THEN** le message est envoyé, mais son adresse reste du texte (un lien du chat est un nom d'hôte à extension en
+  lettres) et il n'a pas d'aperçu (la récupération sûre refuse le bouclage)
 
 #### Scenario: Le QR code
 - **WHEN** Hugo scanne le QR code affiché à côté de l'adresse

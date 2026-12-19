@@ -1043,6 +1043,32 @@ Rémi a essayé `feat/book-app` à `7eefb9b7` (proposal, décisions 86 à 89 ; s
   `perfectBound` du préréglage porte le nom du genre qu'il règle, `staples` l'objet que pose `stapled`, `softCover` la
   couverture de la famille souple. Les mots de l'interface ne changent pas.
 
+### 19g. Round r6 : l'essai de Rémi sur `68184c87` (2026-12-19)
+
+Rémi a essayé `feat/book-app` à `68184c87` (proposal, décisions 102 à 104 ; ses mots :
+`.ai-docs/apps-011/work/round-r6/remi-2026-12-19.txt` ; la liste : `tasks.md` §14). Il demande des tests limités à
+chaque correction, pour aller vite : les étapes `--only` concernées, pas de porte complète de toutes les suites dans
+ce round (celle de 13.9 est verte sur `8265f5c9` ; la porte de release la refera).
+
+- **Les boutons du lecteur (R6-01).** Les commandes du lecteur autonome (`standalone/controls.ts`) reçoivent leurs
+  actions d'un objet : le lecteur 2D donne des fonctions, le moteur 3D **ses méthodes**. Une méthode passée telle
+  quelle à `addEventListener` perd son objet (`this` y est le bouton) : ◀, ▶, − et + ne faisaient rien dans le livre
+  publié et le HTML téléchargé dès que WebGL 2 était là, et marchaient dans le lecteur 2D de secours. Les tests
+  passaient par le clavier ou l'API de test, jamais par un clic. Règle : une commande appelle son action par l'objet
+  qui la porte ; un test clique chaque bouton sur un objet à méthodes, et les étapes e2e du livre publié et du fichier
+  hors ligne cliquent ▶ et ◀ et voient la page changer.
+- **Les gardes dans l'EPUB (R6-02).** L'épine de l'EPUB suit les planches du livre (`spreads.ts`) : une page EPUB par
+  garde, à sa place, rendue comme la garde des planches du PDF écran ; sans texte ni son ; l'alternance gauche /
+  droite devient régulière de la couverture à la quatrième.
+- **Le lien dans le chat (R6-03).** « Envoyer le lien dans le chat » envoie le message par le chemin d'envoi du chat
+  (`chat:send`, validé et diffusé par le serveur), comme les Stickers et le Navigateur. **Cliquable** : `findLinks`
+  (`packages/engines/src/links.ts`) fait un lien d'un nom d'hôte dont le dernier nom est en lettres (avec `http(s)://`)
+  ou d'une extension connue (sans) ; `http://127.0.0.1:23100`, l'adresse du développement, n'en est pas un, et la
+  récupération sûre (`safeFetch`) refuse le bouclage, donc aucun aperçu ; en production, `https://<domaine des
+  livres>/<nom>/` est un lien et a son aperçu (Open Graph). Rien ne change aux règles des liens dans ce round.
+- **Le partage du lien perfectionné (R6-04)** : une étude (`.ai-docs/apps-011/R6-PARTAGE.md`) et des choix pour Rémi
+  (`QUESTIONS-10.md`), sans code ; toute nouvelle interface passe par une maquette validée d'abord.
+
 ## Risks / Trade-offs
 
 - **Les extensions cassent Dessin, Texte riche ou Propositions** (R-05) → tout derrière un champ de profil ou une prop

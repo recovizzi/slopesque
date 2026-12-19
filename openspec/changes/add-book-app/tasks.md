@@ -648,3 +648,21 @@ de régression ; les règles de test de `CLAUDE.perso.md` (« Tests et travail e
       du lecteur, étapes `--only` du Lab ; ruptures d'API, écarts visuels (captures du Lab, seuil ΔE), poids, vitesse ;
       une recommandation (monter maintenant ou garder 0.170) dans `.ai-docs/apps-011/work/round-r5/three-0187.md` — Opus
 
+## 14. Round r6 (essai de Rémi sur `68184c87`, 2026-12-19)
+
+Rémi a essayé `feat/book-app` à `68184c87` (proposal, décisions 102 à 104 ; design §19g ; ses mots :
+`.ai-docs/apps-011/work/round-r6/remi-2026-12-19.txt`). Tests limités à chaque correction (ses mots) : unitaires et
+de composants des paquets touchés, les étapes `--only` concernées ; la porte du round : `pnpm check`, build,
+`db:check`, `?kit`, les étapes du livre des boutons du lecteur, de la publication, du hors-ligne et des sorties.
+
+- [x] 14.0 [docs] Le round r6 écrit dans ce changement (proposal 102 à 104, design §19g, specs `book-publish` et
+      `book-export`, ces tâches) — Opus (orchestrateur)
+- [ ] 14.1 [book-reader] R6-01 — ◀ ▶ − + du livre publié et du HTML téléchargé : la vraie cause, la correction, un test
+      qui clique chaque bouton, les étapes e2e du livre publié et du hors-ligne qui cliquent ▶ ◀ — Opus
+- [ ] 14.2 [book] R6-02 — les gardes dans l'EPUB, à leur place pour chaque reliure ; tests de l'écrivain EPUB,
+      EPUBCheck, étape e2e des sorties — Opus
+- [ ] 14.3 [web] R6-03 — « Envoyer le lien dans le chat » envoie le message ; le diagnostic du lien cliquable prouvé
+      par un test (`findLinks`) ; étape e2e de la publication — Opus
+- [ ] 14.4 [docs] R6-04 — étude du partage du lien (`.ai-docs/apps-011/R6-PARTAGE.md`) et lot 10
+      (`QUESTIONS-10.md`) — Opus
+- [ ] 14.5 [e2e] Porte du round (limitée, à la demande de Rémi) — Opus (orchestrateur)

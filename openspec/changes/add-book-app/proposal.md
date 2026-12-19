@@ -367,6 +367,24 @@ round r5 de `tasks.md` §13 ; design §19e) :
     en millimètres de la couverture du PDF se ramènent dans leur plage comme les autres nombres ; (h) la transparence
     d'une couleur de texte est gardée dans les deux sens (texte simple ↔ texte riche) ; (i) les polices fournies ont
     **leur propre dossier**, hors de l'éditeur du Dessin, garde-fous mis à jour.
+102. **Les boutons du lecteur tournent les pages** (R6-01) : « sur le player lorsqu'on publie ou téléchargé en un fichier
+    le livre les boutons pour changer les pages dans l'interface ne fonctionne pas » — ◀ et ▶ (et − / +) du livre
+    publié et du HTML téléchargé tournent les pages comme les flèches du clavier ; un défaut, pas une règle nouvelle,
+    corrigé avec des tests limités au défaut (ses mots).
+103. **Les gardes dans l'EPUB** (R6-02) : « le outpub epub ne comporte pas la page de guard qu'il faut donc ajouter
+    correctement dans ce format » — l'EPUB montre les gardes à leur place, comme les planches du livre et du PDF :
+    la couverture seule à droite, la garde de devant à gauche face à la page 1, …, la dernière page à gauche face à
+    la garde de fin, la quatrième seule à gauche.
+104. **Le lien d'un livre envoyé directement dans le chat** (R6-03) : « lorsqu'on publie un livre et qu'on souhaite le
+    partager dans le chat l'url est juste mis dans le chat au lieu d'être directement partagé » — « Envoyer le lien
+    dans le chat » **envoie** le message (le lien seul), comme « Envoyer » des Stickers ou du Navigateur ; il n'est
+    plus posé dans le champ. Toujours pas de ligne de chat propre aux livres dans ce round : une carte du livre dans le
+    chat, l'intégration aux autres applications (aperçus, oEmbed…) sont étudiées (`.ai-docs/apps-011/R6-PARTAGE.md`)
+    et proposées à Rémi (`QUESTIONS-10.md`) avant tout code. **Le lien cliquable** : un lien du chat est une adresse
+    dont le nom d'hôte finit par une extension en lettres (`findLinks`) ; en développement, l'adresse des livres est
+    une adresse IP (`http://127.0.0.1:…`) : ni lien, ni aperçu (la récupération sûre refuse le bouclage). Le `http://`
+    n'y est pour rien ; en production (`https://<domaine des livres>/…`) le lien est cliquable. Les règles des liens
+    ne changent pas sans Rémi (question du lot 10).
 
 ## What Changes
 
