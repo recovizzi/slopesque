@@ -10,15 +10,22 @@ import {
   daysUntil,
   expiringSoon,
   needsCare,
-  projectMeta,
+  remindedBook,
   publishStateOf,
+  type CareFields,
 } from './project.js';
-import { ProjectMetaSchema } from './schema/meta.js';
 import type { Book } from './schema/book.js';
 import { ulid } from './test-support.js';
 
 const T0 = Date.parse('2026-12-14T10:00:00.000Z');
 const iso = (t: number) => new Date(t).toISOString();
+/** What the reminders read of a book. */
+const careOf = (b: Book): CareFields => ({
+  backupAt: b.backup.lastAt,
+  createdAt: b.createdAt,
+  updatedAt: b.updatedAt,
+  publish: { at: b.publish?.lastAt ?? null, expiresAt: b.publish?.expiresAt ?? null },
+});
 const published = (book: Book, lastAt: number, expiresAt: number): Book => ({
   ...book,
   publish: {
@@ -38,41 +45,6 @@ describe('publishStateOf', () => {
     expect(publishStateOf(p, book.updatedAt, T0 + 2000)).toBe('published');
     expect(publishStateOf(p, iso(T0 + 5000), T0 + 6000)).toBe('published-dirty');
     expect(publishStateOf(p, book.updatedAt, T0 + 30 * DAY_MS)).toBe('expired');
-  });
-});
-
-describe('projectMeta', () => {
-  it('sums up a book for the index, valid by its schema', () => {
-    const { book } = squareBook();
-    const meta = projectMeta(book, { bytes: 1234.4, thumb: null, now: T0 });
-    expect(ProjectMetaSchema.parse(meta)).toEqual(meta);
-    expect(meta).toMatchObject({
-      id: book.id,
-      title: 'Pipo le petit nuage',
-      shape: 'square',
-      currentPageName: 'Page 1',
-      pageCount: 6,
-      bytes: 1234,
-      backupAt: null,
-    });
-    expect(meta.publish).toEqual({
-      state: 'draft',
-      bookId: null,
-      name: null,
-      url: null,
-      at: null,
-      expiresAt: null,
-      buildHash: null,
-    });
-  });
-  it('carries the online copy, its address when given', () => {
-    const b = published(squareBook().book, T0, T0 + 12 * DAY_MS);
-    const meta = projectMeta(b, { bytes: 0, thumb: null, now: T0 + 1, url: 'http://127.0.0.1/pipo-le-nuage/' });
-    expect(meta.publish).toMatchObject({
-      state: 'published',
-      name: 'pipo-le-nuage',
-      url: 'http://127.0.0.1/pipo-le-nuage/',
-    });
   });
 });
 
@@ -99,13 +71,33 @@ describe('the reminders', () => {
     expect(backupDue(changed, T0 + 31 * DAY_MS)).toBe(true);
   });
   it('warns of an online copy ending within 3 days, not of one ended', () => {
-    const meta = (expires: number) =>
-      projectMeta(published(squareBook().book, T0, expires), { bytes: 0, thumb: null, now: T0 });
+    const meta = (expires: number) => careOf(published(squareBook().book, T0, expires));
     expect(expiringSoon(meta(T0 + 4 * DAY_MS), T0)).toBe(false);
     expect(expiringSoon(meta(T0 + 3 * DAY_MS), T0)).toBe(true);
     expect(expiringSoon(meta(T0 + DAY_MS), T0 + 2 * DAY_MS)).toBe(false);
     expect(needsCare(meta(T0 + 2 * DAY_MS), T0)).toBe(true);
-    expect(needsCare(projectMeta(squareBook().book, { bytes: 0, thumb: null, now: T0 }), T0)).toBe(false);
+    expect(needsCare(careOf(squareBook().book), T0)).toBe(false);
+  });
+});
+
+describe('the book the reminder names', () => {
+  const one = (id: string, o: { backupAt?: string | null; createdAt?: number; updatedAt?: number }) => ({
+    id,
+    backupAt: o.backupAt ?? null,
+    createdAt: iso(o.createdAt ?? T0),
+    updatedAt: iso(o.updatedAt ?? o.createdAt ?? T0),
+  });
+  it('is the one not backed up for the longest, and none when nothing is due', () => {
+    const now = T0 + 60 * DAY_MS;
+    const books = [
+      one('recent', { createdAt: T0 + 20 * DAY_MS }),
+      one('old', { createdAt: T0 }),
+      one('saved', { backupAt: iso(T0 - DAY_MS), createdAt: T0 - 2 * DAY_MS, updatedAt: T0 - DAY_MS }),
+      one('older', { backupAt: iso(T0 - 5 * DAY_MS), createdAt: T0 - 9 * DAY_MS, updatedAt: T0 }),
+    ];
+    expect(remindedBook(books, now)?.id).toBe('older');
+    expect(remindedBook(books.slice(0, 1), T0 + 30 * DAY_MS)).toBeNull();
+    expect(remindedBook([], now)).toBeNull();
   });
 });
 

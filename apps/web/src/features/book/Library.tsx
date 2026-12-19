@@ -1,7 +1,6 @@
 // Ma Petite Histoire over one store of books (openspec add-book-app): the home, or the book open in the studio (kept in
 // the app's memory); the home's windows — a new book, the Paramètres, renaming, a copy at another format, deleting —;
 // what they do is useLibraryActions.ts. The welcome animation plays over the home, once in the panel's life.
-import type { ProjectMeta } from '@slopesque/book';
 import { lazy, Suspense, useRef, useState } from 'react';
 import { LoadingState, useNow } from '../../design';
 import { useAppSlot } from '../apps/api';
@@ -17,7 +16,7 @@ import { OPEN_BOOK, useLater } from './memory';
 import { Welcome, welcomeDue } from './preview';
 import { booksDomain, useBookHosting } from './publish';
 import { saveSettings, useBookSettings } from './settings';
-import type { BookStore } from './storage';
+import type { BookStore, ProjectMeta } from './storage';
 import { useLibraryActions } from './useLibraryActions';
 
 /** The studio, loaded when a book opens (the drawing and writing editors come with it). */

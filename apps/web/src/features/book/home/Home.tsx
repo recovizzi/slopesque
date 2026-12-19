@@ -3,6 +3,7 @@
 // filters, the backup reminder, the books as cards, the line that says where they are kept and what they weigh; empty:
 // the invitation to make the first one. A `.mph` dropped anywhere on it is imported; any other file is handed on too,
 // for its host to say why it is refused.
+import { remindedBook } from '@slopesque/book';
 import { useRef, useState } from 'react';
 import {
   AppFrame,
@@ -21,7 +22,7 @@ import { formatBytes } from '../../../lib/bytes';
 import { MEMORY_ONLY, type StoreKind } from '../storage';
 import { BookCard, type CardAction } from './BookCard';
 import { FilterChips, FiltersMenu, isFiltered } from './Filters';
-import { NO_FILTERS, remindedBook, shownBooks, type HomeFilters } from './model';
+import { NO_FILTERS, shownBooks, type HomeFilters } from './model';
 import { NewMenu } from './NewMenu';
 import { Reminder } from './Reminder';
 import type { ListedBook } from './useBookList';

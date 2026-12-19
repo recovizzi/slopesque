@@ -1,9 +1,9 @@
 // @slopesque/book — the pure model of « Ma Petite Histoire »: no DOM, no React, no three, no I/O. A book is a skeleton
 // (`book.json`) and pages (`pages/<id>.json`), each page a drawing of `@slopesque/draw` in pixels at 300 dpi.
 //   units.ts, ids.ts         millimetres, points and pixels; ULIDs
-//   schema/                  the zod schemas (types inferred): format, page, book, sound, presentation, preset, meta,
+//   schema/                  the zod schemas (types inferred): format, page, book, sound, presentation, preset,
 //                            manifest, version; `draw-seam.ts` is the one file that reads the drawing's document
-//   book-rules.ts, load.ts   the book's invariants (spec § 5.4) and their repair; loading a book and its pages
+//   book-rules.ts, load.ts   the book's invariants and their repair; loading a book and its pages
 //   geometry.ts              the formats, the margin profiles, the geometry of a page and of a cover, the spine
 //                            (`@slopesque/book/geometry`, without zod: the reader's bundle)
 //   reader-rules.ts          the hard cover, the preset a book is shown with, the small texture's side
@@ -20,7 +20,7 @@
 //   binding.ts               the three bindings: the covers laid again, a stapled book's pages four to a signature
 //   rich-key.ts              the key of a rich layer's picture (invariant 9)
 //   name-fold.ts, slug.ts, publish-name.ts   file slugs and the name of the published address
-//   project.ts               the index's summary of a book, its publication state, the reminders, a book's copy
+//   project.ts               a book's publication state, the reminders, a book's copy
 //   mph.ts                   the files of a book's project (`.mph` and the device's folder), read into a new book
 //   manifest-rules.ts        a manifest's files and coherence (checked by the server before it publishes)
 //   html/                    the HTML page of a book (`bookPage`: a single file, an archive, the server), its build
@@ -46,7 +46,7 @@
 //   signature               a sheet folded into four pages, a stapled book's unit (`SIGNATURE_PAGES`)
 // A kind is the book's adjective in camelCase English (a hardcover, stapled, perfect-bound book).
 export { PX_PER_MM, PX_PER_PT, mm, px } from './units.js';
-export { newUlid, type Ulid } from './ids.js';
+export { newUlid, UlidSchema, type Ulid } from './ids.js';
 export * from './schema/common.js';
 export * from './schema/format.js';
 export * from './schema/page.js';
@@ -54,7 +54,6 @@ export * from './schema/sound.js';
 export * from './schema/presentation.js';
 export * from './schema/preset.js';
 export * from './schema/book.js';
-export * from './schema/meta.js';
 export * from './schema/manifest.js';
 export * from './schema/version.js';
 export * from './geometry.js';
@@ -65,9 +64,11 @@ export {
   duplicatePage,
   insertBlank,
   movePage,
+  pageCan,
   promoteFiller,
   refOf,
   removePage,
+  type PageAbilities,
   type StructureChange,
   type StructureOptions,
 } from './structure.js';
@@ -138,9 +139,11 @@ export {
   EXPIRY_WARNING_DAYS,
   expiringSoon,
   needsCare,
-  projectMeta,
+  PUBLISH_STATES,
   publishStateOf,
+  remindedBook,
   type CareFields,
+  type PublishState,
 } from './project.js';
 export {
   ASSETS_DIR,

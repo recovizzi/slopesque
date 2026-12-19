@@ -3,9 +3,8 @@
 // folders in the background (a book another panel made, a folder gone) — the list read again when that changed it.
 // `refresh` reads it again; the total weight is the books' sum (not the browser's estimate, which counts the origin). A
 // list that does not read is said (`failed`), never shown as an empty one.
-import type { ProjectMeta } from '@slopesque/book';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { BookStore } from '../storage';
+import type { BookStore, ProjectMeta } from '../storage';
 
 export interface ListedBook extends ProjectMeta {
   /** The cover's thumbnail as an object URL, null without one. */

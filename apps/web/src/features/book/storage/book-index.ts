@@ -3,9 +3,9 @@
 // copy), what the home lists without opening a book. In IndexedDB (`slp-book:<scope>`: a store `books`, key `id`, and
 // a store `state` whose `built` says it was made from the books' files once), or in memory with the memory tree. It
 // can always be made again from the `book.json` files (books.ts `rebuild`). Its database: index-db.ts.
-import { ProjectMetaSchema, type ProjectMeta } from '@slopesque/book';
 import { openDb, request, transact } from '../../../lib/idb';
 import type { BookFiles } from './files';
+import { ProjectMetaSchema, type ProjectMeta } from './meta';
 import { BOOKS, BUILT, INDEX_DB_PREFIX, INDEX_VERSION, indexUpgrade, rawMetas, STATE } from './index-db';
 
 export interface BookIndex {

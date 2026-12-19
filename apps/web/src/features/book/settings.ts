@@ -1,10 +1,29 @@
 // Ma Petite Histoire's Paramètres (openspec add-book-app, « Paramètres de l'application »): the author's name copied
 // into each new book, the welcome animation, the automatic backup. Kept on the device per server and account
 // (`slp-book-settings:<scope>`, like the Navigateur's bookmarks), never in the app's memory (appSlot), which closing
-// the app clears; read at the first render, checked by the model (unreadable or invalid: the defaults).
-import { BookSettingsSchema, DEFAULT_SETTINGS, type BookSettings } from '@slopesque/book';
+// the app clears; read at the first render, checked by its schema (unreadable or invalid: the defaults).
 import { useSyncExternalStore } from 'react';
+import { z } from 'zod';
 import { scopedLocal } from '../../lib/scoped-store';
+
+export const SETTINGS_VERSION = 1;
+export const DEFAULT_AUTHOR = 'gente personne';
+
+export const BookSettingsSchema = z.strictObject({
+  schemaVersion: z.literal(SETTINGS_VERSION),
+  author: z.strictObject({ name: z.string().min(1).max(120) }),
+  /** The welcome animation. */
+  splash: z.boolean(),
+  autoBackup: z.boolean(),
+});
+export type BookSettings = z.infer<typeof BookSettingsSchema>;
+
+export const DEFAULT_SETTINGS: BookSettings = {
+  schemaVersion: SETTINGS_VERSION,
+  author: { name: DEFAULT_AUTHOR },
+  splash: true,
+  autoBackup: false,
+};
 
 /** The storage key's start. */
 export const SETTINGS_KEY = 'slp-book-settings:';

@@ -1,10 +1,35 @@
 // @vitest-environment happy-dom
 // The Paramètres kept per server and account: the defaults, a broken or invalid value read as the defaults, a change
 // kept and read back, another scope apart.
-import { DEFAULT_SETTINGS } from '@slopesque/book';
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { loadSettings, resetSettings, saveSettings, SETTINGS_KEY, useBookSettings } from './settings';
+import {
+  BookSettingsSchema,
+  DEFAULT_SETTINGS,
+  loadSettings,
+  resetSettings,
+  saveSettings,
+  SETTINGS_KEY,
+  useBookSettings,
+} from './settings';
+
+/** Every direct field of the object, removed one at a time: each must be refused. */
+function requiredFields(schema: { safeParse(x: unknown): { success: boolean } }, value: Record<string, unknown>) {
+  for (const key of Object.keys(value)) {
+    const { [key]: _gone, ...rest } = value;
+    expect(schema.safeParse(rest).success, `${key} is required`).toBe(false);
+  }
+  expect(schema.safeParse({ ...value, extra: 1 }).success, 'strict').toBe(false);
+}
+
+describe('the settings schema', () => {
+  it('has settings by default, every field written, the author named', () => {
+    expect(BookSettingsSchema.safeParse(DEFAULT_SETTINGS).success).toBe(true);
+    expect(DEFAULT_SETTINGS.author.name).toBe('gente personne');
+    requiredFields(BookSettingsSchema, DEFAULT_SETTINGS);
+    expect(BookSettingsSchema.safeParse({ ...DEFAULT_SETTINGS, author: { name: '' } }).success).toBe(false);
+  });
+});
 
 beforeEach(() => {
   localStorage.clear();

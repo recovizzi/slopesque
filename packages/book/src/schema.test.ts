@@ -4,7 +4,6 @@ import { BookSchema, FontRefSchema } from './schema/book.js';
 import { HexColourSchema } from './schema/common.js';
 import { FormatSchema, CoverGeometrySchema } from './schema/format.js';
 import { BookManifestSchema } from './schema/manifest.js';
-import { BookSettingsSchema, DEFAULT_SETTINGS, ProjectMetaSchema } from './schema/meta.js';
 import { PageRefSchema, PageSchema } from './schema/page.js';
 import { BackgroundSchema, PresentationSchema } from './schema/presentation.js';
 import { RenderOverridesSchema, RenderPresetSchema } from './schema/preset.js';
@@ -227,40 +226,6 @@ describe('render preset', () => {
   });
   it('refuses a preset of another version', () =>
     expect(RenderPresetSchema.safeParse({ ...PRESET, presetVersion: 2 }).success).toBe(false));
-});
-
-describe('settings and project meta', () => {
-  it('has settings by default', () => {
-    expect(BookSettingsSchema.safeParse(DEFAULT_SETTINGS).success).toBe(true);
-    expect(DEFAULT_SETTINGS.author.name).toBe('gente personne');
-    requiredFields(BookSettingsSchema, DEFAULT_SETTINGS);
-    expect(BookSettingsSchema.safeParse({ ...DEFAULT_SETTINGS, author: { name: '' } }).success).toBe(false);
-  });
-  const meta = {
-    id: ulid(1),
-    title: 'Pipo',
-    author: 'moi',
-    shape: 'square',
-    updatedAt: '2026-12-14T10:00:00Z',
-    createdAt: '2026-12-14T10:00:00Z',
-    currentPageName: 'Page 3',
-    pageCount: 14,
-    bytes: 1234,
-    backupAt: null,
-    thumb: null,
-    publish: { state: 'draft', bookId: null, name: null, url: null, at: null, expiresAt: null, buildHash: null },
-  };
-  it('has a project meta, with a thumbnail that is a Blob or nothing', () => {
-    expect(ProjectMetaSchema.safeParse(meta).success).toBe(true);
-    expect(ProjectMetaSchema.safeParse({ ...meta, thumb: new Blob(['x']) }).success).toBe(true);
-    expect(ProjectMetaSchema.safeParse({ ...meta, thumb: 'x' }).success).toBe(false);
-    requiredFields(ProjectMetaSchema, meta);
-    requiredFields(ProjectMetaSchema.shape.publish, meta.publish);
-  });
-  it.each([[{ shape: 'oval' }], [{ pageCount: -1 }], [{ publish: { ...meta.publish, state: 'live' } }]])(
-    'refuses %j',
-    patch => expect(ProjectMetaSchema.safeParse({ ...meta, ...patch }).success).toBe(false),
-  );
 });
 
 describe('manifest', () => {

@@ -11,7 +11,6 @@ import {
   MPH_VERSION,
   loadPage,
   pagePath,
-  projectMeta,
   readMph,
   referencedAssets,
   thumbName,
@@ -20,11 +19,11 @@ import {
   typeOf,
   type Book,
   type Page,
-  type ProjectMeta,
   type Ulid,
 } from '@slopesque/book';
 import { unzipSync } from 'fflate';
 import { EXT_VERSION } from '../../../app/version';
+import { projectMeta, type ProjectMeta } from './meta';
 import { BROKEN, jsonBlob, type BookFiles } from './files';
 import { sha256Hex as sha256 } from '../../../lib/blob-id';
 import { zipWriter } from '../../../lib/zip';

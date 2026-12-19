@@ -3,7 +3,7 @@
 // the automatic backup (the permission asked as it is turned on; refused: back off, said), each book's last backup,
 // « Tout sauvegarder maintenant (.mph) » —,
 // Général — the welcome animation. Kept per server and account (settings.ts), never in the app's memory.
-import { backupReminderIn, type BookSettings, type ProjectMeta } from '@slopesque/book';
+import { backupReminderIn } from '@slopesque/book';
 import { useEffect, useState } from 'react';
 import {
   Button,
@@ -20,7 +20,8 @@ import {
   type TabItem,
 } from '../../../design';
 import { formatBytes } from '../../../lib/bytes';
-import { MEMORY_ONLY, type StoreKind } from '../storage';
+import type { BookSettings } from '../settings';
+import { MEMORY_ONLY, type ProjectMeta, type StoreKind } from '../storage';
 import { editedAgo } from './model';
 
 export type SettingsTab = 'author' | 'storage' | 'general';

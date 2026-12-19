@@ -1,4 +1,4 @@
-// The book's render cache on the device (openspec add-book-app design.md § 7, spec T-150): `render-cache/` in its
+// The book's render cache on the device (openspec add-book-app spec T-150): `render-cache/` in its
 // folder, one picture per rendered thing and target — a page, the spine, an endpaper —, named `<what>.<target>.<key>`
 // with the extension of its type; a new picture of the same thing and target replaces the older one. It is derived:
 // never in a `.mph`, a version or a copy, swept when its page is gone, and rendered again when it is missing.

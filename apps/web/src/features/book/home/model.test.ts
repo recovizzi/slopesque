@@ -1,7 +1,8 @@
 // The home's words and order: the search without case or accents on the title and the author, the filters and their
 // chips, the orders, « il y a 2 h », the badges of an online copy.
-import { DAY_MS, type ProjectMeta } from '@slopesque/book';
+import { DAY_MS } from '@slopesque/book';
 import { describe, expect, it } from 'vitest';
+import type { ProjectMeta } from '../storage';
 import { editedAgo, filterChips, NO_FILTERS, pagesLabel, publishBadge, shownBooks, sizeOf, stateOf } from './model';
 
 const NOW = Date.parse('2026-12-14T12:00:00.000Z');

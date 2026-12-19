@@ -2,7 +2,8 @@
 // over three trees of files — the OPFS, the same paths in IndexedDB, the memory (books.ts) —, the same tests for the
 // three. A book is a folder `projects/<id>/`: `book.json` (its skeleton) written last, `pages/<id>.json` one per page,
 // `assets/<sha256>.<ext>` never written twice, `thumbs/`, `versions/`. Its summary is in the index (book-index.ts).
-import type { Book, BookWithPages, Page, ProjectMeta, VersionOrigin } from '@slopesque/book';
+import type { Book, BookWithPages, Page, VersionOrigin } from '@slopesque/book';
+import type { ProjectMeta } from './meta';
 import { asStoreError } from '../../../lib/storage-error';
 
 /** Where the books are: `memory` survives nothing (said by the app: MEMORY_ONLY). */

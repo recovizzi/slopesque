@@ -12,6 +12,7 @@ import { MemoryTree } from './memory-tree';
 import { opfsRoot, OpfsTree, type OpfsDir } from './opfs-tree';
 import type { BookStore } from './store';
 
+export type { ProjectMeta } from './meta';
 export type { BookStore, StoreKind, VersionInfo } from './store';
 export { asStorageError, MEMORY_ONLY, MPH_ERRORS, STORAGE_ERRORS, StorageError } from './store';
 export { sha256Hex as sha256 } from '../../../lib/blob-id';

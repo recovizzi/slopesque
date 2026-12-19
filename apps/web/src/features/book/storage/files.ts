@@ -9,7 +9,6 @@ import {
   pageName,
   pagePath,
   PAGES_DIR,
-  projectMeta,
   reconcilePages,
   thumbName,
   thumbPath,
@@ -18,8 +17,8 @@ import {
   ASSETS_DIR,
   type Book,
   type Loaded,
-  type ProjectMeta,
 } from '@slopesque/book';
+import { projectMeta, type ProjectMeta } from './meta';
 import { StorageError, type ReadPage, type Reshape } from './store';
 import { join, type FileTree } from './tree';
 

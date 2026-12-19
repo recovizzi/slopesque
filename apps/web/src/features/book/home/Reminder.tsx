@@ -1,7 +1,8 @@
 // The home's backup reminder (openspec add-book-app, « Accueil »): the book not backed up for the longest, its days
 // said, « Sauvegarder (.mph) » and « Plus tard » (put off for the panel's life).
-import { daysSince, type ProjectMeta } from '@slopesque/book';
+import { daysSince } from '@slopesque/book';
 import { Button, Note } from '../../../design';
+import type { ProjectMeta } from '../storage';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n < 2 ? one : many}`;
 

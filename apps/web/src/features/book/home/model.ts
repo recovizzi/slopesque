@@ -1,17 +1,10 @@
 // What the home shows of the books (openspec add-book-app, « Accueil »), pure: the books found by the search (title and
 // author, without case or accents) and kept by the filters (format, state of publication) in the order chosen, the
 // active filters as chips, a card's words — its format, « il y a 2 h », the badge of its online copy.
-import {
-  backupDue,
-  expiringSoon,
-  publishStateOf,
-  TRIM_MM,
-  type BookShape,
-  type ProjectMeta,
-  type PublishState,
-} from '@slopesque/book';
+import { expiringSoon, publishStateOf, TRIM_MM, type BookShape, type PublishState } from '@slopesque/book';
 import type { BadgeTone, IconName } from '../../../design';
 import { matchesSearch } from '../../../lib/search';
+import type { ProjectMeta } from '../storage';
 
 export type ShapeFilter = 'all' | BookShape;
 export type StateFilter = 'all' | PublishState;
@@ -107,10 +100,3 @@ export function publishBadge(m: ProjectMeta, now: number): { tone: BadgeTone; ic
 
 /** « 12 p. »: the interior pages (the covers aside). */
 export const pagesLabel = (m: ProjectMeta) => `${Math.max(0, m.pageCount - 2)} p.`;
-
-/** The book the backup reminder names: the one not backed up for the longest (null: none is due). */
-export function remindedBook(books: readonly ProjectMeta[], now: number): ProjectMeta | null {
-  const due = books.filter(b => backupDue(b, now));
-  due.sort((a, b) => (a.backupAt ?? a.createdAt).localeCompare(b.backupAt ?? b.createdAt));
-  return due[0] ?? null;
-}

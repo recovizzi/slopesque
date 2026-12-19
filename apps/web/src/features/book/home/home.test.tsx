@@ -2,11 +2,11 @@
 // The home's pieces alone: the search (`/` and Ctrl+F, without accents), a filter and its chip, nothing found, the
 // backup reminder and « Plus tard », the line about the device and its weight, the sentence of the memory only; the
 // new book's pages (even, 4 at least, the note above 48) and its cover's preview.
-import { DAY_MS, type ProjectMeta } from '@slopesque/book';
+import { DAY_MS } from '@slopesque/book';
 import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { MEMORY_ONLY, MemoryBooks } from '../storage';
+import { MEMORY_ONLY, MemoryBooks, type ProjectMeta } from '../storage';
 import { Home, LIST_FAILED, type HomeProps } from './Home';
 import { marginsHelp, MANY_PAGES_NOTE, NewBook } from './NewBook';
 import { useBookList, type ListedBook } from './useBookList';
