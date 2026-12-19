@@ -1,0 +1,296 @@
+/* « Partager » (share.ts): in the bar on a computer, after a thin line, its mark and its word; alone in the top right
+   corner on a phone (560 px wide or less), round, hidden with the bar. Its menu follows the system's light or dark
+   look, as a phone's own share sheet does (the bar keeps the reader's dark glass): a popover over the button on a
+   computer, a sheet from the bottom on a phone; its row of round marks (share-tiles.css) scrolls sideways. No
+   animation when motion is reduced. */
+:root {
+  --mph-bar-line: rgba(255, 255, 255, 0.18);
+  --mph-share-mask: #000000;
+  --mph-sheet: rgba(250, 248, 244, 0.97);
+  --mph-sheet-ink: #1d1d22;
+  --mph-sheet-soft: #66656c;
+  --mph-sheet-line: rgba(0, 0, 0, 0.12);
+  --mph-sheet-tile: #e9e6e0;
+  --mph-sheet-field: rgba(0, 0, 0, 0.05);
+  --mph-sheet-shadow: rgba(0, 0, 0, 0.3);
+  --mph-sheet-backdrop: rgba(5, 8, 20, 0.45);
+  --mph-sheet-focus: #8a4f00;
+  --mph-sheet-ring: rgba(0, 0, 0, 0);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mph-sheet: rgba(24, 26, 36, 0.94);
+    --mph-sheet-ink: #f6f2ea;
+    --mph-sheet-soft: #aaa7b2;
+    --mph-sheet-line: rgba(255, 255, 255, 0.16);
+    --mph-sheet-tile: rgba(255, 255, 255, 0.13);
+    --mph-sheet-field: rgba(255, 255, 255, 0.08);
+    --mph-sheet-focus: var(--mph-focus);
+    --mph-sheet-ring: rgba(255, 255, 255, 0.4);
+  }
+}
+
+.mph-share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.mph-controls > .mph-share {
+  margin-left: 4px;
+  padding: 0 14px 0 12px;
+  border-radius: 0 999px 999px 0;
+  box-shadow: inset 1px 0 0 var(--mph-bar-line);
+}
+.mph-share.mph-share-corner {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  right: calc(12px + env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--mph-glass);
+  backdrop-filter: blur(10px);
+  color: var(--mph-ink);
+  transition: opacity 300ms ease;
+}
+.mph-share-corner .mph-share-label {
+  display: none;
+}
+.mph-controls[data-hidden='true'] ~ .mph-share-corner {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mph-share-sheet {
+  inset: auto;
+  right: var(--mph-share-right, 12px);
+  bottom: var(--mph-share-bottom, 76px);
+  box-sizing: border-box;
+  width: min(460px, calc(100vw - 24px));
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--mph-sheet);
+  backdrop-filter: blur(16px);
+  color: var(--mph-sheet-ink);
+  box-shadow: 0 12px 40px var(--mph-sheet-shadow);
+  font: inherit;
+}
+.mph-share-sheet[open] {
+  animation: mph-share-pop 160ms ease-out;
+}
+.mph-share-sheet::backdrop {
+  background: transparent;
+}
+@keyframes mph-share-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+@keyframes mph-share-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.mph-share-body {
+  padding: 16px 0 12px;
+}
+.mph-share-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 0 16px 14px;
+}
+.mph-share-titles {
+  flex: 1;
+  min-width: 0;
+}
+.mph-share-heading {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mph-sheet-soft);
+}
+.mph-share-book {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mph-share-address {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--mph-sheet-field);
+  color: var(--mph-sheet-soft);
+  font: inherit;
+  font-size: 12px;
+  text-overflow: ellipsis;
+}
+.mph-share-address:focus-visible,
+.mph-share-close:focus-visible,
+.mph-share-target:focus-visible {
+  outline: 2px solid var(--mph-sheet-focus);
+  outline-offset: -2px;
+}
+.mph-share-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--mph-sheet-tile);
+  color: inherit;
+  cursor: pointer;
+}
+
+.mph-share-row {
+  display: flex;
+  align-items: flex-start;
+  padding: 14px 0 0 10px;
+  border-top: 1px solid var(--mph-sheet-line);
+}
+.mph-share-divider {
+  flex: none;
+  align-self: stretch;
+  width: 1px;
+  margin: 6px 6px 26px;
+  background: var(--mph-sheet-line);
+}
+.mph-share-list {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0 10px 6px 0;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 4px;
+  scrollbar-width: thin;
+}
+.mph-share-scroller {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+.mph-share-scroller[data-more='end'] .mph-share-list {
+  mask-image: linear-gradient(to left, transparent, var(--mph-share-mask) 28px);
+}
+.mph-share-scroller[data-more='start'] .mph-share-list {
+  mask-image: linear-gradient(to right, transparent, var(--mph-share-mask) 28px);
+}
+.mph-share-scroller[data-more='start end'] .mph-share-list {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--mph-share-mask) 28px,
+    var(--mph-share-mask) calc(100% - 28px),
+    transparent
+  );
+}
+.mph-share-arrow {
+  display: none;
+  position: absolute;
+  top: 16px;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mph-sheet);
+  color: var(--mph-sheet-ink);
+  box-shadow: 0 1px 5px var(--mph-sheet-shadow);
+  cursor: pointer;
+}
+.mph-share-arrow[data-side='start'] {
+  left: 0;
+}
+.mph-share-arrow[data-side='end'] {
+  right: 8px;
+}
+@media (pointer: fine) {
+  .mph-share-scroller[data-more~='start'] .mph-share-arrow[data-side='start'],
+  .mph-share-scroller[data-more~='end'] .mph-share-arrow[data-side='end'] {
+    display: grid;
+  }
+}
+.mph-share-list > li {
+  flex: none;
+  scroll-snap-align: start;
+}
+.mph-share-status {
+  margin: 10px 16px 0;
+  font-size: 13px;
+  color: var(--mph-sheet-soft);
+}
+.mph-share-status:empty,
+.mph-share-status[data-shown='false'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .mph-share-sheet {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-radius: 20px 20px 0 0;
+  }
+  .mph-share-sheet[open] {
+    animation: mph-share-rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .mph-share-sheet::backdrop {
+    background: var(--mph-sheet-backdrop);
+  }
+  .mph-share-body {
+    padding: 8px 0 20px;
+  }
+  .mph-share-body::before {
+    content: '';
+    display: block;
+    width: 36px;
+    height: 4px;
+    margin: 0 auto 12px;
+    border-radius: 2px;
+    background: var(--mph-sheet-line);
+  }
+}
+@media (pointer: coarse) {
+  .mph-share-list {
+    scrollbar-width: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mph-share-sheet[open],
+  .mph-share.mph-share-corner {
+    animation: none;
+    transition: none;
+  }
+}

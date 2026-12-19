@@ -1106,7 +1106,8 @@ chargée à la demande par le registre des applications (`features/apps/registry
   Jamais un blocage.
 - **Le moteur de lecture** (`packages/book-reader`, add-book-app) : un seul moteur three.js (0.170.0, épinglé et
   embarqué), sans React ni zod, pour l'aperçu et l'animation d'accueil (son entrée ESM `.`), le livre téléchargé ou
-  publié (le lecteur autonome, IIFE : `src/standalone/`, son repli 2D sans WebGL 2, `#page-N`) et le labo (`./lab`) ;
+  publié (le lecteur autonome, IIFE : `src/standalone/`, son repli 2D sans WebGL 2, `#page-N`, « Partager » sur la seule
+  page publiée : un menu de liens vers les pages de partage des services, rien d'autre chargé) et le labo (`./lab`) ;
   `./demo` dessine ses propres livres. Des modèles purs, testés sans GPU — `curl/` (la courbure et sa copie GLSL,
   vérifiées égales), `interaction/` (la machine des gestes), `turns/` (les feuilles qui tournent), `motion/`, `camera/`,
   `textures/` (les niveaux de détail : ce qui peut entrer en vue en un tour est en pleine définition), `book/` (le
@@ -1116,7 +1117,8 @@ chargée à la demande par le registre des applications (`features/apps/registry
   (`audio/`). Le préréglage par défaut (`presets/default.json`) est résolu sans les schémas : du modèle, seulement ses
   types et ses sous-chemins sans zod. Sa construction (`tools/build.mjs`) écrit `dist/esm/`, `dist/reader.iife.js`,
   `dist/reader.css` et `dist/reader.json` (empreinte, versions du manifeste lues, tailles gzip) et échoue quand le
-  moteur ou le lecteur dépasse 250 Ko gzip ou perd la licence de three.js (`tools/built.mjs`). Le serveur ne lit que
+  moteur ou le lecteur dépasse 250 Ko gzip, perd la licence de three.js, ou quand le lecteur perd la mention des icônes
+  de marque (Simple Icons, CC0) ou nomme le jeu (`tools/built.mjs`). Le serveur ne lit que
   ces fichiers construits (son image n'a qu'eux, `BOOKS_READER_DIR`) ; le web importe le moteur à la demande.
 - **Le labo** (`lab/`, `?book-lab`, en `pnpm dev` et dans la construction du kit seulement, jamais dans l'extension) :
   le moteur sur les livres de démonstration — relié, agrafé ou dos carré collé, chaque forme —, sur un livre exporté

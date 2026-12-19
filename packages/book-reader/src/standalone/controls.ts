@@ -1,8 +1,10 @@
 // The reader's controls (spec « Commandes du lecteur », F-160): ◀, the page indicator, ▶, the sound (its own control,
-// audio/control.ts), zoom − and +, full screen;
-// in the book's language; hidden after 3 s without the pointer moving (on a computer), kept while the keyboard is
+// audio/control.ts), zoom − and +, full screen, and « Partager » on a published book (share.ts: in the bar on a
+// computer, alone in the top right corner on a phone, where the bar is already full); in the book's language; hidden after 3 s without the pointer moving (on a computer), kept while the keyboard is
 // used. No editing, no « Signaler ». Plain DOM: the reader has no React.
 import { word, type Lang } from '../i18n.js';
+import { mountShare } from './share.js';
+import type { Shared } from './share-targets.js';
 
 /** What the buttons ask of the reader. Each is called through this object (`a.next()`), never detached: a class's
  *  methods keep their `this` (the 3D engine gives its own; the 2D reader, plain functions). */
@@ -19,6 +21,8 @@ export interface Controls {
 }
 
 const HIDE_MS = 3000;
+/** At this width or less (a phone), « Partager » leaves the bar for the top right corner. */
+const NARROW = '(max-width: 560px)';
 
 /** The full-screen mark, drawn (no font has it everywhere): four corners. */
 function fullScreenMark(): SVGSVGElement {
@@ -54,6 +58,7 @@ export function mountControls(
   a: ControlActions,
   show: { nav: boolean; indicator: boolean },
   sound: HTMLElement | null = null,
+  shared: Shared | null = null,
 ): Controls {
   const bar = document.createElement('div');
   bar.className = 'mph-controls';
@@ -85,9 +90,28 @@ export function mountControls(
 
   let timer: ReturnType<typeof setTimeout> | null = null;
   let keyboard = false;
+  let held = false;
   const hide = () => {
-    if (!keyboard && !bar.matches(':hover')) bar.dataset.hidden = 'true';
+    if (!keyboard && !held && !bar.matches(':hover')) bar.dataset.hidden = 'true';
   };
+  // the controls stay while the share menu is open, and wait their 3 s again once it closes
+  const share =
+    shared &&
+    mountShare(root, lang, shared, open => {
+      held = open;
+      bar.dataset.hidden = 'false';
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(hide, HIDE_MS);
+    });
+  const narrow = matchMedia(NARROW);
+  const place = () => {
+    if (!share) return;
+    share.button.classList.toggle('mph-share-corner', narrow.matches);
+    if (narrow.matches) root.append(share.button);
+    else bar.append(share.button);
+  };
+  place();
+  narrow.addEventListener('change', place);
   const wake = (e: Event) => {
     keyboard = e.type === 'keydown';
     bar.dataset.hidden = 'false';
@@ -106,6 +130,8 @@ export function mountControls(
       window.removeEventListener('pointermove', wake);
       window.removeEventListener('keydown', wake);
       document.removeEventListener('fullscreenchange', fullChange);
+      narrow.removeEventListener('change', place);
+      share?.dispose();
       bar.remove();
     },
   };

@@ -1,11 +1,15 @@
-// What the engine's build checks of its own output (build.mjs): the weight budget of the engine and of the reader, and
-// the licence notice of three.js kept in each file that bundles it. Pure: build.mjs reads the files.
+// What the engine's build checks of its own output (build.mjs): the weight budget of the engine and of the reader, the
+// licence notice of three.js kept in each file that bundles it, and the reader's own: the brand glyphs' notice kept,
+// and no name of the game in what the books host serves. Pure: build.mjs reads the files.
 
 /** The budget of the engine and of the reader, gzip bytes (250 KB). */
 export const BUDGET = 250_000;
 
 /** What three.js's notice says: the books host shows no other name than its authors'. */
 const NOTICE = ['Three.js Authors', 'SPDX-License-Identifier: MIT'];
+
+/** What the share menu's brand glyphs' notice says (src/standalone/share-icons.ts). */
+const ICONS_NOTICE = ['Simple Icons', 'CC0-1.0'];
 
 const kb = n => `${(n / 1000).toFixed(1)} KB`;
 
@@ -50,4 +54,17 @@ export function engineChunks(info) {
       ? []
       : ["no engine-* chunk in the ESM entry: three.js's licence notice is not checked there"],
   };
+}
+
+/** The problems of the reader's files (name → text; its script carries the share menu): the brand glyphs' notice
+ *  missing from the script, and any file that names the game (the books host never does). */
+export function readerProblems(files) {
+  const out = [];
+  for (const [name, code] of Object.entries(files)) {
+    if (/slopesque/i.test(code)) out.push(`${name}: names the game, which the books host never shows`);
+    const missing = name.endsWith('.js') ? ICONS_NOTICE.filter(part => !code.includes(part)) : [];
+    if (missing.length)
+      out.push(`${name}: the brand glyphs' notice is missing (« ${missing.join(' », « ')} »): keep legal comments`);
+  }
+  return out;
 }

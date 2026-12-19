@@ -17,6 +17,7 @@ import { clickTurns } from './click-turns.mjs';
 import { endpaperReturn } from './endpaper-return.mjs';
 import { chooseOutput, openFinish, SOUND_BOOK } from './outputs.mjs';
 import { EDITOR_LOAD, newBookWindow, openBook, pane, panel, toastSays } from './setup.mjs';
+import { shareMenu } from './share-menu.mjs';
 
 /** A name of this run (the books stay online in the test database from one run to the next). */
 const NAME = `pipo-en-foret-${Date.now().toString(36)}`;
@@ -148,6 +149,7 @@ export async function publish(L, H) {
     seen.status === 200 && seen.title.includes(SOUND_BOOK) && seen.og === 1 && seen.canvas && !seen.errors.length,
     `book publish: a browser without the extension opens ${url} — « ${seen.title} », og:image, the reader's canvas (${seen.status}; ${seen.errors.join(' | ') || 'no error'})`,
   );
+  await shareMenu(url);
 
   const h = await panel(H, { w: 780, h: 720 });
   await cardForHugo(h.frame, url, h.page);
