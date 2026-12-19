@@ -1,5 +1,6 @@
 // What the studio does to a page from outside its editor (openspec add-book-app, book-app « Propriétés », « Fond de
-// page », « Calque texte riche et modèle « page texte » »; spec F-054, F-056, F-058, F-070): on the page open, through
+// page », « Calque texte riche et modèle « page texte » »; spec F-054, F-056, F-058, F-070): its background, « Faire de
+// cette page une page texte », « Ajuster la zone aux marges »; on the page open, through
 // the editor's handle — each change a step of its history, undone like a gesture —; on another page, in its content
 // (it waits to be written). The page's own fields (its main text, its important layers) follow in the session.
 import {
@@ -114,14 +115,21 @@ export async function makeTextPage(live: Live, id: string): Promise<TextPageResu
   return 'made';
 }
 
-/** « Ajuster la zone aux marges »: the page's main text laid again in the zone of the book's margins (false: it has
- *  none, or nothing moved). */
+/** The page's main text laid again in the zone of the book's margins, at the size it had in `before` (the format it
+ *  was laid for); false: it has none, or nothing moved. */
 export async function fitTextZone(live: Live, id: string, before: Book['format']) {
   const book = live.s.getState().book;
   const number = indexOf(book, id);
   const slot = await loadPage(live, id);
   if (!slot?.page.mainText) return false;
   return changeDraw(live, id, d => adjustMainText({ ...slot.page, draw: d }, before, book.format, number).draw);
+}
+
+/** « Ajuster la zone aux marges » (a text page's menu and its Page tab): its main text back at the book's margins, at
+ *  its size (narrow, normal, wide), one step of the page's history; what it says. */
+export async function fitPageZone(live: Live, id: string): Promise<string> {
+  const moved = await fitTextZone(live, id, live.s.getState().book.format);
+  return moved ? 'Zone de texte ajustée aux marges.' : 'La zone de texte est déjà aux marges.';
 }
 
 /** Every interior page's main text laid again at the book's margins (`before`: the format they were laid for); how

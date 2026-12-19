@@ -1,13 +1,13 @@
 // The properties' Page tab (openspec add-book-app, book-app « Propriétés de la page, du livre et des sons », « Fond de
 // page », « Vérifier une page et l'onglet Impression »; spec F-054, F-056, F-058, F-090…F-099, F-097d): the page's
-// name, its background, its sounds (sounds/PageSounds.tsx, given by the pane), « Impression : 2 alertes à vérifier »
+// name, its background, « Ajuster la zone aux marges » (a text page), its sounds (sounds/PageSounds.tsx, given by the pane), « Impression : 2 alertes à vérifier »
 // (its alerts not checked; nothing when none) that opens the Impression tab on this page, then the chosen element;
 // for a cover, its spine and endpapers.
-import { backgroundOf, NAME_MAX, printAlertCounts, printCheck } from '@slopesque/book';
+import { backgroundOf, isCover, isTextPage, NAME_MAX, printAlertCounts, printCheck } from '@slopesque/book';
 import type { ReactNode } from 'react';
 import { Button, Dot, Field, InlineEdit, LoadingState, Note } from '../../../../design';
 import { CoverProps } from '../cover/CoverProps';
-import { setImportant, setPageColour, setPageImage } from '../actions';
+import { fitPageZone, setImportant, setPageColour, setPageImage } from '../actions';
 import type { Live } from '../../session/live';
 import { levelColour } from '../../print-check/level';
 import { indexOf, useMountedEditor, useStudio } from '../../session/state';
@@ -58,7 +58,7 @@ export function PageTab({ live, assets, sounds, say, naming }: PageTabProps) {
   const { page } = slot;
   const { warn, danger } = printAlertCounts(printCheck(page, book));
   const open = warn + danger;
-  const cover = ref.role === 'cover-front' || ref.role === 'cover-back';
+  const cover = isCover(ref.role);
   const one = selection.length === 1 ? selection[0] : null;
   return (
     <div className="mph-page-tab">
@@ -74,6 +74,11 @@ export function PageTab({ live, assets, sounds, say, naming }: PageTabProps) {
             say(n ? `Fond appliqué à ${n} page${n > 1 ? 's' : ''}.` : 'Aucune page à changer.');
           }}
         />
+      )}
+      {writable && isTextPage(page) && (
+        <Button variant="ghost" size="sm" icon="pageText" onClick={async () => say(await fitPageZone(live, id))}>
+          Ajuster la zone aux marges
+        </Button>
       )}
       {cover && writable && (
         <CoverProps

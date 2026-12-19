@@ -4,7 +4,7 @@
 // finished page; their editor's past dropped, of the old size) and marks them « à vérifier »; undone, the binding and
 // the covers come back exactly as they were, their past too. A finish alone (« Impression » ↔ « Papier »), or one soft
 // binding for the other (« Non relié » ↔ « Dos carré collé »), changes no page. The cover open is mounted again on its new surface.
-import { coversMove, rebindBook, rebindPage, sameBinding, type Binding } from '@slopesque/book';
+import { coversMove, isCover, rebindBook, rebindPage, sameBinding, type Binding } from '@slopesque/book';
 import { pushed, slotsOf } from './history';
 import type { PageSlot, Session } from './types';
 
@@ -15,7 +15,7 @@ export async function rebind(x: Session, binding: Binding): Promise<boolean> {
     if (sameBinding(book.binding, binding)) return false;
     const covers = !coversMove(book.binding, binding)
       ? []
-      : book.pages.filter(p => p.role === 'cover-front' || p.role === 'cover-back').map(p => p.id);
+      : book.pages.filter(p => isCover(p.role)).map(p => p.id);
     const read = await slotsOf(x, covers);
     if (!read) return false;
     const st = x.s.getState();
