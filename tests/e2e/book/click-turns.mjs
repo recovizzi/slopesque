@@ -21,12 +21,21 @@ const seen = async page => ({
 /** One button clicked, the pointer brought to it first; what the reader shows once still. */
 async function press(page, name, from) {
   const button = page.getByRole('button', { name, exact: true });
-  const box = await button.boundingBox();
-  if (box) {
-    await page.mouse.move(box.x - 40, box.y - 40);
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+  // the bar hides 3 s after the pointer last moved and then lets a click through to the canvas, and a click's retries
+  // never move the pointer: on a slow machine the pointer is brought again before each try
+  for (let tries = 1; ; tries++) {
+    const box = await button.boundingBox();
+    if (box) {
+      await page.mouse.move(box.x - 40, box.y - 40);
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+    }
+    try {
+      await button.click({ timeout: 2500 });
+      break;
+    } catch (e) {
+      if (tries === 4) throw e;
+    }
   }
-  await button.click();
   await until(async () => (await state(page)).position !== from, 10000);
   await idle(page);
   return seen(page);
