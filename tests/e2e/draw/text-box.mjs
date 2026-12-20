@@ -69,6 +69,9 @@ export async function textBox(p) {
   );
   const kept = await sizeOf(app);
   check(kept < 48, `draw: « Accepter la taille réduite » — the fitted size the text's own (${kept} pt)`);
+  // the button left with its note and dropped the focus: the editor takes it back a frame later, so the key waits
+  // for it (a slow machine presses before that frame)
+  await until(() => p.frame.evaluate(() => document.activeElement?.closest('.draw-editor') != null));
   await p.page.keyboard.press('Control+z');
   check(
     await until(async () => (await sizeOf(app)) === 48 && (await reduced(app)) !== null, 5000),

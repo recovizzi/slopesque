@@ -125,11 +125,12 @@ export async function chatYoutube({ A, a, b }) {
     'chat YouTube: the sound back: the player heard again',
   );
 
-  // the Chat tab: the player back in its message, still playing
+  // the Chat tab: the player back in its message, still playing (moved back, the player may buffer again: the same
+  // wait as its first start)
   await drawer.locator('.tab', { hasText: 'Chat' }).click();
   const back = f.locator('.msg', { hasText: 'regarde' }).last().locator('.lp-player iframe.chat-video-frame');
   check(
-    (await until(async () => (await back.count()) === 1)) && (await advancing(a.page)),
+    (await until(async () => (await back.count()) === 1)) && (await advancing(a.page, 25000)),
     'chat YouTube: the Chat tab again: the player back in its message, playing',
   );
 
