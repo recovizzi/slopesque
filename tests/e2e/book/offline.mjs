@@ -1,5 +1,5 @@
 // The downloaded book opened offline (openspec add-book-app, « Le livre en un seul fichier HTML », T-175, T-171): one
-// HTML file in `file://`, in Chromium and in Firefox, the network cut — no
+// HTML file in `file://`, in Chromium and in Firefox (without WebGL 2 there, its 2D reader), the network cut — no
 // request at all, no console error; the WebGL canvas draws the cover (the same picture twice, its colour there); a
 // page turns by a drag; the sounds are `data:` addresses the reader decodes. On the single file the panel downloaded
 // (outputs.mjs), and on a fixture made the same way — `bookPage` (inline) around the built reader and a manifest whose
@@ -180,7 +180,20 @@ export async function offline(file, label = 'the single file', { fixture = false
     const first = await b.shot();
     const again = await b.shot();
     if (!first || !again) {
-      check(false, `book offline (${name}): the reader opens in file:// (${b.errors.join(' | ') || 'no test API'})`);
+      // no WebGL 2 in this browser here (a headless Firefox on a machine without a GPU): the reader falls back to its
+      // 2D pages, which have no test API; they must open offline all the same
+      const pages = await b.page.locator('.mph-flat img').count();
+      if (pages === 0)
+        check(false, `book offline (${name}): the reader opens in file:// (${b.errors.join(' | ') || 'no test API'})`);
+      else {
+        check(
+          b.requests.length === 0 && b.errors.length === 0,
+          `book offline (${name}): no WebGL 2 here — the 2D reader opens in file:// (${pages} pictures), no request (${b.requests.join(', ') || 'none'}), no console error (${b.errors.join(' | ') || 'none'})`,
+        );
+        console.log(
+          `  (book offline, ${name}: no WebGL 2 here — the WebGL reader is checked where the browser has it)`,
+        );
+      }
       await b.browser.close();
       continue;
     }
