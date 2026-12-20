@@ -90,6 +90,8 @@ async function colours(L, w, colors) {
     const hex = await red.getAttribute('aria-label');
     await red.click();
     await until(async () => (await win.count()) === 0, 3000);
+    // the window gives the focus back to the text a frame later: the keys wait for it (a slow machine types before)
+    await until(() => box.evaluate(e => e.contains(document.activeElement)), 5000);
     await p.page.keyboard.type(' rouge');
     const after = await caret(p, box, `${where}, ${hex} chosen`);
     const rgb = await p.frame.evaluate(h => {
