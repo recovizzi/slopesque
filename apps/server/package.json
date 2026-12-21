@@ -1,6 +1,6 @@
 {
   "name": "@slopesque/server",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -48,6 +48,6 @@
     "vitest": "^5.1.1"
   },
   "slopesque": {
-    "minExtension": "0.2.0"
+    "minExtension": "0.3.0"
   }
 }
