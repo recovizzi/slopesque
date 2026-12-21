@@ -67,10 +67,12 @@ describe.skipIf(!dbUp)('realtime', () => {
     expect(q).toMatchObject({ reason: 'protocol', protocol: PROTOCOL_VERSION, minExtension: MIN_EXTENSION });
     expect(q.version).toMatch(/^\d+\.\d+\.\d+$/);
     expect(behindSide(Number(q.protocol), PROTOCOL_VERSION + 1)).toBe('server');
-    // the published 0.2.x speaks protocol 2 (no book's card): refused, sent to a version after its own
+    // the published 0.2.x speaks protocol 2 (no book's card): refused, sent to a version after its own; as outdated
+    // once the minimum has passed it (a release with --min-extension), by its protocol before
     const v2 = dial(srv.URL, { protocol: 2, version: '0.2.0' });
     const r2 = (await refusal(v2)).data;
-    expect(r2).toMatchObject({ reason: 'protocol', protocol: 3 });
+    const v2Reason = versionBelow('0.2.0', MIN_EXTENSION) ? 'outdated' : 'protocol';
+    expect(r2).toMatchObject({ reason: v2Reason, protocol: PROTOCOL_VERSION });
     expect(versionBelow('0.2.0', String(r2.minExtension))).toBe(true);
     const b = dial(srv.URL, { code: 'ABC' });
     expect((await refusal(b)).data.reason).toBe('code');
