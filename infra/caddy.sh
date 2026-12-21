@@ -3,8 +3,8 @@
 #   sh caddy.sh check  <dir>                 what Caddy serves: its container, its network, each site's blocks (Slopesque,
 #                                            the published books) and their upstream —
 #                                            a container's name on its network, or not (an address, a missing container:
-#                                            the check fails; an address on 127.0.0.1 passes only when Caddy runs on the
-#                                            host's network)
+#                                            the check fails for Slopesque's site, another project's is only shown; an
+#                                            address on 127.0.0.1 passes only when Caddy runs on the host's network)
 #   sh caddy.sh network <dir> <env-file>     PROXY_NETWORK added to <env-file> when Caddy is on a Docker network (before
 #                                            the server starts: it joins that network as « slopesque-server »)
 #   sh caddy.sh install <dir> <env-file>     the site read on stdin, {{UPSTREAM}} filled in as <env-file> says (PROXY_NETWORK:
@@ -45,12 +45,17 @@ if [ "$cmd" = check ]; then
       if printf '%s' "$names" | grep -q " $host "; then echo "  ✓ $(basename "$f") : $site → $up (conteneur $host sur $net)";
       elif [ "$mode" = host ] && { [ "$host" = 127.0.0.1 ] || [ "$host" = localhost ]; }; then
         echo "  ✓ $(basename "$f") : $site → $up (Caddy sur le réseau de la machine)"
-      else echo "  ✖ $(basename "$f") : $site → $up (pas un conteneur nommé sur ${net:-le réseau de Caddy})"; bad=1; fi
+      else
+        case $(basename "$f") in
+          slopesque.*) echo "  ✖ $(basename "$f") : $site → $up (pas un conteneur nommé sur ${net:-le réseau de Caddy})"; bad=1 ;;
+          *) echo "  ⚠ $(basename "$f") : $site → $up (pas un conteneur nommé sur ${net:-le réseau de Caddy} ; un autre site : sans effet sur Slopesque)" ;;
+        esac
+      fi
     done <<EOF
 $pairs
 EOF
   done
-  exit $bad # a site that joins no container fails the check
+  exit $bad # Slopesque's site joining no container fails the check; another project's site is only shown
 fi
 
 if [ "$cmd" = install ]; then

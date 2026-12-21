@@ -197,7 +197,9 @@ site Caddy sur `slopesque-server:23100` et encore le port `PUBLIC_BIND:PUBLIC_PO
 1. `pnpm deploy:prod --check` (lecture seule) : chaque bloc du site en ✓ sur `slopesque-server:23100`, et
    l'exposition « ⚠ slopesque-server : port publié <PUBLIC_BIND>:<PUBLIC_PORT>->23100/tcp : aucun attendu avec
    PROXY_NETWORK ».
-   Un bloc en ✖ sur une adresse (`127.0.0.1:…`) : s'arrêter là, le site ne joint pas le conteneur.
+   Un bloc en ✖ sur une adresse (`127.0.0.1:…`) : s'arrêter là, le site ne joint pas le conteneur. Le site d'un autre
+   projet sur le même Caddy qui ne joint aucun conteneur est montré en ⚠ : sans effet sur Slopesque ni sur la
+   vérification.
 2. Si un de tes scripts ou une supervision appelle ce port **sur la machine**, le passer par le conteneur
    (`sh ~/slopesque/infra/compose.sh exec -T server wget -qO- http://127.0.0.1:23100/api/health`) ou par l'adresse
    publique : ce port va disparaître.

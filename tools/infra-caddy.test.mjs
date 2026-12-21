@@ -60,6 +60,20 @@ describe('caddy.sh check', () => {
     assert.equal(status, 1, out);
   });
 
+  it("shows another project's site that joins no container without failing", () => {
+    const dir = sites('example.test {\n  reverse_proxy slopesque-server:23100\n}\n');
+    writeFileSync(join(dir, 'sites', 'other.caddyfile'), 'other.test {\n  reverse_proxy other-app:3000\n}\n');
+    const { status, out } = runScript(
+      scratch.dir,
+      'caddy.sh',
+      ['check', join(dir, 'sites')],
+      caddy(dir, { onNetwork: 'caddy slopesque-server' }),
+    );
+    assert.match(out, /⚠ other\.caddyfile : other\.test → other-app:3000 .*un autre site/);
+    assert.match(out, /✓ slopesque\.caddyfile : example\.test → slopesque-server:23100/);
+    assert.equal(status, 0, out);
+  });
+
   it("checks each block of the site: Slopesque's and the published books'", () => {
     const ok = check('slopesque-server:23100', 'caddy slopesque-server', 'slopesque-server:23100');
     assert.match(ok.out, /✓ slopesque\.caddyfile : example\.test → slopesque-server:23100/);
