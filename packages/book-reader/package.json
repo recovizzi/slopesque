@@ -36,13 +36,13 @@
   },
   "dependencies": {
     "@slopesque/book": "workspace:*",
-    "three": "0.170.0"
+    "three": "0.187.0"
   },
   "devDependencies": {
-    "@types/three": "0.170.0",
+    "@types/three": "0.187.0",
     "happy-dom": "^21.0.4",
     "typescript": "~6.0.3",
-    "vite": "^8.3.8",
-    "vitest": "^5.1.1"
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   }
 }
