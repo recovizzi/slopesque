@@ -17,10 +17,10 @@
     "@slopesque/draw": "workspace:*",
     "@slopesque/engines": "workspace:*",
     "@slopesque/shared": "workspace:*",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "pdf-lib": "1.17.1",
     "pixelmatch": "^8.0.0",
-    "playwright": "1.49.1",
+    "playwright": "1.66.1",
     "pngjs": "^7.0.0",
     "socket.io-client": "^4.8.4"
   }
