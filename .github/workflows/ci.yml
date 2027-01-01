@@ -72,7 +72,7 @@ jobs:
       - *pnpm
       - *node
       - *install
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: node_modules/.cache/epubcheck
           # its version and checksum are pinned in this file
